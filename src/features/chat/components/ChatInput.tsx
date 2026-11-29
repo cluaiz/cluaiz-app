@@ -1196,6 +1196,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <div className={`relative ${isThinkModeMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('think_mode')}>
                 <button
                     type="button"
+                    title="Saved as the default for all chats (same as Settings > Inference > Think Mode)"
                     className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                 >
                     <div className="flex items-center gap-2.5">
@@ -1213,6 +1214,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 {isThinkModeMenuOpen && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
                         <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 flex flex-col gap-0.5">
+                            <div className="px-2 pt-1 pb-1.5 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
                             <div className="flex flex-col gap-0.5">
                                 {[
                                     { id: 'auto', label: 'Auto', badge: 'Default' },
@@ -1517,7 +1519,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
                         : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 } ${isMaxEffort ? 'font-semibold' : ''}`}
-                title={`Reasoning Effort: ${displayEffortLabel}`}
+                title={`Reasoning Effort: ${displayEffortLabel} (default for all chats)`}
                 aria-label="Reasoning Effort"
                 aria-expanded={isPromptBarEffortOpen}
             >
@@ -1535,7 +1537,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 >
                     {/* Header: 'Effort' label + Level + Info + Auto (P21, P26) */}
                     <div className="flex items-center gap-1.5 text-xs">
-                        <span className="text-[var(--text-muted)]">Effort</span>
+                        <span className="text-[var(--text-muted)]" title="Saved as the default for all chats">Effort</span>
                         <span
                             className="font-semibold capitalize"
                             style={{ color: effortConfig.levelColor }}
@@ -1559,6 +1561,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                             Auto
                         </button>
                     </div>
+
+                    <div className="mt-1 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
 
                     {/* Subtitle Faster <---> Smarter */}
                     <div className="mt-2.5 flex justify-between text-px-11 leading-4 text-[var(--text-muted)]">

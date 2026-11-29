@@ -157,7 +157,8 @@ The label **Persisted to engine** means they are saved in the Engine and apply t
 **Samplers & Penalties**: Temperature, Top-P, Top-K, Min-P, Presence Penalty, Repeat Penalty and Frequency
 Penalty. "(model default)" means the model's own value is used.
 
-**Reasoning Default > Think Mode**: the default for chats that do not choose. Auto and On let the model think;
+**Reasoning Default > Think Mode**: the default for all chats. It is the same saved setting as **Thinking
+Mode** in the chat **+** menu, so changing one changes the other. Auto and On let the model think;
 Off means no thinking.
 
 Mistakes to avoid: setting GPU Layers to full on a small graphics card can make loading fail. A huge context

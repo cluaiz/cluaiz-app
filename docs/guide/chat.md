@@ -143,8 +143,8 @@ If nothing is installed, typing @ shows no list. Install something in the Toolki
 
 The same **+** menu also has **Thinking Mode** (Auto, On or Off) and **Chat settings** (see below). Like the
 effort button, Thinking Mode is saved in the Engine as the default for all chats.
-[Settings > LLM Inference](settings.md#llm-inference-configuration) has its own **Think Mode** default for GGUF
-models.
+**Think Mode** in [Settings > LLM Inference](settings.md#llm-inference-configuration) is the same saved
+setting, so changing one changes the other.
 
 ## Approvals
 

@@ -191,7 +191,7 @@ export function InferenceSettings() {
                     <SettingSection title="Reasoning Default">
                         <SettingItem
                             label="Think Mode"
-                            description="Default for chats that do not choose: Auto / On = the model may think and decides itself, Off = no thinking."
+                            description="Default for all chats. This is the same setting as Thinking Mode in the chat + menu; changing one changes the other. Auto / On = the model may think and decides itself, Off = no thinking."
                             select={[
                                 { value: 'Auto', label: 'Auto (Default)' },
                                 { value: 'On', label: 'On' },
