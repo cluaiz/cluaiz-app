@@ -34,8 +34,8 @@ that line: those switches are greyed out and have no effect today.
 
 ### Login & Startup
 
-- **Launch on startup**: meant to open the App when the computer starts. In this build the switch only
-  remembers your choice; the App does not yet register itself to start with the computer.
+- **Launch on startup**: not available yet. The switch is shown turned off and cannot be changed; the App
+  does not yet register itself to start with the computer.
 - **Run in background**: available in the desktop App. In a browser tab it shows "Closing a browser tab ends
   this App session."
 

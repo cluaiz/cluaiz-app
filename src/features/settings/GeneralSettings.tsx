@@ -9,11 +9,6 @@ import { toast } from '../../components/ui/toast';
 import { DesktopBackgroundSetting } from './DesktopBackgroundSetting';
 
 export function GeneralSettings() {
-    // Startup & Background State (Persisted)
-    const [launchStartup, setLaunchStartup] = useState(() => {
-        try { return localStorage.getItem('cluaiz_launch_startup') === 'true'; } catch { return false; }
-    });
-
     // Dynamic Connection State from Store (Zero Hardcoding)
     const { protocol, host, port, getBaseUrl } = useConnectionStore();
     const permissions = useEngineStore((state) => state.permissions);
@@ -42,12 +37,6 @@ export function GeneralSettings() {
     const [isCleaning, setIsCleaning] = useState(false);
     const [cleanSuccess, setCleanSuccess] = useState(false);
     const [isOffline, setIsOffline] = useState(false);
-
-    // Save startup preferences
-    const handleToggleStartup = (val: boolean) => {
-        setLaunchStartup(val);
-        try { localStorage.setItem('cluaiz_launch_startup', String(val)); } catch {}
-    };
 
 
     // Fetch initial settings & storage telemetry dynamically from active endpoint
@@ -310,10 +299,11 @@ export function GeneralSettings() {
             <SettingSection title="Login & Startup">
                 <SettingItem
                     label="Launch on startup"
-                    description="Automatically open Cluaiz when your computer starts."
+                    description="Not available yet. The App cannot register itself to start with your computer in this version."
                     toggle
-                    active={launchStartup}
-                    onToggle={() => handleToggleStartup(!launchStartup)}
+                    active={false}
+                    disabled
+                    onToggle={() => {}}
                 />
                 <DesktopBackgroundSetting />
             </SettingSection>
