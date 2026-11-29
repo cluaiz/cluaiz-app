@@ -47,8 +47,8 @@ export const providersApi = {
         if (!object(result) || result.removed !== name) throw invalid('providers.remove');
     },
     /** One short real request: the URL, the key and the model work. */
-    test: async (name: string, model?: string, signal?: AbortSignal): Promise<ProviderTest> => {
-        const result = await callCep<unknown>('providers.test', { name, ...(model && { model }) }, { signal });
+    test: async (name: string, model?: string, signal?: AbortSignal, details?: { kind?: string; voice?: string }): Promise<ProviderTest> => {
+        const result = await callCep<unknown>('providers.test', { name, model, ...details }, { signal });
         if (!object(result) || typeof result.answer !== 'string' || !text(result.model)) throw invalid('providers.test');
         return result as unknown as ProviderTest;
     },

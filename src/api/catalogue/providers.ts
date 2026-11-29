@@ -1,14 +1,21 @@
 import supported from './supportedProviders.json';
 import { readPublicCatalogue } from './public';
 
-export type CloudModelKind = 'chat' | 'embedding' | 'tts' | 'stt';
+export type CloudModelKind = 'chat' | 'embedding' | 'tts' | 'stt' | 'realtime' | 'unknown';
 /** US dollars per million tokens */
-export interface CloudPrice { input: number; output: number; cacheRead?: number }
+export interface CloudPrice {
+    input?: number; output?: number; cacheRead?: number; cacheWrite?: number;
+    audioInput?: number; audioOutput?: number; audioCacheRead?: number;
+    imageInput?: number; imageCacheRead?: number; unit: string;
+}
 export interface CloudModel {
     id: string; name: string; description: string; family: string; kind: CloudModelKind;
     context?: number; output?: number; price?: CloudPrice;
-    inputs: string[]; tools: boolean; reasoning: boolean; openWeights: boolean;
+    inputs: string[]; outputs: string[]; tools: boolean; reasoning: boolean; openWeights: boolean;
     knowledge: string; released: string; updated: string; status: string;
+    inputLimit?: number; source?: string; docs?: string; pricingDocs?: string; realtimeDocs?: string; realtimeRelease?: string;
+    apiFormat?: string; endpoint?: string; freeTier?: boolean; defaultVoice?: string; catalogueRead?: string;
+    voices?: string[]; languages?: string[];
 }
 export interface CloudProvider {
     id: string; name: string; api: string; env: string[]; doc: string;
@@ -16,7 +23,12 @@ export interface CloudProvider {
     tested: boolean;
     models: CloudModel[];
 }
-interface SupportedProvider { base_url?: string; tested?: boolean }
+interface SupportedProvider {
+    base_url?: string; tested?: boolean; pricingDocs?: string; realtimeDocs?: string; realtimeRelease?: string;
+    speechDocs?: string; speechFormat?: string; speechEndpoint?: string;
+    models?: Record<string, Partial<Pick<CloudModel, 'price' | 'freeTier' | 'defaultVoice' | 'pricingDocs' | 'voices' | 'languages'>> & { kind?: string }>;
+    realtimeModels?: Omit<CloudModel, 'kind' | 'catalogueRead'>[];
+}
 
 const SOURCE = 'https://models.dev/api.json';
 /**
@@ -26,7 +38,9 @@ const SOURCE = 'https://models.dev/api.json';
  */
 const SUPPORTED: Record<string, SupportedProvider> = supported;
 const isSupported = (id: string) => Object.prototype.hasOwnProperty.call(SUPPORTED, id);
-const KINDS: Record<string, CloudModelKind> = { chat: 'chat', embedding: 'embedding', speech: 'tts', transcription: 'stt' };
+const KINDS = new Map<string, CloudModelKind>([
+    ['chat', 'chat'], ['embedding', 'embedding'], ['speech', 'tts'], ['tts', 'tts'], ['transcription', 'stt'], ['stt', 'stt'],
+]);
 
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const text = (value: unknown) => typeof value === 'string' ? value.slice(0, 2048) : '';
@@ -40,17 +54,31 @@ function baseUrl(id: string, provider: Record<string, unknown>): string {
     } catch { return ''; }
 }
 
-function model(id: string, value: unknown): CloudModel | null {
+function model(id: string, value: unknown, provider: SupportedProvider, docs: string, catalogueRead: string): CloudModel | null {
     if (!object(value)) return null;
-    const kind = KINDS[text(value.type) || 'chat'];
+    const modalities = object(value.modalities) ? value.modalities : {};
+    const inputs = strings(modalities.input), outputs = strings(modalities.output);
+    const declared = text(value.type);
+    const profile = Object.prototype.hasOwnProperty.call(provider.models ?? {}, id) ? provider.models?.[id] : undefined;
+    const chat = outputs.includes('text') && inputs.includes('text') && !outputs.includes('audio');
+    const catalogueKind = declared && declared !== 'chat' ? KINDS.get(declared)
+        : chat || (declared === 'chat' && outputs.length === 0) ? 'chat' : undefined;
+    const kind = KINDS.get(profile?.kind ?? '') ?? catalogueKind;
     if (!kind) return null;
     const limit = object(value.limit) ? value.limit : {}, cost = object(value.cost) ? value.cost : {};
-    const input = number(cost.input, 0), output = number(cost.output, 0), cacheRead = number(cost.cache_read, 0);
+    const rates = { input: number(cost.input, 0), output: number(cost.output, 0), cacheRead: number(cost.cache_read, 0),
+        cacheWrite: number(cost.cache_write, 0), audioInput: number(cost.input_audio, 0), audioOutput: number(cost.output_audio, 0) };
+    const speech = kind === 'tts' ? provider : undefined;
+    const price = profile?.price ?? (Object.values(rates).some(rate => rate !== undefined) ? { ...rates, unit: '1M tokens' } : undefined);
     return {
         id, name: text(value.name) || id, description: text(value.description), family: text(value.family), kind,
-        context: number(limit.context, 1), output: number(limit.output, 1),
-        price: input !== undefined && output !== undefined ? { input, output, ...(cacheRead !== undefined && { cacheRead }) } : undefined,
-        inputs: strings(object(value.modalities) ? value.modalities.input : []),
+        context: number(limit.context, 1), inputLimit: number(limit.input, 1), output: number(limit.output, 1),
+        price, inputs, outputs, source: SOURCE, catalogueRead, docs: speech?.speechDocs || docs || undefined,
+        pricingDocs: profile?.pricingDocs ?? provider.pricingDocs,
+        realtimeDocs: provider.realtimeDocs, realtimeRelease: provider.realtimeRelease,
+        apiFormat: speech?.speechFormat, endpoint: speech?.speechEndpoint,
+        freeTier: profile?.freeTier ?? (typeof value.free_tier === 'boolean' ? value.free_tier : undefined),
+        defaultVoice: profile?.defaultVoice, voices: profile?.voices, languages: profile?.languages,
         tools: value.tool_call === true, reasoning: value.reasoning === true, openWeights: value.open_weights === true,
         knowledge: text(value.knowledge), released: text(value.release_date), updated: text(value.last_updated), status: text(value.status),
     };
@@ -59,11 +87,18 @@ function model(id: string, value: unknown): CloudModel | null {
 /** models.dev reduced to the providers the Engine supports, with the fields the App shows; this is what is saved. */
 export function keepProviders(value: unknown): CloudProvider[] {
     if (!object(value)) throw new Error('Invalid provider catalogue');
+    const catalogueRead = new Date().toISOString().slice(0, 10);
     return Object.keys(SUPPORTED).flatMap(id => {
         const provider = value[id];
         if (!object(provider) || !object(provider.models)) return [];
         const api = baseUrl(id, provider);
-        const models = Object.entries(provider.models).map(([key, item]) => model(key, item)).filter((item): item is CloudModel => !!item);
+        const config = SUPPORTED[id];
+        const references = config.realtimeModels ?? [];
+        const models = Object.entries(provider.models).filter(([key]) => !references.some(reference => reference.id === key))
+            .map(([key, item]) => model(key, item, config, text(provider.doc), catalogueRead))
+            .filter((item): item is CloudModel => !!item);
+        models.push(...references.map(reference => ({ ...reference, kind: 'realtime' as const, catalogueRead,
+            realtimeDocs: config.realtimeDocs, realtimeRelease: config.realtimeRelease })));
         return api && models.length ? [{ id, name: text(provider.name) || id, api, env: strings(provider.env), doc: text(provider.doc),
             tested: SUPPORTED[id].tested === true, models }] : [];
     });
@@ -71,7 +106,8 @@ export function keepProviders(value: unknown): CloudProvider[] {
 
 export function parseProviders(value: unknown): CloudProvider[] {
     if (!Array.isArray(value) || value.length > Object.keys(SUPPORTED).length) throw new Error('Invalid provider catalogue');
-    if (!value.every(item => object(item) && isSupported(text(item.id)) && text(item.api) && Array.isArray(item.models))) {
+    if (!value.every(item => object(item) && isSupported(text(item.id)) && text(item.api) && Array.isArray(item.models)
+        && item.models.every(model => object(model) && Array.isArray(model.outputs) && typeof model.catalogueRead === 'string'))) {
         throw new Error('Invalid provider entry');
     }
     return value as CloudProvider[];

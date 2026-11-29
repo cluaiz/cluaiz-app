@@ -1,5 +1,14 @@
+import type { CloudModel } from '../../catalogue/providers';
+
+export type ProviderModelMetadata = Partial<Omit<CloudModel, 'id' | 'context' | 'kind'>>;
+export interface ProviderModelRecord { context?: number; kind?: string | null; metadata?: ProviderModelMetadata }
+
 /** A model of a provider; `model` is its full name `<provider>/<id>`, used in chat and settings. */
-export interface ProviderModel { id: string; model: string; context?: number; kind?: string }
+export interface ProviderModel extends ProviderModelRecord {
+    id: string;
+    model: string;
+    api?: { format: string; endpoint: string } | null;
+}
 
 /** A model provider saved in the Engine's providers.json; its key is never returned. */
 export interface ModelProvider {
@@ -17,8 +26,8 @@ export interface ProviderSave {
     /** The key itself; leave out (with `api_key_env`) to keep the current one */
     api_key?: string;
     api_key_env?: string;
-    /** Listed models: id → context size in tokens */
-    models?: Record<string, { context?: number }>;
+    models?: Record<string, ProviderModelRecord>;
+    model_updates?: Record<string, ProviderModelRecord | null>;
 }
 
 export interface ProviderTest { answer: string; model: string; ms: number }

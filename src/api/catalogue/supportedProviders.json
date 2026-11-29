@@ -1,8 +1,56 @@
 {
-  "openai": { "base_url": "https://api.openai.com/v1", "tested": true },
+  "openai": {
+    "base_url": "https://api.openai.com/v1", "tested": true,
+    "pricingDocs": "https://developers.openai.com/api/docs/pricing",
+    "realtimeDocs": "https://developers.openai.com/api/docs/guides/realtime",
+    "realtimeRelease": "https://openai.com/index/advancing-voice-intelligence-with-new-models-in-the-api/",
+    "realtimeModels": [{
+      "id": "gpt-realtime-2.1", "name": "GPT-Realtime-2.1", "family": "Realtime",
+      "description": "Live speech-to-speech sessions with interruptions, reasoning and tool calling.",
+      "context": 128000, "output": 32000, "inputs": ["text", "image", "audio"], "outputs": ["text", "audio"],
+      "apiFormat": "OpenAI Realtime (WebSocket or WebRTC)", "endpoint": "wss://api.openai.com/v1/realtime",
+      "tools": true, "reasoning": true, "openWeights": false, "knowledge": "2024-09-30", "released": "", "updated": "",
+      "status": "Reference", "freeTier": false,
+      "price": { "input": 4, "output": 24, "cacheRead": 0.4, "audioInput": 32, "audioOutput": 64, "audioCacheRead": 0.4, "imageInput": 5, "imageCacheRead": 0.5, "unit": "1M tokens" },
+      "source": "https://developers.openai.com/api/docs/models/gpt-realtime-2.1",
+      "docs": "https://developers.openai.com/api/docs/guides/realtime",
+      "pricingDocs": "https://developers.openai.com/api/docs/pricing"
+    }]
+  },
   "anthropic": { "base_url": "https://api.anthropic.com/v1", "tested": true },
-  "google": { "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "tested": true },
-  "groq": { "base_url": "https://api.groq.com/openai/v1", "tested": true },
+  "google": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "tested": true,
+    "pricingDocs": "https://aistudio.google.com/docs/pricing",
+    "speechDocs": "https://aistudio.google.com/docs/speech-generation",
+    "speechFormat": "Gemini speech API",
+    "models": {
+      "gemini-2.5-flash-preview-tts": { "kind": "tts", "price": { "input": 0.5, "output": 10, "unit": "1M tokens" }, "freeTier": true, "defaultVoice": "Kore" },
+      "gemini-2.5-pro-preview-tts": { "kind": "tts" },
+      "gemini-3.1-flash-tts-preview": { "kind": "tts" },
+      "gemini-3.8-flash-tts": { "kind": "tts" },
+      "gemini-3.8-flash-lite-tts": { "kind": "tts" },
+      "gemini-embedding-2": { "kind": "embedding" },
+      "gemini-embedding-001": { "kind": "embedding" }
+    }
+  },
+  "groq": {
+    "base_url": "https://api.groq.com/openai/v1", "tested": true,
+    "speechDocs": "https://console.groq.com/docs/text-to-speech/orpheus",
+    "speechFormat": "OpenAI-compatible speech",
+    "speechEndpoint": "https://api.groq.com/openai/v1/audio/speech",
+    "models": {
+      "canopylabs/orpheus-v1-english": {
+        "kind": "tts", "price": { "input": 22, "unit": "1M characters" }, "defaultVoice": "troy", "languages": ["en"],
+        "voices": ["autumn", "diana", "hannah", "austin", "daniel", "troy"], "pricingDocs": "https://console.groq.com/docs/text-to-speech/orpheus"
+      },
+      "canopylabs/orpheus-arabic-saudi": {
+        "kind": "tts", "price": { "input": 22, "unit": "1M characters" }, "defaultVoice": "abdullah", "languages": ["ar-SA"],
+        "voices": ["abdullah", "fahad", "sultan", "aisha", "fatima", "noura"], "pricingDocs": "https://console.groq.com/docs/text-to-speech/orpheus"
+      },
+      "whisper-large-v3": { "kind": "stt" },
+      "whisper-large-v3-turbo": { "kind": "stt" }
+    }
+  },
   "deepseek": { "tested": true },
   "mistral": { "base_url": "https://api.mistral.ai/v1", "tested": true },
   "openrouter": { "tested": true },

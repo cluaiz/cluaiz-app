@@ -7,24 +7,52 @@ const {keepProviders,parseProviders}=load('src/api/catalogue/providers.ts',{
   './supportedProviders.json':supported,'./public':{readPublicCatalogue(){}},
 },{URL});
 
-const chat={name:'Chat One',description:'d',tool_call:true,reasoning:true,modalities:{input:['text','image']},
+const chat={name:'Chat One',description:'d',tool_call:true,reasoning:true,modalities:{input:['text','image'],output:['text']},
   limit:{context:131072,output:8192},cost:{input:0.5,output:1.5,cache_read:0.1},release_date:'2026-01-01',status:'beta'};
 
 test('only supported providers are kept, with URL, key variable, test status and model facts',()=>{
   const kept=plain(keepProviders({
     groq:{name:'Groq',env:['GROQ_API_KEY'],doc:'https://console.groq.com/docs/models',models:{'chat-1':chat,
       whisper:{name:'Whisper',type:'transcription'},art:{name:'Art',type:'image'}}},
-    nvidia:{name:'Nvidia',api:'https://integrate.api.nvidia.com/v1/',models:{m:{name:'M'}}},
+    nvidia:{name:'Nvidia',api:'https://integrate.api.nvidia.com/v1/',models:{m:{name:'M',type:'chat'}}},
     zenmux:{name:'ZenMux',api:'https://zenmux.ai/api/v1',models:{m:{}}},
   }));
   assert.deepEqual(kept.map(p=>[p.id,p.api,p.tested]),[['groq','https://api.groq.com/openai/v1',true],['nvidia','https://integrate.api.nvidia.com/v1',false]]);
   const groq=kept[0];
   assert.deepEqual(groq.env,['GROQ_API_KEY']);
   assert.deepEqual(groq.models.map(m=>[m.id,m.kind]),[['chat-1','chat'],['whisper','stt']]);
-  assert.deepEqual(groq.models[0].price,{input:0.5,output:1.5,cacheRead:0.1});
+  assert.deepEqual(groq.models[0].price,{input:0.5,output:1.5,cacheRead:0.1,unit:'1M tokens'});
   assert.equal(groq.models[0].context,131072);
   assert.deepEqual(groq.models[0].inputs,['text','image']);
+  assert.deepEqual(groq.models[0].outputs,['text']);
   assert.equal(kept[1].models[0].price,undefined);
+});
+
+test('speech, embeddings and realtime audio do not enter the text Chat category', () => {
+  const speech = { type: 'chat', modalities: { input: ['text'], output: ['audio'] } };
+  const [groq] = plain(keepProviders({ groq: { models: {
+    'canopylabs/orpheus-v1-english': speech,
+    search: { type: 'embedding', modalities: { input: ['text', 'image', 'pdf'], output: ['embedding'] } },
+    live: { modalities: { input: ['audio', 'text'], output: ['audio', 'text'] } },
+    music: { modalities: { input: ['text'], output: ['audio'] } },
+    unknown: {},
+  } } }));
+  assert.deepEqual(groq.models.map(model => model.kind), ['tts', 'embedding']);
+  assert.deepEqual(groq.models[0].price, { input: 22, unit: '1M characters' });
+  assert.deepEqual(groq.models[1].outputs, ['embedding']);
+});
+
+test('OpenAI Realtime is a reference with separate audio and image prices', () => {
+  const [openai] = plain(keepProviders({ openai: { models: {
+    'gpt-realtime-2.1': { type: 'chat', modalities: { input: ['text'], output: ['text'] } },
+  } } }));
+  assert.equal(openai.models.length, 1);
+  const [reference] = openai.models;
+  assert.equal(reference.kind, 'realtime');
+  assert.deepEqual(reference.outputs, ['text', 'audio']);
+  assert.equal(reference.price.audioOutput, 64);
+  assert.equal(reference.price.imageInput, 5);
+  assert.match(reference.endpoint, /^wss:\/\//);
 });
 
 test('a saved list from before the filter is refused, so it is read again',()=>{

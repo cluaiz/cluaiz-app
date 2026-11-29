@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { providersApi, type ModelProvider } from '../../api/engine/providers';
+import { providerCatalogue, type CloudProvider } from '../../api/catalogue/providers';
 import { errorMessage } from '../../api/client/errors';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from '../../features/extensions/toolkitNavigation';
 
 interface ProvidersState {
     providers: ModelProvider[];
+    catalogue: CloudProvider[];
     loading: boolean;
     error: string | null;
     /** The provider open in the Toolkit's content pane; `NEW_PROVIDER` opens the add form */
@@ -29,6 +31,7 @@ const selectedFromUrl = () => { const value = toolkitParam('provider'); return v
 /** The Engine's model providers; the Engine's providers.json is the only source of providers and keys. */
 export const useProvidersStore = create<ProvidersState>()(persist((set) => ({
     providers: [],
+    catalogue: [],
     loading: false,
     error: null,
     selected: selectedFromUrl(),
@@ -38,7 +41,13 @@ export const useProvidersStore = create<ProvidersState>()(persist((set) => ({
         set({ loading: true, error: null });
         try {
             const providers = await providersApi.list();
-            if (read === reads) set({ providers, loading: false });
+            if (read !== reads) return;
+            set({ providers, loading: false });
+            if (providers.some(provider => provider.models.some(model => !model.kind))) {
+                void providerCatalogue.list().then(result => {
+                    if (read === reads) set({ catalogue: result.data });
+                }).catch(() => { /* Untyped entries stay out of the chat picker. */ });
+            }
         } catch (failure) {
             if (read === reads) set({ error: errorMessage(failure), loading: false });
         }
@@ -54,15 +63,18 @@ export const useProvidersStore = create<ProvidersState>()(persist((set) => ({
 export const isProviderModel = (id: string | null | undefined, providers: ModelProvider[]) =>
     Boolean(id && providers.some(item => id.startsWith(`${item.name}/`)));
 
-/** Chat models of every provider, for model pickers. A model listed without a kind is a chat model. */
-export const providerChatModels = (providers: ModelProvider[]) =>
-    providers.flatMap(item => item.models.filter(model => !model.kind || model.kind === 'chat')
-        .map(model => ({ ...model, provider: item.name })));
+/** Only the saved kind or an exact catalogue match can identify a chat model. */
+export const providerChatModels = (providers: ModelProvider[], catalogue: CloudProvider[]) =>
+    providers.flatMap(provider => {
+        const known = catalogue.find(entry => entry.id === provider.name && entry.api === provider.base_url);
+        return provider.models.filter(model => (model.kind ?? known?.models.find(entry => entry.id === model.id)?.kind) === 'chat')
+            .map(model => ({ ...model, provider: provider.name }));
+    });
 
 /** The model a chat request runs on: the chosen provider model while it is still listed, else the Engine's chat model. */
 export function chatRequestModel(engineModel: string | null | undefined): string | undefined {
-    const { chatModel, providers } = useProvidersStore.getState();
-    const listed = chatModel && providerChatModels(providers).some(model => model.model === chatModel);
+    const { chatModel, providers, catalogue } = useProvidersStore.getState();
+    const listed = chatModel && providerChatModels(providers, catalogue).some(model => model.model === chatModel);
     return (listed ? chatModel : engineModel) || undefined;
 }
 

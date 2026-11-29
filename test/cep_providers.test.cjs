@@ -24,6 +24,9 @@ test('save checks name and URL before sending, and the answer must be the same p
   const h=setup(body=>{sent=plain(body.params);return reply(body,{provider:provider()});});
   await h.providersApi.save({name:'mock',base_url:' http://127.0.0.1:8099/v1 ',api_key:'k',models:{'mock-chat':{context:8192}}});
   assert.deepEqual(sent,{name:'mock',base_url:'http://127.0.0.1:8099/v1',api_key:'k',models:{'mock-chat':{context:8192}}});
+  const model_updates = { speech: { kind: 'tts', metadata: { inputs: ['text'], outputs: ['audio'] } }, obsolete: null };
+  await h.providersApi.save({ name: 'mock', base_url: 'http://127.0.0.1:8099/v1', model_updates });
+  assert.deepEqual(sent.model_updates, model_updates);
   await assert.rejects(h.providersApi.save({name:'bad name',base_url:'http://x'}),{statusText:'INVALID_PROVIDER_INPUT'});
   await assert.rejects(h.providersApi.save({name:'mock',base_url:'ftp://x'}),{statusText:'INVALID_PROVIDER_INPUT'});
   await assert.rejects(setup(body=>reply(body,{provider:provider({name:'other'})})).providersApi.save({name:'mock',base_url:'http://x'}),{statusText:'INVALID_PROVIDER_RESPONSE'});
@@ -42,6 +45,7 @@ test('a chosen provider model is sent only while it is still listed',async()=>{
   const localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
   const store=load('src/store/cloud/useProvidersStore.ts',{zustand:require('zustand'),'zustand/middleware':require('zustand/middleware'),
     '../../api/engine/providers':providers,'../../api/client/errors':load('src/api/client/errors.ts',{}),
+    '../../api/catalogue/providers':{providerCatalogue:{list:async()=>({data:[]})}},
     '../../features/extensions/toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){},onToolkitHistory(){}}},{localStorage,window:{localStorage}});
   store.useProvidersStore.getState().setChatModel('mock/mock-chat');
   assert.equal(store.chatRequestModel('local-model'),'local-model','not listed until providers are read');
@@ -50,4 +54,9 @@ test('a chosen provider model is sent only while it is still listed',async()=>{
   assert.equal(store.isProviderModel('mock/mock-chat',store.useProvidersStore.getState().providers),true);
   store.useProvidersStore.getState().setChatModel(null);
   assert.equal(store.chatRequestModel('local-model'),'local-model');
+  const models = [{ id: 'legacy-chat', kind: null }, { id: 'legacy-speech', kind: null }, { id: 'typed-speech', kind: 'tts' }, { id: 'unknown' }];
+  const saved = provider({ models });
+  const catalogue = [{ id: 'mock', api: saved.base_url, models: [{ id: 'legacy-chat', kind: 'chat' }, { id: 'legacy-speech', kind: 'tts' }] }];
+  assert.deepEqual(plain(store.providerChatModels([saved], catalogue)).map(model => model.id), ['legacy-chat']);
+  assert.equal(store.providerChatModels([{ ...saved, base_url: 'https://example.com/v1' }], catalogue).length, 0);
 });
