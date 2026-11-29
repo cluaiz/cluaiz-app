@@ -295,6 +295,48 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     </div>
                 )}
 
+                {/* Mouse users: the same pin / archive / hold-to-delete actions on row hover (touch keeps the swipe) */}
+                {!selectMode && !isEditing && !isDrawerVisible && (
+                    <div
+                        className="hidden [@media(hover:hover)_and_(pointer:fine)]:flex absolute inset-y-0 right-0 z-20 items-center gap-0.5 px-2 bg-[var(--bg-tertiary)] opacity-0 pointer-events-none group-hover/row:opacity-100 group-hover/row:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-opacity"
+                        onClick={(e) => e.stopPropagation()}
+                        onContextMenu={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => onTogglePin(chat.id)}
+                            className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                            title={chat.pinned ? 'Unpin' : 'Pin'}
+                            aria-label={chat.pinned ? 'Unpin' : 'Pin'}
+                        >
+                            <Icons.Pin className={`w-3.5 h-3.5 ${chat.pinned ? 'fill-current rotate-45' : ''}`} />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => onToggleArchive(chat.id)}
+                            className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                            title={chat.archived ? 'Restore' : 'Archive'}
+                            aria-label={chat.archived ? 'Restore' : 'Archive'}
+                        >
+                            <Icons.Archive className="w-3.5 h-3.5" />
+                        </button>
+                        <div className="w-6 h-6 flex items-stretch" title="Hold to delete">
+                            <HoldButton
+                                {...DANGER_HOLD}
+                                radius={6}
+                                size="sm"
+                                icon={<Icons.Trash2 className="w-3.5 h-3.5" />}
+                                doneIcon={<Icons.Trash2 className="w-3.5 h-3.5" />}
+                                doneLabel={<></>}
+                                onHold={() => onDeleteChat(chat.id)}
+                                className="h-full! w-full! px-0! border-0"
+                            >
+                                <></>
+                            </HoldButton>
+                        </div>
+                    </div>
+                )}
+
                 {/* Right Content: Pin/Status on TOP, Timestamp on BOTTOM */}
                 <div className={`flex flex-col items-end justify-between shrink-0 self-stretch py-0.5 gap-1.5 ${chat.archived ? 'opacity-60' : ''}`}>
                     {/* Top Row: Pin indicator & Streaming animation */}
