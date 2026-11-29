@@ -7,7 +7,14 @@ import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { toast } from '../../components/ui/toast';
 import { AuditLogSection } from './EngineMaintenance';
-const { Key, Copy, Check, Trash2, Shield, Eye, EyeOff, Loader2 } = AnimatedIcons;
+const { Key, Copy, Check, Trash2, Shield, Eye, EyeOff, Loader2, LockOpen, Box, Lock } = AnimatedIcons;
+
+/** One icon per agent security mode: open lock = full access, box = sandbox, closed lock = strict */
+const MODE_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+    full_access: LockOpen,
+    sandboxed: Box,
+    strict: Lock,
+};
 
 interface ModalConfig {
     title: string;
@@ -208,32 +215,36 @@ export function SecuritySettings() {
                         const isSelected = permissions?.agent_security_mode === item.id;
                         const isCardPending = pendingMode === item.id || (isSelected && Boolean(pendingKeys['agent_security_mode']));
                         const isAnyModePending = pendingMode !== null || Boolean(pendingKeys['agent_security_mode']);
+                        const ModeIcon = MODE_ICONS[item.id] ?? Shield;
                         return (
                             <button
                                 key={item.id}
                                 type="button"
                                 disabled={isAnyModePending || !isEngineOnline}
                                 onClick={() => handleSelectSecurityMode(item.id)}
-                                className={`p-4 rounded-xl border text-left flex flex-col justify-between gap-3 transition-all cursor-pointer disabled:opacity-60 ${
+                                className={`p-4 rounded-xl border text-left flex flex-col justify-start gap-2 min-w-0 transition-all cursor-pointer disabled:opacity-60 ${
                                     isSelected
                                         ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] shadow-sm'
                                         : 'bg-[var(--bg-primary)]/40 border-[var(--border-color)] hover:border-[var(--accent-color)]/40'
                                 }`}
                             >
-                                <div className="flex items-center justify-between w-full">
-                                    <span className={`text-xs font-bold flex items-center gap-1.5 ${isSelected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>
-                                        {item.title}
+                                <div className="flex items-center justify-between gap-2 w-full min-w-0">
+                                    <span className={`text-xs font-bold flex items-center gap-2 min-w-0 ${isSelected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>
+                                        <span className={`w-7 h-7 shrink-0 rounded-lg flex items-center justify-center ${isSelected ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'}`}>
+                                            <ModeIcon size={15} />
+                                        </span>
+                                        <span className="truncate">{item.title}</span>
                                         {isCardPending && (
                                             <Loader2 size={12} className="animate-spin text-[var(--accent-color)]" />
                                         )}
                                     </span>
                                     {item.default && (
-                                        <span className="text-px-9 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
+                                        <span className="shrink-0 text-px-9 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
                                             Default
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-px-11 text-[var(--text-muted)] leading-relaxed">
+                                <p className="text-px-11 text-[var(--text-muted)] leading-relaxed line-clamp-3" title={item.summary}>
                                     {item.summary}
                                 </p>
                             </button>
