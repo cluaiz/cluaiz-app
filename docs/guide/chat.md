@@ -106,7 +106,8 @@ Some models (for example Qwen3) "think" before they answer: they write their rea
 - After the answer, the block folds to "Thought for 2.9s". Click it to read the reasoning again.
 
 Important: the effort you choose is not only for this chat. The App saves it in the Engine as the default, so
-every chat (and other programs that use the same Engine) gets it until you change it again. Models that do not
+every chat (and other programs that use the same Engine without choosing their own effort) gets it until you
+change it again. Models that do not
 think ignore this button.
 
 ## Attach a file

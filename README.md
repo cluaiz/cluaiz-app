@@ -73,7 +73,7 @@ each one.
 
 ### Settings
 
-Engine and model slots, llama.cpp and ONNX inference options, embedding settings, project files and memory,
+Engine and model slots, llama.cpp and ONNX inference options, where embedding models fit in memory, project files and memory,
 the prompts the Engine sends to models, security and API tokens, notifications and shortcuts.
 
 ### Themes and layout
