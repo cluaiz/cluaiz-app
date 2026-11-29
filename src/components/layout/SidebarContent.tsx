@@ -65,11 +65,12 @@ const DockIconButton: React.FC<DockIconButtonProps> = ({
                 }}
                 // Fixed 36x36 tile so every rail button is the same square. Active is a filled tile plus a
                 // side line at the rail edge (owner, 2026-11-28), not only the accent colour: a grey or white
-                // accent alone could not be told apart.
-                className={`relative w-9 h-9 shrink-0 flex items-center justify-center rounded-lg transition-colors active:scale-95 cursor-pointer ${
+                // accent alone could not be told apart. Idle icons also use the main text colour (white on dark,
+                // dark on light): the muted grey looked faded (owner, 2026-11-29).
+                className={`relative w-9 h-9 shrink-0 flex items-center justify-center rounded-lg transition-colors active:scale-95 cursor-pointer text-[var(--text-primary)] ${
                     isActive
-                        ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
-                        : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                        ? 'bg-[var(--bg-tertiary)]'
+                        : 'hover:bg-[var(--bg-tertiary)]'
                 } ${className}`}
             >
                 {isActive && (
@@ -99,7 +100,7 @@ const ExpandSidebarButton: React.FC<{
             onMouseEnter={triggerProps.onMouseEnter}
             onMouseLeave={triggerProps.onMouseLeave}
             // Same 36x36 tile as the rail buttons below it.
-            className="w-9 h-9 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all duration-200 cursor-pointer flex items-center justify-center animate-scale-in"
+            className="w-9 h-9 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-all duration-200 cursor-pointer flex items-center justify-center animate-scale-in"
         >
             {sidebarPosition === 'left' ? (
                 <Icons.PanelLeftOpen ref={iconRef} className="w-5 h-5" size={20} />
