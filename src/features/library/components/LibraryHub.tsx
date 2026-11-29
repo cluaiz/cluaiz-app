@@ -339,10 +339,14 @@ export const LibraryHub: React.FC = () => {
             <ConfirmationModal
                 open={Boolean(assetToDelete)}
                 title="Delete from Library"
-                message={`Are you sure you want to remove "${assetToDelete?.name}"? It will be removed from ${assetToDelete && assetToDelete.usages.length > 1
-                    ? `all ${assetToDelete.usages.length} conversations where it was attached`
-                    : 'the chat message history'
-                    }.`}
+                message={(() => {
+                    // usages has one entry per message, so count the chats, not the messages
+                    const chatCount = new Set(assetToDelete?.usages.map(u => u.sessionId) ?? []).size;
+                    return `Are you sure you want to remove "${assetToDelete?.name}"? It will be removed from ${chatCount > 1
+                        ? `all ${chatCount} chats where it was attached`
+                        : 'the chat where it was attached'
+                        }.`;
+                })()}
                 confirmText="Delete"
                 cancelText="Cancel"
                 isDestructive={true}
