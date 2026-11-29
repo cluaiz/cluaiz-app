@@ -37,6 +37,15 @@ const PANEL_SHADOWS = {
  */
 const INSIDE_SHADOW = "after:content-[''] after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:z-40 after:shadow-[var(--panel-shadow)]";
 
+/**
+ * The Islands frame colour: the sidebar colour with a little of the text colour mixed in. Light themes take
+ * 10%; dark themes only 4%, because 10% of a light text colour turned the dark frame visibly grey (owner,
+ * 2026-11-29: "dark mode mein frame bahut grey"). Also used by the Islands preview tile.
+ */
+export function islandsFrame(dark: boolean): string {
+    return `color-mix(in srgb, var(--bg-secondary) ${dark ? 96 : 90}%, var(--text-primary) ${dark ? 4 : 10}%)`;
+}
+
 export function usePanelStyle() {
     const style = useThemeStore(state => state.panelStyle);
     const body = useThemeStore(state => state.panelBodyShade);
@@ -54,10 +63,8 @@ export function usePanelStyle() {
         frameStyle['--bg-secondary'] = shade('--theme-bg-secondary', sidebar);
         panelStyle['--bg-secondary'] = 'var(--theme-bg-secondary)';
     }
-    // Islands: the frame (title bar and the gaps) is a step darker than the sidebar card, so both cards stand out
-    frameStyle['--frame-bg'] = islands
-        ? 'color-mix(in srgb, var(--bg-secondary) 90%, var(--text-primary) 10%)'
-        : 'var(--bg-secondary)';
+    // Islands: the frame (title bar and the gaps) is a step off the sidebar card, so the cards stand out
+    frameStyle['--frame-bg'] = islands ? islandsFrame(dark) : 'var(--bg-secondary)';
     if (shadow !== 'none') frameStyle['--panel-shadow'] = PANEL_SHADOWS[shadow][dark ? 'dark' : 'light'];
     const shadowClass = shadow === 'inside' ? INSIDE_SHADOW : shadow === 'outside' ? 'shadow-[var(--panel-shadow)]' : '';
     // Bordered uses its own line, not --border-color, so "Borders: None" cannot make the panel edge vanish

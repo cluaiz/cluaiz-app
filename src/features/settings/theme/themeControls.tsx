@@ -1,4 +1,5 @@
-import type { PanelStyle } from '../../../store/ui/useThemeStore';
+import { isThemeDark, useThemeStore, type PanelStyle } from '../../../store/ui/useThemeStore';
+import { islandsFrame } from '../../../core/panelStyle';
 import React from 'react';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 const { Check } = AnimatedIcons;
@@ -174,9 +175,12 @@ export function OptionTile({ label, active, onClick, children }: {
     );
 }
 
-/** Pictures for the panel style tiles, drawn with the current theme's colours */
-/** A small picture of one panel style (Settings > Theme > Panel style), drawn in the current theme */
+/**
+ * A small picture of one panel style (Settings > Theme > Panel style), drawn in the current theme. Islands
+ * shows its three cards (icon rail, sidebar panel, body) as the App draws them.
+ */
 export function PanelPreview({ variant }: { variant: PanelStyle }) {
+    const dark = useThemeStore(state => isThemeDark(state.theme));
     const line = (width: string) => <div className="h-[3px] rounded-full bg-[var(--text-muted)]/60" style={{ width }} />;
     const rounded = variant !== 'flat';
     const islands = variant === 'islands';
@@ -184,9 +188,14 @@ export function PanelPreview({ variant }: { variant: PanelStyle }) {
         ? 'rounded-lg border border-[color-mix(in_srgb,var(--text-primary)_16%,transparent)]'
         : 'rounded-lg shadow-[0_1px_4px_rgba(0,0,0,0.25)]';
     return (
-        <div className={cn('absolute inset-0 flex', rounded && 'p-1.5 gap-1.5',
-            islands ? 'bg-[color-mix(in_srgb,var(--bg-secondary)_90%,var(--text-primary)_10%)]' : rounded ? 'bg-[var(--bg-secondary)]' : '')}>
-            <div className={cn('w-[28%] p-1.5 flex flex-col gap-1',
+        <div className={cn('absolute inset-0 flex', rounded && 'p-1.5 gap-1.5', !islands && rounded && 'bg-[var(--bg-secondary)]')}
+            style={islands ? { background: islandsFrame(dark) } : undefined}>
+            {islands && (
+                <div className={cn('w-[9%] py-1.5 flex flex-col items-center gap-1.5 bg-[var(--bg-secondary)]', edge)}>
+                    {[0, 1, 2].map(i => <div key={i} className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]/60" />)}
+                </div>
+            )}
+            <div className={cn(islands ? 'w-[24%]' : 'w-[28%]', 'p-1.5 flex flex-col gap-1',
                 islands ? cn('bg-[var(--bg-secondary)]', edge) : rounded ? '' : 'bg-[var(--bg-secondary)] border-r border-[var(--border-color)]')}>
                 {line('80%')}{line('60%')}{line('70%')}
             </div>

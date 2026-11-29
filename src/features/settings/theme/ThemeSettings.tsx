@@ -131,6 +131,35 @@ export function ThemeSettings() {
                     >
                         <CodeSample />
                     </ThemeRow>
+                    {/* Light and glow belong to the look of the theme, so they sit in this card (owner, 2026-11-29) */}
+                    {/* Night light is a warm tint for white backgrounds, so it is offered on light themes only */}
+                    {!isDark && (
+                        <>
+                            <ThemeRow
+                                icon={SunDim}
+                                title="Night light"
+                                description="Warm, yellow tint over the light theme so white areas are easier on the eyes."
+                                control={<><ValueBadge>{nightLight}%</ValueBadge><ResetChip label="Off" active={nightLight === 0} onClick={() => setNightLight(0)} /></>}
+                            >
+                                <ElasticSlider min={0} max={100} step={1} value={nightLight} onChange={setNightLight} />
+                            </ThemeRow>
+                            <ThemeRow
+                                icon={Clock}
+                                title="Only from 7 PM to 7 AM"
+                                description="Night light turns on by itself in these hours, at the strength above."
+                                onClick={() => setNightLightAuto(!nightLightAuto)}
+                                control={<Switch label="Only from 7 PM to 7 AM" checked={nightLightAuto} onChange={setNightLightAuto} />}
+                            />
+                        </>
+                    )}
+                    <ThemeRow
+                        icon={Sparkles}
+                        title="Dashboard glow tint"
+                        description="Strength of the soft background glow on the dashboard."
+                        control={<><ValueBadge>{bgGlowOpacity}%</ValueBadge><ResetChip label="None" active={bgGlowOpacity === 0} onClick={() => setBgGlowOpacity(0)} /></>}
+                    >
+                        <ElasticSlider min={0} max={100} step={1} value={bgGlowOpacity} onChange={setBgGlowOpacity} />
+                    </ThemeRow>
                 </div>
             </SettingSection>
 
@@ -170,7 +199,8 @@ export function ThemeSettings() {
                         title="Panel style"
                         description="How the sidebar and the main area sit in the window."
                     >
-                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 max-w-3xl">
+                        {/* Full row width, like the theme cards above (owner, 2026-11-29: the tiles were too small) */}
+                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                             {PANEL_STYLES.map(option => (
                                 <OptionTile key={option.id} label={option.label} active={panelStyle === option.id} onClick={() => setPanelStyle(option.id)}>
                                     <PanelPreview variant={option.id} />
@@ -232,39 +262,6 @@ export function ThemeSettings() {
                         description="Size of the whole App, 50% to 150%. Shortcuts: Ctrl +, Ctrl -, Ctrl 0."
                         control={<ZoomControl className={cn(CONTROL_FRAME, 'px-1')} />}
                     />
-                </ThemeRows>
-            </SettingSection>
-
-            <SettingSection title="Light and glow">
-                <ThemeRows>
-                    {/* Night light is a warm tint for white backgrounds, so it is offered on light themes only */}
-                    {!isDark && (
-                        <>
-                            <ThemeRow
-                                icon={SunDim}
-                                title="Night light"
-                                description="Warm, yellow tint over the light theme so white areas are easier on the eyes."
-                                control={<><ValueBadge>{nightLight}%</ValueBadge><ResetChip label="Off" active={nightLight === 0} onClick={() => setNightLight(0)} /></>}
-                            >
-                                <ElasticSlider min={0} max={100} step={1} value={nightLight} onChange={setNightLight} />
-                            </ThemeRow>
-                            <ThemeRow
-                                icon={Clock}
-                                title="Only from 7 PM to 7 AM"
-                                description="Night light turns on by itself in these hours, at the strength above."
-                                onClick={() => setNightLightAuto(!nightLightAuto)}
-                                control={<Switch label="Only from 7 PM to 7 AM" checked={nightLightAuto} onChange={setNightLightAuto} />}
-                            />
-                        </>
-                    )}
-                    <ThemeRow
-                        icon={Sparkles}
-                        title="Dashboard glow tint"
-                        description="Strength of the soft background glow on the dashboard."
-                        control={<><ValueBadge>{bgGlowOpacity}%</ValueBadge><ResetChip label="None" active={bgGlowOpacity === 0} onClick={() => setBgGlowOpacity(0)} /></>}
-                    >
-                        <ElasticSlider min={0} max={100} step={1} value={bgGlowOpacity} onChange={setBgGlowOpacity} />
-                    </ThemeRow>
                 </ThemeRows>
             </SettingSection>
 
