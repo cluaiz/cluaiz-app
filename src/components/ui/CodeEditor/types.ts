@@ -9,6 +9,8 @@ export interface CodeEditorProps {
     language?: CodeEditorLanguage;
     placeholder?: string;
     readOnly?: boolean;
+    /** Show the "Ask AI" button over a selection. Only the project editor (IDE) turns it on; API bodies, previews and settings do not */
+    askAi?: boolean;
     height?: string | number;
     minHeight?: string | number;
     maxHeight?: string | number;

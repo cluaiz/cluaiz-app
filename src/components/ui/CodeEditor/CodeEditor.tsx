@@ -14,6 +14,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     onChange,
     language = 'json',
     readOnly = false,
+    askAi = false,
     height = '100%',
     minHeight = 240,
     className = '',
@@ -52,6 +53,9 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState<boolean>(false);
     const [cursorPosition, setCursorPosition] = useState<{ line: number; column: number }>({ line: 1, column: 1 });
     const [selectedLength, setSelectedLength] = useState<number>(0);
+    // Read inside the Monaco listener, which is set up once on mount
+    const askAiRef = useRef(askAi);
+    askAiRef.current = askAi;
     const [floatingAiAction, setFloatingAiAction] = useState<{ x: number; y: number; text: string; lineRange: string } | null>(null);
 
     // Language States
@@ -119,13 +123,20 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
         });
 
         // Listen for selection changes
+        // Settled after the mouse stops: updating React state on every move of a drag re-rendered the
+        // editor mid-drag, and a long selection stuck after a line or two (owner, 2026-11-29)
+        let selectionTimer: number | undefined;
         const disposableSelection = editor.onDidChangeCursorSelection((e: any) => {
+            window.clearTimeout(selectionTimer);
+            selectionTimer = window.setTimeout(() => onSelectionSettled(e), 120);
+        });
+        const onSelectionSettled = (e: any) => {
             const model = editor.getModel();
             if (model) {
                 const text = model.getValueInRange(e.selection);
                 setSelectedLength(text.length);
 
-                if (text.trim().length > 0) {
+                if (askAiRef.current && text.trim().length > 0) {
                     const startLine = e.selection.startLineNumber;
                     const endLine = e.selection.endLineNumber;
                     const lineRange = startLine === endLine ? `L${startLine}` : `L${startLine}-L${endLine}`;
@@ -145,7 +156,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                     setFloatingAiAction(null);
                 }
             }
-        });
+        };
 
         const disposableScroll = editor.onDidScrollChange(() => {
             setFloatingAiAction(null);
@@ -172,6 +183,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
             disposableMarkers.dispose();
             disposableCursor.dispose();
             disposableSelection.dispose();
+            window.clearTimeout(selectionTimer);
             disposableScroll.dispose();
             if (disposableContextMenu) {
                 disposableContextMenu.dispose();
@@ -774,7 +786,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
             />}
 
             {/* Floating Selection "Ask AI" Action Popover */}
-            {floatingAiAction && (
+            {askAi && floatingAiAction && (
                 <div
                     className="fixed z-[100] -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 flex items-center gap-1 backdrop-blur-md"
                     style={{ left: floatingAiAction.x, top: floatingAiAction.y }}
@@ -795,7 +807,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             }));
                             setFloatingAiAction(null);
                         }}
-                        className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--accent-color)] text-white hover:opacity-90 transition-all cursor-pointer shadow-xs"
+                        className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all cursor-pointer shadow-xs"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Ask AI ({floatingAiAction.lineRange})</span>

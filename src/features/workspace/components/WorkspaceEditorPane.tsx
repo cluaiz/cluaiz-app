@@ -768,6 +768,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                             language={activeFile.language}
                                             filePath={fullFilePath}
                                             fileName={activeFile.name}
+                                            askAi
                                             onChange={(newVal) => updateFileContent(activeFile.path, newVal)}
                                             height="100%"
                                             className="h-full border-0 rounded-none shadow-none"
