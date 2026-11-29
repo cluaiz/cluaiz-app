@@ -78,7 +78,7 @@ the prompts the Engine sends to models, security and API tokens, notifications a
 
 ### Themes and layout
 
-11 themes (dark, light and a few louder ones), 4 panel styles (Flat, Floating, Islands, Bordered), accent
+8 themes (4 dark, 4 light), 4 panel styles (Flat, Floating, Islands, Bordered), accent
 colours, fonts, text size, code colours and a night light. The layout works from a 300 px wide window: phones
 get one pane at a time with a Back bar, tablets get the sidebar as a drawer, and the desktop layout stays as
 it is.
