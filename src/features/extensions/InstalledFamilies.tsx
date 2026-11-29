@@ -1,4 +1,5 @@
-import { MessageSquare, Sparkles } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import type { PublicModel } from '../../api/catalogue/models';
 import { modelsApi } from '../../api/engine/models/models.api';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
@@ -9,6 +10,7 @@ import { catalogueImage, groupInstalled } from './catalogueView';
 import { AccordionGroup, AccordionItem } from '../../components/ui/Accordion';
 import { useFolds } from './DirectoryRow';
 import { useModelCatalogueStore } from './modelCatalogueStore';
+const { MessageSquare, Sparkles } = AnimatedIcons;
 
 const OTHER = 'Other models';
 
@@ -46,10 +48,10 @@ export function InstalledFamilies({ installed, models, query }: { installed: Mod
                     selected={!!model && selectedModel?.id === model.id}
                     onClick={() => { if (model) openFamily(model.family, model); }}
                     action={<button type="button" onClick={() => void chatWith(entry)} title="Select model and open Chat"
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)] text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer shrink-0">
+                        className="flex items-center gap-1 px-2 py-1 rounded-lg text-px-10 font-semibold bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)] text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer shrink-0">
                         <MessageSquare size={11} /> Chat
                     </button>}>
-                    <span className="truncate text-[11px] leading-tight">{model?.name ?? formatModelTag(entry.id)}</span>
+                    <span className="truncate text-px-11 leading-tight">{model?.name ?? formatModelTag(entry.id)}</span>
                 </AccordionItem>)}
             </AccordionGroup>;
         })}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Languages, Search, X, Check, Globe } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import {
     getSpeakerLanguages,
@@ -7,6 +7,7 @@ import {
     languageLabel,
     MAX_SPEAKER_LANGUAGES,
 } from '../../services/audio/speakerLanguages';
+const { Languages, Search, X, Check, Globe } = AnimatedIcons;
 
 interface SttLanguageSelectorProps {
     modelId: string;
@@ -89,11 +90,11 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                     <div>
                         <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                             <span>Recognized Spoken Languages</span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                            <span className="text-px-10 font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                 {chosen.length === 0 ? 'All (Auto-Detect)' : `${chosen.length}/${MAX_SPEAKER_LANGUAGES} selected`}
                             </span>
                         </div>
-                        <p className="text-[11px] text-[var(--text-muted)]">
+                        <p className="text-px-11 text-[var(--text-muted)]">
                             Microphone prioritizes these languages during speech recognition. Leave empty for all.
                         </p>
                     </div>
@@ -103,7 +104,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                     <button
                         type="button"
                         onClick={() => update([])}
-                        className="text-[11px] text-[var(--text-muted)] hover:text-red-400 transition-colors cursor-pointer"
+                        className="text-px-11 text-[var(--text-muted)] hover:text-red-400 transition-colors cursor-pointer"
                     >
                         Clear All
                     </button>
@@ -154,7 +155,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                                     key={code}
                                     type="button"
                                     onClick={() => toggle(code)}
-                                    className={`px-2 py-1 rounded-md text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer border ${
+                                    className={`px-2 py-1 rounded-md text-px-11 font-medium transition-all flex items-center gap-1 cursor-pointer border ${
                                         isSelected
                                             ? 'bg-[var(--accent-color)] text-white border-[var(--accent-color)] shadow-sm'
                                             : 'bg-[var(--bg-primary)]/70 text-[var(--text-secondary)] border-[var(--border-color)] hover:border-[var(--accent-color)]/50 hover:bg-[var(--bg-tertiary)]'

@@ -7,8 +7,10 @@ import { ModelInspectorModal } from './ModelInspectorModal';
 import { TtsVoiceSelector } from './TtsVoiceSelector';
 import { SttLanguageSelector } from './SttLanguageSelector';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
-import { Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
+const { Loader2 } = AnimatedIcons;
 
 const DESC_CONTEXT: Record<string, string> = {
     'Auto': 'When a chat outgrows the context, the oldest turns are left out automatically: only as much as needed.',
@@ -54,10 +56,11 @@ export function EngineSettings() {
     const overallHealth = getOverallHealth(alerts);
 
     useEffect(() => {
-        if (fetchStatus === 'idle') {
-            initEngineSettings();
-        }
-    }, [fetchStatus, initEngineSettings]);
+        void initEngineSettings();
+    }, [initEngineSettings]);
+
+    const cloudOptions = (ids?: string[]): DropdownOption[] => (ids ?? []).map(id => ({ value: id, label: `${id} · Cloud` }));
+    const cloudVectorOptions = [{ value: '', label: 'Use installed embedding model' }, ...cloudOptions(permissions?.available_cloud_embedding_models)];
 
     if (fetchStatus === 'loading' || fetchStatus === 'idle') {
         return (
@@ -90,6 +93,7 @@ export function EngineSettings() {
     const resolveModel = (id?: string): InstalledModelDetail | undefined => {
         if (!id) return undefined;
         if (installedModelsMap[id]) return installedModelsMap[id];
+        if (permissions.available_cloud_tts_models?.includes(id) || permissions.available_cloud_stt_models?.includes(id)) return undefined;
         const lower = id.toLowerCase();
         const found = Object.values(installedModelsMap).find(m =>
             m.id.toLowerCase() === lower ||
@@ -120,7 +124,7 @@ export function EngineSettings() {
     };
 
     // ── Model Options for the 5 Dedicated Slots (Exact Developer Hub Parity) ──
-    const chatModelOptions: DropdownOption[] = useMemo(() => {
+    const chatModelOptions: DropdownOption[] = (() => {
         const list: DropdownOption[] = [{ value: '', label: 'None (Unloaded)' }];
         const models = permissions.available_chat_models?.length
             ? permissions.available_chat_models
@@ -132,9 +136,9 @@ export function EngineSettings() {
             if (!list.find(o => o.value === id)) list.push({ value: id, label: id });
         });
         return list;
-    }, [permissions.available_chat_models, installedModelsMap]);
+    })();
 
-    const vectorModelOptions: DropdownOption[] = useMemo(() => {
+    const vectorModelOptions: DropdownOption[] = (() => {
         const list: DropdownOption[] = [{ value: '', label: 'None (Unloaded)' }];
         const models = permissions.available_vector_models?.length
             ? permissions.available_vector_models
@@ -146,9 +150,9 @@ export function EngineSettings() {
             if (!list.find(o => o.value === id)) list.push({ value: id, label: id });
         });
         return list;
-    }, [permissions.available_vector_models, installedModelsMap]);
+    })();
 
-    const ingestModelOptions: DropdownOption[] = useMemo(() => {
+    const ingestModelOptions: DropdownOption[] = (() => {
         const list: DropdownOption[] = [{ value: '', label: 'None (Unloaded)' }];
         const models = permissions.available_vision_ingest_models?.length
             ? permissions.available_vision_ingest_models
@@ -160,9 +164,9 @@ export function EngineSettings() {
             if (!list.find(o => o.value === id)) list.push({ value: id, label: id });
         });
         return list;
-    }, [permissions.available_vision_ingest_models, installedModelsMap]);
+    })();
 
-    const ttsModelOptions: DropdownOption[] = useMemo(() => {
+    const ttsModelOptions: DropdownOption[] = (() => {
         const list: DropdownOption[] = [{ value: '', label: 'None (Unloaded)' }];
         const models = permissions.available_tts_models?.length
             ? permissions.available_tts_models
@@ -174,9 +178,9 @@ export function EngineSettings() {
             if (!list.find(o => o.value === id)) list.push({ value: id, label: id });
         });
         return list;
-    }, [permissions.available_tts_models, installedModelsMap]);
+    })();
 
-    const sttModelOptions: DropdownOption[] = useMemo(() => {
+    const sttModelOptions: DropdownOption[] = (() => {
         const list: DropdownOption[] = [{ value: '', label: 'None (Unloaded)' }];
         const models = permissions.available_stt_models?.length
             ? permissions.available_stt_models
@@ -188,7 +192,7 @@ export function EngineSettings() {
             if (!list.find(o => o.value === id)) list.push({ value: id, label: id });
         });
         return list;
-    }, [permissions.available_stt_models, installedModelsMap]);
+    })();
 
     // ── Active Selected IDs for each slot ──
     const currentChatId = permissions.chat_models?.text || '';
@@ -270,7 +274,7 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between gap-6 w-full">
                                 <div className="flex flex-col flex-1 min-w-0 pr-4">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Chat Model</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Primary conversational LLM & Multimodal Chat VLM loaded into memory.
                                     </span>
                                 </div>
@@ -300,7 +304,7 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between gap-6 w-full">
                                 <div className="flex flex-col flex-1 min-w-0 pr-4">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Embedding & Vector Model</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Unified multimodal dense vector embedding model for semantic retrieval and search.
                                     </span>
                                 </div>
@@ -322,6 +326,16 @@ export function EngineSettings() {
                                     onInspect={() => setInspectingModel(currentVectorModel)}
                                 />
                             )}
+                            {Boolean(permissions.available_cloud_embedding_models?.length) && <div className="flex items-center justify-between gap-6">
+                                <div className="flex flex-col">
+                                    <span className="text-sm font-bold">Cloud Embeddings API Default</span>
+                                    <span className="text-xs text-[var(--text-muted)]">Used for Embeddings API requests without a model.</span>
+                                </div>
+                                <CustomDropdown options={cloudVectorOptions} className="w-[340px] shrink-0"
+                                    value={permissions.active_slots?.cloud_embed_slot?.model_id ?? ''}
+                                    onChange={value => updateModelSlot('cloud_vector', value)}
+                                    disabled={Boolean(pendingKeys.slot_cloud_vector)} />
+                            </div>}
                         </div>
 
                         {/* 3. Document & Ingest Model Slot */}
@@ -329,7 +343,7 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between gap-6 w-full">
                                 <div className="flex flex-col flex-1 min-w-0 pr-4">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Document & Ingest Model</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Specialized document OCR, table extraction, and spatial vision model.
                                     </span>
                                 </div>
@@ -358,13 +372,13 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between gap-6 w-full">
                                 <div className="flex flex-col flex-1 min-w-0 pr-4">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Text-To-Speech (TTS) Model</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Neural voice synthesis and speech generation model.
                                     </span>
                                 </div>
                                 <div className="w-[340px] shrink-0 flex justify-end">
                                     <CustomDropdown
-                                        options={ttsModelOptions}
+                                        options={[...ttsModelOptions, ...cloudOptions(permissions.available_cloud_tts_models)]}
                                         value={currentTtsId}
                                         onChange={(v) => updateModelSlot('tts', v)}
                                         placeholder="Select Text-to-Speech (TTS) Model..."
@@ -374,15 +388,8 @@ export function EngineSettings() {
                                     />
                                 </div>
                             </div>
-                            {currentTtsId && currentTtsModel && (
-                                <>
-                                    <ModelInfoCard
-                                        model={currentTtsModel}
-                                        onInspect={() => setInspectingModel(currentTtsModel)}
-                                    />
-                                    <TtsVoiceSelector modelId={currentTtsId} />
-                                </>
-                            )}
+                            {currentTtsModel && <ModelInfoCard model={currentTtsModel} onInspect={() => setInspectingModel(currentTtsModel)} />}
+                            {currentTtsId && <TtsVoiceSelector modelId={currentTtsId} />}
                         </div>
 
                         {/* 5. Speech-To-Text (STT) Model Slot */}
@@ -390,13 +397,13 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between gap-6 w-full">
                                 <div className="flex flex-col flex-1 min-w-0 pr-4">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Speech-To-Text (STT) Model</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Automatic speech recognition (ASR) and audio transcription model.
                                     </span>
                                 </div>
                                 <div className="w-[340px] shrink-0 flex justify-end">
                                     <CustomDropdown
-                                        options={sttModelOptions}
+                                        options={[...sttModelOptions, ...cloudOptions(permissions.available_cloud_stt_models)]}
                                         value={currentSttId}
                                         onChange={(v) => updateModelSlot('stt', v)}
                                         placeholder="Select Speech-to-Text (STT) Model..."
@@ -406,15 +413,8 @@ export function EngineSettings() {
                                     />
                                 </div>
                             </div>
-                            {currentSttId && currentSttModel && (
-                                <>
-                                    <ModelInfoCard
-                                        model={currentSttModel}
-                                        onInspect={() => setInspectingModel(currentSttModel)}
-                                    />
-                                    <SttLanguageSelector modelId={currentSttId} />
-                                </>
-                            )}
+                            {currentSttModel && <ModelInfoCard model={currentSttModel} onInspect={() => setInspectingModel(currentSttModel)} />}
+                            {currentSttId && <SttLanguageSelector modelId={currentSttId} />}
                         </div>
                     </SettingSection>
                     <TasksSection />
@@ -467,7 +467,7 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col max-w-sm">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">VRAM Safety Buffer</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Reserved GPU memory margin to guarantee 0% OOM crashes.
                                     </span>
                                 </div>
@@ -514,7 +514,7 @@ export function EngineSettings() {
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col max-w-sm">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">CPU RAM Safety Buffer</span>
-                                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Reserved System RAM headroom for OS and background applications.
                                     </span>
                                 </div>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
+const { Loader2 } = AnimatedIcons;
 
 interface EditorLoadingSkeletonProps {
     fileName?: string;
@@ -18,18 +19,18 @@ export const EditorLoadingSkeleton: React.FC<EditorLoadingSkeletonProps> = ({ fi
             <div className="h-7 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 flex items-center justify-between text-[var(--text-muted)]">
                 <div className="flex items-center gap-2">
                     <Loader2 className="w-3.5 h-3.5 text-[var(--accent-color)] animate-spin" />
-                    <span className="text-[11px] text-[var(--text-primary)]">
+                    <span className="text-px-11 text-[var(--text-primary)]">
                         Loading {fileName || 'file'}...
                     </span>
                 </div>
-                <span className="text-[10px] text-[var(--text-muted)] font-mono">Syncing disk</span>
+                <span className="text-px-10 text-[var(--text-muted)] font-mono">Syncing disk</span>
             </div>
 
             {/* Shimmer Lines */}
             <div className="p-4 space-y-2.5 overflow-hidden animate-pulse">
                 {skeletonLines.map((widthClass, idx) => (
                     <div key={idx} className="flex items-center gap-4">
-                        <span className="w-6 text-right text-[11px] text-[var(--text-muted)]/50 select-none">
+                        <span className="w-6 text-right text-px-11 text-[var(--text-muted)]/50 select-none">
                             {idx + 1}
                         </span>
                         <div className={`h-3.5 rounded bg-[var(--border-color)]/60 ${widthClass}`} />

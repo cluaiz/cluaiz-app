@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { Button } from '../../../components/ui/Button';
@@ -8,6 +8,7 @@ import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { ApiArchitectureCanvas } from './ApiArchitectureCanvas';
 import { appendArchitectureReveal, architecturePathContains, architectureView, availableArchitectureScenarios, buildArchitectureGraph, type ArchitectureReveal } from '../utils/architectureGraph';
 import type { ApiEndpoint } from '../types';
+const { ArrowLeft, ArrowRight, ChevronRight, Search, X } = AnimatedIcons;
 
 /** Selection, retained expansions and viewport are independent. Only the existing editor executes requests. */
 export const ApiArchitectureLanding: React.FC = () => {
@@ -83,7 +84,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                     className="max-w-36 shrink-0 truncate rounded px-1.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-color)] focus-visible:outline focus-visible:outline-[var(--accent-color)]">{crumb.title}</button>
             </React.Fragment>)}
         </nav>
-        <span role="status" className="text-[10px] text-[var(--text-muted)]">{isLoadingData ? 'Loading…' : graph.count + ' APIs'}</span>
+        <span role="status" className="text-px-10 text-[var(--text-muted)]">{isLoadingData ? 'Loading…' : graph.count + ' APIs'}</span>
         <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 pr-4" data-architecture-search-controls>
             <div className="min-w-0 shrink-0" style={{ width: 'clamp(180px, 22vw, 260px)', maxWidth: '100%' }}>
                 <Input aria-label="Search architecture APIs" value={query}
@@ -92,7 +93,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                     placeholder="Search APIs · Enter to reveal" leftIcon={<Search size={13} />} sizeVariant="sm" />
             </div>
             {query && <>
-                <span role="status" className="text-[10px] text-[var(--text-secondary)]">{view.matches} matches</span>
+                <span role="status" className="text-px-10 text-[var(--text-secondary)]">{view.matches} matches</span>
                 <Button variant="ghost" size="icon" aria-label="Previous API match" disabled={!view.matches} onClick={() => nextMatch(-1)}><ArrowLeft size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Next API match" disabled={!view.matches} onClick={() => nextMatch(1)}><ArrowRight size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Clear graph search" onClick={() => { setQuery(''); setMatchIndex(-1); }}><X size={13} /></Button>
@@ -101,7 +102,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                 placeholder="Examples" options={[{ value: '', label: 'Examples' }, ...scenarios.map(item => ({ value: item.id,
                     label: item.title + (item.available ? '' : ' · unavailable'), description: 'Explanation only · no request executes' }))]} /></div>
             {scenario && <>
-                <span className="text-[10px] text-[var(--text-secondary)]">{scenario.available ? 'Example ' + (stepIndex + 1) + '/' + scenario.steps.length : 'APIs unavailable'}</span>
+                <span className="text-px-10 text-[var(--text-secondary)]">{scenario.available ? 'Example ' + (stepIndex + 1) + '/' + scenario.steps.length : 'APIs unavailable'}</span>
                 <Button variant="ghost" size="icon" aria-label="Previous example step" disabled={!scenario.available || !stepIndex} onClick={() => showStep(scenarioId, stepIndex - 1)}><ArrowLeft size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Next example step" disabled={!scenario.available || stepIndex === scenario.steps.length - 1} onClick={() => showStep(scenarioId, stepIndex + 1)}><ArrowRight size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Exit example" onClick={() => chooseScenario('')}><X size={13} /></Button>

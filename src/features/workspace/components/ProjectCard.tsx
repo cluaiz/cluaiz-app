@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { FolderGit2, ArrowUpRight, CheckCircle2, FileCode, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
+const { FolderGit2, ArrowUpRight, CheckCircle2, FileCode, Loader2 } = AnimatedIcons;
 
 interface ProjectCardProps {
     id: string;
@@ -44,7 +45,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ id, name, description,
                     </div>
                     <div>
                         <h4 className="text-sm font-bold text-[var(--text-primary)] leading-tight">{name}</h4>
-                        <span className="text-[11px] text-[var(--text-muted)]">{fileList.length} files generated</span>
+                        <span className="text-px-11 text-[var(--text-muted)]">{fileList.length} files generated</span>
                     </div>
                 </div>
 

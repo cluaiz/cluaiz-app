@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import type { FlowSummary } from '../../../api/engine/automation';
@@ -10,6 +10,7 @@ import { matchesStatus, runsToday, sortFlows, type SortBy, type StatusFilter } f
 import { FolderTree, type FolderPick } from '../folders/FolderTree';
 import { folderTree } from '../folders/flowFolders';
 import type { FlowRun } from '../../../api/engine/automation';
+const { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } = AnimatedIcons;
 
 const STATUS = [{ value: 'all', label: 'All statuses' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }, { value: 'problems', label: 'Needs attention' }];
 const SORT = [{ value: 'updated', label: 'Recently updated' }, { value: 'last_run', label: 'Last run' }, { value: 'name', label: 'Name' }];
@@ -82,7 +83,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
             </div>}
 
             <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-                <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
+                <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-4 py-2.5 text-px-11 font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
                     <input type="checkbox" checked={allShownPicked} aria-label="Select all shown"
                         onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())}
                         className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]" />

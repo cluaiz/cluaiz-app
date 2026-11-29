@@ -1,3 +1,5 @@
+import type { AppTheme } from '../store/ui/useThemeStore';
+
 export interface ThemeVariables {
     name: string;
     class: string;
@@ -79,16 +81,94 @@ export const THEMES: Record<string, ThemeVariables> = {
     classic: {
         name: 'Light Classic',
         class: 'theme-classic',
+        // Warm paper tones (cream background, brown-grey text), so it is clearly different from the cool
+        // blue-grey Light Modern; before 2026-11-29 the two were near-identical whites.
         properties: {
-            '--bg-primary': '#ffffff',
-            '--bg-secondary': '#f4f4f5',
-            '--bg-tertiary': '#e4e4e7',
-            '--border-color': '#d4d4d8',
-            '--accent-color': '#0284c7',
-            '--accent-glow': 'rgba(2, 132, 199, 0.15)',
-            '--text-primary': '#18181b',
-            '--text-secondary': '#27272a',
-            '--text-muted': '#71717a',
+            '--bg-primary': '#fbf8f1',
+            '--bg-secondary': '#f4eee2',
+            '--bg-tertiary': '#ebe2d0',
+            '--border-color': '#dccfb8',
+            '--accent-color': '#b45309',
+            '--accent-glow': 'rgba(180, 83, 9, 0.15)',
+            '--text-primary': '#2b2420',
+            '--text-secondary': '#4a3f36',
+            '--text-muted': '#85776a',
+            '--radius-base': '8px',
+            '--font-family': 'system-ui, -apple-system, sans-serif',
+            '--border-style': 'solid',
+            '--glow-effect': 'none',
+        },
+    },
+    midnight: {
+        name: 'Midnight Blue',
+        class: 'theme-midnight',
+        properties: {
+            '--bg-primary': '#0b1120',
+            '--bg-secondary': '#111a2e',
+            '--bg-tertiary': '#17223a',
+            '--border-color': '#243149',
+            '--accent-color': '#3b82f6',
+            '--accent-glow': 'rgba(59, 130, 246, 0.25)',
+            '--text-primary': '#e6edf7',
+            '--text-secondary': '#c3cede',
+            '--text-muted': '#8693a8',
+            '--radius-base': '8px',
+            '--font-family': 'system-ui, -apple-system, sans-serif',
+            '--border-style': 'solid',
+            '--glow-effect': 'none',
+        },
+    },
+    graphite: {
+        name: 'Graphite',
+        class: 'theme-graphite',
+        properties: {
+            '--bg-primary': '#1c1c1e',
+            '--bg-secondary': '#232325',
+            '--bg-tertiary': '#2c2c2f',
+            '--border-color': '#3a3a3d',
+            '--accent-color': '#a1a1aa',
+            '--accent-glow': 'rgba(161, 161, 170, 0.2)',
+            '--text-primary': '#ececee',
+            '--text-secondary': '#cfcfd3',
+            '--text-muted': '#97979d',
+            '--radius-base': '8px',
+            '--font-family': 'system-ui, -apple-system, sans-serif',
+            '--border-style': 'solid',
+            '--glow-effect': 'none',
+        },
+    },
+    mint: {
+        name: 'Soft Mint',
+        class: 'theme-mint',
+        properties: {
+            '--bg-primary': '#f4faf7',
+            '--bg-secondary': '#e9f4ee',
+            '--bg-tertiary': '#dcede4',
+            '--border-color': '#c3dccf',
+            '--accent-color': '#0f766e',
+            '--accent-glow': 'rgba(15, 118, 110, 0.15)',
+            '--text-primary': '#12302a',
+            '--text-secondary': '#2e4a43',
+            '--text-muted': '#5f7a72',
+            '--radius-base': '8px',
+            '--font-family': 'system-ui, -apple-system, sans-serif',
+            '--border-style': 'solid',
+            '--glow-effect': 'none',
+        },
+    },
+    rose: {
+        name: 'Soft Rose',
+        class: 'theme-rose',
+        properties: {
+            '--bg-primary': '#fdf6f7',
+            '--bg-secondary': '#f8ecee',
+            '--bg-tertiary': '#f1dfe3',
+            '--border-color': '#e6cbd1',
+            '--accent-color': '#be185d',
+            '--accent-glow': 'rgba(190, 24, 93, 0.15)',
+            '--text-primary': '#33191f',
+            '--text-secondary': '#53333b',
+            '--text-muted': '#8a6a71',
             '--radius-base': '8px',
             '--font-family': 'system-ui, -apple-system, sans-serif',
             '--border-style': 'solid',
@@ -152,4 +232,19 @@ export const THEMES: Record<string, ThemeVariables> = {
             '--glow-effect': 'none',
         },
     },
+};
+
+/** Themes offered in Settings, dark ones first (cyberpunk, matrix and pixel stay in the code but are not offered) */
+export const THEME_CHOICES: AppTheme[] = ['dark', 'oled', 'midnight', 'graphite', 'light', 'classic', 'mint', 'rose'];
+
+/** Accents offered on each theme's card, chosen to sit well on that theme's background (first = its default) */
+export const THEME_ACCENTS: Record<string, string[]> = {
+    dark: ['#4f46e5', '#0d9488', '#2563eb', '#e11d48', '#d97706', '#ffffff'],
+    oled: ['#ffffff', '#22c55e', '#3b82f6', '#ef4444', '#f59e0b', '#a855f7'],
+    midnight: ['#3b82f6', '#06b6d4', '#8b5cf6', '#ec4899', '#f59e0b', '#e2e8f0'],
+    graphite: ['#a1a1aa', '#f97316', '#10b981', '#6366f1', '#f43f5e', '#fafafa'],
+    light: ['#2563eb', '#0f766e', '#6d28d9', '#be185d', '#b45309', '#000000'],
+    classic: ['#b45309', '#7c2d12', '#15803d', '#1d4ed8', '#9f1239', '#292524'],
+    mint: ['#0f766e', '#15803d', '#0369a1', '#7c3aed', '#c2410c', '#111827'],
+    rose: ['#be185d', '#9f1239', '#7c3aed', '#0f766e', '#c2410c', '#1f2937'],
 };

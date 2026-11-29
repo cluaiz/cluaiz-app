@@ -1,12 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    Archive, 
-    MessageSquare, 
-    Check,
-    Heart
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { Bot as AnimatedBot } from '../../animate-ui/icons/bot';
+const { Archive, MessageSquare, Check, Heart } = AnimatedIcons;
 
 interface FilterDropdownProps {
     isOpen: boolean;
@@ -62,11 +58,11 @@ export function FilterDropdown({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-48 bg-zinc-950/95 border border-white/10 shadow-2xl p-1.5 z-50 rounded-2xl backdrop-blur-md ${
+                    className={`absolute top-full mt-1.5 w-48 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl p-1.5 z-50 rounded-2xl backdrop-blur-md ${
                         align === 'right' ? 'right-2' : 'left-2'
                     }`}
                 >
-                    <div className="text-[10px] font-black text-zinc-500 dark:text-zinc-500 uppercase tracking-[0.2em] px-3 py-2 select-none">
+                    <div className="text-px-10 font-black text-[var(--text-muted)]  uppercase tracking-[0.2em] px-3 py-2 select-none">
                         Advanced Filters
                     </div>
                     <div className="space-y-0.5 max-h-80 overflow-y-auto custom-scrollbar">
@@ -82,7 +78,7 @@ export function FilterDropdown({
                                     className={`w-full text-left px-3 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-between group cursor-pointer border border-transparent ${
                                         isActive
                                             ? "bg-[var(--accent-color)]/10 border-[var(--accent-color)]/20 text-[var(--accent-color)] font-extrabold"
-                                            : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                                            : "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 hover:text-[var(--text-primary)]"
                                     }`}
                                 >
                                     <div className="flex items-center gap-2.5 min-w-0">
@@ -91,13 +87,13 @@ export function FilterDropdown({
                                                 <Icon 
                                                     size={14} 
                                                     animate={isActive}
-                                                    className={isActive ? "text-[var(--accent-color)]" : "text-zinc-500 group-hover:text-zinc-300"} 
+                                                    className={isActive ? "text-[var(--accent-color)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"} 
                                                 />
                                             ) : (
                                                 <Icon 
                                                     size={14} 
                                                     className={`transition-colors ${
-                                                        isActive ? "text-[var(--accent-color)]" : "text-zinc-500 group-hover:text-zinc-300"
+                                                        isActive ? "text-[var(--accent-color)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
                                                     }`} 
                                                 />
                                             )}

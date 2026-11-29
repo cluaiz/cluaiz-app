@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { CalendarDays, Check, CheckCircle2, Copy, Download, FileText, Layers, Loader2, Pause, Play, ScrollText, Terminal, Trash2, X, type LucideIcon } from 'lucide-react';
+import type { IconComponent as LucideIcon } from '../../components/animate-ui/icons';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { isCompanion, modelInstallReference, modelReadme, packagesUnknown, variantTag, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { HoldButton } from '../../components/HoldButton/HoldButton';
@@ -13,6 +14,7 @@ import { chooseModelVariant, installedModelForVariant } from './catalogueView';
 import type { CachedHardwareProfile } from './hardwareRecommendation';
 import { useCatalogue } from './useCatalogue';
 import { useModelDownloadStore } from './modelDownloadStore';
+const { CalendarDays, Check, CheckCircle2, Copy, Download, FileText, Layers, Loader2, Pause, Play, ScrollText, Terminal, Trash2, X } = AnimatedIcons;
 
 interface Props {
   model: PublicModel;
@@ -149,7 +151,7 @@ export function ModelPackagePanel(props: Props) {
           <CustomDropdown floating className="w-full [&_button]:min-w-0" value={variant?.id} onChange={choose}
             options={packages.map(item => quantChoice(model, item, installedIds.has(item.id)))} />
         </div> : variant && <span className="px-1 text-sm font-semibold text-[var(--text-primary)]">{variant.quant}</span>}
-        {variant && <span className="rounded-full border border-[var(--border-color)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">{variant.format.toUpperCase()}</span>}
+        {variant && <span className="rounded-full border border-[var(--border-color)] px-2 py-0.5 font-mono text-px-11 text-[var(--text-secondary)]">{variant.format.toUpperCase()}</span>}
         {variant && variant.bytes > 0 && <span className="text-sm text-[var(--text-secondary)]">{size}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-2 border-[var(--border-color)] sm:border-l sm:pl-3">

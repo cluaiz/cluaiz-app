@@ -80,6 +80,10 @@ flowchart LR
   the normal Chat label applies. `ModelLoadCard.tsx` shows the actual activity as it arrives
   and retains it on the answer with the final placement report. Consecutive weights updates
   for an attempt share one row, and absent steps are omitted.
+  The collapsed summary shows the outcome, time and placement. The expanded card groups installed
+  model metadata, active context, hardware placement and the numbered load activity. Placement distinguishes
+  measured VRAM from planned memory, list RAM experts separately from full layers, and show
+  SSD only when the plan uses disk streaming.
   Run `node --test test/cep_model_load_ui.test.cjs` to check the label against Engine event sequences.
 - **approvals.ts, components/ApprovalTabs.tsx, components/PermissionApprovalCard.tsx:**
   a waiting call is a card above the input (Approve, Allow in chat, Reject); the chat notes
@@ -141,6 +145,8 @@ the messages after it; the earlier messages stay visible but are no longer sent.
 "Compact now" in the context popover, or on its own when an answer leaves the context
 `AUTO_COMPACT_PERCENT` (80%) full and at least 4 messages came after the last compaction
 (`ChatWorkspace`). A failed compaction leaves the full conversation in use.
+The summary request may take up to 5 minutes (`COMPACT_TIMEOUT_MS`): the HTTP client's 10-second default
+cut every longer summary ("Request timed out after 10000ms", owner report 2026-11-29).
 
 ## Chat top bar, settings window, approvals and live system
 
@@ -163,8 +169,8 @@ The approval button in the input (`ChatApprovalPicker`) sets this chat's `approv
 (`chat_security_mode`, commit 8906e9d4) never lets a chat be looser than the mode in Settings, so two chats or
 two users on one Engine do not share it.
 
-Live system use sits under the input beside the context meter (`SystemStatusPopover`, opened by hover or
-click like the context popover): RAM and VRAM in percent, each GPU, and the loaded model's plan, from
+The Chat footer currently shows the context meter. The disabled `SystemStatusPopover` beside it
+can show RAM and VRAM in percent, each GPU, and the loaded model's plan, from
 `system.live` and `system.ps` every 2 s (`useLiveSystem`) in three modes: Always, While open (default),
 Off. The popover shows the time the App last received a successful reading. That timestamp
 describes the App response, since the Engine can return its startup RAM and VRAM sample on
@@ -191,3 +197,17 @@ put search in a popup; the owner wanted it in the header, opened from the menu, 
 
 Moving a chat to a project is not in the menu yet: the projects store is another task's work that is not
 committed.
+
+## Sources, spoken word and reply marks
+
+- **Sources** (`SourcesList`, `utils/toolSources.ts`): under an answer, one fixed-height card (84px) per web
+  page its tool calls returned. Any object with an http(s) `url` in a call's JSON result counts, so no tool
+  name is listed; a result cut short still gives its complete `"url"` fields. The logo is the tool's
+  `favicon` or the site's own `/favicon.ico` (no third-party icon service), with the first letter until it
+  loads; a banner shows only when the tool gives `image`. The web-search plugin returns title, url and
+  snippet only today, so no banners yet.
+- **Spoken word** (`components/ui/speechHighlight.ts`): the answer inside `[data-speech-root]` is read as one
+  text; each spoken sentence is searched after the previous one, and only its n-th word is marked, with the
+  CSS Custom Highlight API. The old per-paragraph search marked repeated words ("the") in several places.
+- **Reply mark** (`utils/textRange.ts`): the quoted text becomes one Range across bold, code and paragraph
+  breaks and is marked for 2.2 seconds; Copy or Reply on a selection also clears the selection.

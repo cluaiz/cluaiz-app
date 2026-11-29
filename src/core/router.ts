@@ -38,6 +38,8 @@ export const VALID_SETTINGS_TABS: SettingsTabId[] = [
     'help'
 ];
 
+import { releaseFeatures } from './releaseFeatures';
+
 export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'toolkit' | 'library' | 'extensions';
 
 export interface RouteState {
@@ -120,8 +122,8 @@ export function parseCurrentRoute(): RouteState {
         view = 'extensions';
     } else if (pathname.includes('/notebook') || hash.includes('/notebook')) {
         view = 'notebook';
-    } else if (pathname.includes('/automation')) {
-        view = 'automation';
+    } else if (pathname === '/automation' || pathname.startsWith('/automation/')) {
+        view = releaseFeatures.automation ? 'automation' : 'chat';
     } else if (pathname.includes('/apis')) {
         view = 'apis';
     } else if (pathname.includes('/toolkit')) {
@@ -205,6 +207,7 @@ export function pushSettingsRoute(tab: SettingsTabId, replace: boolean = false):
  * Preserves view-specific query params (e.g. ?c= on chat, ?endpoint/&method/&tab on apis, ?section/... on toolkit).
  */
 export function pushViewRoute(view: MainViewId, replace: boolean = false): void {
+    if (view === 'automation' && !releaseFeatures.automation) return;
     if (typeof window === 'undefined') return;
     try {
         const url = new URL(window.location.href);

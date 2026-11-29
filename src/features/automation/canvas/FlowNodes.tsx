@@ -1,12 +1,13 @@
 import { memo } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { CheckCircle2, CircleSlash, Loader2, PauseCircle, Play, Plus, SkipForward, TriangleAlert, XCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { NODE_SIZE } from '../model/layout';
 import type { StepData, TriggerData } from '../model/flowGraph';
 import type { InsertAt } from '../model/flowDoc';
 import { sameInsert, useCanvas, type StepStatus } from './canvasContext';
+const { CheckCircle2, CircleSlash, Loader2, PauseCircle, Play, Plus, SkipForward, TriangleAlert, XCircle } = AnimatedIcons;
 
 const STATUS: Record<StepStatus, { icon: typeof Play; className: string; ring: string; label: string }> = {
     succeeded: { icon: CheckCircle2, className: 'text-green-400', ring: 'border-green-500/60', label: 'Succeeded' },
@@ -33,7 +34,7 @@ function Problems({ id }: { id: string }) {
     if (!problems?.length) return null;
     const errors = problems.filter(problem => problem.severity === 'error').length;
     return <Tooltip className="!absolute -top-2 -right-2" title={errors ? `${errors} problem${errors === 1 ? '' : 's'}` : 'Warnings'} subtitle={problems.map(problem => problem.message).join('\n')}>
-        <span className={`flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold bg-[var(--bg-primary)] ${
+        <span className={`flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-px-10 font-semibold bg-[var(--bg-primary)] ${
             errors ? 'border-red-500/60 text-red-400' : 'border-amber-500/60 text-amber-400'}`}>
             <TriangleAlert className="w-3 h-3" />{problems.length}
         </span>
@@ -54,7 +55,7 @@ function useRing(id: string) {
 
 function ReviewPill({ mark }: { mark?: keyof typeof REVIEW }) {
     if (!mark) return null;
-    return <span className={`absolute -top-2 left-3 rounded-full border bg-[var(--bg-primary)] px-1.5 text-[9px] leading-4 font-semibold ${REVIEW[mark].pill}`}>{REVIEW[mark].label}</span>;
+    return <span className={`absolute -top-2 left-3 rounded-full border bg-[var(--bg-primary)] px-1.5 text-px-9 leading-4 font-semibold ${REVIEW[mark].pill}`}>{REVIEW[mark].label}</span>;
 }
 
 function StatusMark({ status }: { status?: StepStatus }) {
@@ -77,21 +78,21 @@ export const StepNode = memo(({ id, data, selected }: NodeProps<Node<StepData>>)
             <KindIcon view={view} />
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] truncate">{view.label}</span>
+                    <span className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)] truncate">{view.label}</span>
                     <StatusMark status={status} />
                 </div>
-                <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight mt-0.5">{data.title}</div>
-                {data.detail && <div className="text-[11px] font-mono text-[var(--text-muted)] truncate mt-0.5">{data.detail}</div>}
+                <div className="text-px-13 font-semibold text-[var(--text-primary)] truncate leading-tight mt-0.5">{data.title}</div>
+                {data.detail && <div className="text-px-11 font-mono text-[var(--text-muted)] truncate mt-0.5">{data.detail}</div>}
             </div>
         </div>
         {data.marks.length > 0 && <div className="absolute left-3 right-3 bottom-1.5 flex gap-1 overflow-hidden">
-            {data.marks.map(mark => <span key={mark} className="shrink-0 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-color)] px-1.5 text-[9px] leading-4 text-[var(--text-secondary)]">{mark}</span>)}
+            {data.marks.map(mark => <span key={mark} className="shrink-0 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-color)] px-1.5 text-px-9 leading-4 text-[var(--text-secondary)]">{mark}</span>)}
         </div>}
         {branches.length ? branches.map((outlet, index) => {
             const left = `${((index + 1) / (branches.length + 1)) * 100}%`;
             return <div key={outlet.id}>
                 <Handle type="source" id={outlet.id} position={Position.Bottom} style={{ left }} />
-                <span className={`absolute top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-[9px] leading-4 bg-[var(--bg-primary)] pointer-events-none ${
+                <span className={`absolute top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border px-1.5 text-px-9 leading-4 bg-[var(--bg-primary)] pointer-events-none ${
                     outlet.tone === 'loop' ? 'border-orange-500/40 text-orange-400' : 'border-[var(--border-color)] text-[var(--text-secondary)]'}`} style={{ left }}>
                     {outlet.label}
                 </span>
@@ -111,11 +112,11 @@ export const TriggerNode = memo(({ id, data, selected }: NodeProps<Node<TriggerD
         <div className="flex items-center gap-3 h-full pl-3 pr-3">
             <KindIcon view={view} />
             <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="flex items-center gap-1.5 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Trigger{data.off && <span className="rounded bg-[var(--bg-tertiary)] px-1 normal-case tracking-normal">off</span>}
                 </div>
-                <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{data.title}</div>
-                {data.detail && <div className="text-[11px] font-mono text-[var(--text-muted)] truncate">{data.detail}</div>}
+                <div className="text-px-13 font-semibold text-[var(--text-primary)] truncate">{data.title}</div>
+                {data.detail && <div className="text-px-11 font-mono text-[var(--text-muted)] truncate">{data.detail}</div>}
             </div>
         </div>
         <Handle type="source" position={Position.Bottom} />
@@ -125,7 +126,7 @@ export const TriggerNode = memo(({ id, data, selected }: NodeProps<Node<TriggerD
 
 /** Where a flow without triggers starts, and where its failure steps start */
 export const StartNode = memo(({ data }: NodeProps<Node<{ label: string }>>) =>
-    <div className="h-full flex items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[11px] font-medium text-[var(--text-secondary)]"
+    <div className="h-full flex items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-px-11 font-medium text-[var(--text-secondary)]"
         style={NODE_SIZE.start}>
         <Play className="w-3.5 h-3.5 text-[var(--accent-color)]" />{data.label}
         <Handle type="source" position={Position.Bottom} isConnectable={false} />

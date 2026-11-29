@@ -3,6 +3,8 @@ import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useShortcutStore, bindingsMatch, parseKeyboardEvent } from '../../store/ui/useShortcutStore';
 import { ResizableSidebar } from './ResizableSidebar';
 import { TitleBar } from './TitleBar';
+import { useThemeStore, isThemeDark } from '../../store/ui/useThemeStore';
+import { usePanelStyle } from '../../core/panelStyle';
 
 interface AppShellProps {
     sidebarContent?: React.ReactNode;
@@ -23,6 +25,26 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
         rightPanelOpen
     } = useLayoutStore();
 
+    // Night light: a warm layer multiplied over the whole window on light themes only (dark themes do not glare)
+    const nightLightLevel = useThemeStore(state => (isThemeDark(state.theme) ? 0 : state.nightLight));
+    const nightLightAuto = useThemeStore(state => state.nightLightAuto);
+    const { floating, panelClass, panelStyle, frameStyle } = usePanelStyle();
+    // Auto: only from 19:00 to 07:00; the clock is read again every minute
+    const [hour, setHour] = React.useState(() => new Date().getHours());
+    useEffect(() => {
+        if (!nightLightAuto) return;
+        const timer = window.setInterval(() => setHour(new Date().getHours()), 60_000);
+        return () => window.clearInterval(timer);
+    }, [nightLightAuto]);
+    const nightLight = !nightLightAuto || hour >= 19 || hour < 7 ? nightLightLevel : 0;
+
+    // The icon rail is always visible: a "hidden sidebar" saved by an older version becomes a closed panel.
+    useEffect(() => {
+        if (!useLayoutStore.getState().sidebarOpen) {
+            useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: true, sidebarPeeked: false });
+        }
+    }, [sidebarOpen]);
+
     // 1. Dynamic Keyboard Shortcut Listener
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -35,8 +57,9 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
             const getBinding = useShortcutStore.getState().getBindingForAction;
 
             if (bindingsMatch(currentBinding, getBinding('hideSidebar'))) {
+                // The icon rail always stays; this opens or closes the panel next to it.
                 e.preventDefault();
-                toggleSidebar();
+                toggleSidebarCollapsed();
                 setSidebarPeeked(false);
                 return;
             }
@@ -77,7 +100,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
     // 2. Mouse Move Edge Detection (<= 5px to peek, > width + 40px to hide)
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
-            const currentWidth = sidebarCollapsed ? 68 : sidebarWidth;
+            const currentWidth = sidebarCollapsed ? 52 : sidebarWidth;
 
             // If sidebar is fully hidden, check if cursor is near the edge to peek
             if (!sidebarOpen) {
@@ -142,30 +165,45 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
         );
     };
 
+    // frameStyle (Sidebar shade) is set on the root, not on the row below, so the title bar takes the same colour
+    // as the sidebar and the frame; the main panel puts the theme colour back for its own content
     return (
-        <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-all-theme font-[family-name:var(--font-family)] select-none relative">
+        <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-all-theme font-[family-name:var(--font-family)] select-none relative" style={frameStyle}>
             <TitleBar />
+            {nightLight > 0 && (
+                <div
+                    aria-hidden="true"
+                    // Above everything, menus and popups included (some use z-index 100000), so the whole window is
+                    // tinted; at z 9999 popups stayed untinted and looked like another theme (owner, 2026-11-29)
+                    className="fixed inset-0 pointer-events-none z-[2147483647]"
+                    // Multiply keeps text and colours readable and only takes blue out of the light areas.
+                    style={{ background: `rgba(255, 170, 80, ${(nightLight / 100) * 0.25})`, mixBlendMode: 'multiply' }}
+                />
+            )}
             
-            <div className="flex flex-1 w-full min-h-0 relative">
+            <div className={`flex flex-1 w-full min-h-0 relative ${floating ? 'bg-[var(--bg-secondary)]' : ''}`}>
                 {/* Conditional Layout Arrangement */}
                 {sidebarPosition === 'left' && renderSidebar()}
                 {sidebarPosition === 'right' && renderRightPanel()}
 
             {/* Central Workspace Canvas */}
-            <main className="flex-1 flex flex-col min-w-0 bg-[var(--bg-primary)] relative overflow-hidden">
+            {/* Floating: the main area is a rounded panel set into the window (Settings > Theme > Panel style) */}
+            <main
+                className={`flex-1 flex flex-col min-w-0 bg-[var(--bg-primary)] relative overflow-hidden ${
+                    floating ? `my-2 ${panelClass} ${sidebarPosition === 'right' ? 'ml-2' : 'mr-2'}` : ''
+                }`}
+                style={panelStyle}
+            >
                 {mainContent}
             </main>
 
                 {sidebarPosition === 'left' && renderRightPanel()}
                 {sidebarPosition === 'right' && renderSidebar()}
 
-                {/* Ambient Background Glow Tint Overlay */}
-                <div
-                    className="absolute inset-0 pointer-events-none z-10 transition-opacity duration-300"
-                    style={{
-                        background: `radial-gradient(circle at 50% 50%, rgba(var(--accent-color-rgb, 99, 102, 241), calc(var(--bg-glow-opacity, 0.15) * 0.12)) 0%, transparent 75%)`
-                    }}
-                />
+                {/* No centre glow overlay: a faint radial gradient over the whole window showed as
+                    concentric rings on dark themes (8-bit colour banding), and a noise layer did not
+                    hide them (owner, 2026-11-28). The "background glow" setting still tints the
+                    theme's background colours in ThemeProvider. */}
             </div>
         </div>
     );

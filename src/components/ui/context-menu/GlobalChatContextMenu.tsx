@@ -1,17 +1,8 @@
 import React from 'react';
-import {
-    Archive,
-    Brain,
-    Cpu,
-    History,
-    Volume2,
-    VolumeX,
-    Sun,
-    Moon,
-    Home
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { X as AnimatedX } from '../../animate-ui/icons/x';
 import { ActionListMenu } from './ActionListMenu';
+const { Archive, Brain, Cpu, History, Volume2, VolumeX, Sun, Moon, Home } = AnimatedIcons;
 
 interface GlobalChatContextMenuProps {
     x: number;

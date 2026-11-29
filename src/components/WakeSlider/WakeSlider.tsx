@@ -201,7 +201,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
         ref={el => {
           barEls.current[i] = el;
         }}
-        className="relative h-[var(--ws-height)] min-w-0 flex-1 origin-center rounded-full bg-[var(--ws-track)] [transform:scaleY(var(--ws-rest))] [transition:background-color_120ms_ease] data-[on=true]:bg-[var(--ws-fill)] group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transform:scaleY(var(--ws-rest))]!"
+        className="relative h-[var(--ws-height)] min-w-0 flex-1 origin-center rounded-[1px] bg-[var(--ws-track)] [transform:scaleY(var(--ws-rest))] [transition:background-color_120ms_ease] data-[on=true]:bg-[var(--ws-fill)] group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transform:scaleY(var(--ws-rest))]!"
       >
         {crestColor ? (
           <span
@@ -257,7 +257,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
         />
       </div>
       {showValue ? (
-        <span className="min-w-[3ch] text-right text-[13px] tabular-nums opacity-60" aria-hidden="true">
+        <span className="min-w-[3ch] text-right text-px-13 tabular-nums opacity-60" aria-hidden="true">
           {format(value)}
         </span>
       ) : null}

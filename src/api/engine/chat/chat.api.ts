@@ -72,11 +72,12 @@ export const chatApi = {
   /**
    * Non-streaming Chat Completion request.
    */
-  createCompletion: async (payload: ChatCompletionRequest, signal?: AbortSignal): Promise<ChatCompletionResponse> => {
+  // timeoutMs: the client's default is 10 seconds; a whole answer written by a local model can take longer
+  createCompletion: async (payload: ChatCompletionRequest, signal?: AbortSignal, timeoutMs?: number): Promise<ChatCompletionResponse> => {
     return http.post<ChatCompletionResponse>(CHAT_ENDPOINTS.COMPLETIONS, {
       ...payload,
       stream: false,
-    }, { signal });
+    }, { signal, timeoutMs });
   },
 
   /**

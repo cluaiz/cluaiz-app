@@ -1,17 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { motion } from 'framer-motion';
 import { PlayIcon, PauseIcon } from '@animateicons/react/lucide';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import { speechTurns } from '../../services/audio/speechTurns';
 import { speechPreferenceKey, subscribeTtsSettings } from '../../services/audio/ttsSettings';
 import { useSpeechHighlightStore } from '../../store/chat/useSpeechHighlightStore';
+import { useSpeechHighlightPainter, scrollToSpeechHighlight } from './speechHighlight';
 import { toast } from './toast';
 import {
     getStoredTtsSettings,
     saveStoredTtsSettings,
     TtsSettings
 } from './AudioControlSettingsModal';
+const { Loader2, X } = AnimatedIcons;
 
 const SPEED_STEPS = [0.75, 1.0, 1.25, 1.5];
 
@@ -955,9 +957,11 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
         };
     }, [isDragging, handleSeekFromClientX]);
 
+    useSpeechHighlightPainter();
+
     const scrollToActiveHighlight = useCallback(() => {
+        if (scrollToSpeechHighlight()) return;
         const el =
-            document.querySelector('[data-speech-active-word="true"]') ||
             document.getElementById(`msg-turn-${messageId}`) ||
             document.querySelector(`[data-message-id="${messageId}"]`);
         if (el) {
@@ -1064,7 +1068,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                             type="button"
                             onClick={scrollToActiveHighlight}
                             title="Click to jump to active spoken word in chat"
-                            className="text-[10.5px] font-mono font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:underline whitespace-nowrap transition-colors cursor-pointer select-none"
+                            className="text-px-10.5 font-mono font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:underline whitespace-nowrap transition-colors cursor-pointer select-none"
                         >
                             {isLiveStream ? (
                                 status === 'loading' ? 'Preparing…' : formatTime(cumulativeElapsed || currentTime)
@@ -1088,7 +1092,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                                 }
                             }}
                             title="Click to cycle playback speed"
-                            className="px-1.5 py-0.5 text-[10.5px] font-mono font-semibold rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all select-none cursor-pointer"
+                            className="px-1.5 py-0.5 text-px-10.5 font-mono font-semibold rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all select-none cursor-pointer"
                         >
                             {(ttsSettings.playbackSpeed || 1.0)}x
                         </button>
@@ -1111,7 +1115,8 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                 </button>
             </div>
 
-            {error && <p role="alert" className="mt-1 text-xs text-[var(--text-primary)]">{error} Press Play to retry.</p>}
+            {/* mt-3 keeps the text clear of the close button that sits on the bar's bottom edge */}
+            {error && <p role="alert" className="mt-3 px-1 text-xs text-[var(--text-secondary)]">{error.replace(/\.?\s*$/, '.')} Press Play to retry.</p>}
         </div>
     );
 };

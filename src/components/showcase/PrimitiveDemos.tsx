@@ -1,4 +1,4 @@
-import { Sparkles, Flame, Zap, Code } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Badge } from '../ui/Badge';
@@ -10,6 +10,7 @@ import { ContextChip } from '../ui/ContextChip';
 import { DateDivider } from '../ui/DateDivider';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
+const { Sparkles, Flame, Zap, Code } = AnimatedIcons;
 export function PrimitiveDemos(state: ShowcaseDemoState){
 const {selectedId, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal}=state;
 return <>
@@ -76,14 +77,14 @@ return <>
                             <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-bold text-[var(--text-primary)]">Hardware Acceleration</p>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Direct NVMM/Vulkan tensor compute pass</p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Direct NVMM/Vulkan tensor compute pass</p>
                                 </div>
                                 <ToggleSwitch active={toggle1} onToggle={() => setToggle1(!toggle1)} />
                             </div>
                             <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-bold text-[var(--text-primary)]">Low Latency Zero-Copy Buffer</p>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Bypass IPC buffer serialization</p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Bypass IPC buffer serialization</p>
                                 </div>
                                 <ToggleSwitch active={toggle2} onToggle={() => setToggle2(!toggle2)} />
                             </div>
@@ -94,7 +95,7 @@ return <>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">Inference Temperature / Penalty</h4>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Drag the slider or stretch past bounds to feel elastic sigmoid recoil.</p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Drag the slider or stretch past bounds to feel elastic sigmoid recoil.</p>
                                 </div>
                                 <span className="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)]">
                                     Value: {sliderVal}%

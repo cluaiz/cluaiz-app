@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Blocks, Cpu, Loader2, Search, Wrench, Zap } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import { ThemedLogo } from './ProviderLogo';
 import { Input } from '../../components/ui/Input';
 import { catalogueImage } from './catalogueView';
@@ -7,6 +8,7 @@ import { ActivityPill, DirectoryRow } from './DirectoryRow';
 import { ListingTabs } from './ModelListingTabs';
 import { setToolkitParams, TOOLKIT_SECTIONS } from './toolkitNavigation';
 import { INSTALL_STEPS, SECTION_KIND, searchPackages, useToolInventory, useToolPackages, useToolView, type ToolPackage, type ToolSection } from './toolPackages';
+const { Blocks, Cpu, Loader2, Search, Wrench, Zap } = AnimatedIcons;
 
 /** Each kind's icon, as on the Toolkit's section list */
 const KIND_ICON = { mcp: Cpu, skill: Zap, plugin: Wrench, extension: Blocks } as const;
@@ -63,9 +65,9 @@ export function ToolSidebarDirectory({ section }: { section: ToolSection }) {
                     {query ? <>No packages match &ldquo;{query}&rdquo;</> : listing === 'installed' ? `No ${title.toLowerCase()} installed yet. Pick one in Browse.` : 'No packages published yet.'}
                 </p>}
             </div>
-            <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+            <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" />{installed.length} installed</span>
-                <span className="text-[10px] font-mono">{packages.filter(item => item.tool).length} published</span>
+                <span className="text-px-10 font-mono">{packages.filter(item => item.tool).length} published</span>
             </div>
         </div>
     );

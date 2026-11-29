@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { useThemeStore } from '../../store/ui/useThemeStore';
 
 interface ResizableSidebarProps {
     children: React.ReactNode;
@@ -16,10 +17,11 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
         toggleSidebar 
     } = useLayoutStore();
     const [isResizing, setIsResizing] = useState(false);
+    const floating = useThemeStore(state => state.panelStyle === 'floating');
     const sidebarRef = useRef<HTMLDivElement>(null);
 
-    // Drag constraints: Min 200px, Max 30% of page width
-    const minWidth = 200;
+    // Drag constraints: Min 260px (52px rail + panel), Max 30% of page width
+    const minWidth = 260;
 
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
@@ -59,9 +61,10 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
         };
     }, [isResizing, sidebarPosition, sidebarCollapsed, setSidebarWidth]);
 
-    if (!sidebarOpen && !sidebarPeeked) return null;
+    // The icon rail is always shown (owner, 2026-11-28); only the panel next to it closes.
 
-    const currentWidth = sidebarCollapsed ? 68 : sidebarWidth;
+    // 52px = the always-visible icon rail; open = rail + panel.
+    const currentWidth = sidebarCollapsed ? 52 : sidebarWidth;
 
     const desktopClasses = sidebarPeeked
         ? `absolute inset-y-0 ${
@@ -75,8 +78,9 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
             className={desktopClasses}
             style={{ 
                 width: `${currentWidth}px`, 
-                borderRight: sidebarPosition === 'left' ? '1px solid var(--border-color)' : 'none',
-                borderLeft: sidebarPosition === 'right' ? '1px solid var(--border-color)' : 'none'
+                // Floating panel style: no line between the sidebar and the frame, the gap separates them
+                borderRight: sidebarPosition === 'left' && !floating ? '1px solid var(--border-color)' : 'none',
+                borderLeft: sidebarPosition === 'right' && !floating ? '1px solid var(--border-color)' : 'none'
             }}
         >
             <div className="flex-1 overflow-y-auto flex flex-col overflow-x-hidden">

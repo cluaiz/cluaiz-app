@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import { CatalogueChips, CatalogueHero, CatalogueImageFilters } from './CatalogueUI';
-import { CloudModelCard, CloudModelGrid, listedModels } from './CloudModelGrid';
+import { CloudModelCard, CloudModelGrid } from './CloudModelGrid';
 import { compareModels, providerCapabilities } from './cloudModelView';
 import { FamilyRow, ModelCardTrack } from './FamilyModelSliderRow';
 import { ProviderHeroLogo, ProviderLogo } from './ProviderLogo';
@@ -15,6 +16,7 @@ import { errorMessage } from '../../api/client/errors';
 import type { CloudProvider } from '../../api/catalogue/providers';
 import { PROVIDER_NAME, providersApi, type ModelProvider } from '../../api/engine/providers';
 import { NEW_PROVIDER, useProvidersStore } from '../../store/cloud/useProvidersStore';
+const { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Trash2 } = AnimatedIcons;
 
 /** Model cards shown per provider on the overview; the provider's page shows all */
 const PREVIEW = 12;
@@ -27,7 +29,7 @@ function Field({ label, hint, children }: { label: string; hint?: ReactNode; chi
     return <div className="space-y-1.5">
         <label className="block text-xs font-semibold text-[var(--text-primary)]" htmlFor={id}>{label}</label>
         {children(id)}
-        {hint && <p className="text-[11px] text-[var(--text-muted)]">{hint}</p>}
+        {hint && <p className="text-px-11 text-[var(--text-muted)]">{hint}</p>}
     </div>;
 }
 
@@ -47,8 +49,7 @@ function ProviderForm({ preset, current, onSaved }: { preset?: CloudProvider; cu
         setBusy(true);
         try {
             const saved = await providersApi.save({ name: name.trim(), base_url: url,
-                ...(key.trim() ? { api_key: key.trim() } : keyEnv.trim() ? { api_key_env: keyEnv.trim() } : {}),
-                ...(current && { models: listedModels(current.models) }) });
+                ...(key.trim() ? { api_key: key.trim() } : keyEnv.trim() ? { api_key_env: keyEnv.trim() } : {}) });
             toast.success(current ? `${saved.name} saved` : `${saved.name} connected`);
             setKey('');
             onSaved(saved);
@@ -125,7 +126,7 @@ export function ProviderPanel() {
             {(preset || engine) && <div className="space-y-6">
                 <CatalogueHero title={name} by={providerHost(engine?.base_url ?? preset!.api)} count={preset ? models.length : engine!.models.length}
                     description={engine ? `Connected · key: ${engine.key}` : 'Add your API key to use these models.'}
-                    tags={[...(preset?.tested ? ['Tested with the Engine'] : []), ...providerCapabilities(models)]}
+                    tags={[...(preset?.tested ? ['Chat format tested'] : []), ...providerCapabilities(models)]}
                     logo={preset && <ProviderHeroLogo id={preset.id} />} />
                 <div className="flex flex-wrap gap-2">
                     {preset && docsHost(preset.doc) && <Button size="sm" variant="secondary" onClick={() => window.open(preset.doc, '_blank', 'noopener,noreferrer')}>

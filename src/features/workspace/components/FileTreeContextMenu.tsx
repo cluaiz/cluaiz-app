@@ -1,20 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    FilePlus,
-    FolderPlus,
-    Pencil,
-    Trash2,
-    Copy,
-    Folder,
-    FileCode,
-    Terminal,
-    X,
-    Scissors,
-    Clipboard,
-    Link2
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+const { FilePlus, FolderPlus, Pencil, Trash2, Copy, Folder, FileCode, Terminal, X, Scissors, Clipboard, Link2 } = AnimatedIcons;
 
 export interface FileTreeContextTarget {
     type: 'file' | 'folder' | 'root';
@@ -142,13 +130,13 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-64 min-w-[260px] bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[0_12px_45px_rgba(0,0,0,0.65)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-xs"
+                className="w-64 min-w-[260px] bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-xs"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between px-3 py-1.5 mb-1 border-b border-white/5">
-                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
+                    <span className="text-px-10 font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                         {target.type === 'folder' ? (
                             <Folder className="w-3 h-3 text-amber-400 shrink-0" />
                         ) : target.type === 'file' ? (
@@ -186,7 +174,7 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                                 <Icon className={`w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity shrink-0 ${act.color || 'text-zinc-400 group-hover:text-white'}`} />
                                 <span className="flex-1 truncate">{act.label}</span>
                                 {act.shortcut && (
-                                    <span className="text-[10px] text-zinc-500 font-mono tracking-wider ml-auto shrink-0 bg-white/[0.03] px-1 py-0.5 rounded border border-white/5">
+                                    <span className="text-px-10 text-zinc-500 font-mono tracking-wider ml-auto shrink-0 bg-white/[0.03] px-1 py-0.5 rounded border border-white/5">
                                         {act.shortcut}
                                     </span>
                                 )}

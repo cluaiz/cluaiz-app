@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ExternalLink, FileText, Maximize2, Minimize2, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+const { ExternalLink, FileText, Maximize2, Minimize2, Loader2 } = AnimatedIcons;
 
 interface PdfPreviewProps {
     filePath: string;
@@ -68,7 +69,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                 <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-rose-400" />
                     <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[250px]">{fileName}</span>
-                    <span className="text-[10px] font-mono bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/20">
+                    <span className="text-px-10 font-mono bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/20">
                         PDF
                     </span>
                 </div>

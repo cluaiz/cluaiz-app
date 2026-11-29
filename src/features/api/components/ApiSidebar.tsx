@@ -2,14 +2,10 @@ import { catalogPillars } from '../utils/catalogGroups';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiEndpoint, HttpMethod } from '../types';
-import {
-    Search,
-    X,
-    ChevronsDownUp,
-    ChevronsUpDown
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Input } from '../../../components/ui/Input';
 import { AccordionGroup, AccordionItem } from '../../../components/ui/Accordion';
+const { Search, X, ChevronsDownUp, ChevronsUpDown } = AnimatedIcons;
 
 // Storage keys for persistent state across page reloads
 const LS_PILLARS_COLLAPSED = 'cluaiz_api_collapsed_pillars';
@@ -232,7 +228,7 @@ export const ApiSidebar: React.FC = () => {
                         title="Switch to Architecture Overview"
                     >
                         <span className="group-hover:underline">API Explorer</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/[0.06] text-[var(--text-muted)] font-mono">
+                        <span className="text-px-10 px-1.5 py-0.2 rounded-full bg-white/[0.06] text-[var(--text-muted)] font-mono">
                             {totalEndpointsCount}
                         </span>
                     </button>
@@ -240,7 +236,7 @@ export const ApiSidebar: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleToggleAll}
-                        className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.05] border border-white/[0.06] transition-colors cursor-pointer text-[10px] font-mono"
+                        className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.05] border border-white/[0.06] transition-colors cursor-pointer text-px-10 font-mono"
                         title={isAllCollapsed ? 'Expand all pillars' : 'Collapse all pillars'}
                     >
                         {isAllCollapsed ? (
@@ -336,10 +332,10 @@ export const ApiSidebar: React.FC = () => {
                                                 onClick={() => handleSelectEndpoint(ep)}
                                                 title={ep.desc || ep.path}
                                             >
-                                                <span className={`px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase rounded border shrink-0 ${getMethodBadgeStyle(ep.method)}`}>
+                                                <span className={`px-1.5 py-0.5 text-px-9 font-mono font-bold uppercase rounded border shrink-0 ${getMethodBadgeStyle(ep.method)}`}>
                                                     {ep.method}
                                                 </span>
-                                                <span className="truncate font-mono text-[11px] leading-tight">{ep.path}</span>
+                                                <span className="truncate font-mono text-px-11 leading-tight">{ep.path}</span>
                                             </AccordionItem>
                                         ))}
                                     </AccordionGroup>

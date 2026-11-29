@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Download, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+const { CheckCircle2, Download, Loader2 } = AnimatedIcons;
 
 interface DirectoryRowProps {
     title: string;
@@ -21,7 +23,7 @@ interface DirectoryRowProps {
 /** The download in progress, the green check and the open dot beside a sidebar entry */
 export function DirectoryMarks({ selected, done, downloading }: { selected: boolean; done?: string; downloading?: string }) {
     return <>
-        {downloading !== undefined && <span title="Downloading" className="flex items-center gap-0.5 text-[10px] font-mono font-semibold text-[var(--accent-color)] shrink-0">
+        {downloading !== undefined && <span title="Downloading" className="flex items-center gap-0.5 text-px-10 font-mono font-semibold text-[var(--accent-color)] shrink-0">
             <Download size={12} className="animate-pulse" />{downloading}
         </span>}
         {done && <CheckCircle2 size={12} role="img" aria-label={done} className="text-emerald-400 shrink-0"><title>{done}</title></CheckCircle2>}
@@ -31,14 +33,14 @@ export function DirectoryMarks({ selected, done, downloading }: { selected: bool
 
 /** A sidebar header's pill while something runs in it ('Downloading 42%', 'Installing 2/3') */
 export function ActivityPill({ children }: { children: React.ReactNode }) {
-    return <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 text-[10px] font-mono text-[var(--accent-color)] font-semibold animate-pulse">
+    return <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 text-px-10 font-mono text-[var(--accent-color)] font-semibold animate-pulse">
         <Loader2 size={11} className="animate-spin" />{children}
     </span>;
 }
 
 /** One row of a Toolkit sidebar directory (model families, providers): opens its detail in the content pane. */
 export function DirectoryRow({ title, subtitle, icon, tag, count, selected, done, downloading, onClick }: DirectoryRowProps) {
-    const scrollReveal = useScrollReveal({ amount: 0.15, scale: 0.96 });
+    const scrollReveal = useScrollReveal({ scale: 0.96 });
     return (
         <motion.button
             {...scrollReveal}
@@ -58,17 +60,17 @@ export function DirectoryRow({ title, subtitle, icon, tag, count, selected, done
                     <div className="flex items-center gap-1.5">
                         <span className="text-xs font-semibold leading-4 truncate text-[var(--text-primary)]">{title}</span>
                         {tag && (
-                            <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--accent-color)] border border-[var(--border-color)]">
+                            <span className="text-px-9 font-mono px-1 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--accent-color)] border border-[var(--border-color)]">
                                 {tag}
                             </span>
                         )}
                     </div>
-                    {subtitle && <div className="text-[10px] text-[var(--text-muted)] leading-3 truncate mt-0.5">{subtitle}</div>}
+                    {subtitle && <div className="text-px-10 text-[var(--text-muted)] leading-3 truncate mt-0.5">{subtitle}</div>}
                 </div>
             </div>
             <span className="flex items-center gap-1.5 shrink-0 ml-2">
                 <DirectoryMarks selected={selected} done={done} downloading={downloading} />
-                {count !== undefined && <span className="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded text-[var(--text-muted)]">{count}</span>}
+                {count !== undefined && <span className="text-px-11 font-mono font-bold px-1.5 py-0.5 rounded text-[var(--text-muted)]">{count}</span>}
             </span>
         </motion.button>
     );

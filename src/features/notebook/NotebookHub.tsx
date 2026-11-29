@@ -170,7 +170,7 @@ export const NotebookHub: React.FC = () => {
 
                         {/* Count Badge on Root */}
                         {!currentFolderId && !activePageId && (
-                            <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20">
+                            <span className="ml-1 px-2 py-0.5 rounded-full text-px-10 font-bold bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20">
                                 {Object.values(notebooks).length}
                             </span>
                         )}

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Key, Shield, Eye, EyeOff, Loader2, Terminal, X, Copy, Check } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { client } from '../../../api';
 import { permissionApi } from '../../../api/engine/permission/permission.api';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '../../../components/ui/toast';
+const { Key, Shield, Eye, EyeOff, Loader2, Terminal, X, Copy, Check } = AnimatedIcons;
 
 export function AuthTokenModal() {
   const isOpen = usePermissionStore((s) => s.isAuthModalOpen);
@@ -110,13 +111,13 @@ export function AuthTokenModal() {
               <span>How to find your token:</span>
             </div>
 
-            <p className="text-[var(--text-muted)] text-[11px] leading-relaxed">
+            <p className="text-[var(--text-muted)] text-px-11 leading-relaxed">
               Run this command in your terminal to display your active token:
             </p>
 
             <div className="pt-0.5">
               {/* Show Tokens Command */}
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] font-mono text-[11px] group">
+              <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] font-mono text-px-11 group">
                 <span className="text-[var(--accent-color)] select-all truncate">
                   cluaiz token show
                 </span>
@@ -135,24 +136,24 @@ export function AuthTokenModal() {
               </div>
 
               {/* Sub-commands helpers */}
-              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] px-1 pt-0.5">
+              <div className="flex items-center justify-between text-px-11 text-[var(--text-muted)] px-1 pt-0.5">
                 <span className="truncate">Need a new token?</span>
                 <button
                   type="button"
                   onClick={() => handleCopy('cluaiz token create')}
-                  className="font-mono text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent-color)] underline underline-offset-2 transition-colors cursor-pointer ml-1 truncate"
+                  className="font-mono text-px-10 text-[var(--text-secondary)] hover:text-[var(--accent-color)] underline underline-offset-2 transition-colors cursor-pointer ml-1 truncate"
                   title="Click to copy create command"
                 >
                   cluaiz token create
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] px-1">
+              <div className="flex items-center justify-between text-px-11 text-[var(--text-muted)] px-1">
                 <span className="truncate">View all commands:</span>
                 <button
                   type="button"
                   onClick={() => handleCopy('cluaiz token -h')}
-                  className="font-mono text-[10px] text-[var(--text-secondary)] hover:text-[var(--accent-color)] underline underline-offset-2 transition-colors cursor-pointer ml-1 truncate"
+                  className="font-mono text-px-10 text-[var(--text-secondary)] hover:text-[var(--accent-color)] underline underline-offset-2 transition-colors cursor-pointer ml-1 truncate"
                   title="Click to copy help command"
                 >
                   cluaiz token -h
@@ -166,7 +167,7 @@ export function AuthTokenModal() {
             <div>
               <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5 flex items-center justify-between">
                 <span>API Token</span>
-                <span className="text-[11px] text-[var(--text-muted)] font-mono">e.g. sk-cluaiz-758cfa11...</span>
+                <span className="text-px-11 text-[var(--text-muted)] font-mono">e.g. sk-cluaiz-758cfa11...</span>
               </label>
               <div className="relative">
                 <input

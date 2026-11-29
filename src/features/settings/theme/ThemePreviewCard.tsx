@@ -1,0 +1,68 @@
+import { type AppTheme } from '../../../store/ui/useThemeStore';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { THEMES, THEME_ACCENTS } from '../../../config/themes';
+import { cn } from './themeControls';
+const { Check } = AnimatedIcons;
+
+/**
+ * A theme choice drawn as a small App window in that theme's own colours (THEMES): sidebar with chat rows, a
+ * reply, your message in the accent colour and the input bar. Clicking it applies the theme; the dots at the top
+ * right set that theme's accent.
+ */
+export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
+    id: AppTheme; accent: string; active: boolean; onClick: () => void; onAccent: (color: string) => void;
+}) {
+    const t = THEMES[id].properties;
+    const line = (width: string, color: string, height = 4) => <div className="rounded-full" style={{ width, height, background: color }} />;
+    return (
+        <button type="button" onClick={onClick} aria-pressed={active} className="group flex flex-col gap-2.5 text-left cursor-pointer">
+            <div
+                className={cn(
+                    'relative w-full aspect-[16/10] rounded-xl overflow-hidden transition-all',
+                    active ? 'border-2' : 'border group-hover:-translate-y-0.5 group-hover:shadow-lg'
+                )}
+                style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}
+            >
+                {/* This theme's accents, top right: a click sets the accent and selects the theme */}
+                <div className="absolute top-1.5 right-1.5 z-10 flex items-center gap-1 rounded-full px-1 py-0.5" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
+                    {(THEME_ACCENTS[id] ?? []).map(color => (
+                        <span
+                            key={color}
+                            role="button"
+                            tabIndex={0}
+                            title={color}
+                            onClick={event => { event.stopPropagation(); onAccent(color); }}
+                            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
+                            className="w-2.5 h-2.5 rounded-full cursor-pointer transition-transform hover:scale-125"
+                            style={{ background: color, boxShadow: color.toLowerCase() === accent.toLowerCase() ? `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}` : `inset 0 0 0 1px ${t['--border-color']}` }}
+                        />
+                    ))}
+                </div>
+                <div className="absolute inset-y-0 left-0 w-[30%] p-2 flex flex-col gap-1.5" style={{ background: t['--bg-secondary'], borderRight: `1px solid ${t['--border-color']}` }}>
+                    <div className="w-3 h-3 rounded-full mb-1" style={{ background: t['--text-muted'], opacity: 0.6 }} />
+                    {line('80%', t['--text-muted'])}
+                    <div className="rounded px-1 py-1" style={{ background: t['--bg-tertiary'] }}>{line('70%', t['--text-secondary'])}</div>
+                    {line('60%', t['--text-muted'])}
+                    {line('75%', t['--text-muted'])}
+                </div>
+                <div className="absolute inset-y-0 right-0 w-[70%] p-2.5 pt-6 flex flex-col gap-1.5">
+                    <div className="self-end rounded-lg px-2 py-1.5 w-[55%]" style={{ background: accent }}>
+                        {line('100%', 'rgba(127,127,127,0.55)', 3)}
+                    </div>
+                    <div className="flex flex-col gap-1 w-[80%]">
+                        {line('100%', t['--text-muted'], 3)}
+                        {line('85%', t['--text-muted'], 3)}
+                        {line('60%', t['--text-muted'], 3)}
+                    </div>
+                    <div className="mt-auto rounded-md h-4 flex items-center justify-end px-1" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
+                        <div className="w-2 h-2 rounded-full" style={{ background: accent }} />
+                    </div>
+                </div>
+            </div>
+            <div className="flex items-center justify-between px-0.5">
+                <span className={cn('text-xs font-semibold', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>{THEMES[id].name}</span>
+                {active && <Check className="w-3.5 h-3.5 text-[var(--text-primary)]" />}
+            </div>
+        </button>
+    );
+}

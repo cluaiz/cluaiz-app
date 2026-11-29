@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { ago, errorsOf } from './homeText';
+const { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } = AnimatedIcons;
 
 export interface WorkflowActions {
     busy: string | null;
@@ -54,7 +55,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
             <span className="min-w-0">
                 <span className="flex items-center gap-2">
                     <span className="truncate text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-color)]">{flow.name}</span>
-                    {folder && <span className="hidden shrink-0 items-center gap-1 text-[11px] text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
+                    {folder && <span className="hidden shrink-0 items-center gap-1 text-px-11 text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
                 </span>
                 <span className="block truncate text-xs text-[var(--text-muted)]">
                     {errors.length ? <span className="inline-flex items-center gap-1 text-red-400"><CircleAlert className="h-3 w-3" />{errors[0].message}</span> : flow.description || 'No description'}

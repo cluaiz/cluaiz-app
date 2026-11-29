@@ -4,7 +4,8 @@ import { RequestHeader } from './components/RequestHeader';
 import { RequestTabs } from './components/RequestTabs';
 import { ResponsePanel } from './components/ResponsePanel';
 import { ApiArchitectureLanding } from './components/ApiArchitectureLanding';
-import { GripHorizontal, GripVertical } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+const { GripHorizontal, GripVertical } = AnimatedIcons;
 
 export const ApiWorkspace: React.FC = () => {
     const { loadApiData, apiData, activeEndpoint, selectEndpoint, layoutOrientation, activeTab } = useApiStore();

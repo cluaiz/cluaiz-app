@@ -414,10 +414,10 @@ export function GeneralSettings() {
                 <div className="flex items-center justify-between p-6 hover:bg-[var(--text-primary)]/5 transition-all border-b border-[var(--border-color)] last:border-none">
                     <div className="flex flex-col max-w-sm">
                         <span className="text-sm font-bold text-[var(--text-primary)]">Current Usage</span>
-                        <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">
+                        <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                             Temporary cache files, generated charts, and media assets.
                         </span>
-                        <span className="text-[10px] text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90">
+                        <span className="text-px-10 text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90">
                             ↳ {storageUsage} used ({fileCount} files)
                         </span>
                     </div>

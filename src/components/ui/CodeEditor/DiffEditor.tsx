@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { DiffEditor as MonacoDiffEditorReact, DiffOnMount, DiffBeforeMount } from '@monaco-editor/react';
-import { useThemeStore } from '../../../store/ui/useThemeStore';
+import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
 import { DiffEditorProps, CodeEditorLanguage, DiffStats } from './types';
 import { DiffToolbar } from './DiffToolbar';
 import { normalizeLanguage } from './languages';
@@ -27,7 +27,7 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
     extraToolbarActions
 }) => {
     const { theme, darkAccent, lightAccent } = useThemeStore();
-    const isDark = theme !== 'light';
+    const isDark = isThemeDark(theme);
     const accentColor = isDark ? darkAccent : lightAccent;
 
     const diffEditorRef = useRef<any>(null);
@@ -353,7 +353,7 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
             </div>
 
             {/* Bottom Status Bar for Diff Overview */}
-            <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-secondary)] border-t border-[var(--border-color)] text-[11px] text-[var(--text-muted)] select-none">
+            <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-secondary)] border-t border-[var(--border-color)] text-px-11 text-[var(--text-muted)] select-none">
                 <div className="flex items-center gap-3">
                     <span className="font-mono">
                         Original: {originalLineCount} lines

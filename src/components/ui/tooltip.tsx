@@ -139,11 +139,11 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
                             }}
                             className="ui-tooltip z-10 transition-none"
                         >
-                            <div className="text-[var(--text-primary)] font-semibold text-[10px] font-[family-name:var(--font-family)] break-all leading-tight">
+                            <div className="text-[var(--text-primary)] font-semibold text-px-10 font-[family-name:var(--font-family)] break-all leading-tight">
                                 {title}
                             </div>
                             {subtitle && (
-                                <div className="text-[var(--text-muted)] text-[9px] font-[family-name:var(--font-family)] mt-0.5 leading-snug">
+                                <div className="text-[var(--text-muted)] text-px-9 font-[family-name:var(--font-family)] mt-0.5 leading-snug">
                                     {subtitle}
                                 </div> 
                             )}

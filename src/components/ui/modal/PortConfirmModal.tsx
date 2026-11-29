@@ -1,7 +1,8 @@
 import React from 'react';
 import { Dialog, DialogContent } from '../Dialog';
 import { Button } from '../Button';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+const { AlertTriangle, Loader2 } = AnimatedIcons;
 
 interface PortConfirmModalProps {
     open: boolean;
@@ -39,7 +40,7 @@ export const PortConfirmModal: React.FC<PortConfirmModalProps> = ({
 
                 <div className="space-y-3 mt-4">
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                        Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-[var(--radius-btn)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-[11px]">permission.json</code>.
+                        Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-[var(--radius-btn)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-px-11">permission.json</code>.
                     </p>
                     <div className="text-xs text-amber-300/90 leading-relaxed bg-amber-500/10 border border-amber-500/20 p-3 rounded-[var(--radius-btn)] font-medium">
                         The running engine daemon will continue on port <span className="font-mono font-bold text-amber-200">{currentPort}</span> until you restart it (`cargo run -- serve`).

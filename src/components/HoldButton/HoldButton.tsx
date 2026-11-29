@@ -59,9 +59,9 @@ const EASE_OUT = (t: number) => 1 - Math.pow(1 - t, 3);
 /** `sm` is the shared small button (`.ui-btn-sm`: 2rem high, 0.75rem padding, 10px bold), so a hold button beside
  * or in place of a small Button (Download → Pause · hold to cancel) keeps the same size */
 const SIZES: Record<HoldButtonSize, string> = {
-  sm: 'h-8 px-3 text-[10px] font-bold',
-  md: 'h-11 px-[22px] text-[15px]',
-  lg: 'h-[52px] px-7 text-[17px]'
+  sm: 'h-8 px-3 text-px-10 font-bold',
+  md: 'h-11 px-[22px] text-px-15',
+  lg: 'h-[52px] px-7 text-px-17'
 };
 
 const GLOW = 'inset_0_1px_0_rgba(255,255,255,0.06),0_10px_32px_-6px_color-mix(in_srgb,var(--hb-fill)_70%,transparent)';

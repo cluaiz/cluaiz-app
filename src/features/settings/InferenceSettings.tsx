@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { SettingSection, SettingItem, SettingSlider } from './SharedComponents';
 import { useInferenceStore } from '../../api/engine/inference';
 import type { GgufSamplers } from '../../api/engine/inference';
-import { Check, Loader2, AlertCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+const { Check, Loader2, AlertCircle } = AnimatedIcons;
 
 export function InferenceSettings() {
     const [activeSubTab, setActiveSubTab] = useState<'gguf' | 'onnx'>('gguf');

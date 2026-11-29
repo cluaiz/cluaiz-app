@@ -1,8 +1,9 @@
 import { memo } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type Edge, type EdgeProps } from '@xyflow/react';
-import { Plus, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import type { GraphEdge } from '../model/flowGraph';
 import { sameInsert, useCanvas } from './canvasContext';
+const { Plus, X } = AnimatedIcons;
 
 const STROKE: Record<GraphEdge['kind'], React.CSSProperties> = {
     next: {},

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Boxes, Sparkles } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Tabs } from '../../components/ui/Tabs';
 import type { ModelListing } from './modelCatalogueStore';
+const { Boxes, Sparkles } = AnimatedIcons;
 
 /** One of the two segments at the top of the models sidebar */
 export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; active: boolean; onClick: () => void }) {
@@ -9,7 +10,7 @@ export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.C
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+      className={`flex-1 py-1.5 px-2 rounded-lg text-px-11 font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
         active
           ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-2xs'
           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]/50 border border-transparent'

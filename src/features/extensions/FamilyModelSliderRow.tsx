@@ -1,12 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useTransform, type MotionValue, useMotionValue } from 'framer-motion';
-import { Boxes } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { PublicModel, PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { Badge } from '../../components/ui/Badge';
 import { CatalogueLogo, CatalogueTags } from './CatalogueUI';
 import { cleanModelDescription, extractFamilyCapabilities, isModelInstalled } from './catalogueView';
 import { ModelSliderCard } from './ModelSliderCard';
+const { Boxes } = AnimatedIcons;
 
 // -----------------------------------------------------------------------------
 // EXACT 1:1 SCRUBBER CODE FROM cluaiz.com (RESPONSIVE DOT SCALING)
@@ -65,7 +66,7 @@ export const FamilyRowHeader: React.FC<FamilyRowHeaderProps> = ({ logo, name, co
           <h3 className="text-base sm:text-lg font-bold font-mono uppercase text-[var(--text-primary)] group-hover/family-header:text-[var(--accent-color)] transition-colors tracking-tight">
             {name}
           </h3>
-          <Badge variant="outline" className="text-[10px] font-mono font-bold uppercase tracking-wider">
+          <Badge variant="outline" className="text-px-10 font-mono font-bold uppercase tracking-wider">
             {count} {count === 1 ? 'Model' : 'Models'}
           </Badge>
           <span className="text-xs text-[var(--text-muted)] font-mono">

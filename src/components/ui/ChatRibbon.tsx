@@ -3,7 +3,8 @@ export interface ChatRibbonProps {
     tags?: string[] | string;
 }
 
-const TAG_COLORS: Record<string, { bg: string; text: string }> = {
+/** Ribbon colours by name (one list: the chat card ribbon and the Create Ribbon dialog both read it) */
+export const TAG_COLORS: Record<string, { bg: string; text: string }> = {
     urgent:   { bg: '#ef4444', text: '#fff' },
     warning:  { bg: '#f59e0b', text: '#000' },
     success:  { bg: '#10b981', text: '#fff' },
@@ -38,7 +39,7 @@ export function ChatRibbon({ tags }: ChatRibbonProps) {
                 }}
                 className="h-[12px] pl-1 flex items-center"
             >
-                <span className="text-[7px] font-black uppercase tracking-[0.08em] whitespace-nowrap leading-none">
+                <span className="text-px-7 font-black uppercase tracking-[0.08em] whitespace-nowrap leading-none">
                     {name}
                 </span>
             </div>

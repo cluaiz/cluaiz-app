@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { FolderOpen, Info } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { RegistryKind } from '../../api/catalogue/tools';
 import { Card, CardContent, CardHeader } from '../../components/ui/Card';
 import { Tabs } from '../../components/ui/Tabs';
 import { ToolInspectorModal, type PackageFiles, type ToolComponent } from '../settings/ToolInspectorModal';
 import { DetailChips, DetailRows } from './CatalogueUI';
 import type { ToolPackage } from './toolPackages';
+const { FolderOpen, Info } = AnimatedIcons;
 
 type DetailsTab = 'details' | 'files';
 

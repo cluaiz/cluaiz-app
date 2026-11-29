@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Pin, RotateCcw, Trash2, Layers } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { SettingSection, SettingItem, SelectOption } from './SharedComponents';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import { useChatStore } from '../../store/chat/useChatStore';
@@ -12,6 +12,7 @@ import { deleteSessionBatch } from '../../store/chat/deletion';
 import { toast } from '../../components/ui/toast';
 import { errorMessage } from '../../api/client/errors';
 import { AppChatImportSection } from './EngineMaintenance';
+const { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Pin, RotateCcw, Trash2, Layers } = AnimatedIcons;
 
 const PERIOD_LABELS: Record<number, string> = { 7: '7 days', 30: '30 days', 90: '3 months', 180: '6 months', 365: '1 year' };
 const days = (values: number[], never: string): SelectOption[] =>
@@ -233,11 +234,11 @@ export function ChatHistorySettings() {
                 <div className="px-4 py-3 border-t border-border/50 bg-muted/15 space-y-2.5" data-testid="saved-kv-details">
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-foreground">Saved KV Caches by Chat</span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-px-11 text-muted-foreground">
                             {memory ? `${memory.chats.length} saved record${memory.chats.length === 1 ? '' : 's'}` : 'Unavailable'}
                         </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-px-11 text-muted-foreground leading-relaxed">
                         Saved disk KV caches are separate from chat transcripts, durable notes, and models currently loaded in RAM/VRAM. Not every ONNX model supports disk KV caching.
                     </p>
                     {memory && memory.chats.length > 0 ? (
@@ -254,11 +255,11 @@ export function ChatHistorySettings() {
                                         <div className="min-w-0 flex-1 space-y-0.5">
                                             <div className="flex items-center gap-2 truncate font-medium text-foreground">
                                                 <span className="truncate">{title ? `${title} (${record.chat_id})` : record.chat_id}</span>
-                                                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+                                                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-px-10 font-mono text-muted-foreground">
                                                     {record.model}
                                                 </span>
                                             </div>
-                                            <div className="text-[11px] text-muted-foreground truncate">
+                                            <div className="text-px-11 text-muted-foreground truncate">
                                                 {formatBytes(record.bytes)} · {record.tokens.toLocaleString()} tokens · {record.positions.toLocaleString()} positions · Last used {lastUsedDate}
                                             </div>
                                         </div>
@@ -267,7 +268,7 @@ export function ChatHistorySettings() {
                                             data-testid={`saved-kv-delete-${record.chat_id}`}
                                             disabled={memoryBusy || Boolean(memoryError)}
                                             onClick={() => deleteSingleCache(record.chat_id, record.model, record.bytes)}
-                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-[11px] font-medium text-destructive hover:bg-destructive/20 disabled:opacity-50"
+                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-px-11 font-medium text-destructive hover:bg-destructive/20 disabled:opacity-50"
                                         >
                                             Remove Cache
                                         </button>
@@ -276,7 +277,7 @@ export function ChatHistorySettings() {
                             })}
                         </div>
                     ) : (
-                        <div className="text-[11px] text-muted-foreground italic" data-testid="saved-kv-empty">
+                        <div className="text-px-11 text-muted-foreground italic" data-testid="saved-kv-empty">
                             {memory ? 'No saved chat KV caches are stored on disk.' : 'Saved KV cache details are unavailable until status loads.'}
                         </div>
                     )}

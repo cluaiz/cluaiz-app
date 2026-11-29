@@ -58,7 +58,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
                 <p className="text-xs text-[var(--text-muted)]">An agent is a workflow your chats can call as a tool. Turn it on and ask for it in any chat.</p>
                 <label className="block space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">Name</span>
                     <Input autoFocus value={title} onChange={event => { setTitle(event.target.value); setAsks(''); }} placeholder="Release notes writer" />
-                    {name && <span className="text-[11px] text-[var(--text-muted)]">In chats: flow_{name.replace(/-/g, '_')}</span>}
+                    {name && <span className="text-px-11 text-[var(--text-muted)]">In chats: flow_{name.replace(/-/g, '_')}</span>}
                 </label>
                 <label className="block space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">What it does (the chat model reads this to decide when to call it)</span>
                     <Input value={description} onChange={event => setDescription(event.target.value)} placeholder="Writes release notes from the commits since the last tag" />

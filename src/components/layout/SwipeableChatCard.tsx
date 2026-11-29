@@ -44,6 +44,10 @@ export interface SwipeableChatCardProps {
     onDeleteChat: (chatId: string) => void;
     onToggleArchive: (chatId: string) => void;
     onTogglePin: (chatId: string) => void;
+    /** Optional content before the title (a project row shows its icon here) */
+    leading?: React.ReactNode;
+    /** Optional content shown at the right on row hover (a project row shows "+ new chat" here) */
+    trailing?: React.ReactNode;
 }
 
 export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
@@ -61,6 +65,8 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
     onDeleteChat,
     onToggleArchive,
     onTogglePin,
+    leading,
+    trailing,
 }) => {
     // Real-time Motion Value & Guaranteed Spring Snapping
     const x = useMotionValue(0);
@@ -220,7 +226,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         onContextMenu(e);
                     }
                 }}
-                className={`relative z-10 flex items-center gap-2.5 px-3 py-2.5 w-full rounded-none cursor-pointer select-none transition-colors duration-150 border-0 ${
+                className={`group/row relative z-10 flex items-center gap-2.5 px-3 py-2.5 w-full rounded-none cursor-pointer select-none transition-colors duration-150 border-0 ${
                     isSelected
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] shadow-xs'
                         : 'bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -246,7 +252,9 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     </div>
                 )}
 
-                {/* Center Content: Title & Subtitle Preview (NO Left Icon) */}
+                {leading}
+
+                {/* Center Content: Title & Subtitle Preview */}
                 <div className={`flex flex-col flex-1 min-w-0 ${chat.archived ? 'opacity-60' : ''}`}>
                     <div className="flex items-center gap-1.5 min-w-0">
                         {isEditing ? (
@@ -269,17 +277,23 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                                 className="w-full text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-primary)] border border-[var(--accent-color)] rounded px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-[var(--accent-color)]"
                             />
                         ) : (
-                            <span className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-snug">
+                            <span className="text-px-13 font-semibold text-[var(--text-primary)] truncate leading-snug">
                                 {chat.name || 'New Chat'}
                             </span>
                         )}
                     </div>
                     {!isEditing && (
-                        <span className="text-[11px] text-[var(--text-secondary)] truncate leading-snug font-normal mt-0.5">
+                        <span className="text-px-11 text-[var(--text-secondary)] truncate leading-snug font-normal mt-0.5">
                             {subtitleText}
                         </span>
                     )}
                 </div>
+
+                {trailing && !selectMode && !isEditing && (
+                    <div className="shrink-0 opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                        {trailing}
+                    </div>
+                )}
 
                 {/* Right Content: Pin/Status on TOP, Timestamp on BOTTOM */}
                 <div className={`flex flex-col items-end justify-between shrink-0 self-stretch py-0.5 gap-1.5 ${chat.archived ? 'opacity-60' : ''}`}>
@@ -297,7 +311,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     </div>
 
                     {/* Bottom Row: Timestamp (aligned with message preview) */}
-                    <span className="text-[10px] font-medium text-[var(--text-secondary)]/80 font-mono leading-none">
+                    <span className="text-px-10 font-medium text-[var(--text-secondary)]/80 font-mono leading-none">
                         {chat.time || ''}
                     </span>
                 </div>

@@ -1,15 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { 
-    Play, 
-    Pause, 
-    Volume2, 
-    VolumeX, 
-    Music, 
-    Repeat, 
-    Loader2,
-    AlertCircle
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+const { Play, Pause, Volume2, VolumeX, Music, Repeat, Loader2, AlertCircle } = AnimatedIcons;
 
 interface AudioPreviewProps {
     filePath: string;
@@ -167,7 +159,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                 <div className="flex items-center gap-2">
                     <Music className="w-4 h-4 text-[var(--accent-color)]" />
                     <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
-                    <span className="text-[10px] font-mono font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20">
+                    <span className="text-px-10 font-mono font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20">
                         {ext}
                     </span>
                 </div>

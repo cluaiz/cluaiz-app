@@ -1,7 +1,8 @@
-import { Check, Copy, CheckCircle2, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
+const { Check, Copy, CheckCircle2, X } = AnimatedIcons;
 export function FoundationDemos(state: ShowcaseDemoState){
 const {theme, setTheme, darkAccent, setDarkAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, copyToClipboard, accentOptions, themeModes}=state;
 return <>
@@ -14,7 +15,7 @@ return <>
                                         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                             Font Families & Typographic Scale
                                         </h3>
-                                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                                        <p className="text-px-11 text-[var(--text-muted)] mt-0.5">
                                             Active Family: <code className="text-[var(--accent-color)]">{fontFamily}</code> · Unified optical scaling
                                         </p>
                                     </div>
@@ -48,7 +49,7 @@ return <>
                                     <div className="pt-4 first:pt-0 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Display / H1</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">32px (2rem) · font-black</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">32px (2rem) · font-black</p>
                                         </div>
                                         <h1 className="text-3xl font-black text-[var(--text-primary)] tracking-tight">
                                             Silicon Orchestrator Gateway
@@ -59,7 +60,7 @@ return <>
                                     <div className="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Section / H2</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">24px (1.5rem) · font-bold</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">24px (1.5rem) · font-bold</p>
                                         </div>
                                         <h2 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
                                             Real-Time Tensor Compute Graph
@@ -70,7 +71,7 @@ return <>
                                     <div className="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Subsection / H3</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">18px (1.125rem) · font-semibold</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">18px (1.125rem) · font-semibold</p>
                                         </div>
                                         <h3 className="text-lg font-semibold text-[var(--text-primary)]">
                                             Memory Guard & Unified Buffer Allocation
@@ -81,7 +82,7 @@ return <>
                                     <div className="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Body / Regular</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">14px (0.875rem) · font-normal</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">14px (0.875rem) · font-normal</p>
                                         </div>
                                         <p className="text-sm font-normal text-[var(--text-secondary)] leading-relaxed max-w-xl">
                                             Zero-copy execution transfers tensors straight to GPU device memory without going through host RAM serialization passes.
@@ -92,7 +93,7 @@ return <>
                                     <div className="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Small / Caption</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">12px (0.75rem) · font-medium</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">12px (0.75rem) · font-medium</p>
                                         </div>
                                         <p className="text-xs font-medium text-[var(--text-muted)]">
                                             Last sync: 2 ms ago · Latency: 0.45 ms/token · Threads: 16 (AVX-512)
@@ -103,9 +104,9 @@ return <>
                                     <div className="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Micro / Token</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">10px (0.625rem) · font-bold</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">10px (0.625rem) · font-bold</p>
                                         </div>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                        <span className="text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)]">
                                             METRIC_VRAM_PEAK_CONSUMPTION
                                         </span>
                                     </div>
@@ -114,9 +115,9 @@ return <>
                                     <div className="pt-4 flex flex-col md:flex-row md:items-baseline justify-between gap-4">
                                         <div className="md:w-48 shrink-0">
                                             <span className="text-xs font-mono font-bold text-[var(--accent-color)]">Code / Mono</span>
-                                            <p className="text-[10px] text-[var(--text-muted)] font-mono">11px · font-mono</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] font-mono">11px · font-mono</p>
                                         </div>
-                                        <code className="text-[11px] font-mono text-[var(--accent-color)] bg-[var(--bg-primary)] px-2.5 py-1 rounded-md border border-[var(--border-color)]">
+                                        <code className="text-px-11 font-mono text-[var(--accent-color)] bg-[var(--bg-primary)] px-2.5 py-1 rounded-md border border-[var(--border-color)]">
                                             ptx_compile_kernel(&quot;gemm_fp16&quot;, Arch::Sm89)?
                                         </code>
                                     </div>
@@ -133,7 +134,7 @@ return <>
                                         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                             Global Unified Corner Radius Controller
                                         </h3>
-                                        <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                                        <p className="text-px-11 text-[var(--text-muted)] mt-0.5">
                                             Updates <code className="text-[var(--accent-color)]">--app-radius</code> globally. Notice the entire sidebar, buttons, and cards morph live!
                                         </p>
                                     </div>
@@ -179,7 +180,7 @@ return <>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
                                     <div className="p-5 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl text-center transition-all">
                                         <p className="text-xs font-bold text-[var(--text-primary)]">Card Component</p>
-                                        <p className="text-[10px] text-[var(--text-muted)] mt-1">Global radius applied live</p>
+                                        <p className="text-px-10 text-[var(--text-muted)] mt-1">Global radius applied live</p>
                                     </div>
                                     <button className="p-5 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-center font-bold text-xs rounded-xl flex items-center justify-center transition-all shadow-sm">
                                         Button Component
@@ -196,7 +197,7 @@ return <>
                                     <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                         Concentric Corner Radius Law (Nested Geometry)
                                     </h3>
-                                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                                    <p className="text-px-11 text-[var(--text-muted)] mt-0.5">
                                         The fundamental mathematical rule for nested elements: <code className="text-[var(--accent-color)]">R_inner = max(0, R_outer - padding)</code>.
                                     </p>
                                 </div>
@@ -209,7 +210,7 @@ return <>
                                                 <X className="w-4 h-4" />
                                                 <span>Wrong: Outer = Inner</span>
                                             </div>
-                                            <span className="text-[10px] font-mono text-rose-400/80 bg-rose-500/10 px-2 py-0.5 rounded">
+                                            <span className="text-px-10 font-mono text-rose-400/80 bg-rose-500/10 px-2 py-0.5 rounded">
                                                 Visual Clash &amp; Pinching
                                             </span>
                                         </div>
@@ -225,11 +226,11 @@ return <>
                                                     className="w-full h-full bg-rose-500/10 border border-rose-500/40 flex flex-col items-center justify-center text-center p-2"
                                                 >
                                                     <span className="text-xs font-bold text-rose-300">Inner: {borderRadius}px</span>
-                                                    <span className="text-[9px] text-rose-400/70">Outer: {borderRadius}px (Clashing corners)</span>
+                                                    <span className="text-px-9 text-rose-400/70">Outer: {borderRadius}px (Clashing corners)</span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                                        <p className="text-px-11 text-[var(--text-muted)] leading-relaxed">
                                             When inner radius equals outer radius, the distance between the arcs narrows unnaturally at the 45° corner, looking distorted and pinched.
                                         </p>
                                     </div>
@@ -241,7 +242,7 @@ return <>
                                                 <Check className="w-4 h-4" />
                                                 <span>Correct: Outer = Inner + Padding</span>
                                             </div>
-                                            <span className="text-[10px] font-mono text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded">
+                                            <span className="text-px-10 font-mono text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded">
                                                 Parallel Arcs (Harmonic)
                                             </span>
                                         </div>
@@ -259,13 +260,13 @@ return <>
                                                     <span className="text-xs font-bold text-emerald-300">
                                                         Inner: {Math.max(0, borderRadius - 10)}px
                                                     </span>
-                                                    <span className="text-[9px] text-emerald-400/70">
+                                                    <span className="text-px-9 text-emerald-400/70">
                                                         Outer: {borderRadius}px (Padding: 10px)
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
-                                        <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                                        <p className="text-px-11 text-[var(--text-muted)] leading-relaxed">
                                             By subtracting the 10px padding from the outer radius, both curves share the exact same radial center. When outer is 0px, inner collapses cleanly to 0px!
                                         </p>
                                     </div>
@@ -295,14 +296,14 @@ return <>
                                         >
                                             <div className="flex items-center justify-between">
                                                 <span className="font-mono text-xs font-bold text-[var(--text-primary)]">{rad.name}</span>
-                                                <span className="font-mono text-[10px] text-[var(--accent-color)]">{rad.value}</span>
+                                                <span className="font-mono text-px-10 text-[var(--accent-color)]">{rad.value}</span>
                                             </div>
 
                                             <div className="h-14 bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center overflow-hidden">
                                                 <div className={`w-10 h-10 bg-[var(--accent-color)]/20 border-2 border-[var(--accent-color)] ${rad.class}`} />
                                             </div>
 
-                                            <p className="text-[10px] text-[var(--text-muted)] leading-tight">{rad.usage}</p>
+                                            <p className="text-px-10 text-[var(--text-muted)] leading-tight">{rad.usage}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -337,7 +338,7 @@ return <>
                                                 <Copy className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-color)]" />
                                             </div>
                                             <p className="text-xs font-bold text-[var(--text-primary)]">{layer.label}</p>
-                                            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">{layer.desc}</p>
+                                            <p className="text-px-11 text-[var(--text-muted)] leading-relaxed">{layer.desc}</p>
                                         </button>
                                     ))}
                                 </div>
@@ -351,19 +352,19 @@ return <>
 
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
-                                        <span className="font-mono text-[10px] text-[var(--accent-color)] font-bold">--text-primary</span>
+                                        <span className="font-mono text-px-10 text-[var(--accent-color)] font-bold">--text-primary</span>
                                         <p className="text-sm font-bold text-[var(--text-primary)]">Primary Headings & Active Values</p>
-                                        <p className="text-[10px] text-[var(--text-muted)]">100% full optical contrast</p>
+                                        <p className="text-px-10 text-[var(--text-muted)]">100% full optical contrast</p>
                                     </div>
                                     <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
-                                        <span className="font-mono text-[10px] text-[var(--accent-color)] font-bold">--text-secondary</span>
+                                        <span className="font-mono text-px-10 text-[var(--accent-color)] font-bold">--text-secondary</span>
                                         <p className="text-sm font-medium text-[var(--text-secondary)]">Secondary Labels & Body Paragraphs</p>
-                                        <p className="text-[10px] text-[var(--text-muted)]">75% balanced readable contrast</p>
+                                        <p className="text-px-10 text-[var(--text-muted)]">75% balanced readable contrast</p>
                                     </div>
                                     <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
-                                        <span className="font-mono text-[10px] text-[var(--accent-color)] font-bold">--text-muted</span>
+                                        <span className="font-mono text-px-10 text-[var(--accent-color)] font-bold">--text-muted</span>
                                         <p className="text-sm font-medium text-[var(--text-muted)]">Muted Timestamps & Micro Hints</p>
-                                        <p className="text-[10px] text-[var(--text-muted)]">45% de-emphasized metadata</p>
+                                        <p className="text-px-10 text-[var(--text-muted)]">45% de-emphasized metadata</p>
                                     </div>
                                 </div>
                             </div>
@@ -384,9 +385,9 @@ return <>
                                         <div key={idx} className={`p-4 rounded-xl border ${stat.class} space-y-2`}>
                                             <div className="flex items-center justify-between">
                                                 <span className="text-xs font-bold">{stat.name}</span>
-                                                <span className="font-mono text-[10px] opacity-75">{stat.hex}</span>
+                                                <span className="font-mono text-px-10 opacity-75">{stat.hex}</span>
                                             </div>
-                                            <p className="text-[11px] opacity-85 leading-tight">{stat.desc}</p>
+                                            <p className="text-px-11 opacity-85 leading-tight">{stat.desc}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -430,7 +431,7 @@ return <>
                                                         <CheckCircle2 className="w-4 h-4 text-[var(--accent-color)]" />
                                                     )}
                                                 </div>
-                                                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">{m.desc}</p>
+                                                <p className="text-px-11 text-[var(--text-muted)] leading-relaxed">{m.desc}</p>
                                             </button>
                                         );
                                     })}
@@ -467,7 +468,7 @@ return <>
                                                     style={{ backgroundColor: acc.dark }}
                                                 />
                                                 <p className="text-xs font-bold text-[var(--text-primary)] truncate">{acc.label}</p>
-                                                <span className="font-mono text-[9px] text-[var(--text-muted)]">{acc.dark}</span>
+                                                <span className="font-mono text-px-9 text-[var(--text-muted)]">{acc.dark}</span>
                                             </button>
                                         );
                                     })}

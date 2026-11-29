@@ -1,4 +1,4 @@
-import { Copy } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { ToastContainer } from '../ui/toast/ToastContainer';
 import { useShowcaseState } from './state';
 import { FoundationDemos } from './FoundationDemos';
@@ -10,6 +10,7 @@ import { FeedbackDemos } from './FeedbackDemos';
 import { MediaDemos } from './MediaDemos';
 import { ComponentReference } from './ComponentReference';
 import { DeveloperGuide } from './DeveloperGuide';
+const { Copy } = AnimatedIcons;
 /** The design system's live stage; the Toolkit sidebar shows its directory */
 export function ShowcaseShell(){
 const state=useShowcaseState();
@@ -29,7 +30,7 @@ return (
                                 <h1 className="text-xl font-black text-[var(--text-primary)] tracking-tight">
                                     {activeItem.label}
                                 </h1>
-                                <span className="font-mono text-[10px] text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded-md border border-[var(--accent-color)]/20">
+                                <span className="font-mono text-px-10 text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded-md border border-[var(--accent-color)]/20">
                                     {activeItem.path}
                                 </span>
                             </div>

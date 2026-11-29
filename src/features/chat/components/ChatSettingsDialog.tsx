@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Brain, RotateCcw, Settings2, SlidersHorizontal, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Slider } from '../../../components/ui/Slider';
@@ -8,6 +8,7 @@ import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
 import { AccordionGroup } from '../../../components/ui/Accordion';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { controlsFor, useChatControlsStore, type SamplingKey } from '../../../store/chat/useChatControlsStore';
+const { Brain, RotateCcw, Settings2, SlidersHorizontal, X } = AnimatedIcons;
 
 type SliderKey = Exclude<SamplingKey, 'seed'>;
 
@@ -54,7 +55,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
         return <div key={key} className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-sm">
                 <span><span className="font-semibold text-[var(--text-primary)]">{item.label}</span>
-                    <span className="block text-[11px] text-[var(--text-muted)]">{item.help}</span></span>
+                    <span className="block text-px-11 text-[var(--text-muted)]">{item.help}</span></span>
                 <span className="flex items-center gap-1">
                     <span className={`font-mono text-xs ${value === undefined ? 'text-[var(--text-muted)]' : 'text-[var(--accent-color)]'}`}>{value ?? 'Auto'}</span>
                     {value !== undefined && <button type="button" aria-label={`${item.label}: back to Auto`} title="Back to Auto"
@@ -95,7 +96,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                                 onClick={() => thinking.chooseEffort('auto')} className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></button>}
                         </span>
                     </div>
-                    <p className="text-[11px] text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>
+                    <p className="text-px-11 text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>
                     <Slider min={0} max={32768} step={256} height={28} value={typeof thinking.effort === 'number' ? thinking.effort : 4096}
                         onChange={next => thinking.chooseEffort(Math.round(next))} />
                     <label className="block space-y-1">
@@ -112,7 +113,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <div className="text-sm font-semibold text-[var(--text-primary)]">Same answer every time</div>
-                                <p className="text-[11px] text-[var(--text-muted)]">The same question gets the same answer.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">The same question gets the same answer.</p>
                             </div>
                             <ToggleSwitch active={controls.seed !== undefined} aria-label="Same answer every time"
                                 onToggle={() => update(chatId, { seed: controls.seed === undefined ? FIXED_SEED : undefined })} />

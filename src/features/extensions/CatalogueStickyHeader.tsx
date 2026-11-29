@@ -1,6 +1,7 @@
 import React from 'react';
-import { Search, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Input } from '../../components/ui/Input';
+const { Search, X } = AnimatedIcons;
 
 export interface CatalogueStickyHeaderProps {
   title: string;

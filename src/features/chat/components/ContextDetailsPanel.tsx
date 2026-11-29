@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Activity, Cpu, Play, RefreshCw, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -11,6 +11,7 @@ import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { buildChatHistory, chatHistoryOptions } from '../utils/chatRequest';
 import type { SendChatOptions } from '../../../core/engine';
 import { useContextDetails } from '../hooks/useContextDetails';
+const { Activity, Cpu, Play, RefreshCw, X } = AnimatedIcons;
 
 interface Props {
   open: boolean;
@@ -54,7 +55,7 @@ function PlanAndToolsSummary({
           {plan.error ? (
             <AlertBanner variant="error" message={plan.error} />
           ) : (
-            <div className="grid grid-cols-2 @lg/chat:grid-cols-3 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 @lg/chat:grid-cols-3 gap-2 text-px-11">
               {plan.n_ctx !== undefined && (
                 <div><span className="text-[var(--text-muted)]">Context window:</span> <b>{plan.n_ctx.toLocaleString()}</b></div>
               )}
@@ -76,12 +77,12 @@ function PlanAndToolsSummary({
             </div>
           )}
           {plan.reserve && (
-            <p className="text-[11px] text-[var(--text-muted)]">
+            <p className="text-px-11 text-[var(--text-muted)]">
               Reserved tokens: answer {plan.reserve.answer.toLocaleString()} · thinking {plan.reserve.thinking.toLocaleString()} · safety margin {plan.reserve.margin.toLocaleString()}
             </p>
           )}
           {plan.notes && ((plan.notes.system?.length ?? 0) > 0 || (plan.notes.with_message?.length ?? 0) > 0) && (
-            <div className="text-[11px] text-[var(--text-secondary)]">
+            <div className="text-px-11 text-[var(--text-secondary)]">
               Injected notes: {plan.notes.system?.length ?? 0} system, {plan.notes.with_message?.length ?? 0} with message
             </div>
           )}
@@ -97,7 +98,7 @@ function PlanAndToolsSummary({
               {tools.token_counts && <Badge variant="secondary">{tools.token_counts}</Badge>}
             </div>
           </div>
-          <div className="grid grid-cols-2 @lg/chat:grid-cols-3 gap-2 text-[11px]">
+          <div className="grid grid-cols-2 @lg/chat:grid-cols-3 gap-2 text-px-11">
             {tools.conversation_tokens !== undefined && (
               <div><span className="text-[var(--text-muted)]">Conversation:</span> <b>{tools.conversation_tokens.toLocaleString()}</b></div>
             )}
@@ -115,12 +116,12 @@ function PlanAndToolsSummary({
             )}
           </div>
           {tools.bound && tools.bound.length > 0 && (
-            <p className="text-[11px] text-[var(--text-secondary)] break-words">
+            <p className="text-px-11 text-[var(--text-secondary)] break-words">
               Bound tools ({tools.bound.length}): <code>{tools.bound.join(', ')}</code>
             </p>
           )}
           {tools.loaded_in_chat && tools.loaded_in_chat.length > 0 && (
-            <p className="text-[11px] text-[var(--text-muted)] break-words">
+            <p className="text-px-11 text-[var(--text-muted)] break-words">
               Loaded in chat: <code>{tools.loaded_in_chat.join(', ')}</code>
             </p>
           )}
@@ -130,7 +131,7 @@ function PlanAndToolsSummary({
       {timing && Object.keys(timing).length > 0 && (
         <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 space-y-1.5 text-xs">
           <span className="font-semibold">Preflight Timing (ms)</span>
-          <div className="flex flex-wrap gap-2 text-[11px] text-[var(--text-secondary)]">
+          <div className="flex flex-wrap gap-2 text-px-11 text-[var(--text-secondary)]">
             {Object.entries(timing).map(([stage, ms]) => (
               <span key={stage} className="rounded border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-0.5">
                 {stage}: <b>{ms} ms</b>
@@ -417,7 +418,7 @@ export function ContextDetailsPanel({
                           </Badge>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 @lg/chat:grid-cols-4 gap-2 text-[11px]">
+                      <div className="grid grid-cols-2 @lg/chat:grid-cols-4 gap-2 text-px-11">
                         <div><span className="text-[var(--text-muted)]">Done:</span> <b>{ctx.jobs.counts.done}</b></div>
                         <div><span className="text-[var(--text-muted)]">Skipped:</span> <b>{ctx.jobs.counts.skipped}</b></div>
                         <div><span className="text-[var(--text-muted)]">Stopped:</span> <b>{ctx.jobs.counts.stopped}</b></div>
@@ -454,9 +455,9 @@ export function ContextDetailsPanel({
                             <li key={`${item.chat}-${item.answer_pos}-${idx}`} className="flex items-center justify-between gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5">
                               <div>
                                 <code>{item.chat}</code> · m:{item.answer_pos} · <Badge variant="secondary">{item.outcome}</Badge>
-                                {item.cold && <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">(cold)</span>}
+                                {item.cold && <span className="ml-1.5 text-px-11 text-[var(--text-muted)]">(cold)</span>}
                               </div>
-                              <span className="text-[11px] text-[var(--text-muted)]">{item.ms} ms</span>
+                              <span className="text-px-11 text-[var(--text-muted)]">{item.ms} ms</span>
                             </li>
                           ))}
                         </ul>

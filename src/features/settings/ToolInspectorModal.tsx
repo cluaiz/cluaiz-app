@@ -4,11 +4,7 @@ import { componentsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '../../components/ui/toast';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
-import { 
-    Zap, Blocks, Cpu, Trash2, X, Folder,
-    FileText, FileCode, Eye, Code, 
-    Copy, Check, ChevronRight, Loader2, AlertTriangle, ExternalLink
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { openToolFile } from '../../api/engine/tools/files';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { CodeEditor } from '../../components/ui/CodeEditor';
@@ -16,6 +12,7 @@ import { getFileExtension } from '../workspace/components/WorkspaceFileTree';
 import { detectLanguageFromPath } from '../../store/workspace/useProjectStore';
 import { BINARY_FILE } from '../../utils/binaryFiles';
 import { BinaryFileNotice } from './BinaryFileNotice';
+const { Zap, Blocks, Cpu, Trash2, X, Folder, FileText, FileCode, Eye, Code, Copy, Check, ChevronRight, Loader2, AlertTriangle, ExternalLink } = AnimatedIcons;
 
 export interface ToolComponent {
     id: string;
@@ -421,7 +418,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                 <FileIcon fileName={node.name} fileExtension={getFileExtension(node.name)} languageId={getFileExtension(node.name)} size={15} />
                 <span className="truncate">{node.name}</span>
                 {isSkillMd && (
-                    <span className="ml-auto text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                    <span className="ml-auto text-px-8 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
                         DOC
                     </span>
                 )}
@@ -435,8 +432,8 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
         {/* Source Tree */}
         <div className="w-72 border-r border-[var(--border-color)] bg-[var(--bg-secondary)]/60 flex flex-col shrink-0">
             <div className="p-3 border-b border-[var(--border-color)]/60 flex items-center justify-between">
-                <span className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-wider">Source Tree</span>
-                <span className="text-[10px] text-[var(--text-muted)] font-mono">{files.filter(f => !f.is_dir).length} files</span>
+                <span className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-wider">Source Tree</span>
+                <span className="text-px-10 text-[var(--text-muted)] font-mono">{files.filter(f => !f.is_dir).length} files</span>
             </div>
             <div className="flex-1 overflow-y-auto p-2 space-y-0.5 custom-scrollbar">
                 {fileListingMessage && <p role="status" className="p-2 text-xs text-[var(--text-muted)]">{fileListingMessage}</p>}
@@ -469,7 +466,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('preview')}
-                                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                    className={`px-2.5 py-1 rounded-md text-px-10 font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
                                         viewMode === 'preview'
                                             ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -480,7 +477,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 <button
                                     type="button"
                                     onClick={() => setViewMode('raw')}
-                                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                    className={`px-2.5 py-1 rounded-md text-px-10 font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
                                         viewMode === 'raw'
                                             ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -530,13 +527,13 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                                             {metadata.name || tool.name}
                                                         </span>
                                                         {metadata.version && (
-                                                            <span className="text-[10px] font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20 font-bold">
+                                                            <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20 font-bold">
                                                                 v{metadata.version}
                                                             </span>
                                                         )}
                                                     </div>
                                                     {metadata.author && (
-                                                        <span className="text-[10px] text-[var(--text-muted)] font-mono">
+                                                        <span className="text-px-10 text-[var(--text-muted)] font-mono">
                                                             author: {metadata.author}
                                                         </span>
                                                     )}
@@ -550,14 +547,14 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
 
                                                 {metadata.triggers && Array.isArray(metadata.triggers) && metadata.triggers.length > 0 && (
                                                     <div className="space-y-1.5 pt-1">
-                                                        <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                                        <span className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                                             Semantic Triggers ({metadata.triggers.length})
                                                         </span>
                                                         <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar">
                                                             {metadata.triggers.map((t: string, idx: number) => (
                                                                 <span 
                                                                     key={idx} 
-                                                                    className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
+                                                                    className="text-px-10 font-mono px-2 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
                                                                 >
                                                                     {t}
                                                                 </span>
@@ -568,14 +565,14 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
 
                                                 {metadata.allowedTools && Array.isArray(metadata.allowedTools) && metadata.allowedTools.length > 0 && (
                                                     <div className="space-y-1.5 pt-1 border-t border-[var(--border-color)]/40">
-                                                        <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                                        <span className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                                             Allowed Capabilities
                                                         </span>
                                                         <div className="flex flex-wrap gap-1.5">
                                                             {metadata.allowedTools.map((t: string, idx: number) => (
                                                                 <span 
                                                                     key={idx} 
-                                                                    className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
+                                                                    className="text-px-10 font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
                                                                 >
                                                                     ✓ {t}
                                                                 </span>
@@ -600,9 +597,9 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             />
                             <div className="mt-4 flex items-center gap-2">
                                 <span className="text-xs font-mono font-bold text-[var(--text-primary)]">{selectedFile.name}</span>
-                                <span className="text-[10px] font-mono text-[var(--text-muted)]">({formatBytes(new Blob([fileContent]).size)})</span>
+                                <span className="text-px-10 font-mono text-[var(--text-muted)]">({formatBytes(new Blob([fileContent]).size)})</span>
                             </div>
-                            <span className="text-[10px] font-mono text-[var(--text-muted)] mt-1">{selectedFile.path}</span>
+                            <span className="text-px-10 font-mono text-[var(--text-muted)] mt-1">{selectedFile.path}</span>
                         </div>
                     ) : isCurrentFileImage && viewMode === 'preview' ? (
                         <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-2xl border border-[var(--border-color)] text-center">
@@ -611,7 +608,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 alt={selectedFile.name} 
                                 className="max-h-64 object-contain rounded-xl shadow-md" 
                             />
-                            <span className="text-[11px] font-mono text-[var(--text-muted)] mt-4">{selectedFile.path}</span>
+                            <span className="text-px-11 font-mono text-[var(--text-muted)] mt-4">{selectedFile.path}</span>
                         </div>
                     ) : (
                         <CodeEditor value={fileContent} readOnly language={detectLanguageFromPath(selectedFile.name)}
@@ -670,14 +667,14 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             <div>
                                 <div className="flex items-center gap-2">
                                     <h3 className="text-sm font-bold text-[var(--text-primary)]">{tool.name}</h3>
-                                    <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-color)]">
+                                    <span className="text-px-9 font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-color)]">
                                         {tool.category}
                                     </span>
-                                    <span className="text-[9px] font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded border border-[var(--border-color)]/50">
+                                    <span className="text-px-9 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded border border-[var(--border-color)]/50">
                                         v{tool.version || '1.0.0'}
                                     </span>
                                 </div>
-                                <p className="text-[11px] text-[var(--text-muted)] line-clamp-1">{tool.description}</p>
+                                <p className="text-px-11 text-[var(--text-muted)] line-clamp-1">{tool.description}</p>
                             </div>
                         </div>
 

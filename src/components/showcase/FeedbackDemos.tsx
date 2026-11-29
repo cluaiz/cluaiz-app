@@ -1,9 +1,10 @@
-import { AlertCircle, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { Button } from '../ui/Button';
 import { AlertBanner } from '../ui/AlertBanner';
 import { Tooltip } from '../ui/tooltip';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
+const { AlertCircle, Info, CheckCircle2, AlertTriangle } = AnimatedIcons;
 export function FeedbackDemos(state: ShowcaseDemoState){
 const {selectedId}=state;
 return <>
@@ -11,7 +12,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Floating Hint Tooltip</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Hover over the button below to see auto-repositioning tooltip.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Hover over the button below to see auto-repositioning tooltip.</p>
                             </div>
                             <div className="pt-2">
                                 <Tooltip title="Direct CUDA Memory Bridge" subtitle="Bypasses CPU bus transfers">
@@ -26,7 +27,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Live Toast Notification Stack</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Click any button below to dispatch live floating notifications:</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Click any button below to dispatch live floating notifications:</p>
                             </div>
                             <div className="flex flex-wrap items-center gap-3">
                                 <Button

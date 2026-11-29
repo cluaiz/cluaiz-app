@@ -1,10 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Smile, User, Cat, Coffee, Plane, Activity, Lightbulb, Hash, Flag, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { SearchIcon } from '../../animate-ui/icons/search';
 import { EmojiMeta, type EmojiMetadata } from '../../../assets/EmojiMeta';
 import { LottieEmoji } from './LottieEmoji';
 import { Input } from '../Input';
+const { Clock, Smile, User, Cat, Coffee, Plane, Activity, Lightbulb, Hash, Flag, X } = AnimatedIcons;
 
 interface EmojiPickerProps {
     onSelect: (emoji: string) => void;
@@ -87,7 +88,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
     return (
         <ContainerComponent
             {...animationProps}
-            className="w-[320px] h-[360px] bg-[var(--bg-secondary)] backdrop-blur-md border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-[var(--text-primary)]"
+            className="w-[320px] h-[360px] bg-[var(--bg-secondary)] backdrop-blur-md border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] flex flex-col overflow-hidden text-[var(--text-primary)]"
         >
             {/* Header with Search and Categories - shrink-0 prevents cut-off */}
             <div className="p-3 border-b border-[var(--border-color)]/30 bg-[var(--bg-tertiary)]/40 space-y-3 shrink-0">

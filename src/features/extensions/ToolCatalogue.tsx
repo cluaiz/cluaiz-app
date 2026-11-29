@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Boxes } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { RegistryKind } from '../../api/catalogue/tools';
 import { installTool, resumeToolInstall } from '../../api/engine/tools/lifecycle';
 import type { ToolKind } from '../../api/engine/tools/catalog';
@@ -12,6 +12,7 @@ import { setToolkitParams } from './toolkitNavigation';
 import { installStep, searchPackages, useToolInventory, useToolPackages, useToolView, type ToolPackage } from './toolPackages';
 import { useCatalogueTask } from './useCatalogueTask';
 import { CatalogueTaskStatus } from './CatalogueTaskStatus';
+const { Boxes } = AnimatedIcons;
 
 const resumeInstall: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeToolInstall>>>>[1] =
   (target, id, signal, observer) => {
@@ -20,7 +21,7 @@ const resumeInstall: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeo
   };
 
 const KINDS: Record<RegistryKind, { title: string; subtitle: string; label: string }> = {
-  mcp: { title: 'MCP Servers', subtitle: 'Standard protocol bridging your engine to external databases, APIs and environments.', label: 'MCP' },
+  mcp: { title: 'Connectors (MCP)', subtitle: 'Standard protocol bridging your engine to external databases, APIs and environments.', label: 'MCP' },
   skill: { title: 'Agent Skills', subtitle: 'Modular agentic capabilities and workflows for tasks.', label: 'Skill' },
   plugin: { title: 'Plugins & Tools', subtitle: 'Native and community runtime plugins for your workspace.', label: 'Plugin' },
   extension: { title: 'App Extensions', subtitle: 'Bundled applications.', label: 'Extension' },

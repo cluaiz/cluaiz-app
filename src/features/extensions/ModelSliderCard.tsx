@@ -1,11 +1,12 @@
 import React from 'react';
-import { CheckCircle2, Circle, Download } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { packagesUnknown, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { CatalogueLogo } from './CatalogueUI';
 import { cleanModelDescription, isModelInstalled } from './catalogueView';
 import { Card } from '../../components/ui/Card';
 import { useRepoDownload, useRepoPaused, type ModelDownload } from './modelDownloadStore';
+const { CheckCircle2, Circle, Download } = AnimatedIcons;
 
 export interface ModelCardFrameProps {
   logo: React.ReactNode;
@@ -88,10 +89,10 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
         <div className="flex flex-col gap-0.5 w-full min-w-0 overflow-hidden">
           {/* Top Header Badge & Provider */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] font-bold text-[10px] sm:text-[11px] px-1.5 py-0.2 tracking-wider uppercase font-mono rounded">
+            <span className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] font-bold text-px-10 sm:text-px-11 px-1.5 py-0.2 tracking-wider uppercase font-mono rounded">
               {badge}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-mono text-[var(--text-muted)] font-bold uppercase tracking-wider truncate">
+            <span className="text-px-10 sm:text-px-11 font-mono text-[var(--text-muted)] font-bold uppercase tracking-wider truncate">
               {provider}
             </span>
           </div>
@@ -106,7 +107,7 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
             {tags.map((tag, i) => (
               <span
                 key={i}
-                className="text-[9px] font-mono font-bold border border-[var(--border-color)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] px-1.5 py-0.2 uppercase whitespace-nowrap rounded"
+                className="text-px-9 font-mono font-bold border border-[var(--border-color)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] px-1.5 py-0.2 uppercase whitespace-nowrap rounded"
               >
                 {tag}
               </span>

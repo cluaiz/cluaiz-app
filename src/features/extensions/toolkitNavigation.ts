@@ -1,6 +1,6 @@
 export const TOOLKIT_SECTIONS = [
     { id: 'models', label: 'AI Models' },
-    { id: 'mcp', label: 'MCP Servers' },
+    { id: 'mcp', label: 'Connectors' },
     { id: 'skills', label: 'Agent Skills' },
     { id: 'plugins', label: 'Plugins & Tools' },
     { id: 'extensions', label: 'App Extensions' },

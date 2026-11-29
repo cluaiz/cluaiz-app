@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Check, Loader2, Search, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { Input } from '../Input';
+const { ChevronDown, Check, Loader2, Search, X } = AnimatedIcons;
 
 export interface DropdownOption {
     value: string;
@@ -258,7 +259,7 @@ export function CustomDropdown({
                                                     {opt.label}
                                                 </span>
                                                 {opt.description && (
-                                                    <span className="text-[10px] text-[var(--text-muted)] font-normal truncate mt-0.5">
+                                                    <span className="text-px-10 text-[var(--text-muted)] font-normal truncate mt-0.5">
                                                         {opt.description}
                                                     </span>
                                                 )}
@@ -309,7 +310,7 @@ export function CustomDropdown({
                                                 setCustomInputVal('');
                                             }
                                         }}
-                                        className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[var(--accent-color)]/15 hover:bg-[var(--accent-color)]/25 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shrink-0 cursor-pointer transition-all"
+                                        className="px-2.5 py-1.5 rounded-xl text-px-11 font-bold bg-[var(--accent-color)]/15 hover:bg-[var(--accent-color)]/25 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shrink-0 cursor-pointer transition-all"
                                     >
                                         Set
                                     </button>

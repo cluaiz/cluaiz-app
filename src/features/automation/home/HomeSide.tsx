@@ -1,7 +1,8 @@
-import { ArrowRight, CheckCircle2, CircleAlert, Clock3, Loader2, ShieldCheck, XCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import type { FlowRun } from '../../../api/engine/automation';
 import { formatDuration } from '../../chat/hooks/useChatTelemetry';
 import { ago } from './homeText';
+const { ArrowRight, CheckCircle2, CircleAlert, Clock3, Loader2, ShieldCheck, XCircle } = AnimatedIcons;
 
 const ICON: Record<string, { icon: typeof CheckCircle2; tone: string }> = {
     succeeded: { icon: CheckCircle2, tone: 'text-emerald-400' },

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Tag as TagIcon, Check, Sparkles, Plus } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { TAG_COLORS } from './ChatRibbon';
+const { X, Tag: TagIcon, Check, Plus } = AnimatedIcons;
 
 interface LabelModalProps {
     isOpen: boolean;
@@ -12,16 +14,17 @@ interface LabelModalProps {
     activeTags?: string[];
 }
 
+/** Ribbon colours offered, in this order; the colour values are ChatRibbon's TAG_COLORS */
 const COLORS = [
-    { name: 'urgent', label: 'Urgent', gradient: 'from-red-500 to-rose-600', shadow: 'shadow-red-500/40', text: 'text-red-400' },
-    { name: 'warning', label: 'Warning', gradient: 'from-amber-400 to-orange-500', shadow: 'shadow-amber-500/40', text: 'text-amber-400' },
-    { name: 'success', label: 'Success', gradient: 'from-emerald-400 to-teal-600', shadow: 'shadow-emerald-500/40', text: 'text-emerald-400' },
-    { name: 'info', label: 'Info', gradient: 'from-blue-400 to-indigo-600', shadow: 'shadow-blue-500/40', text: 'text-blue-400' },
-    { name: 'priority', label: 'Priority', gradient: 'from-purple-400 to-violet-600', shadow: 'shadow-purple-500/40', text: 'text-purple-400' },
-    { name: 'pending', label: 'Pending', gradient: 'from-cyan-400 to-sky-500', shadow: 'shadow-cyan-500/40', text: 'text-cyan-400' },
-    { name: 'hot', label: 'Hot', gradient: 'from-pink-400 to-rose-500', shadow: 'shadow-pink-500/40', text: 'text-pink-400' },
-    { name: 'lead', label: 'Lead', gradient: 'from-indigo-400 to-purple-500', shadow: 'shadow-indigo-500/40', text: 'text-indigo-400' },
-];
+    { name: 'urgent', label: 'Urgent' },
+    { name: 'warning', label: 'Warning' },
+    { name: 'success', label: 'Success' },
+    { name: 'info', label: 'Info' },
+    { name: 'priority', label: 'Priority' },
+    { name: 'pending', label: 'Pending' },
+    { name: 'hot', label: 'Hot' },
+    { name: 'lead', label: 'Lead' },
+].map(color => ({ ...color, ...TAG_COLORS[color.name] }));
 
 function cn(...classes: (string | boolean | undefined | null)[]) {
     return classes.filter(Boolean).join(' ');
@@ -81,7 +84,7 @@ export function LabelModal({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+                        className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
                     />
 
                     {/* Theme-Aligned Modal Card */}
@@ -93,9 +96,6 @@ export function LabelModal({
                         className="relative w-full max-w-[340px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl z-10 overflow-hidden"
                         style={{ borderStyle: 'var(--border-style)' }}
                     >
-                        {/* Top Accent Line */}
-                        <div className={cn("h-[2px] w-full bg-gradient-to-r transition-all duration-300", view === 'ADD' ? selectedColor.gradient : "from-[var(--accent-color)] to-[var(--accent-color)] opacity-70")} />
-
                         <div className="p-4 pb-5 space-y-4">
                             {/* Header */}
                             <div className="flex items-center justify-between">
@@ -103,18 +103,17 @@ export function LabelModal({
                                     <button
                                         type="button"
                                         onClick={() => view === 'ADD' && uniqueTags.length > 0 && setView('LIST')}
-                                        className={cn("w-8 h-8 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center transition-all",
-                                            view === 'ADD' ? selectedColor.text : "text-[var(--text-secondary)] font-semibold"
-                                        )}
+                                        className="w-8 h-8 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] transition-colors"
+                                        style={view === 'ADD' ? { color: selectedColor.bg } : undefined}
                                     >
-                                        {view === 'ADD' ? <Sparkles size={15} /> : <span className="text-xs font-bold">{uniqueTags.length}</span>}
+                                        {view === 'ADD' ? <TagIcon size={15} /> : <span className="text-xs font-bold">{uniqueTags.length}</span>}
                                     </button>
                                     <div>
                                         <h2 className="text-sm font-bold text-[var(--text-primary)]">
                                             {view === 'LIST' ? "Ribbon Pool" : "Create Ribbon"}
                                         </h2>
-                                        <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">
-                                            {view === 'LIST' ? "Select or search ribbons" : "Add priority label"}
+                                        <p className="text-px-11 text-[var(--text-muted)] font-medium mt-0.5">
+                                            {view === 'LIST' ? "Select or search ribbons" : "A coloured label for chats"}
                                         </p>
                                     </div>
                                 </div>
@@ -136,7 +135,7 @@ export function LabelModal({
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                             placeholder="Find labels..."
-                                            className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-xl px-3.5 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:ring-1 focus:ring-[var(--accent-color)] transition-all font-medium"
+                                            className="w-full h-9 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)] transition-colors"
                                             style={{ borderStyle: 'var(--border-style)' }}
                                         />
                                         <TagIcon size={12} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
@@ -168,7 +167,7 @@ export function LabelModal({
                                                     onClick={() => handleApplyExisting(tag)}
                                                 >
                                                     {/* Mini Ribbon Indicator */}
-                                                    <div className={cn("w-1.5 h-6 rounded-full bg-gradient-to-b mr-3 transition-transform group-hover:scale-105 shadow-sm", color.gradient)} />
+                                                    <div className="w-1.5 h-6 rounded-full mr-3" style={{ background: color.bg }} />
 
                                                     <div className="text-left flex-1 min-w-0">
                                                         <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{name}</div>
@@ -177,10 +176,7 @@ export function LabelModal({
                                                     <div className="flex items-center gap-1.5">
                                                         {/* Checkmark - Only show if this tag is active */}
                                                         {isActive && (
-                                                            <Check size={14} className={cn(
-                                                                "transition-all duration-200",
-                                                                color.text
-                                                            )} />
+                                                            <Check size={14} style={{ color: color.bg }} />
                                                         )}
 
                                                         {/* Delete Button - Show on hover */}
@@ -240,59 +236,65 @@ export function LabelModal({
                                     </button>
                                 </div>
                             ) : (
-                                <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                                    {/* Input Field */}
+                                <div className="space-y-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Ribbon Name</label>
-                                        <div className="relative group">
-                                            <input
-                                                autoFocus
-                                                type="text"
-                                                value={tagName}
-                                                onChange={(e) => setTagName(e.target.value)}
-                                                placeholder="Label name (max 20)..."
-                                                maxLength={20}
-                                                className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:ring-1 focus:ring-[var(--accent-color)] transition-all font-medium"
-                                                onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                                            />
-                                            <TagIcon size={12} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                                        </div>
+                                        <label htmlFor="ribbon-name" className="text-px-11 font-semibold text-[var(--text-secondary)]">Name</label>
+                                        <input
+                                            id="ribbon-name"
+                                            autoFocus
+                                            type="text"
+                                            value={tagName}
+                                            onChange={(e) => setTagName(e.target.value)}
+                                            placeholder="Up to 20 characters"
+                                            maxLength={20}
+                                            className="w-full h-9 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)] transition-colors"
+                                            onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+                                        />
                                     </div>
 
-                                    {/* Color Swatches */}
-                                    <div className="space-y-1.5">
-                                        <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Ribbon Color</label>
-                                        <div className="grid grid-cols-4 gap-2">
+                                    {/* Colour dots, the way theme cards show accents; the chosen one has a ring and a check */}
+                                    <div className="space-y-2">
+                                        <span className="text-px-11 font-semibold text-[var(--text-secondary)]">Colour</span>
+                                        <div className="flex items-center justify-between" role="radiogroup" aria-label="Ribbon colour">
                                             {COLORS.map((color) => {
                                                 const isSelected = selectedColor.name === color.name;
                                                 return (
                                                     <button
                                                         type="button"
                                                         key={color.name}
+                                                        role="radio"
+                                                        aria-checked={isSelected}
                                                         onClick={() => setSelectedColor(color)}
                                                         title={color.label}
-                                                        className={cn(
-                                                            "h-11 rounded-xl transition-all relative flex flex-col items-center justify-center border cursor-pointer",
-                                                            "bg-gradient-to-br",
-                                                            color.gradient,
-                                                            isSelected ? cn("ring-2 ring-white/70 shadow-lg scale-100", color.shadow) : "opacity-60 hover:opacity-100 scale-95"
-                                                        )}
+                                                        className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
+                                                        style={{
+                                                            background: color.bg,
+                                                            boxShadow: isSelected ? '0 0 0 2px var(--bg-secondary), 0 0 0 3.5px var(--text-primary)' : undefined,
+                                                        }}
                                                     >
-                                                        {isSelected && (
-                                                            <Check size={14} strokeWidth={3} className="text-white drop-shadow" />
-                                                        )}
+                                                        {isSelected && <Check size={13} strokeWidth={3} style={{ color: color.text }} />}
                                                     </button>
                                                 );
                                             })}
                                         </div>
                                     </div>
 
-                                    {/* Actions */}
-                                    <div className="grid grid-cols-2 gap-2 pt-2">
+                                    {/* Live preview of the ribbon as it will look on a chat */}
+                                    <div className="flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2">
+                                        <span className="text-px-11 text-[var(--text-muted)]">Preview</span>
+                                        <span
+                                            className="ml-auto max-w-[180px] truncate rounded-md px-2 py-0.5 text-px-11 font-bold uppercase tracking-wide"
+                                            style={{ background: selectedColor.bg, color: selectedColor.text }}
+                                        >
+                                            {tagName.trim() || selectedColor.label}
+                                        </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2 pt-1">
                                         <button
                                             type="button"
                                             onClick={() => uniqueTags.length > 0 ? setView('LIST') : onClose()}
-                                            className="py-2.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-[var(--text-secondary)] font-semibold text-xs hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] transition-all cursor-pointer"
+                                            className="h-9 rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] font-semibold text-xs hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                                         >
                                             {uniqueTags.length > 0 ? "Back" : "Cancel"}
                                         </button>
@@ -300,13 +302,7 @@ export function LabelModal({
                                             type="button"
                                             onClick={handleSave}
                                             disabled={!tagName.trim()}
-                                            className={cn(
-                                                "py-2.5 rounded-xl font-semibold text-xs transition-all cursor-pointer",
-                                                !tagName.trim() 
-                                                    ? "bg-[var(--bg-tertiary)]/50 text-[var(--text-muted)] cursor-not-allowed opacity-50" 
-                                                    : "bg-[var(--accent-color)] text-white hover:opacity-90 shadow-md"
-                                            )}
-                                            style={{ color: tagName.trim() ? 'var(--accent-contrast, #ffffff)' : undefined }}
+                                            className="h-9 rounded-lg font-semibold text-xs transition-colors bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 cursor-pointer disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:hover:opacity-100"
                                         >
                                             Create
                                         </button>

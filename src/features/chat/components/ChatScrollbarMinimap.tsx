@@ -529,12 +529,13 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                         style={{ height: `${TICK_HEIGHT}px`, padding: '0 1px' }}
                                     >
                                         <span
-                                            className="block h-[2px] rounded-[1px] bg-white"
+                                            // Text colour, so the lines are dark on light themes and light on dark ones (was always white)
+                                            className="block h-[2px] rounded-[1px] bg-[var(--text-primary)]"
                                             style={{
                                                 width: `${widthPx}px`,
                                                 opacity,
                                                 boxShadow: hoveredIndex === index
-                                                    ? '0 0 8px 1px rgba(255,255,255,0.85)'
+                                                    ? '0 0 8px 1px color-mix(in srgb, var(--text-primary) 60%, transparent)'
                                                     : 'none',
                                                 transition: 'width 220ms cubic-bezier(0.2,0.8,0.2,1), opacity 220ms ease, box-shadow 220ms ease',
                                             }}

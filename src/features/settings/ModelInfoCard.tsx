@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Play } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { modelsApi } from '../../api/engine/models/models.api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '../../components/ui/toast';
+const { Loader2, Play } = AnimatedIcons;
 
 interface ModelInfoCardProps {
     model: InstalledModelDetail;
@@ -84,7 +85,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
             {/* Top row: Format badge, model ID, HuggingFace icon, and Inspect Files & Header Button */}
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-color)]/50">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                    <span className="text-px-10 font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                         {format}
                     </span>
                     <span className="text-xs font-bold text-[var(--text-primary)]">
@@ -132,7 +133,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
             </div>
             {(loadingModel || loadMessage) && canLoad && (
                 <div className="space-y-1">
-                    {loadMessage && <p className="text-[11px] font-mono text-[var(--text-secondary)] truncate">{loadMessage}</p>}
+                    {loadMessage && <p className="text-px-11 font-mono text-[var(--text-secondary)] truncate">{loadMessage}</p>}
                     {loadingModel && loadPercent !== undefined && (
                         <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--bg-tertiary)]">
                             <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-200" style={{ width: `${Math.max(0, Math.min(100, loadPercent))}%` }} />
@@ -144,19 +145,19 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
             {/* 4-Column Metrics Grid */}
             <div className="grid grid-cols-4 gap-2 text-left">
                 <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-2 rounded-lg">
-                    <div className="text-[10px] text-[var(--text-muted)] font-medium">Parameters</div>
+                    <div className="text-px-10 text-[var(--text-muted)] font-medium">Parameters</div>
                     <div className="text-xs font-semibold text-[var(--text-primary)] font-mono truncate">{params}</div>
                 </div>
                 <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-2 rounded-lg">
-                    <div className="text-[10px] text-[var(--text-muted)] font-medium">Bit Precision</div>
+                    <div className="text-px-10 text-[var(--text-muted)] font-medium">Bit Precision</div>
                     <div className="text-xs font-semibold text-[var(--text-primary)] font-mono truncate">{bitDepth}</div>
                 </div>
                 <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-2 rounded-lg">
-                    <div className="text-[10px] text-[var(--text-muted)] font-medium">{contextLabel}</div>
+                    <div className="text-px-10 text-[var(--text-muted)] font-medium">{contextLabel}</div>
                     <div className="text-xs font-semibold text-[var(--text-primary)] font-mono truncate">{context}</div>
                 </div>
                 <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-2 rounded-lg">
-                    <div className="text-[10px] text-[var(--text-muted)] font-medium">Quantization</div>
+                    <div className="text-px-10 text-[var(--text-muted)] font-medium">Quantization</div>
                     <div className="text-xs font-semibold text-[var(--text-primary)] font-mono truncate">{quant}</div>
                 </div>
             </div>
@@ -164,11 +165,11 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
             {/* Supported Tasks Pills */}
             {tasks.length > 0 && (
                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                    <span className="text-[10px] text-[var(--text-muted)] font-medium mr-1">Supported Tasks:</span>
+                    <span className="text-px-10 text-[var(--text-muted)] font-medium mr-1">Supported Tasks:</span>
                     {tasks.map((task) => (
                         <span
                             key={task}
-                            className="text-[10px] font-mono px-2 py-0.5 bg-[var(--bg-tertiary)]/70 text-[var(--text-secondary)] border border-[var(--border-color)]/60 rounded-md"
+                            className="text-px-10 font-mono px-2 py-0.5 bg-[var(--bg-tertiary)]/70 text-[var(--text-secondary)] border border-[var(--border-color)]/60 rounded-md"
                         >
                             {task}
                         </span>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map as MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import type { FlowProblem } from '../../../api/engine/automation';
 import { Button } from '../../../components/ui/Button';
 import { Tabs } from '../../../components/ui/Tabs';
@@ -8,6 +8,7 @@ import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { when } from '../RunStatusBadge';
 import type { FlowDocument } from './useFlowDocument';
 import type { useFlowRuns } from './useFlowRuns';
+const { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map: MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } = AnimatedIcons;
 
 interface StudioToolbarProps {
     doc: FlowDocument;
@@ -44,7 +45,7 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
         {doc.isNew && <Tabs variant="pill" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]} value={doc.scope} onChange={doc.setScope} />}
         <div className="relative shrink-0">
             <button type="button" onClick={() => problems.length && setListOpen(open => !open)}
-                className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${
+                className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-px-11 font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${
                     errors ? 'border-red-500/40 text-red-400' : problems.length ? 'border-amber-500/40 text-amber-400' : 'border-[var(--border-color)] text-[var(--text-muted)]'}`}>
                 {doc.checking ? <Loader2 className="w-3 h-3 animate-spin" /> : problems.length ? <TriangleAlert className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3 text-green-400" />}
                 {doc.checking ? 'Checking' : problems.length ? `${problems.length} problem${problems.length === 1 ? '' : 's'}` : 'Valid'}
@@ -53,8 +54,8 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
                 {problems.map((problem, index) => <li key={index}>
                     <button type="button" onClick={() => { setListOpen(false); onProblem(problem); }}
                         className="w-full text-left rounded px-2 py-1.5 hover:bg-[var(--bg-tertiary)] cursor-pointer">
-                        <span className={`block text-[11px] ${problem.severity === 'error' ? 'text-red-400' : 'text-amber-400'}`}>{problem.message}</span>
-                        <span className="block text-[10px] font-mono text-[var(--text-muted)]">{problem.line ? `line ${problem.line} · ` : ''}{problem.path || 'flow'}</span>
+                        <span className={`block text-px-11 ${problem.severity === 'error' ? 'text-red-400' : 'text-amber-400'}`}>{problem.message}</span>
+                        <span className="block text-px-10 font-mono text-[var(--text-muted)]">{problem.line ? `line ${problem.line} · ` : ''}{problem.path || 'flow'}</span>
                     </button>
                 </li>)}
             </ul>}

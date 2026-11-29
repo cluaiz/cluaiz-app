@@ -2,17 +2,8 @@ import React, { useState } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { AudioVisualizer } from './AudioVisualizer';
 import { ResponsePreview } from './ResponsePreview';
-import { 
-    Check, 
-    Copy, 
-    Terminal, 
-    Volume2, 
-    Clock, 
-    HardDrive, 
-    Eye,
-    Columns2,
-    Rows2
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+const { Check, Copy, Terminal, Volume2, Clock, HardDrive, Eye, Columns2, Rows2 } = AnimatedIcons;
 
 export const ResponsePanel: React.FC = () => {
     const {
@@ -62,7 +53,7 @@ export const ResponsePanel: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => setActiveResTab('json')}
-                            className={`px-2 py-0.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                            className={`px-2 py-0.5 text-px-11 font-medium rounded transition-colors cursor-pointer ${
                                 activeResTab === 'json'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-semibold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -74,7 +65,7 @@ export const ResponsePanel: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => setActiveResTab('preview')}
-                            className={`flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1 px-2 py-0.5 text-px-11 font-medium rounded transition-colors cursor-pointer ${
                                 activeResTab === 'preview'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-semibold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -88,7 +79,7 @@ export const ResponsePanel: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => setActiveResTab('audio')}
-                                className={`flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded transition-colors cursor-pointer ${
+                                className={`flex items-center gap-1 px-2 py-0.5 text-px-11 font-medium rounded transition-colors cursor-pointer ${
                                     activeResTab === 'audio'
                                         ? 'bg-purple-500/20 text-purple-400 font-semibold'
                                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -138,7 +129,7 @@ export const ResponsePanel: React.FC = () => {
                         <>
                             {/* Status Code */}
                             <span
-                                className={`px-2 py-0.5 rounded border text-[11px] font-bold ${getStatusStyle(
+                                className={`px-2 py-0.5 rounded border text-px-11 font-bold ${getStatusStyle(
                                     responseMetrics.status
                                 )}`}
                             >
@@ -146,7 +137,7 @@ export const ResponsePanel: React.FC = () => {
                             </span>
 
                             {/* Latency / TTFT */}
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-[11px]">
+                            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-px-11">
                                 <Clock className="w-3 h-3 text-[var(--accent-color)]" />
                                 <span>
                                     {responseMetrics.ttft
@@ -156,7 +147,7 @@ export const ResponsePanel: React.FC = () => {
                             </div>
 
                             {/* Size */}
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-[11px]">
+                            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-px-11">
                                 <HardDrive className="w-3 h-3 text-[var(--accent-color)]" />
                                 <span>
                                     {responseMetrics.sizeBytes < 1024
@@ -177,12 +168,12 @@ export const ResponsePanel: React.FC = () => {
                         {copied ? (
                             <>
                                 <Check className="w-3 h-3 text-emerald-400" />
-                                <span className="text-[10px] text-emerald-400 font-sans">Copied</span>
+                                <span className="text-px-10 text-emerald-400 font-sans">Copied</span>
                             </>
                         ) : (
                             <>
                                 <Copy className="w-3 h-3" />
-                                <span className="text-[10px] font-sans">Copy</span>
+                                <span className="text-px-10 font-sans">Copy</span>
                             </>
                         )}
                     </button>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CodeEditor } from '../../components/ui/CodeEditor';
 import { Button } from '../../components/ui/Button';
 import { Tabs } from '../../components/ui/Tabs';
@@ -9,6 +9,7 @@ import { errorMessage } from '../../api/client/errors';
 import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowScope, type FlowSummary,
     type MissingPermissions } from '../../api/engine/automation';
 import { describePermissions } from './useFlows';
+const { ArrowLeft, CheckCircle2 } = AnimatedIcons;
 
 /** A new file that passes the checks: started by hand, one step to replace. */
 const starter = (version: string) =>

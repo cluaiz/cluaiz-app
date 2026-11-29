@@ -1,18 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {
-    ArrowLeft,
-    Save,
-    Loader2,
-    PanelRightClose,
-    PanelRight,
-    Download,
-    Sparkles,
-    Trash2,
-    Calendar,
-    X,
-    FolderGit2,
-    FileText
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -24,6 +11,7 @@ import {
     COVER_THEMES,
     DEFAULT_ICONS
 } from '../../../store/notebook/useNotebookStore';
+const { ArrowLeft, Save, Loader2, PanelRightClose, PanelRight, Download, Sparkles, Trash2, Calendar, X, FolderGit2, FileText } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -201,7 +189,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                         className="flex items-center gap-1.5"
                                     >
                                         <Loader2 className="h-2.5 w-2.5 animate-spin text-[var(--accent-color)]" />
-                                        <span className="text-[9px] font-bold text-[var(--text-secondary)] uppercase">Saving</span>
+                                        <span className="text-px-9 font-bold text-[var(--text-secondary)] uppercase">Saving</span>
                                     </motion.div>
                                 ) : (
                                     <motion.div
@@ -212,7 +200,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                         className="flex items-center gap-1.5"
                                     >
                                         <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                        <span className="text-[9px] font-bold text-[var(--text-muted)] uppercase">Saved</span>
+                                        <span className="text-px-9 font-bold text-[var(--text-muted)] uppercase">Saved</span>
                                     </motion.div>
                                 )}
                             </AnimatePresence>
@@ -284,7 +272,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                         <div className="flex-1 overflow-y-auto p-4 space-y-4">
                             {/* Title */}
                             <div>
-                                <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
                                     Page Title
                                 </label>
                                 <Input
@@ -297,7 +285,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
 
                             {/* Description */}
                             <div>
-                                <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
                                     Description
                                 </label>
                                 <AutoResizeTextarea
@@ -311,7 +299,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
 
                             {/* AI Intent Blueprint */}
                             <div>
-                                <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1 flex items-center gap-1">
+                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1 flex items-center gap-1">
                                     <Sparkles className="w-3 h-3 text-[var(--accent-color)]" />
                                     <span>AI Intent / Prompt Blueprint</span>
                                 </label>
@@ -326,7 +314,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
 
                             {/* Tags */}
                             <div>
-                                <label className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
                                     Tags
                                 </label>
                                 <div className="flex items-center gap-2 mb-2">
@@ -351,7 +339,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                     {page.tags?.map((tag) => (
                                         <span
                                             key={tag}
-                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
+                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-px-10 font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
                                         >
                                             #{tag}
                                             <button onClick={() => handleRemoveTag(tag)} className="hover:text-rose-400 cursor-pointer">
@@ -364,7 +352,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
 
                             {/* Telemetry card */}
                             <div className="p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-xs">
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                                <div className="text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
                                     Telemetry
                                 </div>
                                 <div className="flex items-center justify-between text-[var(--text-muted)]">

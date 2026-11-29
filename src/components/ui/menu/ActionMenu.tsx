@@ -1,11 +1,9 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
-import {
-    Activity,  LayoutDashboard, Zap, Database, Terminal, Server,
-    Shield, Palette, Bell, Keyboard, Home, Info, HelpCircle, Mail, MessageSquare, X, Settings
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { Item } from "./Item";
 import { AiFillGithub, AiFillSound } from 'react-icons/ai';
+const { Activity, LayoutDashboard, Zap, Database, Terminal, Server, Shield, Palette, Bell, Keyboard, Home, Info, HelpCircle, Mail, MessageSquare, X, Settings } = AnimatedIcons;
 
 // Real Apps list ported 100% from old codebase
 const appsList = [

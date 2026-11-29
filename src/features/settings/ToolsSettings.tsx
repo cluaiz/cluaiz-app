@@ -2,10 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ToggleSwitch } from './SharedComponents';
 import { componentsApi, skillsApi, pluginsApi, mcpApi } from '../../api';
 import { toast } from '../../components/ui/toast';
-import { 
-    Zap, Blocks, Cpu, CheckCircle2, ExternalLink, RefreshCw, Loader2, 
-    Search, X, Bot, UserCheck, ShieldCheck
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { ToolPermissionsPanel } from './ToolPermissionsPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';
@@ -14,6 +11,7 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { ToolMatchTester } from './ToolMatchTester';
 import { SECURITY_POLICY_OPTIONS } from './toolModes';
+const { Zap, Blocks, Cpu, CheckCircle2, ExternalLink, RefreshCw, Loader2, Search, X, Bot, UserCheck, ShieldCheck } = AnimatedIcons;
 
 const PAGE_SIZE = 20;
 
@@ -258,7 +256,7 @@ export function ToolsSettings({
                             </button>
                         ))}
                         <div className="h-4 w-px bg-[var(--border-color)]/60 my-auto mx-1 shrink-0" />
-                        <span className="text-[10px] text-[var(--text-muted)] font-mono font-bold px-2 py-0.5 rounded bg-[var(--bg-tertiary)]/70 whitespace-nowrap shrink-0">
+                        <span className="text-px-10 text-[var(--text-muted)] font-mono font-bold px-2 py-0.5 rounded bg-[var(--bg-tertiary)]/70 whitespace-nowrap shrink-0">
                             {filteredTools.length} {filteredTools.length === 1 ? 'item' : 'items'}
                         </span>
                     </div>
@@ -339,7 +337,7 @@ export function ToolsSettings({
             ) : (
                 <div className="space-y-3">
                     <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-wider">
+                        <span className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-wider">
                             Installed Components ({paginatedTools.length} of {filteredTools.length})
                         </span>
                     </div>
@@ -384,32 +382,32 @@ export function ToolsSettings({
                                                 <h4 className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate">
                                                     {tool.name}
                                                 </h4>
-                                                <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-[var(--accent-color)]">
+                                                <span className="text-px-9 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-[var(--accent-color)]">
                                                     {tool.category}
                                                 </span>
-                                                <span className="text-[9px] font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)]/60 px-1.5 py-0.5 rounded border border-[var(--border-color)]/40">
+                                                <span className="text-px-9 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)]/60 px-1.5 py-0.5 rounded border border-[var(--border-color)]/40">
                                                     v{tool.version || '1.0.0'}
                                                 </span>
                                             </div>
 
-                                            <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                                            <p className="text-px-11 text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                                                 {tool.description || `Installed ${tool.category} component.`}
                                             </p>
 
                                             {/* Triggers Preview */}
                                             {tool.semantic_triggers && tool.semantic_triggers.length > 0 && (
                                                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                                                    <span className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Triggers:</span>
+                                                    <span className="text-px-9 font-bold text-[var(--text-muted)] uppercase tracking-wider">Triggers:</span>
                                                     {tool.semantic_triggers.slice(0, 4).map((trigger, idx) => (
                                                         <span
                                                             key={idx}
-                                                            className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/50"
+                                                            className="text-px-9 font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/50"
                                                         >
                                                             {trigger}
                                                         </span>
                                                     ))}
                                                     {tool.semantic_triggers.length > 4 && (
-                                                        <span className="text-[9px] font-mono text-[var(--text-muted)]">
+                                                        <span className="text-px-9 font-mono text-[var(--text-muted)]">
                                                             +{tool.semantic_triggers.length - 4} more
                                                         </span>
                                                     )}
@@ -445,7 +443,7 @@ export function ToolsSettings({
                                                 type="button"
                                                 disabled={isExecPending}
                                                 onClick={(e) => handleUpdateToolExecutionMode(tool, 'auto', e)}
-                                                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                                                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-px-10 font-bold transition-all cursor-pointer disabled:opacity-50 ${
                                                     isAuto
                                                         ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
                                                         : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -461,7 +459,7 @@ export function ToolsSettings({
                                                 type="button"
                                                 disabled={isExecPending}
                                                 onClick={(e) => handleUpdateToolExecutionMode(tool, 'manual', e)}
-                                                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                                                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-px-10 font-bold transition-all cursor-pointer disabled:opacity-50 ${
                                                     !isAuto
                                                         ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
                                                         : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'

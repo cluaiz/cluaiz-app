@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Loader2, MessageSquare, Plug, Plus } from 'lucide-react';
-import type { CloudModel, CloudProvider } from '../../api/catalogue/providers';
-import { providersApi, type ModelProvider, type ProviderModel } from '../../api/engine/providers';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
+import type { CloudModel, CloudModelKind, CloudProvider } from '../../api/catalogue/providers';
+import { providersApi, type ModelProvider, type ProviderModelRecord } from '../../api/engine/providers';
 import { errorMessage } from '../../api/client/errors';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -17,10 +18,11 @@ import { ModelCardFrame } from './ModelSliderCard';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { ProviderLogo } from './ProviderLogo';
 import { KIND_LABELS, SORTS, bareModel, capabilities, compareModels, dollars, tokens, useCloudFilter, type CloudSort } from './cloudModelView';
+const { CheckCircle2, Loader2, MessageSquare, Plug, Plus } = AnimatedIcons;
 
-/** Listed models as providers.set takes them: id → context */
-export const listedModels = (models: ProviderModel[]) =>
-    Object.fromEntries(models.map(model => [model.id, model.context ? { context: model.context } : {}]));
+export function modelRecord({ id: _id, context, kind, ...metadata }: CloudModel): ProviderModelRecord {
+    return { context, kind: kind === 'unknown' || kind === 'realtime' ? undefined : kind, metadata };
+}
 
 /** A provider's model in the catalogue's model card. */
 export function CloudModelCard({ providerId, providerName, model, fill, active, listed = false, onSelect, onToggle }: {
@@ -30,7 +32,7 @@ export function CloudModelCard({ providerId, providerName, model, fill, active, 
 }) {
     return <ModelCardFrame logo={<ProviderLogo id={providerId} large />} badge={model.context ? `${tokens(model.context)} ctx` : model.id}
         provider={providerName} title={model.name} tags={[...(model.status ? [model.status] : []), ...capabilities(model).slice(0, 2)]}
-        description={model.description} footerStart={model.price ? `${dollars(model.price.input)} in · ${dollars(model.price.output)} out / 1M` : 'Price not listed'}
+        description={model.description} footerStart={model.price?.input === undefined ? 'Price not listed' : `${dollars(model.price.input)} in / ${model.price.unit}`}
         footerEnd={KIND_LABELS[model.kind]} className={fill ? 'w-full' : undefined} isActive={active} mark={listed ? 'In model picker' : undefined}
         onToggleMark={onToggle} toggleLabel="Add to model picker" onSelect={onSelect} />;
 }
@@ -38,10 +40,13 @@ export function CloudModelCard({ providerId, providerName, model, fill, active, 
 const yesNo = (value: boolean) => value ? 'Yes' : 'No';
 
 /** The selected model, laid out as a local model's package panel: name and actions on top, then its specifications. */
-function ModelSpecs({ model, providerName, fullName, endpoint, engine, busy, listed, inChat, listedCount, total, onUse, onTest, onToggle }: {
-    model: CloudModel; providerName: string; fullName: string; endpoint: string; engine?: ModelProvider; busy: string | null;
-    listed: boolean; inChat: boolean; listedCount: number; total: number; onUse: () => void; onTest: () => void; onToggle: () => void;
+function ModelSpecs({ model, fullName, baseUrl, engine, busy, listed, incomplete, inChat, onUse, onTest, onToggle, onSaveDetails }: {
+    model: CloudModel; fullName: string; baseUrl: string; engine?: ModelProvider; busy: string | null;
+    listed: boolean; incomplete: boolean; inChat: boolean; onUse: () => void; onTest: () => void; onToggle: () => void;
+    onSaveDetails: (kind: CloudModelKind) => void;
 }) {
+    const [selectedKind, setSelectedKind] = useState<CloudModelKind>(model.kind);
+    const kindToSave = model.kind === 'unknown' ? selectedKind : model.kind;
     return <section className="space-y-4 border-t border-[var(--border-color)] pt-5" aria-label="Selected model">
         <Card><CardContent className="p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -49,7 +54,8 @@ function ModelSpecs({ model, providerName, fullName, endpoint, engine, busy, lis
                     <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{model.name || model.id}</p>
                     <p className="text-xs font-mono text-[var(--text-secondary)] truncate">{fullName}</p>
                 </div>
-                {engine ? <div className="flex flex-wrap items-center gap-2">
+                {model.kind === 'realtime' ? <span className="text-xs text-[var(--text-secondary)]">Realtime session reference</span>
+                    : engine ? <div className="flex flex-wrap items-center gap-2">
                     <Button variant={listed ? 'secondary' : 'default'} size="sm" disabled={Boolean(busy)} onClick={onToggle} aria-pressed={listed}
                         title={listed ? 'Click to remove from the model picker' : undefined}>
                         {listed ? <><CheckCircle2 size={14} className="text-emerald-400" /> In model picker</> : <><Plus size={14} /> Add to model picker</>}
@@ -57,14 +63,18 @@ function ModelSpecs({ model, providerName, fullName, endpoint, engine, busy, lis
                     <Button variant="secondary" size="sm" disabled={Boolean(busy)} onClick={onTest}>
                         {busy === model.id ? <Loader2 size={14} className="animate-spin" /> : <Plug size={14} />} Test
                     </Button>
+                    {incomplete && model.kind === 'unknown' && <select aria-label="Model type" value={selectedKind}
+                        onChange={event => setSelectedKind(event.target.value as CloudModelKind)}>
+                        {Object.entries(KIND_LABELS).filter(([kind]) => kind !== 'realtime')
+                            .map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
+                    </select>}
+                    {incomplete && <Button variant="secondary" size="sm" disabled={Boolean(busy) || kindToSave === 'unknown'}
+                        onClick={() => onSaveDetails(kindToSave)}>Save model details</Button>}
                     {model.kind === 'chat' && (inChat ? <Badge variant="outline"><CheckCircle2 size={14} className="text-emerald-400" /> In chat</Badge>
                         : <Button variant="secondary" size="sm" disabled={Boolean(busy)} onClick={onUse}><MessageSquare size={14} /> Use in chat</Button>)}
                 </div> : <span className="text-xs text-[var(--text-secondary)]">Add your API key above to use this model</span>}
             </div>
             {model.description && <p className="text-xs text-[var(--text-secondary)]">{model.description}</p>}
-            {engine && <p className="text-xs text-[var(--text-muted)]">
-                {listedCount} of {total} {providerName} models in the model picker · only these can be chosen in chat
-            </p>}
         </CardContent></Card>
 
         <Card><CardHeader><CardTitle>Specifications</CardTitle></CardHeader>
@@ -72,15 +82,28 @@ function ModelSpecs({ model, providerName, fullName, endpoint, engine, busy, lis
                 <SpecList specs={[
                     ['Model name', fullName],
                     ['Type', KIND_LABELS[model.kind]],
-                    ['Endpoint', endpoint || 'Not listed'],
-                    ['API format', engine?.type || 'Not connected'],
-                    ['API key', engine?.key || 'Not connected'],
+                    ['Model endpoint', model.endpoint || 'Not listed'],
+                    ['Model API format', model.apiFormat || 'Not listed'],
+                    ['Provider base URL', baseUrl || 'Not listed'],
+                    ['Provider API format', engine?.type || 'Not connected'],
+                    ['API key source', engine?.key || 'Not connected'],
                     ['Context window', tokens(model.context)],
+                    ['Max input', tokens(model.inputLimit)],
                     ['Max output', tokens(model.output)],
-                    ['Input price (1M tokens)', dollars(model.price?.input)],
-                    ['Output price (1M tokens)', dollars(model.price?.output)],
-                    ['Cached input (1M tokens)', dollars(model.price?.cacheRead)],
-                    ['Reads', model.inputs.join(', ') || 'Not listed'],
+                    ['Billing unit', model.price?.unit || 'Not listed'],
+                    ['Input price', dollars(model.price?.input)],
+                    ['Output price', dollars(model.price?.output)],
+                    ['Cached input price', dollars(model.price?.cacheRead)],
+                    ...([
+                        ['Cache write price', model.price?.cacheWrite], ['Audio input price', model.price?.audioInput],
+                        ['Audio output price', model.price?.audioOutput], ['Cached audio input price', model.price?.audioCacheRead],
+                        ['Image input price', model.price?.imageInput], ['Cached image input price', model.price?.imageCacheRead],
+                    ] as const).flatMap(([label, rate]): [string, string][] => rate === undefined ? [] : [[label, dollars(rate)]]),
+                    ['Free tier', model.freeTier === undefined ? 'Not listed' : yesNo(model.freeTier)],
+                    ['Catalogue read', model.catalogueRead || 'Not listed'],
+                    ['Default voice', model.defaultVoice || 'Not listed'],
+                    ['Inputs', model.inputs.join(', ') || 'Not listed'],
+                    ['Outputs', Array.isArray(model.outputs) ? model.outputs.join(', ') || 'Not listed' : 'Not listed'],
                     ['Tools', yesNo(model.tools)],
                     ['Reasoning', yesNo(model.reasoning)],
                     ['Open weights', yesNo(model.openWeights)],
@@ -89,6 +112,13 @@ function ModelSpecs({ model, providerName, fullName, endpoint, engine, busy, lis
                     ['Updated', model.updated || 'Not listed'],
                     ['Status', model.status || 'Not listed'],
                 ]} />
+                <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                    {([
+                        ['Model catalogue', model.source], ['Provider docs', model.docs], ['Pricing', model.pricingDocs],
+                        ['OpenAI Realtime guide', model.realtimeDocs], ['OpenAI Realtime release notes', model.realtimeRelease],
+                    ] as const).map(([label, url]) => typeof url === 'string' && /^https:\/\//i.test(url)
+                        ? <a key={label} href={url} target="_blank" rel="noreferrer noopener" className="underline">{label}</a> : null)}
+                </div>
             </CardContent>
         </Card>
     </section>;
@@ -113,12 +143,15 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
 
     const listedIds = useMemo(() => new Set(engine?.models.map(model => model.id)), [engine]);
     const models = useMemo(() => {
-        const catalogue = preset?.models ?? [];
-        const seen = new Set(catalogue.map(model => model.id)), extra: CloudModel[] = [];
+        const catalogue = new Map((preset?.models ?? []).map(model => [model.id, model]));
         for (const model of engine?.models ?? []) {
-            if (!seen.has(model.id)) { seen.add(model.id); extra.push(bareModel(model.id, model.context, model.kind)); }
+            const known = catalogue.get(model.id);
+            const fallback = bareModel(model.id, model.context, model.kind);
+            catalogue.set(model.id, { ...(known ?? fallback), ...model.metadata, id: model.id,
+                ...(model.api && { apiFormat: model.api.format, endpoint: model.api.endpoint }),
+                context: model.context ?? known?.context, kind: known?.kind === 'realtime' ? 'realtime' : model.kind ? fallback.kind : known?.kind ?? fallback.kind });
         }
-        return [...catalogue, ...extra];
+        return [...catalogue.values()];
     }, [preset, engine]);
     const text = query.trim().toLowerCase();
     const filter = useCloudFilter(engine ? listedIds : undefined, models);
@@ -133,15 +166,12 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
         try { await action(); } catch (reason) { toast.error(errorMessage(reason)); }
         finally { setBusy(null); }
     };
-    const saveListed = async (next: Record<string, { context?: number }>) => {
-        if (engine) onSaved(await providersApi.save({ name: engine.name, base_url: engine.base_url, models: next }));
+    const saveModel = async (model: CloudModel, record: ProviderModelRecord | null) => {
+        if (engine) onSaved(await providersApi.save({ name: engine.name, base_url: engine.base_url, model_updates: { [model.id]: record } }));
     };
-    const withModel = (model: CloudModel) => ({ ...listedModels(engine?.models ?? []), [model.id]: model.context ? { context: model.context } : {} });
-    const toggle = (model: CloudModel) => run('save', () => saveListed(listedIds.has(model.id)
-        ? Object.fromEntries(Object.entries(listedModels(engine?.models ?? [])).filter(([id]) => id !== model.id))
-        : withModel(model)));
+    const toggle = (model: CloudModel) => run('save', () => saveModel(model, listedIds.has(model.id) ? null : modelRecord(model)));
     const use = (model: CloudModel) => run('save', async () => {
-        if (!listedIds.has(model.id)) await saveListed(withModel(model));
+        if (!engine?.models.find(entry => entry.id === model.id)?.kind) await saveModel(model, modelRecord(model));
         await useProvidersStore.getState().refresh();
         useProvidersStore.getState().setChatModel(fullName(model));
         useLayoutStore.getState().setActiveView('chat');
@@ -149,7 +179,9 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
     });
     const test = (model: CloudModel) => run(model.id, async () => {
         if (!engine) return;
-        const result = await providersApi.test(engine.name, model.id);
+        const result = await providersApi.test(engine.name, model.id, undefined, {
+            kind: model.kind === 'unknown' ? undefined : model.kind, voice: model.defaultVoice,
+        });
         toast.success(`${result.model} answered in ${result.ms} ms: ${result.answer}`);
     });
 
@@ -165,12 +197,14 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
             markOf={model => listedIds.has(model.id) ? 'In model picker' : undefined} renderCard={(model, fill) => (
             <CloudModelCard providerId={providerId} providerName={preset?.name ?? providerId} model={model} fill={fill}
                 active={active?.id === model.id} listed={listedIds.has(model.id)} onSelect={() => setActiveId(model.id)}
-                onToggle={engine ? () => void toggle(model) : undefined} />
+                onToggle={engine && model.kind !== 'realtime' ? () => void toggle(model) : undefined} />
         )} />}
 
-        {active && <ModelSpecs key={active.id} model={active} providerName={preset?.name ?? providerId} fullName={fullName(active)}
-            endpoint={engine?.base_url ?? preset?.api ?? ''} listedCount={listedIds.size} total={models.length} engine={engine} busy={busy}
+        {active && <ModelSpecs key={active.id} model={active} fullName={fullName(active)}
+            baseUrl={engine?.base_url ?? preset?.api ?? ''} engine={engine} busy={busy}
             listed={listedIds.has(active.id)} inChat={chatModel === fullName(active)}
+            incomplete={Boolean(engine?.models.some(entry => entry.id === active.id && (!entry.kind || (!entry.metadata?.source && active.source))))}
+            onSaveDetails={kind => void run('save', () => saveModel(active, modelRecord({ ...active, kind })))}
             onUse={() => void use(active)} onTest={() => void test(active)} onToggle={() => void toggle(active)} />}
     </div>;
 }

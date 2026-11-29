@@ -1,22 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Sparkles,
-  Cpu,
-  Zap,
-  // Blocks,
-  // Boxes,
-  Search,
-  Wrench,
-  ArrowLeft,
-  Layers,
-  Globe,
-  ArrowDownWideNarrow,
-  Loader2,
-  Download,
-  Cloud,
-  CheckCircle2,
-  HardDrive,
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CloudModelsTab } from './CloudModelsTab';
 import { InstalledFamilies } from './InstalledFamilies';
 import { ToolSidebarDirectory } from './ToolSidebarDirectory';
@@ -41,6 +24,7 @@ import { catalogueImage, catalogueModelFor } from './catalogueView';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { ListingTabs, PlaceTab } from './ModelListingTabs';
 import { MultiLevelDropdown, type MultiLevelCategory } from '../../components/ui/dropdown';
+const { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive } = AnimatedIcons;
 
 interface NavItem {
   id: ToolkitSectionId;
@@ -65,7 +49,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     id: 'mcp',
-    title: 'MCP Servers',
+    title: 'Connectors',
     subtitle: 'MCP servers & bridges',
     icon: Cpu,
     iconColor: 'text-cyan-400',
@@ -312,7 +296,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                   <div className="p-6 text-center space-y-2">
                     <HardDrive size={24} className="mx-auto text-[var(--text-muted)] opacity-50" />
                     <p className="text-xs font-semibold text-[var(--text-primary)]">No local models installed</p>
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-px-11 text-[var(--text-muted)]">
                       Browse the catalogue in the &ldquo;Browse&rdquo; tab to download and install local weights.
                     </p>
                     <button
@@ -383,7 +367,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
       )}
 
       {/* 4. Footer Status Indicator */}
-      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400" />
           <span>
@@ -394,7 +378,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
               : `${families.length} Families`}
           </span>
         </span>
-        <span className="text-[10px] font-mono">
+        <span className="text-px-10 font-mono">
           {place === 'cloud' ? 'models.dev' : `${models.length} models`}
         </span>
       </div>
@@ -420,6 +404,9 @@ export const ToolkitSidebar: React.FC = () => {
     const sync = () => {
       setActiveSection(toolkitSection(window.location.search));
     };
+    // On mount too: a link or reload that opens /toolkit?section=plugins shows the Plugins sidebar, not the
+    // section this store last held (the change event fired before this sidebar was mounted).
+    if (window.location.pathname === '/toolkit' && new URLSearchParams(window.location.search).has('section')) sync();
     window.addEventListener('popstate', sync);
     window.addEventListener('toolkit-section-change', sync);
     return () => {
@@ -479,7 +466,7 @@ export const ToolkitSidebar: React.FC = () => {
 
       {/* 2. Categorized Navigation List */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
-        <div className="px-2 py-1 text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+        <div className="px-2 py-1 text-px-10 font-semibold tracking-wider text-[var(--text-muted)] uppercase">
           Capabilities & Assets
         </div>
 
@@ -498,7 +485,7 @@ export const ToolkitSidebar: React.FC = () => {
       </div>
 
       {/* 3. Footer Status Indicator */}
-      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
           <span
             className={`w-2 h-2 rounded-full ${
@@ -507,7 +494,7 @@ export const ToolkitSidebar: React.FC = () => {
           />
           <span>{summary.engineConnected ? 'Engine Ready' : 'Engine Offline'}</span>
         </span>
-        <span className="text-[10px] font-mono">{summary.models.totalCount} models</span>
+        <span className="text-px-10 font-mono">{summary.models.totalCount} models</span>
       </div>
     </div>
   );

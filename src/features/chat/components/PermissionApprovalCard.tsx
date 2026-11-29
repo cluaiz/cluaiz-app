@@ -1,6 +1,7 @@
 import React from 'react';
-import { Check, X, Clock, ShieldAlert } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import type { ChatPermissionRequest } from '../../../store/chat/types';
+const { Check, X, Clock, ShieldAlert } = AnimatedIcons;
 
 interface PermissionApprovalCardProps {
     sessionId: string;
@@ -23,7 +24,7 @@ export const PermissionApprovalCard: React.FC<PermissionApprovalCardProps> = ({ 
                 <div className={`${line} flex-col items-start`}>
                     <span className="flex items-center gap-2"><X size={14} /><span>Rejected: {tool}</span></span>
                     {permissionRequest.feedback && (
-                        <span className="text-[11px] text-[var(--text-muted)] italic pl-5">Reason: &quot;{permissionRequest.feedback}&quot;</span>
+                        <span className="text-px-11 text-[var(--text-muted)] italic pl-5">Reason: &quot;{permissionRequest.feedback}&quot;</span>
                     )}
                 </div>
             );

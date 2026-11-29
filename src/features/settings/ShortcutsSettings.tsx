@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Keyboard, RotateCcw } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { useShortcutStore, formatBinding, ActionId, ShortcutBinding, parseKeyboardEvent } from '../../store/ui/useShortcutStore';
 import { Button } from '../../components/ui/Button';
+const { Keyboard, RotateCcw } = AnimatedIcons;
 
 export function ShortcutsSettings() {
     const { shortcuts, updateShortcut, resetAllShortcuts, resetShortcut } = useShortcutStore();
@@ -43,7 +44,7 @@ export function ShortcutsSettings() {
                         Keyboard Shortcuts
                     </h3>
                     <p className="text-xs text-[var(--text-muted)] mt-1">
-                        Customize global hotkeys for quick actions. Click a shortcut to edit it. Press <kbd className="px-1 py-0.5 bg-[var(--bg-tertiary)] rounded text-[10px]">Esc</kbd> to cancel editing.
+                        Customize global hotkeys for quick actions. Click a shortcut to edit it. Press <kbd className="px-1 py-0.5 bg-[var(--bg-tertiary)] rounded text-px-10">Esc</kbd> to cancel editing.
                     </p>
                 </div>
                 <Button 
@@ -66,13 +67,13 @@ export function ShortcutsSettings() {
                             <div key={item.id} className="p-4 flex items-center justify-between hover:bg-[var(--bg-tertiary)]/30 transition-colors">
                                 <div className="flex flex-col">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">{item.label}</span>
-                                    <span className="text-[11px] text-[var(--text-muted)]">{item.description}</span>
+                                    <span className="text-px-11 text-[var(--text-muted)]">{item.description}</span>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     {formatBinding(item.binding) !== formatBinding(item.defaultBinding) && !isListening && (
                                         <button 
                                             onClick={() => resetShortcut(item.id)}
-                                            className="text-[10px] text-[var(--text-muted)] hover:text-red-400 underline-offset-2 hover:underline transition-colors cursor-pointer"
+                                            className="text-px-10 text-[var(--text-muted)] hover:text-red-400 underline-offset-2 hover:underline transition-colors cursor-pointer"
                                             title="Reset to default"
                                         >
                                             Reset

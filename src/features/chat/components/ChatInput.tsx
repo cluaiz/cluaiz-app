@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { CHAT_MODEL_SLOT } from './ChatTopBar';
-import { Send, Square, FileCode, FileText, Plus, ChevronDown, Mic, Zap, Sparkles, Globe, Brain, Image as ImageIcon, Video, X, Clock, ChevronRight, UploadCloud, Link as LinkIcon, Layers, FolderUp, Database, BookOpen, ZapOff, Telescope, CornerDownRight, Check, AlignLeft, AlignJustify, Box, Server, Info, SlidersHorizontal, Trash2, Pencil, Flame, Wand2, Cloud } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
 import BorderGlow from '../../../components/ui/BorderGlow';
@@ -11,9 +12,21 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { navigateTo } from '../../../core/router';
 import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
+import { useToolkitNavStore } from '../../extensions/toolkitStore';
+import * as AnimateLucide from '@animateicons/react/lucide';
+import { createAnimateIconsIcon } from '../../../components/animate-ui/icons';
+import { useToolPackages, type ToolPackage } from '../../extensions/toolPackages';
+import { ThemedLogo } from '../../extensions/ProviderLogo';
+import { catalogueImage } from '../../extensions/catalogueView';
 
+/**
+ * Opens a Toolkit section with its own sidebar (Plugins list for 'plugins', and so on): the URL first, then the
+ * sidebar's section in its store. The store is set here because the Toolkit sidebar is not mounted yet when the
+ * App is on another view, so it would miss the 'toolkit-section-change' event and keep its last section.
+ */
 function openToolkitSection(section: ToolkitSectionId) {
     window.history.pushState(window.history.state, '', toolkitSectionUrl(section, window.location.href));
+    useToolkitNavStore.getState().setActiveSection(section);
     navigateTo({ view: 'toolkit' });
     window.dispatchEvent(new CustomEvent('toolkit-section-change', { detail: { section } }));
 }
@@ -24,20 +37,22 @@ import { systemApi } from '../../../api/engine/system/system.api';
 import { optimizationApi } from '../../../api';
 import { toast } from '../../../components/ui/toast';
 import { audioApi } from '../../../api/engine/audio/audio.api';
-import { InlinePromptInput, InlinePromptInputHandle } from '../../../components/ui/InlinePromptInput';
+import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, VoiceMode } from '../../../components/ui/VoiceInputControl';
 import { extractBaseName } from '../../../utils/filePath';
 import { AttachmentStagingDeck, StagedAttachment } from './AttachmentStagingDeck';
 import { EngineReconnectNotice } from './EngineReconnectNotice';
 import { ApprovalTabs, usePendingApprovals } from './ApprovalTabs';
+import { findTextRange, flashTextRange } from '../utils/textRange';
 import { serializeStagedAttachments } from '../utils/attachmentSerializer';
 import { chatComposerOptions } from '../utils/chatRequest';
 import { activeChatControls } from '../../../store/chat/activeChatControls';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
-import { useModelLogos } from './ChatModelLogo';
+import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from '../hooks/useChatPreviewOptions';
+const { Send, Square, FileCode, FileText, Plus, ChevronDown, Mic, Zap, Sparkles, Globe, Brain, Image: ImageIcon, Video, X, Clock, ChevronRight, UploadCloud, Link: LinkIcon, Layers, FolderUp, Database, BookOpen, ZapOff, Telescope, CornerDownRight, Check, AlignLeft, AlignJustify, Box, Server, Info, SlidersHorizontal, Trash2, Pencil, Flame, Wand2, Cloud } = AnimatedIcons;
 
 const DynamicToolIcon: React.FC<{ iconSvg?: string | null; fallback: React.ReactNode; className?: string }> = ({ iconSvg, fallback, className = "w-3.5 h-3.5" }) => {
     if (iconSvg) {
@@ -49,6 +64,24 @@ const DynamicToolIcon: React.FC<{ iconSvg?: string | null; fallback: React.React
         );
     }
     return <>{fallback}</>;
+};
+
+/**
+ * Icons of the "+" menu rows: all from the one animated Lucide set, so they share one size (16px, next to 12px
+ * text), one colour and the row-hover animation (the old mix of Lottie and Lucide icons differed in all three).
+ */
+const menuIcon = (Icon: React.ComponentType<any>) => {
+    const Wrapped = createAnimateIconsIcon(Icon);
+    const MenuRowIcon = () => <Wrapped size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />;
+    return MenuRowIcon;
+};
+const MenuIcon = {
+    Upload: menuIcon(AnimateLucide.CloudUploadIcon),
+    Skills: menuIcon(AnimateLucide.LayersIcon),
+    Plugins: menuIcon(AnimateLucide.BoxIcon),
+    Connectors: menuIcon(AnimateLucide.PlugIcon),
+    Thinking: menuIcon(AnimateLucide.BrainIcon),
+    Settings: menuIcon(AnimateLucide.SlidersHorizontalIcon),
 };
 
 function formatBytes(bytes?: number | null) {
@@ -133,6 +166,8 @@ interface ChatInputProps {
     isFloating?: boolean;
     isStreaming?: boolean;
     onStopStreaming?: () => void;
+    /** Private chat: the box gets a dashed border so the mode is visible while typing */
+    isPrivate?: boolean;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({
@@ -147,7 +182,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     onCancelEdit,
     isFloating = false,
     isStreaming = false,
-    onStopStreaming
+    onStopStreaming,
+    isPrivate = false
 }) => {
     const [isAttachOpen, setIsAttachOpen] = useState(false);
     const [isModelOpen, setIsModelOpen] = useState(false);
@@ -334,6 +370,25 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         fetchTools();
         return () => controller.abort();
     }, [toolConnection]);
+
+    // Logos for the Skills / Plugins / Connectors menus: the Engine's list has no icon for most tools, so the
+    // published package's logo (the same one the Toolkit cards show) is used, matched by id.
+    const toolPackages = useToolPackages();
+    const toolPackageById = useMemo(() => new Map<string, ToolPackage>(
+        toolPackages.packages.filter(item => item.tool).map(item => [item.id, item])), [toolPackages.packages]);
+    const toolLogo = (id: string, iconSvg: string | null | undefined, fallback: React.ReactNode) => {
+        if (iconSvg) return <DynamicToolIcon iconSvg={iconSvg} fallback={fallback} />;
+        const item = toolPackageById.get(id);
+        const url = item?.tool ? catalogueImage(item.details?.icon ?? '', item.tool.manifest) ?? '' : '';
+        return url ? <ThemedLogo url={url} boxed={false} className="w-3.5 h-3.5 shrink-0" fallback={fallback} /> : <>{fallback}</>;
+    };
+
+    // Typing "@" in the input lists every installed skill, plugin and connector (the same lists as the "+" menu)
+    const mentionItems = useMemo<MentionItem[]>(() => [
+        ...backendTools.skills.map(item => ({ id: item.id, name: item.name, kind: 'Skill', icon: toolLogo(item.id, item.icon_svg, <Layers className="w-3.5 h-3.5 shrink-0" />) })),
+        ...backendTools.plugins.map(item => ({ id: item.id, name: item.name, kind: 'Plugin', icon: toolLogo(item.id, item.icon_svg, <Box className="w-3.5 h-3.5 shrink-0" />) })),
+        ...backendTools.mcp.map(item => ({ id: item.id, name: item.name, kind: 'Connector', icon: toolLogo(item.id, item.icon_svg, <Server className="w-3.5 h-3.5 shrink-0" />) })),
+    ], [backendTools, toolPackageById]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const isWebSearchInstalled = backendTools.plugins.some(p => p.id === 'web-search' || p.name.toLowerCase().includes('search')) || backendTools.skills.some(s => s.id === 'web-search');
     const isDeepResearchInstalled = backendTools.plugins.some(p => p.id === 'deep-research' || p.name.toLowerCase().includes('deep')) || backendTools.skills.some(s => s.id === 'deep-research');
@@ -707,7 +762,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     }, [selectedSkills.length]);
 
     // Provider models come from the Engine's providers; the chosen one is sent as the request's model.
-    const cloudModels = providerChatModels(useProvidersStore(state => state.providers));
+    const cloudProviders = useProvidersStore(state => state.providers);
+    const cloudCatalogue = useProvidersStore(state => state.catalogue);
+    const cloudModels = providerChatModels(cloudProviders, cloudCatalogue);
     const chosenCloudModel = useProvidersStore(state => state.chatModel);
     const activeCloudModel = cloudModels.find(m => m.model === chosenCloudModel);
     const connectionKey = useConnectionStore(state => state.getBaseUrl());
@@ -726,8 +783,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const openModelsPage = (place: 'local' | 'cloud') => {
         setIsModelOpen(false);
         useModelCatalogueStore.getState().setPlace(place); useModelCatalogueStore.getState().setListing('browse');
-        useLayoutStore.getState().setActiveView('toolkit');
-        navigateTo({ view: 'toolkit' });
+        openToolkitSection('models');
     };
     const selectCloudModel = (id: string) => {
         useProvidersStore.getState().setChatModel(id);
@@ -914,14 +970,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     setIsAttachOpen(false);
                 }}
                 onMouseEnter={closeAllSubmenusImmediate}
-                className="w-full flex items-center justify-between px-2.5 py-2 text-[0.7rem] @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
             >
-                <div className="flex items-center gap-3">
-                    <UploadCloud className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                <div className="flex items-center gap-2.5">
+                    <MenuIcon.Upload />
                     <span>Upload File</span>
                 </div>
                 {!isVisionSupported && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] font-mono">
+                    <span className="text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] font-mono">
                         Docs only
                     </span>
                 )}
@@ -932,10 +988,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             {/* Real Dynamic Skills Submenu */}
             <div className={`relative ${isSkillsMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('skills')}>
                 <button
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-[0.7rem] @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                 >
-                    <div className="flex items-center gap-3">
-                        <Layers className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                    <div className="flex items-center gap-2.5">
+                        <MenuIcon.Skills />
                         Skills
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -945,7 +1001,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
                         <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {backendTools.skills.length === 0 ? (
-                                <div className="p-2.5 text-[11px] text-[var(--text-muted)] text-center italic">No skills installed</div>
+                                <div className="p-2.5 text-px-11 text-[var(--text-muted)] text-center italic">No skills installed</div>
                             ) : (
                                 backendTools.skills.map(sk => (
                                     <button
@@ -954,7 +1010,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                         className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                                     >
                                         <div className="flex items-center gap-2.5 truncate">
-                                            <DynamicToolIcon iconSvg={sk.icon_svg} fallback={<Layers className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />} />
+                                            {toolLogo(sk.id, sk.icon_svg, <Layers className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
                                             <span className="truncate">{sk.name}</span>
                                         </div>
                                         {selectedSkills.includes(sk.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
@@ -984,10 +1040,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             {/* Real Dynamic Plugins Submenu */}
             <div className={`relative ${isPluginsMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('plugins')}>
                 <button
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-[0.7rem] @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                 >
-                    <div className="flex items-center gap-3">
-                        <Box className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                    <div className="flex items-center gap-2.5">
+                        <MenuIcon.Plugins />
                         Plugins
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -1018,7 +1074,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                         <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                                         <span>Web Search</span>
                                     </div>
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
+                                    <span className="text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
                                 </button>
                             )}
 
@@ -1044,7 +1100,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                         <Telescope className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                                         <span>Deep Research</span>
                                     </div>
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
+                                    <span className="text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
                                 </button>
                             )}
 
@@ -1056,7 +1112,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                     className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
-                                        <DynamicToolIcon iconSvg={pl.icon_svg} fallback={<Box className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />} />
+                                        {toolLogo(pl.id, pl.icon_svg, <Box className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
                                         <span className="truncate">{pl.name}</span>
                                     </div>
                                     {selectedSkills.includes(pl.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
@@ -1085,11 +1141,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             {/* Real Dynamic MCP Submenu */}
             <div className={`relative ${isMcpMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('mcp')}>
                 <button
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-[0.7rem] @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                 >
-                    <div className="flex items-center gap-3">
-                        <Server className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
-                        MCP
+                    <div className="flex items-center gap-2.5">
+                        <MenuIcon.Connectors />
+                        Connectors
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 </button>
@@ -1098,7 +1154,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
                         <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
                             {backendTools.mcp.length === 0 ? (
-                                <div className="p-2.5 text-[11px] text-[var(--text-muted)] text-center italic">No MCP servers active</div>
+                                <div className="p-2.5 text-px-11 text-[var(--text-muted)] text-center italic">No connectors (MCP servers) installed</div>
                             ) : (
                                 backendTools.mcp.map(mc => (
                                     <button
@@ -1107,7 +1163,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                         className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                                     >
                                         <div className="flex items-center gap-2.5 truncate">
-                                            <DynamicToolIcon iconSvg={mc.icon_svg} fallback={<Server className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />} />
+                                            {toolLogo(mc.id, mc.icon_svg, <Server className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
                                             <span className="truncate">{mc.name}</span>
                                         </div>
                                         {selectedSkills.includes(mc.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
@@ -1125,7 +1181,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                             >
                                 <div className="flex items-center gap-2">
                                     <Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                    <span>Browse MCP</span>
+                                    <span>Browse Connectors</span>
                                 </div>
                                 <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
                             </button>
@@ -1138,14 +1194,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <div className={`relative ${isThinkModeMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('think_mode')}>
                 <button
                     type="button"
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-[0.7rem] @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
                 >
-                    <div className="flex items-center gap-3">
-                        <Brain className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                    <div className="flex items-center gap-2.5">
+                        <MenuIcon.Thinking />
                         <span>Thinking Mode</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-[var(--accent-color)] uppercase font-mono font-bold">
+                        <span className="text-px-10 text-[var(--accent-color)] uppercase font-mono font-bold">
                             {thinkMode}
                         </span>
                         <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -1155,10 +1211,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 {isThinkModeMenuOpen && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
                         <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 flex flex-col gap-0.5">
-                            <div className="px-2 py-1 text-[10px] text-[var(--text-muted)] leading-tight">
-                                Control model reasoning & thought tags.
-                            </div>
-
                             <div className="flex flex-col gap-0.5">
                                 {[
                                     { id: 'auto', label: 'Auto', badge: 'Default' },
@@ -1180,7 +1232,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                         <div className="flex items-center gap-2">
                                             <span className="capitalize">{item.label}</span>
                                             {item.badge && (
-                                                <span className="text-[8px] px-1 py-0.2 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 font-mono">
+                                                <span className="text-px-8 px-1 py-0.2 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 font-mono">
                                                     {item.badge}
                                                 </span>
                                             )}
@@ -1199,8 +1251,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             {/* Every setting of this chat (instructions, creativity, length, advanced) in one window */}
             <div className="my-1 h-px bg-[var(--border-color)]/60" />
             <button type="button" onClick={() => { setIsAttachOpen(false); useChatControlsStore.getState().setPanelOpen(true); }}
-                className="w-full flex items-center gap-3 px-2.5 py-2 text-[0.7rem] @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer">
-                <SlidersHorizontal className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer">
+                <MenuIcon.Settings />
                 <span>Chat settings</span>
             </button>
         </div>
@@ -1458,7 +1510,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     setIsModelOpen(false);
                     setIsAttachOpen(false);
                 }}
-                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-[0.7rem] @lg/chat:text-xs font-medium border border-transparent cursor-pointer select-none ${
+                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium border border-transparent cursor-pointer select-none ${
                     isPromptBarEffortOpen
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
                         : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -1496,7 +1548,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                         <button
                             type="button"
                             onClick={() => chooseEffort(effort === 'auto' ? 'medium' : 'auto')}
-                            className={`ml-auto px-2 py-0.5 text-[10px] font-medium rounded-full transition-colors cursor-pointer border ${
+                            className={`ml-auto px-2 py-0.5 text-px-10 font-medium rounded-full transition-colors cursor-pointer border ${
                                 effort === 'auto'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border-[var(--accent-color)]/40 font-semibold'
                                     : 'text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
@@ -1507,7 +1559,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     </div>
 
                     {/* Subtitle Faster <---> Smarter */}
-                    <div className="mt-2.5 flex justify-between text-[11px] leading-4 text-[var(--text-muted)]">
+                    <div className="mt-2.5 flex justify-between text-px-11 leading-4 text-[var(--text-muted)]">
                         <span>Faster</span>
                         <span>Smarter</span>
                     </div>
@@ -1587,7 +1639,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     </div>
 
                     {/* Quick Step Labels with gradient-synchronized colors (P26) */}
-                    <div className="mt-2 flex justify-between px-1 text-[10px] font-mono">
+                    <div className="mt-2 flex justify-between px-1 text-px-10 font-mono">
                         {PROMPT_EFFORTS.map((label, i) => {
                             const isCurrent = sliderIdx === i && effort !== 'auto';
                             return (
@@ -1624,12 +1676,12 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     setIsPromptBarEffortOpen(false);
                     setIsAttachOpen(false);
                 }}
-                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-[0.7rem] @lg/chat:text-xs font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
                 title={currentModel.fullName}
             >
                 {currentModel.isCloud
                     ? modelLogos.cloud(currentModel.id, cloudModels.find(item => item.model === currentModel.id)?.provider ?? '')
-                    : modelLogos.local(chatModels.models.find(item => item.id === currentModel.id)?.huggingface_repo)}
+                    : modelLogos.local(chatModels.models.find(item => item.id === currentModel.id))}
                 <span className="truncate min-w-0 block">{currentModel.shortName}</span>
                 <ChevronDown className="w-3.5 h-3.5 ml-0.5 flex-shrink-0 opacity-70" />
             </button>
@@ -1638,9 +1690,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 <div className={`absolute left-0 w-72 max-w-[calc(100cqw-1rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col max-h-[min(30rem,70vh)] ${modelSlot ? 'top-full mt-2' : 'bottom-full mb-2'}`}>
                   <div ref={modelListRef} className="flex flex-col gap-1 p-1.5 overflow-y-auto custom-scrollbar min-h-0">
                     {/* Header */}
-                    <div className="px-2 py-1 text-[10px] uppercase tracking-wider font-semibold text-[var(--text-muted)] select-none border-b border-[var(--border-color)]/40 pb-1.5 mb-0.5 flex items-center justify-between">
+                    <div className="px-2 py-1 text-px-10 uppercase tracking-wider font-semibold text-[var(--text-muted)] select-none border-b border-[var(--border-color)]/40 pb-1.5 mb-0.5 flex items-center justify-between">
                         <span>Select AI Model</span>
-                        <span className="text-[9px] font-mono text-[var(--text-muted)]">Local & Cloud</span>
+                        <span className="text-px-9 font-mono text-[var(--text-muted)]">Local & Cloud</span>
                     </div>
                     {modelOptions.length + cloudModels.length > 6 && (
                         <input autoFocus value={modelQuery} onChange={event => setModelQuery(event.target.value)} placeholder="Search models" aria-label="Search models"
@@ -1648,9 +1700,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     )}
 
                     {/* Group 1: Local Engine Models */}
-                    <div className="px-2 pt-1 pb-0.5 text-[9px] uppercase font-bold text-[var(--text-muted)] flex items-center justify-between">
+                    <div className="px-2 pt-1 pb-0.5 text-px-9 uppercase font-bold text-[var(--text-muted)] flex items-center justify-between">
                         <span>Local Models</span>
-                        <span className="text-[9px] font-mono text-[var(--accent-color)]">{modelOptions.length}</span>
+                        <span className="text-px-9 font-mono text-[var(--accent-color)]">{modelOptions.length}</span>
                     </div>
 
                     {chatModels.error && (
@@ -1662,7 +1714,12 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     {!chatModels.loading && !chatModels.error && modelOptions.length === 0 && (
                         <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No local models installed.</p>
                     )}
-                    {modelOptions.filter(model => !modelQuery.trim() || model.fullName.toLowerCase().includes(modelQuery.trim().toLowerCase())).map(model => {
+                    {groupByFamily(
+                        modelOptions.filter(model => !modelQuery.trim() || model.fullName.toLowerCase().includes(modelQuery.trim().toLowerCase())),
+                        model => modelLogos.localFamily(chatModels.models.find(item => item.id === model.id)),
+                    ).flatMap((group, _index, groups) => [
+                        groups.length > 1 ? <FamilyLabel key={`family-${group.family.key}`} family={group.family} count={group.items.length} /> : null,
+                        ...group.items.map(model => {
                         const isSelected = !currentModel.isCloud && currentModel.id === model.id;
                         return (
                             <button
@@ -1680,22 +1737,22 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                         toast.error(e instanceof Error ? e.message : 'Failed to select model');
                                     }
                                 }}
-                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-[0.7rem] @lg/chat:text-xs font-medium rounded-lg transition-colors cursor-pointer ${isSelected ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}
+                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-px-11 @lg/chat:text-xs font-medium rounded-lg transition-colors cursor-pointer ${isSelected ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}
                             >
                                 <div className="flex items-center gap-1.5 truncate">
-                                    {modelLogos.local(chatModels.models.find(item => item.id === model.id)?.huggingface_repo)}
+                                    {modelLogos.local(chatModels.models.find(item => item.id === model.id))}
                                     <span className="truncate">{model.fullName}</span>
                                 </div>
                                 {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
                             </button>
                         );
-                    })}
+                    })])}
 
                     {/* Group 2: models of the Engine's providers */}
                     <div className="mt-2 pt-1 border-t border-[var(--border-color)]/50">
-                        <div className="px-2 pt-1 pb-0.5 text-[9px] uppercase font-bold text-[var(--text-muted)] flex items-center justify-between">
+                        <div className="px-2 pt-1 pb-0.5 text-px-9 uppercase font-bold text-[var(--text-muted)] flex items-center justify-between">
                             <span>Cloud Models</span>
-                            <span className="text-[9px] font-mono text-[var(--accent-color)]">{cloudModels.length}</span>
+                            <span className="text-px-9 font-mono text-[var(--accent-color)]">{cloudModels.length}</span>
                         </div>
                         {cloudModels.length === 0 && (
                             <button
@@ -1706,7 +1763,12 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                 Add a provider in Toolkit → AI Models → Cloud
                             </button>
                         )}
-                        {cloudModels.filter(model => !modelQuery.trim() || `${model.model} ${model.provider}`.toLowerCase().includes(modelQuery.trim().toLowerCase())).map(model => {
+                        {groupByFamily(
+                            cloudModels.filter(model => !modelQuery.trim() || `${model.model} ${model.provider}`.toLowerCase().includes(modelQuery.trim().toLowerCase())),
+                            model => modelLogos.cloudFamily(model.model),
+                        ).flatMap((group, _index, groups) => [
+                            groups.length > 1 ? <FamilyLabel key={`family-${group.family.key}`} family={group.family} count={group.items.length} /> : null,
+                            ...group.items.map(model => {
                             const isSelected = currentModel.isCloud && currentModel.id === model.model;
                             return (
                                 <button
@@ -1715,27 +1777,27 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                     data-chosen-model={isSelected}
                                     onClick={() => selectCloudModel(model.model)}
                                     title={model.model}
-                                    className={`w-full flex items-center justify-between px-2.5 py-1.5 text-[0.7rem] @lg/chat:text-xs font-medium rounded-lg transition-colors cursor-pointer ${isSelected ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}
+                                    className={`w-full flex items-center justify-between px-2.5 py-1.5 text-px-11 @lg/chat:text-xs font-medium rounded-lg transition-colors cursor-pointer ${isSelected ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}
                                 >
                                     <div className="flex items-center gap-1.5 truncate">
                                         {modelLogos.cloud(model.model, model.provider)}
                                         <span className="truncate">{model.id}</span>
-                                        <span className="text-[10px] text-[var(--text-muted)] truncate">{model.provider}</span>
+                                        <span className="text-px-10 text-[var(--text-muted)] truncate">{model.provider}</span>
                                     </div>
                                     {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
                                 </button>
                             );
-                        })}
+                        })])}
                     </div>
                   </div>
                     {/* Always in reach below the list: get more models */}
                     <div className="flex shrink-0 gap-1 border-t border-[var(--border-color)]/60 p-1.5">
                         <button type="button" onClick={() => openModelsPage('local')}
-                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer">
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer">
                             <Plus className="w-3.5 h-3.5" /> Install models
                         </button>
                         <button type="button" onClick={() => openModelsPage('cloud')}
-                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer">
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer">
                             <Cloud className="w-3.5 h-3.5 shrink-0" /> Add provider
                         </button>
                     </div>
@@ -1781,6 +1843,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 {!isEngineOnline && <EngineReconnectNotice />}
                 <InlinePromptInput
                     ref={inlineInputRef}
+                    mentionItems={mentionItems}
+                    onMentionPick={item => toggleSkill(item.name)}
                     placeholder={isEngineOnline ? (textOnly ? "Ask AI (text only)..." : "Ask AI...") : ""}
                     onTextChange={(val) => {
                         setInputValue(val);
@@ -1932,133 +1996,27 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         }
     }, [inputValue, selectedSkills.length, currentModel.shortName]);
 
+    // Jump to the message a Reply quotes and mark the quoted text as one piece (utils/textRange.ts)
     const handleJumpToReplyTarget = (msgIndex: number, textSnippet?: string) => {
         const container = (document.querySelector(`[data-message-index="${msgIndex}"]`) as HTMLElement | null) ||
             document.getElementById(`msg-turn-${msgIndex}`);
         if (!container) return;
 
-        const cleanText = (textSnippet || '').trim();
-
-        if (cleanText) {
-            // Clear any existing active pulse marks to avoid duplicates
-            const existingMarks = container.querySelectorAll('.reply-target-text-pulse');
-            existingMarks.forEach((m) => {
-                if (m.parentNode) {
-                    while (m.firstChild) {
-                        m.parentNode.insertBefore(m.firstChild, m);
-                    }
-                    m.remove();
-                }
-            });
-            container.normalize();
-
-            // Split selection into distinct lines/paragraphs
-            const linesToFind = cleanText
-                .split(/\r?\n/)
-                .map((s) => s.trim())
-                .filter((s) => s.length > 2);
-
-            const createdMarks: HTMLElement[] = [];
-
-            for (const line of linesToFind) {
-                const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
-                let node: Node | null;
-                let targetRange: Range | null = null;
-
-                // 1. Exact match attempt inside paragraph text node
-                while ((node = walker.nextNode())) {
-                    if ((node.parentElement as HTMLElement | null)?.classList.contains('reply-target-text-pulse')) continue;
-                    const val = node.textContent || '';
-                    const idx = val.indexOf(line);
-                    if (idx !== -1) {
-                        targetRange = document.createRange();
-                        targetRange.setStart(node, idx);
-                        targetRange.setEnd(node, idx + line.length);
-                        break;
-                    }
-                }
-
-                // 2. Substring fallback if line contains inline formatting differences
-                if (!targetRange && line.length > 15) {
-                    const sub = line.slice(0, 25);
-                    const subWalker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
-                    while ((node = subWalker.nextNode())) {
-                        if ((node.parentElement as HTMLElement | null)?.classList.contains('reply-target-text-pulse')) continue;
-                        const val = node.textContent || '';
-                        const idx = val.indexOf(sub);
-                        if (idx !== -1) {
-                            targetRange = document.createRange();
-                            targetRange.setStart(node, idx);
-                            targetRange.setEnd(node, Math.min(val.length, idx + line.length));
-                            break;
-                        }
-                    }
-                }
-
-                if (targetRange) {
-                    const mark = document.createElement('mark');
-                    mark.className = 'reply-target-text-pulse';
-                    mark.style.backgroundColor = 'rgba(var(--accent-color-rgb, 249, 115, 22), 0.28)';
-                    mark.style.color = 'inherit';
-                    mark.style.borderRadius = '3px';
-                    mark.style.padding = '0';
-                    mark.style.margin = '0';
-                    mark.style.border = 'none';
-                    mark.style.outline = 'none';
-                    mark.style.boxShadow = 'none';
-                    mark.style.transition = 'background-color 0.45s ease-out';
-
-                    try {
-                        targetRange.surroundContents(mark);
-                        createdMarks.push(mark);
-                    } catch {
-                        // If surroundContents fails across tags, continue to next line
-                    }
-                }
-            }
-
-            if (createdMarks.length > 0) {
-                // Scroll directly to the first highlighted paragraph
-                createdMarks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-                // Pulse outer turn border as well for context
-                container.classList.remove('chat-turn-focused');
-                void container.offsetWidth;
-                container.classList.add('chat-turn-focused');
-
-                setTimeout(() => {
-                    createdMarks.forEach((m) => {
-                        m.style.backgroundColor = 'transparent';
-                    });
-                    container.classList.remove('chat-turn-focused');
-                    setTimeout(() => {
-                        createdMarks.forEach((m) => {
-                            if (m.parentNode) {
-                                while (m.firstChild) {
-                                    m.parentNode.insertBefore(m.firstChild, m);
-                                }
-                                m.remove();
-                            }
-                        });
-                        container.normalize();
-                    }, 450);
-                }, 2200);
-                return;
-            }
+        const range = textSnippet ? findTextRange(container, textSnippet) : null;
+        if (range && flashTextRange(range)) {
+            (range.startContainer.parentElement ?? container).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-
-        // Fallback: scroll container directly
-        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Pulse the message border as well for context
         container.classList.remove('chat-turn-focused');
         void container.offsetWidth;
         container.classList.add('chat-turn-focused');
-        setTimeout(() => {
-            container.classList.remove('chat-turn-focused');
-        }, 1800);
+        setTimeout(() => container.classList.remove('chat-turn-focused'), 2200);
     };
 
     return (
-        <div className={`w-full min-w-0 max-w-full @max-[300px]/chat:p-0.5 p-1 pb-0 flex-shrink-0 z-10 relative ${isFloating ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
+        <div className={`group/composer w-full min-w-0 max-w-full @max-[300px]/chat:p-0.5 p-1 pb-0 flex-shrink-0 z-10 relative ${isFloating ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
             {/* Top Fade-Out Shadow Effect */}
 
 
@@ -2068,12 +2026,12 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     <ApprovalTabs approvals={pendingApprovals} />
                     {/* Editing your last message: the same tab as Reply, with Edit and a cancel that empties the input */}
                     {editing && (
-                        <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)] text-xs text-[var(--text-secondary)] shadow-sm select-none">
+                        <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none">
                             <div className="flex items-center gap-2 min-w-0 flex-1 mr-3">
                                 <Pencil className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
-                                <span className="text-[10px] uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Edit</span>
+                                <span className="text-px-10 uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Edit</span>
                                 <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
-                                <span className="truncate text-[12px] font-medium text-[var(--text-primary)]">{editing.text}</span>
+                                <span className="truncate text-px-12 font-medium text-[var(--text-primary)]">{editing.text}</span>
                             </div>
                             <button type="button" onClick={() => { onCancelEdit?.(); replaceInputText(''); }}
                                 className="shrink-0 border-l border-[var(--border-color)] pl-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent flex items-center"
@@ -2084,18 +2042,18 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     )}
                     {/* [P1, P2, P4, P5, P6, P7] Attached Replying Tab */}
                     {replyingTo && (
-                        <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)] text-xs text-[var(--text-secondary)] shadow-sm select-none">
+                        <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none">
                             <div
                                 onClick={() => handleJumpToReplyTarget(replyingTo.messageIndex, replyingTo.text)}
                                 className="flex items-center gap-2 min-w-0 flex-1 mr-3 cursor-pointer group/reply hover:opacity-90 transition-opacity"
                                 title="Click to view referenced text in chat"
                             >
                                 <CornerDownRight className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0 transition-transform group-hover/reply:translate-x-0.5" />
-                                <span className="text-[10px] uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">
+                                <span className="text-px-10 uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">
                                     Reply
                                 </span>
                                 <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
-                                <span className="truncate text-[12px] font-medium text-[var(--text-primary)] group-hover/reply:underline underline-offset-2">
+                                <span className="truncate text-px-12 font-medium text-[var(--text-primary)] group-hover/reply:underline underline-offset-2">
                                     {replyingTo.text}
                                 </span>
                             </div>
@@ -2119,11 +2077,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     {pendingQueue.map((item) => (
                         <div
                             key={item.id}
-                            className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)] text-xs text-[var(--text-secondary)] shadow-sm select-none"
+                            className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none"
                         >
                             <div className="flex items-center gap-2 min-w-0 flex-1 mr-3">
                                 <CornerDownRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                                <span className="truncate text-[12px] font-medium text-[var(--text-primary)]">
+                                <span className="truncate text-px-12 font-medium text-[var(--text-primary)]">
                                     {item.text || 'Attached prompt'}
                                 </span>
                             </div>
@@ -2131,7 +2089,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => handleSteer(item)}
-                                    className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
+                                    className="flex items-center gap-1 text-px-11 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
                                     title="Steer"
                                 >
                                     <span>↳ Steer</span>
@@ -2183,7 +2141,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                             : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
                             }`}
                         style={{
-                            borderStyle: 'var(--border-style)',
+                            borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',
+                            ...(isPrivate && !isDraggingOver ? { borderColor: 'var(--text-muted)' } : {}),
                         }}
                     >
                         {renderInputContent()}
@@ -2213,7 +2172,8 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                             : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
                             }`}
                         style={{
-                            borderStyle: 'var(--border-style)',
+                            borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',
+                            ...(isPrivate && !isDraggingOver ? { borderColor: 'var(--text-muted)' } : {}),
                         }}
                     >
                         {renderInputContent()}
@@ -2223,3 +2183,13 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         </div>
     );
 };
+
+/** Small family heading inside the model picker ('QWEN  2'), shown when a section holds more than one family */
+function FamilyLabel({ family, count }: { family: ModelFamily; count: number }) {
+    return (
+        <div className="px-2.5 pt-1.5 pb-0.5 flex items-center justify-between text-px-9 font-semibold uppercase tracking-wider text-[var(--text-muted)]/80 select-none">
+            <span className="truncate">{family.label}</span>
+            <span className="font-mono">{count}</span>
+        </div>
+    );
+}

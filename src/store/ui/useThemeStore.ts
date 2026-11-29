@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type AppTheme = 'dark' | 'oled' | 'light' | 'classic' | 'cyberpunk' | 'matrix' | 'pixel';
+export type AppTheme = 'dark' | 'oled' | 'midnight' | 'graphite' | 'light' | 'classic' | 'mint' | 'rose' | 'cyberpunk' | 'matrix' | 'pixel';
 export type FontFamily = string;
 
-export const isThemeDark = (theme: AppTheme): boolean => theme !== 'light' && theme !== 'classic';
+/** Themes with a light background; every other theme is dark */
+export const LIGHT_THEMES: readonly AppTheme[] = ['light', 'classic', 'mint', 'rose'];
+export const isThemeDark = (theme: AppTheme): boolean => !LIGHT_THEMES.includes(theme);
 
 interface ThemeState {
     theme: AppTheme;
@@ -12,25 +14,54 @@ interface ThemeState {
     fontFamily: string;
     darkAccent: string;
     lightAccent: string;
-    cursorType: string;
+    /** Accent chosen on each theme's card; picking a theme brings its own accent back */
+    themeAccents: Partial<Record<AppTheme, string>>;
+    /** Text size of the whole App in px of normal text, 11 to 18 (14 is the default) */
     localFontSize: number;
     compactMode: boolean;
     modernBubbles: boolean;
     bgGlowOpacity: number; // 0 to 100
-    chatBackground: string;
+    /** Warm tint over light themes, 0 (off) to 100, like the Windows night light, so white areas glare less */
+    nightLight: number;
+    /** Night light turns itself on from 19:00 to 07:00 (at the strength above) */
+    nightLightAuto: boolean;
+    /** Follow the operating system's light / dark setting, using the last light and last dark theme picked */
+    followSystem: boolean;
+    preferredDark: AppTheme;
+    preferredLight: AppTheme;
+    /** Stops transitions and icon animations */
+    reduceMotion: boolean;
+    /** Borders and contrast, 0 to 100: 0 no borders, 50 the theme's own (default), 100 high contrast */
+    borderStrength: number;
+    /** Colours of code blocks in chat: 'auto' follows the theme */
+    codeTheme: string;
+    /** 'floating': the main area is a rounded panel inside the window; 'flat': edge to edge */
+    panelStyle: 'flat' | 'floating';
+    /** Body (main panel) and sidebar (frame) shade, in both panel styles, -30 darker to 30 lighter; 0 = the theme's own colour */
+    panelBodyShade: number;
+    panelSidebarShade: number;
     borderRadius: number; // Preserves semantic tokens.css
 
     setTheme: (theme: AppTheme) => void;
+    /** Selects the theme and sets its accent (also the dark or light accent the rest of the App reads) */
+    setThemeAccent: (theme: AppTheme, color: string) => void;
     setTextScale: (scale: number) => void;
     setFontFamily: (font: string) => void;
     setDarkAccent: (color: string) => void;
     setLightAccent: (color: string) => void;
-    setCursorType: (cursorType: string) => void;
     setLocalFontSize: (size: number) => void;
     setCompactMode: (compactMode: boolean) => void;
     setModernBubbles: (modernBubbles: boolean) => void;
     setBgGlowOpacity: (bgGlowOpacity: number) => void;
-    setChatBackground: (bgUrl: string) => void;
+    setNightLight: (nightLight: number) => void;
+    setNightLightAuto: (on: boolean) => void;
+    setFollowSystem: (on: boolean) => void;
+    setReduceMotion: (on: boolean) => void;
+    setBorderStrength: (value: number) => void;
+    setCodeTheme: (codeTheme: string) => void;
+    setPanelStyle: (panelStyle: 'flat' | 'floating') => void;
+    setPanelBodyShade: (value: number) => void;
+    setPanelSidebarShade: (value: number) => void;
     setBorderRadius: (radius: number) => void;
 }
 
@@ -43,28 +74,56 @@ export const useThemeStore = create<ThemeState>()(
         (set) => ({
             theme: 'dark', // Clean balanced Dark Modern default
             textScale: 1.0,
-            fontFamily: 'Inter',
+            fontFamily: 'system', // the operating system's own interface font
             darkAccent: '#4f46e5', // Balanced Royal Indigo (high contrast, non-chamkila)
             lightAccent: '#2563eb', // Balanced Cobalt Blue
-            cursorType: 'none',
-            localFontSize: 14.5,
+            themeAccents: {},
+            localFontSize: 14,
             compactMode: false,
             modernBubbles: true,
             bgGlowOpacity: 15,
-            chatBackground: 'https://www.transparenttextures.com/patterns/cubes.png',
+            nightLight: 0,
+            nightLightAuto: false,
+            followSystem: false,
+            preferredDark: 'dark',
+            preferredLight: 'light',
+            reduceMotion: false,
+            borderStrength: 50,
+            codeTheme: 'auto',
+            panelStyle: 'floating', // owner, 2026-11-29: the rounded panel is the default
+            panelBodyShade: 0,
+            panelSidebarShade: 0,
             borderRadius: 12,
 
-            setTheme: (theme) => set({ theme }),
+            setTheme: (theme) => set(state => {
+                const accent = state.themeAccents[theme];
+                const remembered = isThemeDark(theme) ? { preferredDark: theme } : { preferredLight: theme };
+                if (!accent) return { theme, ...remembered };
+                return isThemeDark(theme) ? { theme, darkAccent: accent, ...remembered } : { theme, lightAccent: accent, ...remembered };
+            }),
+            setThemeAccent: (theme, color) => set(state => ({
+                theme,
+                ...(isThemeDark(theme) ? { preferredDark: theme } : { preferredLight: theme }),
+                themeAccents: { ...state.themeAccents, [theme]: color },
+                ...(isThemeDark(theme) ? { darkAccent: color } : { lightAccent: color }),
+            })),
             setTextScale: (textScale) => set({ textScale: Math.max(0.8, Math.min(1.2, textScale)) }),
             setFontFamily: (fontFamily) => set({ fontFamily }),
             setDarkAccent: (darkAccent) => set({ darkAccent }),
             setLightAccent: (lightAccent) => set({ lightAccent }),
-            setCursorType: (cursorType) => set({ cursorType }),
-            setLocalFontSize: (localFontSize) => set({ localFontSize }),
+            setLocalFontSize: (value) => set({ localFontSize: Math.max(11, Math.min(18, Math.round(value))) }),
             setCompactMode: (compactMode) => set({ compactMode }),
             setModernBubbles: (modernBubbles) => set({ modernBubbles }),
             setBgGlowOpacity: (bgGlowOpacity) => set({ bgGlowOpacity: Math.max(0, Math.min(100, bgGlowOpacity)) }),
-            setChatBackground: (chatBackground) => set({ chatBackground }),
+            setNightLightAuto: (nightLightAuto) => set({ nightLightAuto }),
+            setFollowSystem: (followSystem) => set({ followSystem }),
+            setReduceMotion: (reduceMotion) => set({ reduceMotion }),
+            setBorderStrength: (value) => set({ borderStrength: Math.max(0, Math.min(100, Math.round(value))) }),
+            setCodeTheme: (codeTheme) => set({ codeTheme }),
+            setPanelStyle: (panelStyle) => set({ panelStyle }),
+            setPanelBodyShade: (value) => set({ panelBodyShade: Math.max(-30, Math.min(30, Math.round(value))) }),
+            setPanelSidebarShade: (value) => set({ panelSidebarShade: Math.max(-30, Math.min(30, Math.round(value))) }),
+            setNightLight: (nightLight) => set({ nightLight: Math.max(0, Math.min(100, Math.round(nightLight))) }),
             setBorderRadius: (borderRadius) => {
                 const clamped = Math.max(0, Math.min(32, borderRadius));
                 applyRadiusToDom(clamped);
@@ -73,6 +132,29 @@ export const useThemeStore = create<ThemeState>()(
         }),
         {
             name: 'cluaiz-theme-storage',
+            // Version 1 (2026-11-29): Floating became the default panel style, so a 'flat' saved before it
+            // existed as a choice is moved to the new default once.
+            // Version 2: the High contrast switch became the Borders slider (on = 100, off = 50).
+            // Version 3: the chat-only text size (default 14.5) became the App text size, 11 to 18 (default 14).
+            // Version 4: Body / Sidebar shade range cut from -100..100 to -30..30 (owner, 2026-11-29).
+            version: 4,
+            migrate: (persisted, version) => {
+                const state = (persisted ?? {}) as Partial<ThemeState> & { highContrast?: boolean };
+                if (version < 1) state.panelStyle = 'floating';
+                if (version < 2) {
+                    state.borderStrength = state.highContrast ? 100 : 50;
+                    delete state.highContrast;
+                }
+                if (version < 4) {
+                    state.panelBodyShade = Math.max(-30, Math.min(30, state.panelBodyShade ?? 0));
+                    state.panelSidebarShade = Math.max(-30, Math.min(30, state.panelSidebarShade ?? 0));
+                }
+                if (version < 3) {
+                    const old = state.localFontSize ?? 14;
+                    state.localFontSize = old === 14.5 ? 14 : Math.max(11, Math.min(18, Math.round(old)));
+                }
+                return state as ThemeState;
+            },
             onRehydrateStorage: () => (state) => {
                 if (state?.borderRadius !== undefined) {
                     applyRadiusToDom(state.borderRadius);

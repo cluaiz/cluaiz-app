@@ -1,11 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-    Plus,
-    Check,
-    Image as ImageIcon,
-    X,
-    Upload
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/Dialog';
@@ -16,6 +10,7 @@ import {
     COVER_THEMES,
     CoverTheme
 } from '../../../store/notebook/useNotebookStore';
+const { Plus, Check, Image: ImageIcon, X, Upload } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -117,7 +112,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                     <form onSubmit={handleSubmit} className="space-y-4 my-2">
                         {/* Icon Picker & Name Row */}
                         <div>
-                            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
+                            <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
                                 Icon & Name
                             </label>
                             <div className="flex items-center gap-3">
@@ -147,14 +142,14 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                         {/* Cover Custom Banner or Gradient Theme */}
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
-                                <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                     Cover Banner
                                 </label>
                                 {coverImage && (
                                     <button
                                         type="button"
                                         onClick={() => setCoverImage(null)}
-                                        className="text-[10px] font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                                        className="text-px-10 font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
                                     >
                                         <X className="w-3 h-3" />
                                         <span>Remove Image</span>
@@ -209,7 +204,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
                             {/* Gradient Theme Selector Pills */}
                             <div className="flex items-center justify-between mb-1.5">
-                                <span className="text-[10px] text-[var(--text-muted)]">
+                                <span className="text-px-10 text-[var(--text-muted)]">
                                     {coverImage ? 'Fallback theme if image fails to load:' : 'Or choose a gradient pattern:'}
                                 </span>
                             </div>
@@ -227,7 +222,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                                 : 'border-[var(--border-color)] opacity-70 hover:opacity-100'
                                         )}
                                     >
-                                        <span className="text-[10px] font-bold text-white/90 drop-shadow-sm">
+                                        <span className="text-px-10 font-bold text-white/90 drop-shadow-sm">
                                             {theme.name}
                                         </span>
                                         {selectedTheme === theme.id && (
@@ -241,7 +236,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                         {/* Starter Template Selection (Only if Page) */}
                         {defaultItemType === 'page' && (
                             <div>
-                                <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
+                                <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
                                     Starter Template
                                 </label>
                                 <div className="grid grid-cols-3 gap-2">
@@ -255,7 +250,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                             type="button"
                                             onClick={() => setSelectedTemplate(tmpl.id)}
                                             className={cn(
-                                                'py-1.5 px-2 rounded-lg text-[11px] font-medium border text-center transition-all cursor-pointer',
+                                                'py-1.5 px-2 rounded-lg text-px-11 font-medium border text-center transition-all cursor-pointer',
                                                 selectedTemplate === tmpl.id
                                                     ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] text-[var(--accent-color)] font-semibold'
                                                     : 'bg-[var(--bg-primary)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'

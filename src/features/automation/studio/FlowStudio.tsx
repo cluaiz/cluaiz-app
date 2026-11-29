@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { ArrowDown, ArrowUp, Copy, Play, Trash2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import type { FlowProblem, FlowSummary, RunStep } from '../../../api/engine/automation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { ActionListMenu } from '../../../components/ui/context-menu/ActionListMenu';
@@ -19,6 +19,7 @@ import { StudioToolbar } from './StudioToolbar';
 import { useFlowCatalog } from './useFlowCatalog';
 import { useFlowDocument } from './useFlowDocument';
 import { useFlowRuns } from './useFlowRuns';
+const { ArrowDown, ArrowUp, Copy, Play, Trash2 } = AnimatedIcons;
 
 const EMPTY_GRAPH = { nodes: [], edges: [], pointers: new Map<string, string>() };
 const RANK: Record<string, number> = { running: 5, failed: 4, waiting: 3, cancelled: 2, succeeded: 1, skipped: 0 };
@@ -183,7 +184,7 @@ export function FlowStudio({ target, onClose, onSaved, dirtyRef }: { target?: Fl
                     onDropItem={raw => { try { pick(JSON.parse(raw) as PaletteItem); } catch { /* not ours */ } }} />
                 {paletteOpen && <NodePalette nodes={catalog?.nodes.nodes ?? []} descriptions={descriptions} inserting={Boolean(insertTarget)}
                     onPick={pick} onClose={() => { setPaletteOpen(false); setInsertTarget(null); }} />}
-                {catalogError && <p className="absolute left-3 bottom-14 z-10 text-[11px] text-red-400">{catalogError}</p>}
+                {catalogError && <p className="absolute left-3 bottom-14 z-10 text-px-11 text-red-400">{catalogError}</p>}
                 {inspected && catalog && !paletteOpen && <Inspector key={selected ?? ''} doc={doc} node={inspected} schema={catalog.schema} nodes={catalog.nodes.nodes}
                     problems={problems[selected ?? ''] ?? []} records={records} onClose={() => setSelected(null)} />}
             </>}

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ServerOff, RefreshCw, Play, Loader2, Key, Network } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { useEngineStore } from '../../store/engine/useEngineStore';
 import { usePermissionStore } from '../../api';
 import { cluaizEngine } from '../../core/engine';
 import { toast } from '../../components/ui/toast';
 import { ConfigurePortModal } from './components/ConfigurePortModal';
+const { ServerOff, RefreshCw, Play, Loader2, Key, Network } = AnimatedIcons;
 
 interface EngineOfflineGuardProps {
     children: React.ReactNode;

@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpDown, ArrowUpRight, Box, Check, Search, X, type LucideIcon } from 'lucide-react';
+import type { IconComponent as LucideIcon } from '../../components/animate-ui/icons';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { catalogueImage, cleanModelDescription } from './catalogueView';
+const { ArrowUpDown, ArrowUpRight, Box, Check, Search, X } = AnimatedIcons;
 
 export function LogoBox({ large = false, children }: { large?: boolean; children: ReactNode }) {
   return <div className={`shrink-0 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] ${large ? 'w-14 h-14' : 'w-10 h-10'}`}>
@@ -100,7 +102,7 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
 /** Quiet chips for a list in a details row (functions, keys, tasks) */
 export function DetailChips({ values, mono = false }: { values: string[]; mono?: boolean }) {
   return <div className="flex flex-wrap gap-1.5">
-    {values.map(value => <span key={value} className={`rounded-md border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] ${mono ? 'font-mono' : ''}`}>{value}</span>)}
+    {values.map(value => <span key={value} className={`rounded-md border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-2 py-0.5 text-px-11 text-[var(--text-secondary)] ${mono ? 'font-mono' : ''}`}>{value}</span>)}
   </div>;
 }
 
@@ -125,7 +127,7 @@ export function SpecList({ specs }: { specs: [string, ReactNode][] }) {
 }
 export function CatalogueTags({ values }: { values: string[] }) {
   if (!values.length) return null;
-  return <div className="flex flex-wrap gap-1.5">{[...new Set(values.map(v => v.trim().toUpperCase()))].slice(0, 5).map(value => <Badge key={value} variant="secondary" className="text-[10px]">{value}</Badge>)}</div>;
+  return <div className="flex flex-wrap gap-1.5">{[...new Set(values.map(v => v.trim().toUpperCase()))].slice(0, 5).map(value => <Badge key={value} variant="secondary" className="text-px-10">{value}</Badge>)}</div>;
 }
 export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker, description, tags, identity, meta, onOpen }: {
   title: string; subtitle: string; source?: string; imageBase?: string; icon?: LucideIcon; marker: string;
@@ -144,7 +146,7 @@ export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker
           <h3 className="text-sm font-semibold text-[var(--text-primary)] leading-5 break-words">{title}</h3>
           {subtitle && <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">{subtitle}</p>}
         </div>
-        <Badge variant="outline" className="text-[10px] font-semibold shrink-0 uppercase tracking-wider">{marker}</Badge>
+        <Badge variant="outline" className="text-px-10 font-semibold shrink-0 uppercase tracking-wider">{marker}</Badge>
       </div>
       {/* Capability Tags directly under Header (Above description) */}
       <CatalogueTags values={cleanTags} />
@@ -153,14 +155,14 @@ export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker
         {sanitizedDesc || 'Open this package to view available details.'}
       </p>
       <div className="mt-auto flex justify-between items-center gap-3 pt-1">
-        <p className="min-w-0 text-[11px] text-[var(--text-muted)] truncate">{[identity !== title ? identity : '', meta].filter(Boolean).join(' · ')}</p>
+        <p className="min-w-0 text-px-11 text-[var(--text-muted)] truncate">{[identity !== title ? identity : '', meta].filter(Boolean).join(' · ')}</p>
         <span className="text-xs text-[var(--text-secondary)] inline-flex gap-1.5 items-center shrink-0">View details <ArrowUpRight size={13} /></span>
       </div>
     </button>
   </Card>;
 }
 export function CatalogueFilter({ label, icon: Icon, children }: { label: string; icon: LucideIcon; children: ReactNode }) {
-  return <div className="space-y-1.5 min-w-0"><p className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]"><Icon size={12} />{label}</p>{children}</div>;
+  return <div className="space-y-1.5 min-w-0"><p className="flex items-center gap-1.5 text-px-11 text-[var(--text-secondary)]"><Icon size={12} />{label}</p>{children}</div>;
 }
 export function CatalogueSearch({ value, onChange, placeholder }: { value: string; onChange(value: string): void; placeholder: string }) {
   return <Input value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} wrapperClassName="min-w-0 flex-1" leftIcon={<Search size={15} />} />;

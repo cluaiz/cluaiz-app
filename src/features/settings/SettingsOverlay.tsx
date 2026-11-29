@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Settings, Shield, Palette, Bell, HelpCircle, ExternalLink, Keyboard, Cpu, Zap, Layers, Heart, SlidersHorizontal, MessagesSquare, ScrollText, FolderTree, BookOpen, Bug, MessageCircle } from 'lucide-react';
+import { Icons as AnimatedIcons, createAnimateIconsIcon } from '../../components/animate-ui/icons';
+import * as AnimateLucide from '@animateicons/react/lucide';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { GeneralSettings } from './GeneralSettings';
 import { SecuritySettings } from './SecuritySettings';
-import { ChatsSettings } from './ChatsSettings';
+import { ThemeSettings } from './theme/ThemeSettings';
 import { ChatHistorySettings } from './ChatHistorySettings';
 import { NotificationsSettings } from './NotificationsSettings';
 import { ShortcutsSettings } from './ShortcutsSettings';
@@ -16,6 +17,30 @@ import { ProjectMemorySettings } from './ProjectMemorySettings';
 import type { SettingsTabId } from '../../core/router';
 import { EngineOfflineGuard } from './EngineOfflineGuard';
 import { isTauri } from '../../core/tauri-api';
+import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { usePanelStyle } from '../../core/panelStyle';
+
+/** Width of the always-visible icon rail in SidebarContent. */
+const RAIL_WIDTH = 52;
+const { Settings, ExternalLink, Heart, BookOpen, Bug, MessageCircle } = AnimatedIcons;
+
+/**
+ * Settings menu icons, all from the one animated Lucide set: the earlier mix (Lottie Layers, Bell and Help next to
+ * Lucide ones) drew some smaller, thinner and dimmer than the rest. Same size, stroke and colour for every row.
+ */
+const navIcon = (Component: React.ComponentType<any>) => createAnimateIconsIcon(Component);
+const SlidersHorizontal = navIcon(AnimateLucide.SlidersHorizontalIcon);
+const MessagesSquare = navIcon(AnimateLucide.MessagesSquareIcon);
+const Cpu = navIcon(AnimateLucide.CpuIcon);
+const Zap = navIcon(AnimateLucide.ZapIcon);
+const Layers = navIcon(AnimateLucide.LayersIcon);
+const FolderTree = navIcon(AnimateLucide.FolderTreeIcon);
+const ScrollText = navIcon(AnimateLucide.ScrollTextIcon);
+const Shield = navIcon(AnimateLucide.ShieldIcon);
+const Palette = navIcon(AnimateLucide.PaletteIcon);
+const Bell = navIcon(AnimateLucide.BellIcon);
+const Keyboard = navIcon(AnimateLucide.KeyboardIcon);
+const HelpCircle = navIcon(AnimateLucide.CircleQuestionMarkIcon);
 
 interface SettingsOverlayProps {
     isOpen: boolean;
@@ -29,6 +54,9 @@ type TabId = SettingsTabId;
 export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTabChange }: SettingsOverlayProps) {
     const [activeTab, setActiveTab] = useState<TabId>(initialTab);
     const [inTauri, setInTauri] = useState(false);
+    // Hooks stay above the `if (!isOpen) return null` below (React needs the same hooks every render).
+    const sidebarPosition = useLayoutStore(state => state.sidebarPosition);
+    const { floating, panelClass, panelStyle, frameStyle } = usePanelStyle();
 
     useEffect(() => {
         setInTauri(isTauri());
@@ -41,6 +69,14 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
         setActiveTab(tab);
         onTabChange?.(tab);
     };
+
+    // Esc closes Settings (there is no close button; the rail and Esc close it)
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
@@ -77,7 +113,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
             case 'security':
                 return <EngineOfflineGuard><SecuritySettings /></EngineOfflineGuard>;
             case 'theme':
-                return <ChatsSettings />;
+                return <ThemeSettings />;
             case 'notifications':
                 return <NotificationsSettings />;
             case 'shortcuts':
@@ -168,14 +204,21 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
 
     return (
         <AnimatePresence>
-            <div className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${inTauri ? 'pt-[32px]' : ''}`}>
+            {/* Starts after the 52px icon rail, so the rail stays visible and usable while Settings is open
+                (owner, 2026-11-28). A click on the rail closes Settings (SidebarContent sends close-settings).
+                In the App it starts under the title bar: pt-8 is the title bar's own h-8 (2rem). A fixed 32px
+                left a dark line when Compact density makes the title bar 30px. */}
+            <div
+                className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${inTauri ? 'pt-8' : ''} `}
+                style={{ ...(sidebarPosition === 'right' ? { right: RAIL_WIDTH } : { left: RAIL_WIDTH }), ...frameStyle }}
+            >
                 {/* Backdrop Blur overlay with Framer Motion */}
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3 }}
-                    className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                    className={`absolute inset-0 ${floating ? 'bg-[var(--bg-secondary)]' : 'bg-black/80 backdrop-blur-sm'}`}
                     onClick={onClose}
                 />
 
@@ -185,19 +228,23 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.95, opacity: 0, y: 20 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-primary)] w-full h-full flex overflow-hidden z-10 text-[var(--text-primary)]"
+                    // Floating panel style, as in chat: the Settings menu sits on the frame and only the content
+                    // (the body) is the rounded panel
+                    className={`relative ${floating ? 'bg-[var(--bg-secondary)]' : 'bg-[var(--bg-primary)]'} w-full h-full flex overflow-hidden z-10 text-[var(--text-primary)]`}
                 >
-                    {/* Left Sidebar Panel */}
-                    <div className="w-72 border-r border-[var(--border-color)] bg-[var(--bg-secondary)]/30 flex flex-col h-full shrink-0 select-none overflow-hidden">
+                    {/* Left Sidebar Panel. Flat: the full sidebar colour (--bg-secondary), the same as the icon rail and the
+                        title bar; a see-through tint here made the menu a different colour (owner, 2026-11-29) */}
+                    <div className={`w-72 flex flex-col h-full shrink-0 select-none overflow-hidden ${floating ? '' : 'border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
                         {/* Settings Header */}
-                        <div className="h-[84px] px-6 shrink-0 border-b border-[var(--border-color)] bg-[var(--bg-tertiary)]/20 flex items-center">
+                        {/* Floating: the body panel starts 8px down (my-2), so this header is 8px taller (h-16) and both header lines meet at 64px with no gap above it */}
+                        <div className={`${floating ? 'h-16' : 'h-14'} px-6 shrink-0 border-b border-[var(--border-color)] flex items-center`}>
                             <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shrink-0 shadow-sm">
-                                    <Settings size={18} />
+                                <div className="w-7 h-7 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shrink-0 shadow-sm">
+                                    <Settings size={15} />
                                 </div>
                                 <div className="flex flex-col min-w-0">
                                     <span className="text-sm font-black text-[var(--text-primary)] tracking-wide uppercase">Settings</span>
-                                    <span className="text-[10px] text-[var(--text-muted)] font-medium truncate">Preferences & Configuration</span>
+                                    <span className="text-px-10 text-[var(--text-muted)] font-medium truncate">Preferences & Configuration</span>
                                 </div>
                             </div>
                         </div>
@@ -217,10 +264,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 border border-transparent'
                                                 }`}
                                         >
-                                            <Icon size={17} className={isActive ? 'text-[var(--accent-color)] shrink-0' : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] shrink-0'} />
+                                            <Icon size={18} className={isActive ? 'w-[18px] h-[18px] text-[var(--accent-color)] shrink-0' : 'w-[18px] h-[18px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] shrink-0'} />
                                             <div className="flex flex-col min-w-0">
                                                 <span className="text-xs font-extrabold truncate">{item.label}</span>
-                                                <span className="text-[9px] text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">{item.desc}</span>
+                                                <span className="text-px-9 text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">{item.desc}</span>
                                             </div>
                                         </button>
                                     );
@@ -237,10 +284,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 border border-transparent'
                                     }`}
                             >
-                                <HelpCircle size={17} className={activeTab === 'help' ? 'text-[var(--accent-color)] shrink-0' : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] shrink-0'} />
+                                <HelpCircle size={18} className={activeTab === 'help' ? 'w-[18px] h-[18px] text-[var(--accent-color)] shrink-0' : 'w-[18px] h-[18px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] shrink-0'} />
                                 <div className="flex flex-col min-w-0">
                                     <span className="text-xs font-extrabold">Help & Feedback</span>
-                                    <span className="text-[9px] text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">Docs, shortcuts & support</span>
+                                    <span className="text-px-9 text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">Docs, shortcuts & support</span>
                                 </div>
                             </button>
 
@@ -248,14 +295,17 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                     </div>
 
                     {/* Right Settings Content Area */}
-                    <div className="flex-1 flex flex-col min-w-0 h-full bg-[var(--bg-secondary)]/10">
+                    <div
+                        className={`flex-1 flex flex-col min-w-0 ${floating ? `my-2 mr-2 bg-[var(--bg-primary)] overflow-hidden ${panelClass}` : 'h-full bg-[var(--bg-primary)]'}`}
+                        style={panelStyle}
+                    >
                         {/* Header bar */}
-                        <div className="h-[84px] px-8 border-b border-[var(--border-color)] flex items-center justify-between shrink-0 select-none">
+                        <div className="h-14 px-8 border-b border-[var(--border-color)] flex items-center justify-between shrink-0 select-none">
                            <div>
-                                <h2 className="text-lg font-black text-[var(--text-primary)] uppercase tracking-wider">
+                                <h2 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider">
                                     {activeTab === 'help' ? 'Help & Support' : activeTab === 'engine' ? 'Engine & Models' : activeTab === 'security' ? 'Security & Access' : activeTab === 'shortcuts' ? 'Keyboard Shortcuts' : activeTab === 'inference' ? 'LLM Inference Configuration' : activeTab === 'vector' ? 'Vector Generation' : activeTab}
                                 </h2>
-                                <p className="text-xs text-[var(--text-muted)] mt-1">
+                                <p className="text-px-11 text-[var(--text-muted)] mt-0.5">
                                     {activeTab === 'general' && 'Configure startup behavior, engine communication protocols, and temporary storage.'}
                                     {activeTab === 'engine' && 'Control engine background lifecycle, model loading strategies, and memory limits.'}
                                     {activeTab === 'inference' && 'Configure deep GGUF and ONNX hardware acceleration, context buffers, and sampling.'}
@@ -284,16 +334,6 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         </div>
                     </div>
 
-                    {/* Close Button with spring rotation */}
-                    <motion.button
-                        onClick={onClose}
-                        whileHover={{ rotate: 90, scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                        className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center justify-center transition-colors cursor-pointer z-20 shadow-lg"
-                    >
-                        <X size={16} />
-                    </motion.button>
                 </motion.div>
             </div>
         </AnimatePresence>

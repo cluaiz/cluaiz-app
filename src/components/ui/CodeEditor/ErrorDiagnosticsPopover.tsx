@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertCircle, ChevronUp, ChevronDown, X, CheckCircle2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+const { AlertCircle, ChevronUp, ChevronDown, X, CheckCircle2 } = AnimatedIcons;
 
 export interface ErrorMarker {
     message: string;
@@ -80,13 +81,13 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
                                 }}
                                 className="w-full text-left p-2 rounded hover:bg-red-500/[0.08] transition-colors cursor-pointer flex flex-col gap-1 group"
                             >
-                                <div className="flex items-center justify-between text-[10px] text-red-400">
+                                <div className="flex items-center justify-between text-px-10 text-red-400">
                                     <span className="font-semibold bg-red-500/10 px-1.5 py-0.5 rounded border border-red-500/20">
                                         Ln {marker.startLineNumber}, Col {marker.startColumn}
                                     </span>
                                     <span className="text-[var(--text-muted)] group-hover:text-red-300">Jump →</span>
                                 </div>
-                                <p className="text-[11px] text-[var(--text-primary)] leading-relaxed break-words font-sans">
+                                <p className="text-px-11 text-[var(--text-primary)] leading-relaxed break-words font-sans">
                                     {marker.message}
                                 </p>
                             </button>
@@ -94,7 +95,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
                     ) : (
                         <div className="flex items-center justify-center gap-2 p-6 text-emerald-400">
                             <CheckCircle2 className="w-4 h-4" />
-                            <span className="text-[11px] font-sans">No problems detected. Code is valid!</span>
+                            <span className="text-px-11 font-sans">No problems detected. Code is valid!</span>
                         </div>
                     )}
                 </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { AccordionGroup } from '../../components/ui/Accordion';
 import { ToggleSwitch } from '../../components/ui/ToggleSwitch';
 import { Input } from '../../components/ui/Input';
@@ -10,6 +10,7 @@ import {
     getToolSettings, setToolPermission, setToolUserSetting,
     type ToolPermission, type ToolUserSetting,
 } from '../../api/engine/tools/settings';
+const { KeyRound, Loader2, ShieldCheck } = AnimatedIcons;
 
 /** A permission's fixed options as the Engine sends them, such as `access: strict · hosts: api.github.com` */
 function optionsText(options: Record<string, unknown>): string {
@@ -94,7 +95,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
 
     if (failure) {
         return (
-            <div className="flex items-center justify-between gap-3 p-3 text-[11px] text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between gap-3 p-3 text-px-11 text-[var(--text-secondary)]">
                 <span>Permissions could not be read: {failure}</span>
                 <Button type="button" variant="secondary" size="sm" onClick={load}>Try again</Button>
             </div>
@@ -102,7 +103,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
     }
     if (!permissions) {
         return (
-            <div className="flex items-center gap-2 p-3 text-[11px] text-[var(--text-muted)]">
+            <div className="flex items-center gap-2 p-3 text-px-11 text-[var(--text-muted)]">
                 <Loader2 size={13} className="animate-spin text-[var(--accent-color)]" /> Reading permissions...
             </div>
         );
@@ -112,27 +113,27 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
     const set = userSettings.filter(s => s.set).length;
     const permissionRows = <>
                 {permissions.length === 0 ? (
-                    <p className="px-2 py-1.5 text-[11px] text-[var(--text-muted)]">This tool asks for no permissions.</p>
+                    <p className="px-2 py-1.5 text-px-11 text-[var(--text-muted)]">This tool asks for no permissions.</p>
                 ) : permissions.map(permission => (
                     <div key={permission.kind} className="flex items-start justify-between gap-3 px-2 py-1.5">
                         <div className="min-w-0 space-y-0.5">
                             <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="text-xs font-semibold text-[var(--text-primary)]">{permission.title}</span>
-                                {!part && <span className="text-[9px] font-mono text-[var(--text-muted)]">{permission.kind}</span>}
+                                {!part && <span className="text-px-9 font-mono text-[var(--text-muted)]">{permission.kind}</span>}
                                 {permission.sensitive && (
-                                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/30">
+                                    <span className="text-px-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/30">
                                         sensitive
                                     </span>
                                 )}
                                 {!permission.chosen && (
-                                    <span className="text-[9px] font-mono text-[var(--text-muted)]">
+                                    <span className="text-px-9 font-mono text-[var(--text-muted)]">
                                         {permission.on ? 'allowed by your security mode' : 'not chosen yet'}
                                     </span>
                                 )}
                             </div>
-                            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{permission.info}</p>
+                            <p className="text-px-11 text-[var(--text-secondary)] leading-relaxed">{permission.info}</p>
                             {Object.keys(permission.options).length > 0 && (
-                                <p className="text-[10px] font-mono text-[var(--text-muted)] break-words">{optionsText(permission.options)}</p>
+                                <p className="text-px-10 font-mono text-[var(--text-muted)] break-words">{optionsText(permission.options)}</p>
                             )}
                         </div>
                         <ToggleSwitch
@@ -146,7 +147,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                     </div>
                 ))}
                 {permissions.length > 0 && !part && (
-                    <p className="px-2 pt-1 text-[10px] text-[var(--text-muted)] leading-relaxed">
+                    <p className="px-2 pt-1 text-px-10 text-[var(--text-muted)] leading-relaxed">
                         {kind === 'plugin'
                             ? 'A refused permission is blocked by the Engine itself.'
                             : 'This tool runs as a normal program: while a permission is refused, the Engine asks you before each call.'}
@@ -161,8 +162,8 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                             <div key={setting.name} className="px-2 py-1.5 space-y-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                     <span className="text-xs font-mono font-semibold text-[var(--text-primary)]">{setting.name}</span>
-                                    <span className="text-[9px] font-mono text-[var(--text-muted)]">{setting.required ? 'required' : 'optional'}</span>
-                                    <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                                    <span className="text-px-9 font-mono text-[var(--text-muted)]">{setting.required ? 'required' : 'optional'}</span>
+                                    <span className={`text-px-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
                                         setting.set
                                             ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border-[var(--accent-color)]/30'
                                             : 'bg-white/[0.04] text-[var(--text-muted)] border-[var(--border-color)]/50'
@@ -170,7 +171,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                                         {setting.in_system ? 'from system environment' : setting.set ? 'saved' : 'not set'}
                                     </span>
                                 </div>
-                                {setting.info && <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{setting.info}</p>}
+                                {setting.info && <p className="text-px-11 text-[var(--text-secondary)] leading-relaxed">{setting.info}</p>}
                                 <div className="flex items-center gap-2">
                                     <div className="flex-1">
                                         <Input
@@ -194,7 +195,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                                     )}
                                 </div>
                                 {setting.in_system && (
-                                    <p className="text-[10px] text-[var(--text-muted)]">The system environment variable comes first; a saved value is used only without it.</p>
+                                    <p className="text-px-10 text-[var(--text-muted)]">The system environment variable comes first; a saved value is used only without it.</p>
                                 )}
                             </div>
                         );

@@ -1,22 +1,12 @@
 import { useState } from 'react';
-import {
-  ArrowRight,
-  Boxes,
-  Blocks,
-  Cpu,
-  RefreshCw,
-  Sparkles,
-  Zap,
-  CheckCircle2,
-  AlertCircle,
-  LayoutGrid,
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { CatalogueCard, CatalogueLogo, CatalogueSearch } from './CatalogueUI';
 import { useToolkitSummary } from './useToolkitSummary';
 import { openExtensionWorkspace } from '../../extensions/navigation';
+const { ArrowRight, Boxes, Blocks, Cpu, RefreshCw, Sparkles, Zap, CheckCircle2, AlertCircle, LayoutGrid } = AnimatedIcons;
 
 export interface ToolkitLandingProps {
   onSelectSection(section: 'models' | 'tools' | 'extensions' | 'components', filterParams?: { kind?: string }): void;
@@ -40,12 +30,12 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
               Toolkit Hub
             </h1>
-            <Badge variant="outline" className="text-[10px] uppercase font-mono">
+            <Badge variant="outline" className="text-px-10 uppercase font-mono">
               Unified
             </Badge>
           </div>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Explore, install, and manage AI Models, MCP Servers, Agent Skills, Extensions, and UI SDK in one place.
+            Explore, install, and manage AI Models, Connectors (MCP servers), Agent Skills, Extensions, and UI SDK in one place.
           </p>
         </div>
 
@@ -75,7 +65,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
               Engine connection offline. Catalogue items are available for browsing; local installation requires the Engine.
             </span>
           </div>
-          <Badge variant="secondary" className="text-[10px] shrink-0">Offline Mode</Badge>
+          <Badge variant="secondary" className="text-px-10 shrink-0">Offline Mode</Badge>
         </div>
       )}
 
@@ -87,14 +77,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">AI Models</span>
+            <span className="text-px-11 font-medium text-[var(--text-secondary)]">AI Models</span>
             <Sparkles className="w-3.5 h-3.5 text-purple-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold text-[var(--text-primary)]">{summary.models.totalCount}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">avail</span>
+            <span className="text-px-10 text-[var(--text-muted)]">avail</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] truncate flex items-center gap-1">
+          <div className="text-px-10 text-[var(--text-muted)] truncate flex items-center gap-1">
             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
             <span>{summary.models.installedCount} installed</span>
           </div>
@@ -106,14 +96,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">MCP Servers</span>
+            <span className="text-px-11 font-medium text-[var(--text-secondary)]">Connectors</span>
             <Cpu className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold text-[var(--text-primary)]">{summary.mcp.totalCount}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">avail</span>
+            <span className="text-px-10 text-[var(--text-muted)]">avail</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] truncate flex items-center gap-1">
+          <div className="text-px-10 text-[var(--text-muted)] truncate flex items-center gap-1">
             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
             <span>{summary.mcp.installedCount} active</span>
           </div>
@@ -125,14 +115,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">Agent Skills</span>
+            <span className="text-px-11 font-medium text-[var(--text-secondary)]">Agent Skills</span>
             <Zap className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold text-[var(--text-primary)]">{summary.skills.totalCount}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">avail</span>
+            <span className="text-px-10 text-[var(--text-muted)]">avail</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] truncate flex items-center gap-1">
+          <div className="text-px-10 text-[var(--text-muted)] truncate flex items-center gap-1">
             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
             <span>{summary.skills.installedCount} active</span>
           </div>
@@ -144,14 +134,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">Extensions</span>
+            <span className="text-px-11 font-medium text-[var(--text-secondary)]">Extensions</span>
             <Blocks className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold text-[var(--text-primary)]">{summary.extensions.totalCount}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">bundled</span>
+            <span className="text-px-10 text-[var(--text-muted)]">bundled</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] truncate">Integrated</div>
+          <div className="text-px-10 text-[var(--text-muted)] truncate">Integrated</div>
         </button>
 
         <button
@@ -160,14 +150,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="col-span-2 sm:col-span-1 text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">UI SDK</span>
+            <span className="text-px-11 font-medium text-[var(--text-secondary)]">UI SDK</span>
             <Boxes className="w-3.5 h-3.5 text-pink-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold text-[var(--text-primary)]">{summary.components.totalCount}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">suites</span>
+            <span className="text-px-10 text-[var(--text-muted)]">suites</span>
           </div>
-          <div className="text-[10px] text-[var(--text-muted)] truncate">Components</div>
+          <div className="text-px-10 text-[var(--text-muted)] truncate">Components</div>
         </button>
       </div>
 
@@ -194,7 +184,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">AI Models</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-px-11 text-[var(--text-muted)]">
                 Local GGUF & ONNX neural weights with zero-latency execution.
               </p>
             </div>
@@ -239,8 +229,8 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
               <Cpu className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">MCP Servers</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Connectors (MCP)</h2>
+              <p className="text-px-11 text-[var(--text-muted)]">
                 Standard protocol bridging the engine to external databases, APIs, and runtime environments.
               </p>
             </div>
@@ -284,7 +274,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">Agent Skills</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-px-11 text-[var(--text-muted)]">
                 Structured domain instructions and workflows executing deterministically.
               </p>
             </div>
@@ -328,7 +318,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">Plugins & Extensions</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-px-11 text-[var(--text-muted)]">
                 Bundled workspace applications and native sandboxed extensions.
               </p>
             </div>
@@ -355,10 +345,10 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
                       <CatalogueLogo name={entry.name} icon={Blocks} />
                       <div>
                         <CardTitle className="text-sm font-semibold">{entry.name}</CardTitle>
-                        <CardDescription className="text-[10px]">{entry.id} · v{entry.version}</CardDescription>
+                        <CardDescription className="text-px-10">{entry.id} · v{entry.version}</CardDescription>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-[10px]">Bundled</Badge>
+                    <Badge variant="outline" className="text-px-10">Bundled</Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3 pt-2">
@@ -393,7 +383,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">UI Components & SDK</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
+              <p className="text-px-11 text-[var(--text-muted)]">
                 Reusable design primitives, generative widgets, code editors, and charts.
               </p>
             </div>

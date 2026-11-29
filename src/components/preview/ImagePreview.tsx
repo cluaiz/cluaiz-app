@@ -1,6 +1,7 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { ZoomIn, ZoomOut, RotateCcw, Code, Eye, FileImage, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+const { ZoomIn, ZoomOut, RotateCcw, Code, Eye, FileImage, Loader2 } = AnimatedIcons;
 
 interface ImagePreviewProps {
     filePath: string;
@@ -126,7 +127,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                     <FileImage className="w-4 h-4 text-[var(--accent-color)]" />
                     <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
                     {imageDimensions && (
-                        <span className="text-[11px] font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
+                        <span className="text-px-11 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
                             {imageDimensions.width} × {imageDimensions.height} px
                         </span>
                     )}
@@ -165,7 +166,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         >
                             <ZoomOut className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-[11px] font-mono text-[var(--text-primary)] px-2 min-w-[45px] text-center">
+                        <span className="text-px-11 font-mono text-[var(--text-primary)] px-2 min-w-[45px] text-center">
                             {Math.round(zoom * 100)}%
                         </span>
                         <button

@@ -56,7 +56,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1">
                         {pinnedMessages.map((msg, i) => (
                             <div key={i} className="flex items-center gap-1.5 bg-[var(--bg-primary)] border border-[var(--border-color)] px-2.5 py-1 rounded-md shrink-0 max-w-[200px] group relative hover:border-[var(--text-muted)] transition-colors overflow-hidden">
-                                <span className="text-[11px] text-[var(--text-primary)] truncate font-medium leading-tight">{msg.text}</span>
+                                <span className="text-px-11 text-[var(--text-primary)] truncate font-medium leading-tight">{msg.text}</span>
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();

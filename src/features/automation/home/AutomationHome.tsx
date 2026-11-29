@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import type { FlowRun, FlowSummary } from '../../../api/engine/automation';
 import { flowKey } from '../useFlows';
 import { Health, Panel, RecentRuns } from './HomeSide';
 import { Bars } from './Bars';
 import { errorsOf, perDay, summary } from './homeText';
+const { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } = AnimatedIcons;
 
 export type Section = 'home' | 'workflows' | 'agents' | 'runs' | 'approvals';
 
@@ -78,7 +79,7 @@ function Stat({ icon: Icon, value, label, hint, bars, bad, onClick }: {
         <span className="min-w-0">
             <span className={`block text-2xl font-semibold leading-tight tabular-nums ${bad ? 'text-red-400' : 'text-[var(--text-primary)]'}`}>{value}</span>
             <span className="block truncate text-xs text-[var(--text-secondary)]">{label}</span>
-            <span className="block truncate text-[11px] text-[var(--text-muted)]">{hint}</span>
+            <span className="block truncate text-px-11 text-[var(--text-muted)]">{hint}</span>
         </span>
     </button>;
 }

@@ -1,4 +1,4 @@
-import { Sparkles, Trash2, Settings, Copy, Calendar, Filter } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { Button } from '../ui/Button';
 import { ActionDropdown, ActionDropdownItem } from '../ui/dropdown/ActionDropdown';
 import { CustomDropdown } from '../ui/dropdown/CustomDropdown';
@@ -6,6 +6,7 @@ import { CalendarDropdown } from '../ui/dropdown/CalendarDropdown';
 import { FilterDropdown } from '../ui/dropdown/FilterDropdown';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
+const { Sparkles, Trash2, Settings, Copy, Calendar, Filter } = AnimatedIcons;
 export function DropdownDemos(state: ShowcaseDemoState){
 const {selectedId, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isActionDropdownOpen, setIsActionDropdownOpen, isCalendarDropdownOpen, setIsCalendarDropdownOpen, isFilterDropdownOpen, setIsFilterDropdownOpen, actionDropdownRef, calendarDropdownRef, filterDropdownRef}=state;
 return <>
@@ -13,7 +14,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">CustomDropdown (Searchable Floating Portal)</h4>
-                                <p className="text-[11px] text-[var(--text-muted)] mt-1">Searchable options list with custom input support.</p>
+                                <p className="text-px-11 text-[var(--text-muted)] mt-1">Searchable options list with custom input support.</p>
                             </div>
                             <CustomDropdown
                                 options={[
@@ -35,7 +36,7 @@ return <>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">CalendarDropdown</h4>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Interactive drag-to-select calendar range selector.</p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Interactive drag-to-select calendar range selector.</p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -65,7 +66,7 @@ return <>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">FilterDropdown</h4>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Active Filter: <span className="text-[var(--accent-color)] capitalize">{selectedFilter}</span></p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Active Filter: <span className="text-[var(--accent-color)] capitalize">{selectedFilter}</span></p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -96,7 +97,7 @@ return <>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">ActionDropdown</h4>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Anchored floating actions portal.</p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Anchored floating actions portal.</p>
                                 </div>
                                 <div className="relative">
                                     <Button

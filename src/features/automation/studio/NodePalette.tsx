@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { AccordionGroup, AccordionItem } from '../../../components/ui/Accordion';
 import { Input } from '../../../components/ui/Input';
 import type { FlowNodeRef } from '../../../api/engine/automation';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { DRAG_TYPE } from '../canvas/FlowCanvas';
+const { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } = AnimatedIcons;
 
 /** What the palette hands over: a trigger, a step kind, or an installed tool / CEP method for a step */
 export type PaletteItem = { type: 'trigger'; kind: string } | { type: 'step'; kind: string } | { type: 'node'; node: FlowNodeRef };
@@ -58,7 +59,7 @@ export function NodePalette({ nodes, descriptions, inserting, onPick, onClose }:
         <div className="flex items-center justify-between px-3 pt-3 pb-2">
             <div>
                 <h3 className="text-xs font-semibold text-[var(--text-primary)]">Add to the flow</h3>
-                <p className="text-[10px] text-[var(--text-muted)]">{inserting ? 'Goes where you pressed +' : 'Goes after the selected step, or at the end'}</p>
+                <p className="text-px-10 text-[var(--text-muted)]">{inserting ? 'Goes where you pressed +' : 'Goes after the selected step, or at the end'}</p>
             </div>
             <button type="button" onClick={onClose} title="Close" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
@@ -75,7 +76,7 @@ export function NodePalette({ nodes, descriptions, inserting, onPick, onClose }:
                         {entry.icon}
                         <span className="min-w-0 flex-1">
                             <span className="block truncate text-[var(--text-primary)]">{entry.title}</span>
-                            {entry.description && entry.description !== entry.title && <span className="block truncate text-[10px] text-[var(--text-muted)]">{entry.description}</span>}
+                            {entry.description && entry.description !== entry.title && <span className="block truncate text-px-10 text-[var(--text-muted)]">{entry.description}</span>}
                         </span>
                     </span>
                 </AccordionItem>)}

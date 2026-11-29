@@ -35,7 +35,8 @@ export const ElasticSlider: React.FC<ElasticSliderProps> = ({
                 gap={3}
                 bars={bars}
                 fillColor="var(--accent-color)"
-                trackColor="color-mix(in srgb, var(--border-color) 60%, rgba(255,255,255,0.08))"
+                // From the text colour, not --border-color: Borders "None" makes borders transparent and the track vanished
+                trackColor="color-mix(in srgb, var(--text-primary) 14%, transparent)"
                 crestColor="color-mix(in srgb, var(--accent-color) 75%, white)"
             />
         </div>

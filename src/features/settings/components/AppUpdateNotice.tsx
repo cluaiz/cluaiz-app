@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getVersion } from '@tauri-apps/api/app';
 import { openUrl } from '@tauri-apps/plugin-opener';
-import { Download } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { isTauri } from '../../../api/client/ipc';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { checkAppRelease, type AppRelease } from '../appReleases';
+const { Download } = AnimatedIcons;
 
 export function AppUpdateNotice() {
     const [release, setRelease] = useState<AppRelease>();

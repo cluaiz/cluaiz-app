@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bot, History, LayoutDashboard, RefreshCw, ShieldCheck, Workflow } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import { Button } from '../../components/ui/Button';
 import { EngineOfflineGuard } from '../settings/EngineOfflineGuard';
@@ -19,6 +19,7 @@ import { MoveDialog } from './folders/MoveDialog';
 import { moveToFolder, useFlowFolders } from './folders/flowFolders';
 import { describePermissions, flowKey, useFlows } from './useFlows';
 import { readPlace, writePlace } from './automationRoute';
+const { Bot, History, LayoutDashboard, RefreshCw, ShieldCheck, Workflow } = AnimatedIcons;
 
 /** `undefined`: the sections; `null`: a new workflow; a flow: that flow's file */
 type Editing = FlowSummary | null | undefined;

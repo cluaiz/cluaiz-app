@@ -2,6 +2,7 @@
 // Synchronized 1:1 with app themes (dark, light, oled, cyberpunk, matrix, pixel)
 
 import { THEMES } from '../../../config/themes';
+import { LIGHT_THEMES, type AppTheme } from '../../../store/ui/useThemeStore';
 
 export const getMonacoThemeName = (themeKey?: string): string => {
     if (!themeKey || !THEMES[themeKey]) return 'cluaiz-theme-cyberpunk';
@@ -79,7 +80,7 @@ export const defineCluaizThemes = (monaco: any, accentColor?: string) => {
         const border = props['--border-color'] || '#1f1f1f';
         const cardBg = props['--bg-secondary'] || '#030303';
         const muted = props['--text-muted'] || '#888888';
-        const isLightTheme = key === 'light';
+        const isLightTheme = LIGHT_THEMES.includes(key as AppTheme);
 
         // Deep dark theme calculation: keep it very dark for code contrast, but tinted with active theme accent
         let bg = props['--bg-primary'] || '#000000';

@@ -1,9 +1,10 @@
-import { Sparkles, Zap, Code } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import BorderGlow from '../ui/BorderGlow';
 import ClickSpark from '../ui/ClickSpark';
 import { Backlight } from '../ui/Backlight';
 import { RichHoverCard } from '../ui/RichHoverCard';
 import type { ShowcaseDemoState } from './state';
+const { Sparkles, Zap, Code } = AnimatedIcons;
 export function EffectDemos(state: ShowcaseDemoState){
 const {borderRadius, selectedId}=state;
 return <>
@@ -11,7 +12,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">BorderGlow Interactive Edge</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Hover your cursor along the perimeter to see specular dynamic glow.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Hover your cursor along the perimeter to see specular dynamic glow.</p>
                             </div>
                             <BorderGlow
                                 edgeSensitivity={30}
@@ -34,7 +35,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">ClickSpark Canvas Physics</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Click anywhere in the target below to spawn hardware accelerated particles.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Click anywhere in the target below to spawn hardware accelerated particles.</p>
                             </div>
                             <ClickSpark sparkColor="var(--accent-color)" sparkCount={14} sparkRadius={25} duration={450}>
                                 <div className="p-12 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center cursor-pointer select-none">
@@ -49,7 +50,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">RichHoverCard Inspect Portal</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Hover over the token chip below to preview source code context.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Hover over the token chip below to preview source code context.</p>
                             </div>
                             <div className="pt-2">
                                 <RichHoverCard
@@ -72,7 +73,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Backlight Ambient Blur</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">SVG Gaussian blur creating ambient diffused halo.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">SVG Gaussian blur creating ambient diffused halo.</p>
                             </div>
                             <div className="relative p-8 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] overflow-hidden text-center">
                                 <Backlight blur={28} className="absolute inset-0 opacity-40">

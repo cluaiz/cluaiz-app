@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { ApiArchitectureInspector } from './ApiArchitectureInspector';
 import { architectureEdgePath, architectureLayout } from '../utils/architectureLayout';
 import { architectureTransport, type ArchitectureView } from '../utils/architectureGraph';
 import { useArchitectureViewport } from '../hooks/useArchitectureViewport';
 import type { ApiEndpoint, InstalledModel } from '../types';
+const { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } = AnimatedIcons;
 
 interface Props {
     view: ArchitectureView; highlighted: string[]; modelLabel: string; toolbar: React.ReactNode; ready: boolean;
@@ -79,7 +80,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                         aria-label={'Expand ' + title} aria-expanded={expanded} onClick={() => onNavigate(item.path)}
                         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) viewport.reveal(box); }}
                         className="flex h-full w-full cursor-pointer flex-col rounded-xl p-4 text-left outline-none transition-colors hover:bg-[var(--bg-tertiary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
-                        <span className="mb-2 flex w-full items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <span className="mb-2 flex w-full items-center justify-between gap-2 text-px-10 uppercase tracking-wider text-[var(--text-muted)]">
                             <Icon size={17} className="text-[var(--accent-color)]" />
                             {item.matchCount ? item.matchCount + ' matches' : item.endpoint ? architectureTransport(item.endpoint) : item.kind === 'group' ? 'API group' : count ? count + ' APIs' : item.owner.lane}
                             {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
@@ -96,12 +97,12 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
         <div className="absolute bottom-3 right-3 z-10 flex items-center gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-1 shadow-sm" data-architecture-interactive>
             <Button size="icon" variant="ghost" aria-label="Reset graph" title="Reset graph to initial overview" onClick={onReset}><RotateCcw size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Zoom out" onClick={() => viewport.zoom(1 / 1.2)}><ZoomOut size={15} /></Button>
-            <span ref={viewport.label} aria-label="Graph zoom" className="min-w-9 text-center text-[10px] text-[var(--text-secondary)]">100%</span>
+            <span ref={viewport.label} aria-label="Graph zoom" className="min-w-9 text-center text-px-10 text-[var(--text-secondary)]">100%</span>
             <Button size="icon" variant="ghost" aria-label="Zoom in" onClick={() => viewport.zoom(1.2)}><ZoomIn size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Fit visible graph" onClick={() => viewport.fit(true)}><Maximize2 size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Focus selected graph node" disabled={!view.focusId} onClick={() => viewport.fit(false)}><Crosshair size={15} /></Button>
         </div>
         {view.matches === 0 && <p role="status" className="absolute left-6 top-24 text-sm text-[var(--text-secondary)]">No APIs match. The graph is preserved.</p>}
-        <span className="pointer-events-none absolute bottom-3 left-3 max-w-[50%] text-[10px] text-[var(--text-muted)]">Click to expand · drag to move · explanation, not live activity</span>
+        <span className="pointer-events-none absolute bottom-3 left-3 max-w-[50%] text-px-10 text-[var(--text-muted)]">Click to expand · drag to move · explanation, not live activity</span>
     </section>;
 }

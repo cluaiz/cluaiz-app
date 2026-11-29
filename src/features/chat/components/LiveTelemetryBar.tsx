@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ContextWindowPopover } from './ContextWindowPopover';
-import { SystemStatusPopover } from './SystemStatusPopover';
+// import { SystemStatusPopover } from './SystemStatusPopover';
 import { ContextBreakdown, LivePerformanceStats, formatTokensK } from '../hooks/useChatTelemetry';
 
 interface LiveTelemetryBarProps {
@@ -42,8 +42,11 @@ export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
 
     return (
         <div 
-            className="relative z-30 flex items-center justify-between px-2.5 py-0.5 text-xs text-[var(--text-muted)] select-none font-[family-name:var(--font-family)]"
-            style={{ fontSize: '0.72rem', fontFamily: 'var(--font-family)' }}
+            // 10.5px at the default text size, and it follows Settings > Theme > Text size. py-1 here plus the
+            // button's py-0.5 gives the same space above the text (to the input) as below it (to the panel edge);
+            // the wrapper in ChatWorkspace adds no bottom padding.
+            className="relative z-30 flex items-center justify-between px-2.5 py-1 text-px-10.5 text-[var(--text-muted)] select-none font-[family-name:var(--font-family)]"
+            style={{ fontFamily: 'var(--font-family)' }}
         >
             {/* Left: Real-time generation performance stats (Visible ONLY during active streaming, hidden when idle) */}
             <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden whitespace-nowrap min-h-[0.9rem]">
@@ -66,9 +69,9 @@ export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
                 )}
             </div>
 
-            {/* Right: live system use, then the context window, each with its popover */}
+            {/* Right: the context window. System status is hidden for this release. */}
             <div className="flex shrink-0 items-center gap-1">
-            <SystemStatusPopover />
+            {/* <SystemStatusPopover /> */}
             <div 
                 ref={containerRef}
                 className="relative z-50 flex items-center gap-2"

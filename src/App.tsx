@@ -7,7 +7,8 @@ import { BubbleLauncher } from './components/layout/BubbleLauncher';
 import { SettingsOverlay } from './features/settings/SettingsOverlay';
 import { AuthTokenModal } from './features/settings/components/AuthTokenModal';
 import { EngineLaunchGate } from './features/settings/components/EngineLaunchGate';
-import { Cpu, Database, Maximize2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from './components/animate-ui/icons';
+
 import { useThemeStore, isThemeDark } from './store/ui/useThemeStore';
 import { useLayoutStore } from './store/ui/useLayoutStore';
 import { ExtensionWorkspaceHost } from './features/extensions/ExtensionWorkspaceHost';
@@ -20,18 +21,14 @@ import { AssetPreviewModal } from './features/library';
 import { ToolkitWorkspace } from './features/extensions/ToolkitWorkspace';
 import { openAttachmentInWorkspace } from './features/chat/utils/workspaceAttachmentOpener';
 import { ElasticSlider } from './components/ui/cursor/ElasticSlider';
-import ClickSpark from './components/ui/ClickSpark';
-import { SmoothFollowCursor } from './components/ui/cursor/SmoothFollowCursor';
-import { NeonPulseCursor } from './components/ui/cursor/NeonPulseCursor';
-import { CanvasCursor } from './components/ui/cursor/CanvasCursor';
-import { AuraCursor } from './components/ui/cursor/AuraCursor';
-import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId } from './core/router';
+import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId, VALID_SETTINGS_TABS } from './core/router';
 import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
 import { startWorkspaceSync } from './store/workspace/workspaceSync';
 import { startApprovalExpiry } from './features/chat/approvals';
 import { ToastContainer } from './components/ui/toast';
+import { ZoomPopup } from './components/ui/ZoomControl';
 
 function MainAppContent() {
     useEffect(() => { startChatHistory(); }, []);
@@ -47,12 +44,17 @@ function MainAppContent() {
         isOpen: initialRoute.isSettingsOpen,
         tab: initialRoute.settingsTab
     });
-    const { theme, darkAccent, lightAccent, cursorType } = useThemeStore();
+    const { theme, darkAccent, lightAccent } = useThemeStore();
     const { activeView, activeExtension, previewModalAsset, setPreviewModalAsset } = useLayoutStore();
     const activeAccent = isThemeDark(theme) ? darkAccent : lightAccent;
 
+    // The rail's Settings button reads this to show itself active and to close Settings on a second click
+    useEffect(() => { useLayoutStore.setState({ settingsOpen: settingsState.isOpen }); }, [settingsState.isOpen]);
+
     const handleOpenSettings = (tab?: string) => {
-        const targetTab = (tab as SettingsTabId) || 'general';
+        // No tab asked for (the rail's Settings button): reopen the tab used last time
+        const targetTab = (tab as SettingsTabId) || readLastSettingsTab();
+        rememberSettingsTab(targetTab);
         setSettingsState({ isOpen: true, tab: targetTab });
         pushSettingsRoute(targetTab);
     };
@@ -68,6 +70,7 @@ function MainAppContent() {
     };
 
     const handleSettingsTabChange = (newTab: SettingsTabId) => {
+        rememberSettingsTab(newTab);
         setSettingsState(prev => ({ ...prev, tab: newTab }));
         pushSettingsRoute(newTab);
     };
@@ -122,7 +125,10 @@ function MainAppContent() {
             } else {
                 setLauncherCoords(null);
             }
-            setIsLauncherOpen(true);
+            // The title bar sits above the menu's backdrop, so a second click on its Menu button
+            // reaches the button, not the backdrop; `toggle` lets that click close the menu.
+            if (e.detail?.toggle) setIsLauncherOpen(open => !open);
+            else setIsLauncherOpen(true);
         };
         document.addEventListener('open-launcher', handleOpenLauncher);
 
@@ -147,10 +153,16 @@ function MainAppContent() {
         window.addEventListener('popstate', handlePopState);
 
         const handleOpenSettingsEvent = (e: any) => {
-            const requestedTab = e?.detail?.tab || 'general';
+            const requestedTab = e?.detail?.tab;
             handleOpenSettings(requestedTab);
         };
         document.addEventListener('open-settings', handleOpenSettingsEvent);
+
+        // A click on the icon rail (which stays visible next to Settings) closes Settings first.
+        const handleCloseSettingsEvent = () => {
+            setSettingsState(prev => (prev.isOpen ? { ...prev, isOpen: false } : prev));
+        };
+        document.addEventListener('close-settings', handleCloseSettingsEvent);
 
         // Prevent default browser right-click menu
         const handleContextMenu = (e: MouseEvent) => {
@@ -173,6 +185,7 @@ function MainAppContent() {
             document.removeEventListener('contextmenu', handleContextMenu);
             window.removeEventListener('popstate', handlePopState);
             document.removeEventListener('open-settings', handleOpenSettingsEvent);
+            document.removeEventListener('close-settings', handleCloseSettingsEvent);
         };
     }, []);
 
@@ -180,14 +193,7 @@ function MainAppContent() {
     const [automationFlyout, setAutomationFlyout] = useState<HTMLDivElement | null>(null);
 
     return (
-        <ClickSpark 
-            active={cursorType === 'splash'} 
-            sparkColor={activeAccent} 
-            sparkSize={10} 
-            sparkRadius={20} 
-            sparkCount={10} 
-            duration={450}
-        >
+        <>
             <AppShell
                 sidebarContent={
                     <SidebarContent
@@ -239,12 +245,6 @@ function MainAppContent() {
                 onTabChange={handleSettingsTabChange}
             />
 
-            {/* Custom Cursors Render */}
-            {cursorType === 'smooth' && <SmoothFollowCursor />}
-            {cursorType === 'neon' && <NeonPulseCursor />}
-            {cursorType === 'canvas' && <CanvasCursor />}
-            {cursorType === 'aura' && <AuraCursor />}
-
             {/* Global Auth Disconnect Recovery Modal */}
             <AuthTokenModal />
 
@@ -271,11 +271,13 @@ function MainAppContent() {
 
             {/* Global Notification & Toast Portal */}
             <ToastContainer />
-        </ClickSpark>
+            <ZoomPopup />
+        </>
     );
 }
 
 import React from 'react';
+const { Cpu, Database, Maximize2 } = AnimatedIcons;
 
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: Error | null}> {
   constructor(props: {children: React.ReactNode}) {
@@ -299,6 +301,20 @@ class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasErr
     }
     return this.props.children;
   }
+}
+
+
+/** The Settings tab opened last, kept on this device so Settings reopens where the user left it */
+const LAST_SETTINGS_TAB_KEY = 'cluaiz_settings_last_tab';
+function readLastSettingsTab(): SettingsTabId {
+    try {
+        const saved = localStorage.getItem(LAST_SETTINGS_TAB_KEY);
+        if (saved && VALID_SETTINGS_TABS.includes(saved as SettingsTabId)) return saved as SettingsTabId;
+    } catch { /* storage blocked: fall back to General */ }
+    return 'general';
+}
+function rememberSettingsTab(tab: SettingsTabId) {
+    try { localStorage.setItem(LAST_SETTINGS_TAB_KEY, tab); } catch { /* not kept; nothing else depends on it */ }
 }
 
 export default function App() {

@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Code } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import type { ApiEndpoint, InstalledModel } from '../types';
 import type { ArchitectureItem } from '../utils/architectureGraph';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { ApiDiagram, documentationParts } from './ApiDocumentation';
+const { BookOpen, Code } = AnimatedIcons;
 
 interface Props { item: ArchitectureItem; model?: InstalledModel; selectedModel: string; connection: string;
     onOpen: (endpoint: ApiEndpoint, docs: boolean) => void }
@@ -35,7 +36,7 @@ function Example({ title, source, choices }: { title: string; source?: string; c
         <summary className="cursor-pointer text-[var(--accent-color)]">{title} · documented example</summary>
         {choices?.length ? <div className="mt-2"><CustomDropdown floating value={choice} onChange={setChoice} placeholder="Choose input example"
             options={[{ value: '', label: 'Default request' }, ...choices.map(item => ({ value: item.id, label: item.title }))]} /></div> : null}
-        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all bg-[var(--bg-primary)] p-2 text-[11px]">{content.slice(0, 4000)}</pre>
+        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all bg-[var(--bg-primary)] p-2 text-px-11">{content.slice(0, 4000)}</pre>
         {content.length > 4000 && <p>Preview shortened; open Docs for the full example.</p>}
     </details>;
 }
@@ -50,7 +51,7 @@ export function ApiArchitectureInspector({ item, model, selectedModel, connectio
     }, [endpoint, owner.id, group?.title]);
     return <div className="cursor-auto px-4 pb-4 text-xs leading-5 text-[var(--text-secondary)] [&_figure]:overflow-visible [&_figure_svg]:h-auto [&_figure_svg]:max-w-full">
         <p className="text-[var(--text-primary)]">{endpoint?.desc || owner.purpose}</p>
-        <p className="mt-1 text-[10px] text-[var(--text-muted)]">{endpoint ? 'Process from this endpoint reference · not live execution' : 'Component explanation · applicable paths depend on the request'}</p>
+        <p className="mt-1 text-px-10 text-[var(--text-muted)]">{endpoint ? 'Process from this endpoint reference · not live execution' : 'Component explanation · applicable paths depend on the request'}</p>
         {diagram ? <ApiDiagram content={diagram} compact /> : <p role="status" className="mt-3">No process diagram is documented for this node. Open its reference for details.</p>}
         {endpoint && <>
             <div className="mt-3 flex flex-wrap gap-2">

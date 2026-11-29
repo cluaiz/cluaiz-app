@@ -1,22 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { 
-    ChevronDown, 
-    ChevronRight, 
-    FilePlus, 
-    FolderPlus,
-    Search,
-    ChevronsDownUp,
-    X,
-    CaseSensitive,
-    RefreshCw,
-    Loader2
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { FileTreeNode, ProjectFile } from '../types';
 import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMenu';
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { Input } from '../../../components/ui/Input';
+const { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, X, CaseSensitive, RefreshCw, Loader2 } = AnimatedIcons;
 
 interface WorkspaceFileTreeProps {
     files: Record<string, ProjectFile>;
@@ -379,7 +369,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                             )}
                             {isLoading && (!node.children || node.children.length === 0) && (
                                 <div 
-                                    className="flex items-center gap-1.5 py-1 px-2 text-[11px] text-zinc-400 font-mono italic animate-pulse"
+                                    className="flex items-center gap-1.5 py-1 px-2 text-px-11 text-zinc-400 font-mono italic animate-pulse"
                                     style={{ paddingLeft: `${(depth + 1) * 12 + 6}px` }}
                                 >
                                     <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-color)]" />
@@ -591,7 +581,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
             }}
         >
             {/* Fixed Explorer Header (Never scrolls with file list) */}
-            <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between border-b border-transparent flex-shrink-0 bg-[var(--bg-secondary)]/80 backdrop-blur-sm">
+            <div className="px-2.5 py-1.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between border-b border-transparent flex-shrink-0 bg-[var(--bg-secondary)]/80 backdrop-blur-sm">
                 <span className="truncate text-[var(--text-primary)] font-semibold" title={workspaceName || 'Explorer'}>
                     {selectedFolderPath 
                         ? `${(workspaceName || 'Explorer').toUpperCase()} · /${selectedFolderPath}` 
@@ -696,7 +686,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                     type="button"
                                     onClick={() => setIsCaseSensitive(prev => !prev)}
                                     title="Match Case"
-                                    className={`p-0.5 rounded-[var(--radius-btn)] text-[10px] font-bold ${
+                                    className={`p-0.5 rounded-[var(--radius-btn)] text-px-10 font-bold ${
                                         isCaseSensitive 
                                             ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/10' 
                                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -709,7 +699,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                     />
 
                     {searchQuery.trim() && (
-                        <div className="text-[10px] text-[var(--text-muted)] font-mono px-0.5">
+                        <div className="text-px-10 text-[var(--text-muted)] font-mono px-0.5">
                             {totalMatches === 0 
                                 ? 'No results found' 
                                 : `${totalMatches} match${totalMatches > 1 ? 'es' : ''} across ${searchResults.length} file${searchResults.length > 1 ? 's' : ''}`
@@ -744,7 +734,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                         )}
                                         <FileIcon fileName={result.fileName} fileExtension={ext} languageId={ext} size={14} />
                                         <span className="truncate flex-1">{result.fileName}</span>
-                                        <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/10 text-zinc-400">
+                                        <span className="text-px-10 px-1.5 py-0.2 rounded-full bg-white/10 text-zinc-400">
                                             {result.matches.length}
                                         </span>
                                     </div>
@@ -757,7 +747,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                                     onClick={() => onSelectFile(m.filePath, m.lineNumber)}
                                                     className="flex items-center gap-2 px-2 py-1 rounded hover:bg-white/10 cursor-pointer text-zinc-400 hover:text-white transition-colors group"
                                                 >
-                                                    <span className="text-[10px] text-zinc-600 group-hover:text-zinc-400 w-6 text-right flex-shrink-0">
+                                                    <span className="text-px-10 text-zinc-600 group-hover:text-zinc-400 w-6 text-right flex-shrink-0">
                                                         {m.lineNumber}
                                                     </span>
                                                     <span className="truncate text-xs font-mono">

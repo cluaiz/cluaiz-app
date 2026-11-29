@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useRef } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
+
 import { CalendarDropdown, DateRange } from './dropdown/CalendarDropdown';
+const { ChevronDown, X } = AnimatedIcons;
 
 interface DateDividerProps {
     date: Date;
@@ -68,7 +70,7 @@ export const DateDivider: React.FC<DateDividerProps> = ({
                     <button
                         ref={triggerRef}
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full text-[8px] md:text-[9px] font-black uppercase tracking-[0.15em] shadow-xl border cursor-pointer transition-all flex items-center gap-1.5 select-none bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] border-[var(--border-color)] ${dateRange?.from ? 'text-[var(--accent-color)] border-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}
+                        className={`px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full text-px-8 md:text-px-9 font-black uppercase tracking-[0.15em] shadow-xl border cursor-pointer transition-all flex items-center gap-1.5 select-none bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] border-[var(--border-color)] ${dateRange?.from ? 'text-[var(--accent-color)] border-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}
                         style={{ borderStyle: 'var(--border-style)' }}
                     >
                         {label}

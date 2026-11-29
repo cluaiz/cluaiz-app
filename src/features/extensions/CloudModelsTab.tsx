@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Plus, Search } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Input } from '../../components/ui/Input';
 import { MultiLevelDropdown } from '../../components/ui/dropdown';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
@@ -12,6 +12,7 @@ import { ProviderLogo } from './ProviderLogo';
 import { ListingTabs } from './ModelListingTabs';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { useCloudDirectory } from './useCloudDirectory';
+const { Loader2, Plus, Search } = AnimatedIcons;
 
 /**
  * Sidebar of Toolkit → AI Models → Cloud: Browse (supported providers) or Installed (connected ones),
@@ -52,9 +53,9 @@ export function CloudModelsTab() {
                     marks={<DirectoryMarks selected={current} done="Connected" />} onToggle={() => folds.click(item.id, current, row.onClick)}>
                     {engine.models.map(model => <AccordionItem key={model.id} title={model.context ? `${model.id} · ${tokens(model.context)} context` : model.id}
                         selected={selected === item.id && openModel === model.id} onClick={() => select(item.id, model.id)}>
-                        <span className="truncate font-mono text-[11px] leading-tight">{model.id}</span>
+                        <span className="truncate font-mono text-px-11 leading-tight">{model.id}</span>
                     </AccordionItem>)}
-                    {!engine.models.length && <p className="px-2 py-1 text-[10px] text-[var(--text-muted)]">No models in the picker yet</p>}
+                    {!engine.models.length && <p className="px-2 py-1 text-px-10 text-[var(--text-muted)]">No models in the picker yet</p>}
                 </AccordionGroup>;
             })}
             {(catalogue.busy || loading) && !known.length && <div className={`${status} flex items-center justify-center gap-2`}>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+const { ChevronLeft, ChevronRight } = AnimatedIcons;
 
 export interface DateRange {
     from: Date | undefined;
@@ -272,32 +273,32 @@ export function CalendarDropdown({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-[240px] bg-zinc-950/95 border border-white/10 shadow-2xl z-50 rounded-2xl backdrop-blur-md overflow-hidden select-none ${
+                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 rounded-2xl backdrop-blur-md overflow-hidden select-none ${
                         align === 'right' ? 'right-2' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-2'
                     }`}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-3 py-2.5 border-b border-white/5">
+                    <div className="flex items-center justify-between px-3 py-2.5 border-b border-[var(--border-color)]">
                         <button
                             onClick={prevMonth}
-                            className="p-1 rounded-lg hover:bg-white/5 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                            className="p-1 rounded-lg hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <ChevronLeft size={14} />
                         </button>
-                        <span className="text-[11px] font-bold text-zinc-200 tracking-wide select-none">
+                        <span className="text-px-11 font-bold text-[var(--text-primary)] tracking-wide select-none">
                             {monthNames[currentMonth]} {currentYear}
                         </span>
                         <button
                             onClick={nextMonth}
                             disabled={isFutureMonthDisabled}
-                            className={`p-1 rounded-lg transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-white/5 text-zinc-400 hover:text-white cursor-pointer'}`}
+                            className={`p-1 rounded-lg transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
                         >
                             <ChevronRight size={14} />
                         </button>
                     </div>
 
                     {/* Weekday headers */}
-                    <div className="grid grid-cols-7 gap-0.5 px-2.5 pt-2 text-[9px] font-black text-zinc-500 uppercase tracking-widest text-center select-none">
+                    <div className="grid grid-cols-7 gap-0.5 px-2.5 pt-2 text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest text-center select-none">
                         <span>Su</span>
                         <span>Mo</span>
                         <span>Tu</span>
@@ -315,11 +316,11 @@ export function CalendarDropdown({
                             const isToday = isSameDay(today, date);
 
                             // Determine day classes
-                            let dayClasses = "relative aspect-square flex items-center justify-center text-[10.5px] font-medium transition-all select-none ";
+                            let dayClasses = "relative aspect-square flex items-center justify-center text-px-10.5 font-medium transition-all select-none ";
                             const isDateFuture = isFuture(date);
                             
                             if (isDateFuture) {
-                                dayClasses += "text-zinc-700 opacity-30 cursor-not-allowed";
+                                dayClasses += "text-[var(--text-muted)] opacity-30 cursor-not-allowed";
                             } else {
                                 dayClasses += "cursor-pointer ";
                                 if (selection === 'single') {
@@ -333,13 +334,13 @@ export function CalendarDropdown({
                                 } else {
                                     // Default state
                                     if (isCurrentMonth) {
-                                        dayClasses += "text-zinc-200 hover:bg-white/5 rounded-md";
+                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 rounded-md";
                                     } else {
-                                        dayClasses += "text-zinc-600 hover:bg-white/5 rounded-md";
+                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--text-primary)]/5 rounded-md";
                                     }
 
                                     if (isToday) {
-                                        dayClasses += " border border-zinc-700/80 shadow-inner";
+                                        dayClasses += " border border-[var(--border-color)] shadow-inner";
                                     }
                                 }
                             }
@@ -371,7 +372,7 @@ export function CalendarDropdown({
                     </div>
 
                     {/* Footer */}
-                    <div className="px-2.5 py-2 border-t border-white/5 bg-black/10 text-[9px] text-center text-zinc-500 font-bold select-none flex items-center justify-center gap-1.5">
+                    <div className="px-2.5 py-2 border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
                         {dateRange?.from ? (
                             <span className="truncate max-w-full px-1">

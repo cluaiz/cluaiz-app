@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, Activity } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
+const { Volume2, Activity } = AnimatedIcons;
 
 interface AudioVisualizerProps {
     audioBase64: string;
@@ -122,7 +123,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
                     <Volume2 className="w-4 h-4" />
                     <span>Live Audio Synthesizer Output</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)]">
+                <div className="flex items-center gap-1.5 text-px-11 font-mono text-[var(--text-muted)]">
                     <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
                     <span>{metadata}</span>
                 </div>
@@ -139,7 +140,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
 
             {/* Real-time Spectrum / Waveform Canvas */}
             <div className="flex flex-col gap-1">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-muted)]">
+                <div className="text-px-10 uppercase font-bold tracking-wider text-[var(--text-muted)]">
                     Waveform Frequency Spectrum
                 </div>
                 <canvas

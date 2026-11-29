@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Download, RefreshCw, Copy, Check, Search, Zap, FileCode, MessageSquare, Dna, FileText, History } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { modelsApi } from '../../api';
@@ -8,6 +8,7 @@ import { errorMessage } from '../../api/client/errors';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { LoadHistoryPanel } from './LoadHistoryPanel';
+const { X, Download, RefreshCw, Copy, Check, Search, Zap, FileCode, MessageSquare, Dna, FileText, History } = AnimatedIcons;
 
 interface ModelInspectorModalProps {
     isOpen: boolean;
@@ -66,7 +67,7 @@ function VirtualCodeViewer({ code, searchQuery }: { code: string; searchQuery: s
                                     isMatch ? 'bg-[var(--accent-color)]/20 border-l-2 border-[var(--accent-color)] font-semibold' : ''
                                 }`}
                             >
-                                <span className="select-none pr-4 text-right text-[var(--text-muted)] text-[11px] w-12 shrink-0 font-mono">
+                                <span className="select-none pr-4 text-right text-[var(--text-muted)] text-px-11 w-12 shrink-0 font-mono">
                                     {lineIdx + 1}
                                 </span>
                                 <span className="whitespace-pre text-[var(--text-primary)] font-mono truncate">
@@ -227,7 +228,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
                                 {primaryFile}
                             </span>
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                            <span className="text-px-10 font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                                 {model.format_type?.toUpperCase()}
                             </span>
                         </div>
@@ -373,7 +374,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 {activeTab === 'raw_header' && (
                                     <>
                                         Zero-load Binary Parse — Raw{' '}
-                                        <span className="px-1.5 py-0.5 rounded-[var(--radius-badge)] text-[10px] font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                                        <span className="px-1.5 py-0.5 rounded-[var(--radius-badge)] text-px-10 font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                                             {model.format_type?.toUpperCase()}
                                         </span>{' '}
                                         header read directly from local storage

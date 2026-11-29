@@ -1,23 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Star,
-    Phone,
-    CheckSquare,
-    Trash2,
-    Copy,
-    Reply,
-    Pin,
-    PinOff,
-    StarOff,
-    Pencil
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { EmojiMeta } from '../../../assets/EmojiMeta';
 import { LottieEmoji } from './LottieEmoji';
 import { EmojiPicker } from './EmojiPicker';
 import { Plus } from '../../animate-ui/icons/plus';
 import { AnimateIcon } from '../../animate-ui/icons/icon';
+const { Star, Phone, CheckSquare, Trash2, Copy, Reply, Pin, PinOff, StarOff, Pencil } = AnimatedIcons;
 
 interface MessageContextMenuProps {
     x: number;
@@ -111,7 +101,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 }}
                 className={cn(
                     "flex flex-col select-none",
-                    showPicker ? "bg-transparent shadow-none border-none animate-fade-in" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] px-1 py-1 w-64"
+                    showPicker ? "bg-transparent shadow-none border-none animate-fade-in" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] px-1 py-1 w-64"
                 )}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -182,7 +172,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                                                 onClose();
                                             }}
                                             className={cn(
-                                                "w-full flex items-center gap-3 px-3 py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:rounded-lg hover:text-[var(--text-primary)] group text-left text-[13px] font-medium cursor-pointer",
+                                                "w-full flex items-center gap-3 px-3 py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:rounded-lg hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer",
                                                 act.color
                                             )}
                                         >

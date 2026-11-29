@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { useEngineStore } from '../../store/engine/useEngineStore';
-import { Key, Copy, Check, Trash2, Shield, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { toast } from '../../components/ui/toast';
 import { AuditLogSection } from './EngineMaintenance';
+const { Key, Copy, Check, Trash2, Shield, Eye, EyeOff, Loader2 } = AnimatedIcons;
 
 interface ModalConfig {
     title: string;
@@ -197,7 +199,7 @@ export function SecuritySettings() {
                 </div>
 
                 {modes.length === 0 && isEngineOnline && (
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-px-11 text-[var(--text-muted)]">
                         This Engine does not describe its modes. Update the Engine to choose one here.
                     </p>
                 )}
@@ -226,12 +228,12 @@ export function SecuritySettings() {
                                         )}
                                     </span>
                                     {item.default && (
-                                        <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
+                                        <span className="text-px-9 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
                                             Default
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                                <p className="text-px-11 text-[var(--text-muted)] leading-relaxed">
                                     {item.summary}
                                 </p>
                             </button>

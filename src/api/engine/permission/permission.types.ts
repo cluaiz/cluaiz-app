@@ -63,6 +63,9 @@ export interface PermissionSchema {
   available_vision_ingest_models?: string[];
   available_tts_models?: string[];
   available_stt_models?: string[];
+  available_cloud_embedding_models?: string[];
+  available_cloud_tts_models?: string[];
+  available_cloud_stt_models?: string[];
   available_devices?: string[];
   [key: string]: any;
 }

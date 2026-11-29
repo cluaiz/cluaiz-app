@@ -1,4 +1,4 @@
-import { Smile } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { Button } from '../ui/Button';
 import { ConfirmationModal } from '../ui/modal/ConfirmationModal';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
@@ -7,6 +7,7 @@ import { LabelModal } from '../ui/LabelModal';
 import { EmojiPicker } from '../ui/context-menu/EmojiPicker';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
+const { Smile } = AnimatedIcons;
 export function OverlayDemos(state: ShowcaseDemoState){
 const {selectedId, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, emojiTriggerRef}=state;
 return <>
@@ -15,7 +16,7 @@ return <>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">EmojiPicker</h4>
-                                    <p className="text-[11px] text-[var(--text-muted)]">Selected: <span className="text-lg">{selectedEmoji}</span></p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Selected: <span className="text-lg">{selectedEmoji}</span></p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -46,7 +47,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">ConfirmationModal (Destructive)</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Triggers a dialog with backdrop dimming and confirmation button.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Triggers a dialog with backdrop dimming and confirmation button.</p>
                             </div>
                             <Button variant="destructive" size="sm" onClick={() => setIsConfirmOpen(true)}>
                                 Trigger Confirmation Dialog
@@ -69,7 +70,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">PortConfirmModal</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Server daemon port reconfiguration restart warning.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Server daemon port reconfiguration restart warning.</p>
                             </div>
                             <Button variant="outline" size="sm" onClick={() => setIsPortModalOpen(true)}>
                                 Open Port Modal
@@ -88,7 +89,7 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">LabelModal</h4>
-                                <p className="text-[11px] text-[var(--text-muted)]">Interactive tag ribbons pool manager.</p>
+                                <p className="text-px-11 text-[var(--text-muted)]">Interactive tag ribbons pool manager.</p>
                             </div>
                             <Button variant="secondary" size="sm" onClick={() => setIsLabelModalOpen(true)}>
                                 Open Ribbon Manager

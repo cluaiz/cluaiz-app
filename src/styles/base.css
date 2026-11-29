@@ -343,3 +343,13 @@ select:focus {
   cursor: ew-resize;
   cursor: col-resize;
 }
+
+/* Settings > Theme > Reduce motion: no transitions or CSS animations anywhere */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

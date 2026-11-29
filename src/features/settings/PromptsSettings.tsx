@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { History, RotateCcw, Save } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { SettingSection } from './SharedComponents';
 import { CodeEditor } from '../../components/ui/CodeEditor';
 import { Button } from '../../components/ui/Button';
@@ -7,6 +7,7 @@ import { Badge } from '../../components/ui/Badge';
 import { toast } from '../../components/ui/toast';
 import { errorMessage } from '../../api/client/errors';
 import { promptsApi, type EnginePrompt, type PromptVersion } from '../../api/engine/prompts';
+const { History, RotateCcw, Save } = AnimatedIcons;
 
 /** The Engine writes history times as compact ISO (`20261101T101500.120Z`). */
 const shown = (stamp: string) => {

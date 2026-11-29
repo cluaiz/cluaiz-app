@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, AlertCircle, Info, CheckCircle2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
+const { AlertTriangle, AlertCircle, Info, CheckCircle2 } = AnimatedIcons;
 
 export type AlertBannerVariant = 'warning' | 'error' | 'info' | 'success';
 
@@ -62,7 +63,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
                 {icon || defaultIcon}
                 <div className="space-y-0.5 min-w-0">
                     {title && <span className="font-semibold block leading-tight">{title}</span>}
-                    <div className="opacity-90 leading-relaxed text-[11px]">{message}</div>
+                    <div className="opacity-90 leading-relaxed text-px-11">{message}</div>
                 </div>
             </div>
 

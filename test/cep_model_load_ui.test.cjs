@@ -150,6 +150,7 @@ test('the events watcher first reads the newest events and starts again after an
   await done;
   assert.deepEqual(calls.slice(0, 3), [{ limit: 1 }, { after: 250, limit: 50 }, { after: 300, limit: 50, wait_ms: 15000 }]);
   assert.equal(storeMod.useSystemEventsStore.getState().activeLoad.percent, 40);
+  assert.equal(storeMod.useSystemEventsStore.getState().loadEvents[0].seq, 300);
   // After the restart it looks again from the newest events
   assert.deepEqual(calls[3], { limit: 1 });
   unwatch();
@@ -162,6 +163,29 @@ const { reduceLoadEvent } = load('src/store/engine/useSystemEventsStore.ts', {
     '../../api/engine/system/events': {},
 });
 const { chatLoadLabel } = load('src/features/chat/utils/chatLoadLabel.ts', {});
+
+test('a whole CEP batch preserves loading decisions and completed steps on the Chat reply', () => {
+    const request = load('src/features/chat/utils/chatRequest.ts', {
+        '../../../api/engine/chat/sampling': chatControlsStub,
+        '../../../store/chat/useChatControlsStore': chatControlsStub,
+    });
+    const { appendChatLoadActivity } = load('src/features/chat/utils/chatLoadActivity.ts', { './chatRequest': request });
+    const step = (name, data, model = 'selected') => ({ name, data: { model, ...data } });
+    const result = appendChatLoadActivity(undefined, 'selected', [
+        step('model.load_started', { message: 'GPU plan', n_gpu_layers: -1 }),
+        step('model.load_step', { step: 'weights', attempt: 1, percent: 33 }),
+        step('model.load_step', { step: 'weights', attempt: 1, percent: 55 }),
+        step('model.load_step', { step: 'warmup', message: 'other model warmup' }, 'other'),
+        step('model.load_retry', { message: 'retry on CPU', attempt: 2 }),
+        step('model.load_step', { step: 'context', message: 'making KV cache' }),
+        step('model.load_failed', { message: 'out of memory' }),
+    ]);
+    assert.equal(result.status, 'failed');
+    assert.equal(JSON.stringify(result.steps.map(entry => entry.kind)), '["started","step","retry","step","failed"]');
+    assert.equal(result.steps[0].n_gpu_layers, -1);
+    assert.equal(result.steps[1].percent, 55);
+    assert.equal(result.steps.at(-1).message, 'out of memory');
+});
 
 test('local Chat shows only its own live load steps, then restores its normal label', () => {
     const fallback = 'Waiting for engine';

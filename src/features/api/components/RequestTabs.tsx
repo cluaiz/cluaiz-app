@@ -3,7 +3,8 @@ import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiDocumentation } from './ApiDocumentation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
-import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+const { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } = AnimatedIcons;
 
 export const RequestTabs: React.FC = () => {
     const {
@@ -105,7 +106,7 @@ export const RequestTabs: React.FC = () => {
                         <button
                             type="button"
                             onClick={resetPayload}
-                            className="px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] border border-[var(--border-color)] rounded transition-colors cursor-pointer flex items-center gap-1"
+                            className="px-2 py-0.5 text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] border border-[var(--border-color)] rounded transition-colors cursor-pointer flex items-center gap-1"
                             title="Reset payload to default schema from definition"
                         >
                             <RotateCcw className="w-3 h-3" />
@@ -114,7 +115,7 @@ export const RequestTabs: React.FC = () => {
                         <button
                             type="button"
                             onClick={handleFormatJson}
-                            className="px-2 py-0.5 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] border border-[var(--border-color)] rounded transition-colors cursor-pointer"
+                            className="px-2 py-0.5 text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] border border-[var(--border-color)] rounded transition-colors cursor-pointer"
                         >
                             Beautify JSON
                         </button>
@@ -150,7 +151,7 @@ export const RequestTabs: React.FC = () => {
                 {/* 2. Headers Tab */}
                 {activeTab === 'headers' && (
                     <div className="h-full flex flex-col gap-1.5">
-                        <label className="text-[11px] font-semibold text-[var(--text-muted)]">
+                        <label className="text-px-11 font-semibold text-[var(--text-muted)]">
                             Request Headers (JSON Object)
                         </label>
                         <div className="flex-1 min-h-0">
@@ -204,11 +205,11 @@ export const RequestTabs: React.FC = () => {
                                                             </td>
                                                             <td className="p-2">
                                                                 {p.req ? (
-                                                                    <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded">
+                                                                    <span className="text-px-10 font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded">
                                                                         Required
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="text-[10px] text-[var(--text-muted)]">
+                                                                    <span className="text-px-10 text-[var(--text-muted)]">
                                                                         Optional
                                                                     </span>
                                                                 )}

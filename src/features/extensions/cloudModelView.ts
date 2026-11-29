@@ -1,11 +1,13 @@
 import { create } from 'zustand';
-import { Boxes, History, ListChecks, Sparkles } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+
 import type { MultiLevelCategory } from '../../components/ui/dropdown';
 import type { CloudModel, CloudModelKind } from '../../api/catalogue/providers';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
+const { Boxes, History, ListChecks, Sparkles } = AnimatedIcons;
 
-export const KIND_LABELS: Record<CloudModelKind, string> = { chat: 'Chat', embedding: 'Embedding', tts: 'Speech (TTS)', stt: 'Transcription (STT)' };
+export const KIND_LABELS: Record<CloudModelKind, string> = { chat: 'Chat', embedding: 'Embedding', tts: 'Speech (TTS)', stt: 'Transcription (STT)', realtime: 'Realtime reference', unknown: 'Unknown' };
 /** What a model can do besides its kind; filter options and card tags come from here */
 export const TRAITS: Record<string, (model: CloudModel) => boolean> = {
     Tools: model => model.tools,
@@ -16,7 +18,7 @@ export const TRAITS: Record<string, (model: CloudModel) => boolean> = {
     'Open weights': model => model.openWeights,
 };
 
-export const dollars = (value?: number) => value === undefined ? 'Not listed' : value === 0 ? 'Free' : `$${value}`;
+export const dollars = (value?: number) => value === undefined ? 'Not listed' : `$${value}`;
 /** Providers state limits in decimal tokens (1,000,000 is 1M) */
 export const tokens = (value?: number) => !value ? 'Not listed'
     : value >= 1e6 ? `${+(value / 1e6).toFixed(1)}M` : value >= 1e3 ? `${Math.round(value / 1e3)}K` : String(value);
@@ -29,9 +31,9 @@ export const capabilities = (model: CloudModel) => [
 export const providerCapabilities = (models: CloudModel[]) => [...new Set(models.flatMap(capabilities))];
 
 /** A model the catalogue does not describe (typed by hand or read from the provider) */
-export const bareModel = (id: string, context?: number, kind?: string): CloudModel => ({
-    id, name: id, description: '', family: '', kind: kind && kind in KIND_LABELS ? kind as CloudModelKind : 'chat',
-    context, inputs: [], tools: false, reasoning: false, openWeights: false, knowledge: '', released: '', updated: '', status: '',
+export const bareModel = (id: string, context?: number, kind?: string | null): CloudModel => ({
+    id, name: id, description: '', family: '', kind: kind && Object.prototype.hasOwnProperty.call(KIND_LABELS, kind) ? kind as CloudModelKind : 'unknown',
+    context, inputs: [], outputs: [], tools: false, reasoning: false, openWeights: false, knowledge: '', released: '', updated: '', status: '',
 });
 
 export type CloudSort = 'newest' | 'context' | 'price' | 'name';

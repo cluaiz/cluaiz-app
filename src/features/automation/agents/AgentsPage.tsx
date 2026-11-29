@@ -1,9 +1,10 @@
-import { Bot, MessageSquare, Plus } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { flowKey } from '../useFlows';
 import { ago, errorsOf } from '../home/homeText';
+const { Bot, MessageSquare, Plus } = AnimatedIcons;
 
 /**
  * Agents: workflows with a `tool` trigger. When one is on (valid, permissions confirmed), every chat can call it as

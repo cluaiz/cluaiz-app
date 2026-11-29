@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Network, Server, Check, X, Loader2, RefreshCw } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
 import { toast } from '../../../components/ui/toast';
+const { Network, Server, Check, X, Loader2, RefreshCw } = AnimatedIcons;
 
 interface ConfigurePortModalProps {
     isOpen: boolean;
@@ -168,7 +169,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                                                 <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                             )}
                                         </div>
-                                        <span className="text-[10px] text-[var(--text-secondary)] leading-tight">
+                                        <span className="text-px-10 text-[var(--text-secondary)] leading-tight">
                                             {preset.desc}
                                         </span>
                                     </button>

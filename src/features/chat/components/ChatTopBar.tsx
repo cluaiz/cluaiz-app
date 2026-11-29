@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Archive, ArchiveRestore, CheckSquare, FileJson, FileText, MoreHorizontal, Search, Trash2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import { useChatStore } from '../../../store/chat/useChatStore';
@@ -7,6 +7,7 @@ import { downloadFile } from '../../workspace/utils/zipExport';
 import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
 import { ChatSearchBar } from './ChatSearchBar';
 import { UnloadModelButton } from './UnloadModelButton';
+const { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } = AnimatedIcons;
 
 /** The chat input puts its model picker here (a portal), so the input keeps only what is typed */
 export const CHAT_MODEL_SLOT = 'chat-model-slot';
@@ -37,7 +38,7 @@ export function ChatTopBar({ onSelectMessages }: { onSelectMessages(): void }) {
                 <ActionDropdownItem icon={<CheckSquare size={14} />} onClick={act(onSelectMessages)}>Select messages</ActionDropdownItem>
                 <div className="my-1 h-px bg-[var(--border-color)]/60" />
                 <ActionDropdownItem icon={<FileText size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'md'), chatToMarkdown(session), 'text/markdown;charset=utf-8'))}>Export as Markdown</ActionDropdownItem>
-                <ActionDropdownItem icon={<FileJson size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8'))}>Export as JSON</ActionDropdownItem>
+                <ActionDropdownItem icon={<FileCode size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8'))}>Export as JSON</ActionDropdownItem>
                 <div className="my-1 h-px bg-[var(--border-color)]/60" />
                 <ActionDropdownItem icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
                     onClick={act(() => updateSession(chatId, chat => ({ ...chat, archived: !chat.archived, archivedAt: chat.archived ? undefined : Date.now() })))}>

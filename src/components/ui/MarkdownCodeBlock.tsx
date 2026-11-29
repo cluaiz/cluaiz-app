@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { FileIcon } from 'react-material-icon-theme';
 import { ProjectCard } from '../../features/workspace/components/ProjectCard';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
@@ -8,8 +8,9 @@ import { isFlowText, useFlowApplyTarget } from '../../features/automation/applyT
 import { releaseFeatures } from '../../core/releaseFeatures';
 import { cn } from '../../lib/utils';
 import hljs from 'highlight.js';
+const { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow } = AnimatedIcons;
 // @ts-ignore
-import 'highlight.js/styles/vs2015.css';
+// Highlight colours are set by ThemeProvider (Settings > Theme > Code blocks)
 
 interface CodeBlockProps {
     language: string;
@@ -140,7 +141,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
                                 <span className="font-mono font-bold tracking-wider text-xs uppercase text-[var(--accent-color)]">
                                     {displayLang}
                                 </span>
-                                <span className="text-[10px] text-[var(--text-muted)] font-mono">
+                                <span className="text-px-10 text-[var(--text-muted)] font-mono">
                                     {lines.length} lines
                                 </span>
                             </div>
@@ -149,32 +150,32 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
                                     type="button"
                                     onClick={handleCopy}
                                     className={cn(
-                                        "p-1.5 rounded-md transition-all select-none cursor-pointer border",
+                                        "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
                                         copied
                                             ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                                             : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
                                     )}
                                     title={copied ? "Copied code!" : "Copy code"}
                                 >
-                                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" size={14} /> : <Copy className="w-3.5 h-3.5" size={14} />}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setIsExpanded(false)}
-                                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
                                     title="Minimize"
                                 >
-                                    <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" />
+                                    <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" size={14} />
                                 </button>
                             </div>
                         </div>
-                        <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-xs leading-relaxed bg-[var(--bg-primary)]">
-                            <div className="flex flex-col text-right px-3 py-3 select-none border-r border-[var(--border-color)] text-[var(--text-muted)]/60 font-mono text-[11px] leading-5 shrink-0 bg-[var(--bg-secondary)]/50">
+                        <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-xs leading-relaxed bg-[var(--code-bg,var(--bg-primary))]">
+                            <div className="flex flex-col text-right px-3 py-3 select-none border-r border-[var(--code-fg,var(--text-muted))]/15 text-[var(--code-fg,var(--text-muted))]/45 font-mono text-px-11 leading-5 shrink-0">
                                 {lines.map((_, i) => (
                                     <span key={i} className="tabular-nums">{i + 1}</span>
                                 ))}
                             </div>
-                            <pre className="p-3 font-mono text-xs leading-5 text-[var(--text-primary)] select-text m-0 overflow-x-auto flex-1 bg-transparent">
+                            <pre className="p-3 font-mono text-xs leading-5 text-[var(--code-fg,var(--text-primary))] select-text m-0 overflow-x-auto flex-1 bg-transparent">
                                 <code dangerouslySetInnerHTML={{ __html: highlightedCode }} className="hljs !bg-transparent !p-0 font-mono" />
                             </pre>
                         </div>
@@ -192,7 +193,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
                             languageId={language}
                             size={14}
                         />
-                        <span className="font-mono font-bold tracking-wider text-[11px] uppercase text-[var(--accent-color)] whitespace-nowrap truncate">
+                        <span className="font-mono font-bold tracking-wider text-px-11 uppercase text-[var(--accent-color)] whitespace-nowrap truncate">
                             {displayLang}
                         </span>
                     </div>
@@ -220,7 +221,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
                             <button
                                 type="button"
                                 onClick={() => flowTarget.apply(value)}
-                                className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-[var(--accent-color)] hover:bg-[var(--bg-tertiary)] border border-[var(--accent-color)]/40 hover:border-[var(--accent-color)] transition-all select-none cursor-pointer"
+                                className="flex items-center gap-1 px-2 py-1 rounded-md text-px-11 font-medium text-[var(--accent-color)] hover:bg-[var(--bg-tertiary)] border border-[var(--accent-color)]/40 hover:border-[var(--accent-color)] transition-all select-none cursor-pointer"
                                 title={`Apply to the flow ${flowTarget.name}`}
                             >
                                 <Workflow className="w-3.5 h-3.5 shrink-0" /> <span className="hidden whitespace-nowrap @sm/chat:inline">Apply to flow</span>
@@ -232,32 +233,32 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
                             type="button"
                             onClick={handleCopy}
                             className={cn(
-                                "p-1.5 rounded-md transition-all select-none cursor-pointer border",
+                                "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
                                 copied
                                     ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)] hover:border-[var(--accent-color)]/60"
                             )}
                             title={copied ? "Copied code!" : "Copy code"}
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" size={14} /> : <Copy className="w-3.5 h-3.5" size={14} />}
                         </button>
 
                         {/* Expand Code Button - Icon Only */}
                         <button
                             type="button"
                             onClick={() => setIsExpanded(true)}
-                            className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer"
+                            className="w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer"
                             title="Expand Code (Full View)"
                         >
-                            <Maximize2 className="w-3.5 h-3.5" />
+                            <Maximize2 className="w-3.5 h-3.5" size={14} />
                         </button>
                     </div>
                 </div>
 
                 {/* Code Editor Content with Line Numbers Column */}
-                <div className="flex items-stretch overflow-x-auto text-xs leading-relaxed custom-scrollbar bg-[var(--bg-primary)]">
+                <div className="flex items-stretch overflow-x-auto text-xs leading-relaxed custom-scrollbar bg-[var(--code-bg,var(--bg-primary))]">
                     {/* Line Numbers Column */}
-                    <div className="flex flex-col text-right px-3 py-3 select-none border-r border-[var(--border-color)] text-[var(--text-muted)]/60 font-mono text-[11px] leading-5 shrink-0 bg-[var(--bg-secondary)]/50">
+                    <div className="flex flex-col text-right px-3 py-3 select-none border-r border-[var(--code-fg,var(--text-muted))]/15 text-[var(--code-fg,var(--text-muted))]/45 font-mono text-px-11 leading-5 shrink-0">
                         {lines.map((_, i) => (
                             <span key={i} className="tabular-nums">
                                 {i + 1}
@@ -266,7 +267,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
                     </div>
 
                     {/* Code Content */}
-                    <pre className="p-3 font-mono text-xs leading-5 text-[var(--text-primary)] select-text m-0 overflow-x-auto flex-1 bg-transparent">
+                    <pre className="p-3 font-mono text-xs leading-5 text-[var(--code-fg,var(--text-primary))] select-text m-0 overflow-x-auto flex-1 bg-transparent">
                         <code dangerouslySetInnerHTML={{ __html: highlightedCode }} className="hljs !bg-transparent !p-0 font-mono" />
                     </pre>
                 </div>

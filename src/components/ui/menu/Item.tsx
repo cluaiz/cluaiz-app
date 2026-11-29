@@ -82,7 +82,7 @@ export function Item({ row, col, planeX, planeY, app, setActiveSkill, settings }
 
                 {/* Custom Interactive Tooltip (Fitted beautifully over center) */}
                 {isHovered && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[300] bg-black/90 border border-white/10 px-2.5 py-1 text-[10px] font-black text-white rounded shadow-md whitespace-nowrap pointer-events-none uppercase tracking-wider animate-fade-in">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[300] bg-black/90 border border-white/10 px-2.5 py-1 text-px-10 font-black text-white rounded shadow-md whitespace-nowrap pointer-events-none uppercase tracking-wider animate-fade-in">
                         {app.label}
                     </div>
                 )}

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Cpu, Download, History, RefreshCw, Search, ShieldAlert, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -8,6 +8,7 @@ import { AlertBanner } from '../../../components/ui/AlertBanner';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '../../../components/ui/dropdown/CustomDropdown';
 import type { ConversationSearchScope } from '../../../api/engine/chat';
 import { useConversationMemory } from '../hooks/useConversationMemory';
+const { Cpu, Download, History, RefreshCw, Search, ShieldAlert, X } = AnimatedIcons;
 
 interface Props {
   open: boolean;
@@ -258,7 +259,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           />
                         </div>
                       </div>
-                      <p className="text-[11px] text-[var(--text-muted)]">
+                      <p className="text-px-11 text-[var(--text-muted)]">
                         References like <code>m:0</code> are Engine message positions in this chat, not local UI message IDs. Engine hits show BM25 scores; extra keyword matches show local scores. Neither is a confidence percentage.
                       </p>
                     </form>
@@ -342,7 +343,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                                   <p className="text-xs text-[var(--text-secondary)]">{hit.card.enrichment.summary}</p>
                                 )}
                                 {hit.why.length > 0 && (
-                                  <p className="text-[11px] text-[var(--text-muted)]">
+                                  <p className="text-px-11 text-[var(--text-muted)]">
                                     Matched: {hit.why.join(', ')}
                                   </p>
                                 )}
@@ -409,7 +410,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                                     <span className="font-semibold">{task.title}</span>
                                   </div>
                                   {task.checkpoint && <p className="text-[var(--text-secondary)]">Checkpoint: {task.checkpoint}</p>}
-                                  <p className="text-[11px] text-[var(--text-muted)]">
+                                  <p className="text-px-11 text-[var(--text-muted)]">
                                     Source: {task.source}
                                     {task.files.length ? ` · Files: ${task.files.join(', ')}` : ''}
                                     {task.tools.length ? ` · Tools: ${task.tools.join(', ')}` : ''}
@@ -437,7 +438,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                                   </div>
                                   {ep.summary?.summary && <p className="text-[var(--text-secondary)]">{ep.summary.summary}</p>}
                                   {ep.keywords.length > 0 && (
-                                    <p className="text-[11px] text-[var(--text-muted)]">Keywords: {ep.keywords.join(', ')}</p>
+                                    <p className="text-px-11 text-[var(--text-muted)]">Keywords: {ep.keywords.join(', ')}</p>
                                   )}
                                 </li>
                               ))}
@@ -513,9 +514,9 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                                 <Badge variant="outline">#{ev.seq}</Badge>
                                 <Badge variant="secondary">{ev.kind}</Badge>
                                 {typeof ev.role === 'string' && <span className="text-[var(--text-secondary)]">{ev.role}</span>}
-                                {typeof ev.tool === 'string' && <code className="font-mono text-[11px]">{ev.tool}</code>}
+                                {typeof ev.tool === 'string' && <code className="font-mono text-px-11">{ev.tool}</code>}
                               </div>
-                              {ev.ts && <span className="text-[11px] text-[var(--text-muted)]">{new Date(ev.ts).toLocaleTimeString()}</span>}
+                              {ev.ts && <span className="text-px-11 text-[var(--text-muted)]">{new Date(ev.ts).toLocaleTimeString()}</span>}
                             </div>
                           </li>
                         ))}

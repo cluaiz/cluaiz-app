@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import {
   type CloudProviderId,
   CLOUD_PROVIDERS,
@@ -8,6 +8,7 @@ import {
 } from '../../store/cloud/useCloudProviderStore';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+const { X, Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } = AnimatedIcons;
 
 interface CloudModelConfigModalProps {
   providerId: CloudProviderId | null;
@@ -75,7 +76,7 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">
                   Configure {provider.name}
                 </h3>
-                <p className="text-[11px] text-[var(--text-muted)]">{provider.company}</p>
+                <p className="text-px-11 text-[var(--text-muted)]">{provider.company}</p>
               </div>
             </div>
             <button
@@ -114,7 +115,7 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                   href={provider.docsUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex items-center gap-1 text-[11px] text-[var(--accent-color)] hover:underline"
+                  className="flex items-center gap-1 text-px-11 text-[var(--accent-color)] hover:underline"
                 >
                   <span>Get API Key</span>
                   <ExternalLink size={10} />
@@ -138,7 +139,7 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                   {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                 </button>
               </div>
-              <p className="text-[10px] text-[var(--text-muted)]">
+              <p className="text-px-10 text-[var(--text-muted)]">
                 Never sent to any third-party servers. Communicates directly from your device to {provider.name}.
               </p>
             </div>
@@ -146,7 +147,7 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
             {/* Custom Endpoint URL (optional) */}
             <div className="space-y-1.5 pt-1">
               <label className="block text-xs font-semibold text-[var(--text-primary)]">
-                Base URL <span className="text-[10px] font-normal text-[var(--text-muted)]">(Optional proxy / endpoint)</span>
+                Base URL <span className="text-px-10 font-normal text-[var(--text-muted)]">(Optional proxy / endpoint)</span>
               </label>
               <Input
                 type="text"

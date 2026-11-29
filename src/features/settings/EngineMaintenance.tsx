@@ -95,7 +95,7 @@ export function AuditLogSection() {
                 <Button size="sm" variant="outline" disabled={loading} onClick={() => void reload()}>{log ? 'Refresh' : 'Show'}</Button>
             </div>
             {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
-            {log && <div className="max-h-72 overflow-y-auto custom-scrollbar space-y-1 font-mono text-[11px]">
+            {log && <div className="max-h-72 overflow-y-auto custom-scrollbar space-y-1 font-mono text-px-11">
                 {log.lines.map((line, index) => <div key={index} className="flex flex-wrap gap-x-3 text-[var(--text-secondary)]">
                     <span className="text-[var(--text-muted)]">{new Date(line.ts).toLocaleString()}</span>
                     <span className="text-[var(--text-primary)]">{line.method}</span>

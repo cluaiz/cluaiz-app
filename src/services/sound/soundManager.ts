@@ -1,4 +1,5 @@
 import { useNotificationStore } from '../../store/ui/useNotificationStore';
+import { SYNTH_NOTES } from './synthSounds';
 
 class SoundManager {
     private audioCache: Map<string, HTMLAudioElement> = new Map();
@@ -32,7 +33,26 @@ class SoundManager {
             masterGain.gain.setValueAtTime(finalVol * 0.35, now);
             masterGain.connect(ctx.destination);
 
-            if (synthId === 'synth:crystal-bell') {
+            const notes = SYNTH_NOTES[synthId];
+            if (notes) {
+                for (const note of notes) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const start = now + note.at;
+                    osc.type = note.wave ?? 'sine';
+                    osc.frequency.setValueAtTime(note.freq, start);
+                    if (note.to) osc.frequency.exponentialRampToValueAtTime(note.to, start + note.len);
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.exponentialRampToValueAtTime(note.gain ?? 0.6, start + 0.008);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, start + note.len);
+                    osc.connect(gain);
+                    gain.connect(masterGain);
+                    osc.start(start);
+                    osc.stop(start + note.len + 0.02);
+                }
+                const total = Math.max(...notes.map(note => note.at + note.len)) + 0.2;
+                window.setTimeout(() => { void ctx.close().catch(() => {}); }, total * 1000);
+            } else if (synthId === 'synth:crystal-bell') {
                 // High resonant bell chime
                 const osc1 = ctx.createOscillator();
                 const osc2 = ctx.createOscillator();
@@ -123,9 +143,18 @@ class SoundManager {
     /**
      * Play message transmission sound (SMS send)
      */
+    /** Quiet hours (22:00-07:00) and "background only" stop the event sounds; previews in Settings always play */
+    private muted(): boolean {
+        const store = useNotificationStore.getState();
+        const hour = new Date().getHours();
+        if (store.quietHours && (hour >= 22 || hour < 7)) return true;
+        if (store.soundsInBackgroundOnly && typeof document !== 'undefined' && !document.hidden && document.hasFocus()) return true;
+        return false;
+    }
+
     playSend(): void {
         const store = useNotificationStore.getState();
-        if (!store.soundEnabled || !store.soundOnSend) return;
+        if (!store.soundEnabled || !store.soundOnSend || this.muted()) return;
         this.playSound(store.selectedSendSound, 0.85);
     }
 
@@ -134,7 +163,7 @@ class SoundManager {
      */
     playComplete(): void {
         const store = useNotificationStore.getState();
-        if (!store.soundEnabled || !store.soundOnComplete) return;
+        if (!store.soundEnabled || !store.soundOnComplete || this.muted()) return;
         this.playSound(store.selectedCompleteSound, 1.0);
     }
 
@@ -143,7 +172,7 @@ class SoundManager {
      */
     playError(): void {
         const store = useNotificationStore.getState();
-        if (!store.soundEnabled || !store.soundOnError) return;
+        if (!store.soundEnabled || !store.soundOnError || this.muted()) return;
         this.playSound(store.selectedErrorSound, 1.0);
     }
 
@@ -175,6 +204,18 @@ class SoundManager {
     getPermissionStatus(): NotificationPermission | 'unsupported' {
         if (typeof window === 'undefined' || !('Notification' in window)) {
             return 'unsupported';
+        }
+        return Notification.permission;
+    }
+
+    /** Settings "Send a test": shows a desktop notification now, even while the App is in front */
+    async testNotification(): Promise<NotificationPermission | 'unsupported'> {
+        if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+        if (Notification.permission !== 'granted') {
+            try { await Notification.requestPermission(); } catch { /* reported below */ }
+        }
+        if (Notification.permission === 'granted') {
+            try { new Notification('Cluaiz', { body: 'Notifications are working.', icon: '/logo/logo.png' }); } catch { /* shown as not working */ }
         }
         return Notification.permission;
     }

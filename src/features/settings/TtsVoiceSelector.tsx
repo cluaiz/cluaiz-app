@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Volume2, Globe, Sparkles } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice, TtsCapabilities } from '../../api/engine/audio/audio.types';
@@ -9,6 +9,7 @@ import {
     getStoredTtsSettings,
     saveStoredTtsSettings,
 } from '../../components/ui/AudioControlSettingsModal';
+const { Volume2, Globe, Sparkles } = AnimatedIcons;
 
 interface TtsVoiceSelectorProps {
     modelId: string;
@@ -189,12 +190,12 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
                     <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                         <span>Voice & Spoken Language Configuration</span>
                         {voices.length > 0 && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                            <span className="text-px-10 font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                 {voices.filter(v => !v.default).length} named voices
                             </span>
                         )}
                     </div>
-                    <p className="text-[11px] text-[var(--text-muted)]">
+                    <p className="text-px-11 text-[var(--text-muted)]">
                         Select spoken language and voice character for speech generation.
                     </p>
                 </div>
@@ -204,7 +205,7 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[var(--border-color)]/50">
                 {/* 1. Language Dropdown */}
                 <div className="space-y-1.5 text-left">
-                    <label className="text-[11px] font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label className="text-px-11 font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
                         <Globe size={12} className="text-[var(--text-muted)]" />
                         <span>Spoken Language</span>
                     </label>
@@ -221,7 +222,7 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
 
                 {/* 2. Voice Dropdown */}
                 <div className="space-y-1.5 text-left">
-                    <label className="text-[11px] font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label className="text-px-11 font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
                         <Sparkles size={12} className="text-[var(--text-muted)]" />
                         <span>Voice Character</span>
                     </label>

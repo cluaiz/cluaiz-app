@@ -14,6 +14,7 @@ export interface ActiveEngineLoad {
 
 interface SystemEventsState {
   activeLoad: ActiveEngineLoad | null;
+  loadEvents: readonly SystemEventRecord[];
   lastSeq: number;
   running: boolean;
   dismissLoad: () => void;
@@ -26,6 +27,7 @@ const RECENT_EVENTS = 50;
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+const isLoadEvent = (event: SystemEventRecord) => event.name.startsWith('model.load') || event.name === 'model.unloaded';
 
 export function reduceLoadEvent(prev: ActiveEngineLoad | null, event: SystemEventRecord): ActiveEngineLoad | null {
   const d = event.data;
@@ -86,6 +88,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
 
   return {
     activeLoad: null,
+    loadEvents: [],
     lastSeq: 0,
     running: false,
 
@@ -98,10 +101,13 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       if (!events.length) return;
       let nextLoad = get().activeLoad;
       let nextSeq = get().lastSeq;
+      const loadEvents: SystemEventRecord[] = [];
       for (const event of events) {
-        if (event.seq > nextSeq) nextSeq = event.seq;
-        if (event.name.startsWith('model.load') || event.name === 'model.loaded' || event.name === 'model.unloaded') {
+        if (event.seq <= nextSeq) continue;
+        nextSeq = event.seq;
+        if (isLoadEvent(event)) {
           nextLoad = reduceLoadEvent(nextLoad, event);
+          loadEvents.push(event);
         }
       }
       if (nextLoad?.status === 'loading' && clearTimer) {
@@ -110,7 +116,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       } else if (nextLoad?.status === 'loaded') {
         scheduleClear();
       }
-      set({ activeLoad: nextLoad, lastSeq: nextSeq });
+      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents });
     },
 
     startWatching: () => {
@@ -118,7 +124,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       const controller = new AbortController();
       activeController = controller;
       if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
-      set({ running: true, activeLoad: null, lastSeq: 0 });
+      set({ running: true, activeLoad: null, lastSeq: 0, loadEvents: [] });
 
       void (async () => {
         let cursor = 0;
@@ -143,15 +149,23 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
             }
             if (!initialized) {
               initialized = true;
-              cursor = page.latest_seq;
+              cursor = page.events.length ? page.next : page.latest_seq;
               // Only surface a load that is currently in-flight from recent history
               let inflight: ActiveEngineLoad | null = null;
+              let activity: SystemEventRecord[] = [];
               for (const event of page.events) {
-                if (event.name.startsWith('model.load') || event.name === 'model.loaded' || event.name === 'model.unloaded') {
-                  inflight = reduceLoadEvent(inflight, event);
-                }
+                if (!isLoadEvent(event)) continue;
+                const updated = reduceLoadEvent(inflight, event);
+                if (updated === inflight) continue;
+                if (event.name === 'model.load_started' || updated?.model !== activity.at(-1)?.data.model) activity = [];
+                if (updated?.status === 'loading') activity.push(event);
+                inflight = updated;
               }
-              set({ activeLoad: inflight?.status === 'loading' ? inflight : null, lastSeq: page.latest_seq });
+              set({
+                activeLoad: inflight?.status === 'loading' ? inflight : null,
+                loadEvents: inflight?.status === 'loading' ? activity : [],
+                lastSeq: cursor,
+              });
             } else if (page.events.length > 0) {
               cursor = page.next;
               get().applyEvents(page.events);

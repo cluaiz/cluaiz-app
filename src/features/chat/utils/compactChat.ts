@@ -24,6 +24,13 @@ export function messagesSinceCompaction(messages: ChatMessage[]) {
  * The model writes a summary of the chat; a compaction card holding it is added to the chat, and
  * later requests send the summary instead of the messages before it (the messages stay visible).
  */
+/**
+ * How long a summary may take. The summary is a whole non-streamed answer over the full chat, which a local
+ * model can take minutes to write; the client's 10-second default made every longer compaction fail
+ * ("Request timed out after 10000ms", owner report 2026-11-29).
+ */
+const COMPACT_TIMEOUT_MS = 5 * 60 * 1000;
+
 export async function compactSession(sessionId: string, auto: boolean): Promise<void> {
     if (running.has(sessionId)) return;
     const store = useChatStore.getState();
@@ -55,7 +62,7 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
             temporary_chat: 'lite',
             think_mode: 'off',
             tool_choice: 'none',
-        });
+        }, undefined, COMPACT_TIMEOUT_MS);
         const content = response.choices?.[0]?.message?.content;
         const summary = typeof content === 'string' ? content.trim() : '';
         if (!summary) throw new Error('The model returned no summary');

@@ -5,9 +5,10 @@ import { ApiProtocol } from '../types';
 import { executeApiRequest } from '../services/apiTransport';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } from '../utils/modelFilter';
-import { Play, RotateCcw, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { isSpeechRequest, methodPath } from '../utils/requestPayload';
+const { Play, RotateCcw, Loader2 } = AnimatedIcons;
 
 export const RequestHeader: React.FC = () => {
     const {

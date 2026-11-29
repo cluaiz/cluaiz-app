@@ -94,7 +94,7 @@ interface EngineState {
     updateModelHeaderInfo: (enabled: boolean) => Promise<void>;
     updateBooster: (key: keyof BoosterControl, value: any) => Promise<void>;
     updateBoosterBuffer: (type: 'vram' | 'ram', value: number | null) => Promise<void>;
-    updateModelSlot: (slotKey: 'chat' | 'vector' | 'ingest' | 'tts' | 'stt', modelId: string) => Promise<void>;
+    updateModelSlot: (slotKey: 'chat' | 'vector' | 'cloud_vector' | 'ingest' | 'tts' | 'stt', modelId: string) => Promise<void>;
     setBrainMode: (value: boolean) => Promise<void>;
     resetBooster: () => Promise<void>;
 
@@ -528,7 +528,7 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
         }
     },
 
-    updateModelSlot: async (slotKey: 'chat' | 'vector' | 'ingest' | 'tts' | 'stt', modelId: string) => {
+    updateModelSlot: async (slotKey, modelId) => {
         const perms = get().permissions;
         if (!perms) return;
 
@@ -551,6 +551,8 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 model_id: effectiveId
             };
             updatedPerms.vector_models = { ...updatedPerms.vector_models, text: effectiveId };
+        } else if (slotKey === 'cloud_vector') {
+            updatedSlots.cloud_embed_slot = { ...(updatedSlots.cloud_embed_slot || {}), model_id: effectiveId };
         } else if (slotKey === 'ingest') {
             updatedSlots.ingest_slot = {
                 ...(updatedSlots.ingest_slot || {}),
@@ -572,36 +574,30 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 ...(updatedSlots.stt_slot || {}),
                 model_id: effectiveId
             };
-            updatedSlots.audio_slot = {
-                ...(updatedSlots.audio_slot || {}),
-                model_id: effectiveId
-            };
+            if (!effectiveId || !perms.available_cloud_stt_models?.includes(effectiveId)) {
+                updatedSlots.audio_slot = { ...(updatedSlots.audio_slot || {}), model_id: effectiveId };
+            }
             updatedPerms.stt_models = { ...(updatedPerms.stt_models || {}), audio: effectiveId };
         }
 
         updatedPerms.active_slots = updatedSlots;
-
-        // Clean payload for backend saving (Developer Hub Parity)
-        const postPayload: Record<string, any> = {
-            ...updatedPerms,
-            active_slots: updatedSlots
-        };
-        delete postPayload.available_models;
-        delete postPayload.available_chat_models;
-        delete postPayload.available_vector_models;
-        delete postPayload.available_vision_ingest_models;
-        delete postPayload.available_tts_models;
-        delete postPayload.available_stt_models;
-        delete postPayload.available_devices;
-        delete postPayload.status;
-
+        const changedSlots = Object.fromEntries(Object.entries(updatedSlots)
+            .filter(([key, slot]) => slot !== perms.active_slots?.[key]));
+        const modelFields = { chat: 'chat_models', vector: 'vector_models', ingest: 'ingest_models',
+            tts: 'tts_models', stt: 'stt_models', cloud_vector: null } as const;
+        const field = modelFields[slotKey];
 
         try {
             await toast.promise(
                 async () => {
-                    await systemApi.updatePermission(postPayload);
-                    // Only update local state after backend successfully responds
-                    set({ permissions: updatedPerms });
+                    await systemApi.updatePermission(perms.engine_fields?.includes('available_cloud_tts_models')
+                        ? { active_slot_updates: changedSlots } : { active_slots: updatedSlots });
+                    set(state => {
+                        const current = state.permissions ?? perms;
+                        return { permissions: { ...current,
+                            active_slots: { ...current.active_slots, ...changedSlots },
+                            ...(field && { [field]: updatedPerms[field] }) } };
+                    });
                 },
                 {
                     loading: `Assigning ${slotKey.toUpperCase()} model slot...`,

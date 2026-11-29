@@ -17,6 +17,8 @@ export interface TabsProps<T extends string = string> {
     variant?: 'pill' | 'underline' | 'tags';
     bordered?: boolean;
     className?: string;
+    /** tags variant: side padding inside the scroll track, so the track can reach the parent's edges */
+    trackPadding?: string;
     id?: string;
 }
 
@@ -27,6 +29,7 @@ export function Tabs<T extends string = string>({
     variant = 'pill',
     bordered = true,
     className = '',
+    trackPadding = 'px-2',
     id: explicitId,
 }: TabsProps<T>) {
     const autoId = useId();
@@ -78,7 +81,7 @@ export function Tabs<T extends string = string>({
                                 {Icon && <Icon className="w-3.5 h-3.5" />}
                                 <span>{item.label}</span>
                                 {item.count !== undefined && (
-                                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
+                                    <span className="px-1.5 py-0.2 rounded-full text-px-10 bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
                                         {item.count}
                                     </span>
                                 )}
@@ -101,18 +104,16 @@ export function Tabs<T extends string = string>({
     if (variant === 'tags' || !bordered) {
         return (
             <div className={`relative w-full overflow-hidden ${className}`}>
-                {/* Left smoke fade-out mask */}
-                <div className="absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-[var(--bg-secondary)] to-transparent pointer-events-none z-10" />
-
-                {/* Tags scrollable track with CSS mask */}
+                {/* Tags scrollable track. It runs edge to edge of its parent; the side padding (trackPadding) is wider than
+                    the 10px edge fade, so tags fade only while scrolled under an edge, never at rest. */}
                 <div
                     ref={scrollRef}
                     onWheel={handleWheel}
                     style={{
-                        maskImage: 'linear-gradient(to right, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%)',
-                        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%)',
+                        maskImage: 'linear-gradient(to right, transparent 0%, black 10px, black calc(100% - 10px), transparent 100%)',
+                        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10px, black calc(100% - 10px), transparent 100%)',
                     }}
-                    className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth w-full py-0.5 px-2"
+                    className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth w-full py-0.5 ${trackPadding}`}
                 >
                     {normalizedItems.map((item) => {
                         const isActive = item.id.toLowerCase() === value.toLowerCase();
@@ -134,7 +135,7 @@ export function Tabs<T extends string = string>({
                                     {Icon && <Icon className="w-3 h-3" />}
                                     <span>{item.label}</span>
                                     {item.count !== undefined && (
-                                        <span className="px-1 py-0.2 rounded-md text-[9px] font-mono bg-[var(--bg-secondary)] text-[var(--text-muted)] font-bold">
+                                        <span className="px-1 py-0.2 rounded-md text-px-9 font-mono bg-[var(--bg-secondary)] text-[var(--text-muted)] font-bold">
                                             {item.count}
                                         </span>
                                     )}
@@ -144,9 +145,6 @@ export function Tabs<T extends string = string>({
                         );
                     })}
                 </div>
-
-                {/* Right smoke fade-out mask */}
-                <div className="absolute right-0 top-0 bottom-0 w-5 bg-gradient-to-l from-[var(--bg-secondary)] to-transparent pointer-events-none z-10" />
             </div>
         );
     }
@@ -185,7 +183,7 @@ export function Tabs<T extends string = string>({
                             {Icon && <Icon className="w-3.5 h-3.5" />}
                             <span>{item.label}</span>
                             {item.count !== undefined && (
-                                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
+                                <span className="px-1.5 py-0.2 rounded-full text-px-10 bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
                                     {item.count}
                                 </span>
                             )}

@@ -94,7 +94,7 @@ export function processingLabel(event: ProcessingEvent, messages: ChatMessage[])
  */
 export function reduceChatModelLoading(
     current: ChatModelLoadState | undefined,
-    p: ProcessingEvent,
+    p: Pick<ProcessingEvent, 'stage' | 'state' | 'load' | 'work' | 'message'>,
     currentModelName?: string,
 ): ChatModelLoadState | undefined {
     if (!p.load || p.load.kind === 'unloaded') {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, RotateCcw } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { parse, stringify } from 'yaml';
 import { Input } from './Input';
 import { ToggleSwitch } from './ToggleSwitch';
 import { CustomDropdown } from './dropdown/CustomDropdown';
+const { ChevronDown, ChevronRight, RotateCcw } = AnimatedIcons;
 
 export type Schema = Record<string, unknown>;
 
@@ -35,7 +36,7 @@ function Field({ name, schema, value, required, onChange }: { name: string; sche
     if (type === 'boolean') {
         return <div className="flex items-center gap-2">
             <ToggleSwitch size="sm" active={value === true} onToggle={() => onChange(!(value === true))} aria-label={name} />
-            <span className="text-[11px] text-[var(--text-muted)]">{value === undefined ? 'default' : String(value)}</span>
+            <span className="text-px-11 text-[var(--text-muted)]">{value === undefined ? 'default' : String(value)}</span>
         </div>;
     }
     if (type === 'string' || type === 'integer' || type === 'number') {
@@ -57,14 +58,14 @@ function YamlField({ value, onChange }: { value: unknown; onChange: (value: unkn
     useEffect(() => { setDraft(shown); setError(''); }, [shown]);
     return <div className="space-y-1">
         <textarea value={draft} spellCheck={false} rows={Math.min(8, Math.max(2, draft.split('\n').length))}
-            className="ui-input w-full font-mono text-[11px] leading-relaxed resize-y py-1.5"
+            className="ui-input w-full font-mono text-px-11 leading-relaxed resize-y py-1.5"
             onChange={event => setDraft(event.target.value)}
             onBlur={() => {
                 if (draft === shown) return;
                 if (!draft.trim()) { onChange(undefined); return; }
                 try { onChange(parse(draft)); setError(''); } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
             }} />
-        {error && <p className="text-[10px] text-red-400">{error}</p>}
+        {error && <p className="text-px-10 text-red-400">{error}</p>}
     </div>;
 }
 
@@ -86,7 +87,7 @@ export function SchemaForm({ schema, value, onChange, resolve = part => part, ex
         const set = (next: unknown) => onChange(name, next);
         return <label key={name} className="block space-y-1">
             <span className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[var(--text-secondary)] font-mono">
+                <span className="text-px-11 font-semibold text-[var(--text-secondary)] font-mono">
                     {name}{required.has(name) && <span className="text-red-400"> *</span>}
                 </span>
                 {current[name] !== undefined && !required.has(name) && <button type="button" title="Back to the default"
@@ -95,16 +96,16 @@ export function SchemaForm({ schema, value, onChange, resolve = part => part, ex
                 </button>}
             </span>
             {custom[name] ? custom[name](current[name], set) : <Field name={name} schema={part} value={current[name]} required={required.has(name)} onChange={set} />}
-            {typeof part.description === 'string' && <span className="block text-[10px] leading-snug text-[var(--text-muted)]">{part.description}</span>}
+            {typeof part.description === 'string' && <span className="block text-px-10 leading-snug text-[var(--text-muted)]">{part.description}</span>}
         </label>;
     };
 
-    if (!names.length) return <p className="text-[11px] text-[var(--text-muted)]">Nothing to set here.</p>;
+    if (!names.length) return <p className="text-px-11 text-[var(--text-muted)]">Nothing to set here.</p>;
     return <div className="space-y-3">
         {shown.map(row)}
         {hidden.length > 0 && <div className="space-y-3">
             <button type="button" onClick={() => setMore(open => !open)}
-                className="flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
+                className="flex items-center gap-1 text-px-11 font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
                 {more ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                 {more ? 'Fewer fields' : `${hidden.length} more field${hidden.length === 1 ? '' : 's'}`}
             </button>

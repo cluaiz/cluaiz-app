@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Volume2, AudioLines } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { CustomDropdown, FLOATING_MENU_ATTR } from './dropdown/CustomDropdown';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice } from '../../api/engine/audio/audio.types';
 import { getStoredTtsSettings, saveStoredTtsSettings, type TtsSettings } from '../../services/audio/ttsSettings';
+const { Mic, Volume2, AudioLines } = AnimatedIcons;
 export { getStoredTtsSettings, saveStoredTtsSettings, DEFAULT_TTS_SETTINGS, TTS_SETTINGS_KEY, type TtsSettings } from '../../services/audio/ttsSettings';
 
 export interface MicSettings {
@@ -118,7 +119,7 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
         >
             {/* Header */}
             <div className="flex items-center justify-between pb-1 border-b border-[var(--border-color)]/30">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="flex items-center gap-1.5 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     <Mic className="w-3 h-3 text-[var(--accent-color)]" />
                     <span>Microphone</span>
                 </div>
@@ -141,8 +142,8 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
                     >
                         <Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${selected ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)]'}`} />
                         <span className="flex flex-col">
-                            <span className={`text-[10.5px] font-semibold ${selected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>{option.label}</span>
-                            <span className="text-[9px] text-[var(--text-muted)] leading-snug">{option.description}</span>
+                            <span className={`text-px-10.5 font-semibold ${selected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>{option.label}</span>
+                            <span className="text-px-9 text-[var(--text-muted)] leading-snug">{option.description}</span>
                         </span>
                     </button>
                 );
@@ -248,14 +249,14 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             } w-64 p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
-            <div className="flex items-center gap-1.5 pb-1.5 border-b border-[var(--border-color)]/30 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="flex items-center gap-1.5 pb-1.5 border-b border-[var(--border-color)]/30 text-px-10.5 font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 <Volume2 className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                 <span>Speech</span>
             </div>
 
             {/* Voice */}
             <div className="flex flex-col gap-1">
-                <label className="text-[9.5px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Voice</label>
+                <label className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Voice</label>
                 <CustomDropdown
                     floating
                     options={voiceOptions}
@@ -269,14 +270,14 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
 
             {/* Speed */}
             <div className="flex flex-col gap-1">
-                <span className="text-[9.5px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">Speed</span>
+                <span className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Speed</span>
                 <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-secondary)] p-1.5 rounded-xl border border-[var(--border-color)]/30">
                     {SPEEDS.map((spd) => (
                         <button
                             key={spd}
                             type="button"
                             onClick={() => update({ playbackSpeed: spd })}
-                            className={`py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer text-center ${
+                            className={`py-1 rounded-lg text-px-10 font-semibold transition-all cursor-pointer text-center ${
                                 settings.playbackSpeed === spd
                                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-sm'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'

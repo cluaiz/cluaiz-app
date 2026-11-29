@@ -435,7 +435,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                   : { left: (i + 1) * A, background: a.color ?? drawerColor, color: onColor(a.color ?? drawerColor) }
               }
             >
-              <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
+              <span className="grid justify-items-center gap-1 text-px-11 leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
                 {a.icon ? <span className="inline-flex">{a.icon}</span> : null}
                 <span>{a.label}</span>
               </span>
@@ -452,7 +452,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                 style={{ transform: glyphXf }}
                 onClick={e => act(primary, e)}
               >
-                <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
+                <span className="grid justify-items-center gap-1 text-px-11 leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
                   <span className="inline-flex">
                     {primary.icon ?? <HugeiconsIcon icon={Delete02Icon} size={20} strokeWidth={2} />}
                   </span>

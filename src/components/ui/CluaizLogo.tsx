@@ -29,9 +29,10 @@ export const CluaizLogo: React.FC<CluaizLogoProps> = ({
             } ${className}`}
             style={{ width: dim, height: dim }}
         >
+            {/* Faint accent halo (owner, 2026-11-29: the old 35% glow and 10px dark shadow were far too strong) */}
             {glow && (
                 <div
-                    className="absolute inset-0 rounded-full blur-md opacity-35 pointer-events-none"
+                    className="absolute inset-1 rounded-full blur-sm opacity-15 pointer-events-none"
                     style={{ background: 'var(--accent-color, #00f0ff)' }}
                     aria-hidden="true"
                 />
@@ -39,7 +40,7 @@ export const CluaizLogo: React.FC<CluaizLogoProps> = ({
             <img
                 src={logoSrc}
                 alt={alt}
-                className="w-full h-full object-contain select-none pointer-events-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]"
+                className="w-full h-full object-contain select-none pointer-events-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]"
                 loading="eager"
             />
         </div>

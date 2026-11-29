@@ -22,4 +22,33 @@
   --radius-xl: var(--radius-card);
   --radius-2xl: var(--radius-modal);
   --radius-full: var(--radius-pill);
+
+  /* Text sizes. Every size is multiplied by --text-scale, which ThemeProvider sets from Settings > Theme >
+     Text size (1 = default), so that one setting changes all text in the App while spacing and icons stay.
+     Fixed sizes are written text-px-11 (11px at the default), never text-[11px], which would not scale. */
+  --text-xs: calc(0.75rem * var(--text-scale, 1));
+  --text-sm: calc(0.875rem * var(--text-scale, 1));
+  --text-base: calc(1rem * var(--text-scale, 1));
+  --text-lg: calc(1.125rem * var(--text-scale, 1));
+  --text-xl: calc(1.25rem * var(--text-scale, 1));
+  --text-2xl: calc(1.5rem * var(--text-scale, 1));
+  --text-3xl: calc(1.875rem * var(--text-scale, 1));
+  --text-4xl: calc(2.25rem * var(--text-scale, 1));
+  --text-5xl: calc(3rem * var(--text-scale, 1));
+  --text-6xl: calc(3.75rem * var(--text-scale, 1));
+  --text-px-7: calc(7px * var(--text-scale, 1));
+  --text-px-8: calc(8px * var(--text-scale, 1));
+  --text-px-8\.5: calc(8.5px * var(--text-scale, 1));
+  --text-px-9: calc(9px * var(--text-scale, 1));
+  --text-px-9\.5: calc(9.5px * var(--text-scale, 1));
+  --text-px-10: calc(10px * var(--text-scale, 1));
+  --text-px-10\.5: calc(10.5px * var(--text-scale, 1));
+  --text-px-11: calc(11px * var(--text-scale, 1));
+  --text-px-11\.5: calc(11.5px * var(--text-scale, 1));
+  --text-px-12: calc(12px * var(--text-scale, 1));
+  --text-px-13: calc(13px * var(--text-scale, 1));
+  --text-px-14: calc(14px * var(--text-scale, 1));
+  --text-px-15: calc(15px * var(--text-scale, 1));
+  --text-px-16: calc(16px * var(--text-scale, 1));
+  --text-px-17: calc(17px * var(--text-scale, 1));
 }

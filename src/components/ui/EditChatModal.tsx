@@ -38,7 +38,7 @@ export const EditChatModal: React.FC<EditChatModalProps> = ({ isOpen, chatId, in
 
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col gap-2 relative">
-                        <label className="text-[11px] font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Icon</label>
+                        <label className="text-px-11 font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Icon</label>
                         <div className="flex items-center gap-4">
                             <button 
                                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
@@ -51,7 +51,7 @@ export const EditChatModal: React.FC<EditChatModalProps> = ({ isOpen, chatId, in
                                     emoji
                                 )}
                             </button>
-                            <span className="text-[11px] font-medium text-[var(--text-muted)]">Click the icon to choose a new emoji</span>
+                            <span className="text-px-11 font-medium text-[var(--text-muted)]">Click the icon to choose a new emoji</span>
                         </div>
                         
                         <AnimatePresence>
@@ -64,7 +64,7 @@ export const EditChatModal: React.FC<EditChatModalProps> = ({ isOpen, chatId, in
                     </div>
                     
                     <div className="flex flex-col gap-2">
-                        <label className="text-[11px] font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Name</label>
+                        <label className="text-px-11 font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Name</label>
                         <Input 
                             value={name} 
                             onChange={(e) => setName(e.target.value)} 

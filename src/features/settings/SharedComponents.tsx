@@ -1,7 +1,8 @@
-import { ChevronRight, Loader2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
 import { ElasticSlider } from '../../components/ui/cursor/ElasticSlider';
 import { ToggleSwitch, ToggleSwitchProps } from '../../components/ui/ToggleSwitch';
+const { ChevronRight, Loader2 } = AnimatedIcons;
 
 export { ToggleSwitch, CustomDropdown };
 export type { ToggleSwitchProps, DropdownOption };
@@ -12,7 +13,7 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
 
 export const SettingSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="space-y-3">
-        <h3 className="text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.3em] ml-4">{title}</h3>
+        <h3 className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-[0.3em] ml-4">{title}</h3>
         <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-2xl overflow-hidden">
             {children}
         </div>
@@ -92,9 +93,9 @@ export const SettingItem = ({
                 )}
                 <div className="flex flex-col max-w-sm">
                     <span className="text-sm font-bold text-[var(--text-primary)]">{label}</span>
-                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>
+                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>
                     {dynamicDescription && (
-                        <span className="text-[10px] text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90 leading-tight">
+                        <span className="text-px-10 text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90 leading-tight">
                             ↳ {dynamicDescription}
                         </span>
                     )}
@@ -103,7 +104,7 @@ export const SettingItem = ({
 
             <div className="flex items-center gap-3">
                 {loading && (
-                    <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--accent-color)] animate-pulse">
+                    <span className="flex items-center gap-1.5 text-px-10 font-semibold text-[var(--accent-color)] animate-pulse">
                         <Loader2 size={12} className="animate-spin" />
                         Saving...
                     </span>
@@ -133,7 +134,7 @@ export const SettingItem = ({
                     <button
                         type="button"
                         disabled={isBlocked}
-                        className="text-[10px] font-black text-[var(--accent-color)] uppercase tracking-widest hover:opacity-80 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                        className="text-px-10 font-black text-[var(--accent-color)] uppercase tracking-widest hover:opacity-80 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {action}
                     </button>
@@ -176,7 +177,7 @@ export const ThemeCard = ({
             {icon ? icon : <span className="text-base">{emoji || "🎨"}</span>}
         </div>
         <span className={cn(
-            "text-[10px] font-bold uppercase tracking-wider text-center transition-colors truncate w-full",
+            "text-px-10 font-bold uppercase tracking-wider text-center transition-colors truncate w-full",
             active
                 ? "text-[var(--accent-color)]"
                 : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
@@ -188,7 +189,7 @@ export const ThemeCard = ({
 
 export const InputGroup = ({ label, value }: { label: string, value: string }) => (
     <div className="flex flex-col gap-2 p-5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-3xl focus-within:border-[var(--accent-color)]/30 transition-all">
-        <label className="text-[9px] font-black text-[var(--text-muted)] uppercase tracking-widest">{label}</label>
+        <label className="text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest">{label}</label>
         <input
             type="text"
             defaultValue={value}
@@ -223,7 +224,7 @@ export const SettingSlider = ({
             <div className="flex flex-col max-w-sm">
                 <span className="text-sm font-bold text-[var(--text-primary)]">{label}</span>
                 {description && (
-                    <span className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>
+                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>
                 )}
             </div>
             <span className="text-xs font-mono text-[var(--accent-color)] font-bold px-2 py-0.5 rounded bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20">

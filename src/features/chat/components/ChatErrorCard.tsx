@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+const { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } = AnimatedIcons;
 
 interface ChatErrorCardProps {
     errorText: string;
@@ -64,14 +65,14 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
                             <button
                                 type="button"
                                 onClick={() => setShowDetails(!showDetails)}
-                                className="flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none font-mono"
+                                className="flex items-center gap-1 text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none font-mono"
                             >
                                 {showDetails ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                                 <span>{showDetails ? 'Hide details' : 'View diagnostics'}</span>
                             </button>
 
                             {showDetails && (
-                                <div className="mt-1.5 p-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]/50 text-[11px] font-mono text-red-400/90 break-words break-all leading-tight">
+                                <div className="mt-1.5 p-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]/50 text-px-11 font-mono text-red-400/90 break-words break-all leading-tight">
                                     {sanitizedError}
                                 </div>
                             )}

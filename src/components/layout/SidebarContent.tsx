@@ -1,16 +1,11 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import {
-    Plus as LucidePlus,
-    MoreVertical as LucideMoreVertical,
-    ChevronLeft as LucideChevronLeft,
-    ChevronRight as LucideChevronRight,
-    X as LucideX
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
+
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useChatStore } from '../../store/chat/useChatStore';
-import { useChatProjectsStore } from '../../store/chat/useChatProjectsStore';
+import { useChatProjectsStore, PROJECTS_ENABLED } from '../../store/chat/useChatProjectsStore';
 import { ProjectSidebarDirectory } from '../../features/projects/ProjectSidebarDirectory';
 import { isTauri } from '../../core/tauri-api';
 import { Tooltip } from '../ui/tooltip';
@@ -28,6 +23,7 @@ import { SwipeableChatCard } from './SwipeableChatCard';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
 import { LabelModal } from '../ui/LabelModal';
 import { CluaizLogo } from '../ui/CluaizLogo';
+const { Plus: LucidePlus, ChevronLeft: LucideChevronLeft, ChevronRight: LucideChevronRight, X: LucideX } = AnimatedIcons;
 
 interface DockIconButtonProps {
     tooltip: string;
@@ -49,6 +45,7 @@ const DockIconButton: React.FC<DockIconButtonProps> = ({
     className = '',
 }) => {
     const { ref: iconRef, triggerProps } = useIconHover();
+    const sidebarPosition = useLayoutStore(state => state.sidebarPosition);
     return (
         <Tooltip title={tooltip} position="right" disabled={!tooltip || !tooltip.trim()}>
             <button
@@ -63,13 +60,25 @@ const DockIconButton: React.FC<DockIconButtonProps> = ({
                     triggerProps.onMouseLeave?.(e);
                     onMouseLeave?.(e);
                 }}
-                className={`p-2 rounded-xl transition-colors active:scale-95 cursor-pointer ${
+                // Fixed 36x36 tile so every rail button is the same square. Active is a filled tile plus a
+                // side line at the rail edge (owner, 2026-11-28), not only the accent colour: a grey or white
+                // accent alone could not be told apart.
+                className={`relative w-9 h-9 shrink-0 flex items-center justify-center rounded-lg transition-colors active:scale-95 cursor-pointer ${
                     isActive
-                        ? 'text-[var(--accent-color)] bg-transparent'
+                        ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
                         : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 } ${className}`}
             >
-                <IconComponent ref={iconRef} className="w-6 h-6" />
+                {isActive && (
+                    // The button sits 8px from the rail edge (36px in a 52px rail), so -8px puts the line on the edge.
+                    <span
+                        aria-hidden
+                        className={`absolute top-2 bottom-2 w-[3px] rounded-full bg-[var(--text-primary)] ${
+                            sidebarPosition === 'right' ? '-right-2' : '-left-2'
+                        }`}
+                    />
+                )}
+                <IconComponent ref={iconRef} className="w-5 h-5" size={20} />
             </button>
         </Tooltip>
     );
@@ -86,30 +95,15 @@ const ExpandSidebarButton: React.FC<{
             onClick={onClick}
             onMouseEnter={triggerProps.onMouseEnter}
             onMouseLeave={triggerProps.onMouseLeave}
-            className="w-10 h-10 rounded-xl hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all duration-200 cursor-pointer flex items-center justify-center animate-scale-in"
+            // Same 36x36 tile as the rail buttons below it.
+            className="w-9 h-9 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all duration-200 cursor-pointer flex items-center justify-center animate-scale-in"
         >
             {sidebarPosition === 'left' ? (
-                <Icons.ChevronRight ref={iconRef} className="w-6 h-6" />
+                <Icons.PanelLeftOpen ref={iconRef} className="w-5 h-5" size={20} />
             ) : (
-                <Icons.ChevronLeft ref={iconRef} className="w-6 h-6" />
+                <Icons.PanelRightOpen ref={iconRef} className="w-5 h-5" size={20} />
             )}
         </button>
-    );
-};
-
-const MenuButton: React.FC<{
-    onClick: (e: React.MouseEvent) => void;
-}> = ({ onClick }) => {
-    return (
-        <Tooltip title="Menu" position="bottom">
-            <button
-                type="button"
-                onClick={onClick}
-                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
-            >
-                <LucideMoreVertical className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={2.2} />
-            </button>
-        </Tooltip>
     );
 };
 
@@ -190,7 +184,7 @@ const getChatDate = (timeStr: string): Date => {
 
 
 export function SidebarContent({ onOpenLauncher, automationSidebarRef, automationFlyoutRef }: SidebarContentProps) {
-    const { activeView, sidebarPosition, toggleSidebar, sidebarCollapsed, setSidebarCollapsed, sidebarPeeked, setSidebarPeeked, setActiveChatData } = useLayoutStore();
+    const { activeView, sidebarPosition, toggleSidebar, sidebarCollapsed, setSidebarCollapsed, sidebarPeeked, setSidebarPeeked, setActiveChatData, settingsOpen } = useLayoutStore();
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
     const { theme } = useThemeStore();
     const [inTauri, setInTauri] = useState(false);
@@ -381,7 +375,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     // Filter tabs: standard categories + dynamic user tags (only show tags actively assigned to >=1 chat)
     const filterTabs = useMemo(() => {
         const hasPinnedChats = chats.some(c => c.pinned && !c.archived);
-        const baseTabs = hasPinnedChats ? ['All', 'Project', 'Pinned', 'Old', 'Archive'] : ['All', 'Project', 'Old', 'Archive'];
+        const baseTabs = ['All', ...(PROJECTS_ENABLED ? ['Project'] : []), ...(hasPinnedChats ? ['Pinned'] : []), 'Old', 'Archive'];
 
         // Tags actively assigned to non-archived chats
         const activeChatTags = new Set(
@@ -605,6 +599,9 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         if (filterNorm === 'all') {
             // Default view: exclude archived chats
             if (chat.archived) return false;
+        } else if (filterNorm === 'project') {
+            // Project view: only chats that belong to a project
+            if (!chat.projectId || chat.archived) return false;
         } else if (filterNorm === 'pinned') {
             if (!chat.pinned || chat.archived) return false;
         } else if (filterNorm === 'favourites') {
@@ -698,11 +695,13 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         return dateGroups.filter(g => g.chats.length > 0);
     }, [filteredChats, activeFilter]);
 
+    const showProjectsSection = PROJECTS_ENABLED && ['all', 'project', 'archive'].includes(activeFilter.toLowerCase());
+
     // Reusable Chat Directory (Clean Search + Horizontal Filter Tabs + Chat List)
     const renderChatDirectory = (inFlyout: boolean = false) => (
         <>
             {/* Search Bar */}
-            <div className={inFlyout ? "px-3 py-2" : "px-4 py-2"}>
+            <div className={`shrink-0 ${inFlyout ? "px-3 py-2" : "px-4 py-2"}`}>
                 <div
                     className="flex items-center gap-2 px-3 py-2 bg-[var(--bg-primary)] themed-border rounded-lg focus-within:border-[var(--accent-color)] transition-all duration-200 relative"
                     style={{ borderStyle: 'var(--border-style)' }}
@@ -730,17 +729,19 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             </div>
 
             {historyError && (
-                <div role="alert" className={`${inFlyout ? 'mx-3' : 'mx-4'} mb-2 rounded-lg border border-[var(--border-color)] p-2 text-xs text-[var(--status-error)]`}>
+                <div role="alert" className={`${inFlyout ? 'mx-3' : 'mx-4'} mb-2 shrink-0 rounded-lg border border-[var(--border-color)] p-2 text-xs text-[var(--status-error)]`}>
                     <p>Chat history could not be read from the Engine: {historyError}</p>
                     <button type="button" className="mt-1 underline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</button>
                 </div>
             )}
 
             {/* Horizontal Filter Tabs: All, Project, Pinned, Old, Archive + User custom labels */}
-            <div className={`mb-1 ${inFlyout ? 'px-3' : 'px-4'}`}>
+            {/* shrink-0 keeps the filter row visible however long the Projects section and chat list get */}
+            <div className="mb-1 shrink-0">
                 <Tabs
                     variant="tags"
                     bordered={false}
+                    trackPadding={inFlyout ? 'px-3' : 'px-4'}
                     items={filterTabs}
                     value={activeFilter}
                     onChange={(tab) => {
@@ -753,28 +754,21 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 />
             </div>
 
-            {/* Chat list or Project drill-down directory */}
-            <div className={`flex-1 overflow-y-auto py-1 space-y-3 custom-scrollbar ${inFlyout ? 'px-1' : 'px-2'}`}>
-                {activeFilter.toLowerCase() === 'project' ? (
+            {/* Projects section (All, Project and Archive views) above the chat list */}
+            <div className={`flex-1 min-h-0 overflow-y-auto py-1 space-y-3 custom-scrollbar ${inFlyout ? 'px-1' : 'px-2'}`}>
+                {showProjectsSection && (
                     <ProjectSidebarDirectory
-                        chats={chats}
                         searchQuery={searchQuery}
-                        selectMode={selectMode}
-                        selectedIds={selectedIds}
-                        editingChatId={editingChatId}
+                        showArchived={activeFilter.toLowerCase() === 'archive'}
                         inFlyout={inFlyout}
                         onCloseFlyout={() => setIsFlyoutOpen(false)}
-                        onSetEditingChatId={setEditingChatId}
-                        onToggleSelectChat={toggleSelectChat}
-                        onContextMenu={handleContextMenu}
-                        onTogglePinChat={togglePinChat}
                     />
-                ) : (
-                    <>
+                )}
+                <>
                         {groupedChats.map((group) => (
                             <div key={group.title} className="space-y-0.5">
                                 {/* Section Header */}
-                                <div className="px-2.5 pt-2 pb-1 text-[11px] font-semibold text-[var(--text-muted)] tracking-wide select-none flex items-center gap-1.5">
+                                <div className="px-2.5 pt-2 pb-1 text-px-11 font-semibold text-[var(--text-muted)] tracking-wide select-none flex items-center gap-1.5">
                                     {group.title === 'Pinned' && <Icons.Pin className="w-3 h-3 text-[var(--accent-color)]" />}
                                     <span>{group.title}</span>
                                 </div>
@@ -797,7 +791,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                             }}
                                             onCancelEdit={() => setEditingChatId(null)}
                                             onSelectChat={() => {
-                                                if (chat.projectId) openProject(chat.projectId);
+                                                if (PROJECTS_ENABLED && chat.projectId) openProject(chat.projectId);
                                                 else closeProject();
                                                 useLayoutStore.getState().setActiveView('chat');
                                                 pushViewRoute('chat');
@@ -827,16 +821,15 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                             </div>
                         ))}
 
-                        {filteredChats.length === 0 && (
+                        {filteredChats.length === 0 && !(showProjectsSection && !searchQuery.trim() && chatProjects.some(p => Boolean(p.archived) === (activeFilter.toLowerCase() === 'archive'))) && (
                             <div className={`py-8 flex flex-col items-center justify-center text-[var(--text-muted)] ${inFlyout ? 'px-2' : 'px-4'}`}>
                                 <Icons.MessageCircleWarning className="w-8 h-8 opacity-20 mb-3" />
-                                <span className="text-center text-[11px] font-medium uppercase tracking-wider opacity-60">
+                                <span className="text-center text-px-11 font-medium uppercase tracking-wider opacity-60">
                                     No active chats found
                                 </span>
                             </div>
                         )}
-                    </>
-                )}
+                </>
             </div>
 
             {/* Select Mode Bottom Action Bar */}
@@ -849,7 +842,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={selectAll}
-                                className="text-[10px] font-black text-[var(--text-muted)] hover:text-[var(--text-primary)] uppercase tracking-widest transition-colors cursor-pointer"
+                                className="text-px-10 font-black text-[var(--text-muted)] hover:text-[var(--text-primary)] uppercase tracking-widest transition-colors cursor-pointer"
                             >
                                 SELECT ALL
                             </button>
@@ -869,7 +862,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                 ));
                                 exitSelectMode();
                             }}
-                            className="flex items-center justify-center gap-2 py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center justify-center gap-2 py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-px-11 font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
                         >
                             <Icons.Archive className="w-3.5 h-3.5" />
                             ARCHIVE
@@ -879,7 +872,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                 setChats(prev => prev.filter(c => !selectedIds.has(c.id)));
                                 exitSelectMode();
                             }}
-                            className="flex items-center justify-center gap-2 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center justify-center gap-2 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-px-11 font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
                         >
                             <Icons.Trash2 className="w-3.5 h-3.5" />
                             DELETE
@@ -892,32 +885,200 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
     return (
         <>
+            {/* Two columns (owner, 2026-11-28): the icon rail is always shown, like the ChatGPT and
+                Codex desktop apps, so every view is one click away without a menu. The panel next to
+                it (chats, APIs, Toolkit, Automation) opens and closes; when it is closed, hovering
+                the rail's Search shows the same panel as a flyout. */}
             <div
-                className="flex flex-col h-full bg-[var(--bg-secondary)] overflow-hidden font-[family-name:var(--font-family)] select-none relative"
+                className={`flex h-full bg-[var(--bg-secondary)] overflow-hidden font-[family-name:var(--font-family)] select-none relative ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
                 style={{ fontFamily: 'var(--font-family)' }}
             >
-
-                {/* Sidebar Header: Section Title when expanded, Expand Toggle when collapsed */}
-                {sidebarCollapsed ? (
+                <div
+                    // Settings covers everything except this rail; any other rail click closes it first. The
+                    // Settings button itself toggles: open, and a second click closes.
+                    onClickCapture={(e) => {
+                        if ((e.target as HTMLElement).closest('[data-rail-settings]')) return;
+                        document.dispatchEvent(new CustomEvent('close-settings'));
+                    }}
+                    className={`w-[52px] shrink-0 flex flex-col h-full min-h-0 border-[var(--border-color)] ${sidebarCollapsed ? '' : sidebarPosition === 'right' ? 'border-l' : 'border-r'}`}
+                    style={{ borderStyle: 'var(--border-style)' }}
+                >
                     <div
                         onMouseEnter={() => setIsLogoHovered(true)}
                         onMouseLeave={() => setIsLogoHovered(false)}
-                        className="p-4 flex items-center justify-center"
+                        className="py-3 flex items-center justify-center"
                     >
-                        <div className="w-10 h-10 flex items-center justify-center select-none flex-shrink-0">
-                            <Tooltip disabled={!sidebarCollapsed} title="Expand Sidebar" position="right">
-                                {isLogoHovered ? (
+                        <div className="w-9 h-9 flex items-center justify-center select-none flex-shrink-0">
+                            <Tooltip disabled={!sidebarCollapsed} title="Open Sidebar" position="right">
+                                {sidebarCollapsed && isLogoHovered ? (
                                     <ExpandSidebarButton
                                         sidebarPosition={sidebarPosition}
                                         onClick={() => setSidebarCollapsed(false)}
                                     />
                                 ) : (
-                                    <CluaizLogo size={36} glow alt="Cluaiz Logo" />
+                                    <CluaizLogo size={30} glow alt="Cluaiz Logo" />
                                 )}
                             </Tooltip>
                         </div>
                     </div>
-                ) : (
+                    <div className="flex-1 flex flex-col justify-between items-center py-2 w-full min-h-0 select-none">
+                        {/* Top Action Icons */}
+                        <div className="flex flex-col items-center gap-2 w-full">
+                            {/* 1. New Chat Button */}
+                            <DockIconButton
+                                tooltip="New Chat"
+                                icon={Icons.Plus}
+                                onClick={() => {
+                                    useLayoutStore.getState().setActiveView('chat');
+                                    document.dispatchEvent(new CustomEvent('start-new-chat'));
+                                    setIsFlyoutOpen(false);
+                                }}
+                            />
+
+                            {/* 2. Search & Chats Flyout Trigger Button */}
+                            <div
+                                onMouseEnter={handleFlyoutOpen}
+                                onMouseLeave={handleFlyoutLeave}
+                                className="relative flex items-center justify-center"
+                            >
+                                <DockIconButton
+                                    tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Toolkit" : activeView === 'automation' ? "Automation navigation" : "Search & Chats"}
+                                    icon={Icons.Search}
+                                    isActive={!settingsOpen && isFlyoutOpen}
+                                    onClick={() => setIsFlyoutOpen(prev => !prev)}
+                                />
+                            </div>
+
+                            {/* 3. Open Workspace: hidden while CODE_WORKSPACE_ENABLED is false */}
+                            {CODE_WORKSPACE_ENABLED && (<>
+                            <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
+                            <DockIconButton
+                                tooltip="Open Workspace"
+                                icon={Icons.FolderGit2}
+                                onClick={() => {
+                                    useLayoutStore.getState().setActiveView('chat');
+                                    useProjectStore.getState().openWorkspace();
+                                    useLayoutStore.getState().setSplitPaneWidth(50);
+                                    setIsFlyoutOpen(false);
+                                }}
+                            />
+                            </>)}
+
+                            {/* Notebook is hidden from the sidebar for this release.
+                            <DockIconButton
+                                tooltip="Notebook"
+                                icon={Icons.NotebookPen}
+                                isActive={!settingsOpen && activeView === 'notebook'}
+                                onClick={() => {
+                                    useLayoutStore.getState().setActiveView('notebook');
+                                    pushViewRoute('notebook');
+                                    setIsFlyoutOpen(false);
+                                }}
+                            />
+                            */}
+
+                            {/* Library (Media & Files Hub) */}
+                            <DockIconButton
+                                tooltip="Library"
+                                icon={Icons.Image}
+                                isActive={!settingsOpen && activeView === 'library'}
+                                onClick={() => {
+                                    useLayoutStore.getState().setActiveView('library');
+                                    pushViewRoute('library');
+                                    setIsFlyoutOpen(false);
+                                }}
+                            />
+
+                            {releaseFeatures.automation && <DockIconButton
+                                tooltip="Automation"
+                                icon={Icons.Workflow}
+                                isActive={!settingsOpen && activeView === 'automation'}
+                                onClick={() => {
+                                    useLayoutStore.getState().setActiveView('automation');
+                                    pushViewRoute('automation');
+                                    setIsFlyoutOpen(false);
+                                }}
+                            />}
+
+                            {/* 6. APIs */}
+                            <div
+                                onMouseEnter={() => {
+                                    if (activeView === 'apis') {
+                                        handleFlyoutOpen();
+                                    }
+                                }}
+                                onMouseLeave={handleFlyoutLeave}
+                                className="relative flex items-center justify-center"
+                            >
+                                <DockIconButton
+                                    tooltip="APIs"
+                                    icon={Icons.Code2}
+                                    isActive={!settingsOpen && activeView === 'apis'}
+                                    onClick={() => {
+                                        const isCurrent = activeView === 'apis';
+                                        useLayoutStore.getState().setActiveView('apis');
+                                        document.dispatchEvent(new CustomEvent('open-apis'));
+                                        if (isCurrent) {
+                                            setIsFlyoutOpen(prev => !prev);
+                                        } else {
+                                            setIsFlyoutOpen(true);
+                                        }
+                                    }}
+                                />
+                            </div>
+
+                            {/* 7. Toolkit (Matches APIs behavior: default expanded, flyout on hover/click when collapsed) */}
+                            <div
+                                onMouseEnter={() => {
+                                    if (activeView === 'toolkit') {
+                                        handleFlyoutOpen();
+                                    }
+                                }}
+                                onMouseLeave={handleFlyoutLeave}
+                                className="relative flex items-center justify-center"
+                            >
+                                <DockIconButton
+                                    tooltip="Toolkit"
+                                    icon={Icons.Boxes}
+                                    isActive={!settingsOpen && activeView === 'toolkit'}
+                                    onClick={() => {
+                                        const isCurrent = activeView === 'toolkit';
+                                        useLayoutStore.getState().setActiveView('toolkit');
+                                        pushViewRoute('toolkit');
+                                        document.dispatchEvent(new CustomEvent('open-toolkit'));
+                                        if (isCurrent) {
+                                            setIsFlyoutOpen(prev => !prev);
+                                        } else {
+                                            // By default, switching to Toolkit opens the expanded sidebar
+                                            useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
+                                            setIsFlyoutOpen(false);
+                                        }
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Bottom Pinned Icon: Settings */}
+                        <div className="flex flex-col items-center gap-2 w-full pb-1">
+                            <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
+                            <AppUpdateNotice />
+                            <div data-rail-settings>
+                                <DockIconButton
+                                    tooltip={settingsOpen ? 'Close settings' : 'Settings'}
+                                    icon={Icons.Settings}
+                                    isActive={settingsOpen}
+                                    onClick={() => {
+                                        document.dispatchEvent(new CustomEvent(settingsOpen ? 'close-settings' : 'open-settings'));
+                                        setIsFlyoutOpen(false);
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {!sidebarCollapsed && (
+                <div className="flex-1 min-w-0 flex flex-col h-full min-h-0">
                     <div className="px-4 py-3 flex items-center justify-between">
                         {activeView === 'toolkit' && !toolkitShowHub ? (
                             <button
@@ -950,7 +1111,6 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     </button>
                                 </Tooltip>
                             )}
-                            <MenuButton onClick={(e) => onOpenLauncher(e)} />
                             <CloseSidebarButton
                                 sidebarPosition={sidebarPosition}
                                 onClick={() => {
@@ -963,165 +1123,9 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                             />
                         </div>
                     </div>
-                )}
-
-                {/* Chats Sub-Header: Title + Actions */}
-                {sidebarCollapsed ? (
-                    <div className="flex-1 flex flex-col justify-between items-center py-2 w-full min-h-0 select-none">
-                        {/* Top Action Icons */}
-                        <div className="flex flex-col items-center gap-2 w-full">
-                            {/* 1. New Chat Button */}
-                            <DockIconButton
-                                tooltip="New Chat"
-                                icon={Icons.Plus}
-                                onClick={() => {
-                                    useLayoutStore.getState().setActiveView('chat');
-                                    document.dispatchEvent(new CustomEvent('start-new-chat'));
-                                    setIsFlyoutOpen(false);
-                                }}
-                            />
-
-                            {/* 2. Search & Chats Flyout Trigger Button */}
-                            <div
-                                onMouseEnter={handleFlyoutOpen}
-                                onMouseLeave={handleFlyoutLeave}
-                                className="relative flex items-center justify-center"
-                            >
-                                <DockIconButton
-                                    tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Toolkit" : activeView === 'automation' ? "Automation navigation" : "Search & Chats"}
-                                    icon={Icons.Search}
-                                    isActive={isFlyoutOpen}
-                                    onClick={() => setIsFlyoutOpen(prev => !prev)}
-                                />
-                            </div>
-
-                            {/* 3. Open Workspace: hidden while CODE_WORKSPACE_ENABLED is false */}
-                            {CODE_WORKSPACE_ENABLED && (<>
-                            <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
-                            <DockIconButton
-                                tooltip="Open Workspace"
-                                icon={Icons.FolderGit2}
-                                onClick={() => {
-                                    useLayoutStore.getState().setActiveView('chat');
-                                    useProjectStore.getState().openWorkspace();
-                                    useLayoutStore.getState().setSplitPaneWidth(50);
-                                    setIsFlyoutOpen(false);
-                                }}
-                            />
-                            </>)}
-
-                            {/* Notebook is hidden from the sidebar for this release.
-                            <DockIconButton
-                                tooltip="Notebook"
-                                icon={Icons.NotebookPen}
-                                isActive={activeView === 'notebook'}
-                                onClick={() => {
-                                    useLayoutStore.getState().setActiveView('notebook');
-                                    pushViewRoute('notebook');
-                                    setIsFlyoutOpen(false);
-                                }}
-                            />
-                            */}
-
-                            {/* Library (Media & Files Hub) */}
-                            <DockIconButton
-                                tooltip="Library"
-                                icon={Icons.FolderArchive}
-                                isActive={activeView === 'library'}
-                                onClick={() => {
-                                    useLayoutStore.getState().setActiveView('library');
-                                    pushViewRoute('library');
-                                    setIsFlyoutOpen(false);
-                                }}
-                            />
-
-                            {releaseFeatures.automation && <DockIconButton
-                                tooltip="Automation"
-                                icon={Icons.Workflow}
-                                isActive={activeView === 'automation'}
-                                onClick={() => {
-                                    useLayoutStore.getState().setActiveView('automation');
-                                    pushViewRoute('automation');
-                                    setIsFlyoutOpen(false);
-                                }}
-                            />}
-
-                            {/* 6. APIs */}
-                            <div
-                                onMouseEnter={() => {
-                                    if (activeView === 'apis') {
-                                        handleFlyoutOpen();
-                                    }
-                                }}
-                                onMouseLeave={handleFlyoutLeave}
-                                className="relative flex items-center justify-center"
-                            >
-                                <DockIconButton
-                                    tooltip="APIs"
-                                    icon={Icons.Code2}
-                                    isActive={activeView === 'apis'}
-                                    onClick={() => {
-                                        const isCurrent = activeView === 'apis';
-                                        useLayoutStore.getState().setActiveView('apis');
-                                        document.dispatchEvent(new CustomEvent('open-apis'));
-                                        if (isCurrent) {
-                                            setIsFlyoutOpen(prev => !prev);
-                                        } else {
-                                            setIsFlyoutOpen(true);
-                                        }
-                                    }}
-                                />
-                            </div>
-
-                            {/* 7. Toolkit (Matches APIs behavior: default expanded, flyout on hover/click when collapsed) */}
-                            <div
-                                onMouseEnter={() => {
-                                    if (activeView === 'toolkit') {
-                                        handleFlyoutOpen();
-                                    }
-                                }}
-                                onMouseLeave={handleFlyoutLeave}
-                                className="relative flex items-center justify-center"
-                            >
-                                <DockIconButton
-                                    tooltip="Toolkit"
-                                    icon={Icons.Boxes}
-                                    isActive={activeView === 'toolkit'}
-                                    onClick={() => {
-                                        const isCurrent = activeView === 'toolkit';
-                                        useLayoutStore.getState().setActiveView('toolkit');
-                                        pushViewRoute('toolkit');
-                                        document.dispatchEvent(new CustomEvent('open-toolkit'));
-                                        if (isCurrent) {
-                                            setIsFlyoutOpen(prev => !prev);
-                                        } else {
-                                            // By default, switching to Toolkit opens the expanded sidebar
-                                            useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
-                                            setIsFlyoutOpen(false);
-                                        }
-                                    }}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Bottom Pinned Icon: Settings */}
-                        <div className="flex flex-col items-center gap-2 w-full pb-1">
-                            <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
-                            <AppUpdateNotice />
-                            <DockIconButton
-                                tooltip="Settings"
-                                icon={Icons.Settings}
-                                onClick={() => {
-                                    document.dispatchEvent(new CustomEvent('open-settings', { detail: { tab: 'general' } }));
-                                    setIsFlyoutOpen(false);
-                                }}
-                            />
-                        </div>
-                    </div>
-                ) : null}
 
                 {/* Search & List Body (Chats, APIs, or Toolkit) */}
-                {!sidebarCollapsed && (
+                {(
                     activeView === 'apis' ? (
                         <div className="flex-1 overflow-hidden flex flex-col min-h-0">
                             <ApiSidebar />
@@ -1136,7 +1140,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         renderChatDirectory(false)
                     )
                 )}
-
+                </div>
+                )}
             </div>
 
             {/* 🖱️ Context menu + 🏷️ LabelModal — portaled to body to escape overflow:hidden */}
@@ -1184,7 +1189,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         chatId={contextMenu?.chatId || ''}
                         projects={chatProjects}
                         currentProjectId={contextMenu?.chatId ? sessions[contextMenu.chatId]?.projectId : undefined}
-                        onMoveToProject={(projectId) => {
+                        onMoveToProject={!PROJECTS_ENABLED ? undefined : (projectId) => {
                             if (contextMenu?.chatId) {
                                 updateSession(contextMenu.chatId, (c) => ({ ...c, projectId }));
                             }
@@ -1210,10 +1215,10 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                             ref={flyoutRef}
                             onMouseEnter={handleFlyoutOpen}
                             onMouseLeave={handleFlyoutLeave}
-                            className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-[0_16px_50px_rgba(0,0,0,0.5)] z-[9999] flex flex-col overflow-hidden backdrop-blur-2xl animate-fade-in"
+                            className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] z-[9999] flex flex-col overflow-hidden backdrop-blur-2xl animate-fade-in"
                             style={{
-                                left: sidebarPosition === 'left' ? '72px' : 'auto',
-                                right: sidebarPosition === 'right' ? '72px' : 'auto',
+                                left: sidebarPosition === 'left' ? '60px' : 'auto',
+                                right: sidebarPosition === 'right' ? '60px' : 'auto',
                                 borderStyle: 'var(--border-style)'
                             }}
                         >
@@ -1235,7 +1240,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                             {activeView === 'apis' ? 'APIs' : activeView === 'toolkit' ? 'Toolkit' : activeView === 'automation' ? 'Automation' : 'Chats'}
                                         </h3>
                                     )}
-                                    {activeView !== 'automation' && <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                                    {activeView !== 'automation' && <span className="text-px-10 px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                         {activeView === 'apis' || activeView === 'toolkit' ? '' : filteredChats.length}
                                     </span>}
                                 </div>

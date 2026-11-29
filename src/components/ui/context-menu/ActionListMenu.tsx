@@ -54,30 +54,30 @@ export function ActionListMenu({ x, y, isOpen, title, actions, onAction, onClose
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: -10 }}
                 style={{ position: 'fixed', top, left, zIndex: 99999 }}
-                className="w-56 bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5"
+                className="w-56 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex items-center justify-between px-4 py-2 mb-1 border-b border-white/5">
-                    <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-tighter truncate">{title}</span>
-                    <button onClick={onClose} className="text-neutral-500 hover:text-neutral-300 transition-colors cursor-pointer">
+                <div className="flex items-center justify-between px-4 py-2 mb-1 border-b border-[var(--border-color)]">
+                    <span className="text-px-10 font-bold text-[var(--text-secondary)] uppercase tracking-tighter truncate">{title}</span>
+                    <button onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
                         <AnimatedX size={14} animateOnHover />
                     </button>
                 </div>
 
                 {actions.map(act => (
                     <React.Fragment key={act.id}>
-                        {act.divider && <div className="h-[1px] bg-white/5 mx-3 my-1" />}
+                        {act.divider && <div className="h-[1px] bg-[var(--text-primary)]/5 mx-3 my-1" />}
                         <button
                             disabled={act.disabled}
                             onClick={() => { onAction(act.id); onClose(); }}
                             className={cn(
-                                "w-full flex items-center gap-3.5 px-4 py-2.5 text-[13px] font-medium transition-all text-neutral-300 hover:bg-white/5 hover:text-white group text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+                                "w-full flex items-center gap-3.5 px-4 py-2.5 text-px-13 font-medium transition-all text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 hover:text-[var(--text-primary)] group text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
                                 act.color
                             )}
                         >
                             <act.icon size={16} className={cn("opacity-70 group-hover:opacity-100 transition-opacity", act.color)} />
                             <span className="flex-1 truncate">{act.label}</span>
-                            {act.hint && <span className="text-[10px] font-mono text-neutral-500">{act.hint}</span>}
+                            {act.hint && <span className="text-px-10 font-mono text-[var(--text-muted)]">{act.hint}</span>}
                         </button>
                     </React.Fragment>
                 ))}

@@ -7,7 +7,7 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { useCatalogue } from './useCatalogue';
-import { ArrowLeft } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { MultiLevelDropdown } from '../../components/ui/dropdown';
 import { CatalogueChips, CatalogueHero, CatalogueImageFilters, CatalogueHeroImage, CatalogueTags, CatalogueToolbar } from './CatalogueUI';
 import {
@@ -23,6 +23,7 @@ import { downloadPercent, useModelDownloadStore } from './modelDownloadStore';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { getSystemHardwareProfile, calculateModelHardwareScore, type CachedHardwareProfile } from './hardwareRecommendation';
+const { ArrowLeft } = AnimatedIcons;
 
 const resumeDownload: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeModelDownload>>>>[1] =
   (_target, id, signal, observer) => resumeModelDownload(id, signal, observer);

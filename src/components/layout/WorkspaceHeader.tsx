@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
+const { ArrowLeft } = AnimatedIcons;
 
 interface WorkspaceHeaderProps {
     icon: React.ComponentType<{ className?: string }>;
@@ -36,11 +37,11 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ icon: Icon, ti
                     <div>
                         <div className="flex items-center gap-2">
                             <h1 className="text-sm font-bold text-[var(--text-primary)] tracking-tight">{title}</h1>
-                            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 uppercase tracking-wider">
+                            <span className="text-px-10 font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 uppercase tracking-wider">
                                 Workspace
                             </span>
                         </div>
-                        <p className="text-[11px] text-[var(--text-muted)] line-clamp-1">{description}</p>
+                        <p className="text-px-11 text-[var(--text-muted)] line-clamp-1">{description}</p>
                     </div>
                 </div>
             </div>

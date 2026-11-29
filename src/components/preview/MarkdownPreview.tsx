@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, Code, BookOpen, Sparkles } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { MarkdownRenderer } from '../ui/MarkdownRenderer';
 import { CodeEditor } from '../ui/CodeEditor/CodeEditor';
+const { Eye, Code, BookOpen, Sparkles } = AnimatedIcons;
 
 interface MarkdownPreviewProps {
     filePath?: string;
@@ -81,7 +82,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
                 <div className="flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-[var(--accent-color)]" />
                     <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[250px]">{fileName}</span>
-                    <span className="text-[10px] font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1.5 py-0.5 rounded border border-[var(--accent-color)]/20">
+                    <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1.5 py-0.5 rounded border border-[var(--accent-color)]/20">
                         {viewMode === 'preview' ? 'Preview' : 'Code'}
                     </span>
                 </div>

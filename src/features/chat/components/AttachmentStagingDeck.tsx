@@ -1,9 +1,10 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { FileIcon } from 'react-material-icon-theme';
 import { openAttachmentInWorkspace } from '../utils/workspaceAttachmentOpener';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import type { LibraryAsset } from '../../library/types';
+const { ChevronLeft, ChevronRight, X, FileCode, Video, Image: ImageIcon, Music, CornerDownRight } = AnimatedIcons;
 
 export interface StagedAttachment {
     id: string;
@@ -68,8 +69,8 @@ const renderCardBody = (item: {
                     }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-2.5 pointer-events-none">
-                    <span className="text-[10.5px] font-semibold text-white truncate leading-snug drop-shadow-sm">{item.name}</span>
-                    <span className="text-[9px] text-white/80 font-mono mt-0.5">{formatBytes(item.size)}</span>
+                    <span className="text-px-10.5 font-semibold text-white truncate leading-snug drop-shadow-sm">{item.name}</span>
+                    <span className="text-px-9 text-white/80 font-mono mt-0.5">{formatBytes(item.size)}</span>
                 </div>
             </div>
         );
@@ -80,10 +81,10 @@ const renderCardBody = (item: {
         return (
             <div className="w-full h-full flex flex-col justify-between p-2.5 text-left relative overflow-hidden bg-[var(--bg-secondary)]">
                 <div>
-                    <div className="text-[10.5px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
+                    <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="text-[9px] text-[var(--text-muted)] mt-1 font-mono">
+                    <div className="text-px-9 text-[var(--text-muted)] mt-1 font-mono">
                         {formatBytes(item.size)}
                     </div>
                 </div>
@@ -92,7 +93,7 @@ const renderCardBody = (item: {
                         <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                             <FileIcon fileName={item.name} fileExtension={ext.toLowerCase() || 'mp4'} languageId="video" size={15} />
                         </span>
-                        <span className="text-[8.5px] font-mono font-bold tracking-wider text-indigo-300 uppercase">
+                        <span className="text-px-8.5 font-mono font-bold tracking-wider text-indigo-300 uppercase">
                             VIDEO
                         </span>
                     </div>
@@ -107,10 +108,10 @@ const renderCardBody = (item: {
         return (
             <div className="w-full h-full flex flex-col justify-between p-2.5 text-left relative overflow-hidden bg-[var(--bg-secondary)]">
                 <div>
-                    <div className="text-[10.5px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
+                    <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="text-[9px] text-[var(--text-muted)] mt-1 font-mono">
+                    <div className="text-px-9 text-[var(--text-muted)] mt-1 font-mono">
                         {formatBytes(item.size)}
                     </div>
                 </div>
@@ -119,7 +120,7 @@ const renderCardBody = (item: {
                         <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                             <FileIcon fileName={item.name} fileExtension={ext.toLowerCase() || 'mp3'} languageId="audio" size={15} />
                         </span>
-                        <span className="text-[8.5px] font-mono font-bold tracking-wider text-amber-200 uppercase">
+                        <span className="text-px-8.5 font-mono font-bold tracking-wider text-amber-200 uppercase">
                             AUDIO
                         </span>
                     </div>
@@ -134,10 +135,10 @@ const renderCardBody = (item: {
         return (
             <div className="w-full h-full flex flex-col justify-between p-2.5 text-left relative overflow-hidden bg-[var(--bg-secondary)]">
                 <div>
-                    <div className="text-[10.5px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-3 break-words" title={item.name}>
+                    <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-3 break-words" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="text-[9px] text-[var(--text-muted)] mt-1.5 font-mono">
+                    <div className="text-px-9 text-[var(--text-muted)] mt-1.5 font-mono">
                         {item.lineCount || 1} lines
                     </div>
                 </div>
@@ -146,7 +147,7 @@ const renderCardBody = (item: {
                         <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                             <FileIcon fileName="snippet.txt" fileExtension="txt" languageId="text" size={15} />
                         </span>
-                        <span className="text-[8.5px] font-mono font-bold tracking-wider text-[var(--text-primary)] uppercase">
+                        <span className="text-px-8.5 font-mono font-bold tracking-wider text-[var(--text-primary)] uppercase">
                             SNIPPET
                         </span>
                     </div>
@@ -173,10 +174,10 @@ const renderCardBody = (item: {
     return (
         <div className="w-full h-full flex flex-col justify-between p-2.5 text-left relative overflow-hidden bg-[var(--bg-secondary)]">
             <div>
-                <div className="text-[10.5px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
+                <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
                     {item.name}
                 </div>
-                <div className="text-[9px] text-[var(--text-muted)] mt-1 font-mono">
+                <div className="text-px-9 text-[var(--text-muted)] mt-1 font-mono">
                     {formatBytes(item.size)}
                 </div>
             </div>
@@ -200,7 +201,7 @@ const renderCardBody = (item: {
                             size={15}
                         />
                     </span>
-                    <span className={`text-[8.5px] font-mono font-bold tracking-wider uppercase ${badgeColor}`}>
+                    <span className={`text-px-8.5 font-mono font-bold tracking-wider uppercase ${badgeColor}`}>
                         {ext}
                     </span>
                 </div>
@@ -297,13 +298,13 @@ export const AttachmentCard: React.FC<{
                     <div className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[220px]" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="flex items-center justify-center gap-2 text-[10px] text-[var(--text-muted)] mt-1">
+                    <div className="flex items-center justify-center gap-2 text-px-10 text-[var(--text-muted)] mt-1">
                         <span className="font-mono">{formatBytes(item.size)}</span>
-                        <span className="text-[9px] font-mono uppercase bg-[var(--bg-secondary)] border border-[var(--border-color)] px-1 rounded text-[var(--accent-color)] font-bold">
+                        <span className="text-px-9 font-mono uppercase bg-[var(--bg-secondary)] border border-[var(--border-color)] px-1 rounded text-[var(--accent-color)] font-bold">
                             {getFileExt(item.name, item.type).toUpperCase() || 'FILE'}
                         </span>
                         {item.isPastedText && (
-                            <span className="text-[9px] text-[var(--text-muted)] font-medium">
+                            <span className="text-px-9 text-[var(--text-muted)] font-medium">
                                 · {item.lineCount || 1} lines
                             </span>
                         )}

@@ -3,7 +3,7 @@ import { toast } from '../../../components/ui/toast';
 import type { Dispatch, SetStateAction } from 'react';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
-import { buildProjectContextParts, useChatProjectsStore } from '../../../store/chat/useChatProjectsStore';
+import { buildProjectContextParts, useChatProjectsStore, PROJECTS_ENABLED } from '../../../store/chat/useChatProjectsStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { inferChatTopicAndEmoji } from '../../../utils/topicProber';
 import { errorMessage } from '../../../api/client/errors';
@@ -12,6 +12,8 @@ import type { useChatTelemetry } from './useChatTelemetry';
 import { soundManager } from '../../../services/sound/soundManager';
 import { receiveChatApproval } from '../approvals';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
+import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
+import { appendChatLoadActivity } from '../utils/chatLoadActivity';
 
 type Reply = { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
 interface SendState {
@@ -49,7 +51,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         }
 
         if (!sessionId) {
-            const activeProjectId = isIncognito ? undefined : (useChatProjectsStore.getState().activeProjectId || undefined);
+            const activeProjectId = isIncognito || !PROJECTS_ENABLED ? undefined : (useChatProjectsStore.getState().activeProjectId || undefined);
             sessionId = store.createNewSession(isIncognito ? 'Temporary Chat' : undefined, {
                 incognito: isIncognito,
                 projectId: activeProjectId,
@@ -121,7 +123,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             if (assistantIndex >= 0) current.updateMessage(sessionId, assistantIndex, message => ({
                 ...message, finishReason: 'error', time: timeStr,
                 ...(thinkingDurationSec && !message.thinkingDuration ? { thinkingDuration: thinkingDurationSec } : {}),
-                ...(message.modelLoad ? { modelLoad: { ...message.modelLoad, status: 'failed' } } : {}),
+                ...(message.modelLoad?.status === 'loading' ? { modelLoad: { ...message.modelLoad, status: 'interrupted' } } : {}),
                 text: `${message.text ? `${message.text}\n\n` : ''}Request failed: ${detail}`
             }));
             current.finalizeAssistantMessage(sessionId);
@@ -132,6 +134,15 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         setReplyingTo(null);
         soundManager.playSend();
 
+        const unsubscribeLoad = modelProvider === 'local' && currentModelName
+            ? useSystemEventsStore.subscribe((state, previous) => {
+                if (state.loadEvents === previous.loadEvents || !state.loadEvents.some(event => event.data.model === currentModelName)) return;
+                updateAssistant(message => {
+                    const modelLoad = appendChatLoadActivity(message.modelLoad, currentModelName, state.loadEvents);
+                    return modelLoad === message.modelLoad ? message : { ...message, modelLoad };
+                });
+            })
+            : undefined;
         try {
             startStreaming();
             useChatStore.getState().setStreamingSession(sessionId);
@@ -145,7 +156,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const currentSession = useChatStore.getState().sessions[sessionId];
             const contextMessages = selectChatContext(currentSession?.messages || []);
             const baseMessages = buildChatHistory(contextMessages);
-            const activeProject = currentSession?.projectId
+            const activeProject = PROJECTS_ENABLED && currentSession?.projectId
                 ? useChatProjectsStore.getState().projects[currentSession.projectId]
                 : undefined;
             const projectContext = buildProjectContextParts(activeProject);
@@ -339,6 +350,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         } catch (error) {
             failRequest(errorMessage(error));
         } finally {
+            unsubscribeLoad?.();
             const finalStats = endStreaming();
             if (thinkingStartTime !== null && thinkingDurationSec === undefined) {
                 thinkingDurationSec = ((performance.now() - thinkingStartTime) / 1000).toFixed(1);
@@ -365,7 +377,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                             ...(!m.time ? { time: timeStr } : {}),
                             ...(thinkingDurationSec && !m.thinkingDuration ? { thinkingDuration: thinkingDurationSec } : {}),
                             ...(m.modelLoad && m.modelLoad.status === 'loading'
-                                ? { modelLoad: m.modelLoad.steps.length > 0 ? { ...m.modelLoad, status: 'loaded', percent: undefined } : undefined }
+                                ? { modelLoad: m.modelLoad.steps.length > 0 ? { ...m.modelLoad, status: 'interrupted', percent: undefined } : undefined }
                                 : {}),
                         }));
                         currentStore.finalizeAssistantMessage(sessionId);

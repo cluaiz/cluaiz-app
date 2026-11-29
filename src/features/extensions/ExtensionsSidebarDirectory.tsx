@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Blocks, Search } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Input } from '../../components/ui/Input';
 import { workspaceExtensions } from '../../extensions/bundled';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { DirectoryRow } from './DirectoryRow';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
+const { Blocks, Search } = AnimatedIcons;
 
 /**
  * Sidebar of Toolkit → App Extensions, as the other sections' sidebars: search and the extensions
@@ -48,9 +49,9 @@ export function ExtensionsSidebarDirectory() {
                     {text ? <>No extensions match &ldquo;{query}&rdquo;</> : 'No extensions yet.'}
                 </p>}
             </div>
-            <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+            <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
                 <span>{workspaceExtensions.list().length} bundled</span>
-                <span className="text-[10px] font-mono">{installed.length} imported</span>
+                <span className="text-px-10 font-mono">{installed.length} imported</span>
             </div>
         </div>
     );

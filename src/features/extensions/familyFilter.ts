@@ -1,4 +1,4 @@
-import { Boxes, FileBox, HardDrive } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { PublicModel } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import type { MultiLevelCategory } from '../../components/ui/dropdown';
@@ -6,6 +6,7 @@ import { isModelInstalled } from './catalogueView';
 import { KIND_LABELS } from './cloudModelView';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
+const { Boxes, FileBox, HardDrive } = AnimatedIcons;
 
 /** The catalogue's tasks (Hugging Face pipeline tags) behind each model type, in menu order */
 const TYPE_TASKS: Record<string, RegExp> = {

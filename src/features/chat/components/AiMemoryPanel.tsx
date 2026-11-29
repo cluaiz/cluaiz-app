@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Brain, Pin, RefreshCw, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -8,6 +8,7 @@ import { AlertBanner } from '../../../components/ui/AlertBanner';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '../../../components/ui/dropdown/CustomDropdown';
 import { NOTE_TEXT_MAX_BYTES, isCurrentNote, noteTextBytes, type NoteScope } from '../../../api/engine/notes';
 import { useAiMemory } from '../hooks/useAiMemory';
+const { Brain, Pin, RefreshCw, X } = AnimatedIcons;
 
 interface Props { open: boolean; onClose: () => void; chatId?: string | null; workspacePath?: string; privateChat?: boolean }
 
@@ -78,7 +79,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                                     options={[...(chatId ? [{ value: 'chat', label: 'This chat' }] : []), { value: 'workspace', label: 'This workspace' }, { value: 'global', label: 'All chats (global)' }]} /></div>
                                 <Button type="submit" size="sm" disabled={!writable || bytes === 0 || bytes > NOTE_TEXT_MAX_BYTES}>{memory.pending ? 'Saving…' : 'Save note'}</Button>
                             </div>
-                            <p className={'text-[11px] ' + (bytes > NOTE_TEXT_MAX_BYTES ? 'text-red-500' : 'text-[var(--text-muted)]')}>{bytes} / {NOTE_TEXT_MAX_BYTES} UTF-8 bytes. Your note is confirmed on save.</p>
+                            <p className={'text-px-11 ' + (bytes > NOTE_TEXT_MAX_BYTES ? 'text-red-500' : 'text-[var(--text-muted)]')}>{bytes} / {NOTE_TEXT_MAX_BYTES} UTF-8 bytes. Your note is confirmed on save.</p>
                             {scope === 'global' && <p className="text-xs text-[var(--text-secondary)]">This fact can apply across chats and workspaces on this Engine.</p>}
                         </form>
                         <div className="space-y-2">
@@ -98,7 +99,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                                 return <li key={item.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3" data-note-id={item.id}>
                                     <div className="mb-2 flex flex-wrap items-center gap-1.5"><Badge variant="outline">{item.status === 'invalidated' ? 'Inactive' : item.status}</Badge><Badge variant="secondary">{item.scope}</Badge>{item.pinned && <Badge variant="outline"><Pin size={11} /> Pinned</Badge>}</div>
                                     <p className="whitespace-pre-wrap break-words">{item.text}</p>
-                                    <p className="mt-2 text-[11px] text-[var(--text-muted)]">By {item.by} · {new Date(item.updated_at).toLocaleString()}</p>
+                                    <p className="mt-2 text-px-11 text-[var(--text-muted)]">By {item.by} · {new Date(item.updated_at).toLocaleString()}</p>
                                     <details className="mt-2 text-xs text-[var(--text-secondary)]"><summary className="cursor-pointer">Source and record details</summary>
                                         <p className="break-all">ID: {item.id} · Owner: {item.owner || 'All applicable scopes'}</p>
                                         <p>Valid from: {item.valid_from}</p>{item.invalid_at && <p>Inactive since: {item.invalid_at}</p>}

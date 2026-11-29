@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bookmark, FileText } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { FileIcon } from 'react-material-icon-theme';
 import { getFileExtension, extractBaseName } from '../../utils/filePath';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
+const { Bookmark, FileText } = AnimatedIcons;
 
 export function stripMarkdown(text: string): string {
     if (!text) return '';
@@ -182,7 +183,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                     animate={{ opacity: 1, scale: 1, x: 0, y: usePortal ? '-50%' : 0 }}
                     exit={{ opacity: 0, scale: 0.95, x: position === 'right' ? -4 : 0, y: usePortal ? '-50%' : 0 }}
                     transition={{ duration: 0.1, ease: 'easeOut' }}
-                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-2.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
+                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-2.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
                     style={usePortal && coords ? {
                         top: coords.top,
                         left: coords.left,
@@ -209,7 +210,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="flex-1 min-w-0">
                                         {cleanUser && (
-                                            <p className="text-[12px] font-medium text-white truncate leading-snug">
+                                            <p className="text-px-12 font-medium text-[var(--text-primary)] truncate leading-snug">
                                                 {cleanUser}
                                             </p>
                                         )}
@@ -224,7 +225,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                             className={`-mr-1 -mt-0.5 p-1 rounded transition-colors cursor-default shrink-0 ${
                                                 isBookmarked
                                                     ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/15'
-                                                    : 'text-zinc-500 hover:text-white hover:bg-white/10'
+                                                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/10'
                                             }`}
                                         >
                                             <Bookmark size={12} className={isBookmarked ? "fill-current" : ""} />
@@ -232,7 +233,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                     )}
                                 </div>
                                 {cleanAi && (
-                                    <p className={`text-[11.5px] leading-relaxed text-zinc-300 line-clamp-2 ${cleanUser ? 'pt-1.5 border-t border-white/10 mt-1' : ''}`}>
+                                    <p className={`text-px-11.5 leading-relaxed text-[var(--text-primary)] line-clamp-2 ${cleanUser ? 'pt-1.5 border-t border-[var(--border-color)] mt-1' : ''}`}>
                                         {cleanAi}
                                     </p>
                                 )}
@@ -240,20 +241,20 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                         ) : (
                             /* Standard File / Document preview */
                             <>
-                                <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-white/10">
+                                <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[var(--border-color)]">
                                     <div className="flex items-center gap-1.5 min-w-0 pr-1">
                                         {filePath ? (
                                             <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
                                                 <FileIcon fileName={displayName} fileExtension={ext} size={13} />
                                             </span>
                                         ) : (
-                                            <FileText size={13} className="text-zinc-400 shrink-0" />
+                                            <FileText size={13} className="text-[var(--text-secondary)] shrink-0" />
                                         )}
-                                        <span className="text-[11.5px] font-mono font-bold text-white truncate">
+                                        <span className="text-px-11.5 font-mono font-bold text-[var(--text-primary)] truncate">
                                             {displayName}
                                         </span>
                                         {lineRange && (
-                                            <span className="text-[9px] font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1 py-0.2 rounded font-semibold shrink-0">
+                                            <span className="text-px-9 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1 py-0.2 rounded font-semibold shrink-0">
                                                 {lineRange}
                                             </span>
                                         )}
@@ -266,34 +267,34 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                                 onOpenInEditor();
                                                 setIsOpen(false);
                                             }}
-                                            className="text-[10px] font-mono text-zinc-400 hover:text-white px-1.5 py-0.5 rounded hover:bg-white/10 transition-colors"
+                                            className="text-px-10 font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-1.5 py-0.5 rounded hover:bg-[var(--text-primary)]/10 transition-colors"
                                         >
                                             Open
                                         </button>
                                     ) : (
-                                        <Bookmark size={13} className="text-zinc-400 shrink-0 fill-current/20" />
+                                        <Bookmark size={13} className="text-[var(--text-secondary)] shrink-0 fill-current/20" />
                                     )}
                                 </div>
 
                                 {stepBadge && (
-                                    <div className="mb-2 text-[10.5px] font-mono font-semibold text-[var(--accent-color)] tracking-wide truncate">
+                                    <div className="mb-2 text-px-10.5 font-mono font-semibold text-[var(--accent-color)] tracking-wide truncate">
                                         {stepBadge}
                                     </div>
                                 )}
 
                                 {isLoading ? (
                                     <div className="space-y-2 py-2 animate-pulse">
-                                        <div className="h-2.5 w-3/4 rounded-full bg-white/10" />
-                                        <div className="h-2.5 w-full rounded-full bg-white/10" />
-                                        <div className="h-2.5 w-5/6 rounded-full bg-white/10" />
-                                        <div className="h-2.5 w-1/3 rounded-full bg-white/10" />
+                                        <div className="h-2.5 w-3/4 rounded-full bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-full rounded-full bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-5/6 rounded-full bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-1/3 rounded-full bg-[var(--text-primary)]/10" />
                                     </div>
                                 ) : content ? (
-                                    <div className="text-[11px] leading-relaxed text-zinc-300 font-mono line-clamp-3">
+                                    <div className="text-px-11 leading-relaxed text-[var(--text-primary)] font-mono line-clamp-3">
                                         {content}
                                     </div>
                                 ) : (
-                                    <div className="text-[11px] text-zinc-400 italic font-mono">
+                                    <div className="text-px-11 text-[var(--text-secondary)] italic font-mono">
                                         {filePath || 'No preview available'}
                                     </div>
                                 )}

@@ -19,3 +19,8 @@ declare module 'lottie-react' {
 
     export function useLottie(options: any): any;
 }
+
+declare module '*.css?inline' {
+    const css: string;
+    export default css;
+}

@@ -39,7 +39,7 @@ return <>
                                         <div className="text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors">
                                             {item.icon}
                                         </div>
-                                        <span className="text-[10px] font-mono text-[var(--text-muted)]">{item.label}</span>
+                                        <span className="text-px-10 font-mono text-[var(--text-muted)]">{item.label}</span>
                                     </div>
                                 ))}
                             </div>

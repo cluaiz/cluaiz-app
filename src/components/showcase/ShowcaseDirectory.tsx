@@ -1,8 +1,10 @@
-import { Search, Palette, X, Box, Type, Maximize2 } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
+
 import Logo3D from '../ui/Logo3D';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { COMPONENT_GROUPS } from './catalog';
 import { filterGroups, useShowcaseSelection } from './selection';
+const { Search, Palette, X, Box, Type, Maximize2 } = AnimatedIcons;
 
 /** The design system's directory: search and the component list (beside the stage, or in the Toolkit sidebar) */
 export function ShowcaseDirectory({ className = '' }: { className?: string }) {
@@ -25,10 +27,10 @@ export function ShowcaseDirectory({ className = '' }: { className?: string }) {
                                 <span className="text-xs font-black uppercase tracking-wider text-[var(--text-primary)] block">
                                     Cluaiz Design System
                                 </span>
-                                <span className="text-[10px] text-[var(--text-muted)] font-mono">Component reference</span>
+                                <span className="text-px-10 text-[var(--text-muted)] font-mono">Component reference</span>
                             </div>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--accent-color)]/15 text-[var(--accent-color)] font-bold">
+                        <span className="text-px-10 font-mono px-2 py-0.5 rounded-full bg-[var(--accent-color)]/15 text-[var(--accent-color)] font-bold">
                             {COMPONENT_GROUPS.flatMap(group => group.items).length} components
                         </span>
                     </div>
@@ -58,9 +60,9 @@ export function ShowcaseDirectory({ className = '' }: { className?: string }) {
                 <div className="flex-1 overflow-y-auto p-3 space-y-5 scrollbar-thin">
                     {filteredGroups.map((grp) => (
                         <div key={grp.group} className="space-y-1">
-                            <div className="px-2 pb-1 text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
+                            <div className="px-2 pb-1 text-px-10 font-black uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
                                 <span>{grp.group}</span>
-                                <span className="text-[9px] font-mono opacity-60">{grp.items.length}</span>
+                                <span className="text-px-9 font-mono opacity-60">{grp.items.length}</span>
                             </div>
 
                             <div className="space-y-0.5">
@@ -89,7 +91,7 @@ export function ShowcaseDirectory({ className = '' }: { className?: string }) {
                                             </div>
 
                                             {item.tag && (
-                                                <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded border ${isSelected
+                                                <span className={`text-px-9 font-mono px-1.5 py-0.2 rounded border ${isSelected
                                                     ? 'bg-black/10 border-current/20 text-[var(--accent-contrast)]'
                                                     : 'bg-[var(--bg-secondary)] border-[var(--border-color)] text-[var(--text-muted)]'
                                                     }`}>
@@ -105,14 +107,14 @@ export function ShowcaseDirectory({ className = '' }: { className?: string }) {
                 </div>
 
                 {/* Sidebar Footer Theme Status & Quick Switch */}
-                <div className="p-3 border-t border-[var(--border-color)] bg-[var(--bg-primary)]/50 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <div className="p-3 border-t border-[var(--border-color)] bg-[var(--bg-primary)]/50 flex items-center justify-between text-px-11 text-[var(--text-muted)]">
                     <div className="flex items-center gap-1.5">
                         <Palette className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                         <span className="capitalize font-medium">{theme} Mode</span>
                     </div>
                     <button
                         onClick={() => setSelectedId('themestudio')}
-                        className="px-2 py-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[10px] text-[var(--accent-color)] hover:bg-[var(--accent-color)]/10 transition-colors"
+                        className="px-2 py-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-color)] text-px-10 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/10 transition-colors"
                     >
                         Tweak
                     </button>

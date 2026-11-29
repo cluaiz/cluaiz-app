@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { SlidersHorizontal, ChevronRight, ChevronDown, Check, X, type LucideIcon } from 'lucide-react';
+import type { IconComponent as LucideIcon } from '../../animate-ui/icons';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { Button } from '../Button';
+const { SlidersHorizontal, ChevronRight, ChevronDown, Check, X } = AnimatedIcons;
 
 export interface MultiLevelOption {
   value: string;
@@ -151,7 +153,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
         <SlidersHorizontal size={14} />
         {!iconOnly && <span className="font-medium">{triggerLabel}</span>}
         {activeCount > 0 && (
-          <span className={`h-4 px-1 rounded-full bg-[var(--accent-color)] text-[var(--bg-primary)] text-[10px] font-bold flex items-center justify-center ${iconOnly ? 'absolute -top-1 -right-1 text-[9px] min-w-[14px] h-3.5' : 'min-w-[16px]'}`}>
+          <span className={`h-4 px-1 rounded-full bg-[var(--accent-color)] text-[var(--bg-primary)] text-px-10 font-bold flex items-center justify-center ${iconOnly ? 'absolute -top-1 -right-1 text-px-9 min-w-[14px] h-3.5' : 'min-w-[16px]'}`}>
             {activeCount}
           </span>
         )}
@@ -177,7 +179,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
           }}
           className="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 backdrop-blur-xl animate-fade-in"
         >
-          <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/50 mb-1">
+          <div className="px-2.5 py-1.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/50 mb-1">
             Filter by Category
           </div>
 
@@ -217,7 +219,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
 
                   <div className="flex items-center gap-1.5 shrink-0 ml-2">
                     {previewLabel && (
-                      <span className="text-[10px] text-[var(--accent-color)] font-medium max-w-[70px] truncate">
+                      <span className="text-px-10 text-[var(--accent-color)] font-medium max-w-[70px] truncate">
                         {previewLabel}
                       </span>
                     )}
@@ -264,10 +266,10 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
           }}
           className="max-h-80 overflow-y-auto custom-scrollbar bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 backdrop-blur-xl animate-fade-in"
         >
-          <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/50 mb-1 flex items-center justify-between">
+          <div className="px-2.5 py-1.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/50 mb-1 flex items-center justify-between">
             <span>{activeCategory.label}</span>
             {activeCategory.isMultiSelect && (
-              <span className="text-[9px] lowercase font-normal text-[var(--text-muted)]">(multi)</span>
+              <span className="text-px-9 lowercase font-normal text-[var(--text-muted)]">(multi)</span>
             )}
           </div>
 

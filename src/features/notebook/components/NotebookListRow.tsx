@@ -1,13 +1,5 @@
 import React, { useRef, useState } from 'react';
-import {
-    BookOpen,
-    FileText,
-    MoreVertical,
-    Trash2,
-    Copy,
-    ArrowUpRight,
-    Calendar
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import {
     Notebook,
     COVER_THEMES,
@@ -15,6 +7,7 @@ import {
 } from '../../../store/notebook/useNotebookStore';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
+const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -86,12 +79,12 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                         <h4 className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate">
                             {item.title}
                         </h4>
-                        <span className={cn('text-[9px] font-bold uppercase tracking-wider px-2 py-0.2 rounded-full border shrink-0', theme.badgeClass)}>
+                        <span className={cn('text-px-9 font-bold uppercase tracking-wider px-2 py-0.2 rounded-full border shrink-0', theme.badgeClass)}>
                             {isBook ? 'Notebook' : 'Page'}
                         </span>
                     </div>
 
-                    <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
+                    <p className="text-px-11 text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
                         {item.description || (isBook ? 'Notebook folder' : 'Document specification')}
                     </p>
                 </div>
@@ -118,7 +111,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                     </span>
                 )}
 
-                <div className="flex items-center gap-1 text-[11px] min-w-[70px] justify-end">
+                <div className="flex items-center gap-1 text-px-11 min-w-[70px] justify-end">
                     <Calendar className="w-3 h-3 opacity-60" />
                     <span>{formatDate(item.updatedAt)}</span>
                 </div>

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-    Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package,
-    KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal, type LucideIcon,
-} from 'lucide-react';
+import type { IconComponent as LucideIcon } from '../../components/animate-ui/icons';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { toolCatalogue, type RegistryKind } from '../../api/catalogue/tools';
 import { setToolSettings } from '../../api/engine/tools/settings';
 import { decideApproval } from '../../api/engine/permission/approvals';
@@ -25,6 +23,7 @@ import { DownloadingButton } from './ModelPackagePanel';
 import { HeroLogo } from './ProviderLogo';
 import { INSTALL_STEPS, useToolInventory, type ToolPackage } from './toolPackages';
 import { useCatalogue } from './useCatalogue';
+const { Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal } = AnimatedIcons;
 
 function PackageReadme({ item }: { item: ToolPackage }) {
     const tool = item.tool;
@@ -53,7 +52,7 @@ function ApprovalLine({ icon: Icon, title, info }: { icon: LucideIcon; title: st
         <Icon size={16} className="mt-0.5 shrink-0 text-[var(--accent-color)]" />
         <div className="min-w-0">
             <p className="text-xs font-semibold text-[var(--text-primary)]">{title}</p>
-            {info && <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">{info}</p>}
+            {info && <p className="text-px-11 leading-relaxed text-[var(--text-secondary)]">{info}</p>}
         </div>
     </li>;
 }
@@ -123,7 +122,7 @@ function InstallApproval({ event, toolName }: { event: Record<string, unknown>; 
         {answered ? <p className="text-xs text-[var(--text-muted)]">{answered}. The install continues.</p> : <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={busy} onClick={() => void answer(true)}><CheckCircle2 size={14} /> Allow</Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => void answer(false)}>Deny</Button>
-            <span className="text-[11px] text-[var(--text-muted)]">Without an answer the Engine installs it with these refused.</span>
+            <span className="text-px-11 text-[var(--text-muted)]">Without an answer the Engine installs it with these refused.</span>
         </div>}
     </div>;
 }

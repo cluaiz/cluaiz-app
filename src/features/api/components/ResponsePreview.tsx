@@ -1,30 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-    Monitor, 
-    Tablet, 
-    Smartphone, 
-    Maximize2, 
-    Minimize2, 
-    RotateCcw, 
-    ExternalLink, 
-    Terminal, 
-    Search, 
-    ChevronRight, 
-    ChevronDown, 
-    Copy, 
-    Check, 
-    ZoomIn, 
-    ZoomOut, 
-    Sparkles, 
-    Globe, 
-    FileText, 
-    Code2, 
-    Layers, 
-    Image as ImageIcon,
-    PlayCircle
-} from 'lucide-react';
-import { useThemeStore } from '../../../store/ui/useThemeStore';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+const { Monitor, Tablet, Smartphone, Maximize2, Minimize2, RotateCcw, ExternalLink, Terminal, Search, ChevronRight, ChevronDown, Copy, Check, ZoomIn, ZoomOut, Sparkles, Globe, FileText, Code2, Layers, Image: ImageIcon, PlayCircle } = AnimatedIcons;
 
 export type DetectedFormat = 'ready' | 'html' | 'markdown' | 'svg' | 'json' | 'image' | 'text';
 export type ViewportMode = 'full' | 'desktop' | 'tablet' | 'mobile';
@@ -43,7 +21,7 @@ interface ConsoleLogItem {
 
 export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, className = '' }) => {
     const { theme } = useThemeStore();
-    const isAppDark = theme !== 'light';
+    const isAppDark = isThemeDark(theme);
 
     const [viewport, setViewport] = useState<ViewportMode>('full');
     const [zoom, setZoom] = useState<number>(100);
@@ -264,43 +242,43 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {/* Left: Dynamic Format Indicator Badge */}
                 <div className="flex items-center gap-2">
                     {detectedFormat === 'html' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium text-px-11">
                             <Globe className="w-3.5 h-3.5" />
                             <span>HTML Live Web Preview</span>
                         </div>
                     )}
                     {detectedFormat === 'markdown' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 font-medium text-px-11">
                             <FileText className="w-3.5 h-3.5" />
                             <span>Markdown Document</span>
                         </div>
                     )}
                     {detectedFormat === 'json' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 font-medium text-px-11">
                             <Layers className="w-3.5 h-3.5" />
                             <span>Interactive JSON Tree</span>
                         </div>
                     )}
                     {detectedFormat === 'svg' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 font-medium text-px-11">
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>SVG Vector Graphic</span>
                         </div>
                     )}
                     {detectedFormat === 'image' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-medium text-px-11">
                             <ImageIcon className="w-3.5 h-3.5" />
                             <span>Image Preview</span>
                         </div>
                     )}
                     {detectedFormat === 'text' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-zinc-500/10 border border-zinc-500/20 text-zinc-400 font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-zinc-500/10 border border-zinc-500/20 text-zinc-400 font-medium text-px-11">
                             <Code2 className="w-3.5 h-3.5" />
                             <span>Plain Output</span>
                         </div>
                     )}
                     {detectedFormat === 'ready' && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 text-[var(--accent-color)] font-medium text-[11px]">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 text-[var(--accent-color)] font-medium text-px-11">
                             <PlayCircle className="w-3.5 h-3.5" />
                             <span>Ready for Response</span>
                         </div>
@@ -385,7 +363,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                             type="button"
                             onClick={() => setIsConsoleOpen(o => !o)}
                             title="Toggle iframe console logs"
-                            className={`flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-mono transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1 px-2 py-1 rounded border text-px-11 font-mono transition-colors cursor-pointer ${
                                 isConsoleOpen 
                                     ? 'bg-[var(--accent-color)]/20 border-[var(--accent-color)] text-[var(--accent-color)]' 
                                     : consoleLogs.some(l => l.level === 'error')
@@ -403,7 +381,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                         type="button"
                         onClick={() => setIsFullscreen(f => !f)}
                         title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Fullscreen Preview'}
-                        className={`flex items-center gap-1 px-2 py-1 rounded border text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`flex items-center gap-1 px-2 py-1 rounded border text-px-11 font-medium transition-colors cursor-pointer ${
                             isFullscreen
                                 ? 'bg-[var(--accent-color)] text-white border-[var(--accent-color)]'
                                 : 'bg-[var(--bg-primary)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -488,7 +466,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                             >
                                 <ZoomOut className="w-3.5 h-3.5" />
                             </button>
-                            <span className="font-mono text-[11px] px-1">{zoom}%</span>
+                            <span className="font-mono text-px-11 px-1">{zoom}%</span>
                             <button
                                 type="button"
                                 onClick={() => setZoom(z => Math.min(z + 25, 300))}
@@ -500,7 +478,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                             <button
                                 type="button"
                                 onClick={() => setZoom(100)}
-                                className="px-1 text-[10px] text-[var(--accent-color)] hover:underline ml-1 cursor-pointer"
+                                className="px-1 text-px-10 text-[var(--accent-color)] hover:underline ml-1 cursor-pointer"
                             >
                                 Reset
                             </button>
@@ -534,7 +512,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                                 <button
                                     type="button"
                                     onClick={() => setJsonSearchQuery('')}
-                                    className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                    className="text-px-10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                 >
                                     Clear
                                 </button>
@@ -580,7 +558,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {/* Expandable Console Drawer (For HTML/JS execution errors & logs) */}
                 {isConsoleOpen && detectedFormat === 'html' && (
                     <div className="h-44 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] flex flex-col z-20 shadow-xl">
-                        <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-primary)] border-b border-[var(--border-color)] text-[11px]">
+                        <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-primary)] border-b border-[var(--border-color)] text-px-11">
                             <div className="flex items-center gap-1.5 font-mono text-[var(--text-muted)]">
                                 <Terminal className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                 <span>Iframe Console Output</span>
@@ -589,21 +567,21 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                                 <button
                                     type="button"
                                     onClick={() => setConsoleLogs([])}
-                                    className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                    className="text-px-10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                 >
                                     Clear Logs
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setIsConsoleOpen(false)}
-                                    className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                    className="text-px-10 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                 >
                                     Close
                                 </button>
                             </div>
                         </div>
 
-                        <div className="flex-1 p-2 overflow-auto font-mono text-[11px] space-y-1 custom-scrollbar select-text">
+                        <div className="flex-1 p-2 overflow-auto font-mono text-px-11 space-y-1 custom-scrollbar select-text">
                             {consoleLogs.length === 0 ? (
                                 <div className="text-[var(--text-muted)] italic text-center py-4">
                                     No console logs or errors recorded.
@@ -620,8 +598,8 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                                                 : 'text-[var(--text-primary)]'
                                         }`}
                                     >
-                                        <span className="text-[var(--text-muted)] text-[10px]">{log.time}</span>
-                                        <span className="font-semibold uppercase text-[9px] px-1 rounded bg-black/30">
+                                        <span className="text-[var(--text-muted)] text-px-10">{log.time}</span>
+                                        <span className="font-semibold uppercase text-px-9 px-1 rounded bg-black/30">
                                             {log.level}
                                         </span>
                                         <span className="flex-1 break-all">{log.message}</span>
@@ -699,7 +677,7 @@ const JsonNodeViewer: React.FC<JsonNodeViewerProps> = ({
                             onCopyPath(path);
                         }}
                         title={`Copy path: ${path}`}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] ml-2 flex items-center gap-0.5 cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-px-10 text-[var(--text-muted)] hover:text-[var(--text-primary)] ml-2 flex items-center gap-0.5 cursor-pointer"
                     >
                         {copiedPath === path ? <Check className="w-2.5 h-2.5 text-emerald-400" /> : <Copy className="w-2.5 h-2.5" />}
                         <span>path</span>

@@ -122,7 +122,7 @@ export function useToolkitSummary(): ToolkitSummaryState {
     },
     mcp: {
       id: 'mcp',
-      title: 'MCP Servers',
+      title: 'Connectors',
       description: 'Model Context Protocol servers connecting your AI agent to filesystem, databases, and APIs.',
       totalCount: mcpTools.length,
       installedCount: installedComponents.mcps.length,

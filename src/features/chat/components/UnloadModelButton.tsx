@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, Power } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { toast } from '../../../components/ui/toast';
 import { errorMessage } from '../../../api/client/errors';
 import { modelsApi } from '../../../api/engine/models/models.api';
 import { systemApi } from '../../../api/engine/system/system.api';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
+const { Loader2, Power } = AnimatedIcons;
 
 const EVERY_MS = 4000;
 

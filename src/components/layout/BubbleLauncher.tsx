@@ -31,11 +31,20 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
         }
     };
 
+    const items = [
+        { action: 'new_chat', label: 'New Chat', icon: Icons.MessageSquare },
+        ...(CODE_WORKSPACE_ENABLED ? [{ action: 'workspace', label: 'Workspace', icon: Icons.FolderGit2 }] : []),
+        { action: 'apis', label: 'APIs', icon: Icons.Code2 },
+        { action: 'toolkit', label: 'Toolkit', icon: Icons.Boxes },
+        { action: 'settings', label: 'Settings', icon: Icons.Settings },
+    ];
+    // Keep the grid even: up to 4 items is a 2 x 2 grid, more items use rows of 3 (6 = 3 x 2, 9 = 3 x 3).
+    const columns = items.length <= 4 ? 2 : 3;
+    const menuWidth = columns === 2 ? 216 : 300;
+
     // Safely clamp the X coordinate so the menu doesn't overflow the right edge of the screen
-    // Menu width is approx 224px (w-56)
     const getLeftPos = () => {
         if (!coords) return 0;
-        const menuWidth = 224;
         if (coords.x + menuWidth > window.innerWidth) {
             return window.innerWidth - menuWidth - 16;
         }
@@ -63,17 +72,12 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: coords ? -5 : 10 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className={`relative z-10 w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 overflow-hidden flex flex-col gap-0.5 ${coords ? 'absolute' : ''}`}
-                        style={coords ? { left: getLeftPos(), top: coords.y } : undefined}
+                        className={`relative z-10 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-3xl shadow-2xl p-3 overflow-hidden grid gap-1 ${coords ? 'absolute' : ''}`}
+                        style={{ width: menuWidth, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...(coords ? { left: getLeftPos(), top: coords.y } : {}) }}
                     >
-                        <MenuItem icon={Icons.MessageSquare} label="New Chat" onClick={() => handleSelect('new_chat')} />
-                        {CODE_WORKSPACE_ENABLED && <MenuItem icon={Icons.FolderGit2} label="Open Workspace" onClick={() => handleSelect('workspace')} />}
-                        <MenuItem icon={Icons.Code2} label="APIs" onClick={() => handleSelect('apis')} />
-                        <MenuItem icon={Icons.Boxes} label="Toolkit" onClick={() => handleSelect('toolkit')} />
-                        
-                        <div className="h-[1px] bg-[var(--border-color)] mx-2 my-1" />
-                        
-                        <MenuItem icon={Icons.Settings} label="Settings" onClick={() => handleSelect('settings')} />
+                        {items.map(item => (
+                            <MenuItem key={item.action} icon={item.icon} label={item.label} onClick={() => handleSelect(item.action)} />
+                        ))}
                     </motion.div>
                 </div>
             )}
@@ -85,10 +89,12 @@ function MenuItem({ icon: Icon, label, onClick }: { icon: React.ComponentType<an
     return (
         <button 
             onClick={onClick}
-            className="group flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] active:bg-[var(--border-color)] rounded-lg transition-colors text-left focus:outline-none cursor-pointer"
+            className="group flex flex-col items-center justify-center gap-2 w-full py-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] active:bg-[var(--border-color)] rounded-2xl transition-colors focus:outline-none cursor-pointer"
         >
-            <Icon size={16} className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors shrink-0" />
-            <span>{label}</span>
+            <span className="w-11 h-11 rounded-full bg-[var(--bg-tertiary)] group-hover:bg-[var(--bg-primary)] flex items-center justify-center transition-colors">
+                <Icon size={22} className="text-[var(--text-primary)] shrink-0" />
+            </span>
+            <span className="truncate max-w-full px-1">{label}</span>
         </button>
     );
 }

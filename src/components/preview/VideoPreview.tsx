@@ -1,15 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { 
-    Play, 
-    Pause, 
-    Volume2, 
-    VolumeX, 
-    Maximize, 
-    Video as VideoIcon, 
-    Loader2,
-    AlertCircle
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+const { Play, Pause, Volume2, VolumeX, Maximize, Video: VideoIcon, Loader2, AlertCircle } = AnimatedIcons;
 
 interface VideoPreviewProps {
     filePath: string;
@@ -178,7 +170,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     <VideoIcon className="w-4 h-4 text-[var(--accent-color)]" />
                     <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
                     {videoDimensions && (
-                        <span className="text-[11px] font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
+                        <span className="text-px-11 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
                             {videoDimensions.width} × {videoDimensions.height} px
                         </span>
                     )}
@@ -231,7 +223,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                 </button>
 
-                <span className="text-[11px] font-mono text-[var(--text-muted)] min-w-[85px]">
+                <span className="text-px-11 font-mono text-[var(--text-muted)] min-w-[85px]">
                     {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
 

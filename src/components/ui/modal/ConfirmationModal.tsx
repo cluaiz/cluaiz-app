@@ -1,7 +1,8 @@
 import React from 'react';
 import { Dialog, DialogContent } from '../Dialog';
 import { Button } from '../Button';
-import { AlertTriangle, Info } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+const { AlertTriangle, Info } = AnimatedIcons;
 
 export interface ConfirmationModalProps {
     open: boolean;

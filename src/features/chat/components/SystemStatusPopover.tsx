@@ -47,16 +47,16 @@ export function SystemStatusPopover() {
                 {vramTotal > 0 && <b className="hidden font-semibold text-[var(--text-primary)] @md/chat:inline">· VRAM {pct(vramUsed, vramTotal)}%</b>}
             </> : <span>{mode === 'off' ? 'off' : '…'}</span>}
         </button>
-        {open && <div className="absolute bottom-full right-0 z-[90] mb-1.5 w-[300px] max-w-[calc(100cqw-1rem)] space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-[11px] text-[var(--text-primary)] shadow-2xl @lg/chat:w-[340px]">
+        {open && <div className="absolute bottom-full right-0 z-[90] mb-1.5 w-[300px] max-w-[calc(100cqw-1rem)] space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-px-11 text-[var(--text-primary)] shadow-2xl @lg/chat:w-[340px]">
             <div className="flex items-center justify-between font-semibold">
                 <span className="font-bold">System</span>
-                {live?.cpu && <span className="truncate pl-2 text-[10px] text-[var(--text-muted)]">{live.cpu.physical_cores} cores · {(live.cpu.frequency_mhz / 1000).toFixed(2)} GHz</span>}
+                {live?.cpu && <span className="truncate pl-2 text-px-10 text-[var(--text-muted)]">{live.cpu.physical_cores} cores · {(live.cpu.frequency_mhz / 1000).toFixed(2)} GHz</span>}
             </div>
             {mode === 'off' ? <p className="text-[var(--text-muted)]">Live reads are off.</p>
                 : error && !live ? <p role="alert" className="text-[var(--status-error)]">{error}</p>
                 : !live ? <p role="status" className="text-[var(--text-muted)]">Reading…</p>
                 : <>
-                    {lastReading && <p className="text-[10px] text-[var(--text-muted)]">
+                    {lastReading && <p className="text-px-10 text-[var(--text-muted)]">
                         Last response received at <time dateTime={lastReading.toISOString()}>{lastReading.toLocaleTimeString()}</time>
                     </p>}
                     <Row label="RAM" used={live.memory.used_gb} total={live.memory.total_gb} detail={`${gb(live.memory.used_gb)} / ${gb(live.memory.total_gb)}`} />
@@ -68,7 +68,7 @@ export function SystemStatusPopover() {
                     </div>)}
                 </>}
             <Tabs items={MODES} value={mode} onChange={setMode} className="w-full" />
-            <p className="text-[10px] text-[var(--text-muted)]">CPU and GPU use in percent, and the Engine's own RAM, are not reported by the Engine yet.</p>
+            <p className="text-px-10 text-[var(--text-muted)]">CPU and GPU use in percent, and the Engine's own RAM, are not reported by the Engine yet.</p>
         </div>}
     </div>;
 }

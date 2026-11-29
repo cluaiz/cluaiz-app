@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ShieldAlert, Check, X, ChevronDown, ChevronUp, MessageSquare } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
-import { AttachedTab, attachedTabAction, attachedTabIcon } from '../../../components/ui/AttachedTab';
+import { AttachedTab } from '../../../components/ui/AttachedTab';
 import { decideChatApproval, messageApprovals, type ChatApproval } from '../approvals';
+// CheckIcon is the Lucide-drawn check (the Lottie Check starts empty and only draws on hover)
+const { ShieldAlert, CheckIcon: Check, X, ChevronDown, ChevronUp, MessageSquare } = AnimatedIcons;
 
 /** The calls of the open chat that wait for the user's yes or no. */
 export function usePendingApprovals(): ChatApproval[] {
@@ -39,51 +41,58 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
         ? JSON.stringify(approval.parameters, null, 2) : String(approval.parameters ?? '{}');
     const oneLine = args.replace(/\s+/g, ' ');
 
+    // Two rows instead of one crowded line (owner, 2026-11-29): what wants to run, then the answer buttons.
+    const button = 'h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-px-11 font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default';
     return (
         <AttachedTab
             onClick={() => setShowDetails(open => !open)}
             title={showDetails ? 'Hide the arguments' : 'Show the arguments'}
-            actions={<>
-                <button type="button" className={attachedTabIcon} disabled={busy} onClick={() => setShowReason(open => !open)} title="Reason for the model">
-                    <MessageSquare className="w-3.5 h-3.5" />
-                </button>
-                <button type="button" className={attachedTabAction} disabled={busy} onClick={() => void decide(false)} title="Reject this call">
-                    <X className="w-3.5 h-3.5" /> Reject
-                </button>
-                <button type="button" className={attachedTabAction} disabled={busy} onClick={() => void decide(true, 'chat')} title="Approve, and let this tool run without asking in this chat for an hour">
-                    <Check className="w-3.5 h-3.5" /> Allow in chat
-                </button>
-                <button type="button" className={`${attachedTabAction} !text-[var(--accent-color)] hover:opacity-80`} disabled={busy} onClick={() => void decide(true)} title="Approve this call">
-                    <Check className="w-3.5 h-3.5" /> Approve
-                </button>
-            </>}
-            below={(showDetails || showReason || error) && (
-                <div className="space-y-1.5 pt-0.5">
-                    {showDetails && (
-                        <pre className="p-2 bg-[var(--bg-primary)]/60 border border-[var(--border-color)] rounded-lg font-mono text-[10px] text-[var(--text-primary)] overflow-x-auto max-h-40 select-text">
-                            {args}
-                        </pre>
+            below={
+                <div className="space-y-2">
+                    {(showDetails || showReason || error) && (
+                        <div className="space-y-1.5">
+                            {showDetails && (
+                                <pre className="p-2 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg font-mono text-px-10 text-[var(--text-primary)] overflow-x-auto max-h-40 select-text">
+                                    {args}
+                                </pre>
+                            )}
+                            {showReason && (
+                                <input
+                                    type="text"
+                                    value={reason}
+                                    onChange={e => setReason(e.target.value)}
+                                    onKeyDown={e => { if (e.key === 'Enter') void decide(false); }}
+                                    placeholder="Why not? The model reads this (Enter rejects)"
+                                    className="w-full h-8 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2.5 text-px-11 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)]"
+                                />
+                            )}
+                            {error && <p role="alert" className="text-px-11 text-[var(--text-primary)]">Could not answer: {error}</p>}
+                        </div>
                     )}
-                    {showReason && (
-                        <input
-                            type="text"
-                            value={reason}
-                            onChange={e => setReason(e.target.value)}
-                            onKeyDown={e => { if (e.key === 'Enter') void decide(false); }}
-                            placeholder="Why not? The model reads this (Enter rejects)"
-                            className="w-full bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2.5 py-1 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]"
-                        />
-                    )}
-                    {error && <p role="alert" className="text-[11px] text-[var(--text-primary)]">Could not answer: {error}</p>}
+                    <div className="flex items-center gap-2">
+                        <button type="button" className={`${button} text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => setShowReason(open => !open)} title="Write a reason for the model">
+                            <MessageSquare size={14} /> Reason
+                        </button>
+                        <div className="flex-1" />
+                        <button type="button" className={`${button} border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => void decide(false)} title="Reject this call">
+                            <X size={14} /> Reject
+                        </button>
+                        <button type="button" className={`${button} border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => void decide(true, 'chat')} title="Approve, and let this tool run without asking in this chat for an hour">
+                            <Check size={14} /> Allow in this chat
+                        </button>
+                        <button type="button" className={`${button} bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90`} disabled={busy} onClick={() => void decide(true)} title="Approve this call">
+                            <Check size={14} /> Approve
+                        </button>
+                    </div>
                 </div>
-            )}
+            }
         >
-            <ShieldAlert className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
-            <span className="text-[10px] uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Approve?</span>
-            <span className="text-[var(--text-muted)] shrink-0">|</span>
-            <span className="text-[12px] font-medium text-[var(--text-primary)] shrink-0">{approval.toolName}</span>
-            <span className="truncate font-mono text-[10px] text-[var(--text-muted)]">{oneLine}</span>
-            {showDetails ? <ChevronUp className="w-3 h-3 text-[var(--text-muted)] shrink-0" /> : <ChevronDown className="w-3 h-3 text-[var(--text-muted)] shrink-0" />}
+            <ShieldAlert className="w-4 h-4 text-[var(--accent-color)] shrink-0" />
+            <span className="text-px-12 text-[var(--text-secondary)] shrink-0">
+                <span className="font-semibold text-[var(--text-primary)]">{approval.toolName}</span> wants to run
+            </span>
+            <span className="truncate font-mono text-px-10 text-[var(--text-muted)] min-w-0">{oneLine}</span>
+            {showDetails ? <ChevronUp className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />}
         </AttachedTab>
     );
 }

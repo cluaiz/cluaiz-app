@@ -30,7 +30,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
     onToggleWhitespace
 }) => {
     return (
-        <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-tertiary)] border-t border-[var(--border-color)] text-[11px] font-mono text-[var(--text-muted)] select-none">
+        <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-tertiary)] border-t border-[var(--border-color)] text-px-11 font-mono text-[var(--text-muted)] select-none">
             {/* Left: Position & Selection */}
             <div className="flex items-center gap-3">
                 <span className="hover:text-[var(--text-primary)] transition-colors cursor-default">

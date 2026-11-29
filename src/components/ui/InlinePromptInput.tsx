@@ -31,8 +31,20 @@ export interface InlinePromptInputHandle {
     isEmpty: () => boolean;
 }
 
+/** One entry of the "@" list: a skill, plugin or connector the user can attach by typing @name */
+export interface MentionItem {
+    id: string;
+    name: string;
+    /** Shown on the right of the row: Skill, Plugin, Connector */
+    kind: string;
+    icon?: React.ReactNode;
+}
+
 export interface InlinePromptInputProps {
     placeholder?: string;
+    /** Typing "@" opens this list at the caret; picking a row removes the typed "@text" and calls onMentionPick */
+    mentionItems?: MentionItem[];
+    onMentionPick?: (item: MentionItem) => void;
     disabled?: boolean;
     onTextChange?: (text: string) => void;
     onSubmit?: (
@@ -58,6 +70,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     onDropFiles,
     onPasteLargeText,
     onDropSnippet,
+    mentionItems = [],
+    onMentionPick,
     className = '',
     minHeight = '24px',
     maxHeight = '160px'
@@ -66,6 +80,23 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     const [activeChips, setActiveChips] = useState<ActiveMountedChip[]>([]);
     const [isEmpty, setIsEmpty] = useState(true);
     const lastSavedRangeRef = useRef<Range | null>(null);
+
+    // "@" list: the text typed after "@" up to the caret, and the highlighted row
+    const [mention, setMention] = useState<{ query: string; index: number } | null>(null);
+    const mentionMatches = mention
+        ? mentionItems.filter(item => !mention.query || `${item.name} ${item.id}`.toLowerCase().includes(mention.query.toLowerCase())).slice(0, 50)
+        : [];
+
+    /** "@query" directly before the caret (at the start or after a space), else null */
+    const readMention = useCallback((): string | null => {
+        const sel = window.getSelection();
+        if (!sel || !sel.isCollapsed || sel.rangeCount === 0) return null;
+        const range = sel.getRangeAt(0);
+        if (range.startContainer.nodeType !== Node.TEXT_NODE || !editorRef.current?.contains(range.startContainer)) return null;
+        const before = (range.startContainer.textContent || '').slice(0, range.startOffset);
+        const found = /(?:^|[\s\u00A0])@([^\s@]{0,40})$/.exec(before);
+        return found ? found[1] : null;
+    }, []);
 
     // Save caret position inside the editor
     const saveCaretPosition = useCallback(() => {
@@ -344,9 +375,56 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         isEmpty: readEmpty
     }), [focusEditor, clear, insertChip, insertText, serializeEditor, readEmpty]);
 
+    /** Removes the typed "@query" before the caret, then hands the row to the parent (which inserts its chip there) */
+    const pickMention = (item: MentionItem) => {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+            const range = sel.getRangeAt(0);
+            const node = range.startContainer;
+            if (node.nodeType === Node.TEXT_NODE && editorRef.current?.contains(node)) {
+                const before = (node.textContent || '').slice(0, range.startOffset);
+                const at = before.lastIndexOf('@');
+                if (at >= 0) {
+                    const cut = document.createRange();
+                    cut.setStart(node, at);
+                    cut.setEnd(node, range.startOffset);
+                    cut.deleteContents();
+                    const caret = document.createRange();
+                    caret.setStart(node, at);
+                    caret.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(caret);
+                    lastSavedRangeRef.current = caret.cloneRange();
+                }
+            }
+        }
+        setMention(null);
+        onMentionPick?.(item);
+        checkEmpty();
+    };
+
     // Keyboard navigation & Submission handling
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
         saveCaretPosition();
+
+        if (mention && mentionMatches.length) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const step = e.key === 'ArrowDown' ? 1 : -1;
+                setMention({ ...mention, index: (mention.index + step + mentionMatches.length) % mentionMatches.length });
+                return;
+            }
+            if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                pickMention(mentionMatches[Math.min(mention.index, mentionMatches.length - 1)]);
+                return;
+            }
+        }
+        if (mention && e.key === 'Escape') {
+            e.preventDefault();
+            setMention(null);
+            return;
+        }
 
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -572,6 +650,10 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 onInput={() => {
                     checkEmpty();
                     saveCaretPosition();
+                    if (mentionItems.length) {
+                        const query = readMention();
+                        setMention(query === null ? null : { query, index: 0 });
+                    }
                     if (onTextChange) {
                         const serialized = serializeEditor();
                         onTextChange(serialized.text);
@@ -581,7 +663,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 onKeyUp={saveCaretPosition}
                 onMouseUp={saveCaretPosition}
                 onClick={saveCaretPosition}
-                onBlur={saveCaretPosition}
+                onBlur={() => { saveCaretPosition(); window.setTimeout(() => setMention(null), 150); }}
                 onCopy={handleCopy}
                 onCut={handleCut}
                 onPaste={handlePaste}
@@ -597,6 +679,31 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 }}
                 className="w-full bg-transparent border-0 outline-none text-sm font-medium text-[var(--text-primary)] resize-none overflow-y-auto custom-scrollbar break-words whitespace-pre-wrap focus:outline-none selection:bg-[var(--accent-color)] selection:text-[var(--accent-contrast,#ffffff)]"
             />
+
+            {/* "@" list above the input: skills, plugins and connectors; click or Enter picks one */}
+            {mention && mentionMatches.length > 0 && (
+                <div
+                    role="listbox"
+                    className="absolute left-0 bottom-[calc(100%+10px)] z-50 w-72 max-h-64 overflow-y-auto custom-scrollbar rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-2xl p-1"
+                    onMouseDown={e => e.preventDefault()}
+                >
+                    {mentionMatches.map((item, index) => (
+                        <button
+                            key={`${item.kind}:${item.id}`}
+                            type="button"
+                            role="option"
+                            aria-selected={index === mention.index}
+                            onMouseEnter={() => setMention({ ...mention, index })}
+                            onClick={() => pickMention(item)}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-left cursor-pointer ${index === mention.index ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                        >
+                            <span className="w-4 h-4 shrink-0 flex items-center justify-center text-[var(--text-muted)]">{item.icon}</span>
+                            <span className="flex-1 truncate">{item.name}</span>
+                            <span className="text-px-10 text-[var(--text-muted)] shrink-0">{item.kind}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
 
             {/* React Portals directly mounted to active chip elements */}
             {activeChips.map(chip => (

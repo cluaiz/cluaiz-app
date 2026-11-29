@@ -1,18 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import {
-    BookOpen,
-    FileText,
-    MoreVertical,
-    Trash2,
-    Copy,
-    Edit3,
-    Calendar,
-    ArrowUpRight,
-    Upload,
-    Palette,
-    X,
-    Check
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import {
     Notebook,
     COVER_THEMES,
@@ -23,6 +10,7 @@ import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
 import { EmojiPicker } from '../../../components/ui/context-menu/EmojiPicker';
 import { Button } from '../../../components/ui/Button';
+const { BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -222,7 +210,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 fileInputRef.current?.click();
                             }}
-                            className="px-2 py-1 rounded-lg text-white/90 hover:text-white hover:bg-white/20 transition-colors text-[10px] font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-2 py-1 rounded-lg text-white/90 hover:text-white hover:bg-white/20 transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
                             title="Upload Banner Image"
                         >
                             <Upload className="w-3 h-3" />
@@ -235,7 +223,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 handleCycleTheme();
                             }}
-                            className="px-2 py-1 rounded-lg text-white/90 hover:text-white hover:bg-white/20 transition-colors text-[10px] font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-2 py-1 rounded-lg text-white/90 hover:text-white hover:bg-white/20 transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
                             title="Cycle Theme Pattern"
                         >
                             <Palette className="w-3 h-3" />
@@ -351,7 +339,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                 )}
 
                 <div className="flex items-center gap-1.5">
-                    <span className={cn('text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border', currentTheme.badgeClass)}>
+                    <span className={cn('text-px-10 font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border', currentTheme.badgeClass)}>
                         {isBook ? 'Notebook' : 'Page'}
                     </span>
                 </div>
@@ -402,13 +390,13 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 {/* Footer Controls: In edit mode shows subtle inline save/cancel, in view mode shows stats */}
                 {isEditing ? (
-                    <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                        <span className="text-[10px] text-[var(--text-muted)]">Enter ↵ save</span>
+                    <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-px-11 text-[var(--text-muted)]">
+                        <span className="text-px-10 text-[var(--text-muted)]">Enter ↵ save</span>
                         <div className="flex items-center gap-1.5">
                             <button
                                 type="button"
                                 onClick={handleCancel}
-                                className="px-2 py-0.5 rounded-md text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                className="px-2 py-0.5 rounded-md text-px-11 font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                             >
                                 Cancel
                             </button>
@@ -416,7 +404,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 type="button"
                                 onClick={handleSave}
                                 disabled={!editTitle.trim()}
-                                className="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[var(--accent-color)] text-white hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-1 shadow-sm"
+                                className="px-2.5 py-0.5 rounded-md text-px-11 font-bold bg-[var(--accent-color)] text-white hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-1 shadow-sm"
                             >
                                 <Check className="w-3 h-3" />
                                 <span>{isNew ? 'Create' : 'Save'}</span>
@@ -425,7 +413,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     </div>
                 ) : (
                     item && (
-                        <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                        <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-px-11 text-[var(--text-muted)]">
                             <div className="flex items-center gap-2">
                                 {isBook ? (
                                     <>
@@ -447,7 +435,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-1 text-[10px]">
+                            <div className="flex items-center gap-1 text-px-10">
                                 <Calendar className="w-3 h-3 opacity-60" />
                                 <span>{formatDate(item.updatedAt)}</span>
                             </div>

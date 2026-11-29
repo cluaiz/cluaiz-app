@@ -1,8 +1,9 @@
 import React from 'react';
-import { AlertCircle, CheckCircle2, AlertTriangle, Info, Loader2, HelpCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { ToastItemData } from './toastTypes';
 import { useToastStore } from './useToastStore';
 import SwipeToast from '../../SwipeToast/SwipeToast';
+const { AlertCircle, CheckCircle2, AlertTriangle, Info, Loader2, HelpCircle } = AnimatedIcons;
 
 interface ToastItemProps {
     toast: ToastItemData;

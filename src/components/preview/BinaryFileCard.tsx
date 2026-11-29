@@ -1,10 +1,7 @@
 import React from 'react';
-import { 
-    Archive, 
-    Binary, 
-    FileBox 
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../animate-ui/icons';
 import { isArchiveFile, isExecutableFile } from '../../utils/mediaResolver';
+const { Archive, Binary, FileBox } = AnimatedIcons;
 
 interface BinaryFileCardProps {
     filePath: string;

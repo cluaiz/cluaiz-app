@@ -1,5 +1,6 @@
-import { FileBox } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { binaryFileKind } from '../../utils/binaryFiles';
+const { FileBox } = AnimatedIcons;
 
 /** In place of a text view: a file of bytes (a .wasm plugin, a library, model data) is named and explained, not printed */
 export function BinaryFileNotice({ name }: { name: string }) {
@@ -10,7 +11,7 @@ export function BinaryFileNotice({ name }: { name: string }) {
         <div className="space-y-1">
             <p className="text-sm font-semibold text-[var(--text-primary)]">{name}</p>
             <p className="max-w-sm text-xs leading-relaxed text-[var(--text-secondary)]">{binaryFileKind(name)}</p>
-            <p className="text-[11px] text-[var(--text-muted)]">Binary file: it holds bytes, not text, so it is not shown here.</p>
+            <p className="text-px-11 text-[var(--text-muted)]">Binary file: it holds bytes, not text, so it is not shown here.</p>
         </div>
     </div>;
 }

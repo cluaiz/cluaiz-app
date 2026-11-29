@@ -1,26 +1,9 @@
 import React, { useEffect } from 'react';
-import { useThemeStore, applyRadiusToDom } from '../store/ui/useThemeStore';
+import { MotionConfig } from 'framer-motion';
+import { useThemeStore, applyRadiusToDom, isThemeDark } from '../store/ui/useThemeStore';
 import { THEMES } from '../config/themes';
-
-const GOOGLE_FONTS = [
-    { name: 'Inter', url: 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap' },
-    { name: 'Roboto', url: 'https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap' },
-    { name: 'Lato', url: 'https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap' },
-    { name: 'Montserrat', url: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap' },
-    { name: 'Oswald', url: 'https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap' },
-    { name: 'Playfair Display', url: 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap' },
-    { name: 'Merriweather', url: 'https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap' },
-    { name: 'Nunito', url: 'https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap' },
-    { name: 'Raleway', url: 'https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap' },
-    { name: 'Poppins', url: 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap' },
-    { name: 'Open Sans', url: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap' },
-    { name: 'Inconsolata', url: 'https://fonts.googleapis.com/css2?family=Inconsolata:wght@300;400;500;700&display=swap' },
-    { name: 'JetBrains Mono', url: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap' },
-    { name: 'Fira Code', url: 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;700&display=swap' },
-    { name: 'Press Start 2P', url: 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap' },
-    { name: 'VT323', url: 'https://fonts.googleapis.com/css2?family=VT323&display=swap' },
-    { name: 'Silkscreen', url: 'https://fonts.googleapis.com/css2?family=Silkscreen&display=swap' }
-];
+import { fontStack, loadFonts } from '../config/fonts';
+import { resolveCodeTheme } from '../config/codeThemes';
 
 const getContrastColor = (hexColor: string) => {
     if (!hexColor || hexColor === 'none') return 'var(--text-primary)';
@@ -45,24 +28,55 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         darkAccent, 
         lightAccent,
         localFontSize,
-        cursorType,
         bgGlowOpacity,
-        borderRadius
+        borderRadius,
+        followSystem,
+        reduceMotion,
+        borderStrength,
+        compactMode,
+        codeTheme,
+        setTheme
     } = useThemeStore();
 
-    // Load all Google fonts on mount
+    // Follow the operating system's light / dark setting
     useEffect(() => {
-        GOOGLE_FONTS.forEach(font => {
-            const fontId = `font-${font.name.replace(/\s+/g, '-')}`;
-            if (!document.getElementById(fontId)) {
-                const link = document.createElement('link');
-                link.id = fontId;
-                link.rel = 'stylesheet';
-                link.href = font.url;
-                document.head.appendChild(link);
-            }
-        });
-    }, []);
+        if (!followSystem || typeof window.matchMedia !== 'function') return;
+        const query = window.matchMedia('(prefers-color-scheme: dark)');
+        const apply = () => {
+            const state = useThemeStore.getState();
+            const target = query.matches ? state.preferredDark : state.preferredLight;
+            if (state.theme !== target) setTheme(target);
+        };
+        apply();
+        query.addEventListener('change', apply);
+        return () => query.removeEventListener('change', apply);
+    }, [followSystem, setTheme]);
+
+    // Code block colours: one <style> element holding the chosen highlight.js style, and the set's own
+    // background and text colour for the block body (the App's colours when the choice is 'auto')
+    useEffect(() => {
+        const { theme: set, custom } = resolveCodeTheme(codeTheme, isThemeDark(theme));
+        const css = set.css ?? '';
+        document.documentElement.style.setProperty('--code-bg', custom ? set.bg! : 'var(--bg-primary)');
+        document.documentElement.style.setProperty('--code-fg', custom ? set.fg! : 'var(--text-primary)');
+        let tag = document.getElementById('cluaiz-code-theme') as HTMLStyleElement | null;
+        if (!tag) {
+            tag = document.createElement('style');
+            tag.id = 'cluaiz-code-theme';
+            document.head.appendChild(tag);
+        }
+        tag.textContent = css;
+    }, [codeTheme, theme]);
+
+    // Reduce motion: CSS stops transitions (base.css .reduce-motion); MotionConfig below stops framer-motion
+    useEffect(() => {
+        document.documentElement.classList.toggle('reduce-motion', reduceMotion);
+    }, [reduceMotion]);
+
+    // Download only the chosen font (Settings > Theme downloads the others for its picker)
+    useEffect(() => {
+        loadFonts([fontFamily]);
+    }, [fontFamily]);
 
     useEffect(() => {
         const root = document.documentElement;
@@ -76,15 +90,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         // Add active theme class
         root.classList.add(activeTheme.class);
 
-        // Hide native cursor if custom cursor is active
-        if (['smooth', 'neon', 'canvas', 'aura'].includes(cursorType)) {
-            root.classList.add('custom-cursor-active');
-        } else {
-            root.classList.remove('custom-cursor-active');
-        }
+        // Custom cursors were removed (owner, 2026-11-29); clear the class an older version may have set
+        root.classList.remove('custom-cursor-active');
 
         // Apply theme properties as CSS Custom Properties (Variables)
-        const isDarkTheme = theme !== 'light' && theme !== 'classic';
+        const isDarkTheme = isThemeDark(theme);
         const customAccent = isDarkTheme ? darkAccent : lightAccent;
 
         const r = parseInt(customAccent.slice(1, 3), 16) || 0;
@@ -103,6 +113,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
                 root.style.setProperty(propName, `rgba(${r}, ${g}, ${b}, 0.25)`);
             } else if (propName === '--bg-primary' || propName === '--bg-secondary' || propName === '--bg-tertiary') {
                 root.style.setProperty(propName, `color-mix(in srgb, ${customAccent} calc(var(--bg-glow-opacity) * 10%), ${propValue})`);
+                // Same colour under a second name, so the Floating panel shades (core/panelStyle.ts) can mix
+                // from it inside an element that overrides --bg-primary / --bg-secondary
+                root.style.setProperty(propName.replace('--bg-', '--theme-bg-'), `var(${propName})`);
             } else if (propName === '--border-color') {
                 root.style.setProperty(propName, `color-mix(in srgb, ${customAccent} calc(var(--bg-glow-opacity) * 15%), ${propValue})`);
             } else {
@@ -110,27 +123,40 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             }
         });
 
-        // Set global text scale to clean standard
-        root.style.setProperty('--text-scale', '1.0');
-        root.style.fontSize = '100%'; // Clean standard optical typography
+        // Borders and contrast (Settings > Theme): below 50 the borders fade out (0 = none); above 50 they move
+        // toward the text colour and secondary text gets darker (100 = high contrast). 50 leaves the theme as it is.
+        {
+            const p = activeTheme.properties;
+            const base = root.style.getPropertyValue('--border-color') || p['--border-color'];
+            if (borderStrength < 50) {
+                root.style.setProperty('--border-color', `color-mix(in srgb, ${base} ${borderStrength * 2}%, transparent)`);
+            } else if (borderStrength > 50) {
+                const extra = (borderStrength - 50) / 50;
+                root.style.setProperty('--border-color', `color-mix(in srgb, ${p['--text-primary']} ${Math.round(extra * 35)}%, ${base})`);
+                root.style.setProperty('--text-muted', `color-mix(in srgb, ${p['--text-secondary']} ${Math.round(extra * 100)}%, ${p['--text-muted']})`);
+                root.style.setProperty('--text-secondary', `color-mix(in srgb, ${p['--text-primary']} ${Math.round(extra * 100)}%, ${p['--text-secondary']})`);
+            }
+        }
+
+        // Text size (Settings > Theme): every text size in src/styles/tokens.css is multiplied by this
+        const textSizeScale = localFontSize / 14;
+        root.style.setProperty('--text-scale', String(textSizeScale));
+        // Compact density: every rem-based size (spacing, text) is 6% smaller
+        root.style.fontSize = compactMode ? '93.75%' : '100%';
 
         // Apply font family override
-        let fontVal = activeTheme.properties['--font-family'];
-        if (fontFamily === 'mono') {
-            fontVal = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-        } else if (fontFamily === 'pixel') {
-            fontVal = '"Courier New", Courier, monospace';
-        } else if (fontFamily) {
-            fontVal = `"${fontFamily}", system-ui, -apple-system, sans-serif`;
-        }
+        const fontVal = fontStack(fontFamily);
         root.style.setProperty('--font-family', fontVal);
 
         // Apply chat bubble background overrides for user messages (always matches active theme accent)
         root.style.setProperty('--chat-bubble-bg-my', 'var(--accent-color)');
         root.style.setProperty('--chat-bubble-fg-my', accentContrast);
-        root.style.setProperty('--chat-bubble-font-size', `${localFontSize * textScale}px`);
+        root.style.setProperty('--chat-bubble-font-size', `${14.5 * textSizeScale * textScale}px`);
         
         root.style.setProperty('--bg-glow-opacity', (bgGlowOpacity / 100).toString());
+        // One shadow for menus and popups: strong on dark themes, soft on light ones (a 50% black shadow made
+        // light-theme menus look like they belonged to another theme)
+        root.style.setProperty('--popup-shadow', isThemeDark(theme) ? '0 12px 40px rgba(0,0,0,0.5)' : '0 8px 28px rgba(0,0,0,0.12)');
         
         // Dynamic scrollbar styles based on theme colors
         root.style.setProperty('--scrollbar-bg', activeTheme.properties['--bg-secondary']);
@@ -155,11 +181,13 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             root.style.setProperty('--radius-pill', '9999px');
         }
 
-    }, [theme, textScale, fontFamily, darkAccent, lightAccent, localFontSize, cursorType, bgGlowOpacity, borderRadius]);
+    }, [theme, textScale, fontFamily, darkAccent, lightAccent, localFontSize, bgGlowOpacity, borderRadius, borderStrength, compactMode]);
 
     return (
-        <div className="h-full w-full bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300 font-[family-name:var(--font-family)]">
-            {children}
-        </div>
+        <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
+            <div className="h-full w-full bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300 font-[family-name:var(--font-family)]">
+                {children}
+            </div>
+        </MotionConfig>
     );
 }

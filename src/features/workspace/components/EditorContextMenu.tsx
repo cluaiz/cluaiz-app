@@ -1,20 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Command,
-    Search,
-    AlignLeft,
-    WrapText,
-    FolderMinus,
-    FolderPlus,
-    Scissors,
-    Copy,
-    Clipboard,
-    CheckSquare,
-    X,
-    Sparkles
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+const { Command, Search, AlignLeft, WrapText, FolderMinus, FolderPlus, Scissors, Copy, Clipboard, CheckSquare, X, Sparkles } = AnimatedIcons;
 
 interface EditorContextMenuProps {
     x: number;
@@ -186,13 +174,13 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-60 bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[0_12px_45px_rgba(0,0,0,0.65)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
+                className="w-60 bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
                 {/* Header */}
                 <div className="flex items-center justify-between px-3.5 py-1.5 mb-1 border-b border-white/5">
-                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-px-10 font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                         <Command className="w-3 h-3 text-[var(--accent-color)]" />
                         Editor Actions
                     </span>
@@ -221,7 +209,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                                 <Icon className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[var(--accent-color)] transition-colors flex-shrink-0" />
                                 <span className="font-normal flex-1 truncate">{item.label}</span>
                                 {item.shortcut && (
-                                    <span className="text-[10px] text-zinc-500 group-hover:text-zinc-400 font-mono tracking-wider ml-auto flex-shrink-0 bg-white/[0.03] px-1.5 py-0.5 rounded border border-white/5">
+                                    <span className="text-px-10 text-zinc-500 group-hover:text-zinc-400 font-mono tracking-wider ml-auto flex-shrink-0 bg-white/[0.03] px-1.5 py-0.5 rounded border border-white/5">
                                         {item.shortcut}
                                     </span>
                                 )}

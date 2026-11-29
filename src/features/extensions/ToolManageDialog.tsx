@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { ToolCatalogEntry } from '../../api/engine/tools/catalog';
 import { clearToolCache, listToolCache } from '../../api/engine/tools/cache';
 import { removeTool } from '../../api/engine/tools/lifecycle';
@@ -15,6 +15,7 @@ import { toast } from '../../components/ui/toast';
 import { ToolPermissionsPanel } from '../settings/ToolPermissionsPanel';
 import { SECURITY_POLICY_OPTIONS } from '../settings/toolModes';
 import { formatBytes } from '../../utils/formatBytes';
+const { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck, X } = AnimatedIcons;
 
 export type ManageTab = 'access' | 'keys' | 'advanced';
 
@@ -28,7 +29,7 @@ function Row({ title, info, children }: { title: string; info: string; children:
     return <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
             <p className="text-xs font-semibold text-[var(--text-primary)]">{title}</p>
-            <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">{info}</p>
+            <p className="text-px-11 leading-relaxed text-[var(--text-secondary)]">{info}</p>
         </div>
         <div className="shrink-0">{children}</div>
     </div>;

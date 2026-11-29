@@ -1,23 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-    BookOpen,
-    FileText,
-    Plus,
-    FolderKanban,
-    MessageSquare,
-    Sparkles,
-    Code2,
-    UploadCloud,
-    Eye,
-    Copy,
-    Check,
-    Trash2,
-    Layers,
-    Bot,
-    ExternalLink,
-    ChevronRight,
-    Edit3
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import {
     Notebook,
     COVER_THEMES,
@@ -34,6 +16,7 @@ import { NotebookCard } from './NotebookCard';
 import { NotebookListRow } from './NotebookListRow';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
+const { BookOpen, FileText, Plus, FolderKanban, MessageSquare, Sparkles, Code2, UploadCloud, Eye, Copy, Check, Trash2, Layers, Bot, ExternalLink, ChevronRight, Edit3 } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -176,7 +159,7 @@ export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
                             {book.icon || '📘'}
                         </div>
                         <div className="mb-0.5">
-                            <span className={cn('text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-sm', theme.badgeClass)}>
+                            <span className={cn('text-px-10 font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-sm', theme.badgeClass)}>
                                 Notebook Container
                             </span>
                             <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] truncate mt-1">
@@ -455,7 +438,7 @@ export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
                                                     <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
                                                         {source.name}
                                                     </h4>
-                                                    <span className="text-[10px] text-[var(--text-muted)]">
+                                                    <span className="text-px-10 text-[var(--text-muted)]">
                                                         {source.language || source.type} • {formatBytes(source.size)}
                                                     </span>
                                                 </div>
@@ -488,7 +471,7 @@ export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
                                         </div>
 
                                         {source.content && (
-                                            <div className="p-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)]/70 text-[11px] font-mono text-[var(--text-secondary)] line-clamp-2">
+                                            <div className="p-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)]/70 text-px-11 font-mono text-[var(--text-secondary)] line-clamp-2">
                                                 {source.content.slice(0, 160)}
                                             </div>
                                         )}
@@ -554,14 +537,14 @@ export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
                                                     <h5 className="text-xs font-bold text-[var(--text-primary)] truncate">
                                                         {title}
                                                     </h5>
-                                                    <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
+                                                    <p className="text-px-11 text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
                                                         {lastMessage}
                                                     </p>
                                                 </div>
                                             </div>
 
                                             <div className="flex items-center gap-2 shrink-0">
-                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                                                <span className="px-2 py-0.5 rounded-full text-px-10 font-semibold bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                                                     {messageCount} msgs
                                                 </span>
                                                 <ExternalLink className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -587,7 +570,7 @@ export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
 
                     <div className="space-y-4 my-2">
                         <div>
-                            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                            <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
                                 Source Name
                             </label>
                             <Input
@@ -599,7 +582,7 @@ export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
                         </div>
 
                         <div>
-                            <label className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                            <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
                                 Content / Source Code
                             </label>
                             <textarea

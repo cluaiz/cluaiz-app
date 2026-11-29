@@ -33,7 +33,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                         {rightElement}
                     </div>
                 )}
-                {error && <span className="absolute -bottom-5 left-0 text-[10px] text-red-500 font-medium">{error}</span>}
+                {error && <span className="absolute -bottom-5 left-0 text-px-10 text-red-500 font-medium">{error}</span>}
             </div>
         );
     }

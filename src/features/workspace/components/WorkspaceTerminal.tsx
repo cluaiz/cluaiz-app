@@ -1,8 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { 
-    Terminal as TerminalIcon, X, Maximize2, Minimize2, Plus, 
-    Loader2
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -15,6 +12,7 @@ import { Button } from '../../../components/ui/Button';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
+const { Terminal: TerminalIcon, X, Maximize2, Minimize2, Plus, Loader2 } = AnimatedIcons;
 
 export interface TerminalTarget {
     path: string;
@@ -536,7 +534,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
             <div className="h-8 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-2 flex items-center justify-between flex-shrink-0">
                 {/* Left Zone: Title + Inline Tabs + Add Button */}
                 <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 mr-2">
-                    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-primary)] pr-1 shrink-0">
+                    <span className="flex items-center gap-1.5 text-px-11 font-semibold text-[var(--text-primary)] pr-1 shrink-0">
                         <TerminalIcon className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                         TERMINAL
                     </span>
@@ -553,7 +551,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                                 <div
                                     key={sess.id}
                                     onClick={() => setActiveSessionId(sess.id)}
-                                    className={`group flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] cursor-pointer transition-all shrink-0 ${
+                                    className={`group flex items-center gap-1.5 px-2.5 py-1 rounded text-px-11 cursor-pointer transition-all shrink-0 ${
                                         isActive
                                             ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] font-medium border border-[var(--accent-color)]/30'
                                             : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'
@@ -600,7 +598,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                 {/* Right Zone: Running indicator + Window Controls */}
                 <div className="flex items-center gap-1.5 shrink-0">
                     {isExecuting && (
-                        <span className="flex items-center gap-1.5 text-[11px] text-[var(--accent-color)] font-mono animate-pulse mr-1">
+                        <span className="flex items-center gap-1.5 text-px-11 text-[var(--accent-color)] font-mono animate-pulse mr-1">
                             <Loader2 className="w-3 h-3 animate-spin" />
                             {execution.approval ? 'Awaiting approval...' : 'Waiting for result...'}
                         </span>

@@ -75,7 +75,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
 
         if (activeItems.length === 0) {
             return (
-                <div className="text-[10.5px] text-[var(--text-muted)] italic py-1 px-1">
+                <div className="text-px-10.5 text-[var(--text-muted)] italic py-1 px-1">
                     No active {type} executed in this turn
                 </div>
             );
@@ -83,29 +83,29 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
 
         return (
             <div className="flex flex-col gap-0.5">
-                {extraNote && <div className="text-[9.5px] text-[var(--text-muted)] pb-1">{extraNote}</div>}
+                {extraNote && <div className="text-px-9.5 text-[var(--text-muted)] pb-1">{extraNote}</div>}
                 {activeItems.map((item, idx) => {
                     const isLast = idx === activeItems.length - 1;
                     const prefix = isLast ? '└──' : '├──';
 
                     return (
-                        <div key={item.id || idx} className="flex items-center gap-1.5 py-0.5 text-[11px]">
+                        <div key={item.id || idx} className="flex items-center gap-1.5 py-0.5 text-px-11">
                             <span className="text-[var(--text-muted)] opacity-60">{prefix}</span>
                             <span className="font-semibold text-emerald-300">
                                 {item.name || item.id}
                             </span>
                             {item.execution_latency_ms ? (
-                                <span className="text-[9px] text-emerald-400">
+                                <span className="text-px-9 text-emerald-400">
                                     ({formatDuration(item.execution_latency_ms)})
                                 </span>
                             ) : null}
-                            <span className="ml-auto flex items-center gap-1.5 text-[10px]">
+                            <span className="ml-auto flex items-center gap-1.5 text-px-10">
                                 {item.tokens && item.tokens > 0 ? (
-                                    <span className="text-[9px] text-[var(--text-muted)]">
+                                    <span className="text-px-9 text-[var(--text-muted)]">
                                         {item.tokens} tok
                                     </span>
                                 ) : null}
-                                <span className="px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9px] font-bold">
+                                <span className="px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-px-9 font-bold">
                                     {item.status === 'running' ? 'Running' : (item.execution_latency_ms || item.status === 'completed' ? 'Completed' : 'Active')}
                                 </span>
                             </span>
@@ -123,29 +123,29 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
 
             {/* Popover Card */}
             <div 
-                className="absolute bottom-full right-0 mb-1.5 w-[310px] max-w-[calc(100cqw-1rem)] @lg/chat:w-[340px] max-h-[480px] overflow-y-auto z-[90] rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 shadow-2xl custom-scrollbar text-[11px] text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
+                className="absolute bottom-full right-0 mb-1.5 w-[310px] max-w-[calc(100cqw-1rem)] @lg/chat:w-[340px] max-h-[480px] overflow-y-auto z-[90] rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 shadow-2xl custom-scrollbar text-px-11 text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
                 style={{
                     fontFamily: 'var(--font-family)',
                     boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 10px 10px -5px rgba(0, 0, 0, 0.5)'
                 }}
             >
                 {/* Header */}
-                <div className="flex justify-between items-center mb-1 text-[11px] font-semibold text-[var(--text-muted)]">
+                <div className="flex justify-between items-center mb-1 text-px-11 font-semibold text-[var(--text-muted)]">
                     <span className="text-[var(--text-primary)] font-bold">Context Window</span>
-                    <span className="text-[10px] text-[var(--text-muted)]">
+                    <span className="text-px-10 text-[var(--text-muted)]">
                         Model Max: <b className="text-[var(--text-primary)] font-bold">{formatTokensK(modelMax)}</b>
                     </span>
                 </div>
 
                 {/* Active Safe Allocation Row */}
-                <div className="flex justify-between items-center mb-0.5 text-[10px]">
+                <div className="flex justify-between items-center mb-0.5 text-px-10">
                     <span className="text-[var(--text-muted)] flex items-center gap-1">
                         <span>Active Safe Allocation</span>
-                        <span className="text-[8.5px] px-1 py-0.2 rounded bg-blue-500/20 text-blue-300 font-bold">
+                        <span className="text-px-8.5 px-1 py-0.2 rounded bg-blue-500/20 text-blue-300 font-bold">
                             Safe VRAM
                         </span>
                     </span>
-                    <span className="text-[var(--text-primary)] font-bold text-[10px]">
+                    <span className="text-[var(--text-primary)] font-bold text-px-10">
                         {formatTokensK(totalActive)} / {formatTokensK(totalLimit)} ({activePct}%)
                     </span>
                 </div>
@@ -160,17 +160,17 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                 </div>
 
                 {/* Breakdown Items List */}
-                <div className="flex flex-col gap-1.5 text-[10.5px]">
+                <div className="flex flex-col gap-1.5 text-px-10.5">
                     {/* Messages (Thread History in KV-Cache) */}
                     <div className="flex justify-between items-center py-0.5">
                         <span className="flex items-center gap-1.5" title="Total conversation thread turns accumulated in KV-cache">
                             <span className="w-1.5 h-1.5 rounded-sm bg-[#3b82f6]" />
                             <span className="text-[var(--text-secondary)]">Thread Messages</span>
-                            <span className="text-[8.5px] text-[var(--text-muted)] opacity-80">(KV-Cache)</span>
+                            <span className="text-px-8.5 text-[var(--text-muted)] opacity-80">(KV-Cache)</span>
                         </span>
-                        <span className="text-[var(--text-primary)] text-[10px]">
+                        <span className="text-[var(--text-primary)] text-px-10">
                             <b>{formatTokensK(breakdown?.messages_tokens || 0)}</b>{' '}
-                            <span className="text-[var(--text-muted)] text-[9.5px]">{breakdown?.messages_percentage || 0}%</span>
+                            <span className="text-[var(--text-muted)] text-px-9.5">{breakdown?.messages_percentage || 0}%</span>
                         </span>
                     </div>
 
@@ -179,11 +179,11 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                         <span className="flex items-center gap-1.5" title="Base identity directives and safety baseline">
                             <span className="w-1.5 h-1.5 rounded-sm bg-[#eab308]" />
                             <span className="text-[var(--text-secondary)]">System prompt</span>
-                            <span className="text-[8.5px] text-[var(--text-muted)] opacity-80">(Baseline)</span>
+                            <span className="text-px-8.5 text-[var(--text-muted)] opacity-80">(Baseline)</span>
                         </span>
-                        <span className="text-[var(--text-primary)] text-[10px]">
+                        <span className="text-[var(--text-primary)] text-px-10">
                             <b>{formatTokensK(breakdown?.system_prompt_tokens || 0)}</b>{' '}
-                            <span className="text-[var(--text-muted)] text-[9.5px]">{breakdown?.system_prompt_percentage || 0}%</span>
+                            <span className="text-[var(--text-muted)] text-px-9.5">{breakdown?.system_prompt_percentage || 0}%</span>
                         </span>
                     </div>
 
@@ -197,14 +197,14 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                                 </span>
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[var(--text-primary)] text-[10px]">
+                                <span className="text-[var(--text-primary)] text-px-10">
                                     <b>{formatTokensK(skillsTokens)}</b>{' '}
-                                    <span className="text-[var(--text-muted)] text-[9.5px]">{skillsPct}%</span>
+                                    <span className="text-[var(--text-muted)] text-px-9.5">{skillsPct}%</span>
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => toggleCategory('skills')}
-                                    className="bg-pink-500/15 text-pink-400 hover:bg-pink-500/25 border border-pink-500/30 rounded px-1 py-0.2 text-[8.5px] font-medium transition-colors cursor-pointer"
+                                    className="bg-pink-500/15 text-pink-400 hover:bg-pink-500/25 border border-pink-500/30 rounded px-1 py-0.2 text-px-8.5 font-medium transition-colors cursor-pointer"
                                 >
                                     {openCategory === 'skills' ? '▴ Close' : '▾ Open'}
                                 </button>
@@ -231,14 +231,14 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                                 </span>
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[var(--text-primary)] text-[10px]">
+                                <span className="text-[var(--text-primary)] text-px-10">
                                     <b>{formatTokensK(pluginsTokens)}</b>{' '}
-                                    <span className="text-[var(--text-muted)] text-[9.5px]">{pluginsPct}%</span>
+                                    <span className="text-[var(--text-muted)] text-px-9.5">{pluginsPct}%</span>
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => toggleCategory('plugins')}
-                                    className="bg-orange-500/15 text-orange-400 hover:bg-orange-500/25 border border-orange-500/30 rounded px-1 py-0.2 text-[8.5px] font-medium transition-colors cursor-pointer"
+                                    className="bg-orange-500/15 text-orange-400 hover:bg-orange-500/25 border border-orange-500/30 rounded px-1 py-0.2 text-px-8.5 font-medium transition-colors cursor-pointer"
                                 >
                                     {openCategory === 'plugins' ? '▴ Close' : '▾ Open'}
                                 </button>
@@ -265,14 +265,14 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                                 </span>
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[var(--text-primary)] text-[10px]">
+                                <span className="text-[var(--text-primary)] text-px-10">
                                     <b>{formatTokensK(mcpTokens)}</b>{' '}
-                                    <span className="text-[var(--text-muted)] text-[9.5px]">{mcpPct}%</span>
+                                    <span className="text-[var(--text-muted)] text-px-9.5">{mcpPct}%</span>
                                 </span>
                                 <button
                                     type="button"
                                     onClick={() => toggleCategory('mcp')}
-                                    className="bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 rounded px-1 py-0.2 text-[8.5px] font-medium transition-colors cursor-pointer"
+                                    className="bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 rounded px-1 py-0.2 text-px-8.5 font-medium transition-colors cursor-pointer"
                                 >
                                     {openCategory === 'mcp' ? '▴ Close' : '▾ Open'}
                                 </button>
@@ -295,13 +295,13 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                             <span className="w-1.5 h-1.5 rounded-sm bg-[var(--text-muted)]/40" />
                             <span>Free space</span>
                         </span>
-                        <span className="text-[var(--text-primary)] text-[10px]">
+                        <span className="text-[var(--text-primary)] text-px-10">
                             <b>{formatTokensK(breakdown?.free_space_tokens || totalLimit - totalActive)}</b>{' '}
-                            <span className="text-[var(--text-muted)] text-[9.5px]">{breakdown?.free_space_percentage || Math.max(0, 100 - activePct)}%</span>
+                            <span className="text-[var(--text-muted)] text-px-9.5">{breakdown?.free_space_percentage || Math.max(0, 100 - activePct)}%</span>
                         </span>
                     </div>
                     <div className="border-t border-[var(--border-color)]/40 pt-1.5 mt-0.5 flex items-center justify-between gap-2">
-                        <span className="text-[9.5px] text-[var(--text-muted)]">
+                        <span className="text-px-9.5 text-[var(--text-muted)]">
                             {Math.max(0, AUTO_COMPACT_PERCENT - activePct)}% of context left until auto-compact
                         </span>
                         {onCompact && (
@@ -311,7 +311,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                                     onClose();
                                     onCompact();
                                 }}
-                                className="rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                className="rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-0.5 text-px-10 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                             >
                                 Compact now
                             </button>
@@ -325,7 +325,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                                     onClose();
                                     onInspectContext();
                                 }}
-                                className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1 text-[10px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1 text-px-10 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                             >
                                 Inspect Reports, Preview & Jobs
                             </button>

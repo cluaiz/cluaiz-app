@@ -3,6 +3,7 @@ import UseAnimations from 'react-useanimations';
 import * as LucideIcons from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { useThemeStore } from '../../../store/ui/useThemeStore';
 import {
   resolveIconSize,
   ICON_SIZE_MAP,
@@ -27,6 +28,7 @@ import {
   PencilIcon as AnimatePencilIcon,
   PenToolIcon as AnimatePenToolIcon,
 } from '@animateicons/react/lucide';
+import * as AnimateLucide from '@animateicons/react/lucide';
 import { useIconHover } from '@animateicons/react';
 
 // 1. Local Bespoke Frame-Animated Icons (from animate-ui)
@@ -104,6 +106,48 @@ import uploadCloudAnimation from 'react-useanimations/lib/uploadCloud';
 import visibilityAnimation from 'react-useanimations/lib/visibility';
 import volumeAnimation from 'react-useanimations/lib/volume';
 
+// The whole control (button, link, menu row, tab, card) is the hover target, not only the icon:
+// an icon starts when the pointer enters the closest interactive ancestor and stops when it leaves.
+const SECTION_SELECTOR = 'button,a,label,summary,[role="button"],[role="menuitem"],[role="tab"],[role="option"],[role="link"],.group';
+
+/** Settings > Theme > Reduce motion puts this class on <html>; icons then stay still */
+const motionReduced = () => typeof document !== 'undefined' && document.documentElement.classList.contains('reduce-motion');
+
+function useSectionHover(anchor: React.RefObject<HTMLElement | null>, start: () => void, stop: () => void) {
+  const handlers = React.useRef({ start, stop });
+  handlers.current = { start, stop };
+  React.useEffect(() => {
+    const section = anchor.current?.parentElement?.closest<HTMLElement>(SECTION_SELECTOR);
+    if (!section) return;
+    const enter = () => { if (!motionReduced()) handlers.current.start(); };
+    const leave = () => handlers.current.stop();
+    section.addEventListener('mouseenter', enter);
+    section.addEventListener('mouseleave', leave);
+    return () => {
+      section.removeEventListener('mouseenter', enter);
+      section.removeEventListener('mouseleave', leave);
+    };
+  }, [anchor]);
+}
+
+// The local frame-animated icons (Bot, X, Search, Plus, SlidersHorizontal) only animate when the pointer
+// is on the icon itself. This wrapper starts them when the whole row or button is hovered, like the rest.
+function withSectionHover(Comp: React.ComponentType<any>): React.ForwardRefExoticComponent<any> {
+  const Wrapped = React.forwardRef<any, any>((props, ref) => {
+    const anchorRef = React.useRef<HTMLSpanElement>(null);
+    // undefined until the first hover, so an icon inside a parent AnimateIcon keeps following its parent.
+    const [hovered, setHovered] = React.useState<boolean | undefined>(undefined);
+    useSectionHover(anchorRef, () => setHovered(true), () => setHovered(false));
+    return (
+      <span ref={anchorRef} className="contents">
+        <Comp ref={ref} {...props} animate={props.animate ?? hovered} />
+      </span>
+    );
+  });
+  Wrapped.displayName = `SectionHover(${Comp.displayName || Comp.name || 'Icon'})`;
+  return Wrapped;
+}
+
 // Helper to create real vector animated icon components with default hover interaction and imperative ref triggers
 function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'hover'): React.ForwardRefExoticComponent<any> {
   const UseAnimatedIcon = React.forwardRef<any, IconProps>((props, ref) => {
@@ -111,7 +155,12 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
     const rawSize = resolveIconSize(size, className);
     // Vector animations have intrinsic canvas padding, maintain at least 16px to prevent collapse
     const resolvedSize = Math.max(16, rawSize);
-    const interaction = (rest as any).interaction || defaultInteraction || 'hover';
+    // Hover plays the animation once and leaving does nothing ('hover-replay'), so moving the pointer out
+    // does not play it backwards (owner, 2026-11-29). Icons drawn as an in/out pair ('hover', such as a bin
+    // lid) or as a two-state toggle ('click-toggle') keep 'hover', which returns them to their first frame.
+    const own = animationData?.interaction;
+    const interaction = (rest as any).interaction
+      || (defaultInteraction !== 'hover' ? defaultInteraction : own === 'hover' || own === 'click-toggle' ? 'hover' : 'hover-replay');
 
     const triggerAnimRef = React.useRef<{ start: () => void; stop: () => void }>({
       start: () => {},
@@ -131,20 +180,25 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
       []
     );
 
+    const anchorRef = React.useRef<HTMLSpanElement>(null);
+    useSectionHover(anchorRef, () => triggerAnimRef.current.start(), () => triggerAnimRef.current.stop());
+
     return (
-      <span className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}>
+      <span ref={anchorRef} className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}>
         <UseAnimations
           animation={animationData}
           size={resolvedSize}
           strokeColor="currentColor"
           interaction={interaction}
           render={(eventProps, animationProps) => {
-            triggerAnimRef.current.start = () => eventProps.onMouseEnter({ defaultPrevented: false } as any);
+            triggerAnimRef.current.start = () => { if (!motionReduced()) eventProps.onMouseEnter({ defaultPrevented: false } as any); };
             triggerAnimRef.current.stop = () => eventProps.onMouseLeave({ defaultPrevented: false } as any);
             return (
               <span
                 {...animationProps}
                 {...eventProps}
+                onMouseEnter={event => { if (!motionReduced()) eventProps.onMouseEnter(event); }}
+                onFocus={event => { if (!motionReduced()) eventProps.onFocus(event); }}
               />
             );
           }}
@@ -188,18 +242,29 @@ function wrapLucideIcon(Component: LucideIcon): React.ForwardRefExoticComponent<
 // Helper to wrap @animateicons/react animated components with consistent sizing and ref forwarding
 export function createAnimateIconsIcon(Component: React.ComponentType<any>): React.ForwardRefExoticComponent<any> {
   const AnimateIconWrapped = React.forwardRef<any, IconProps & { duration?: number; isAnimated?: boolean; color?: string }>(
-    ({ size, className = '', duration = 1, isAnimated = true, color = 'currentColor', ...props }, ref) => {
+    ({ size, className = '', duration = 1, isAnimated: isAnimatedProp = true, color = 'currentColor', ...props }, ref) => {
       const resolvedSize = resolveIconSize(size, className);
+      // Reduce motion (Settings > Theme) also stops the icon's own hover animation
+      const isAnimated = isAnimatedProp && !useThemeStore(state => state.reduceMotion);
+      const iconRef = React.useRef<any>(null);
+      const anchorRef = React.useRef<HTMLSpanElement>(null);
+      React.useImperativeHandle(ref, () => ({
+        startAnimation: () => iconRef.current?.startAnimation?.(),
+        stopAnimation: () => iconRef.current?.stopAnimation?.(),
+      }), []);
+      useSectionHover(anchorRef, () => { if (isAnimated) iconRef.current?.startAnimation?.(); }, () => iconRef.current?.stopAnimation?.());
       return (
-        <Component
-          ref={ref}
-          size={resolvedSize}
-          duration={duration}
-          isAnimated={isAnimated}
-          color={color}
-          className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}
-          {...props}
-        />
+        <span ref={anchorRef} className="contents">
+          <Component
+            ref={iconRef}
+            size={resolvedSize}
+            duration={duration}
+            isAnimated={isAnimated}
+            color={color}
+            className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}
+            {...props}
+          />
+        </span>
       );
     }
   );
@@ -323,11 +388,11 @@ export {
 
 // 4. Registry Map for Direct & Proxy Lookup
 const bespokeRegistry: Record<string, React.ComponentType<any>> = {
-  Search: Search as any,
-  SearchIcon: SearchIcon as any,
+  Search: withSectionHover(Search),
+  SearchIcon: withSectionHover(SearchIcon),
   SearchToX: SearchToX as any,
-  Plus: Plus as any,
-  PlusIcon: PlusIcon as any,
+  Plus: withSectionHover(Plus),
+  PlusIcon: withSectionHover(PlusIcon),
   PlusToX: PlusToX as any,
   Settings,
   FolderKanban,
@@ -413,14 +478,14 @@ const bespokeRegistry: Record<string, React.ComponentType<any>> = {
   BookOpenText: BookOpenText as any,
   Pencil: Pencil as any,
   PenTool: PenTool as any,
-  Bot: Bot as any,
-  BotIcon: BotIcon as any,
-  BotOff: BotOff as any,
-  BotOffIcon: BotOffIcon as any,
-  X: X as any,
-  XIcon: XIcon as any,
-  SlidersHorizontal: SlidersHorizontal as any,
-  SlidersHorizontalIcon: SlidersHorizontalIcon as any,
+  Bot: withSectionHover(Bot),
+  BotIcon: withSectionHover(BotIcon),
+  BotOff: withSectionHover(BotOff),
+  BotOffIcon: withSectionHover(BotOffIcon),
+  X: withSectionHover(X),
+  XIcon: withSectionHover(XIcon),
+  SlidersHorizontal: withSectionHover(SlidersHorizontal),
+  SlidersHorizontalIcon: withSectionHover(SlidersHorizontalIcon),
 };
 
 // 5. Cached Registry for any remaining Lucide Icons
@@ -431,14 +496,33 @@ export type IconsType = {
   [K in keyof typeof LucideIcons]: IconComponent;
 } & typeof bespokeRegistry;
 
+// Older Lucide names used in the App, mapped to the name the animated set uses for the same artwork
+// (or the nearest one). Loader2 is left out on purpose: it is a spinner, it must keep spinning.
+const LUCIDE_RENAMES: Record<string, string> = {
+  AlertCircle: 'CircleAlert', AlertTriangle: 'TriangleAlert', CheckCircle2: 'CircleCheck',
+  CheckSquare: 'SquareCheck', XCircle: 'CircleX', PauseCircle: 'CirclePause', Clock3: 'Clock',
+  FileCode2: 'FileCode', Film: 'Clapperboard', Redo2: 'Redo', Undo2: 'Undo',
+  Settings2: 'Settings', Sliders: 'SlidersHorizontal', Wand2: 'WandSparkles',
+};
+
 // 6. Unified Single Source of Truth Proxy
 export const Icons: IconsType = new Proxy({} as IconsType, {
-  get(_target, prop: string) {
+  get(_target, prop: string | symbol) {
+    // React dev tools and HMR probe objects with symbol keys ($$typeof, Symbol.toStringTag).
+    if (typeof prop !== 'string') return undefined;
     if (prop in bespokeRegistry) {
       return bespokeRegistry[prop];
     }
     if (iconCache.has(prop)) {
       return iconCache.get(prop);
+    }
+    // Prefer the animated Lucide set (same artwork, 676 icons) over the static Lucide icon.
+    const base = prop.replace(/Icon$/, '');
+    const animated = (AnimateLucide as any)[`${LUCIDE_RENAMES[base] ?? base}Icon`];
+    if (animated) {
+      const wrapped = createAnimateIconsIcon(animated);
+      iconCache.set(prop, wrapped);
+      return wrapped;
     }
     const LucideComponent = (LucideIcons as any)[prop];
     if (typeof LucideComponent === 'function' || typeof LucideComponent === 'object') {

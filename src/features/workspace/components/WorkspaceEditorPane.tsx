@@ -1,23 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { 
-    Maximize2, 
-    Minimize2, 
-    X, 
-    FolderGit2, 
-    ChevronDown,
-    FileCode,
-    PanelLeft,
-    FilePlus,
-    FolderPlus,
-    FileUp,
-    FolderUp,
-    Terminal,
-    LogOut,
-    LayoutGrid,
-    Pin,
-    Loader2,
-    ArrowLeftRight
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { useProjectStore, pickFolderFromOS, syncFileToDisk } from '../../../store/workspace/useProjectStore';
 import { WorkspaceFileTree, getFileExtension } from './WorkspaceFileTree';
 import { WorkspaceTerminal } from './WorkspaceTerminal';
@@ -32,6 +14,7 @@ import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/pr
 import { EditorLoadingSkeleton } from '../../../components/preview/EditorLoadingSkeleton';
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { CluaizLogo } from '../../../components/ui/CluaizLogo';
+const { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, PanelLeft, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight } = AnimatedIcons;
 
 export const WorkspaceEditorPane: React.FC = () => {
     const {
@@ -458,7 +441,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <div className="w-full mt-8 text-left">
                             <div className="flex items-center justify-between mb-2">
                                 <h4 className="text-xs font-semibold text-[var(--text-muted)]">Workspaces</h4>
-                                <span className="text-[10px] text-[var(--text-muted)] font-mono">Recent</span>
+                                <span className="text-px-10 text-[var(--text-muted)] font-mono">Recent</span>
                             </div>
 
                             {cleanRecentWorkspaces.length > 0 ? (
@@ -477,13 +460,13 @@ export const WorkspaceEditorPane: React.FC = () => {
                                                     <div className="text-xs font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate flex items-center gap-2">
                                                         <span>{rw.name}</span>
                                                         {isThisOpening && (
-                                                            <span className="text-[10px] text-[var(--accent-color)] font-mono flex items-center gap-1">
+                                                            <span className="text-px-10 text-[var(--accent-color)] font-mono flex items-center gap-1">
                                                                 <Loader2 className="w-3 h-3 animate-spin" />
                                                                 Loading...
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5 font-mono">
+                                                    <div className="text-px-11 text-[var(--text-muted)] truncate mt-0.5 font-mono">
                                                         {rw.path}
                                                     </div>
                                                 </div>
@@ -509,7 +492,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                     })}
                                 </div>
                             ) : (
-                                <div className="p-3.5 rounded-lg border border-dashed border-[var(--border-color)]/60 text-[var(--text-muted)] text-[11px] text-center font-mono">
+                                <div className="p-3.5 rounded-lg border border-dashed border-[var(--border-color)]/60 text-[var(--text-muted)] text-px-11 text-center font-mono">
                                     No recent workspaces. Click Open Folder to start.
                                 </div>
                             )}
@@ -742,7 +725,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                     {activeFile ? (
                         <>
                             {/* VS Code Style Breadcrumbs Bar */}
-                            <div className="h-6 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/40 flex items-center px-3 text-[11px] font-mono text-[var(--text-muted)] gap-1.5 flex-shrink-0 select-none overflow-x-auto custom-scrollbar">
+                            <div className="h-6 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/40 flex items-center px-3 text-px-11 font-mono text-[var(--text-muted)] gap-1.5 flex-shrink-0 select-none overflow-x-auto custom-scrollbar">
                                 <span className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1">
                                     <FolderGit2 className="w-3 h-3 text-[var(--accent-color)]" />
                                     {activeProject.name || 'Workspace'}

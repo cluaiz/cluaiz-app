@@ -18,30 +18,7 @@ import { handleCommandNavigation } from "novel";
 import { TextSelection } from "prosemirror-state";
 import { defaultExtensions } from "./novel-extensions";
 import { slashCommand, suggestionItems } from "./novel-slash-command";
-import {
-  Bold,
-  Italic,
-  Strikethrough,
-  Code,
-  Heading1,
-  Heading2,
-  Heading3,
-  Link as LinkIcon,
-  Underline as UnderlineIcon,
-  Palette,
-  ExternalLink,
-  Type,
-  List,
-  ListOrdered,
-  CheckSquare,
-  Quote,
-  ChevronDown,
-  Smile,
-  Plus,
-  Trash2,
-  Rows3,
-  Columns3,
-} from "lucide-react";
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 
 import {
   Dialog,
@@ -55,6 +32,7 @@ import { Button } from "../../../components/ui/Button";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useThemeStore } from "../../../store/ui/useThemeStore";
 import { AiFillYoutube } from "react-icons/ai";
+const { Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3, Link: LinkIcon, Underline: UnderlineIcon, Palette, ExternalLink, Type, List, ListOrdered, CheckSquare, Quote, ChevronDown, Smile, Plus, Trash2, Rows3, Columns3 } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" ");
 
@@ -121,7 +99,7 @@ function BubbleMenuContent({
               <button
                 onClick={() => setColorType("text")}
                 className={cn(
-                  "px-2 py-0.5 text-[10px] font-bold rounded-md transition-all",
+                  "px-2 py-0.5 text-px-10 font-bold rounded-md transition-all",
                   colorType === "text"
                     ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
                     : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
@@ -132,7 +110,7 @@ function BubbleMenuContent({
               <button
                 onClick={() => setColorType("background")}
                 className={cn(
-                  "px-2 py-0.5 text-[10px] font-bold rounded-md transition-all",
+                  "px-2 py-0.5 text-px-10 font-bold rounded-md transition-all",
                   colorType === "background"
                     ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
                     : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
@@ -144,7 +122,7 @@ function BubbleMenuContent({
             <button
               type="button"
               onClick={() => setShowColorSelector(false)}
-              className="text-[10px] font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-white px-1"
+              className="text-px-10 font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-white px-1"
             >
               ✕
             </button>
@@ -327,7 +305,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
                 >
                   <span className="opacity-70">{opt.icon}</span>
                   {opt.label}
-                  {isActive && <span className="ml-auto text-[10px] text-neutral-500">✓</span>}
+                  {isActive && <span className="ml-auto text-px-10 text-neutral-500">✓</span>}
                 </button>
               );
             })}
@@ -633,7 +611,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                 "tiptap prose prose-lg dark:prose-invert max-w-none w-full focus:outline-none",
                 "selection:bg-indigo-500/30",
                 "prose-headings:font-bold prose-headings:text-neutral-900 dark:prose-headings:text-neutral-100",
-                "prose-h1:text-[3.5rem] prose-h1:mb-2 prose-h1:mt-0 prose-h1:tracking-tight prose-h1:leading-tight",
+                "prose-h1:text-[calc(3.5rem*var(--text-scale,1))] prose-h1:mb-2 prose-h1:mt-0 prose-h1:tracking-tight prose-h1:leading-tight",
                 "prose-h2:text-3xl prose-h2:mb-4 prose-h2:mt-10",
                 "prose-h3:text-2xl prose-h3:mb-3 prose-h3:mt-8",
                 "prose-p:text-neutral-600 dark:prose-p:text-neutral-400 prose-p:my-1 prose-p:leading-relaxed",
@@ -680,7 +658,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                         <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
                           {item.title}
                         </span>
-                        <span className="text-[10px] text-neutral-400 font-medium">
+                        <span className="text-px-10 text-neutral-400 font-medium">
                           {item.description}
                         </span>
                       </div>

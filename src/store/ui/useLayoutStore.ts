@@ -65,13 +65,15 @@ interface LayoutState {
     setActiveExtension: (route: ExtensionRoute | null) => void;
     previewModalAsset: any | null;
     setPreviewModalAsset: (asset: any | null) => void;
+    /** Settings overlay is open (mirrored from App, which owns it; not saved). The rail shows it as active. */
+    settingsOpen: boolean;
 }
 
 export const useLayoutStore = create<LayoutState>()(
     persist(
         (set) => ({
             sidebarOpen: true,
-            sidebarWidth: 300,
+            sidebarWidth: 352, // 52px icon rail + 300px panel
             sidebarPosition: 'left',
             sidebarCollapsed: false,
             sidebarPeeked: false,
@@ -100,6 +102,7 @@ export const useLayoutStore = create<LayoutState>()(
             setActiveExtension: (activeExtension) => set({ activeView: 'extensions', activeExtension }),
             previewModalAsset: null,
             setPreviewModalAsset: (previewModalAsset) => set({ previewModalAsset }),
+            settingsOpen: false,
         }),
         {
             name: 'cluaiz-layout-storage',

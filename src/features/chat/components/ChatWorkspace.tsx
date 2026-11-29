@@ -8,10 +8,11 @@ import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
-import { ChevronDown, Copy, Trash2, X, FileText, WifiOff, ArrowLeftRight } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { TypingDots } from '../../../components/ui/TypingDots';
 import * as Icons from '../../../components/animate-ui/icons';
 import { useIconHover } from '../../../components/animate-ui/icons';
+const { ChevronDown, Copy, Trash2, X, WifiOff, ArrowLeftRight, Reply } = AnimatedIcons;
 import { toast } from '../../../components/ui/toast';
 import { MessageContextMenu } from '../../../components/ui/context-menu/MessageContextMenu';
 import { GlobalChatContextMenu } from '../../../components/ui/context-menu/GlobalChatContextMenu';
@@ -40,10 +41,28 @@ import { ContextDetailsPanel } from './ContextDetailsPanel';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
-import { useChatProjectsStore } from '../../../store/chat/useChatProjectsStore';
+import { useChatProjectsStore, PROJECTS_ENABLED } from '../../../store/chat/useChatProjectsStore';
 import { ProjectWorkspacePane } from '../../projects/ProjectWorkspacePane';
 import { ProjectIcon } from '../../projects/ProjectIcons';
+import { CreateProjectDialog } from '../../projects/CreateProjectDialog';
 import { ChatTopBar } from './ChatTopBar';
+
+/**
+ * Empty-chat heading in private mode, in place of the normal greeting, so the mode is clear before the first
+ * message (Claude, Gemini and Qwen show a "temporary chat" heading the same way). It only states what the App
+ * does: a private chat is not written to the chat list or history.
+ */
+const PrivateGreeting: React.FC = () => (
+    <div className="flex flex-col items-center text-center gap-2 mb-6 @lg/chat:mb-8 px-4 select-none">
+        <div className="w-11 h-11 rounded-full border border-dashed border-[var(--text-muted)] flex items-center justify-center text-[var(--text-primary)]">
+            <AnimatedIcons.Ghost className="w-5 h-5" size={20} />
+        </div>
+        <h2 className="text-xl @lg/chat:text-2xl font-semibold text-[var(--text-primary)]">Private chat</h2>
+        <p className="max-w-md text-xs @lg/chat:text-sm text-[var(--text-muted)]">
+            This chat is not saved to disk and does not appear in your chat list or history.
+        </p>
+    </div>
+);
 
 const PrivateModeToggleButton: React.FC<{
     isIncognito: boolean;
@@ -61,13 +80,14 @@ const PrivateModeToggleButton: React.FC<{
                 onClick={onClick}
                 onMouseEnter={triggerProps.onMouseEnter}
                 onMouseLeave={triggerProps.onMouseLeave}
-                className={`flex items-center justify-center w-10 h-10 rounded-full border transition-colors shadow-sm cursor-pointer ${
+                className={`flex items-center justify-center w-8 h-8 rounded-full border transition-colors shadow-sm cursor-pointer ${
                     isIncognito
                         ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)]'
                 }`}
             >
-                <Icons.Lock ref={iconRef} className="w-5 h-5" />
+                {/* Ghost = private chat (not saved), the usual sign for it; animated on hover */}
+                <AnimatedIcons.Ghost ref={iconRef} className="w-4 h-4" size={16} />
             </button>
         </Tooltip>
     );
@@ -85,11 +105,9 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     const {
         projects: chatProjectsMap,
         activeProjectId: activeChatProjectId,
-        isCreatingProject,
         projectPaneOpen,
         setProjectPaneOpen,
     } = useChatProjectsStore();
-    const { chatBackground } = useThemeStore();
     const activeAudioDeck = useSpeechHighlightStore((s) => s.activeDeck);
     const closeAudioDeck = useSpeechHighlightStore((s) => s.closeDeck);
     const [isDragging, setIsDragging] = useState(false);
@@ -120,11 +138,13 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     const requestedSessionId = isBoundChat ? chatBinding?.handle.id ?? null : mainSessionId;
     const candidate = requestedSessionId ? sessions[requestedSessionId] : null;
     const activeSession = isBoundChat && candidate?.extensionId !== chatBinding?.sdk.identity.id ? null : candidate;
+    /** Private chat on (new chat toggle) or the open chat was started private: drives the private look */
+    const privateNow = Boolean(activeSession?.isIncognito || isIncognito);
     const activeSessionId = isBoundChat ? activeSession?.id ?? null : mainSessionId;
     const messages = activeSession?.messages ?? EMPTY_MESSAGES;
 
     // Chat Project Workspace resolution (Left Chat + Right Project Workspace, or Full-Screen on Create / Empty Project)
-    const activeChatProject = !isBoundChat
+    const activeChatProject = PROJECTS_ENABLED && !isBoundChat
         ? ((activeSession?.projectId && chatProjectsMap[activeSession.projectId])
             || (activeChatProjectId && chatProjectsMap[activeChatProjectId])
             || undefined)
@@ -518,12 +538,13 @@ main().catch(console.error);`);
         };
     }, [isDragging, splitReversed, setSplit]);
 
-    if (!isBoundChat && workspace === undefined && isCreatingProject) {
-        return <ProjectWorkspacePane mode="create" />;
-    }
+    // The "New project" modal opens over whatever the main chat shows (store: isCreatingProject)
+    const createProjectDialog = PROJECTS_ENABLED && !isBoundChat && workspace === undefined ? <CreateProjectDialog /> : null;
 
     if (!isBoundChat && workspace === undefined && activeChatProject && messages.length === 0) {
         return (
+            <>
+            {createProjectDialog}
             <ProjectWorkspacePane
                 mode="full"
                 project={activeChatProject}
@@ -543,10 +564,13 @@ main().catch(console.error);`);
                     />
                 }
             />
+            </>
         );
     }
 
     return (
+        <>
+        {createProjectDialog}
         <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'}`}>
 
             <div
@@ -596,7 +620,7 @@ main().catch(console.error);`);
                 {isBoundChat && !activeSession ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div> : messages.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-2 @lg/chat:p-4 @2xl/chat:p-8 z-20 relative">
 
-                        <DynamicGreeting />
+                        {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
 
                         {/* Background offline watermark when engine is not connected */}
                         {!isEngineOnline && (
@@ -619,6 +643,7 @@ main().catch(console.error);`);
                                 isFloating={true}
                                 isStreaming={streamingHere}
                                 onStopStreaming={handleStopStreaming}
+                                isPrivate={privateNow}
                             />
                         </motion.div>
                     </div>
@@ -633,7 +658,8 @@ main().catch(console.error);`);
                                         animate={{ opacity: 1, y: 0, scale: 1 }}
                                         exit={{ opacity: 0, y: -10, scale: 0.98 }}
                                         transition={{ duration: 0.18, ease: 'easeOut' }}
-                                        className="relative z-30 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-4 @4xl/chat:px-0 pt-1.5 pb-0.5 flex-shrink-0"
+                                        // z-40: above the chat header (z-30), so no part of the sound bar can be covered by it
+                                        className="relative z-40 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-4 @4xl/chat:px-0 pt-2 pb-1 flex-shrink-0"
                                     >
                                         <PersistentAudioDeck
                                             messageId={activeAudioDeck.messageId}
@@ -647,16 +673,17 @@ main().catch(console.error);`);
                             </AnimatePresence>
 
                             {/* Full-width top smoke fade-out mask */}
-                            <div className="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-[var(--bg-primary)] via-[var(--bg-primary)]/80 to-transparent pointer-events-none z-10" />
+                            {/* Short (24px) so it only softens the edge and never covers the first message */}
+                            <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-10" />
 
                             <div
-                                className="flex-1 overflow-y-auto p-4 font-[family-name:var(--font-family)] text-[13px] leading-relaxed relative z-0 @4xl/chat:px-14"
-                                style={{ fontFamily: 'var(--font-family)', backgroundImage: chatBackground !== 'none' ? `url("${chatBackground}")` : 'none', backgroundSize: '120px', backgroundBlendMode: 'overlay', backgroundColor: 'var(--bg-primary)' }}
+                                className="flex-1 overflow-y-auto p-4 font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-0 @4xl/chat:px-14"
+                                style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
                                 onContextMenu={handleGlobalContextMenu}
                                 ref={viewportRef}
                                 onScroll={handleScroll}
                             >
-                                <div className="flex flex-col space-y-4 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto pb-36">
+                                <div className="flex flex-col space-y-4 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto pb-6">
 
                                     {(() => {
                                         let absoluteIndex = 0;
@@ -708,7 +735,7 @@ main().catch(console.error);`);
 
                         <div className="relative">
                             {/* Full-width bottom fade-out shadow */}
-                            <div className="absolute left-0 right-0 h-10 -top-10 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-10" />
+                            <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-10" />
                             <AnimatePresence>
                                 {showScrollButton && (
                                     <motion.button
@@ -717,15 +744,16 @@ main().catch(console.error);`);
                                         exit={{ opacity: 0, y: 10, scale: 0.8 }}
                                         onClick={() => scrollToBottom()}
                                         title={streamingHere ? 'The answer is still being written below' : 'Go to the latest message'}
-                                        className="group absolute right-6 -top-12 z-50 bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 rounded-full shadow-2xl border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                                        // Fixed 36px circle: with only padding, the animated icon's own box made it an oval
+                                        className="group absolute right-6 -top-12 z-50 w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--popup-shadow)] border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
                                         style={{ borderStyle: 'var(--border-style)' }}
                                     >
                                         {/* While the answer is written below, the chat's bouncing dots say so; pointing at it shows the arrow */}
                                         {streamingHere && <span className="flex h-5 w-5 items-center justify-center group-hover:hidden"><TypingDots size="w-1 h-1" className="gap-0.5" /></span>}
-                                        <ChevronDown size={20} className={streamingHere ? 'hidden group-hover:block' : undefined} />
+                                        <ChevronDown size={18} className={streamingHere ? 'hidden group-hover:block' : undefined} />
                                         {unreadCount > 0 && (
                                             <span
-                                                className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-white text-[10px] font-bold min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full shadow-md pointer-events-none select-none"
+                                                className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-white text-px-10 font-bold min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full shadow-md pointer-events-none select-none"
                                                 style={{ color: 'var(--accent-contrast, #ffffff)' }}
                                             >
                                                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -779,7 +807,7 @@ main().catch(console.error);`);
                                     </div>
                                 </div>
                             ) : (
-                                <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8 pb-1 @lg/chat:pb-2">
+                                <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
                                     <ChatInput
                                         previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                         key={isBoundChat ? activeSessionId : undefined}
@@ -793,6 +821,7 @@ main().catch(console.error);`);
                                         onCancelEdit={() => setEditing(null)}
                                         isStreaming={streamingHere}
                                         onStopStreaming={handleStopStreaming}
+                                        isPrivate={privateNow}
                                     />
                                     <LiveTelemetryBar
                                         breakdown={breakdown}
@@ -806,34 +835,34 @@ main().catch(console.error);`);
                     </>
                 )}
 
+                {/* Menu for selected answer text. Same look as the message menu (MessageContextMenu): panel colour,
+                    blur, rounded corners, and animated icons that play on hover. */}
                 {selectionMenu && (
                     <div
-                        className="fixed z-[100] bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg shadow-xl flex items-center p-1 gap-1 -translate-x-1/2 -translate-y-full"
+                        className="fixed z-[100] flex items-center gap-0.5 p-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
                         style={{ left: selectionMenu.x, top: selectionMenu.y - 10, borderStyle: 'var(--border-style)' }}
                         onMouseDown={(e) => e.stopPropagation()} // Prevent closing immediately when clicking inside
                     >
-                        <button
-                            className="px-2.5 py-1.5 text-xs font-bold hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors rounded-md flex items-center gap-1.5"
-                            onMouseDown={(e) => {
-                                e.preventDefault();
-                                navigator.clipboard.writeText(selectionMenu.text);
-                                setSelectionMenu(null);
-                            }}
-                        >
-                            <FileText size={14} /> Copy
-                        </button>
-                        <div className="w-px h-4 bg-[var(--border-color)]" />
-                        <button
-                            className="px-2.5 py-1.5 text-xs font-bold hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors rounded-md flex items-center gap-1.5"
-                            onMouseDown={(e) => {
-                                e.preventDefault();
-                                setReplyingTo({ text: selectionMenu.text, messageIndex: selectionMenu.messageIndex, type: 'selection' });
-                                setSelectionMenu(null);
-                            }}
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 17 4 12 9 7" /><path d="M20 18v-2a4 4 0 0 0-4-4H4" /></svg>
-                            Reply
-                        </button>
+                        {[
+                            { label: 'Copy', icon: Copy, run: () => navigator.clipboard.writeText(selectionMenu.text) },
+                            { label: 'Reply', icon: Reply, run: () => setReplyingTo({ text: selectionMenu.text, messageIndex: selectionMenu.messageIndex, type: 'selection' }) },
+                        ].map(({ label, icon: Icon, run }) => (
+                            <button
+                                key={label}
+                                type="button"
+                                className="group flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    run();
+                                    setSelectionMenu(null);
+                                    // The action is done, so the selection goes away (owner, 2026-11-29)
+                                    window.getSelection()?.removeAllRanges();
+                                }}
+                            >
+                                <Icon size={15} className="opacity-70 group-hover:opacity-100 transition-opacity" />
+                                {label}
+                            </button>
+                        ))}
                     </div>
                 )}
             </div>
@@ -888,5 +917,6 @@ main().catch(console.error);`);
                 />
             )}
         </div>
+        </>
     );
 }

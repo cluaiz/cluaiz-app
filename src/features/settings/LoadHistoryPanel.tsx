@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { errorMessage } from '../../api/client/errors';
 import { modelsApi } from '../../api/engine/models/models.api';
 import type { LoadHistoryRecord } from '../../api/engine/models/models.types';
+const { RefreshCw } = AnimatedIcons;
 
 interface LoadHistoryPanelProps {
     modelId?: string;
@@ -78,9 +79,9 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
                                 {record.cause && record.cause !== 'requested' && (
                                     <Badge variant="outline">{record.cause}</Badge>
                                 )}
-                                <span className="ml-auto font-mono text-[11px] text-[var(--text-muted)]">{formatMs(record.ms)}</span>
+                                <span className="ml-auto font-mono text-px-11 text-[var(--text-muted)]">{formatMs(record.ms)}</span>
                             </div>
-                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-px-11 text-[var(--text-muted)]">
                                 <span>#{record.seq}</span>
                                 <span>{new Date(record.at).toLocaleString()}</span>
                                 {record.n_ctx !== undefined && <span>ctx {record.n_ctx}</span>}
@@ -90,7 +91,7 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
                                 {record.vram_taken_gb !== undefined && <span>vram taken {record.vram_taken_gb.toFixed(2)} GB</span>}
                             </div>
                             {record.error && (
-                                <p className="font-mono text-[11px] text-amber-400 break-words">{record.error}</p>
+                                <p className="font-mono text-px-11 text-amber-400 break-words">{record.error}</p>
                             )}
                         </div>
                     ))}

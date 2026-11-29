@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Settings2, X } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { parse } from 'yaml';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
@@ -11,6 +11,7 @@ import { STEP_KINDS, TRIGGER_KINDS } from '../model/kinds';
 import type { GraphNode } from '../model/flowGraph';
 import type { FlowDocument } from './useFlowDocument';
 import { kindSchema, resolveRef } from './useFlowCatalog';
+const { Settings2, X } = AnimatedIcons;
 
 type Tab = 'settings' | 'options' | 'run' | 'yaml';
 /** Flow fields drawn on the canvas or kept for applications, not in the settings form */
@@ -38,24 +39,24 @@ function YamlPart({ value, onChange }: { value: unknown; onChange: (value: unkno
             try { const parsed = parse(next); if (object(parsed)) { setError(''); onChange(parsed); } else setError('This part must stay an object'); }
             catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
         }} />
-        {error && <p className="text-[10px] text-red-400">{error}</p>}
+        {error && <p className="text-px-10 text-red-400">{error}</p>}
     </div>;
 }
 
 function RunRecord({ records }: { records: RunStep[] }) {
-    if (!records.length) return <p className="text-[11px] text-[var(--text-muted)]">This step has no record in the run shown. Run the flow, or pick a run, to see what went in and came out.</p>;
+    if (!records.length) return <p className="text-px-11 text-[var(--text-muted)]">This step has no record in the run shown. Run the flow, or pick a run, to see what went in and came out.</p>;
     return <div className="space-y-4">
         {records.map((record, index) => <div key={index} className="space-y-2">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-px-11">
                 <span className="font-semibold text-[var(--text-primary)]">{record.status}</span>
                 <span className="text-[var(--text-muted)] font-mono">
                     {record.attempts?.length ?? 0} attempt{record.attempts?.length === 1 ? '' : 's'}
                     {record.attempts?.length ? ` · ${record.attempts.reduce((sum, attempt) => sum + (attempt.ms ?? 0), 0)} ms` : ''}
                 </span>
             </div>
-            {record.error?.message && <p className="text-[11px] text-red-400">{record.error.kind ? `${record.error.kind}: ` : ''}{record.error.message}</p>}
+            {record.error?.message && <p className="text-px-11 text-red-400">{record.error.kind ? `${record.error.kind}: ` : ''}{record.error.message}</p>}
             {(['input', 'output'] as const).map(part => record[part] !== undefined && <div key={part} className="space-y-1">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{part}</span>
+                <span className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">{part}</span>
                 <CodeEditor value={JSON.stringify(record[part], null, 2)} language="json" readOnly height={160} showToolbar={false} showStatusBar={false} />
             </div>)}
         </div>)}
@@ -106,7 +107,7 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
                 resolve={resolve} onChange={(name, next) => set([name], next)}
                 custom={kind === 'tool' || kind === 'call' ? { [kind]: picker(kind) } : {}} />
             {isStep && <div className="space-y-2">
-                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Input · with</h4>
+                <h4 className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Input · with</h4>
                 {withSchema
                     ? <SchemaForm schema={withSchema} value={value?.with} onChange={(name, next) => set(['with', name], next)} />
                     : <SchemaForm schema={{ properties: { with: properties.with ?? {} } }} value={value} onChange={(name, next) => set([name], next)} />}
@@ -120,14 +121,14 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
                 <Icon className={`w-4 h-4 ${view?.tint ?? 'text-[var(--text-secondary)]'}`} />
             </div>
             <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{node === 'flow' ? 'Flow' : isStep ? view?.label : `Trigger · ${view?.label}`}</div>
+                <div className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">{node === 'flow' ? 'Flow' : isStep ? view?.label : `Trigger · ${view?.label}`}</div>
                 <div className="text-sm font-semibold text-[var(--text-primary)] truncate">{node === 'flow' ? String(doc.value?.name ?? '') : node.data.title}</div>
-                {isStep && <div className="text-[10px] font-mono text-[var(--text-muted)] truncate">id: {node.data.stepId}</div>}
+                {isStep && <div className="text-px-10 font-mono text-[var(--text-muted)] truncate">id: {node.data.stepId}</div>}
             </div>
             <button type="button" onClick={onClose} title="Close" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
         {problems.length > 0 && <ul className="px-3 py-2 space-y-1 border-b border-[var(--border-color)] bg-red-500/5">
-            {problems.map((problem, index) => <li key={index} className={`text-[11px] ${problem.severity === 'error' ? 'text-red-400' : 'text-amber-400'}`}>
+            {problems.map((problem, index) => <li key={index} className={`text-px-11 ${problem.severity === 'error' ? 'text-red-400' : 'text-amber-400'}`}>
                 <span className="font-mono opacity-70">{problem.path.split('/').slice(path.length + 1).join('.') || problem.code}</span> {problem.message}
             </li>)}
         </ul>}

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, PauseCircle } from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import type { TaskView } from '../../api/client/cepTask';
 import type { TaskReceipt } from './catalogueTaskReceipt';
+const { AlertCircle, CheckCircle2, Loader2, PauseCircle } = AnimatedIcons;
 
 interface Props {
   scope: string; receipt: TaskReceipt | null; task?: TaskView; result?: unknown;
@@ -39,7 +40,7 @@ export function CatalogueTaskStatus(view: Props) {
       <div className="min-w-0 flex items-start gap-3"><Icon size={20} className={`shrink-0 mt-0.5 ${tone}`} />
       <div className="min-w-0"><p role="status" className="text-sm font-semibold">{status}{percent !== undefined && view.busy ? ` · ${percent}%` : ''}</p>
         {view.receipt && <p className="text-xs break-all text-[var(--text-secondary)]">{view.receipt.target}</p>}
-        {view.receipt?.taskId && <p className="text-[10px] break-all font-mono text-[var(--text-muted)]">{view.receipt.taskId}</p>}</div></div>
+        {view.receipt?.taskId && <p className="text-px-10 break-all font-mono text-[var(--text-muted)]">{view.receipt.taskId}</p>}</div></div>
       <div className="flex flex-wrap gap-2">
         {view.receipt?.taskId && <Button variant="outline" size="sm" disabled={view.busy || view.cancelling} onClick={view.refresh}>Recheck task</Button>}
         {view.receipt?.taskId && !terminal && <Button variant="outline" size="sm" disabled={view.cancelling} onClick={() => void view.cancel()}>{view.cancelling ? 'Requesting cancellation…' : 'Cancel task'}</Button>}
