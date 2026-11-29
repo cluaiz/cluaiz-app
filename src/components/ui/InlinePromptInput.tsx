@@ -82,7 +82,9 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     const lastSavedRangeRef = useRef<Range | null>(null);
 
     // "@" list: the text typed after "@" up to the caret, and the highlighted row
-    const [mention, setMention] = useState<{ query: string; index: number } | null>(null);
+    // `left`: where the list starts, at the typed "@" (px from the input's left edge)
+    const [mention, setMention] = useState<{ query: string; index: number; left: number } | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
     const mentionMatches = mention
         ? mentionItems.filter(item => !mention.query || `${item.name} ${item.id}`.toLowerCase().includes(mention.query.toLowerCase())).slice(0, 50)
         : [];
@@ -96,6 +98,28 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         const before = (range.startContainer.textContent || '').slice(0, range.startOffset);
         const found = /(?:^|[\s\u00A0])@([^\s@]{0,40})$/.exec(before);
         return found ? found[1] : null;
+    }, []);
+
+    /**
+     * Left edge for the "@" list: under the typed "@" (the list opened at the input's left edge even when the
+     * "@" was typed at the end of a line, owner report 2026-11-29), kept inside the window
+     */
+    const mentionLeft = useCallback((): number => {
+        const sel = window.getSelection();
+        const root = rootRef.current;
+        if (!sel || sel.rangeCount === 0 || !root) return 0;
+        const range = sel.getRangeAt(0);
+        const node = range.startContainer;
+        const at = (node.textContent || '').slice(0, range.startOffset).lastIndexOf('@');
+        if (node.nodeType !== Node.TEXT_NODE || at < 0) return 0;
+        const char = document.createRange();
+        char.setStart(node, at);
+        char.setEnd(node, at + 1);
+        const rect = char.getBoundingClientRect();
+        const box = root.getBoundingClientRect();
+        const width = 288; // w-72
+        const maxLeft = Math.max(0, window.innerWidth - 8 - width - box.left);
+        return Math.round(Math.min(Math.max(0, rect.left - box.left), maxLeft));
     }, []);
 
     // Save caret position inside the editor
@@ -632,7 +656,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     };
 
     return (
-        <div className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
+        <div ref={rootRef} className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
             {/* Native placeholder when empty */}
             {isEmpty && (
                 <div className="absolute left-0 top-0.5 pointer-events-none select-none text-sm font-medium text-[var(--text-muted)] truncate max-w-full">
@@ -652,7 +676,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                     saveCaretPosition();
                     if (mentionItems.length) {
                         const query = readMention();
-                        setMention(query === null ? null : { query, index: 0 });
+                        setMention(query === null ? null : { query, index: 0, left: mentionLeft() });
                     }
                     if (onTextChange) {
                         const serialized = serializeEditor();
@@ -684,7 +708,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
             {mention && mentionMatches.length > 0 && (
                 <div
                     role="listbox"
-                    className="absolute left-0 bottom-[calc(100%+10px)] z-50 w-72 max-h-64 overflow-y-auto custom-scrollbar rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-2xl p-1"
+                    style={{ left: mention.left }}
+                    className="absolute bottom-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-2xl p-1"
                     onMouseDown={e => e.preventDefault()}
                 >
                     {mentionMatches.map((item, index) => (

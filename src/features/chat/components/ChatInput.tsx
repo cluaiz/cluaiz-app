@@ -393,12 +393,15 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const isWebSearchInstalled = backendTools.plugins.some(p => p.id === 'web-search' || p.name.toLowerCase().includes('search')) || backendTools.skills.some(s => s.id === 'web-search');
     const isDeepResearchInstalled = backendTools.plugins.some(p => p.id === 'deep-research' || p.name.toLowerCase().includes('deep')) || backendTools.skills.some(s => s.id === 'deep-research');
 
+    // The chip of a picked tool shows the same logo as its row in the "@" list and the "+" menu (the tool's own
+    // icon, else its published package logo); a generic sparkle only for names that are no installed tool
     const getSelectedToolIcon = (name: string) => {
-        const allTools = [...backendTools.skills, ...backendTools.plugins, ...backendTools.mcp];
-        const found = allTools.find(t => t.name === name || t.id === name);
-        if (found?.icon_svg) {
-            return <DynamicToolIcon iconSvg={found.icon_svg} fallback={<Layers className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />} />;
-        }
+        const skill = backendTools.skills.find(t => t.name === name || t.id === name);
+        if (skill) return toolLogo(skill.id, skill.icon_svg, <Layers className="w-3.5 h-3.5 shrink-0" />);
+        const plugin = backendTools.plugins.find(t => t.name === name || t.id === name);
+        if (plugin) return toolLogo(plugin.id, plugin.icon_svg, <Box className="w-3.5 h-3.5 shrink-0" />);
+        const connector = backendTools.mcp.find(t => t.name === name || t.id === name);
+        if (connector) return toolLogo(connector.id, connector.icon_svg, <Server className="w-3.5 h-3.5 shrink-0" />);
         return getSkillIcon(name);
     };
 
