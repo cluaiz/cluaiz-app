@@ -58,6 +58,24 @@ jobs:
           releaseName: Cluaiz App ${{ github.ref_name }}
           prerelease: true
           releaseDraft: false
-          releaseBody: |
-            Cluaiz App v0.1.0 pre-release. Download the installer for your operating system.
-            The macOS DMG is unsigned and has not been notarized.
+          releaseBody: Cluaiz App pre-release. The full notes and SHA256SUMS.txt are added when every system has built.
+
+  # The Engine installer checks the App file it downloads against SHA256SUMS.txt and keeps that hash,
+  # so a rebuilt release with the same version is installed again. Runs once, after every system built.
+  checksums:
+    needs: bundle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checksums and notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir dist && cd dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'Cluaiz*'
+          ls -la
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Cluaiz App ${TAG#app-v}" --notes-file ../.github/release-notes.md

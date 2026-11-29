@@ -88,7 +88,13 @@ Library (documents) and local UI packages are also in the code; see
 
 ## Install the App
 
-Once the pre-release is published, choose an installer from [App Releases](https://github.com/cluaiz/cluaiz-app/releases).
+The Engine installer installs the App too. It asks once at the start; no answer in 15 seconds means yes, and
+`CLUAIZ_APP=0` installs the Engine only. It picks the App file for the system (Windows setup, macOS DMG into
+Applications, Linux x64 AppImage as `~/.cluaiz/bin/cluaiz-app`), checks it against the App release's
+`SHA256SUMS.txt` and keeps that hash in `~/.cluaiz/bin/packs/app.txt`, so a rebuilt release with the same version
+is installed again. Linux ARM64 has no App build yet.
+
+Or choose an installer from [App Releases](https://github.com/cluaiz/cluaiz-app/releases).
 
 | System | Install and launch |
 | --- | --- |
