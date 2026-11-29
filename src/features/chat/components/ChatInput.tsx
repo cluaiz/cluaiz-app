@@ -50,7 +50,8 @@ import { activeChatControls } from '../../../store/chat/activeChatControls';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
-import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
+import { useModelLogos } from './ChatModelLogo';
+import { ModelPickerList } from './ModelPickerList';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from '../hooks/useChatPreviewOptions';
 const { Send, Square, FileCode, FileText, Plus, ChevronDown, Mic, Zap, Sparkles, Globe, Brain, Image: ImageIcon, Video, X, Clock, ChevronRight, UploadCloud, Link: LinkIcon, Layers, FolderUp, Database, BookOpen, ZapOff, Telescope, CornerDownRight, Check, AlignLeft, AlignJustify, Box, Server, Info, SlidersHorizontal, Trash2, Pencil, Flame, Wand2, Cloud } = AnimatedIcons;
 
@@ -774,12 +775,10 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     useEffect(() => { void useProvidersStore.getState().refresh(); }, [connectionKey]);
     // Opening the dropdown reads both lists again, so a model installed or a provider added a moment ago is there
     useEffect(() => { if (isModelOpen) { void useProvidersStore.getState().refresh(); chatModels.reload(); } }, [isModelOpen]); // eslint-disable-line react-hooks/exhaustive-deps
-    const [modelQuery, setModelQuery] = useState('');
     const modelListRef = useRef<HTMLDivElement>(null);
-    // On open: clear the search and bring the chosen model into view, so it is never hidden below the fold
+    // On open: bring the chosen model into view, so it is never hidden below the fold (the list mounts fresh, so its search is empty)
     useEffect(() => {
         if (!isModelOpen) return;
-        setModelQuery('');
         requestAnimationFrame(() => modelListRef.current?.querySelector('[data-chosen-model="true"]')?.scrollIntoView({ block: 'nearest' }));
     }, [isModelOpen]);
     /** Toolkit → AI Models, on the local catalogue (install) or the cloud providers (add a key) */
@@ -1691,108 +1690,40 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
             {isModelOpen && (
                 <div className={`absolute left-0 w-72 max-w-[calc(100cqw-1rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col max-h-[min(30rem,70vh)] ${modelSlot ? 'top-full mt-2' : 'bottom-full mb-2'}`}>
-                  <div ref={modelListRef} className="flex flex-col gap-1 p-1.5 overflow-y-auto custom-scrollbar min-h-0">
-                    {/* Header */}
-                    <div className="px-2 py-1 text-px-10 uppercase tracking-wider font-semibold text-[var(--text-muted)] select-none border-b border-[var(--border-color)]/40 pb-1.5 mb-0.5 flex items-center justify-between">
-                        <span>Select AI Model</span>
-                        <span className="text-px-9 font-mono text-[var(--text-muted)]">Local & Cloud</span>
-                    </div>
-                    {modelOptions.length + cloudModels.length > 6 && (
-                        <input autoFocus value={modelQuery} onChange={event => setModelQuery(event.target.value)} placeholder="Search models" aria-label="Search models"
-                            className="mx-1 mb-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />
-                    )}
-
-                    {/* Group 1: Local Engine Models */}
-                    <div className="px-2 pt-1 pb-0.5 text-px-9 uppercase font-bold text-[var(--text-muted)] flex items-center justify-between">
-                        <span>Local Models</span>
-                        <span className="text-px-9 font-mono text-[var(--accent-color)]">{modelOptions.length}</span>
-                    </div>
-
-                    {chatModels.error && (
-                        <button type="button" onClick={chatModels.retry}
-                            className="px-2 py-1 text-xs text-[var(--text-muted)] text-left" title={chatModels.error}>
-                            Model list failed. Retry
-                        </button>
-                    )}
-                    {!chatModels.loading && !chatModels.error && modelOptions.length === 0 && (
-                        <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No local models installed.</p>
-                    )}
-                    {groupByFamily(
-                        modelOptions.filter(model => !modelQuery.trim() || model.fullName.toLowerCase().includes(modelQuery.trim().toLowerCase())),
-                        model => modelLogos.localFamily(chatModels.models.find(item => item.id === model.id)),
-                    ).flatMap((group, _index, groups) => [
-                        groups.length > 1 ? <FamilyLabel key={`family-${group.family.key}`} family={group.family} count={group.items.length} /> : null,
-                        ...group.items.map(model => {
-                        const isSelected = !currentModel.isCloud && currentModel.id === model.id;
-                        return (
-                            <button
-                                type="button"
-                                key={model.id}
-                                data-chosen-model={isSelected}
-                                disabled={chatModels.selecting}
-                                onClick={async () => {
-                                    try {
-                                        useProvidersStore.getState().setChatModel(null);
-                                        if (await chatModels.select(model.id)) {
-                                            setIsModelOpen(false);
-                                        }
-                                    } catch (e) {
-                                        toast.error(e instanceof Error ? e.message : 'Failed to select model');
-                                    }
-                                }}
-                                className={`w-full flex items-center justify-between px-2.5 py-1.5 text-px-11 @lg/chat:text-xs font-medium rounded-lg transition-colors cursor-pointer ${isSelected ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}
-                            >
-                                <div className="flex items-center gap-1.5 truncate">
-                                    {modelLogos.local(chatModels.models.find(item => item.id === model.id))}
-                                    <span className="truncate">{model.fullName}</span>
-                                </div>
-                                {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
-                            </button>
-                        );
-                    })])}
-
-                    {/* Group 2: models of the Engine's providers */}
-                    <div className="mt-2 pt-1 border-t border-[var(--border-color)]/50">
-                        <div className="px-2 pt-1 pb-0.5 text-px-9 uppercase font-bold text-[var(--text-muted)] flex items-center justify-between">
-                            <span>Cloud Models</span>
-                            <span className="text-px-9 font-mono text-[var(--accent-color)]">{cloudModels.length}</span>
-                        </div>
-                        {cloudModels.length === 0 && (
-                            <button
-                                type="button"
-                                onClick={() => openModelsPage('cloud')}
-                                className="w-full px-2 py-1 text-xs text-left text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                            >
-                                Add a provider in Toolkit → AI Models → Cloud
+                  <ModelPickerList
+                    listRef={modelListRef}
+                    rowText="text-px-11 @lg/chat:text-xs"
+                    disabled={chatModels.selecting}
+                    local={chatModels.models.map(entry => ({ id: entry.id, label: formatModelName(entry.id).fullName, entry }))}
+                    cloud={cloudModels.map(model => ({ model: model.model, id: model.id, provider: model.provider }))}
+                    selected={currentModel.id || null}
+                    onPick={async (id, place) => {
+                        if (place === 'cloud') { selectCloudModel(id); return; }
+                        try {
+                            useProvidersStore.getState().setChatModel(null);
+                            if (await chatModels.select(id)) setIsModelOpen(false);
+                        } catch (e) {
+                            toast.error(e instanceof Error ? e.message : 'Failed to select model');
+                        }
+                    }}
+                    localNotice={<>
+                        {chatModels.error && (
+                            <button type="button" onClick={chatModels.retry}
+                                className="px-2 py-1 text-xs text-[var(--text-muted)] text-left" title={chatModels.error}>
+                                Model list failed. Retry
                             </button>
                         )}
-                        {groupByFamily(
-                            cloudModels.filter(model => !modelQuery.trim() || `${model.model} ${model.provider}`.toLowerCase().includes(modelQuery.trim().toLowerCase())),
-                            model => modelLogos.cloudFamily(model.model),
-                        ).flatMap((group, _index, groups) => [
-                            groups.length > 1 ? <FamilyLabel key={`family-${group.family.key}`} family={group.family} count={group.items.length} /> : null,
-                            ...group.items.map(model => {
-                            const isSelected = currentModel.isCloud && currentModel.id === model.model;
-                            return (
-                                <button
-                                    type="button"
-                                    key={model.model}
-                                    data-chosen-model={isSelected}
-                                    onClick={() => selectCloudModel(model.model)}
-                                    title={model.model}
-                                    className={`w-full flex items-center justify-between px-2.5 py-1.5 text-px-11 @lg/chat:text-xs font-medium rounded-lg transition-colors cursor-pointer ${isSelected ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}
-                                >
-                                    <div className="flex items-center gap-1.5 truncate">
-                                        {modelLogos.cloud(model.model, model.provider)}
-                                        <span className="truncate">{model.id}</span>
-                                        <span className="text-px-10 text-[var(--text-muted)] truncate">{model.provider}</span>
-                                    </div>
-                                    {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
-                                </button>
-                            );
-                        })])}
-                    </div>
-                  </div>
+                        {!chatModels.loading && !chatModels.error && chatModels.models.length === 0 && (
+                            <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No local models installed.</p>
+                        )}
+                    </>}
+                    cloudNotice={cloudModels.length === 0 && (
+                        <button type="button" onClick={() => openModelsPage('cloud')}
+                            className="w-full px-2 py-1 text-xs text-left text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
+                            Add a provider in Toolkit → AI Models → Cloud
+                        </button>
+                    )}
+                  />
                     {/* Always in reach below the list: get more models */}
                     <div className="flex shrink-0 gap-1 border-t border-[var(--border-color)]/60 p-1.5">
                         <button type="button" onClick={() => openModelsPage('local')}
@@ -2187,12 +2118,3 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     );
 };
 
-/** Small family heading inside the model picker ('QWEN  2'), shown when a section holds more than one family */
-function FamilyLabel({ family, count }: { family: ModelFamily; count: number }) {
-    return (
-        <div className="px-2.5 pt-1.5 pb-0.5 flex items-center justify-between text-px-9 font-semibold uppercase tracking-wider text-[var(--text-muted)]/80 select-none">
-            <span className="truncate">{family.label}</span>
-            <span className="font-mono">{count}</span>
-        </div>
-    );
-}

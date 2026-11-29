@@ -62,7 +62,10 @@ unrelated App API clients are outside this Explorer migration.
   picker reads). Kinds: chat routes `chat`, `/v1/embeddings` `embedding`, speech
   `tts`, transcription `stt`. The Engine forwards `<provider>/<model>` to the
   provider on those routes, so Send makes a real (possibly paid) provider call;
-  each cloud row says so. Not taken: a separate cloud picker beside the local one.
+  the list says so. The list is `ApiModelPicker`, which draws the chat picker's
+  `ModelPickerList` (features/chat/components): Local and Cloud tabs, search over
+  6 models, family groups. Not taken: a plain dropdown with two sections, where a
+  long local list hid the cloud models.
   Tested 2026-11-29 in headless Chrome against a test Engine on 8011 with a fake
   provider: chat showed Auto plus 2 cloud models, embeddings 1; choosing one set
   `model` in the body. The Send button text uses `--accent-contrast`, so it stays

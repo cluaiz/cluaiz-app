@@ -9,6 +9,7 @@ import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { isSpeechRequest, methodPath } from '../utils/requestPayload';
 import { providerModelsOfKind, useProvidersStore } from '../../../store/cloud/useProvidersStore';
+import { ApiModelPicker } from './ApiModelPicker';
 const { Play, RotateCcw, Loader2 } = AnimatedIcons;
 
 export const RequestHeader: React.FC = () => {
@@ -65,38 +66,25 @@ export const RequestHeader: React.FC = () => {
         [host, port]
     );
 
-    // Filter models specifically for the active endpoint's task
-    const modelOptions = useMemo(() => {
-        if (!activeEndpoint) return [];
-        const filtered = getFilteredModelsForEndpoint(activeEndpoint.path, installedModels, reqBody);
+    // The model list for the active endpoint: installed models for its task, then cloud models of the same kind.
+    // The Engine sends `<provider>/<model>` on to the provider on the chat, embeddings and speech routes.
+    const modelChoices = useMemo(() => {
+        if (!activeEndpoint) return { local: [], cloud: [], extras: [] };
         const p = methodPath(activeEndpoint.path);
-
-        const allowsAuto = p.includes('/chat') || p.includes('/plan');
-        const opts = filtered.map((m) => ({
-            value: m.id,
-            label: `${m.id}${m.experimental ? ' (Experimental)' : ''}`,
-            description: p.includes('/ingest') ? (isEmbeddingModel(m)
-                ? `${m.format_type || ''} embedding vectors`
-                : 'Model-generated text from images/documents') : undefined
+        const local = getFilteredModelsForEndpoint(activeEndpoint.path, installedModels, reqBody).map(m => ({
+            id: m.id,
+            label: `${m.id}${m.experimental ? ' (Experimental)' : ''}${p.includes('/ingest') ? (isEmbeddingModel(m) ? ' · embedding vectors' : ' · text from images/documents') : ''}`,
         }));
-
-        // Cloud models of the same kind: the Engine sends `<provider>/<model>` on to that provider on the chat,
-        // embeddings and speech routes, as the chat picker does (local and cloud in one list)
         const cloudKind = p.includes('/chat') || p.includes('/completion') ? 'chat'
             : p.includes('/embedding') ? 'embedding'
             : p.includes('/audio/speech') || p.includes('/tts') ? 'tts'
             : p.includes('/audio/transcription') || p.includes('/stt') ? 'stt' : null;
         const cloud = cloudKind ? providerModelsOfKind(providers, catalogue, cloudKind)
-            .filter(model => !opts.some(opt => opt.value === model.model))
-            .map(model => ({ value: model.model, label: model.model, description: `Cloud · ${model.provider} · requests go to the provider` })) : [];
-
-        if (p.includes('/ingest')) {
-            return [{ value: '', label: 'Native extraction (no model)' }, ...opts];
-        }
-        if (allowsAuto) {
-            return [{ value: 'auto', label: 'Model: Auto' }, ...opts, ...cloud];
-        }
-        return [...opts, ...cloud];
+            .filter(model => !local.some(item => item.id === model.model))
+            .map(model => ({ model: model.model, id: model.id, provider: model.provider })) : [];
+        const extras = p.includes('/ingest') ? [{ value: '', label: 'Native extraction (no model)' }]
+            : p.includes('/chat') || p.includes('/plan') ? [{ value: 'auto', label: 'Model: Auto' }] : [];
+        return { local, cloud, extras };
     }, [activeEndpoint?.path, installedModels, reqBody, providers, catalogue]);
 
     // Discovery reads the selected package; STT routes have languages, not speaker voices.
@@ -221,13 +209,8 @@ export const RequestHeader: React.FC = () => {
 
                 {/* Reuse the same selector for every endpoint that accepts a model. */}
                 {isModelEndpoint && (
-                    <CustomDropdown
-                        value={selectedModel}
-                        onChange={(val) => setSelectedModel(val)}
-                        options={modelOptions}
-                        placeholder="No compatible models"
-                        disabled={modelOptions.length === 0}
-                    />
+                    <ApiModelPicker value={selectedModel} onChange={setSelectedModel}
+                        local={modelChoices.local} cloud={modelChoices.cloud} extras={modelChoices.extras} />
                 )}
 
                 {/* Speaker choices belong only to speech synthesis. */}
