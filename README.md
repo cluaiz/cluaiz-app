@@ -20,31 +20,71 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
   <a href="https://discord.gg/mab8kBURz"><b>Discord</b></a>
 </p>
 
+<p align="center">
+  <img src=".github/media/app-demo.gif" alt="A tour of the Cluaiz App: themes, a chat with a local model, the API explorer, the Toolkit, Settings and the phone layout" width="100%">
+</p>
+
+<p align="center"><sub>
+Recorded on 29 November 2026 from the development build, with a real Engine and a real model
+(Qwen3 1.7B on a laptop CPU). The two waits for a model answer are sped up and marked on screen.
+</sub></p>
+
 > [!WARNING]
 > **In development.** Until the App pre-release is published, use the source build below
 > or use the [Engine](https://github.com/cluaiz/cluaiz) from a terminal.
 
 ## About the Cluaiz App
 
-The [Cluaiz Engine](https://github.com/cluaiz/cluaiz) runs and serves the models. The **App** is a desktop window
-for the same work: chats, models, tools and settings.
+The [Cluaiz Engine](https://github.com/cluaiz/cluaiz) runs and serves the models. The App is the window you
+use it from: chats, models, tools, the Engine's APIs and every setting.
 
 The App does not run models itself. It talks to a running Cluaiz Engine, so a model is loaded once and shared by the
 App, the terminal and your own programs at the same time.
 
-## Screens in development
+## What you can do in it
 
-These screens exist in the code and change often. None of them is released yet.
+Everything below is in the code today and shown in the recording above. None of it is released yet, and it
+changes often.
 
-| Screen | Purpose |
+### Chat
+
+Talk to any model installed in the Engine, or to a cloud model you connected. Answers stream in, and each one
+shows its speed (tokens per second), the time to the first token and the token count. Type `@` to add a skill,
+plugin or connector to the message; the list opens where you typed.
+
+The context panel under the input shows what fills the model's context window (messages, system prompt, tools)
+and when the chat will be compacted. For a cloud model it uses the size saved for that model; for a local
+model it shows the size the Engine loaded.
+
+### APIs
+
+A map of the Engine's 127 HTTP routes and CEP methods, grouped by what they do. Open any of them, edit the
+request, press Send and read the raw reply from your own Engine. Code snippets and documentation sit next to
+each one.
+
+### Toolkit
+
+| Section | What is there |
 | :--- | :--- |
-| **Chat** | Conversations with the models installed in the Engine |
-| **Models** | The model catalogue, downloads, and loading a model |
-| **Toolkit** | Skills, plugins and MCP servers from [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools) |
-| **API** | An explorer for the Engine's routes and CEP methods |
-| **Notebook and Library** | Notes and documents |
-| **Settings** | Engine settings, permissions and API tokens, appearance |
-| **Extensions** | Experimental local UI packages. See [local packages](src/extensions/packages/README.md) |
+| AI Models | The model catalogue from cluaiz.com with each family's README, and the models you already installed |
+| Agent Skills | Skills from [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools) |
+| Connectors | MCP servers and bridges |
+| Plugins & Tools | Runtime plugins |
+
+### Settings
+
+Engine and model slots, llama.cpp and ONNX inference options, embedding settings, project files and memory,
+the prompts the Engine sends to models, security and API tokens, notifications and shortcuts.
+
+### Themes and layout
+
+11 themes (dark, light and a few louder ones), 4 panel styles (Flat, Floating, Islands, Bordered), accent
+colours, fonts, text size, code colours and a night light. The layout works from a 300 px wide window: phones
+get one pane at a time with a Back bar, tablets get the sidebar as a drawer, and the desktop layout stays as
+it is.
+
+Library (documents) and local UI packages are also in the code; see
+[local packages](src/extensions/packages/README.md).
 
 ## Install the App
 
