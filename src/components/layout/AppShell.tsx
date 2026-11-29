@@ -28,7 +28,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
     // Night light: a warm layer multiplied over the whole window on light themes only (dark themes do not glare)
     const nightLightLevel = useThemeStore(state => (isThemeDark(state.theme) ? 0 : state.nightLight));
     const nightLightAuto = useThemeStore(state => state.nightLightAuto);
-    const { floating, panelClass, panelStyle, frameStyle } = usePanelStyle();
+    const { floating, islands, panelClass, panelStyle, frameStyle } = usePanelStyle();
     // Auto: only from 19:00 to 07:00; the clock is read again every minute
     const [hour, setHour] = React.useState(() => new Date().getHours());
     useEffect(() => {
@@ -181,7 +181,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
                 />
             )}
             
-            <div className={`flex flex-1 w-full min-h-0 relative ${floating ? 'bg-[var(--bg-secondary)]' : ''}`}>
+            <div className={`flex flex-1 w-full min-h-0 relative ${floating ? 'bg-[var(--frame-bg)]' : ''}`}>
                 {/* Conditional Layout Arrangement */}
                 {sidebarPosition === 'left' && renderSidebar()}
                 {sidebarPosition === 'right' && renderRightPanel()}
@@ -190,7 +190,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
             {/* Floating: the main area is a rounded panel set into the window (Settings > Theme > Panel style) */}
             <main
                 className={`flex-1 flex flex-col min-w-0 bg-[var(--bg-primary)] relative overflow-hidden ${
-                    floating ? `my-2 ${panelClass} ${sidebarPosition === 'right' ? 'ml-2' : 'mr-2'}` : ''
+                    floating ? `my-2 ${panelClass} ${sidebarPosition === 'right' ? 'ml-2' : 'mr-2'} ${islands ? (sidebarPosition === 'right' ? 'mr-2' : 'ml-2') : ''}` : ''
                 }`}
                 style={panelStyle}
             >

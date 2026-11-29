@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+export type PanelStyle = 'flat' | 'floating' | 'islands' | 'bordered';
+
 export type AppTheme = 'dark' | 'oled' | 'midnight' | 'graphite' | 'light' | 'classic' | 'mint' | 'rose' | 'cyberpunk' | 'matrix' | 'pixel';
 export type FontFamily = string;
 
@@ -35,8 +37,11 @@ interface ThemeState {
     borderStrength: number;
     /** Colours of code blocks in chat: 'auto' follows the theme */
     codeTheme: string;
-    /** 'floating': the main area is a rounded panel inside the window; 'flat': edge to edge */
-    panelStyle: 'flat' | 'floating';
+    /**
+     * 'flat': edge to edge. 'floating': the main area is a rounded panel with a shadow. 'islands': the sidebar is a
+     * rounded card too, on a slightly darker frame. 'bordered': the rounded panel with a thin line, no shadow.
+     */
+    panelStyle: PanelStyle;
     /** Body (main panel) and sidebar (frame) shade, in both panel styles, -30 darker to 30 lighter; 0 = the theme's own colour */
     panelBodyShade: number;
     panelSidebarShade: number;
@@ -59,7 +64,7 @@ interface ThemeState {
     setReduceMotion: (on: boolean) => void;
     setBorderStrength: (value: number) => void;
     setCodeTheme: (codeTheme: string) => void;
-    setPanelStyle: (panelStyle: 'flat' | 'floating') => void;
+    setPanelStyle: (panelStyle: PanelStyle) => void;
     setPanelBodyShade: (value: number) => void;
     setPanelSidebarShade: (value: number) => void;
     setBorderRadius: (radius: number) => void;

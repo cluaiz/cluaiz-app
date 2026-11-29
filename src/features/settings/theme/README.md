@@ -25,7 +25,8 @@ The page only changes `useThemeStore` (`src/store/ui/useThemeStore.ts`, saved in
 | Code blocks | `ThemeProvider` + `src/config/codeThemes.ts` | One `<style id="cluaiz-code-theme">` with the highlight.js style, plus `--code-bg` / `--code-fg` for the block body (`MarkdownCodeBlock`) |
 | Reduce motion | `ThemeProvider` + `src/styles/base.css` | `.reduce-motion` class and framer-motion `MotionConfig` |
 | Match system theme | `ThemeProvider` | `prefers-color-scheme` listener; switches to the last light or last dark theme picked |
-| Panel style, night light | `src/components/layout/AppShell.tsx` | Rounded main panel; warm multiply layer above every popup (light themes only, optional 19:00-07:00) |
+| Panel style | `src/core/panelStyle.ts` (AppShell, ResizableSidebar, SettingsOverlay, TitleBar) | Flat; Floating (rounded panel, shadow); Islands (sidebar a rounded card too, frame `--frame-bg` one step darker); Bordered (rounded panel, own thin line, no shadow, so Borders "None" cannot hide it) |
+| Night light | `src/components/layout/AppShell.tsx` | Warm multiply layer above every popup (light themes only, optional 19:00-07:00) |
 | Body shade, Sidebar shade | `src/core/panelStyle.ts` (AppShell, SettingsOverlay) | `--bg-primary` on the body, `--bg-secondary` on the whole shell (title bar included); stored -30..30, shown 0..100, 0.2% black or white per step; Flat and Floating |
 | Popup shadow | `ThemeProvider` | `--popup-shadow`: strong on dark themes, soft on light ones |
 | Zoom | `src/core/appZoom.ts` | WebView zoom, 50% to 150% |
@@ -69,7 +70,7 @@ The checks read what is on screen, not only the saved value: the computed font s
 the colour of a highlighted keyword, the panel's corner radius and background against its frame, and the
 transition time of a switch.
 
-Result on 2026-11-29: `30/30 passed`.
+Result on 2026-11-29: `32/32 passed`.
 
 Three settings changed nothing visible before this test read the screen (owner report, 2026-11-29):
 

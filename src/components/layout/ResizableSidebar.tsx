@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
-import { useThemeStore } from '../../store/ui/useThemeStore';
+import { usePanelStyle } from '../../core/panelStyle';
 
 interface ResizableSidebarProps {
     children: React.ReactNode;
@@ -17,7 +17,8 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
         toggleSidebar 
     } = useLayoutStore();
     const [isResizing, setIsResizing] = useState(false);
-    const floating = useThemeStore(state => state.panelStyle === 'floating');
+    // Every rounded style hides the line between sidebar and frame; Islands also makes the sidebar a card
+    const { floating, islands, sidebarCardClass } = usePanelStyle();
     const sidebarRef = useRef<HTMLDivElement>(null);
 
     // Drag constraints: Min 260px (52px rail + panel), Max 30% of page width
@@ -70,7 +71,8 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
         ? `absolute inset-y-0 ${
               sidebarPosition === 'left' ? 'left-0 border-r shadow-[5px_0_25px_rgba(0,0,0,0.5)]' : 'right-0 border-l shadow-[-5px_0_25px_rgba(0,0,0,0.5)]'
           } z-50 bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'}`
-        : `relative h-full flex-shrink-0 bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'}`;
+        : `relative flex-shrink-0 bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'} ${
+            islands ? `my-2 ${sidebarPosition === 'left' ? 'ml-2' : 'mr-2'} ${sidebarCardClass}` : 'h-full'}`;
 
     return (
         <div
@@ -83,7 +85,7 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
                 borderLeft: sidebarPosition === 'right' && !floating ? '1px solid var(--border-color)' : 'none'
             }}
         >
-            <div className="flex-1 overflow-y-auto flex flex-col overflow-x-hidden">
+            <div className={`flex-1 overflow-y-auto flex flex-col overflow-x-hidden ${islands ? 'rounded-2xl' : ''}`}>
                 {children}
             </div>
 

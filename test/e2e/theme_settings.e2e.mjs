@@ -155,6 +155,16 @@ await check('Panel style Floating', `__t.click(__t.byText('span,div,button', 'Fl
   await js(`__t.click(__t.byText('span,div,button', 'Floating'))`); await sleep(600);
   results.push({ name: 'Body shade works in Flat', ok: flatLight !== flatBefore, before: flatBefore, after: flatLight });
 }
+{
+  // Islands: the sidebar is a rounded card; Bordered: the panel has a line and no shadow
+  await js(`__t.click(__t.byText('span,div,button', 'Islands'))`); await sleep(700);
+  const sidebarRadius = await js(`getComputedStyle([...document.querySelector('main').parentElement.children].find(e => e.tagName !== 'MAIN' && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)')).borderTopLeftRadius`);
+  results.push({ name: 'Islands: sidebar is a rounded card', ok: parseFloat(sidebarRadius) > 0, before: '', after: sidebarRadius });
+  await js(`__t.click(__t.byText('span,div,button', 'Bordered'))`); await sleep(700);
+  const edge = await js(`(() => { const s = getComputedStyle(document.querySelector('main')); return s.borderTopWidth + ' | ' + s.boxShadow; })()`);
+  results.push({ name: 'Bordered: panel has a line, no shadow', ok: edge.startsWith('1px') && edge.endsWith('none'), before: '', after: edge });
+  await js(`__t.click(__t.byText('span,div,button', 'Floating'))`); await sleep(600);
+}
 await check('Glow tint None', `__t.click(__t.byText('button', 'None'))`, `__t.v('--bg-glow-opacity')`, (b, a) => a === '0' || a === '0.0');
 await check('Code blocks colour set (keyword colour changes)', `
   (async () => {

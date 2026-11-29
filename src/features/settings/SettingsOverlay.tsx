@@ -56,7 +56,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
     const [inTauri, setInTauri] = useState(false);
     // Hooks stay above the `if (!isOpen) return null` below (React needs the same hooks every render).
     const sidebarPosition = useLayoutStore(state => state.sidebarPosition);
-    const { floating, panelClass, panelStyle, frameStyle } = usePanelStyle();
+    const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
 
     useEffect(() => {
         setInTauri(isTauri());
@@ -218,7 +218,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3 }}
-                    className={`absolute inset-0 ${floating ? 'bg-[var(--bg-secondary)]' : 'bg-black/80 backdrop-blur-sm'}`}
+                    className={`absolute inset-0 ${floating ? 'bg-[var(--frame-bg)]' : 'bg-black/80 backdrop-blur-sm'}`}
                     onClick={onClose}
                 />
 
@@ -230,14 +230,14 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                     transition={{ type: 'spring', damping: 25, stiffness: 350 }}
                     // Floating panel style, as in chat: the Settings menu sits on the frame and only the content
                     // (the body) is the rounded panel
-                    className={`relative ${floating ? 'bg-[var(--bg-secondary)]' : 'bg-[var(--bg-primary)]'} w-full h-full flex overflow-hidden z-10 text-[var(--text-primary)]`}
+                    className={`relative ${floating ? 'bg-[var(--frame-bg)]' : 'bg-[var(--bg-primary)]'} w-full h-full flex overflow-hidden z-10 text-[var(--text-primary)]`}
                 >
                     {/* Left Sidebar Panel. Flat: the full sidebar colour (--bg-secondary), the same as the icon rail and the
                         title bar; a see-through tint here made the menu a different colour (owner, 2026-11-29) */}
-                    <div className={`w-72 flex flex-col h-full shrink-0 select-none overflow-hidden ${floating ? '' : 'border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
+                    <div className={`w-72 flex flex-col shrink-0 select-none overflow-hidden ${islands ? `my-2 ml-2 mr-2 bg-[var(--bg-secondary)] ${sidebarCardClass}` : floating ? 'h-full' : 'h-full border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
                         {/* Settings Header */}
                         {/* Floating: the body panel starts 8px down (my-2), so this header is 8px taller (h-16) and both header lines meet at 64px with no gap above it */}
-                        <div className={`${floating ? 'h-16' : 'h-14'} px-6 shrink-0 border-b border-[var(--border-color)] flex items-center`}>
+                        <div className={`${floating && !islands ? 'h-16' : 'h-14'} px-6 shrink-0 border-b border-[var(--border-color)] flex items-center`}>
                             <div className="flex items-center gap-3">
                                 <div className="w-7 h-7 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shrink-0 shadow-sm">
                                     <Settings size={15} />

@@ -129,7 +129,7 @@ export function TitleBar() {
     );
 
     return (
-        <div className={`h-8 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex ${isMac ? 'flex-row' : 'justify-between'} items-center select-none w-full flex-shrink-0 z-[9999] transition-colors duration-300`}>
+        <div className={`h-8 bg-[var(--frame-bg,var(--bg-secondary))] border-b border-[var(--border-color)] flex ${isMac ? 'flex-row' : 'justify-between'} items-center select-none w-full flex-shrink-0 z-[9999] transition-colors duration-300`}>
             {isMac && <WindowControls />}
             {isMac && <div className="mx-2" />}
             

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
+import { useThemeStore, isThemeDark, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { SettingSection, CustomDropdown } from '../SharedComponents';
 import { ElasticSlider } from '../../../components/ui/cursor/ElasticSlider';
@@ -14,6 +14,14 @@ const { Type, SunMoon, AppWindow, PanelLeft, PanelRight, ALargeSmall, FoldVertic
 
 /** Interface fonts in the picker's shape (one list in config/fonts.ts) */
 const FONT_CHOICES = FONTS.map(font => ({ value: font.value, label: font.label, fontFamily: font.stack }));
+
+/** Panel styles offered, in this order (the previews are drawn by PanelPreview) */
+const PANEL_STYLES: { id: PanelStyle; label: string }[] = [
+    { id: 'flat', label: 'Flat' },
+    { id: 'floating', label: 'Floating' },
+    { id: 'islands', label: 'Islands' },
+    { id: 'bordered', label: 'Bordered' },
+];
 
 /**
  * Body / Sidebar shade as shown next to its slider: the stored -30..30 shown as 0..100, so there are no minus
@@ -158,18 +166,17 @@ export function ThemeSettings() {
                     <ThemeRow
                         icon={AppWindow}
                         title="Panel style"
-                        description="Floating sets the main area into the window as a rounded panel."
+                        description="How the sidebar and the main area sit in the window."
                     >
-                        <div className="grid grid-cols-2 gap-4 max-w-sm">
-                            <OptionTile label="Flat" active={panelStyle === 'flat'} onClick={() => setPanelStyle('flat')}>
-                                <PanelPreview floating={false} />
-                            </OptionTile>
-                            <OptionTile label="Floating" active={panelStyle === 'floating'} onClick={() => setPanelStyle('floating')}>
-                                <PanelPreview floating />
-                            </OptionTile>
+                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 max-w-3xl">
+                            {PANEL_STYLES.map(option => (
+                                <OptionTile key={option.id} label={option.label} active={panelStyle === option.id} onClick={() => setPanelStyle(option.id)}>
+                                    <PanelPreview variant={option.id} />
+                                </OptionTile>
+                            ))}
                         </div>
                     </ThemeRow>
-                    {/* Both panel styles keep the theme's colours; these two make the body or the sidebar lighter or darker */}
+                    {/* Every panel style keeps the theme's colours; these two make the body or the sidebar lighter or darker */}
                     {(
                         <>
                             <ThemeRow
