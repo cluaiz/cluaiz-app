@@ -8,7 +8,7 @@ The Cluaiz App is the desktop window for the Cluaiz Engine: chat, the API explor
 
 ## Install
 
-**Engine and App together** (recommended). The Engine installer asks once whether to install the App too; no answer in 15 seconds means yes. `CLUAIZ_APP=0` installs the Engine only.
+**Engine and App together** (recommended). The Engine installer asks once whether to install the App too; no answer in 30 seconds means yes. `CLUAIZ_APP=0` installs the Engine only.
 
 Linux and macOS:
 
