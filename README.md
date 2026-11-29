@@ -88,6 +88,8 @@ Library (documents) and local UI packages are also in the code; see
 
 ## Install the App
 
+New to the App? The [user guide](docs/guide/README.md) shows every screen and setting, with a short GIF for each.
+
 The Engine installer installs the App too. It asks once at the start; no answer in 30 seconds means yes, and
 `CLUAIZ_APP=0` installs the Engine only. It picks the App file for the system (Windows setup, macOS DMG into
 Applications, Linux x64 AppImage as `~/.cluaiz/bin/cluaiz-app`), checks it against the App release's

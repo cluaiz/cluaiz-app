@@ -1,0 +1,68 @@
+# Cluaiz App user guide
+
+This guide shows every screen and setting of the Cluaiz App: what each one does, how to use it, the mistakes
+to avoid and the limits you should know. Each feature has a short animated picture (GIF) of the real App.
+
+The App is in development and has not been released yet. Screens can change between versions. The GIFs were
+recorded on 29 November 2026 from the development build in a browser window, with a real Engine and small
+models on a laptop. The desktop window looks the same, plus a title bar. The GIFs are greyscale on purpose.
+
+## What the App is
+
+The **Cluaiz Engine** is the program that runs AI models on your computer. The **Cluaiz App** is the window you
+use it from: chats, models, tools, the Engine's APIs and every setting.
+
+The App does not run models itself. It talks to a running Engine. So a model is loaded once and is shared by
+the App, the terminal and your own programs at the same time.
+
+## Install
+
+One command installs the Engine, and it asks whether to install the App too.
+
+Windows (PowerShell):
+
+```powershell
+irm https://cluaiz.com/install.ps1 | iex
+```
+
+macOS and Linux:
+
+```sh
+curl -fsSL https://cluaiz.com/install.sh | bash
+```
+
+Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?". Then open the App with
+`cluaiz-app`. The details, and what happens when the Engine is missing, are in
+[Getting started](getting-started.md).
+
+## Contents
+
+| Page | What it covers |
+| --- | --- |
+| [Getting started](getting-started.md) | Install, the App question, opening the App, connecting to the Engine, first question |
+| [Chat](chat.md) | Model picker (Local and Cloud), sending, the context meter, thinking, attachments, @ tools, approvals, chat settings, memory, pin, archive, delete, search, private chat, voice |
+| [Models](models.md) | Browsing the model catalogue, installed models, cloud providers, which model does which job |
+| [Toolkit](toolkit.md) | Agent skills, connectors (MCP) and plugins: find, install, use |
+| [APIs explorer](apis.md) | The map of the Engine's APIs, sending a real request, documentation and code snippets |
+| [Library](library.md) | Files and images from your chats |
+| [Settings](settings.md) | Every Settings tab, one by one: General, Chats & History, Engine & Models, LLM Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
+| [Themes and layout](themes-and-layout.md) | Themes, accents, code colours, fonts, text size, panel styles, density, zoom, sidebar, tablet and phone widths |
+| [Not in this build yet](not-yet-available.md) | Automation (workflows), the code workspace with "Ask AI" on a selection, the notebook |
+
+## Words used in this guide
+
+| Word | Meaning |
+| --- | --- |
+| Engine | The program that runs the models. The App talks to it. |
+| Model | The AI that writes the answers, for example Qwen3 1.7B. |
+| Token | A piece of a word. Models read and write tokens; limits and speeds are counted in tokens. |
+| Context window | How much text a model can read at once, in tokens. |
+| Quantization | A smaller, compressed copy of a model (for example Q4_K_M). Smaller files need less memory and lose a little quality. |
+| GGUF, ONNX | Two file formats for models. The Engine runs GGUF files with llama.cpp and ONNX files with ONNX Runtime. |
+| Skill, plugin, connector | Tools the model can use. A skill is a set of instructions, a plugin is a small program, a connector is an MCP server. |
+| MCP | Model Context Protocol, a standard way to connect tools to models. |
+
+## Get help
+
+- Questions and talk: [Discord](https://discord.gg/mab8kBURz)
+- Bugs: [open an issue](https://github.com/cluaiz/cluaiz-app/issues/new/choose). Leave out keys and tokens.
