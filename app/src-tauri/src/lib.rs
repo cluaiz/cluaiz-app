@@ -31,6 +31,83 @@ macro_rules! native_handler {
     };
 }
 
+/// Without this, WebView2 shows its own browser prompts ("http://localhost:1420 wants to use your
+/// microphones", "Notifications blocked") and remembers a "Block" for good. This is a desktop App,
+/// not a website, so every permission its own pages ask for (microphone, notifications, camera,
+/// clipboard, ...) is granted without a browser prompt (owner, 2026-11-28). Only the App's own
+/// origins are granted; any other page is left to WebView2's default. Features still ask only when
+/// the user uses them, and Windows privacy settings still apply.
+#[cfg(windows)]
+fn is_app_origin(uri: &str) -> bool {
+    ["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost", "http://localhost:1420"]
+        .iter()
+        .any(|origin| uri == *origin || uri.starts_with(&format!("{origin}/")))
+}
+
+#[cfg(windows)]
+fn allow_microphone(app: &tauri::AppHandle) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_PERMISSION_STATE_ALLOW;
+    use webview2_com::{take_pwstr, PermissionRequestedEventHandler};
+    use windows_core::PWSTR;
+    for window in app.webview_windows().into_values() {
+        let _ = window.with_webview(|webview| unsafe {
+            let Ok(core) = webview.controller().CoreWebView2() else { return };
+            // The App has its own 50%-150% zoom (src/core/appZoom.ts); WebView2's browser zoom
+            // (25%-500% with its own popup) is turned off so the two never fight.
+            if let Ok(settings) = core.Settings() {
+                let _ = settings.SetIsZoomControlEnabled(false);
+            }
+            let handler = PermissionRequestedEventHandler::create(Box::new(|_, args| {
+                if let Some(args) = args {
+                    let mut uri = PWSTR::null();
+                    args.Uri(&mut uri)?;
+                    if is_app_origin(&take_pwstr(uri)) {
+                        args.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?;
+                    }
+                }
+                Ok(())
+            }));
+            let mut token = 0i64;
+            let _ = core.add_PermissionRequested(&handler, &mut token);
+            reset_saved_permissions(&core);
+        });
+    }
+}
+
+/// WebView2 saves a "block" answer in its profile, and then never asks again: the handler above is
+/// not called, so a permission once blocked (before the handler existed, or by a click on "Block")
+/// stays blocked for good. At every start this sets every permission kind to "allow" for the App's own
+/// origins, so nothing the App needs (microphone, notifications, clipboard, camera...) stays blocked.
+#[cfg(windows)]
+unsafe fn reset_saved_permissions(core: &webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::*;
+    use webview2_com::SetPermissionStateCompletedHandler;
+    use windows_core::{Interface, HSTRING};
+    let Ok(core13) = core.cast::<ICoreWebView2_13>() else { return };
+    let Ok(profile) = core13.Profile() else { return };
+    let Ok(profile4) = profile.cast::<ICoreWebView2Profile4>() else { return };
+    let kinds = [
+        COREWEBVIEW2_PERMISSION_KIND_MICROPHONE,
+        COREWEBVIEW2_PERMISSION_KIND_CAMERA,
+        COREWEBVIEW2_PERMISSION_KIND_NOTIFICATIONS,
+        COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ,
+        COREWEBVIEW2_PERMISSION_KIND_GEOLOCATION,
+        COREWEBVIEW2_PERMISSION_KIND_OTHER_SENSORS,
+        COREWEBVIEW2_PERMISSION_KIND_MULTIPLE_AUTOMATIC_DOWNLOADS,
+        COREWEBVIEW2_PERMISSION_KIND_FILE_READ_WRITE,
+        COREWEBVIEW2_PERMISSION_KIND_AUTOPLAY,
+        COREWEBVIEW2_PERMISSION_KIND_LOCAL_FONTS,
+        COREWEBVIEW2_PERMISSION_KIND_WINDOW_MANAGEMENT,
+    ];
+    for origin in ["http://tauri.localhost", "https://tauri.localhost", "tauri://localhost", "http://localhost:1420"] {
+        let origin = HSTRING::from(origin);
+        for kind in kinds {
+            let done = SetPermissionStateCompletedHandler::create(Box::new(|_| Ok(())));
+            let _ = profile4.SetPermissionState(kind, &origin, COREWEBVIEW2_PERMISSION_STATE_ALLOW, &done);
+        }
+    }
+}
+
 #[allow(dependency_on_unit_never_type_fallback)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -39,7 +116,12 @@ pub fn run() {
         .manage(NativeRequests::default())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(app_commands!(native_handler))
-        .setup(|app| { features::desktop_lifecycle::setup(app.handle()); Ok(()) })
+        .setup(|app| {
+            features::desktop_lifecycle::setup(app.handle());
+            #[cfg(windows)]
+            allow_microphone(app.handle());
+            Ok(())
+        })
         .on_window_event(|window, event| {
             features::desktop_lifecycle::window_event(window, event);
             if matches!(event, tauri::WindowEvent::Destroyed) {

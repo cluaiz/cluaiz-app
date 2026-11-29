@@ -39,4 +39,7 @@ uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_System_JobObjects", "Win32_Foundation", "Win32_System_Threading"] }
+# Same versions Tauri's wry already uses; needed to answer WebView2 permission requests.
+webview2-com = "0.38"
+windows-core = "0.61"
 
