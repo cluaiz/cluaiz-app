@@ -29,6 +29,7 @@ import { startWorkspaceSync } from './store/workspace/workspaceSync';
 import { startApprovalExpiry } from './features/chat/approvals';
 import { ToastContainer } from './components/ui/toast';
 import { ZoomPopup } from './components/ui/ZoomControl';
+import { LaunchSplash } from './components/ui/LaunchSplash';
 
 function MainAppContent() {
     useEffect(() => { startChatHistory(); }, []);
@@ -272,6 +273,8 @@ function MainAppContent() {
             {/* Global Notification & Toast Portal */}
             <ToastContainer />
             <ZoomPopup />
+            {/* Logo and name for 2 seconds on every start, above everything */}
+            <LaunchSplash />
         </>
     );
 }
