@@ -66,6 +66,10 @@ When the App starts, it looks for a running Engine on this computer:
 While it looks, the screen says "Checking the Engine...". There is no GIF of this screen: it only appears in
 the installed App, and the GIFs in this guide were recorded from a development build.
 
+In browser mode (`--web`) the page talks to the Engine on the computer where the browser runs. If you open the App
+of a server through an SSH tunnel and your own computer also runs an Engine, the page shows your own Engine, not the
+server's. Forward the server's Engine port to the same port number, or stop your own Engine first.
+
 In browser mode (`--web`) the App may ask for the Engine's session token. The Engine keeps it in the file
 `session.token` in its home folder (`~/.cluaiz` unless you changed it). Do not share it: anyone with the token can use your Engine.
 

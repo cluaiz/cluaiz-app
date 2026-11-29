@@ -118,6 +118,13 @@ on `127.0.0.1` and opens your browser. It prints the final URL if it needs to mo
 port. Port 8000 and the configured Engine port are reserved. With `--no-open` you can open the URL
 yourself. Press Ctrl+C to stop the web launcher. Node is needed to build the UI from source.
 
+`http://127.0.0.1:<port>` and `http://localhost:<port>` both open it; any other host name is refused. The page in
+the browser talks to the Engine on the browser's own computer, at the Engine port the launcher reports (8000 by
+default). To use the App of another machine through an SSH tunnel, forward its Engine port to the same port number
+on your computer as well; if your computer already runs an Engine on that port, the page reaches yours instead. On
+a Linux server without a desktop, the AppImage also needs `libgbm1`, `libgl1` and `libegl1`
+(`sudo apt-get install libgbm1 libgl1 libegl1`; seen on Ubuntu 24.04, 2026-11-29).
+
 In an interactive Windows Command Prompt, use `start "" /wait /b cluaiz-app --web`
 to keep the prompt waiting for the web launcher. Desktop shortcuts open the App window directly.
 

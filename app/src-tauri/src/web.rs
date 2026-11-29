@@ -43,17 +43,32 @@ fn content_type(path: &str) -> &'static str {
     }
 }
 
+/// The Host header names this server: `127.0.0.1:<port>` (what it prints) or `localhost:<port>`
+/// (what people type; it returned 421 before, owner 2026-11-29). Any other name is refused, so a web
+/// page under another domain that resolves to this machine (DNS rebinding) still cannot use it.
+fn is_own_host(value: Option<&str>, host: &str) -> bool {
+    let Some(value) = value else { return false };
+    if value == host {
+        return true;
+    }
+    match (value.strip_prefix("localhost:"), host.rsplit_once(':')) {
+        (Some(port), Some((_, own_port))) => port == own_port,
+        _ => false,
+    }
+}
+
 fn response(
     request: Request<Incoming>,
     host: &str,
     context: &tauri::Context<tauri::Wry>,
 ) -> Response<Full<Bytes>> {
-    if request
-        .headers()
-        .get(header::HOST)
-        .and_then(|value| value.to_str().ok())
-        != Some(host)
-    {
+    if !is_own_host(
+        request
+            .headers()
+            .get(header::HOST)
+            .and_then(|value| value.to_str().ok()),
+        host,
+    ) {
         let mut reply = Response::new(Full::default());
         *reply.status_mut() = StatusCode::MISDIRECTED_REQUEST;
         return reply;
@@ -116,17 +131,19 @@ async fn dispatch(
     if request.uri().path() != "/__cluaiz/engine" {
         return response(request, host, context);
     }
-    let trusted_host = request
-        .headers()
-        .get(header::HOST)
-        .and_then(|value| value.to_str().ok())
-        == Some(host);
-    let origin = format!("http://{host}");
+    let trusted_host = is_own_host(
+        request
+            .headers()
+            .get(header::HOST)
+            .and_then(|value| value.to_str().ok()),
+        host,
+    );
     let consent = request
         .headers()
         .get(header::ORIGIN)
         .and_then(|value| value.to_str().ok())
-        == Some(origin.as_str())
+        .and_then(|origin| origin.strip_prefix("http://"))
+        .is_some_and(|origin| is_own_host(Some(origin), host))
         && request
             .headers()
             .get("x-cluaiz-install")
@@ -205,6 +222,17 @@ pub async fn run(options: WebOptions) -> Result<(), Box<dyn std::error::Error>> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn own_host_accepts_loopback_names_for_this_port_only() {
+        let host = "127.0.0.1:1430";
+        assert!(is_own_host(Some("127.0.0.1:1430"), host));
+        assert!(is_own_host(Some("localhost:1430"), host));
+        assert!(!is_own_host(Some("localhost:1431"), host));
+        assert!(!is_own_host(Some("evil.example:1430"), host));
+        assert!(!is_own_host(Some("localhost.evil.example:1430"), host));
+        assert!(!is_own_host(None, host));
+    }
 
     #[tokio::test]
     async fn port_choice_holds_listener_and_skips_engine_and_busy_ports() {
