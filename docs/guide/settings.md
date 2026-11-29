@@ -168,13 +168,11 @@ window on a laptop uses a lot of memory. When unsure, use the Auto values.
 
 ![The Vector Generation tab and the check of where embedding models fit](media/settings-vector.gif)
 
-- **Vectorize User Input** and **Vectorize AI Responses**: turn your messages and the answers into vectors
-  (numbers) so they can be found by meaning later.
 - **Where Embedding Models Fit > Check** looks at today's free memory and says which embedding model runs on
   the GPU, which on the CPU, and which has no room.
 
-Note: the same two "Vectorize" switches in [Security & Access](#security--access) carry the line "The Engine
-does not use this setting yet".
+The "Vectorize User Input" and "Vectorize AI Responses" switches are only in
+[Security & Access](#security--access), where they are marked "The Engine does not use this setting yet".
 
 ## Project Files & Memory
 
