@@ -27,7 +27,8 @@ import { useScrollReveal } from '../../../hooks/useScrollReveal';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { LiveTelemetryBar } from './LiveTelemetryBar';
 import { CompactionCard } from './CompactionCard';
-import { AUTO_COMPACT_PERCENT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
+import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
+import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useChatTelemetry } from '../hooks/useChatTelemetry';
 import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { ResizableDivider } from '../../../components/ui/ResizableDivider';
@@ -165,7 +166,23 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
 
     const [inputValue, setInputValue] = useState('');
     const permissions = useEngineStore((state) => state.permissions);
-    const contextModel = permissions?.chat_models?.text || 'default';
+    // The model the chat really runs on: a chosen provider (cloud) model, else the Engine's chat model. Before,
+    // the Engine's local model was asked for even when a cloud model answered, so a Gemini chat showed the local
+    // model's loaded 16k and "Safe VRAM" (owner report, 2026-11-29)
+    const chosenProviderModel = useProvidersStore(state => state.chatModel);
+    const providerList = useProvidersStore(state => state.providers);
+    const providerCatalogueList = useProvidersStore(state => state.catalogue);
+    const engineChatModel = permissions?.chat_models?.text;
+    const contextModel = useMemo(
+        () => chatRequestModel(engineChatModel) || 'default',
+        [engineChatModel, chosenProviderModel, providerList, providerCatalogueList] // eslint-disable-line react-hooks/exhaustive-deps
+    );
+    const contextModelInfo = useMemo(() => {
+        if (contextModel === 'default') return null;
+        const cloud = isProviderModel(contextModel, providerList);
+        const listed = cloud && providerList.some(provider => provider.models.some(model => model.model === contextModel && Boolean(model.context)));
+        return { label: cloud ? contextModel.slice(contextModel.indexOf('/') + 1) : contextModel, cloud, listedContext: listed };
+    }, [contextModel, providerList]);
     const fetchStatus = useEngineStore((state) => state.fetchStatus);
     const initEngineSettings = useEngineStore((state) => state.initEngineSettings);
     const isEngineOnline = Boolean(permissions);
@@ -193,8 +210,13 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
 
     useEffect(() => {
         if (isBoundChat && !activeSessionId) return;
-        void fetchContextTelemetry(contextModel, activeSessionId || 'default');
-    }, [activeSessionId, contextModel, fetchContextTelemetry, isBoundChat]);
+        // A new model or chat starts a fresh count, so the chat's messages are counted again once it is read
+        // (before, the panel showed 0 message tokens after switching models until the next message)
+        void fetchContextTelemetry(contextModel, activeSessionId || 'default').then(() => {
+            const current = activeSessionId ? useChatStore.getState().sessions[activeSessionId]?.messages : undefined;
+            if (current?.length) syncSessionTokens(current);
+        });
+    }, [activeSessionId, contextModel, fetchContextTelemetry, isBoundChat]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (isBoundChat) return;
@@ -441,7 +463,7 @@ main().catch(console.error);`);
         const percent = breakdown.active_percentage || (limit > 0 ? Math.round((used * 100) / limit) : 0);
         if (percent < AUTO_COMPACT_PERCENT) return;
         const sessionMessages = useChatStore.getState().sessions[activeSessionId]?.messages || [];
-        if (messagesSinceCompaction(sessionMessages).length < 4) return;
+        if (messagesSinceCompaction(sessionMessages).length < MIN_AUTO_COMPACT) return;
         void compactSession(activeSessionId, true);
     }, [breakdown, streamingHere, activeSessionId, isBoundChat]);
     // A long reply can exceed the viewport; reveal on any overlap, without animating live text.
@@ -828,6 +850,11 @@ main().catch(console.error);`);
                                         liveStats={liveStats}
                                         onCompact={!isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined}
                                         onInspectContext={!isBoundChat ? () => setContextDetailsOpen(true) : undefined}
+                                        model={contextModelInfo}
+                                        compact={{
+                                            canCompact: messagesSinceCompaction(messages).length >= MIN_MANUAL_COMPACT,
+                                            autoEligible: messagesSinceCompaction(messages).length >= MIN_AUTO_COMPACT,
+                                        }}
                                     />
                                 </motion.div>
                             )}

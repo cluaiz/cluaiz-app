@@ -148,6 +148,28 @@ the messages after it; the earlier messages stay visible but are no longer sent.
 The summary request may take up to 5 minutes (`COMPACT_TIMEOUT_MS`): the HTTP client's 10-second default
 cut every longer summary ("Request timed out after 10000ms", owner report 2026-11-29).
 
+### The context panel (`ContextWindowPopover`)
+
+The panel above the input shows how full the context is, what fills it and when the chat is compacted.
+
+- **The right model.** The panel and the auto-compaction count against the model the chat runs on
+  (`chatRequestModel`): a chosen provider (cloud) model, else the Engine's chat model. Before, the Engine's
+  local model was asked for even when a cloud model answered, so a Gemini chat showed the local model's
+  loaded 16k and "Safe VRAM". The Engine gives a provider model its provider's context size (agents
+  telemetry, providers.json, else its default); the panel says which of the two it is.
+- **No assumed sizes.** An unknown size shows "?" and switches automatic compaction off; before, 32k and
+  128k were shown for any unknown model and counted against.
+- **Compaction, as in Claude Code and Codex**: both summarise on their own near the context size and let the
+  user compact earlier. Here: at `AUTO_COMPACT_PERCENT` (80%) after an answer with at least
+  `MIN_AUTO_COMPACT` (4) new messages; "Compact now" shows only with at least `MIN_MANUAL_COMPACT` (2) new
+  messages, the least a summary needs. The bar marks the 80% line.
+- **Theme.** Segment colours are shades of the accent; rows with tools open with a chevron.
+
+Tested 2026-11-29 (headless Chrome, test Engine on port 8011 with its own `CLUAIZ_HOME` and a fake
+provider): a provider model saved with 1M shows `32 / 1M` and "Compacted on its own at 80% (819.2k)"; one
+without a size shows 32k with the default note; no loaded local model shows `32 / ?` and compaction off;
+dark and light themes.
+
 ## Chat top bar, settings window, approvals and live system
 
 The model picker sits in the chat's top bar (`ChatTopBar`, left): `ChatInput` renders the same picker into it

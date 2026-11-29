@@ -1,337 +1,242 @@
 import React, { useState } from 'react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { AUTO_COMPACT_PERCENT } from '../utils/compactChat';
 import { ContextBreakdown, formatTokensK, formatDuration, ComponentTelemetryItem } from '../hooks/useChatTelemetry';
+const { ChevronRight, Cloud, Cpu } = AnimatedIcons;
+
+/** The model the chat runs on, as the popover explains its context size */
+export interface ContextModelInfo {
+    /** Short name shown in the header */
+    label: string;
+    /** A provider (cloud) model: its context is the provider's, not a locally loaded one */
+    cloud: boolean;
+    /** Cloud only: providers.json gives this model's context size (else the Engine's default size is used) */
+    listedContext?: boolean;
+}
+
+/** What compaction would do now, from the chat's messages (ChatWorkspace) */
+export interface CompactState {
+    /** Enough messages since the last compaction for a manual compaction (compactSession needs 2) */
+    canCompact: boolean;
+    /** Enough messages for the automatic compaction (ChatWorkspace waits for 4) */
+    autoEligible: boolean;
+}
 
 interface ContextWindowPopoverProps {
     isOpen: boolean;
     onClose: () => void;
     breakdown: ContextBreakdown | null;
+    model?: ContextModelInfo | null;
+    compact?: CompactState;
     isPinned?: boolean;
     onInspectContext?: () => void;
     onCompact?: () => void;
 }
 
+type Category = 'skills' | 'plugins' | 'mcp';
+
+/**
+ * Segment colours are shades of the theme's accent, so the panel follows every theme and accent instead of
+ * fixed blue / yellow / pink / orange / green (owner, 2026-11-29: "theme se colour manage nahi ho raha").
+ */
+const shade = (percent: number) => `color-mix(in srgb, var(--accent-color) ${percent}%, var(--bg-tertiary))`;
+const SEGMENTS = { messages: shade(100), system: shade(70), skills: shade(50), plugins: shade(36), mcp: shade(24) };
+
+const isItemActive = (i: ComponentTelemetryItem) =>
+    i.status === 'active' || i.status === 'running' || i.status === 'completed' || Boolean(i.execution_latency_ms && i.execution_latency_ms > 0);
+
+/**
+ * The context panel above the chat input: how full the model's context is, what fills it, where its size
+ * comes from (a local model's loaded context or a cloud provider's), and when the chat is compacted.
+ *
+ * Compaction follows the same idea as Claude Code and Codex: a chat is summarised on its own once it nears
+ * the context size (here AUTO_COMPACT_PERCENT after an answer, with at least 4 new messages), and can be
+ * compacted by hand earlier. When the context size is not known, nothing is compacted on its own and the
+ * panel says so, instead of counting against an assumed size.
+ */
 export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
     isOpen,
     onClose,
     breakdown,
+    model,
+    compact,
     isPinned = false,
     onInspectContext,
     onCompact
 }) => {
-    const [openCategory, setOpenCategory] = useState<'skills' | 'plugins' | 'mcp' | null>(null);
+    const [openCategory, setOpenCategory] = useState<Category | null>(null);
 
     if (!isOpen) return null;
 
-    const totalLimit = breakdown?.total_context_limit || 32768;
-    const modelMax = breakdown?.model_native_context || 131072;
-    const totalActive = breakdown?.total_active_tokens || 0;
-    const activePct = breakdown?.active_percentage || (totalLimit > 0 ? Math.round((totalActive / totalLimit) * 100) : 0);
+    // No assumed sizes: 0 means the Engine has not reported one yet
+    const limit = breakdown?.total_context_limit || 0;
+    const native = breakdown?.model_native_context || 0;
+    const used = breakdown?.total_active_tokens || 0;
+    const known = limit > 0;
+    const usedPct = known ? Math.min(100, (used * 100) / limit) : 0;
+    const autoAt = Math.round((limit * AUTO_COMPACT_PERCENT) / 100);
+    const toAuto = Math.max(0, autoAt - used);
+    const pct = (tokens: number) => (known ? Number(((tokens * 100) / limit).toFixed(1)) : 0);
 
-    const isItemActive = (i: ComponentTelemetryItem) => 
-        i.status === 'active' || i.status === 'running' || i.status === 'completed' || Boolean(i.execution_latency_ms && i.execution_latency_ms > 0);
-
-    const allActiveItems: ComponentTelemetryItem[] = [
-        ...(breakdown?.skills?.items || []),
-        ...(breakdown?.plugins?.items || []),
-        ...(breakdown?.mcp_tools?.items || [])
-    ].filter(isItemActive);
-
-    const skillsCount = (breakdown?.skills?.items || []).filter(isItemActive).length;
-    const pluginsCount = (breakdown?.plugins?.items || []).filter(isItemActive).length;
-    const mcpCount = (breakdown?.mcp_tools?.items || []).filter(isItemActive).length;
-
-    const getCategoryTokens = (items?: ComponentTelemetryItem[], categoryTokens?: number, topLevelTokens?: number) => {
-        if (topLevelTokens !== undefined && topLevelTokens > 0) return topLevelTokens;
-        if (categoryTokens !== undefined && categoryTokens > 0) return categoryTokens;
-        const itemsActiveTokens = (items || [])
-            .filter(i => i.status === 'active' || i.status === 'completed' || i.status === 'running')
-            .reduce((sum, item) => sum + (item.tokens || 0), 0);
-        return itemsActiveTokens;
+    const groups: Record<Category, { label: string; items: ComponentTelemetryItem[]; tokens: number; color: string; note: string }> = {
+        skills: { label: 'Skills', items: (breakdown?.skills?.items || []).filter(isItemActive), tokens: breakdown?.skills_tokens || 0, color: SEGMENTS.skills, note: 'Instructions of the skills used in this chat.' },
+        plugins: { label: 'Plugins', items: (breakdown?.plugins?.items || []).filter(isItemActive), tokens: breakdown?.plugins_tokens || 0, color: SEGMENTS.plugins, note: 'Tool descriptions of the plugins used in this chat.' },
+        mcp: { label: 'Connectors (MCP)', items: (breakdown?.mcp_tools?.items || []).filter(isItemActive), tokens: breakdown?.mcp_tools_tokens || 0, color: SEGMENTS.mcp, note: 'Tool descriptions of the MCP connectors used in this chat.' },
     };
+    const messagesTokens = breakdown?.messages_tokens || 0;
+    const systemTokens = breakdown?.system_prompt_tokens || 0;
 
-    const getCategoryPercent = (tokens: number, categoryPct?: number, topLevelPct?: number) => {
-        if (tokens > 0 && totalLimit > 0) {
-            return Number(((tokens / totalLimit) * 100).toFixed(1));
-        }
-        return Math.max(topLevelPct || 0, categoryPct || 0);
-    };
+    // Where the size comes from, in one line
+    const sizeLine = !known
+        ? 'The context size is not known yet. It is reported once the model is loaded or a message is sent.'
+        : model?.cloud
+            ? model.listedContext
+                ? `${formatTokensK(limit)} tokens, the size this provider model is saved with.`
+                : `${formatTokensK(limit)} tokens: the provider gave no size for this model, so the Engine uses its default. Set the real size in Toolkit > AI Models.`
+            : native > limit
+                ? `${formatTokensK(limit)} tokens loaded of the model's ${formatTokensK(native)}. The loaded size depends on free memory (Settings > LLM Inference).`
+                : `${formatTokensK(limit)} tokens loaded, the model's full context.`;
 
-    const skillsTokens = getCategoryTokens(breakdown?.skills?.items, breakdown?.skills?.tokens, breakdown?.skills_tokens);
-    const skillsPct = getCategoryPercent(skillsTokens, breakdown?.skills?.percent, breakdown?.skills_percentage);
+    const compactLine = !known
+        ? 'Automatic compaction is off until the context size is known.'
+        : usedPct >= AUTO_COMPACT_PERCENT
+            ? compact?.autoEligible
+                ? 'Over the limit: the chat is compacted after this answer.'
+                : 'Over the limit, but there are too few new messages to compact yet.'
+            : `Compacted on its own at ${AUTO_COMPACT_PERCENT}% (${formatTokensK(autoAt)}). ${formatTokensK(toAuto)} tokens to go.`;
 
-    const pluginsTokens = getCategoryTokens(breakdown?.plugins?.items, breakdown?.plugins?.tokens, breakdown?.plugins_tokens);
-    const pluginsPct = getCategoryPercent(pluginsTokens, breakdown?.plugins?.percent, breakdown?.plugins_percentage);
-
-    const mcpTokens = getCategoryTokens(breakdown?.mcp_tools?.items, breakdown?.mcp_tools?.tokens, breakdown?.mcp_tools_tokens);
-    const mcpPct = getCategoryPercent(mcpTokens, breakdown?.mcp_tools?.percent, breakdown?.mcp_tools_percentage);
-
-    const toggleCategory = (cat: 'skills' | 'plugins' | 'mcp') => {
-        setOpenCategory(prev => prev === cat ? null : cat);
-    };
-
-    const renderTreeItems = (items: ComponentTelemetryItem[] = [], type: string, extraNote?: React.ReactNode) => {
-        const activeItems = (items || []).filter(isItemActive);
-
-        if (activeItems.length === 0) {
-            return (
-                <div className="text-px-10.5 text-[var(--text-muted)] italic py-1 px-1">
-                    No active {type} executed in this turn
-                </div>
-            );
-        }
-
+    const Row = ({ color, label, tokens, category }: { color: string; label: string; tokens: number; category?: Category }) => {
+        const count = category ? groups[category].items.length : 0;
+        const expandable = Boolean(category);
+        const open = category !== undefined && openCategory === category;
+        const content = (
+            <>
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
+                <span className="flex-1 min-w-0 truncate text-left text-[var(--text-secondary)]">
+                    {label}{category ? <span className="text-[var(--text-muted)]"> · {count}</span> : null}
+                </span>
+                <span className="tabular-nums text-[var(--text-primary)] font-semibold">{formatTokensK(tokens)}</span>
+                <span className="w-10 text-right tabular-nums text-[var(--text-muted)]">{pct(tokens)}%</span>
+                {expandable && <ChevronRight size={13} className={`shrink-0 text-[var(--text-muted)] transition-transform ${open ? 'rotate-90' : ''}`} />}
+            </>
+        );
+        if (!expandable) return <div className="flex items-center gap-2 px-2 py-1.5 pr-[27px]">{content}</div>;
         return (
-            <div className="flex flex-col gap-0.5">
-                {extraNote && <div className="text-px-9.5 text-[var(--text-muted)] pb-1">{extraNote}</div>}
-                {activeItems.map((item, idx) => {
-                    const isLast = idx === activeItems.length - 1;
-                    const prefix = isLast ? '└──' : '├──';
+            <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenCategory(prev => (prev === category ? null : category!))}
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+            >
+                {content}
+            </button>
+        );
+    };
 
-                    return (
-                        <div key={item.id || idx} className="flex items-center gap-1.5 py-0.5 text-px-11">
-                            <span className="text-[var(--text-muted)] opacity-60">{prefix}</span>
-                            <span className="font-semibold text-emerald-300">
-                                {item.name || item.id}
-                            </span>
-                            {item.execution_latency_ms ? (
-                                <span className="text-px-9 text-emerald-400">
-                                    ({formatDuration(item.execution_latency_ms)})
-                                </span>
-                            ) : null}
-                            <span className="ml-auto flex items-center gap-1.5 text-px-10">
-                                {item.tokens && item.tokens > 0 ? (
-                                    <span className="text-px-9 text-[var(--text-muted)]">
-                                        {item.tokens} tok
-                                    </span>
-                                ) : null}
-                                <span className="px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-px-9 font-bold">
-                                    {item.status === 'running' ? 'Running' : (item.execution_latency_ms || item.status === 'completed' ? 'Completed' : 'Active')}
-                                </span>
-                            </span>
-                        </div>
-                    );
-                })}
+    const Items = ({ category }: { category: Category }) => {
+        const group = groups[category];
+        return (
+            <div className="ml-4 mr-1 mb-1 pl-3 border-l border-[var(--border-color)] flex flex-col gap-1 py-1">
+                <span className="text-px-10 text-[var(--text-muted)]">{group.note}</span>
+                {group.items.length === 0 ? (
+                    <span className="text-px-10.5 text-[var(--text-muted)] italic">None used in this chat yet.</span>
+                ) : group.items.map(item => (
+                    <div key={item.id || item.name} className="flex items-center gap-2 text-px-11">
+                        <span className="flex-1 min-w-0 truncate font-medium text-[var(--text-primary)]">{item.name || item.id}</span>
+                        {item.execution_latency_ms ? <span className="text-px-10 text-[var(--text-muted)] tabular-nums">{formatDuration(item.execution_latency_ms)}</span> : null}
+                        {item.tokens ? <span className="text-px-10 text-[var(--text-muted)] tabular-nums">{formatTokensK(item.tokens)} tok</span> : null}
+                        <span className="text-px-9.5 font-semibold px-1.5 py-px rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                            {item.status === 'running' ? 'Running' : item.status === 'failed' ? 'Failed' : 'Used'}
+                        </span>
+                    </div>
+                ))}
             </div>
         );
     };
 
     return (
         <>
-            {/* Backdrop: only active when pinned so outside click can close it */}
             {isPinned && <div className="fixed inset-0 z-[80]" onClick={onClose} />}
 
-            {/* Popover Card */}
-            <div 
-                className="absolute bottom-full right-0 mb-1.5 w-[310px] max-w-[calc(100cqw-1rem)] @lg/chat:w-[340px] max-h-[480px] overflow-y-auto z-[90] rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 shadow-2xl custom-scrollbar text-px-11 text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
-                style={{
-                    fontFamily: 'var(--font-family)',
-                    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 10px 10px -5px rgba(0, 0, 0, 0.5)'
-                }}
+            <div
+                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--popup-shadow)] p-3 custom-scrollbar text-px-11 text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
+                role="dialog"
+                aria-label="Context window"
             >
-                {/* Header */}
-                <div className="flex justify-between items-center mb-1 text-px-11 font-semibold text-[var(--text-muted)]">
-                    <span className="text-[var(--text-primary)] font-bold">Context Window</span>
-                    <span className="text-px-10 text-[var(--text-muted)]">
-                        Model Max: <b className="text-[var(--text-primary)] font-bold">{formatTokensK(modelMax)}</b>
-                    </span>
-                </div>
-
-                {/* Active Safe Allocation Row */}
-                <div className="flex justify-between items-center mb-0.5 text-px-10">
-                    <span className="text-[var(--text-muted)] flex items-center gap-1">
-                        <span>Active Safe Allocation</span>
-                        <span className="text-px-8.5 px-1 py-0.2 rounded bg-blue-500/20 text-blue-300 font-bold">
-                            Safe VRAM
+                {/* Header: the model and where it runs */}
+                <div className="flex items-center gap-2 mb-2">
+                    <span className="text-px-12 font-bold">Context</span>
+                    {model && (
+                        <span className="ml-auto flex min-w-0 items-center gap-1.5 rounded-md bg-[var(--bg-tertiary)] px-1.5 py-0.5 text-px-10 text-[var(--text-secondary)]">
+                            {model.cloud ? <Cloud size={11} className="shrink-0" /> : <Cpu size={11} className="shrink-0" />}
+                            <span className="font-semibold shrink-0">{model.cloud ? 'Cloud' : 'Local'}</span>
+                            <span className="truncate max-w-[150px] text-[var(--text-muted)]">{model.label}</span>
                         </span>
-                    </span>
-                    <span className="text-[var(--text-primary)] font-bold text-px-10">
-                        {formatTokensK(totalActive)} / {formatTokensK(totalLimit)} ({activePct}%)
-                    </span>
-                </div>
-
-                {/* 5-Pillar Progress Multi-bar */}
-                <div className="flex h-1.5 rounded-full overflow-hidden bg-[var(--bg-tertiary)] border border-[var(--border-color)]/40 mb-2">
-                    <div style={{ width: `${breakdown?.messages_percentage || 0}%`, background: '#3b82f6' }} title="Messages" />
-                    <div style={{ width: `${breakdown?.system_prompt_percentage || 0}%`, background: '#eab308' }} title="System Prompt" />
-                    <div style={{ width: `${skillsPct || 0}%`, background: '#ec4899' }} title="Skills" />
-                    <div style={{ width: `${pluginsPct || 0}%`, background: '#ea580c' }} title="Plugins" />
-                    <div style={{ width: `${mcpPct || 0}%`, background: '#10b981' }} title="MCP tools" />
-                </div>
-
-                {/* Breakdown Items List */}
-                <div className="flex flex-col gap-1.5 text-px-10.5">
-                    {/* Messages (Thread History in KV-Cache) */}
-                    <div className="flex justify-between items-center py-0.5">
-                        <span className="flex items-center gap-1.5" title="Total conversation thread turns accumulated in KV-cache">
-                            <span className="w-1.5 h-1.5 rounded-sm bg-[#3b82f6]" />
-                            <span className="text-[var(--text-secondary)]">Thread Messages</span>
-                            <span className="text-px-8.5 text-[var(--text-muted)] opacity-80">(KV-Cache)</span>
-                        </span>
-                        <span className="text-[var(--text-primary)] text-px-10">
-                            <b>{formatTokensK(breakdown?.messages_tokens || 0)}</b>{' '}
-                            <span className="text-[var(--text-muted)] text-px-9.5">{breakdown?.messages_percentage || 0}%</span>
-                        </span>
-                    </div>
-
-                    {/* System Prompt Baseline */}
-                    <div className="flex justify-between items-center py-0.5">
-                        <span className="flex items-center gap-1.5" title="Base identity directives and safety baseline">
-                            <span className="w-1.5 h-1.5 rounded-sm bg-[#eab308]" />
-                            <span className="text-[var(--text-secondary)]">System prompt</span>
-                            <span className="text-px-8.5 text-[var(--text-muted)] opacity-80">(Baseline)</span>
-                        </span>
-                        <span className="text-[var(--text-primary)] text-px-10">
-                            <b>{formatTokensK(breakdown?.system_prompt_tokens || 0)}</b>{' '}
-                            <span className="text-[var(--text-muted)] text-px-9.5">{breakdown?.system_prompt_percentage || 0}%</span>
-                        </span>
-                    </div>
-
-                    {/* Skills Category */}
-                    <div className="flex flex-col border-t border-[var(--border-color)]/40 pt-1">
-                        <div className="flex justify-between items-center">
-                            <span className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-sm bg-[#ec4899]" />
-                                <span className="text-[var(--text-secondary)]">
-                                    Skills ( {skillsCount} )
-                                </span>
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                                <span className="text-[var(--text-primary)] text-px-10">
-                                    <b>{formatTokensK(skillsTokens)}</b>{' '}
-                                    <span className="text-[var(--text-muted)] text-px-9.5">{skillsPct}%</span>
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => toggleCategory('skills')}
-                                    className="bg-pink-500/15 text-pink-400 hover:bg-pink-500/25 border border-pink-500/30 rounded px-1 py-0.2 text-px-8.5 font-medium transition-colors cursor-pointer"
-                                >
-                                    {openCategory === 'skills' ? '▴ Close' : '▾ Open'}
-                                </button>
-                            </div>
-                        </div>
-                        {openCategory === 'skills' && (
-                            <div className="pl-3 pt-1 pb-0.5 flex flex-col gap-0.5">
-                                {renderTreeItems(
-                                    breakdown?.skills?.items,
-                                    'skills',
-                                    <span className="italic">Guidance instructions with 0-token idle deferral footprint.</span>
-                                )}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Plugins Category */}
-                    <div className="flex flex-col border-t border-[var(--border-color)]/40 pt-1">
-                        <div className="flex justify-between items-center">
-                            <span className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-sm bg-[#ea580c]" />
-                                <span className="text-[var(--text-secondary)]">
-                                    Plugins ( {pluginsCount} )
-                                </span>
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                                <span className="text-[var(--text-primary)] text-px-10">
-                                    <b>{formatTokensK(pluginsTokens)}</b>{' '}
-                                    <span className="text-[var(--text-muted)] text-px-9.5">{pluginsPct}%</span>
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => toggleCategory('plugins')}
-                                    className="bg-orange-500/15 text-orange-400 hover:bg-orange-500/25 border border-orange-500/30 rounded px-1 py-0.2 text-px-8.5 font-medium transition-colors cursor-pointer"
-                                >
-                                    {openCategory === 'plugins' ? '▴ Close' : '▾ Open'}
-                                </button>
-                            </div>
-                        </div>
-                        {openCategory === 'plugins' && (
-                            <div className="pl-3 pt-1 pb-0.5 flex flex-col gap-0.5">
-                                {renderTreeItems(
-                                    breakdown?.plugins?.items,
-                                    'plugins',
-                                    <div>• Sandbox: Wasmtime fuel cap (1,000,000 instrs), 16MB RAM cap.</div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* MCP Tools Category */}
-                    <div className="flex flex-col border-t border-[var(--border-color)]/40 pt-1">
-                        <div className="flex justify-between items-center">
-                            <span className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-sm bg-[#10b981]" />
-                                <span className="text-[var(--text-secondary)]">
-                                    MCP tools ( {mcpCount} )
-                                </span>
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                                <span className="text-[var(--text-primary)] text-px-10">
-                                    <b>{formatTokensK(mcpTokens)}</b>{' '}
-                                    <span className="text-[var(--text-muted)] text-px-9.5">{mcpPct}%</span>
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => toggleCategory('mcp')}
-                                    className="bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 border border-emerald-500/30 rounded px-1 py-0.2 text-px-8.5 font-medium transition-colors cursor-pointer"
-                                >
-                                    {openCategory === 'mcp' ? '▴ Close' : '▾ Open'}
-                                </button>
-                            </div>
-                        </div>
-                        {openCategory === 'mcp' && (
-                            <div className="pl-3 pt-1 pb-0.5 flex flex-col gap-0.5">
-                                {renderTreeItems(
-                                    breakdown?.mcp_tools?.items,
-                                    'MCP tools',
-                                    <span className="italic">JSON-RPC 2.0 stdio pipes. Dynamic discovery via tools/list.</span>
-                                )}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Free Space */}
-                    <div className="flex justify-between items-center border-t border-[var(--border-color)]/40 pt-1">
-                        <span className="flex items-center gap-1.5 text-[var(--text-muted)]">
-                            <span className="w-1.5 h-1.5 rounded-sm bg-[var(--text-muted)]/40" />
-                            <span>Free space</span>
-                        </span>
-                        <span className="text-[var(--text-primary)] text-px-10">
-                            <b>{formatTokensK(breakdown?.free_space_tokens || totalLimit - totalActive)}</b>{' '}
-                            <span className="text-[var(--text-muted)] text-px-9.5">{breakdown?.free_space_percentage || Math.max(0, 100 - activePct)}%</span>
-                        </span>
-                    </div>
-                    <div className="border-t border-[var(--border-color)]/40 pt-1.5 mt-0.5 flex items-center justify-between gap-2">
-                        <span className="text-px-9.5 text-[var(--text-muted)]">
-                            {Math.max(0, AUTO_COMPACT_PERCENT - activePct)}% of context left until auto-compact
-                        </span>
-                        {onCompact && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onClose();
-                                    onCompact();
-                                }}
-                                className="rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-0.5 text-px-10 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
-                            >
-                                Compact now
-                            </button>
-                        )}
-                    </div>
-                    {onInspectContext && (
-                        <div className="border-t border-[var(--border-color)]/40 pt-1.5 mt-0.5">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onClose();
-                                    onInspectContext();
-                                }}
-                                className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1 text-px-10 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
-                            >
-                                Inspect Reports, Preview & Jobs
-                            </button>
-                        </div>
                     )}
                 </div>
+
+                {/* Usage and the bar, with a mark where automatic compaction starts */}
+                <div className="flex items-baseline gap-1.5 mb-1.5">
+                    <span className="text-px-15 font-bold tabular-nums">{formatTokensK(used)}</span>
+                    <span className="text-[var(--text-muted)] tabular-nums">/ {known ? formatTokensK(limit) : '?'}</span>
+                    {known && <span className="ml-auto text-[var(--text-muted)] tabular-nums">{usedPct.toFixed(1)}% used</span>}
+                </div>
+                <div className="relative h-2 rounded-full bg-[var(--bg-tertiary)] mb-1.5">
+                    <div className="absolute inset-0 flex rounded-full overflow-hidden">
+                        <div style={{ width: `${pct(messagesTokens)}%`, background: SEGMENTS.messages }} />
+                        <div style={{ width: `${pct(systemTokens)}%`, background: SEGMENTS.system }} />
+                        <div style={{ width: `${pct(groups.skills.tokens)}%`, background: SEGMENTS.skills }} />
+                        <div style={{ width: `${pct(groups.plugins.tokens)}%`, background: SEGMENTS.plugins }} />
+                        <div style={{ width: `${pct(groups.mcp.tokens)}%`, background: SEGMENTS.mcp }} />
+                    </div>
+                    {known && (
+                        <div
+                            className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-[var(--text-secondary)]"
+                            style={{ left: `${AUTO_COMPACT_PERCENT}%` }}
+                            title={`Automatic compaction at ${AUTO_COMPACT_PERCENT}%`}
+                        />
+                    )}
+                </div>
+                <p className="text-px-10.5 leading-snug text-[var(--text-muted)] mb-2">{sizeLine}</p>
+
+                {/* What fills it; Skills, Plugins and Connectors open to the tools used */}
+                <div className="flex flex-col border-t border-[var(--border-color)] pt-1.5 -mx-1">
+                    <Row color={SEGMENTS.messages} label="Messages" tokens={messagesTokens} />
+                    <Row color={SEGMENTS.system} label="System prompt" tokens={systemTokens} />
+                    {(['skills', 'plugins', 'mcp'] as Category[]).map(category => (
+                        <React.Fragment key={category}>
+                            <Row color={groups[category].color} label={groups[category].label} tokens={groups[category].tokens} category={category} />
+                            {openCategory === category && <Items category={category} />}
+                        </React.Fragment>
+                    ))}
+                    {known && <Row color="var(--bg-tertiary)" label="Free" tokens={Math.max(0, limit - used)} />}
+                </div>
+
+                {/* Compaction */}
+                <div className="mt-1.5 border-t border-[var(--border-color)] pt-2 flex items-start gap-2">
+                    <p className="flex-1 text-px-10.5 leading-snug text-[var(--text-muted)]">{compactLine}</p>
+                    {onCompact && compact?.canCompact && (
+                        <button
+                            type="button"
+                            onClick={() => { onClose(); onCompact(); }}
+                            title="Replace the chat so far with a short summary; the messages stay visible"
+                            className="shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                        >
+                            Compact now
+                        </button>
+                    )}
+                </div>
+
+                {onInspectContext && (
+                    <button
+                        type="button"
+                        onClick={() => { onClose(); onInspectContext(); }}
+                        className="mt-2 w-full flex items-center justify-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1.5 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                    >
+                        Inspect reports, preview and jobs
+                        <ChevronRight size={12} className="text-[var(--text-muted)]" />
+                    </button>
+                )}
             </div>
         </>
     );

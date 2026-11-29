@@ -5,6 +5,10 @@ import { buildChatHistory } from './chatRequest';
 
 /** A chat whose context is this full after an answer is compacted before it grows further. */
 export const AUTO_COMPACT_PERCENT = 80;
+/** New messages since the last compaction before a chat is compacted on its own (ChatWorkspace) */
+export const MIN_AUTO_COMPACT = 4;
+/** New messages a compaction by hand needs; with fewer there is nothing to summarise (compactSession) */
+export const MIN_MANUAL_COMPACT = 2;
 
 /** What the model is asked for: the summary that replaces the conversation in later requests. */
 const COMPACT_REQUEST =
@@ -37,7 +41,7 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
     const messages = store.sessions[sessionId]?.messages || [];
     const replaced = messagesSinceCompaction(messages).length;
     const history = buildChatHistory(messages);
-    if (replaced < 2 || history.length < 2) return;
+    if (replaced < MIN_MANUAL_COMPACT || history.length < 2) return;
 
     running.add(sessionId);
     const now = new Date();

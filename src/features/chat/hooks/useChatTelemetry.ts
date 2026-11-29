@@ -255,7 +255,8 @@ export function useChatTelemetry() {
             const activeToolsTok = skillsTok + pluginsTok + mcpTok;
             const sysPromptTok = next.system_prompt_tokens ?? prev?.system_prompt_tokens ?? 0;
             const msgTok = next.messages_tokens ?? prev?.messages_tokens ?? 0;
-            const totalActive = Math.min(totalLimit, sysPromptTok + msgTok + activeToolsTok);
+            const counted = sysPromptTok + msgTok + activeToolsTok;
+            const totalActive = totalLimit > 0 ? Math.min(totalLimit, counted) : counted;
 
             // Explicit SSE snapshots retain their measured totals; functional updates derive local estimates.
             const derived = typeof updater !== 'function' || next === prev ? next : {
@@ -415,7 +416,9 @@ export function useChatTelemetry() {
             const finalMessagesTokens = liveStatsRef.current.isStreaming
                 ? Math.max(estimatedMessagesTokens, prev?.messages_tokens || 0)
                 : estimatedMessagesTokens;
-            const totalActive = Math.min(totalLimit, sysTokens + finalMessagesTokens + activeToolsTokens);
+            // An unknown limit (0) does not cap the count: the tokens are still there
+            const counted = sysTokens + finalMessagesTokens + activeToolsTokens;
+            const totalActive = totalLimit > 0 ? Math.min(totalLimit, counted) : counted;
             const pct = (t: number) => totalLimit > 0 ? Math.min(100, Number(((t / totalLimit) * 100).toFixed(1))) : 0;
 
             return {

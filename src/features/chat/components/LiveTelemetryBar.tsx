@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ContextWindowPopover } from './ContextWindowPopover';
+import { ContextWindowPopover, type ContextModelInfo, type CompactState } from './ContextWindowPopover';
 // import { SystemStatusPopover } from './SystemStatusPopover';
 import { ContextBreakdown, LivePerformanceStats, formatTokensK } from '../hooks/useChatTelemetry';
 
@@ -9,21 +9,28 @@ interface LiveTelemetryBarProps {
     onInspectContext?: () => void;
     /** Replaces the chat so far with a summary (absent while answering or for bound chats) */
     onCompact?: () => void;
+    /** The model the chat runs on (cloud or local), for the panel's size line */
+    model?: ContextModelInfo | null;
+    /** Whether a compaction would do anything now */
+    compact?: CompactState;
 }
 
 export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
     breakdown,
     liveStats,
     onInspectContext,
-    onCompact
+    onCompact,
+    model,
+    compact
 }) => {
     const [isPinned, setIsPinned] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const totalLimit = breakdown?.total_context_limit || 32768;
+    // No assumed size: an unknown limit shows "?" (before, 32k was shown for every unknown model)
+    const totalLimit = breakdown?.total_context_limit || 0;
     const totalActive = breakdown?.total_active_tokens || 0;
-    const activePct = breakdown?.active_percentage || (totalLimit > 0 ? Math.round((totalActive / totalLimit) * 100) : 0);
+    const activePct = totalLimit > 0 ? Number(((totalActive * 100) / totalLimit).toFixed(1)) : 0;
 
     const isOpen = isPinned || isHovered;
 
@@ -84,14 +91,14 @@ export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
                         setIsPinned(prev => !prev);
                     }}
                     className={`flex items-center gap-1 whitespace-nowrap text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer py-0.5 px-1.5 rounded ${
-                        isOpen ? 'bg-white/[0.08] text-[var(--text-primary)]' : 'hover:bg-white/[0.04]'
+                        isOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)]'
                     }`}
-                    title="Active safe context allocation (hardware-clamped to prevent OOM crash)"
+                    title="How full the model's context is; click to keep the details open"
                 >
                     <span className="hidden @md/chat:inline">Context:</span>{' '}
                     <b className="text-[var(--text-primary)] font-semibold">{formatTokensK(totalActive)}</b> /{' '}
-                    <span className="text-[var(--text-muted)]">{formatTokensK(totalLimit)}</span>{' '}
-                    <span className="hidden text-[var(--text-muted)] opacity-80 @sm/chat:inline">({activePct}%)</span>
+                    <span className="text-[var(--text-muted)]">{totalLimit > 0 ? formatTokensK(totalLimit) : '?'}</span>{' '}
+                    {totalLimit > 0 && <span className="hidden text-[var(--text-muted)] opacity-80 @sm/chat:inline">({activePct}%)</span>}
                 </button>
 
                 {/* Popover */}
@@ -105,6 +112,8 @@ export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
                     isPinned={isPinned}
                     onInspectContext={onInspectContext}
                     onCompact={onCompact}
+                    model={model}
+                    compact={compact}
                 />
             </div>
             </div>
