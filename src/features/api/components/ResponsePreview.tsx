@@ -383,7 +383,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                         title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Fullscreen Preview'}
                         className={`flex items-center gap-1 px-2 py-1 rounded border text-px-11 font-medium transition-colors cursor-pointer ${
                             isFullscreen
-                                ? 'bg-[var(--accent-color)] text-white border-[var(--accent-color)]'
+                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] border-[var(--accent-color)]'
                                 : 'bg-[var(--bg-primary)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                         }`}
                     >

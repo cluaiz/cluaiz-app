@@ -8,6 +8,7 @@ import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } fro
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { isSpeechRequest, methodPath } from '../utils/requestPayload';
+import { providerModelsOfKind, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 const { Play, RotateCcw, Loader2 } = AnimatedIcons;
 
 export const RequestHeader: React.FC = () => {
@@ -34,6 +35,9 @@ export const RequestHeader: React.FC = () => {
     } = useApiStore();
 
     const { host, port } = useConnectionStore();
+    const providers = useProvidersStore(state => state.providers);
+    const catalogue = useProvidersStore(state => state.catalogue);
+    useEffect(() => { void useProvidersStore.getState().refresh(); }, [host, port]);
 
     const getMethodBadgeStyle = (method: string) => {
         switch (method.toUpperCase()) {
@@ -76,14 +80,24 @@ export const RequestHeader: React.FC = () => {
                 : 'Model-generated text from images/documents') : undefined
         }));
 
+        // Cloud models of the same kind: the Engine sends `<provider>/<model>` on to that provider on the chat,
+        // embeddings and speech routes, as the chat picker does (local and cloud in one list)
+        const cloudKind = p.includes('/chat') || p.includes('/completion') ? 'chat'
+            : p.includes('/embedding') ? 'embedding'
+            : p.includes('/audio/speech') || p.includes('/tts') ? 'tts'
+            : p.includes('/audio/transcription') || p.includes('/stt') ? 'stt' : null;
+        const cloud = cloudKind ? providerModelsOfKind(providers, catalogue, cloudKind)
+            .filter(model => !opts.some(opt => opt.value === model.model))
+            .map(model => ({ value: model.model, label: model.model, description: `Cloud · ${model.provider} · requests go to the provider` })) : [];
+
         if (p.includes('/ingest')) {
             return [{ value: '', label: 'Native extraction (no model)' }, ...opts];
         }
         if (allowsAuto) {
-            return [{ value: 'auto', label: 'Model: Auto' }, ...opts];
+            return [{ value: 'auto', label: 'Model: Auto' }, ...opts, ...cloud];
         }
-        return opts;
-    }, [activeEndpoint?.path, installedModels, reqBody]);
+        return [...opts, ...cloud];
+    }, [activeEndpoint?.path, installedModels, reqBody, providers, catalogue]);
 
     // Discovery reads the selected package; STT routes have languages, not speaker voices.
     useEffect(() => {
@@ -211,7 +225,7 @@ export const RequestHeader: React.FC = () => {
                         value={selectedModel}
                         onChange={(val) => setSelectedModel(val)}
                         options={modelOptions}
-                        placeholder="No compatible installed models"
+                        placeholder="No compatible models"
                         disabled={modelOptions.length === 0}
                     />
                 )}
@@ -250,7 +264,7 @@ export const RequestHeader: React.FC = () => {
                     type="button"
                     onClick={handleSend}
                     disabled={isExecuting || !activeEndpoint}
-                    className="h-9 px-5 flex items-center gap-2 text-xs font-semibold rounded-lg bg-[var(--accent-color)] text-white hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-[var(--accent-color)]/20 cursor-pointer"
+                    className="h-9 px-5 flex items-center gap-2 text-xs font-semibold rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-[var(--accent-color)]/20 cursor-pointer"
                 >
                     {isExecuting ? (
                         <>

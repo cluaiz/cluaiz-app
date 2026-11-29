@@ -63,13 +63,19 @@ export const useProvidersStore = create<ProvidersState>()(persist((set) => ({
 export const isProviderModel = (id: string | null | undefined, providers: ModelProvider[]) =>
     Boolean(id && providers.some(item => id.startsWith(`${item.name}/`)));
 
-/** Only the saved kind or an exact catalogue match can identify a chat model. */
-export const providerChatModels = (providers: ModelProvider[], catalogue: CloudProvider[]) =>
+/**
+ * A provider's models of one kind (`chat`, `embedding`, `tts`, `stt`). Only the saved kind or an exact
+ * catalogue match can identify it.
+ */
+export const providerModelsOfKind = (providers: ModelProvider[], catalogue: CloudProvider[], kind: string) =>
     providers.flatMap(provider => {
         const known = catalogue.find(entry => entry.id === provider.name && entry.api === provider.base_url);
-        return provider.models.filter(model => (model.kind ?? known?.models.find(entry => entry.id === model.id)?.kind) === 'chat')
+        return provider.models.filter(model => (model.kind ?? known?.models.find(entry => entry.id === model.id)?.kind) === kind)
             .map(model => ({ ...model, provider: provider.name }));
     });
+
+export const providerChatModels = (providers: ModelProvider[], catalogue: CloudProvider[]) =>
+    providerModelsOfKind(providers, catalogue, 'chat');
 
 /** The model a chat request runs on: the chosen provider model while it is still listed, else the Engine's chat model. */
 export function chatRequestModel(engineModel: string | null | undefined): string | undefined {

@@ -56,6 +56,17 @@ unrelated App API clients are outside this Explorer migration.
   and `jsonrpc`. HTTP inference requests keep their top-level fields.
 - `services/catalogDiscovery.ts` uses the App's existing authenticated client
   for installed models and voices. It does not create a second model registry.
+- `components/RequestHeader.tsx` model list: installed models for the route,
+  then the cloud models of the same kind from the Engine's providers
+  (`providerModelsOfKind` in store/cloud/useProvidersStore.ts, the list the chat
+  picker reads). Kinds: chat routes `chat`, `/v1/embeddings` `embedding`, speech
+  `tts`, transcription `stt`. The Engine forwards `<provider>/<model>` to the
+  provider on those routes, so Send makes a real (possibly paid) provider call;
+  each cloud row says so. Not taken: a separate cloud picker beside the local one.
+  Tested 2026-11-29 in headless Chrome against a test Engine on 8011 with a fake
+  provider: chat showed Auto plus 2 cloud models, embeddings 1; choosing one set
+  `model` in the body. The Send button text uses `--accent-contrast`, so it stays
+  readable with a white accent.
 - `components/ApiDocumentation.tsx` keeps ordinary prose/code in the shared
   Markdown renderer and renders standalone Mermaid fences with the installed
   Mermaid library. Diagrams use strict sanitization and current theme tokens;
