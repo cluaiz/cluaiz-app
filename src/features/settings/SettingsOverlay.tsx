@@ -57,8 +57,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
     // Hooks stay above the `if (!isOpen) return null` below (React needs the same hooks every render).
     const sidebarPosition = useLayoutStore(state => state.sidebarPosition);
     const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
-    // Islands: the rail is a card 8px in from the window edge, so Settings starts after it and one more 8px gap
-    const overlayInset = islands ? RAIL_WIDTH + 16 : RAIL_WIDTH;
+    // Islands: the rail card sits ml-2 in from the window edge and the sidebar panel card gap-2 after it. Those
+    // gaps are rem (0.5rem each), so Settings starts at 52px + 1rem, not a fixed 68px: with Compact density
+    // (93.75% root size) a fixed 68px left a 1px edge of the panel card showing (owner report, 2026-11-29).
+    const overlayInset = islands ? `calc(${RAIL_WIDTH}px + 1rem)` : RAIL_WIDTH;
 
     useEffect(() => {
         setInTauri(isTauri());
