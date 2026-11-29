@@ -7,6 +7,7 @@ import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { isMobileDevice } from '../../core/viewport';
+import { usePanelStyle } from '../../core/panelStyle';
 const { Minus, Square, X, MoreVertical, PanelLeftOpen, Copy } = AnimatedIcons;
 
 export function TitleBar() {
@@ -14,6 +15,8 @@ export function TitleBar() {
     const [isMaximized, setIsMaximized] = useState(false);
     const { theme } = useThemeStore();
     const { sidebarOpen, sidebarCollapsed, setSidebarCollapsed } = useLayoutStore();
+    // Floating panels: no line under the title bar, so the bar and the frame read as one surface around the panel
+    const { floating } = usePanelStyle();
 
     useEffect(() => {
         const checkTauri = isTauri();
@@ -129,7 +132,7 @@ export function TitleBar() {
     );
 
     return (
-        <div className={`h-8 bg-[var(--frame-bg,var(--bg-secondary))] border-b border-[var(--border-color)] flex ${isMac ? 'flex-row' : 'justify-between'} items-center select-none w-full flex-shrink-0 z-[9999] transition-colors duration-300`}>
+        <div className={`h-8 bg-[var(--frame-bg,var(--bg-secondary))] ${floating ? '' : 'border-b border-[var(--border-color)]'} flex ${isMac ? 'flex-row' : 'justify-between'} items-center select-none w-full flex-shrink-0 z-[9999] transition-colors duration-300`}>
             {isMac && <WindowControls />}
             {isMac && <div className="mx-2" />}
             
