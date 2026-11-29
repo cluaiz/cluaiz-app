@@ -1,3 +1,4 @@
+import { showPage } from '../../store/ui/useLayoutStore';
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import type { PublicModel } from '../../api/catalogue/models';
@@ -46,7 +47,7 @@ export function InstalledFamilies({ installed, models, query }: { installed: Mod
                     () => { setInstalledOnly(true); openFamily(group.family); })}>
                 {group.entries.map(({ entry, model }) => <AccordionItem key={entry.id} title={entry.id}
                     selected={!!model && selectedModel?.id === model.id}
-                    onClick={() => { if (model) openFamily(model.family, model); }}
+                    onClick={() => { if (model) { openFamily(model.family, model); showPage(); } }}
                     action={<button type="button" onClick={() => void chatWith(entry)} title="Select model and open Chat"
                         className="flex items-center gap-1 px-2 py-1 rounded-lg text-px-10 font-semibold bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)] text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer shrink-0">
                         <MessageSquare size={11} /> Chat

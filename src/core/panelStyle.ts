@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { isThemeDark, useThemeStore } from '../store/ui/useThemeStore';
+import { useViewport } from './viewport';
 
 /**
  * A theme colour made lighter (value > 0, toward white) or darker (value < 0, toward black). 0.2% per step, so
@@ -47,7 +48,10 @@ export function islandsFrame(dark: boolean): string {
 }
 
 export function usePanelStyle() {
-    const style = useThemeStore(state => state.panelStyle);
+    const chosen = useThemeStore(state => state.panelStyle);
+    // Phones draw every style flat: one pane fills the screen, and 8px gaps on a 360px screen only waste room.
+    // The chosen style is kept and comes back on a wider window.
+    const style = useViewport() === 'phone' ? 'flat' : chosen;
     const body = useThemeStore(state => state.panelBodyShade);
     const sidebar = useThemeStore(state => state.panelSidebarShade);
     const shadow = useThemeStore(state => state.panelShadow);

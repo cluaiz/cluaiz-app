@@ -50,7 +50,7 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
                 {doc.checking ? <Loader2 className="w-3 h-3 animate-spin" /> : problems.length ? <TriangleAlert className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3 text-green-400" />}
                 {doc.checking ? 'Checking' : problems.length ? `${problems.length} problem${problems.length === 1 ? '' : 's'}` : 'Valid'}
             </button>
-            {listOpen && problems.length > 0 && <ul className="absolute left-0 top-full mt-1 z-30 w-80 max-h-72 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-2xl p-1">
+            {listOpen && problems.length > 0 && <ul className="absolute left-0 top-full mt-1 z-30 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-2xl p-1">
                 {problems.map((problem, index) => <li key={index}>
                     <button type="button" onClick={() => { setListOpen(false); onProblem(problem); }}
                         className="w-full text-left rounded px-2 py-1.5 hover:bg-[var(--bg-tertiary)] cursor-pointer">

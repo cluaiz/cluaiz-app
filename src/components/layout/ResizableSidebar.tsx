@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { usePanelStyle } from '../../core/panelStyle';
+import { useSidebarPanel } from './useSidebarPanel';
 
 interface ResizableSidebarProps {
     children: React.ReactNode;
@@ -11,7 +12,7 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
         sidebarOpen, 
         sidebarWidth, 
         sidebarPosition, 
-        sidebarCollapsed, 
+ 
         sidebarPeeked, 
         setSidebarWidth, 
         toggleSidebar 
@@ -19,6 +20,8 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
     const [isResizing, setIsResizing] = useState(false);
     // Every rounded style hides the line between sidebar and frame; Islands also makes the sidebar a card
     const { floating, islands } = usePanelStyle();
+    // Phone: the list pane fills the screen. Tablet: the rail keeps its place and the panel opens over the page.
+    const { viewport, collapsed: sidebarCollapsed } = useSidebarPanel();
     const sidebarRef = useRef<HTMLDivElement>(null);
 
     // Drag constraints: Min 260px (52px rail + panel), Max 30% of page width
@@ -73,6 +76,39 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
           } z-50 bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'}`
         : `relative flex-shrink-0 text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'} ${
             islands ? `my-2 ${sidebarPosition === 'left' ? 'ml-2' : 'mr-2'}` : 'h-full bg-[var(--bg-secondary)]'}`;
+
+    if (viewport === 'phone') {
+        return (
+            <div className="relative w-full h-full flex flex-col bg-[var(--bg-secondary)] text-[var(--text-primary)] overflow-hidden">
+                {children}
+            </div>
+        );
+    }
+
+    if (viewport === 'tablet') {
+        // The outer box keeps only the rail's width in the row (plus the Islands gap); the sidebar itself is
+        // absolute, so an open panel lies over the page as a drawer and the page keeps its width.
+        const railBox = islands ? 'calc(52px + 0.5rem)' : '52px';
+        const left = sidebarPosition === 'left';
+        return (
+            <div className="relative shrink-0 h-full" style={{ width: railBox }}>
+                <div
+                    className={`absolute inset-y-0 ${left ? 'left-0' : 'right-0'} z-40 flex flex-col text-[var(--text-primary)] transition-[width] duration-200 ease-out ${
+                        islands ? `py-2 ${left ? 'pl-2' : 'pr-2'}` : 'bg-[var(--bg-secondary)]'} ${
+                        !sidebarCollapsed && !islands ? (left ? 'shadow-[5px_0_25px_rgba(0,0,0,0.35)]' : 'shadow-[-5px_0_25px_rgba(0,0,0,0.35)]') : ''}`}
+                    style={{
+                        width: sidebarCollapsed ? railBox : `min(${sidebarWidth}px, calc(100vw - 3rem))`,
+                        borderRight: left && !floating ? '1px solid var(--border-color)' : 'none',
+                        borderLeft: !left && !floating ? '1px solid var(--border-color)' : 'none',
+                    }}
+                >
+                    <div className={`flex-1 min-h-0 flex flex-col ${islands ? 'overflow-visible' : 'overflow-hidden'}`}>
+                        {children}
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div

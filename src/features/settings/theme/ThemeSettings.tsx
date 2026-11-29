@@ -93,7 +93,7 @@ export function ThemeSettings() {
             <SettingSection title="Appearance Theme">
                 {/* Each card is a small picture of the App drawn in that theme's own colours, so the choice is
                     seen before it is made (the way ChatGPT and Claude show Light / Dark), not only an icon. */}
-                <div className="p-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 max-sm:p-3 grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-2.5">
                     {THEME_CHOICES.map(id => (
                         <ThemePreviewCard
                             key={id}

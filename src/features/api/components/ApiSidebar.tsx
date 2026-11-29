@@ -1,4 +1,5 @@
 import { catalogPillars } from '../utils/catalogGroups';
+import { showPage } from '../../../store/ui/useLayoutStore';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiEndpoint, HttpMethod } from '../types';
@@ -75,6 +76,7 @@ export const ApiSidebar: React.FC = () => {
     // Save active endpoint selection to localStorage
     const handleSelectEndpoint = useCallback((ep: ApiEndpoint) => {
         selectEndpoint(ep);
+        showPage();
         try {
             localStorage.setItem(LS_LAST_ENDPOINT, `${ep.method}:${ep.path}`);
         } catch {}
@@ -223,7 +225,7 @@ export const ApiSidebar: React.FC = () => {
                 <div className="flex items-center justify-between">
                     <button
                         type="button"
-                        onClick={() => selectEndpoint(null)}
+                        onClick={() => { selectEndpoint(null); showPage(); }}
                         className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
                         title="Switch to Architecture Overview"
                     >

@@ -114,7 +114,7 @@ export function ProjectMemorySettings() {
     if (error) return <p role="alert" className="text-sm text-red-400">{error}</p>;
     if (!index || !facts) return <p role="status" className={muted}>Reading the project…</p>;
     return <div className="space-y-8">
-        <p className={muted}>Project folder: <span className="font-mono">{index.root}</span></p>
+        <p className={muted}>Project folder: <span className="font-mono break-all">{index.root}</span></p>
         {index.instructions.length > 0 && <SettingSection title="Instructions">
             {index.instructions.map(item => <ItemRow key={item.path} item={{ name: item.label, path: item.path }} label={`${item.label} · ${item.chars} characters`} />)}
         </SettingSection>}

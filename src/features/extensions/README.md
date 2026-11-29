@@ -7,6 +7,9 @@
 
 ## Toolkit navigation
 
+Phone and tablet (src/core/README.md, Screen sizes): a Toolkit section, a family or an installed model
+row calls `showPage()`, so a phone shows that page with Back and a tablet closes the sidebar drawer.
+
 `ModelPackagePanel` is the family view's single package selector. Slider cards summarize package
 counts/formats; they keep no independent quantization state. Selection uses variant IDs, and the
 existing `chooseModelVariant`/`modelInstallReference` contract owns the command and install target.

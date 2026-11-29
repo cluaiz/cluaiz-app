@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ExtensionRoute } from '../../extensions/routes';
 import { parseCurrentRoute, type MainViewId } from '../../core/router';
+import { currentViewport } from '../../core/viewport';
 
 function initialRouteView(): { activeView: MainViewId; activeExtension: ExtensionRoute | null } {
     if (typeof window === 'undefined') {
@@ -67,6 +68,18 @@ interface LayoutState {
     setPreviewModalAsset: (asset: any | null) => void;
     /** Settings overlay is open (mirrored from App, which owns it; not saved). The rail shows it as active. */
     settingsOpen: boolean;
+    /**
+     * Phone layout only (src/core/viewport.ts): which single pane is on screen, the list (icon rail and the
+     * sidebar panel) or the page (chat, APIs, Toolkit...). Not saved: the App opens on the list.
+     */
+    mobilePane: 'list' | 'page';
+    setMobilePane: (pane: 'list' | 'page') => void;
+    /**
+     * Tablet layout only: the sidebar panel is open as a drawer over the page. Kept apart from
+     * sidebarCollapsed (the desktop choice, saved), so a narrow window never changes the desktop layout.
+     */
+    drawerOpen: boolean;
+    setDrawerOpen: (open: boolean) => void;
 }
 
 export const useLayoutStore = create<LayoutState>()(
@@ -103,6 +116,10 @@ export const useLayoutStore = create<LayoutState>()(
             previewModalAsset: null,
             setPreviewModalAsset: (previewModalAsset) => set({ previewModalAsset }),
             settingsOpen: false,
+            mobilePane: 'list',
+            setMobilePane: (mobilePane) => set({ mobilePane }),
+            drawerOpen: false,
+            setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
         }),
         {
             name: 'cluaiz-layout-storage',
@@ -137,3 +154,14 @@ export const useLayoutStore = create<LayoutState>()(
         }
     )
 );
+
+/**
+ * Called when something in the sidebar opens a page (a chat, an endpoint, a Toolkit section). On a phone the
+ * page replaces the list; on a tablet the drawer closes so the page is seen. Desktop: nothing changes.
+ * Called by the chat rows and New chat (SidebarContent), endpoints (ApiSidebar) and Toolkit rows.
+ */
+export function showPage() {
+    const viewport = currentViewport();
+    if (viewport === 'phone') useLayoutStore.getState().setMobilePane('page');
+    else if (viewport === 'tablet') useLayoutStore.getState().setDrawerOpen(false);
+}

@@ -43,10 +43,11 @@ export function ThemeRow({ icon: Icon, title, description, control, children, on
     return (
         <div
             onClick={onClick}
-            className={cn('group px-5 py-4 transition-colors hover:bg-[var(--text-primary)]/[0.03]', onClick && 'cursor-pointer')}
+            className={cn('group px-5 max-sm:px-4 py-4 transition-colors hover:bg-[var(--text-primary)]/[0.03]', onClick && 'cursor-pointer')}
         >
-            <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
+            {/* Phone: the control moves under the text when both do not fit on one line */}
+            <div className="flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-3">
+                <div className="flex items-center gap-3 min-w-0 max-sm:flex-1 max-sm:basis-40">
                     <div className="w-8 h-8 shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
                         <Icon size={16} />
                     </div>
@@ -55,9 +56,9 @@ export function ThemeRow({ icon: Icon, title, description, control, children, on
                         <span className="text-px-11 text-[var(--text-muted)] leading-snug mt-0.5">{description}</span>
                     </div>
                 </div>
-                {control && <div className="shrink-0 flex items-center gap-2" onClick={event => event.stopPropagation()}>{control}</div>}
+                {control && <div className="shrink-0 flex items-center gap-2 max-sm:ml-auto max-sm:max-w-full" onClick={event => event.stopPropagation()}>{control}</div>}
             </div>
-            {children && <div className="mt-3 pl-11" onClick={event => event.stopPropagation()}>{children}</div>}
+            {children && <div className="mt-3 pl-11 max-sm:pl-0" onClick={event => event.stopPropagation()}>{children}</div>}
         </div>
     );
 }

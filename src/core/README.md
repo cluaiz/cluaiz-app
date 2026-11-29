@@ -30,6 +30,47 @@ flowchart TD
 | engine.ts, tauri-api.ts | Existing connection/window helpers; title-bar close reaches native CloseRequested |
 | desktopLifecycle.ts | Four native operation adapters, observable effective state, existing preference synchronization, native acknowledgement and persistence rollback |
 | DesktopLifecycleBootstrap.tsx | Once-per-mounted-root initialization and visible startup failure toast |
+| viewport.ts | Screen class (phone / tablet / desktop) for the responsive layout; mobile device check |
+| panelStyle.ts | Panel style hook (Flat, Floating, Islands, Bordered); phones always draw Flat |
+
+## Screen sizes (viewport.ts)
+
+The App works from 300px wide (the Tauri window's `minWidth`) up. The laptop and desktop layout is
+unchanged; phones and tablets get their own flow.
+
+| Class | Width | Layout |
+| --- | --- | --- |
+| phone | under 640px | One pane: the list (icon rail and sidebar panel, full width) or the page with a Back bar (MobilePageBar). Settings covers the rail and shows its menu, then one page with Back. |
+| tablet | 640px to 1023px | The rail stays; the sidebar panel opens over the page as a drawer (logo, Search, APIs or Toolkit opens it; a tap beside it closes it). |
+| desktop | 1024px and up | As before. |
+
+Decisions:
+
+- The edges are Tailwind's `sm` (40rem) and `lg` (64rem), so `max-sm:` and `max-lg:` classes switch at the
+  same width as `useViewport()`. CSS-only changes use those classes; layout changes that need state use the
+  hook. Not taken: a separate mobile component tree, which would duplicate every view.
+- The tablet drawer state (`drawerOpen`) and the phone pane (`mobilePane`) are separate from the saved
+  `sidebarCollapsed`, so a narrow window never changes the desktop layout. `useSidebarPanel()`
+  (components/layout) picks the right one.
+- `showPage()` (useLayoutStore) is called by rows that open a page: chat rows, New chat, Library, API
+  endpoints, Toolkit sections and families. Phone: the page replaces the list. Tablet: the drawer closes.
+- Back on a phone: the bar's arrow, the system Back gesture (popstate) and a swipe right from the left edge.
+- Touch screens (`pointer: coarse`, base.css): no tap flash, no double-tap zoom delay. Mouse: unchanged.
+- `index.html` sets `viewport-fit=cover`; AppShell and phone Settings pad by `env(safe-area-inset-*)`, which
+  is 0 on desktops.
+- `isMobileDevice()` (user agent) hides the desktop title bar on Android and iOS Tauri builds; Settings then
+  does not leave room for it.
+
+Tested (2026-11-29, headless Chrome over CDP, port 8000 blocked, test Engine on 8011 with its own
+`CLUAIZ_HOME`): 300, 360 and 768px for the chat list and a chat, APIs (overview and an endpoint), Toolkit,
+Library and every Settings tab; no page wider than the screen. Desktop at 1400px: chat, APIs and Toolkit
+screenshots pixel-identical to before; `node test/e2e/theme_settings.e2e.mjs` 35/35.
+
+| Pending | Why |
+| --- | --- |
+| No automated responsive test in test/e2e yet | The checks above were scratch scripts |
+| Automation and Notebook not checked on a phone | Automation is behind a release flag; Notebook is hidden |
+| Not run in a real Android or iOS build | No mobile build in this session |
 
 General Settings uses DesktopBackgroundSetting, the existing SettingItem,
 AlertBanner and Button. There is no separate persisted native preference database.

@@ -16,7 +16,7 @@ import { Input } from '../../components/ui/Input';
 import { useToolkitSummary } from './useToolkitSummary';
 import { toolkitSection, type ToolkitSectionId } from './toolkitNavigation';
 import { useToolkitNavStore } from './toolkitStore';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 import { useCatalogue } from './useCatalogue';
 import { modelCatalogue, type PublicModel } from '../../api/catalogue/models';
@@ -350,7 +350,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                       icon={resolvedLogo
                         ? <img src={resolvedLogo} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" className="w-5 h-5 object-contain" />
                         : <Sparkles className="w-4 h-4 text-[var(--accent-color)]" />}
-                      onClick={() => { setInstalledOnly(false); openFamily(family === item.family ? '' : item.family); }}
+                      onClick={() => { setInstalledOnly(false); openFamily(family === item.family ? '' : item.family); if (family !== item.family) showPage(); }}
                     />
                   );
                 })}
@@ -417,6 +417,7 @@ export const ToolkitSidebar: React.FC = () => {
 
   const handleSelect = (sectionId: ToolkitSectionId) => {
     setActiveSection(sectionId);
+    showPage();
 
     // 1. Ensure Toolkit view is active in layout store
     if (useLayoutStore.getState().activeView !== 'toolkit') {

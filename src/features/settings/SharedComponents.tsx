@@ -13,7 +13,7 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
 
 export const SettingSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="space-y-3">
-        <h3 className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-[0.3em] ml-4">{title}</h3>
+        <h3 className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-[0.3em] ml-4 max-sm:ml-2">{title}</h3>
         <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-2xl overflow-hidden">
             {children}
         </div>
@@ -64,6 +64,8 @@ export const SettingItem = ({
     previewFont = false
 }: SettingItemProps) => {
     const isBlocked = disabled || loading;
+    // A dropdown or custom control takes 250px; on a phone it moves under the text at full width
+    const wide = !toggle && Boolean(children || select);
     const handleClick = (e: React.MouseEvent) => {
         if (isBlocked) return;
         if (onClick) {
@@ -80,29 +82,29 @@ export const SettingItem = ({
         <div
             onClick={handleClick}
             className={cn(
-                "flex items-center justify-between p-6 hover:bg-[var(--text-primary)]/5 transition-all group border-b border-[var(--border-color)] last:border-none relative first:rounded-t-2xl last:rounded-b-2xl",
+                "flex items-center justify-between max-lg:gap-4 p-6 max-lg:p-5 max-sm:p-4 max-sm:flex-wrap max-sm:gap-y-3 hover:bg-[var(--text-primary)]/5 transition-all group border-b border-[var(--border-color)] last:border-none relative first:rounded-t-2xl last:rounded-b-2xl",
                 (toggle || onClick || action) && !isBlocked ? "cursor-pointer" : "cursor-default",
                 isBlocked && "opacity-75 cursor-not-allowed"
             )}
         >
-            <div className="flex items-center gap-4">
+            <div className={cn("flex items-center gap-4 max-sm:gap-3 min-w-0", wide ? "max-sm:basis-full" : "max-sm:flex-1")}>
                 {Icon && (
-                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-colors", active ? "bg-[var(--accent-color)]/10 text-[var(--accent-color)]" : "bg-[var(--bg-primary)]/40 text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]")}>
+                    <div className={cn("w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors", active ? "bg-[var(--accent-color)]/10 text-[var(--accent-color)]" : "bg-[var(--bg-primary)]/40 text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]")}>
                         <Icon size={20} />
                     </div>
                 )}
-                <div className="flex flex-col max-w-sm">
-                    <span className="text-sm font-bold text-[var(--text-primary)]">{label}</span>
-                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>
+                <div className="flex flex-col max-w-sm min-w-0">
+                    <span className="text-sm font-bold text-[var(--text-primary)] break-words">{label}</span>
+                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed break-words">{description}</span>
                     {dynamicDescription && (
-                        <span className="text-px-10 text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90 leading-tight">
+                        <span className="text-px-10 text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90 leading-tight [overflow-wrap:anywhere]">
                             ↳ {dynamicDescription}
                         </span>
                     )}
                 </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className={cn("flex items-center gap-3", wide ? "max-sm:w-full" : "max-sm:ml-auto")}>
                 {loading && (
                     <span className="flex items-center gap-1.5 text-px-10 font-semibold text-[var(--accent-color)] animate-pulse">
                         <Loader2 size={12} className="animate-spin" />
@@ -112,11 +114,11 @@ export const SettingItem = ({
                 {toggle ? (
                     <ToggleSwitch active={active} onToggle={onToggle} loading={loading} disabled={disabled} />
                 ) : children ? (
-                    <div className="w-[250px] shrink-0 flex justify-end">
+                    <div className="w-[250px] max-sm:w-full shrink-0 flex justify-end">
                         {children}
                     </div>
                 ) : select ? (
-                    <div className="w-[250px] shrink-0 flex justify-end">
+                    <div className="w-[250px] max-sm:w-full shrink-0 flex justify-end">
                         <CustomDropdown
                             options={select}
                             value={value}
@@ -219,9 +221,9 @@ export const SettingSlider = ({
     onChange,
     formatValue
 }: SettingSliderProps) => (
-    <div className="p-6 border-b border-[var(--border-color)] last:border-none group">
-        <div className="flex items-center justify-between mb-3">
-            <div className="flex flex-col max-w-sm">
+    <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] last:border-none group">
+        <div className="flex items-center justify-between max-lg:gap-3 mb-3">
+            <div className="flex flex-col max-w-sm min-w-0">
                 <span className="text-sm font-bold text-[var(--text-primary)]">{label}</span>
                 {description && (
                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>

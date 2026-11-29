@@ -17,6 +17,8 @@
         "title": "Cluaiz App",
         "width": 1100,
         "height": 700,
+        "minWidth": 300,
+        "minHeight": 420,
         "decorations": false
       }
     ],

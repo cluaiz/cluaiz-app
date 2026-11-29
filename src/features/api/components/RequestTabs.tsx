@@ -48,11 +48,12 @@ export const RequestTabs: React.FC = () => {
     return (
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)]">
             {/* Tab Navigation */}
-            <div className="flex items-center gap-1 px-3 pt-2 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none">
+            {/* Phone and tablet: the tabs scroll sideways instead of being cut off */}
+            <div className="flex items-center gap-1 px-3 pt-2 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none max-lg:overflow-x-auto max-lg:[scrollbar-width:none]">
                 <button
                     type="button"
                     onClick={() => setActiveTab('params')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                         activeTab === 'params'
                             ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
                             : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -65,7 +66,7 @@ export const RequestTabs: React.FC = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('headers')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                         activeTab === 'headers'
                             ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
                             : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -78,7 +79,7 @@ export const RequestTabs: React.FC = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('docs')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                         activeTab === 'docs'
                             ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
                             : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -91,7 +92,7 @@ export const RequestTabs: React.FC = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('snippets')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
                         activeTab === 'snippets'
                             ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
                             : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -102,7 +103,7 @@ export const RequestTabs: React.FC = () => {
                 </button>
 
                 {activeTab === 'params' && (
-                    <div className="ml-auto flex items-center gap-1.5">
+                    <div className="ml-auto flex items-center gap-1.5 shrink-0 max-lg:pl-2">
                         <button
                             type="button"
                             onClick={resetPayload}

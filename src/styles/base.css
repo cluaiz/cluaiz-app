@@ -44,6 +44,21 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease, font-family 0.3s ease;
 }
 
+/*
+ * Touch screens (phones, tablets): no grey flash on tap, and no 300ms double-tap zoom wait on buttons and
+ * links. A mouse never matches `pointer: coarse`, so the desktop is unchanged.
+ */
+@media (pointer: coarse) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}
+
 /* Hide auto-quotes in Tailwind Typography blockquotes */
 .prose blockquote p:first-of-type::before {
   content: none !important;

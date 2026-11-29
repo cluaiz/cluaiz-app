@@ -36,6 +36,9 @@ unrelated App API clients are outside this Explorer migration.
 
 ## Owners and identity
 
+- Phone and tablet (src/core/README.md, Screen sizes): choosing an endpoint or API Explorer calls
+  `showPage()`, so a phone shows the endpoint page with Back and a tablet closes the sidebar drawer. The
+  request tabs (Body, Headers, Documentation, Code Snippets) scroll sideways under 1024px instead of being cut.
 - `scripts/sync-api-docs.mjs` parses YAML, preserves written documentation, and
   derives input choices from valid request-shaped JSON fences. Responses and
   calls for a different CEP method are excluded. Shortened prose examples stay

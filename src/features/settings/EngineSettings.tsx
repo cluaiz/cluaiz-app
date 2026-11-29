@@ -270,15 +270,15 @@ export function EngineSettings() {
                         />
 
                         {/* 1. Chat Model Slot */}
-                        <div className="p-6 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
+                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
+                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Chat Model</span>
                                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Primary conversational LLM & Multimodal Chat VLM loaded into memory.
                                     </span>
                                 </div>
-                                <div className="w-[340px] shrink-0 flex justify-end">
+                                <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
                                     <CustomDropdown
                                         options={chatModelOptions}
                                         value={currentChatId}
@@ -300,15 +300,15 @@ export function EngineSettings() {
                         </div>
 
                         {/* 2. Embedding & Vector Model Slot */}
-                        <div className="p-6 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
+                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
+                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Embedding & Vector Model</span>
                                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Unified multimodal dense vector embedding model for semantic retrieval and search.
                                     </span>
                                 </div>
-                                <div className="w-[340px] shrink-0 flex justify-end">
+                                <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
                                     <CustomDropdown
                                         options={vectorModelOptions}
                                         value={currentVectorId}
@@ -326,12 +326,12 @@ export function EngineSettings() {
                                     onInspect={() => setInspectingModel(currentVectorModel)}
                                 />
                             )}
-                            {Boolean(permissions.available_cloud_embedding_models?.length) && <div className="flex items-center justify-between gap-6">
+                            {Boolean(permissions.available_cloud_embedding_models?.length) && <div className="flex items-center justify-between gap-6 max-sm:flex-wrap max-sm:gap-3">
                                 <div className="flex flex-col">
                                     <span className="text-sm font-bold">Cloud Embeddings API Default</span>
                                     <span className="text-xs text-[var(--text-muted)]">Used for Embeddings API requests without a model.</span>
                                 </div>
-                                <CustomDropdown options={cloudVectorOptions} className="w-[340px] shrink-0"
+                                <CustomDropdown options={cloudVectorOptions} className="w-[340px] max-sm:w-full shrink-0"
                                     value={permissions.active_slots?.cloud_embed_slot?.model_id ?? ''}
                                     onChange={value => updateModelSlot('cloud_vector', value)}
                                     disabled={Boolean(pendingKeys.slot_cloud_vector)} />
@@ -339,15 +339,15 @@ export function EngineSettings() {
                         </div>
 
                         {/* 3. Document & Ingest Model Slot */}
-                        <div className="p-6 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
+                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
+                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Document & Ingest Model</span>
                                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Specialized document OCR, table extraction, and spatial vision model.
                                     </span>
                                 </div>
-                                <div className="w-[340px] shrink-0 flex justify-end">
+                                <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
                                     <CustomDropdown
                                         options={ingestModelOptions}
                                         value={currentIngestId}
@@ -368,15 +368,15 @@ export function EngineSettings() {
                         </div>
 
                         {/* 4. Text-To-Speech (TTS) Model Slot */}
-                        <div className="p-6 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
+                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
+                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Text-To-Speech (TTS) Model</span>
                                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Neural voice synthesis and speech generation model.
                                     </span>
                                 </div>
-                                <div className="w-[340px] shrink-0 flex justify-end">
+                                <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
                                     <CustomDropdown
                                         options={[...ttsModelOptions, ...cloudOptions(permissions.available_cloud_tts_models)]}
                                         value={currentTtsId}
@@ -393,15 +393,15 @@ export function EngineSettings() {
                         </div>
 
                         {/* 5. Speech-To-Text (STT) Model Slot */}
-                        <div className="p-6 last:border-none space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 last:border-none space-y-3">
+                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
+                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">Speech-To-Text (STT) Model</span>
                                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
                                         Automatic speech recognition (ASR) and audio transcription model.
                                     </span>
                                 </div>
-                                <div className="w-[340px] shrink-0 flex justify-end">
+                                <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
                                     <CustomDropdown
                                         options={[...sttModelOptions, ...cloudOptions(permissions.available_cloud_stt_models)]}
                                         value={currentSttId}
@@ -463,7 +463,7 @@ export function EngineSettings() {
 
                     <SettingSection title="LLM Optimization & Hardware Governance">
                         {/* 1. VRAM Safety Buffer */}
-                        <div className="p-6 border-b border-[var(--border-color)] space-y-3">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col max-w-sm">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">VRAM Safety Buffer</span>
@@ -510,7 +510,7 @@ export function EngineSettings() {
                         </div>
 
                         {/* 2. CPU RAM Safety Buffer */}
-                        <div className="p-6 border-b border-[var(--border-color)] space-y-3">
+                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col max-w-sm">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">CPU RAM Safety Buffer</span>

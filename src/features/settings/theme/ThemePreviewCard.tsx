@@ -24,7 +24,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                 style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}
             >
                 {/* This theme's accents, top right: a click sets the accent and selects the theme */}
-                <div className="absolute top-1.5 right-1.5 z-10 flex items-center gap-1 rounded-full px-1 py-0.5" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
+                <div className="absolute top-1.5 right-1.5 z-10 flex items-center gap-1 max-sm:gap-0.5 rounded-full px-1 py-0.5" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
                     {(THEME_ACCENTS[id] ?? []).map(color => (
                         <span
                             key={color}
@@ -33,7 +33,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                             title={color}
                             onClick={event => { event.stopPropagation(); onAccent(color); }}
                             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
-                            className="w-2.5 h-2.5 rounded-full cursor-pointer transition-transform hover:scale-125"
+                            className="w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-full cursor-pointer transition-transform hover:scale-125"
                             style={{ background: color, boxShadow: color.toLowerCase() === accent.toLowerCase() ? `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}` : `inset 0 0 0 1px ${t['--border-color']}` }}
                         />
                     ))}

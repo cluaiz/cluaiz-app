@@ -19,10 +19,11 @@ import { EngineOfflineGuard } from './EngineOfflineGuard';
 import { isTauri } from '../../core/tauri-api';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { usePanelStyle } from '../../core/panelStyle';
+import { useViewport, isMobileDevice } from '../../core/viewport';
 
 /** Width of the always-visible icon rail in SidebarContent. */
 const RAIL_WIDTH = 52;
-const { Settings, ExternalLink, Heart, BookOpen, Bug, MessageCircle } = AnimatedIcons;
+const { Settings, ExternalLink, Heart, BookOpen, Bug, MessageCircle, ArrowLeft, X } = AnimatedIcons;
 
 /**
  * Settings menu icons, all from the one animated Lucide set: the earlier mix (Lottie Layers, Bell and Help next to
@@ -60,18 +61,26 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
     // Islands: the rail card sits ml-2 in from the window edge and the sidebar panel card gap-2 after it. Those
     // gaps are rem (0.5rem each), so Settings starts at 52px + 1rem, not a fixed 68px: with Compact density
     // (93.75% root size) a fixed 68px left a 1px edge of the panel card showing (owner report, 2026-11-29).
-    const overlayInset = islands ? `calc(${RAIL_WIDTH}px + 1rem)` : RAIL_WIDTH;
+    const viewport = useViewport();
+    const phone = viewport === 'phone';
+    // Phone: Settings covers the whole screen (the rail too) and shows the menu or one page, like a phone's own
+    // settings app; Back on a page returns to the menu, Close on the menu closes Settings
+    const [phonePane, setPhonePane] = useState<'menu' | 'page'>('menu');
+    const overlayInset = phone ? 0 : islands ? `calc(${RAIL_WIDTH}px + 1rem)` : RAIL_WIDTH;
 
     useEffect(() => {
-        setInTauri(isTauri());
+        // The title bar exists only in the desktop App (TitleBar), so only then does Settings start below it
+        setInTauri(isTauri() && !isMobileDevice());
         if (isOpen && initialTab) {
             setActiveTab(initialTab);
         }
+        if (isOpen) setPhonePane('menu');
     }, [isOpen, initialTab]);
 
     const handleSelectTab = (tab: TabId) => {
         setActiveTab(tab);
         onTabChange?.(tab);
+        setPhonePane('page');
     };
 
     // Esc closes Settings (there is no close button; the rail and Esc close it)
@@ -213,7 +222,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 In the App it starts under the title bar: pt-8 is the title bar's own h-8 (2rem). A fixed 32px
                 left a dark line when Compact density makes the title bar 30px. */}
             <div
-                className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${inTauri ? 'pt-8' : ''} `}
+                className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${phone ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : inTauri ? 'pt-8' : ''} `}
                 style={{ ...(sidebarPosition === 'right' ? { right: overlayInset } : { left: overlayInset }), ...frameStyle }}
             >
                 {/* Backdrop Blur overlay with Framer Motion */}
@@ -238,11 +247,11 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 >
                     {/* Left Sidebar Panel. Flat: the full sidebar colour (--bg-secondary), the same as the icon rail and the
                         title bar; a see-through tint here made the menu a different colour (owner, 2026-11-29) */}
-                    <div className={`w-72 flex flex-col shrink-0 select-none overflow-hidden ${islands ? `relative my-2 mr-2 bg-[var(--bg-secondary)] ${sidebarCardClass}` : floating ? 'h-full' : 'h-full border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
+                    <div className={`w-72 max-lg:w-60 max-sm:w-full flex-col shrink-0 select-none overflow-hidden ${phone && phonePane === 'page' ? 'hidden' : 'flex'} ${islands ? `relative my-2 mr-2 bg-[var(--bg-secondary)] ${sidebarCardClass}` : floating ? 'h-full' : 'h-full border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
                         {/* Settings Header */}
                         {/* Floating: the body panel starts 8px down (my-2), so this header is 8px taller (h-16) and both header lines meet at 64px with no gap above it */}
-                        <div className={`${floating && !islands ? 'h-16' : 'h-14'} px-6 shrink-0 border-b border-[var(--border-color)] flex items-center`}>
-                            <div className="flex items-center gap-3">
+                        <div className={`${floating && !islands ? 'h-16' : 'h-14'} px-6 max-lg:px-4 shrink-0 border-b border-[var(--border-color)] flex items-center gap-2`}>
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <div className="w-7 h-7 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shrink-0 shadow-sm">
                                     <Settings size={15} />
                                 </div>
@@ -251,10 +260,17 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                     <span className="text-px-10 text-[var(--text-muted)] font-medium truncate">Preferences & Configuration</span>
                                 </div>
                             </div>
+                            {/* Phone: the rail is covered, so the menu has its own Close */}
+                            {phone && (
+                                <button type="button" onClick={onClose} aria-label="Close settings"
+                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
+                                    <X size={18} />
+                                </button>
+                            )}
                         </div>
 
                         {/* Tabs Navigation (Scrollable to prevent zoom overflow / clipping) */}
-                        <div className="flex-1 overflow-y-auto px-4 py-3 custom-scrollbar">
+                        <div className="flex-1 overflow-y-auto px-4 max-lg:px-3 py-3 custom-scrollbar">
                             <nav className="space-y-1">
                                 {navItems.map((item) => {
                                     const Icon = item.icon;
@@ -300,16 +316,22 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
 
                     {/* Right Settings Content Area */}
                     <div
-                        className={`flex-1 flex flex-col min-w-0 ${floating ? `relative my-2 mr-2 bg-[var(--bg-primary)] overflow-hidden ${panelClass}` : 'h-full bg-[var(--bg-primary)]'}`}
+                        className={`flex-1 flex-col min-w-0 ${phone && phonePane === 'menu' ? 'hidden' : 'flex'} ${floating ? `relative my-2 mr-2 bg-[var(--bg-primary)] overflow-hidden ${panelClass}` : 'h-full bg-[var(--bg-primary)]'}`}
                         style={panelStyle}
                     >
                         {/* Header bar */}
-                        <div className="h-14 px-8 border-b border-[var(--border-color)] flex items-center justify-between shrink-0 select-none">
-                           <div>
-                                <h2 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider">
+                        <div className="h-14 px-8 max-lg:px-5 max-sm:px-2 border-b border-[var(--border-color)] flex items-center gap-1 shrink-0 select-none">
+                            {phone && (
+                                <button type="button" onClick={() => setPhonePane('menu')} aria-label="Back to Settings"
+                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
+                                    <ArrowLeft size={18} />
+                                </button>
+                            )}
+                           <div className="min-w-0 flex-1">
+                                <h2 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider truncate">
                                     {activeTab === 'help' ? 'Help & Support' : activeTab === 'engine' ? 'Engine & Models' : activeTab === 'security' ? 'Security & Access' : activeTab === 'shortcuts' ? 'Keyboard Shortcuts' : activeTab === 'inference' ? 'LLM Inference Configuration' : activeTab === 'vector' ? 'Vector Generation' : activeTab}
                                 </h2>
-                                <p className="text-px-11 text-[var(--text-muted)] mt-0.5">
+                                <p className="text-px-11 text-[var(--text-muted)] mt-0.5 max-lg:truncate">
                                     {activeTab === 'general' && 'Configure startup behavior, engine communication protocols, and temporary storage.'}
                                     {activeTab === 'engine' && 'Control engine background lifecycle, model loading strategies, and memory limits.'}
                                     {activeTab === 'inference' && 'Configure deep GGUF and ONNX hardware acceleration, context buffers, and sampling.'}
@@ -324,7 +346,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         </div>
 
                         {/* Scrollable Viewport */}
-                        <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
+                        <div className="flex-1 overflow-y-auto p-8 max-lg:p-5 max-sm:px-3 max-sm:py-4 custom-scrollbar">
                             <motion.div
                                 key={activeTab}
                                 initial={{ opacity: 0, y: 5 }}

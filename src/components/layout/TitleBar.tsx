@@ -6,6 +6,7 @@ import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { CluaizLogo } from '../ui/CluaizLogo';
+import { isMobileDevice } from '../../core/viewport';
 const { Minus, Square, X, MoreVertical, PanelLeftOpen, Copy } = AnimatedIcons;
 
 export function TitleBar() {
@@ -18,8 +19,7 @@ export function TitleBar() {
         const checkTauri = isTauri();
         
         // Hide TitleBar completely on Mobile devices
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (checkTauri && !isMobile) {
+        if (checkTauri && !isMobileDevice()) {
             setInTauri(true);
             const checkMaximized = async () => {
                 try {

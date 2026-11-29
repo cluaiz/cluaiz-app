@@ -34,6 +34,9 @@ The page only changes `useThemeStore` (`src/store/ui/useThemeStore.ts`, saved in
 
 ## Decisions
 
+- **Phones and tablets** (src/core/README.md, Screen sizes): a row's control moves under its text on a phone
+  when both do not fit (ThemeRow, and SettingItem for the other tabs); the theme cards keep two columns with
+  smaller accent dots; Panel style is drawn Flat on phones while the chosen style is kept.
 - **One list per thing.** Fonts live only in `config/fonts.ts`, code colour sets only in `config/codeThemes.ts`,
   themes, the offered order and each theme's accents only in `config/themes.ts`. Before, the font list existed
   twice (picker and loader) and could drift.

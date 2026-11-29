@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom';
 import { Icons as AnimatedIcons } from '../animate-ui/icons';
 
 import { usePanelStyle } from '../../core/panelStyle';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { useSidebarPanel } from './useSidebarPanel';
+import { currentViewport } from '../../core/viewport';
+import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { useChatProjectsStore, PROJECTS_ENABLED } from '../../store/chat/useChatProjectsStore';
@@ -187,7 +189,10 @@ const getChatDate = (timeStr: string): Date => {
 export function SidebarContent({ onOpenLauncher, automationSidebarRef, automationFlyoutRef }: SidebarContentProps) {
     // Islands: the icon rail and the panel are two rounded cards (Settings > Theme > Panel style)
     const { islands, sidebarCardClass } = usePanelStyle();
-    const { activeView, sidebarPosition, toggleSidebar, sidebarCollapsed, setSidebarCollapsed, sidebarPeeked, setSidebarPeeked, setActiveChatData, settingsOpen } = useLayoutStore();
+    const { activeView, sidebarPosition, toggleSidebar, sidebarPeeked, setSidebarPeeked, setActiveChatData, settingsOpen } = useLayoutStore();
+    // Panel open or closed for this screen class: desktop keeps the saved choice, tablet uses a drawer, a phone
+    // always shows the panel in its list pane (useSidebarPanel)
+    const { viewport, collapsed: sidebarCollapsed, setCollapsed: setSidebarCollapsed } = useSidebarPanel();
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
     const { theme } = useThemeStore();
     const [inTauri, setInTauri] = useState(false);
@@ -423,12 +428,22 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     // When switching to Toolkit view, by default open the sidebar expanded (matching APIs behavior)
     useEffect(() => {
         if (activeView === 'toolkit') {
-            useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
+            if (currentViewport() === 'desktop') useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
             setIsFlyoutOpen(false);
         }
     }, [activeView]);
 
+    // Tablet: no hover flyout; the rail buttons that open it (Search, APIs, Toolkit) open the drawer instead,
+    // which a touch screen can use (a flyout opens on hover)
+    useEffect(() => {
+        if (viewport === 'tablet' && isFlyoutOpen) {
+            setIsFlyoutOpen(false);
+            useLayoutStore.getState().setDrawerOpen(true);
+        }
+    }, [viewport, isFlyoutOpen]);
+
     const handleFlyoutOpen = () => {
+        if (viewport === 'tablet') return;
         if (flyoutCloseTimerRef.current) {
             clearTimeout(flyoutCloseTimerRef.current);
             flyoutCloseTimerRef.current = null;
@@ -800,6 +815,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                                 pushViewRoute('chat');
                                                 switchSession(chat.id);
                                                 pushChatRoute(chat.id);
+                                                showPage();
                                                 setActiveChatData({
                                                     id: chat.id,
                                                     name: chat.name,
@@ -909,6 +925,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     <div
                         onMouseEnter={() => setIsLogoHovered(true)}
                         onMouseLeave={() => setIsLogoHovered(false)}
+                        // Tablet: a tap on the logo opens the drawer (the Open Sidebar button appears on hover only)
+                        onClick={() => { if (viewport === 'tablet') setSidebarCollapsed(!sidebarCollapsed); }}
                         className="py-3 flex items-center justify-center"
                     >
                         <div className="w-9 h-9 flex items-center justify-center select-none flex-shrink-0">
@@ -935,6 +953,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     useLayoutStore.getState().setActiveView('chat');
                                     document.dispatchEvent(new CustomEvent('start-new-chat'));
                                     setIsFlyoutOpen(false);
+                                    showPage();
                                 }}
                             />
 
@@ -989,6 +1008,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     useLayoutStore.getState().setActiveView('library');
                                     pushViewRoute('library');
                                     setIsFlyoutOpen(false);
+                                    // Library has no list in the panel, so a phone goes straight to its page
+                                    showPage();
                                 }}
                             />
 
@@ -1053,7 +1074,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                             setIsFlyoutOpen(prev => !prev);
                                         } else {
                                             // By default, switching to Toolkit opens the expanded sidebar
-                                            useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
+                                            if (viewport === 'desktop') useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
+                                            else setSidebarCollapsed(false);
                                             setIsFlyoutOpen(false);
                                         }
                                     }}
@@ -1107,6 +1129,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                             useLayoutStore.getState().setActiveView('chat');
                                             pushViewRoute('chat');
                                             document.dispatchEvent(new CustomEvent('start-new-chat'));
+                                            showPage();
                                         }}
                                         className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
                                     >
@@ -1114,7 +1137,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     </button>
                                 </Tooltip>
                             )}
-                            <CloseSidebarButton
+                            {viewport !== 'phone' && <CloseSidebarButton
                                 sidebarPosition={sidebarPosition}
                                 onClick={() => {
                                     if (sidebarPeeked) {
@@ -1123,7 +1146,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                         setSidebarCollapsed(true);
                                     }
                                 }}
-                            />
+                            />}
                         </div>
                     </div>
 
