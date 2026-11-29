@@ -34,6 +34,7 @@ test('separate App clients read the same Engine-backed chat catalog and messages
  const desktop = manager(engine, {saveAllMessages: async () => {}}, require('zustand').create(() => ({ protocol: 'ffi', host: 'a', port: 8000 })));
  const saved = { version: 1, lastActiveSessionId: 'old', sessions: [{ id: 'old' }] };
  const rows = [{ id: 'message-1', text: 'saved history' }];
+ await browser.loadSessionsIndex();
  await browser.saveSessionsIndex(saved);
  await desktop.saveAllMessages('old', rows);
  assert.deepEqual(await desktop.loadSessionsIndex(), saved);
@@ -42,6 +43,16 @@ test('separate App clients read the same Engine-backed chat catalog and messages
 test('an Engine read failure is returned, never replaced by a local copy',async()=>{
  const m=manager({loadSessionsIndex:async()=>{throw Error('engine unreachable');}},{loadSessionsIndex:async()=>({version:1,sessions:[{id:'local'}]})});
  await assert.rejects(m.loadSessionsIndex(),/engine unreachable/);
+});
+test('the chat list is never saved before it was read from the Engine',async()=>{
+ let writes=0,fail=true;
+ const m=manager({loadSessionsIndex:async()=>{if(fail)throw Error('engine not connected');return null;},saveSessionsIndex:async()=>{writes++;}});
+ await assert.rejects(m.loadSessionsIndex(),/not connected/);
+ await assert.rejects(m.saveSessionsIndex({version:1,sessions:[{id:'new'}]}),/save refused/);
+ assert.equal(writes,0);
+ fail=false;await m.loadSessionsIndex();
+ await m.saveSessionsIndex({version:1,sessions:[{id:'new'}]});
+ assert.equal(writes,1);
 });
 test('chat deletion waits for the Engine acknowledgment',async()=>{
  const pending=deferred();let finished=false;
@@ -79,6 +90,7 @@ test('late catalog and message saves cannot resurrect an acknowledged deletion',
  const pending=deferred(),saved=[];
  const m=manager({deleteSession:()=>pending.promise,saveSessionsIndex:async index=>saved.push(normalize(index)),saveAllMessages:async()=>assert.fail('stale save')},
   {saveSessionsIndex:async()=>{}});
+ await m.loadSessionsIndex();
  const removal=m.deleteSession('a');
  const catalog=m.saveSessionsIndex({version:1,lastActiveSessionId:'a',sessions:[{id:'a'},{id:'b'}]});
  const messages=m.saveAllMessages('a',[]),rejected=assert.rejects(messages,/deleted/);

@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-    X,
-    ExternalLink,
-    Download,
-    Copy,
-    Check,
-    MessageSquare,
-    ArrowUpRight
-} from 'lucide-react';
+import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { FileIcon } from 'react-material-icon-theme';
 import { LibraryAsset } from '../types';
 import { CodeEditor } from '../../../components/ui/CodeEditor/CodeEditor';
@@ -16,6 +8,7 @@ import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore
 import { Tooltip } from '../../../components/ui/tooltip';
 import { toast } from '../../../components/ui/toast';
 import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
+const { X, ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight } = AnimatedIcons;
 
 interface AssetPreviewModalProps {
     asset: LibraryAsset | null;
@@ -148,11 +141,11 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             <h2 className="text-sm font-bold text-[var(--text-primary)] truncate" title={asset.name}>
                                 {asset.name}
                             </h2>
-                            <div className="flex items-center gap-2 text-[10.5px] font-mono text-[var(--text-muted)]">
+                            <div className="flex items-center gap-2 text-px-10.5 font-mono text-[var(--text-muted)]">
                                 <span>{formatBytes(asset.size)}</span>
                                 <span>•</span>
                                 <span>{formatDate(asset.latestTimestamp)}</span>
-                                <span className="uppercase text-[9px] px-1.5 py-0.2 rounded bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                                <span className="uppercase text-px-9 px-1.5 py-0.2 rounded bg-[var(--bg-primary)] border border-[var(--border-color)]">
                                     {asset.extension || asset.category}
                                 </span>
                             </div>
@@ -232,7 +225,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
 
                 {/* Modal Footer: Referenced Chats */}
                 <footer className="px-5 py-3 border-t border-[var(--border-color)]/70 bg-[var(--bg-tertiary)]/50 flex flex-wrap items-center justify-between gap-3 text-xs select-none shrink-0">
-                    <div className="flex items-center gap-2 text-[var(--text-muted)] text-[11px]">
+                    <div className="flex items-center gap-2 text-[var(--text-muted)] text-px-11">
                         {Array.isArray(asset.usages) && asset.usages.length > 0 ? (
                             <>
                                 <span>Referenced in:</span>
@@ -245,7 +238,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                                 onJumpToChat(u.sessionId);
                                                 onClose();
                                             }}
-                                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-[11px] font-medium transition-colors cursor-pointer"
+                                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-px-11 font-medium transition-colors cursor-pointer"
                                             title={`Jump to chat: ${u.sessionTitle}`}
                                         >
                                             <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
@@ -260,7 +253,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                         )}
                     </div>
 
-                    <span className="text-[10px] text-[var(--text-muted)] font-mono">
+                    <span className="text-px-10 text-[var(--text-muted)] font-mono">
                         Press ESC or click outside to close
                     </span>
                 </footer>

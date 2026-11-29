@@ -5,9 +5,8 @@ import { CepError } from '../../api/client/cep';
 import { toSniffedDataUri } from '../../utils/mimeSniffer';
 
 /**
- * Browser history retains the existing workspace-relative data/chats layout.
+ * Chat history uses the existing workspace-relative data/chats layout.
  * The shared filesystem adapter owns CEP, authentication and wire translation.
- * Desktop uses its separate native storage driver through ChatStorageManager.
  */
 export class EngineFsChatStorageDriver implements IChatStorageDriver {
     private sessionPath(sessionId: string, relativePath?: string): string {
@@ -35,10 +34,41 @@ export class EngineFsChatStorageDriver implements IChatStorageDriver {
 
     async loadSessionsIndex(): Promise<SessionsIndex | null> {
         const res = await this.readHistory('data/chats/sessions_index.json');
-        if (!res) return null;
-        const parsed = JSON.parse(res.content) as SessionsIndex;
-        if (!parsed || !Array.isArray(parsed.sessions)) throw new Error('Stored chat catalog is invalid');
-        return parsed;
+        let parsed: SessionsIndex | null = null;
+        if (res) {
+            parsed = JSON.parse(res.content) as SessionsIndex;
+            if (!parsed || !Array.isArray(parsed.sessions)) throw new Error('Stored chat catalog is invalid');
+        }
+        return this.withMissingChats(parsed);
+    }
+
+    /**
+     * The chat folders are the source of truth; the index is a fast list of them. A chat folder that
+     * the index does not list (an older App overwrote the index with one entry on 2026-11-28) is added
+     * back from its own meta.json, so the chat shows in the sidebar again instead of being lost.
+     */
+    private async withMissingChats(index: SessionsIndex | null): Promise<SessionsIndex | null> {
+        let folders: string[];
+        try {
+            const listed = await fsApi.listDir({ dir_path: 'data/chats' });
+            folders = listed.items.filter(item => item.is_folder).map(item => item.name);
+        } catch {
+            // Listing is a repair step only; a failed listing must not hide the index that was read.
+            return index;
+        }
+        const known = new Set((index?.sessions ?? []).map(session => session.id));
+        const recovered = [];
+        for (const id of folders) {
+            if (known.has(id)) continue;
+            let meta: SessionMetadata | null;
+            try { meta = await this.loadSessionMetadata(id); } catch { continue; }
+            if (!meta) continue;
+            recovered.push({ id: meta.id, extensionId: meta.extensionId, projectId: meta.projectId,
+                title: meta.title, createdAt: meta.createdAt, updatedAt: meta.updatedAt });
+        }
+        if (!recovered.length) return index;
+        return { version: index?.version ?? 1, lastActiveSessionId: index?.lastActiveSessionId ?? null,
+            sessions: [...(index?.sessions ?? []), ...recovered] };
     }
 
     async saveSessionsIndex(index: SessionsIndex): Promise<void> {

@@ -783,6 +783,18 @@ let historyStartup: Promise<void> | undefined;
 
 /** Start after the App has selected its Engine connection. */
 export function startChatHistory() {
+    if (!historyStartup) {
+        // The first read can run before the desktop App has connected its Engine ("Native Engine
+        // is not connected"). Read again once the Engine boot finishes, instead of leaving the
+        // error on screen until the user presses "Try again".
+        void import('../engine/useEngineStore').then(({ useEngineStore }) => {
+            useEngineStore.subscribe((next, previous) => {
+                if (previous.status === 'booting' && next.status === 'idle' && useChatStore.getState().historyError) {
+                    void useChatStore.getState().hydrateFromStorage();
+                }
+            });
+        });
+    }
     historyStartup ??= useChatStore.getState().hydrateFromStorage()
             .then(() => import('../../services/storage/chatRetentionRunner'))
             .then(({ startChatRetention }) => startChatRetention())

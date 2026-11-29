@@ -1,0 +1,631 @@
+import React, { useRef, useState } from 'react';
+import { Icons, useIconHover } from '../../../components/animate-ui/icons';
+import { FileIcon } from 'react-material-icon-theme';
+import { CODE_WORKSPACE_ENABLED } from '../../workspace';
+import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
+import { Tooltip } from '../../../components/ui/tooltip';
+import { toast } from '../../../components/ui/toast';
+import type { LibraryAsset, LibraryCategory, LibrarySortOption } from '../types';
+
+// Shared pieces of the Library page: category tabs, sort, view toggle, asset grid and table. The Library page
+// and the project Files panel both use them, so assets look and behave the same in both places.
+
+export function formatBytes(bytes?: number | null): string {
+    if (!bytes || bytes <= 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+}
+
+export function formatDate(timestamp: number): string {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    if (isToday) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+export const SORT_OPTIONS: ReadonlyArray<{ id: LibrarySortOption; label: string; icon: React.ComponentType<{ className?: string; size?: number }> }> = [
+    { id: 'newest', label: 'Newest First', icon: Icons.ClockArrowDown },
+    { id: 'oldest', label: 'Oldest First', icon: Icons.ClockArrowUp },
+    { id: 'largest', label: 'Size (Largest)', icon: Icons.HardDrive },
+    { id: 'name', label: 'Name (A-Z)', icon: Icons.ArrowUpAZ },
+];
+
+/** Category filter, search and sort, used by the Library page and project files. */
+export function filterLibraryAssets(all: LibraryAsset[], category: LibraryCategory, query: string, sort: LibrarySortOption): LibraryAsset[] {
+    let result = category === 'all' ? all : all.filter((a) => a.category === category);
+    const q = query.toLowerCase().trim();
+    if (q) {
+        result = result.filter((a) =>
+            a.name.toLowerCase().includes(q) ||
+            a.extension.toLowerCase().includes(q) ||
+            a.usages.some((u) => u.sessionTitle.toLowerCase().includes(q)));
+    }
+    return [...result].sort((a, b) => {
+        switch (sort) {
+            case 'oldest': return a.latestTimestamp - b.latestTimestamp;
+            case 'largest': return b.size - a.size;
+            case 'name': return a.name.localeCompare(b.name);
+            default: return b.latestTimestamp - a.latestTimestamp;
+        }
+    });
+}
+
+export function countLibraryAssets(all: LibraryAsset[]): Record<LibraryCategory, number> {
+    const media = all.filter((a) => a.category === 'media').length;
+    return { all: all.length, media, files: all.length - media };
+}
+
+/** Saves an asset to disk from its data URL or its text content. */
+export function downloadAsset(asset: LibraryAsset) {
+    const href = asset.previewUrl
+        || (asset.content !== undefined ? URL.createObjectURL(new Blob([asset.content], { type: 'text/plain' })) : null);
+    if (!href) {
+        toast.info('No direct download available for this file.');
+        return;
+    }
+    try {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = asset.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        toast.success(`Downloaded ${asset.name}`);
+    } catch (err) {
+        console.error('Download error:', err);
+        toast.error('Failed to download asset');
+    } finally {
+        if (!asset.previewUrl) URL.revokeObjectURL(href);
+    }
+}
+
+/** One All / Media / Files tab button with its count. */
+export const CategoryTabButton: React.FC<{
+    id: LibraryCategory;
+    label: string;
+    count: number;
+    icon: React.ComponentType<any>;
+    isActive: boolean;
+    onClick: () => void;
+}> = ({ label, count, icon: IconComponent, isActive, onClick }) => {
+    const { ref: iconRef, triggerProps } = useIconHover();
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            {...triggerProps}
+            className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                isActive
+                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-sm'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+            }`}
+        >
+            <IconComponent ref={iconRef} className="w-3.5 h-3.5" />
+            <span>{label}</span>
+            <span
+                className={`text-px-9.5 font-mono px-1.5 py-0.2 rounded-full font-bold ${
+                    isActive
+                        ? 'bg-black/25 text-[var(--accent-contrast,#ffffff)]'
+                        : 'bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]/60'
+                }`}
+            >
+                {count}
+            </span>
+        </button>
+    );
+};
+
+export const LibraryCategoryTabs: React.FC<{
+    counts: Record<LibraryCategory, number>;
+    value: LibraryCategory;
+    onChange: (category: LibraryCategory) => void;
+}> = ({ counts, value, onChange }) => (
+    <div className="flex items-center p-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
+        {(
+            [
+                { id: 'all', label: 'All', icon: Icons.Layers },
+                { id: 'media', label: 'Media', icon: Icons.Image },
+                { id: 'files', label: 'Files', icon: Icons.FileText },
+            ] as const
+        ).map((tab) => (
+            <CategoryTabButton
+                key={tab.id}
+                id={tab.id}
+                label={tab.label}
+                count={counts[tab.id]}
+                icon={tab.icon}
+                isActive={value === tab.id}
+                onClick={() => onChange(tab.id)}
+            />
+        ))}
+    </div>
+);
+
+export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mode: 'grid' | 'list') => void; className?: string }> = ({ value, onChange, className = '' }) => (
+    <div className={`flex items-center p-0.5 rounded-[var(--radius-btn)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
+        {([['grid', 'Grid View', Icons.LayoutGrid], ['list', 'List View', Icons.List]] as const).map(([mode, title, ModeIcon]) => (
+            <Tooltip key={mode} title={title} position="bottom">
+                <button
+                    type="button"
+                    onClick={() => onChange(mode)}
+                    className={`p-1.5 rounded-[var(--radius-btn)] transition-all cursor-pointer ${
+                        value === mode
+                            ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-xs font-bold'
+                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    }`}
+                >
+                    <ModeIcon className="w-4 h-4" size={16} />
+                </button>
+            </Tooltip>
+        ))}
+    </div>
+);
+
+export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (sort: LibrarySortOption) => void; className?: string }> = ({ value, onChange, className = '' }) => {
+    const [open, setOpen] = useState(false);
+    const current = SORT_OPTIONS.find((o) => o.id === value) ?? SORT_OPTIONS[0];
+    const label = current.label;
+    const CurrentIcon = current.icon;
+    return (
+        <div className={`relative ${className}`}>
+            <button
+                type="button"
+                onClick={() => setOpen((prev) => !prev)}
+                className="h-9 px-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-xs text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                title={`Sort: ${label}`}
+            >
+                {/* The selected order's own icon; the old ArrowUpDown (a Lottie animation) drew nothing until hovered */}
+                <CurrentIcon className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" size={14} />
+                <span className="text-[var(--text-muted)] hidden md:inline">Sort:</span>
+                <span className="font-semibold">{label}</span>
+                <Icons.ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+            </button>
+            <ActionDropdown isOpen={open} onClose={() => setOpen(false)} align="right" className="w-44">
+                {SORT_OPTIONS.map((opt) => (
+                    <ActionDropdownItem key={opt.id} active={value === opt.id} icon={<opt.icon className="w-3.5 h-3.5" size={14} />} onClick={() => { onChange(opt.id); setOpen(false); }}>
+                        {opt.label}
+                    </ActionDropdownItem>
+                ))}
+            </ActionDropdown>
+        </div>
+    );
+};
+
+/** The "..." menu of one asset (card and table share it). */
+interface AssetActionMenuProps {
+    asset: LibraryAsset;
+    isOpen: boolean;
+    onToggle: () => void;
+    onClose: () => void;
+    onPreview: () => void;
+    onOpenWorkspace: () => void;
+    onDownload: () => void;
+    onJumpToChat: (sessionId: string) => void;
+    onDelete: () => void;
+    variant?: 'overlay' | 'default';
+}
+
+export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
+    asset,
+    isOpen,
+    onToggle,
+    onClose,
+    onPreview,
+    onOpenWorkspace,
+    onDownload,
+    onJumpToChat,
+    onDelete,
+    variant = 'overlay',
+}) => {
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const usages = asset.usages || [];
+    const hasMultipleUsages = usages.length > 1;
+    const hasSingleUsage = usages.length === 1;
+    const primaryUsage = usages[0];
+
+    const triggerButtonClass =
+        variant === 'overlay'
+            ? 'w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white/90 hover:text-white backdrop-blur-md border border-white/10 transition-colors cursor-pointer shadow-xs'
+            : 'w-7 h-7 rounded-full hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer';
+
+    return (
+        <div className="relative inline-block text-left" onClick={(e) => e.stopPropagation()}>
+            <button
+                ref={triggerRef}
+                type="button"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onToggle();
+                }}
+                className={triggerButtonClass}
+                title="More options"
+            >
+                <Icons.MoreVertical className="w-3.5 h-3.5" />
+            </button>
+
+            <ActionDropdown
+                isOpen={isOpen}
+                onClose={onClose}
+                triggerRef={triggerRef}
+            >
+                <ActionDropdownItem
+                    icon={<Icons.Eye className="w-3.5 h-3.5" />}
+                    onClick={onPreview}
+                >
+                    Preview
+                </ActionDropdownItem>
+
+                {CODE_WORKSPACE_ENABLED && (
+                <ActionDropdownItem
+                    icon={<Icons.ExternalLink className="w-3.5 h-3.5" />}
+                    onClick={onOpenWorkspace}
+                >
+                    Open in Workspace
+                </ActionDropdownItem>
+                )}
+
+                {asset.previewUrl && (
+                    <ActionDropdownItem
+                        icon={<Icons.Download className="w-3.5 h-3.5" />}
+                        onClick={onDownload}
+                    >
+                        Download
+                    </ActionDropdownItem>
+                )}
+
+                {hasSingleUsage && primaryUsage ? (
+                    <ActionDropdownItem
+                        icon={<Icons.MessageSquare className="w-3.5 h-3.5" />}
+                        onClick={() => onJumpToChat(primaryUsage.sessionId)}
+                    >
+                        View in Chat ({primaryUsage.sessionTitle})
+                    </ActionDropdownItem>
+                ) : hasMultipleUsages ? (
+                    <>
+                        <div className="px-2.5 py-1 text-px-10 font-mono text-[var(--text-muted)] uppercase border-t border-[var(--border-color)]/50 mt-1">
+                            Referenced Chats ({usages.length})
+                        </div>
+                        {usages.map((u, uIdx) => (
+                            <ActionDropdownItem
+                                key={`${u.sessionId}_${uIdx}`}
+                                icon={<Icons.MessageSquare className="w-3.5 h-3.5" />}
+                                onClick={() => onJumpToChat(u.sessionId)}
+                            >
+                                {u.sessionTitle}
+                            </ActionDropdownItem>
+                        ))}
+                    </>
+                ) : null}
+
+                <div className="border-t border-[var(--border-color)]/50 my-1" />
+
+                <ActionDropdownItem
+                    danger
+                    icon={<Icons.Trash2 className="w-3.5 h-3.5 text-red-500" />}
+                    onClick={onDelete}
+                >
+                    Delete
+                </ActionDropdownItem>
+            </ActionDropdown>
+        </div>
+    );
+};
+
+/** One asset as a card: thumbnail or file icon, name, date, category and a "..." menu. */
+interface AssetCardProps {
+    asset: LibraryAsset;
+    isActionDropdownOpen: boolean;
+    onToggleActionDropdown: () => void;
+    onCloseActionDropdown: () => void;
+    onPreview: () => void;
+    onOpenWorkspace: () => void;
+    onDownload: () => void;
+    onJumpToChat: (sessionId: string) => void;
+    onDelete: () => void;
+}
+
+export const AssetCard: React.FC<AssetCardProps> = ({
+    asset,
+    isActionDropdownOpen,
+    onToggleActionDropdown,
+    onCloseActionDropdown,
+    onPreview,
+    onOpenWorkspace,
+    onDownload,
+    onJumpToChat,
+    onDelete,
+}) => {
+    const isMedia = asset.category === 'media' && Boolean(asset.previewUrl);
+
+    return (
+        <div
+            className={`group rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative ${
+                isActionDropdownOpen ? 'z-50' : 'z-0'
+            }`}
+        >
+            {/* Top Right Standard 3-dots Menu */}
+            <div className="absolute top-2 right-2 z-30">
+                <AssetActionMenu
+                    asset={asset}
+                    isOpen={isActionDropdownOpen}
+                    onToggle={onToggleActionDropdown}
+                    onClose={onCloseActionDropdown}
+                    onPreview={onPreview}
+                    onOpenWorkspace={onOpenWorkspace}
+                    onDownload={onDownload}
+                    onJumpToChat={onJumpToChat}
+                    onDelete={onDelete}
+                />
+            </div>
+
+            {/* 1. Edge-to-Edge Thumbnail Preview: Click opens centered Modal preview */}
+            <div
+                className="relative w-full h-40 sm:h-44 rounded-t-2xl overflow-hidden bg-[var(--bg-tertiary)] flex items-center justify-center cursor-pointer group/thumb"
+                onClick={onPreview}
+                title="Click to preview"
+            >
+                {isMedia ? (
+                    <img
+                        src={asset.previewUrl}
+                        alt={asset.name}
+                        className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none';
+                        }}
+                    />
+                ) : (
+                    <div className="flex flex-col items-center justify-center gap-2 p-3 text-center">
+                        <div className="drop-shadow-md group-hover:scale-110 transition-transform duration-200">
+                            <FileIcon
+                                fileName={asset.name}
+                                fileExtension={asset.extension || 'file'}
+                                size={48}
+                            />
+                        </div>
+                        <span className="text-px-10 font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                            {asset.extension || 'FILE'}
+                        </span>
+                    </div>
+                )}
+
+                {/* Top Glass Extension Tag */}
+                <div className="absolute top-2 left-2 z-10 pointer-events-none">
+                    <span className="text-px-9 font-mono font-bold uppercase tracking-wider text-white backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded border border-white/15 shadow-xs">
+                        {asset.extension || (isMedia ? 'IMG' : 'DOC')}
+                    </span>
+                </div>
+
+                {/* Bottom Glass Size Tag */}
+                <div className="absolute bottom-2 right-2 z-10 pointer-events-none">
+                    <span className="text-px-9 font-mono text-white/90 backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded border border-white/15 shadow-xs">
+                        {formatBytes(asset.size)}
+                    </span>
+                </div>
+            </div>
+
+            {/* 2. Compact Clean Metadata Container */}
+            <div className="p-3 flex flex-col gap-1.5 bg-[var(--bg-secondary)] rounded-b-2xl">
+                <div
+                    className="text-xs font-bold text-[var(--text-primary)] truncate hover:text-[var(--accent-color)] transition-colors cursor-pointer"
+                    onClick={onPreview}
+                    title={asset.name}
+                >
+                    {asset.name}
+                </div>
+                <div className="flex items-center justify-between text-px-10 text-[var(--text-muted)] font-mono">
+                    <span>{formatDate(asset.latestTimestamp)}</span>
+                    <span className="uppercase text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-medium border border-[var(--border-color)]/50">
+                        {asset.category}
+                    </span>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export interface AssetActions {
+    onPreview: (asset: LibraryAsset) => void;
+    onOpenWorkspace: (asset: LibraryAsset) => void;
+    onDownload: (asset: LibraryAsset) => void;
+    onJumpToChat: (sessionId: string) => void;
+    onDelete: (asset: LibraryAsset) => void;
+}
+
+/** Responsive grid of asset cards. */
+export const AssetGrid: React.FC<{ assets: LibraryAsset[]; actions: AssetActions }> = ({ assets, actions }) => {
+    const [openActionId, setOpenActionId] = useState<string | null>(null);
+    const run = (fn: () => void) => () => { setOpenActionId(null); fn(); };
+    return (
+        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
+            {assets.map((asset) => (
+                <AssetCard
+                    key={asset.id}
+                    asset={asset}
+                    isActionDropdownOpen={openActionId === asset.id}
+                    onToggleActionDropdown={() => setOpenActionId(openActionId === asset.id ? null : asset.id)}
+                    onCloseActionDropdown={() => setOpenActionId(null)}
+                    onPreview={run(() => actions.onPreview(asset))}
+                    onOpenWorkspace={run(() => actions.onOpenWorkspace(asset))}
+                    onDownload={run(() => actions.onDownload(asset))}
+                    onJumpToChat={(sessionId) => { setOpenActionId(null); actions.onJumpToChat(sessionId); }}
+                    onDelete={run(() => actions.onDelete(asset))}
+                />
+            ))}
+        </div>
+    );
+};
+
+/** Table of assets (list view): name, category, size, chats, date and the "..." menu. */
+export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetActions }> = ({ assets, actions }) => {
+    const [openChatId, setOpenChatId] = useState<string | null>(null);
+    const [openActionId, setOpenActionId] = useState<string | null>(null);
+    return (
+        <div className="border border-[var(--border-color)] rounded-2xl bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
+            <table className="w-full text-left text-xs">
+                <thead className="bg-[var(--bg-tertiary)]/70 text-[var(--text-muted)] border-b border-[var(--border-color)] font-bold">
+                    <tr>
+                        <th className="py-3 px-4">Name</th>
+                        <th className="py-3 px-4 hidden sm:table-cell">Category</th>
+                        <th className="py-3 px-4 hidden md:table-cell">Size</th>
+                        <th className="py-3 px-4 hidden lg:table-cell">Used in Chat(s)</th>
+                        <th className="py-3 px-4 hidden md:table-cell">Date</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-color)]/40 text-[var(--text-secondary)]">
+                    {assets.map((asset) => {
+                        const usages = asset.usages || [];
+                        const hasMultipleUsages = usages.length > 1;
+                        const hasSingleUsage = usages.length === 1;
+                        const primaryUsage = usages[0];
+                        const isChatDropdownOpen = openChatId === asset.id;
+                        const isActionDropdownOpen = openActionId === asset.id;
+
+                        return (
+                            <tr
+                                key={asset.id}
+                                className="hover:bg-[var(--bg-tertiary)]/40 transition-colors group"
+                            >
+                                {/* 1. Name with Large Prominent Preview Thumbnail */}
+                                <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                                    <div className="flex items-center gap-3.5 max-w-xs md:max-w-md truncate">
+                                        <div
+                                            className="shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--bg-tertiary)] overflow-hidden border border-[var(--border-color)] shadow-xs cursor-pointer group-hover:border-[var(--accent-color)]/50 transition-colors"
+                                            onClick={() => actions.onPreview(asset)}
+                                            title="Click to preview"
+                                        >
+                                            {asset.category === 'media' && asset.previewUrl ? (
+                                                <img
+                                                    src={asset.previewUrl}
+                                                    alt={asset.name}
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                />
+                                            ) : (
+                                                <FileIcon
+                                                    fileName={asset.name}
+                                                    fileExtension={asset.extension || 'file'}
+                                                    size={26}
+                                                />
+                                            )}
+                                        </div>
+                                        <div className="flex flex-col min-w-0">
+                                            <span
+                                                className="truncate cursor-pointer hover:text-[var(--accent-color)] font-bold text-xs"
+                                                onClick={() => actions.onPreview(asset)}
+                                                title={asset.name}
+                                            >
+                                                {asset.name}
+                                            </span>
+                                            <div className="flex items-center gap-2 mt-0.5 sm:hidden text-px-10 text-[var(--text-muted)] font-mono">
+                                                <span>{formatBytes(asset.size)}</span>
+                                                <span>•</span>
+                                                <span>{formatDate(asset.latestTimestamp)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                {/* 2. Category Pill (hidden on <640px) */}
+                                <td className="py-3 px-4 hidden sm:table-cell">
+                                    <span className="px-2 py-0.5 text-px-10 font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-md font-bold">
+                                        {asset.category}
+                                    </span>
+                                </td>
+
+                                {/* 3. Size (hidden on <768px) */}
+                                <td className="py-3 px-4 font-mono text-px-11 hidden md:table-cell">
+                                    {formatBytes(asset.size)}
+                                </td>
+
+                                {/* 4. Chat Link (hidden on <1024px; accessible via 3-dots on smaller screens) */}
+                                <td className="py-3 px-4 hidden lg:table-cell">
+                                    <div className="relative">
+                                        {hasMultipleUsages ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setOpenChatId(
+                                                            isChatDropdownOpen ? null : asset.id
+                                                        )
+                                                    }
+                                                    className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)]/10 text-[var(--accent-color)] text-xs font-medium cursor-pointer"
+                                                >
+                                                    <Icons.Layers className="w-3.5 h-3.5 shrink-0" />
+                                                    <span>{usages.length} chats</span>
+                                                    <Icons.ChevronDown className="w-3 h-3 opacity-60" />
+                                                </button>
+
+                                                <ActionDropdown
+                                                    isOpen={isChatDropdownOpen}
+                                                    onClose={() => setOpenChatId(null)}
+                                                    align="left"
+                                                >
+                                                    {usages.map((u, uIdx) => (
+                                                        <ActionDropdownItem
+                                                            key={`${u.sessionId}_${uIdx}`}
+                                                            icon={
+                                                                <Icons.MessageSquare className="w-3.5 h-3.5" />
+                                                            }
+                                                            onClick={() => { setOpenChatId(null); actions.onJumpToChat(u.sessionId); }}
+                                                        >
+                                                            {u.sessionTitle}
+                                                        </ActionDropdownItem>
+                                                    ))}
+                                                </ActionDropdown>
+                                            </>
+                                        ) : hasSingleUsage && primaryUsage ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => actions.onJumpToChat(primaryUsage.sessionId)}
+                                                className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer truncate max-w-[200px]"
+                                                title={`Switch to ${primaryUsage.sessionTitle}`}
+                                            >
+                                                <Icons.MessageSquare className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
+                                                <span className="truncate">
+                                                    {primaryUsage.sessionTitle}
+                                                </span>
+                                            </button>
+                                        ) : (
+                                            <div className="flex items-center gap-1 text-px-11 text-[var(--text-muted)] opacity-60">
+                                                <Icons.MessageSquare className="w-3 h-3 shrink-0 opacity-40" />
+                                                <span>No chat</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </td>
+
+                                {/* 5. Date (hidden on <768px) */}
+                                <td className="py-3 px-4 font-mono text-px-11 text-[var(--text-muted)] hidden md:table-cell">
+                                    {formatDate(asset.latestTimestamp)}
+                                </td>
+
+                                {/* 6. Action 3-dots Menu */}
+                                <td className="py-3 px-4 text-right">
+                                    <AssetActionMenu
+                                        variant="default"
+                                        asset={asset}
+                                        isOpen={isActionDropdownOpen}
+                                        onToggle={() => setOpenActionId(isActionDropdownOpen ? null : asset.id)}
+                                        onClose={() => setOpenActionId(null)}
+                                        onPreview={() => { setOpenActionId(null); actions.onPreview(asset); }}
+                                        onOpenWorkspace={() => { setOpenActionId(null); actions.onOpenWorkspace(asset); }}
+                                        onDownload={() => { setOpenActionId(null); actions.onDownload(asset); }}
+                                        onJumpToChat={(sessionId) => { setOpenActionId(null); actions.onJumpToChat(sessionId); }}
+                                        onDelete={() => { setOpenActionId(null); actions.onDelete(asset); }}
+                                    />
+                                </td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
+        </div>
+    );
+};

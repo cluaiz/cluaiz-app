@@ -2,6 +2,13 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ChatMessagePart } from '../../api/engine/chat/chat.types';
 
+/**
+ * Projects are hidden everywhere in the App (owner, 2026-11-28) until the feature is redesigned:
+ * no sidebar section or filter, no project page, pane or "Move to project", and no project
+ * instructions or files are sent with chats. Saved project data is kept untouched.
+ */
+export const PROJECTS_ENABLED = false;
+
 export interface ChatProjectAttachment {
     id: string;
     name: string;
@@ -19,9 +26,13 @@ export interface ChatProject {
     name: string;
     description?: string;
     instructions?: string;
-    /** Key from CHAT_PROJECT_ICONS (React Lucide icons only — never emojis) */
+    /** An animated icon name ("Folder") or an emoji stored as "emoji:🚀" (see ProjectIcons.tsx). */
     iconName: string;
     attachments: ChatProjectAttachment[];
+    /** Optional so projects saved before these fields keep working */
+    pinned?: boolean;
+    pinnedAt?: number;
+    archived?: boolean;
     createdAt: number;
     updatedAt: number;
 }
@@ -65,7 +76,8 @@ export const useChatProjectsStore = create<ChatProjectsState>()(
             setActiveProjectId: (activeProjectId) => set({ activeProjectId }),
             openProject: (projectId) => set({ activeProjectId: projectId, isCreatingProject: false, projectPaneOpen: true }),
             closeProject: () => set({ activeProjectId: null, isCreatingProject: false, projectPaneOpen: false }),
-            startCreatingProject: () => set({ isCreatingProject: true, activeProjectId: null, projectPaneOpen: false }),
+            // Create is a modal over the current view, so the open project or chat stays behind it on Cancel
+            startCreatingProject: () => set({ isCreatingProject: true }),
             cancelCreatingProject: () => set({ isCreatingProject: false }),
             setProjectPaneOpen: (projectPaneOpen) => set({ projectPaneOpen }),
             createProject: (input) => {

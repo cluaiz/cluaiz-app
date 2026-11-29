@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useChatStore, ChatMessage } from '../../../store/chat/useChatStore';
 import { chatStorageManager } from '../../../services/storage/ChatStorageManager';
 import { LibraryAsset, LibraryCategory, LibrarySortOption, AssetUsage } from '../types';
+import { countLibraryAssets, filterLibraryAssets } from '../components/LibraryAssetParts';
 
 export function useLibraryAssets() {
     const sessions = useChatStore((state) => state.sessions);
@@ -256,59 +257,12 @@ export function useLibraryAssets() {
         return Array.from(assetMap.values());
     }, [sessions]);
 
-    // 3. Filter and Sort assets
-    const filteredAssets = useMemo(() => {
-        let result = allAssets;
-
-        // Category filter
-        if (activeCategory === 'media') {
-            result = result.filter((a) => a.category === 'media');
-        } else if (activeCategory === 'files') {
-            result = result.filter((a) => a.category === 'files');
-        }
-
-        // Search query
-        if (searchQuery.trim()) {
-            const q = searchQuery.toLowerCase().trim();
-            result = result.filter(
-                (a) =>
-                    a.name.toLowerCase().includes(q) ||
-                    a.extension.toLowerCase().includes(q) ||
-                    a.usages.some((u) => u.sessionTitle.toLowerCase().includes(q))
-            );
-        }
-
-        // Sort order
-        return [...result].sort((a, b) => {
-            switch (sortOption) {
-                case 'newest':
-                    return b.latestTimestamp - a.latestTimestamp;
-                case 'oldest':
-                    return a.latestTimestamp - b.latestTimestamp;
-                case 'largest':
-                    return b.size - a.size;
-                case 'name':
-                    return a.name.localeCompare(b.name);
-                default:
-                    return b.latestTimestamp - a.latestTimestamp;
-            }
-        });
-    }, [allAssets, activeCategory, searchQuery, sortOption]);
-
-    // 4. Counts by category
-    const counts = useMemo(() => {
-        let mediaCount = 0;
-        let filesCount = 0;
-        for (const a of allAssets) {
-            if (a.category === 'media') mediaCount++;
-            else filesCount++;
-        }
-        return {
-            all: allAssets.length,
-            media: mediaCount,
-            files: filesCount
-        };
-    }, [allAssets]);
+    // 3. Filter, sort and count (shared with the project Files panel)
+    const filteredAssets = useMemo(
+        () => filterLibraryAssets(allAssets, activeCategory, searchQuery, sortOption),
+        [allAssets, activeCategory, searchQuery, sortOption]
+    );
+    const counts = useMemo(() => countLibraryAssets(allAssets), [allAssets]);
 
     // 5. Delete asset handler
     const deleteAsset = useCallback(async (asset: LibraryAsset, targetSessionId?: string) => {
