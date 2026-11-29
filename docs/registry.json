@@ -1,0 +1,96 @@
+[
+  {
+    "id": "get-started",
+    "title": "Get Started",
+    "groups": [
+      {
+        "group": "Start here",
+        "pages": [
+          {
+            "slug": "README",
+            "title": "Overview",
+            "file_path": "docs/guide/README.md"
+          },
+          {
+            "slug": "getting-started",
+            "title": "Install and first start",
+            "file_path": "docs/guide/getting-started.md"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "use-the-app",
+    "title": "Use the App",
+    "groups": [
+      {
+        "group": "Screens",
+        "pages": [
+          {
+            "slug": "chat",
+            "title": "Chat",
+            "file_path": "docs/guide/chat.md"
+          },
+          {
+            "slug": "models",
+            "title": "Models",
+            "file_path": "docs/guide/models.md"
+          },
+          {
+            "slug": "toolkit",
+            "title": "Toolkit",
+            "file_path": "docs/guide/toolkit.md"
+          },
+          {
+            "slug": "apis",
+            "title": "APIs",
+            "file_path": "docs/guide/apis.md"
+          },
+          {
+            "slug": "library",
+            "title": "Library",
+            "file_path": "docs/guide/library.md"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "Settings and Looks",
+    "groups": [
+      {
+        "group": "Settings",
+        "pages": [
+          {
+            "slug": "settings",
+            "title": "Every setting",
+            "file_path": "docs/guide/settings.md"
+          },
+          {
+            "slug": "themes-and-layout",
+            "title": "Themes and layout",
+            "file_path": "docs/guide/themes-and-layout.md"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "status",
+    "title": "Status",
+    "groups": [
+      {
+        "group": "Not in this build",
+        "pages": [
+          {
+            "slug": "not-yet-available",
+            "title": "Not available yet",
+            "file_path": "docs/guide/not-yet-available.md"
+          }
+        ]
+      }
+    ]
+  }
+]
