@@ -8,7 +8,6 @@ import { createExtensionSession } from '../src/extensions/sdk';
 import { extensionServices } from '../src/extensions/services';
 import { EXTENSION_CAPABILITIES } from '../src/extensions/manifest';
 import type { ChatMessage } from '../src/store/chat/types';
-import { IndexedDbChatStorageDriver } from '../src/services/storage/IndexedDbChatStorageDriver';
 import { cluaizEngine } from '../src/core/engine';
 
 const request = { model: 'selected-model', input: 'Hello', maxTokens: 32 };
@@ -371,31 +370,3 @@ test('a saved chat with unavailable history refuses sending instead of replacing
     } finally { current.dispose(); }
 });
 
-test('IndexedDB catalog and metadata recovery retain ownership; orphan message keys do not invent an owner', async t => {
-    const original = Object.getOwnPropertyDescriptor(globalThis, 'window');
-    const catalog = { version: 1, lastActiveSessionId: null,
-        sessions: [{ id: 'catalog-owned', extensionId: 'test.assistant', title: 'Saved', createdAt: 1, updatedAt: 1 }] };
-    const metadata = [{ id: 'meta-owned', extensionId: 'other.assistant', title: 'Recovered', createdAt: 1, updatedAt: 1 }];
-    const database = { open() {
-        const request: Record<string, any> = { result: { transaction() {
-            const transaction: Record<string, any> = { objectStore() {
-                return { get: () => ({ result: catalog }), getAll: () => ({ result: metadata }),
-                    getAllKeys: () => ({ result: ['orphan'] }) };
-            } };
-            queueMicrotask(() => transaction.oncomplete?.());
-            return transaction;
-        } } };
-        queueMicrotask(() => request.onsuccess?.());
-        return request;
-    } };
-    Object.defineProperty(globalThis, 'window', { configurable: true, value: { indexedDB: database } });
-    t.after(() => {
-        if (original) Object.defineProperty(globalThis, 'window', original);
-        else Reflect.deleteProperty(globalThis, 'window');
-    });
-    const restored = await new IndexedDbChatStorageDriver().loadSessionsIndex();
-    assert.equal(restored?.lastActiveSessionId, null);
-    assert.equal(restored?.sessions.find(item => item.id === 'catalog-owned')?.extensionId, 'test.assistant');
-    assert.equal(restored?.sessions.find(item => item.id === 'meta-owned')?.extensionId, 'other.assistant');
-    assert.equal(restored?.sessions.find(item => item.id === 'orphan')?.extensionId, undefined);
-});

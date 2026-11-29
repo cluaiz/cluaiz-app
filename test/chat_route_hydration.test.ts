@@ -12,7 +12,7 @@ function resolveHydrationActiveChat(
     return null;
 }
 
-// Pure logic mirrors IndexedDbChatStorageDriver.ts index resolution
+// Pure logic for resolving the saved chat index (the old IndexedDB driver this mirrored is deleted)
 function resolveDriverIndexActiveChat(
     catalog: { lastActiveSessionId?: string | null } | null | undefined,
     mergedSessions: Array<{ id: string }>

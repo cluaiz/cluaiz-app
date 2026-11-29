@@ -10,9 +10,8 @@ function manager(primary={},fallback={},scope=connection()){
  primary={...defaults,...primary};fallback={...defaults,...fallback};
  const driver=value=>class {constructor(){return value;}};
  return load('src/services/storage/ChatStorageManager.ts',{
-  '../../core/tauri-api':{isTauri:()=>false},'./TauriFsChatStorageDriver':{TauriFsChatStorageDriver:driver(primary)},
+  '../../core/tauri-api':{isTauri:()=>false},
   './EngineFsChatStorageDriver':{EngineFsChatStorageDriver:driver(primary)},
-  './IndexedDbChatStorageDriver':{IndexedDbChatStorageDriver:driver(fallback)},
   './types':types,
   '../../store/engine/useConnectionStore':{useConnectionStore:scope},
  }).chatStorageManager;
@@ -61,12 +60,6 @@ test('chat deletion waits for the Engine acknowledgment',async()=>{
  await new Promise(r=>setTimeout(r,5));assert.equal(finished,false);
  pending.resolve();await operation;assert.equal(finished,true);
 });
-test('IndexedDB delete propagates failed transactions',async()=>{
- const {IndexedDbChatStorageDriver}=load('src/services/storage/IndexedDbChatStorageDriver.ts',{'./types':types},{window:{indexedDB:{}}});
- const driver=new IndexedDbChatStorageDriver();driver.getDb=async()=>{throw Error('database unavailable');};
- await assert.rejects(driver.deleteSession('chat-a'),/database unavailable/);
-});
-
 test('pending writes finish before deletion and a failed operation does not poison the queue',async()=>{
  const pending=deferred(),events=[];
  const m=manager({saveAllMessages:async()=>{events.push('write');await pending.promise;events.push('saved');},
@@ -97,13 +90,6 @@ test('late catalog and message saves cannot resurrect an acknowledged deletion',
  pending.resolve();await removal;await catalog;await rejected;
  assert.deepEqual(saved,[{version:1,lastActiveSessionId:null,sessions:[{id:'b'}]}]);
 });
-test('memory-only fallback removes catalog and owned assets without touching similar ids',async()=>{
- const {IndexedDbChatStorageDriver}=load('src/services/storage/IndexedDbChatStorageDriver.ts',{'./types':types});
- const d=new IndexedDbChatStorageDriver();
- d.memoryFallback={index:{version:1,lastActiveSessionId:'a',sessions:[{id:'a'},{id:'ab'}]},meta:{a:{},ab:{}},messages:{a:[],ab:[]},assets:{'a:pic':{},'ab:pic':{}}};
- await d.deleteSession('a');assert.deepEqual(normalize(d.memoryFallback.index.sessions),[{id:'ab'}]);
- assert.equal(d.memoryFallback.index.lastActiveSessionId,null);assert.deepEqual(Object.keys(d.memoryFallback.assets),['ab:pic']);
-});
 test('full history adapter validates matching ids and partial cleanup without substituting KV-only deletion',async()=>{
  let result={chat_id:'a',events:{files:0,bytes:0},ledger:true,saved_kv:false,folder_removed:true};
  const h=harness((url,body)=>({jsonrpc:'2.0',id:body.id,result}));
@@ -128,19 +114,6 @@ test('browser deletion pins directory and catalog to the original workspace and 
  assert.deepEqual(normalize(calls[2][2].sessions),[{id:'b'}]);calls.length=0;
  fsApi.readFile=async()=>{stale=true;return {content:JSON.stringify(catalog)};};
  await assert.rejects(d.deleteSession('a',()=>{if(stale)throw Error('scope changed');}),/scope changed/);assert.deepEqual(calls,[]);
-});
-test('desktop deletion preserves other catalog entries and propagates catalog save failures',async()=>{
- const calls=[],index={version:1,lastActiveSessionId:'a',sessions:[{id:'a'},{id:'b'}]};let fail=false;
- const {TauriFsChatStorageDriver}=load('src/services/storage/TauriFsChatStorageDriver.ts',{
-  './types':types,'@tauri-apps/api/core':{invoke:async(command,params)=>{
-   calls.push([command,params]);if(command==='storage_load_sessions_index')return JSON.stringify(index);
-   if(command==='storage_save_sessions_index'&&fail)throw Error('catalog denied');
-  }},
- });
- const d=new TauriFsChatStorageDriver();await d.deleteSession('a');
- assert.deepEqual(calls.map(c=>c[0]),['storage_load_sessions_index','storage_delete_session','storage_save_sessions_index']);
- assert.deepEqual(JSON.parse(calls[2][1].indexJson).sessions,[{id:'b'}]);
- fail=true;await assert.rejects(d.deleteSession('a'),/catalog denied/);
 });
 function deletionHarness({engine=async()=>{},storage=async()=>{}}={}){
  const scope=connection(),calls=[],failures=[];
