@@ -259,7 +259,7 @@ export const RequestTabs: React.FC = () => {
                                                 onClick={() => setActiveSnippetLang(ex.language)}
                                                 className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${
                                                     isSelected
-                                                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast, #ffffff)] shadow-sm'
+                                                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-sm'
                                                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
                                                 }`}
                                             >
@@ -291,9 +291,11 @@ export const RequestTabs: React.FC = () => {
 
                                 {/* Code Snippet Pre */}
                                 {activeSnippet && (
-                                    <pre className="flex-1 p-3 text-xs font-mono leading-relaxed rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] overflow-auto custom-scrollbar">
-                                        <code>{activeSnippet.code}</code>
-                                    </pre>
+                                    // The same editor as the request body, read only: real highlighting per language
+                                    <div className="flex-1 min-h-0">
+                                        <CodeEditor value={activeSnippet.code} readOnly allowLanguageChange={false}
+                                            language={/^(curl|shell|bash|sh)$/i.test(activeSnippet.language) ? 'shell' : activeSnippet.language.toLowerCase()} />
+                                    </div>
                                 )}
                             </>
                         ) : (

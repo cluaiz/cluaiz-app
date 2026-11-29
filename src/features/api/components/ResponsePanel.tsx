@@ -2,8 +2,16 @@ import React, { useState } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { AudioVisualizer } from './AudioVisualizer';
 import { ResponsePreview } from './ResponsePreview';
+import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 const { Check, Copy, Terminal, Volume2, Clock, HardDrive, Eye, Columns2, Rows2 } = AnimatedIcons;
+
+/** JSON when the whole reply parses, else plain text (a half-streamed reply, SSE lines, an HTML error page) */
+const responseLanguage = (body: string) => {
+    const text = body.trim();
+    if (!text.startsWith('{') && !text.startsWith('[')) return 'plaintext';
+    try { JSON.parse(text); return 'json'; } catch { return 'plaintext'; }
+};
 
 export const ResponsePanel: React.FC = () => {
     const {
@@ -189,10 +197,10 @@ export const ResponsePanel: React.FC = () => {
                 ) : activeResTab === 'preview' ? (
                     <ResponsePreview content={responseBody} />
                 ) : (
-                    <div className="h-full p-3 overflow-auto custom-scrollbar">
-                        <pre className="h-full m-0 p-3 text-xs font-mono leading-relaxed rounded-lg bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] text-[var(--text-primary)] overflow-auto custom-scrollbar select-text">
-                            <code>{responseBody}</code>
-                        </pre>
+                    // The request body's editor, read only: JSON is highlighted, folds and wraps; a stream or a
+                    // non-JSON reply is shown as plain text in the same editor
+                    <div className="h-full p-3 min-h-0">
+                        <CodeEditor value={responseBody} readOnly allowLanguageChange={false} language={responseLanguage(responseBody)} />
                     </div>
                 )}
             </div>
