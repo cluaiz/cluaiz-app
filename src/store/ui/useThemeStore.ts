@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type PanelStyle = 'flat' | 'floating' | 'islands' | 'bordered';
+export type PanelShadow = 'none' | 'outside' | 'inside';
 
 export type AppTheme = 'dark' | 'oled' | 'midnight' | 'graphite' | 'light' | 'classic' | 'mint' | 'rose' | 'cyberpunk' | 'matrix' | 'pixel';
 export type FontFamily = string;
@@ -42,6 +43,8 @@ interface ThemeState {
      * rounded card too, on a slightly darker frame. 'bordered': the rounded panel with a thin line, no shadow.
      */
     panelStyle: PanelStyle;
+    /** Shadow of the rounded panels (Floating, Islands): none, outside (raised, default) or inside (sunken) */
+    panelShadow: PanelShadow;
     /** Body (main panel) and sidebar (frame) shade, in both panel styles, -30 darker to 30 lighter; 0 = the theme's own colour */
     panelBodyShade: number;
     panelSidebarShade: number;
@@ -65,6 +68,7 @@ interface ThemeState {
     setBorderStrength: (value: number) => void;
     setCodeTheme: (codeTheme: string) => void;
     setPanelStyle: (panelStyle: PanelStyle) => void;
+    setPanelShadow: (panelShadow: PanelShadow) => void;
     setPanelBodyShade: (value: number) => void;
     setPanelSidebarShade: (value: number) => void;
     setBorderRadius: (radius: number) => void;
@@ -96,6 +100,7 @@ export const useThemeStore = create<ThemeState>()(
             borderStrength: 50,
             codeTheme: 'auto',
             panelStyle: 'floating', // owner, 2026-11-29: the rounded panel is the default
+            panelShadow: 'outside',
             panelBodyShade: 0,
             panelSidebarShade: 0,
             borderRadius: 12,
@@ -126,6 +131,7 @@ export const useThemeStore = create<ThemeState>()(
             setBorderStrength: (value) => set({ borderStrength: Math.max(0, Math.min(100, Math.round(value))) }),
             setCodeTheme: (codeTheme) => set({ codeTheme }),
             setPanelStyle: (panelStyle) => set({ panelStyle }),
+            setPanelShadow: (panelShadow) => set({ panelShadow }),
             setPanelBodyShade: (value) => set({ panelBodyShade: Math.max(-30, Math.min(30, Math.round(value))) }),
             setPanelSidebarShade: (value) => set({ panelSidebarShade: Math.max(-30, Math.min(30, Math.round(value))) }),
             setNightLight: (nightLight) => set({ nightLight: Math.max(0, Math.min(100, Math.round(nightLight))) }),

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Icons as AnimatedIcons } from '../animate-ui/icons';
 
+import { usePanelStyle } from '../../core/panelStyle';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useChatStore } from '../../store/chat/useChatStore';
@@ -184,6 +185,8 @@ const getChatDate = (timeStr: string): Date => {
 
 
 export function SidebarContent({ onOpenLauncher, automationSidebarRef, automationFlyoutRef }: SidebarContentProps) {
+    // Islands: the icon rail and the panel are two rounded cards (Settings > Theme > Panel style)
+    const { islands, sidebarCardClass } = usePanelStyle();
     const { activeView, sidebarPosition, toggleSidebar, sidebarCollapsed, setSidebarCollapsed, sidebarPeeked, setSidebarPeeked, setActiveChatData, settingsOpen } = useLayoutStore();
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
     const { theme } = useThemeStore();
@@ -890,7 +893,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 it (chats, APIs, Toolkit, Automation) opens and closes; when it is closed, hovering
                 the rail's Search shows the same panel as a flyout. */}
             <div
-                className={`flex h-full bg-[var(--bg-secondary)] overflow-hidden font-[family-name:var(--font-family)] select-none relative ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
+                className={`flex h-full font-[family-name:var(--font-family)] select-none relative ${islands ? 'gap-2' : 'bg-[var(--bg-secondary)] overflow-hidden'} ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
                 style={{ fontFamily: 'var(--font-family)' }}
             >
                 <div
@@ -900,7 +903,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         if ((e.target as HTMLElement).closest('[data-rail-settings]')) return;
                         document.dispatchEvent(new CustomEvent('close-settings'));
                     }}
-                    className={`w-[52px] shrink-0 flex flex-col h-full min-h-0 border-[var(--border-color)] ${sidebarCollapsed ? '' : sidebarPosition === 'right' ? 'border-l' : 'border-r'}`}
+                    className={`w-[52px] shrink-0 flex flex-col h-full min-h-0 border-[var(--border-color)] ${islands ? `relative bg-[var(--bg-secondary)] ${sidebarCardClass}` : sidebarCollapsed ? '' : sidebarPosition === 'right' ? 'border-l' : 'border-r'}`}
                     style={{ borderStyle: 'var(--border-style)' }}
                 >
                     <div
@@ -1078,7 +1081,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 </div>
 
                 {!sidebarCollapsed && (
-                <div className="flex-1 min-w-0 flex flex-col h-full min-h-0">
+                <div className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
                     <div className="px-4 py-3 flex items-center justify-between">
                         {activeView === 'toolkit' && !toolkitShowHub ? (
                             <button

@@ -10,7 +10,7 @@ import { FONTS, loadAllFonts } from '../../../config/fonts';
 import { ThemePreviewCard } from './ThemePreviewCard';
 import { ThemeRows, ThemeRow, Switch, Segmented, ValueBadge, ResetChip, OptionTile, PanelPreview, CodeSample, CONTROL_FRAME, cn } from './themeControls';
 // Row icons. ALargeSmall has no animated version, so the proxy gives the static Lucide icon (same artwork style).
-const { Type, SunMoon, AppWindow, PanelLeft, PanelRight, ALargeSmall, FoldVertical, Pause, Contrast, CodeXml, Clock, SunDim, Sparkles, ZoomIn } = AnimatedIcons;
+const { Type, SunMoon, AppWindow, PanelLeft, PanelRight, Layers, ALargeSmall, FoldVertical, Pause, Contrast, CodeXml, Clock, SunDim, Sparkles, ZoomIn } = AnimatedIcons;
 
 /** Interface fonts in the picker's shape (one list in config/fonts.ts) */
 const FONT_CHOICES = FONTS.map(font => ({ value: font.value, label: font.label, fontFamily: font.stack }));
@@ -73,6 +73,8 @@ export function ThemeSettings() {
         setCodeTheme,
         panelStyle,
         setPanelStyle,
+        panelShadow,
+        setPanelShadow,
         panelBodyShade,
         setPanelBodyShade,
         panelSidebarShade,
@@ -176,6 +178,21 @@ export function ThemeSettings() {
                             ))}
                         </div>
                     </ThemeRow>
+                    {/* Shadow of the rounded panels; Flat has none and Bordered uses a line instead */}
+                    {(panelStyle === 'floating' || panelStyle === 'islands') && (
+                        <ThemeRow
+                            icon={Layers}
+                            title="Panel shadow"
+                            description="Outside lifts the panels off the window; Inside presses them into it."
+                            control={
+                                <Segmented
+                                    value={panelShadow}
+                                    onChange={setPanelShadow}
+                                    options={[{ value: 'none', label: 'None' }, { value: 'outside', label: 'Outside' }, { value: 'inside', label: 'Inside' }]}
+                                />
+                            }
+                        />
+                    )}
                     {/* Every panel style keeps the theme's colours; these two make the body or the sidebar lighter or darker */}
                     {(
                         <>

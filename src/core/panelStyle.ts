@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useThemeStore } from '../store/ui/useThemeStore';
+import { isThemeDark, useThemeStore } from '../store/ui/useThemeStore';
 
 /**
  * A theme colour made lighter (value > 0, toward white) or darker (value < 0, toward black). 0.2% per step, so
@@ -22,10 +22,27 @@ function shade(themeVar: string, value: number): string {
  * chat input and cards inside the body keep the theme colour. --theme-bg-* are set by ThemeProvider.
  * AppShell and SettingsOverlay both read this, so the two always look the same.
  */
+/**
+ * Panel shadows, soft enough not to look black (owner, 2026-11-29: the old 25% black, 12px shadow looked dirty).
+ * Inside draws the shadow within the panel's edge, so the panel looks pressed into the frame.
+ */
+const PANEL_SHADOWS = {
+    outside: { light: '0 1px 2px rgba(0,0,0,0.04), 0 4px 14px rgba(0,0,0,0.06)', dark: '0 1px 2px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.22)' },
+    inside: { light: 'inset 0 1px 4px rgba(0,0,0,0.09), inset 0 0 0 1px rgba(0,0,0,0.03)', dark: 'inset 0 2px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.03)' },
+};
+
+/*
+ * An inside shadow is painted by an overlay (::after) above the panel's content: children with their own
+ * background (the chat list paints --bg-primary) would otherwise cover an inset box-shadow.
+ */
+const INSIDE_SHADOW = "after:content-[''] after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:z-40 after:shadow-[var(--panel-shadow)]";
+
 export function usePanelStyle() {
     const style = useThemeStore(state => state.panelStyle);
     const body = useThemeStore(state => state.panelBodyShade);
     const sidebar = useThemeStore(state => state.panelSidebarShade);
+    const shadow = useThemeStore(state => state.panelShadow);
+    const dark = useThemeStore(state => isThemeDark(state.theme));
     /** Every style except Flat draws the body as a rounded panel inside the frame */
     const floating = style !== 'flat';
     const islands = style === 'islands';
@@ -41,17 +58,19 @@ export function usePanelStyle() {
     frameStyle['--frame-bg'] = islands
         ? 'color-mix(in srgb, var(--bg-secondary) 90%, var(--text-primary) 10%)'
         : 'var(--bg-secondary)';
+    if (shadow !== 'none') frameStyle['--panel-shadow'] = PANEL_SHADOWS[shadow][dark ? 'dark' : 'light'];
+    const shadowClass = shadow === 'inside' ? INSIDE_SHADOW : shadow === 'outside' ? 'shadow-[var(--panel-shadow)]' : '';
     // Bordered uses its own line, not --border-color, so "Borders: None" cannot make the panel edge vanish
     const card = style === 'bordered'
         ? 'rounded-2xl border border-[color-mix(in_srgb,var(--text-primary)_16%,transparent)]'
-        : 'rounded-2xl shadow-[0_1px_12px_rgba(0,0,0,0.25)]';
+        : `rounded-2xl ${shadowClass}`;
     return {
         style,
         floating,
         islands,
         /** Tailwind classes for the body panel */
         panelClass: floating ? card : '',
-        /** Islands only: classes that make the sidebar (and the Settings menu) a card of the same shape */
+        /** Islands only: classes that make the icon rail, the sidebar panel and the Settings menu cards of the same shape */
         sidebarCardClass: islands ? card : '',
         /** Inline style for the body panel */
         panelStyle: Object.keys(panelStyle).length ? (panelStyle as CSSProperties) : undefined,

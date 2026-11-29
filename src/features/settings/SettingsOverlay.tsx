@@ -57,6 +57,8 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
     // Hooks stay above the `if (!isOpen) return null` below (React needs the same hooks every render).
     const sidebarPosition = useLayoutStore(state => state.sidebarPosition);
     const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
+    // Islands: the rail is a card 8px in from the window edge, so Settings starts after it and one more 8px gap
+    const overlayInset = islands ? RAIL_WIDTH + 16 : RAIL_WIDTH;
 
     useEffect(() => {
         setInTauri(isTauri());
@@ -210,7 +212,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 left a dark line when Compact density makes the title bar 30px. */}
             <div
                 className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${inTauri ? 'pt-8' : ''} `}
-                style={{ ...(sidebarPosition === 'right' ? { right: RAIL_WIDTH } : { left: RAIL_WIDTH }), ...frameStyle }}
+                style={{ ...(sidebarPosition === 'right' ? { right: overlayInset } : { left: overlayInset }), ...frameStyle }}
             >
                 {/* Backdrop Blur overlay with Framer Motion */}
                 <motion.div
@@ -234,7 +236,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 >
                     {/* Left Sidebar Panel. Flat: the full sidebar colour (--bg-secondary), the same as the icon rail and the
                         title bar; a see-through tint here made the menu a different colour (owner, 2026-11-29) */}
-                    <div className={`w-72 flex flex-col shrink-0 select-none overflow-hidden ${islands ? `my-2 ml-2 mr-2 bg-[var(--bg-secondary)] ${sidebarCardClass}` : floating ? 'h-full' : 'h-full border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
+                    <div className={`w-72 flex flex-col shrink-0 select-none overflow-hidden ${islands ? `relative my-2 mr-2 bg-[var(--bg-secondary)] ${sidebarCardClass}` : floating ? 'h-full' : 'h-full border-r border-[var(--border-color)] bg-[var(--bg-secondary)]'}`}>
                         {/* Settings Header */}
                         {/* Floating: the body panel starts 8px down (my-2), so this header is 8px taller (h-16) and both header lines meet at 64px with no gap above it */}
                         <div className={`${floating && !islands ? 'h-16' : 'h-14'} px-6 shrink-0 border-b border-[var(--border-color)] flex items-center`}>
@@ -296,7 +298,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
 
                     {/* Right Settings Content Area */}
                     <div
-                        className={`flex-1 flex flex-col min-w-0 ${floating ? `my-2 mr-2 bg-[var(--bg-primary)] overflow-hidden ${panelClass}` : 'h-full bg-[var(--bg-primary)]'}`}
+                        className={`flex-1 flex flex-col min-w-0 ${floating ? `relative my-2 mr-2 bg-[var(--bg-primary)] overflow-hidden ${panelClass}` : 'h-full bg-[var(--bg-primary)]'}`}
                         style={panelStyle}
                     >
                         {/* Header bar */}

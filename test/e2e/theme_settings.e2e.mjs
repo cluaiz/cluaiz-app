@@ -158,14 +158,29 @@ await check('Panel style Floating', `__t.click(__t.byText('span,div,button', 'Fl
 {
   // Islands: the sidebar is a rounded card; Bordered: the panel has a line and no shadow
   await js(`__t.click(__t.byText('span,div,button', 'Islands'))`); await sleep(700);
-  const sidebarRadius = await js(`getComputedStyle([...document.querySelector('main').parentElement.children].find(e => e.tagName !== 'MAIN' && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)')).borderTopLeftRadius`);
-  results.push({ name: 'Islands: sidebar is a rounded card', ok: parseFloat(sidebarRadius) > 0, before: '', after: sidebarRadius });
+  // Islands draws the icon rail and the sidebar panel as two rounded cards
+  const sidebarRadius = await js(`(() => { let rail = document.querySelector('[data-rail-settings]'); while (rail && !String(rail.className).includes('w-[52px]')) rail = rail.parentElement; return getComputedStyle(rail).borderTopLeftRadius; })()`);
+  results.push({ name: 'Islands: icon rail is a rounded card', ok: parseFloat(sidebarRadius) > 0, before: '', after: sidebarRadius });
+  const gaps = await js(`(() => {
+    let rail = document.querySelector('[data-rail-settings]'); while (rail && !String(rail.className).includes('w-[52px]')) rail = rail.parentElement;
+    const nav = [...document.querySelectorAll('div')].find(d => d.className.includes('w-72') && d.className.includes('flex-col'));
+    const r = rail.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    return (r.left) + ',' + (n.left - r.right) + ',' + r.top + ',' + n.top;
+  })()`);
+  results.push({ name: 'Islands: rail and Settings menu are whole cards, 8px apart', ok: gaps === '8,8,8,8', before: '8,8,8,8', after: gaps });
+  await js(`__t.click(__t.byText('[role=radio]', 'Inside'))`); await sleep(500);
+  const inside = await js(`getComputedStyle(document.querySelector('main'), '::after').boxShadow`);
+  results.push({ name: 'Panel shadow Inside draws an inset shadow', ok: inside.includes('inset'), before: '', after: inside });
+  await js(`__t.click(__t.byText('[role=radio]', 'None'))`); await sleep(400);
+  const none = await js(`getComputedStyle(document.querySelector('main')).boxShadow + ' | ' + getComputedStyle(document.querySelector('main'), '::after').boxShadow`);
+  results.push({ name: 'Panel shadow None: no shadow', ok: none === 'none | none', before: '', after: none });
+  await js(`__t.click(__t.byText('[role=radio]', 'Outside'))`); await sleep(400);
   await js(`__t.click(__t.byText('span,div,button', 'Bordered'))`); await sleep(700);
   const edge = await js(`(() => { const s = getComputedStyle(document.querySelector('main')); return s.borderTopWidth + ' | ' + s.boxShadow; })()`);
   results.push({ name: 'Bordered: panel has a line, no shadow', ok: edge.startsWith('1px') && edge.endsWith('none'), before: '', after: edge });
   await js(`__t.click(__t.byText('span,div,button', 'Floating'))`); await sleep(600);
 }
-await check('Glow tint None', `__t.click(__t.byText('button', 'None'))`, `__t.v('--bg-glow-opacity')`, (b, a) => a === '0' || a === '0.0');
+await check('Glow tint None', `__t.click([...[...document.querySelectorAll('span')].find(e => e.textContent.trim() === 'Dashboard glow tint').closest('.group').querySelectorAll('button')].find(b => b.textContent.trim() === 'None'))`, `__t.v('--bg-glow-opacity')`, (b, a) => a === '0' || a === '0.0');
 await check('Code blocks colour set (keyword colour changes)', `
   (async () => {
     const row = [...document.querySelectorAll('span')].find(e => e.textContent.trim() === 'Code blocks').closest('.group');

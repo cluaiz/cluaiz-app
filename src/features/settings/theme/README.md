@@ -25,7 +25,8 @@ The page only changes `useThemeStore` (`src/store/ui/useThemeStore.ts`, saved in
 | Code blocks | `ThemeProvider` + `src/config/codeThemes.ts` | One `<style id="cluaiz-code-theme">` with the highlight.js style, plus `--code-bg` / `--code-fg` for the block body (`MarkdownCodeBlock`) |
 | Reduce motion | `ThemeProvider` + `src/styles/base.css` | `.reduce-motion` class and framer-motion `MotionConfig` |
 | Match system theme | `ThemeProvider` | `prefers-color-scheme` listener; switches to the last light or last dark theme picked |
-| Panel style | `src/core/panelStyle.ts` (AppShell, ResizableSidebar, SettingsOverlay, TitleBar) | Flat; Floating (rounded panel, shadow); Islands (sidebar a rounded card too, frame `--frame-bg` one step darker); Bordered (rounded panel, own thin line, no shadow, so Borders "None" cannot hide it) |
+| Panel style | `src/core/panelStyle.ts` (AppShell, ResizableSidebar, SettingsOverlay, TitleBar) | Flat; Floating (rounded panel, shadow); Islands (icon rail and sidebar panel are rounded cards too, 8px apart, frame `--frame-bg` one step darker; Settings starts after the rail card); Bordered (rounded panel, own thin line, no shadow, so Borders "None" cannot hide it) |
+| Panel shadow | `src/core/panelStyle.ts` | None, Outside (default) or Inside, for Floating and Islands; soft `--panel-shadow` per light / dark theme; Inside is drawn by an `::after` overlay so content backgrounds cannot cover it |
 | Night light | `src/components/layout/AppShell.tsx` | Warm multiply layer above every popup (light themes only, optional 19:00-07:00) |
 | Body shade, Sidebar shade | `src/core/panelStyle.ts` (AppShell, SettingsOverlay) | `--bg-primary` on the body, `--bg-secondary` on the whole shell (title bar included); stored -30..30, shown 0..100, 0.2% black or white per step; Flat and Floating |
 | Popup shadow | `ThemeProvider` | `--popup-shadow`: strong on dark themes, soft on light ones |
@@ -70,7 +71,7 @@ The checks read what is on screen, not only the saved value: the computed font s
 the colour of a highlighted keyword, the panel's corner radius and background against its frame, and the
 transition time of a switch.
 
-Result on 2026-11-29: `32/32 passed`.
+Result on 2026-11-29: `35/35 passed`.
 
 Three settings changed nothing visible before this test read the screen (owner report, 2026-11-29):
 
