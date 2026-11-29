@@ -6,7 +6,7 @@ import { pushChatRoute, pushViewRoute } from '../../../core/router';
 import { useLibraryAssets } from '../hooks/useLibraryAssets';
 import { LibraryAsset } from '../types';
 import { openAttachmentInWorkspace } from '../../chat/utils/workspaceAttachmentOpener';
-import { WorkspaceEditorPane } from '../../workspace';
+import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { ResizableDivider } from '../../../components/ui/ResizableDivider';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
@@ -58,13 +58,15 @@ export const LibraryHub: React.FC = () => {
     } = useLibraryAssets();
 
     const {
-        splitPaneWidth,
+        splitPaneWidth: savedSplitPaneWidth,
         setSplitPaneWidth,
         splitReversed,
         toggleSplitReversed,
         setPreviewModalAsset
     } = useLayoutStore();
 
+    // A width saved while the code workspace was on must not open it while it is hidden.
+    const splitPaneWidth = CODE_WORKSPACE_ENABLED ? savedSplitPaneWidth : 100;
     const isSplitOpen = splitPaneWidth < 100;
 
     const containerRef = useRef<HTMLDivElement>(null);
