@@ -149,7 +149,7 @@ function withSectionHover(Comp: React.ComponentType<any>): React.ForwardRefExoti
 }
 
 // Helper to create real vector animated icon components with default hover interaction and imperative ref triggers
-function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'hover'): React.ForwardRefExoticComponent<any> {
+function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'hover', defaults: { autoplay?: boolean } = {}): React.ForwardRefExoticComponent<any> {
   const UseAnimatedIcon = React.forwardRef<any, IconProps>((props, ref) => {
     const { size, className = '', ...rest } = props;
     const rawSize = resolveIconSize(size, className);
@@ -190,6 +190,7 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
           size={resolvedSize}
           strokeColor="currentColor"
           interaction={interaction}
+          autoplay={defaults.autoplay ? true : undefined}
           render={(eventProps, animationProps) => {
             triggerAnimRef.current.start = () => { if (!motionReduced()) eventProps.onMouseEnter({ defaultPrevented: false } as any); };
             triggerAnimRef.current.stop = () => eventProps.onMouseLeave({ defaultPrevented: false } as any);
@@ -278,8 +279,10 @@ export const Settings = createUseAnimationIcon(settingsAnimation);
 export const FolderKanban = createUseAnimationIcon(layersAnimation);
 export const Trash = createUseAnimationIcon(trash2Animation);
 export const Trash2 = createUseAnimationIcon(trash2Animation);
-export const Check = createUseAnimationIcon(checkmarkAnimation);
-export const Checkmark = createUseAnimationIcon(checkmarkAnimation);
+// The checkmark's first frame is empty (the tick draws itself in), so it plays once when it appears and stays
+// drawn; hover replays it. Without autoplay a tick stayed invisible until hovered (owner, 2026-11-30).
+export const Check = createUseAnimationIcon(checkmarkAnimation, 'hover', { autoplay: true });
+export const Checkmark = createUseAnimationIcon(checkmarkAnimation, 'hover', { autoplay: true });
 export const Menu = createUseAnimationIcon(menuAnimation);
 export const Sidebar = createUseAnimationIcon(sidebarAnimation);
 export const MessageSquare = createUseAnimationIcon(messageSquareAnimation);
