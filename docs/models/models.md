@@ -1,13 +1,14 @@
-# Models
+<!-- name: Models in the Cluaiz App
+description: How the Cluaiz App shows local and cloud models: browsing the model catalogue, installed models, cloud providers, and which model does which job. -->
 
-[Back to the guide](../get-started/overview.md)
+# Models in the Cluaiz App
 
 Models live in **Toolkit > AI Models** (the box icon in the rail). The screen has two tabs at the top:
 **Local** (models that run on your computer) and **Cloud** (models from online providers).
 
 ## Browse the catalogue
 
-![Opening AI Models, a model family and its README](../assets/models/models-browse.gif)
+![Opening Toolkit > AI Models, clicking a model family and reading its README with sizes and packages](../assets/models/models-browse.gif "Browse the model catalogue")
 
 **Local > Browse** lists the model catalogue from cluaiz.com, grouped by family (for example BGE, Bonsai,
 Gemma, Llama, Mistral, Nomic, Qwen and Whisper). Click a family to read its README: what the models are for,
@@ -28,9 +29,11 @@ How not to use it:
 - If the list says "The model list could not be loaded", the catalogue could not be reached (for example no
   internet, or the site limits requests for a while). Press **Try again** later. Installed models still work.
 
+To download a model step by step, see [Install a model](install-a-model.md).
+
 ## Installed models
 
-![The Installed tab and the details of one installed model](../assets/models/models-installed.gif)
+![Opening the Installed tab of AI Models and the details of one installed model](../assets/models/models-installed.gif "Installed models")
 
 **Local > Installed** shows the models already on this computer, with their task (Chat, Embedding and so on).
 Click one to see its details.
@@ -39,11 +42,11 @@ To use an installed model:
 
 - For chat, pick it in the [model menu](../chat/chat.md#pick-a-model) at the top of a chat.
 - For other jobs (embeddings, speech, documents), set it in its slot in
-  [Settings > Engine & Models](../settings/settings.md#engine--models).
+  [Settings > Engine & Models](../settings/engine-models.md).
 
 ## Cloud models
 
-![The Cloud tab and the Add custom screen](../assets/models/models-cloud.gif)
+![Opening the Cloud tab of AI Models with the provider list and the Add custom screen for your own endpoint](../assets/models/models-cloud.gif "Cloud model providers")
 
 **Cloud** lists model providers (from the models.dev list) and the ones you connected. **Add custom** connects
 your own endpoint or API with your own key. A connected provider's models appear in the **Cloud** tab of the
@@ -66,3 +69,21 @@ Things to know:
 | Voice input | Settings > Engine & Models > Speech-To-Text Model |
 
 A loaded model uses memory. [Unload](../chat/chat.md#unload-a-model) frees it when you need the memory for something else.
+
+## Common problems
+
+### A model is not showing after I installed it
+
+Check **Local > Installed**. If it is there but not in the chat's model menu, it is not a chat model (for example
+an embedding model); set it in its slot in [Engine and models](../settings/engine-models.md). If it is not there,
+the download did not finish: look at **Background Tasks** in Settings > Engine & Models.
+
+### The model list could not be loaded
+
+The catalogue comes from cluaiz.com and needs the internet. Press **Try again** later. Installed models keep
+working.
+
+### Which model should I start with?
+
+A chat model of 4B or smaller in a Q4_K_M package runs on most laptops. Bigger models need a graphics card with
+more memory.

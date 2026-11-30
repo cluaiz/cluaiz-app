@@ -1,11 +1,12 @@
-# Library
+<!-- name: Library: files and images from your chats
+description: How the Library of the Cluaiz App lists the files and images from your chats, and how to filter and delete them. -->
 
-[Back to the guide](../get-started/overview.md)
+# Library: files and images from your chats
 
 The **Library** (the picture icon in the rail) collects the images, videos, code files and documents you
 attached in any chat, so you can find them again without searching through chats.
 
-![The Library: the Media and Files filters](../assets/library/library.gif)
+![Opening the Library and switching between the Media and Files filters](../assets/library/library.gif "The Library")
 
 - The filters at the top: **All**, **Media** (images and videos) and **Files** (documents and code).
 - **Sort** changes the order, for example **Newest First**.

@@ -93,7 +93,7 @@ sidebar look too similar, or too different, on your screen.
 ![Folding the chat list away with Ctrl + B and opening it again](../assets/themes/layout-sidebar.gif "Fold and open the sidebar")
 
 **Ctrl + B** folds the chat list away and brings it back. **Ctrl + Shift + B** hides it completely. Both keys can be changed in
-[Keyboard shortcuts](../settings/settings.md#keyboard-shortcuts).
+[Keyboard shortcuts](../settings/shortcuts.md).
 
 ## Tablet and phone widths
 

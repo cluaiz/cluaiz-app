@@ -1,6 +1,7 @@
-# APIs explorer
+<!-- name: APIs explorer in the Cluaiz App
+description: How to use the APIs screen of the Cluaiz App: the map of the Engine APIs, sending a real request, the documentation and code snippets. -->
 
-[Back to the guide](../get-started/overview.md)
+# APIs explorer in the Cluaiz App
 
 The Engine has an API: a list of addresses (routes) and methods that programs use to talk to it. The App
 itself uses them. The **APIs** screen (the `< >` icon in the rail) shows all of them and lets you try each one
@@ -9,7 +10,7 @@ programs on Cluaiz.
 
 ## The map
 
-![The APIs screen: the grouped list on the left and the map of the Engine](../assets/apis/apis-map.gif)
+![The APIs screen: the grouped list of Engine APIs on the left and the map of the Engine on the right](../assets/apis/apis-map.gif "The APIs explorer")
 
 The left side lists **127** APIs in groups, for example:
 
@@ -29,7 +30,7 @@ to move. The map is an explanation, not live activity.
 
 ## Send a request
 
-![Opening POST /v1/chat/completions, choosing a model and pressing Send](../assets/apis/apis-send.gif)
+![Opening POST /v1/chat/completions in the APIs explorer, choosing a model and pressing Send to get a real answer](../assets/apis/apis-send.gif "Send a real API request")
 
 1. Click an API in the list, for example **POST /v1/chat/completions**.
 2. Check the **Body Payload**. A working example is filled in. For chat, pick an installed model in the model
@@ -41,7 +42,7 @@ Buttons you will use: **Reset Payload** (back to the example), **Beautify JSON**
 
 ## Documentation and code
 
-![The Documentation and Code Snippets tabs of an API](../assets/apis/apis-docs.gif)
+![Switching to the Documentation and Code Snippets tabs of one API](../assets/apis/apis-docs.gif "API documentation and code snippets")
 
 - **Documentation**: what the API does and its fields.
 - **Code Snippets**: the same request as code you can copy into your own program.

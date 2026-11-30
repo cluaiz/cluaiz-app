@@ -25,18 +25,33 @@
     "title": "Use the App",
     "groups": [
       {
-        "group": "Screens",
+        "group": "Chat",
         "pages": [
           {
             "slug": "chat",
             "title": "Chat",
             "file_path": "docs/chat/chat.md"
-          },
+          }
+        ]
+      },
+      {
+        "group": "Models",
+        "pages": [
           {
             "slug": "models",
             "title": "Models",
             "file_path": "docs/models/models.md"
           },
+          {
+            "slug": "install-a-model",
+            "title": "Install a model",
+            "file_path": "docs/models/install-a-model.md"
+          }
+        ]
+      },
+      {
+        "group": "Screens",
+        "pages": [
           {
             "slug": "toolkit",
             "title": "Toolkit",
@@ -58,16 +73,76 @@
   },
   {
     "id": "settings",
-    "title": "Settings and Looks",
+    "title": "Settings",
     "groups": [
       {
         "group": "Settings",
         "pages": [
           {
-            "slug": "settings",
-            "title": "Every setting",
-            "file_path": "docs/settings/settings.md"
+            "slug": "overview",
+            "title": "All settings",
+            "file_path": "docs/settings/overview.md"
           },
+          {
+            "slug": "general",
+            "title": "General",
+            "file_path": "docs/settings/general.md"
+          },
+          {
+            "slug": "chats-history",
+            "title": "Chats and history",
+            "file_path": "docs/settings/chats-history.md"
+          },
+          {
+            "slug": "engine-models",
+            "title": "Engine and models",
+            "file_path": "docs/settings/engine-models.md"
+          },
+          {
+            "slug": "inference",
+            "title": "Inference",
+            "file_path": "docs/settings/inference.md"
+          },
+          {
+            "slug": "vector",
+            "title": "Vector generation",
+            "file_path": "docs/settings/vector.md"
+          },
+          {
+            "slug": "project-memory",
+            "title": "Project files and memory",
+            "file_path": "docs/settings/project-memory.md"
+          },
+          {
+            "slug": "model-prompts",
+            "title": "Model prompts",
+            "file_path": "docs/settings/model-prompts.md"
+          },
+          {
+            "slug": "security",
+            "title": "Security and access",
+            "file_path": "docs/settings/security.md"
+          },
+          {
+            "slug": "notifications",
+            "title": "Notifications",
+            "file_path": "docs/settings/notifications.md"
+          },
+          {
+            "slug": "shortcuts",
+            "title": "Keyboard shortcuts",
+            "file_path": "docs/settings/shortcuts.md"
+          },
+          {
+            "slug": "help",
+            "title": "Help and feedback",
+            "file_path": "docs/settings/help.md"
+          }
+        ]
+      },
+      {
+        "group": "Themes",
+        "pages": [
           {
             "slug": "themes",
             "title": "Change the theme",
@@ -83,12 +158,17 @@
     ]
   },
   {
-    "id": "status",
-    "title": "Status",
+    "id": "help",
+    "title": "Help",
     "groups": [
       {
-        "group": "Not in this build",
+        "group": "Help",
         "pages": [
+          {
+            "slug": "common-problems",
+            "title": "Common problems",
+            "file_path": "docs/help/common-problems.md"
+          },
           {
             "slug": "not-yet-available",
             "title": "Not available yet",

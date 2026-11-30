@@ -1,6 +1,7 @@
-# Getting started
+<!-- name: Install the Cluaiz App and ask your first question
+description: Install the Cluaiz Engine and App with one command on Windows, macOS or Linux, open the App, connect it to the Engine, get a model and ask a first question, and fix "Cluaiz Engine is offline". -->
 
-[Back to the guide](overview.md)
+# Install the Cluaiz App and ask your first question
 
 This page takes you from nothing installed to your first answer.
 
@@ -75,7 +76,7 @@ In browser mode (`--web`) the App may ask for the Engine's session token. The En
 
 ## 3. The first screen
 
-![The icon rail: New Chat, Search & Chats, Library, APIs, Toolkit and Settings](../assets/chat/chat-tour.gif)
+![Moving over the icon rail on the left: New Chat, Search & Chats, Library, APIs, Toolkit and Settings at the bottom](../assets/chat/chat-tour.gif "The icon rail of the Cluaiz App")
 
 You land on an empty chat that says "Hello there" (or a greeting for the time of day). The icon rail on the
 left opens every part of the App. [Chat](../chat/chat.md) explains each icon.
@@ -85,20 +86,22 @@ left opens every part of the App. [Chat](../chat/chat.md) explains each icon.
 If the model name at the top of the chat is empty, no model is installed yet.
 
 1. Open **Toolkit** (the box icon) and then **AI Models**.
-2. In **Browse**, pick a small model family (for example Qwen) and install a small size.
+2. In **Browse**, pick a small model family (for example Qwen) and download a small size.
 3. Come back to the chat and pick the model at the top.
 
-See [Models](../models/models.md) for the details.
+[Install a model](../models/install-a-model.md) shows every step with a GIF.
 
 ## 5. Ask your first question
 
-![Typing a question, pressing Enter and the answer streaming in](../assets/chat/chat-send.gif)
+![Typing a question in the chat box, pressing Enter and the answer streaming in, with tokens per second and time to first token under it](../assets/chat/chat-send.gif "Send a message and get an answer")
 
 Type in the box and press **Enter**. The first answer is slower because the model loads into memory first.
 
-## When the App cannot reach the Engine
+## Common problems
 
-![The App when the Engine is not reachable](../assets/get-started/start-engine-offline.gif)
+### Cluaiz Engine is offline: the App cannot reach the Engine
+
+![The App when the Engine is not reachable: the input says Cluaiz Engine is offline, the model menu says Models unavailable and the chat list offers Try again](../assets/get-started/start-engine-offline.gif "What the App shows when it cannot connect to the Engine")
 
 If the Engine stops, or the App looks at the wrong port, the App shows it in several places: the input box
 says "Cluaiz Engine is offline...", a notice "Cluaiz Engine is Offline" appears in the corner, the model menu
@@ -106,11 +109,11 @@ says "Models unavailable" and the chat list says the chat history could not be r
 **Try again**. What to check:
 
 - Is the Engine running? In a terminal, `cluaiz serve` starts it.
-- Which port does it use? [Settings > General](../settings/settings.md#general) shows the address the App talks to, for
+- Which port does it use? [Settings > General](../settings/general.md) shows the address the App talks to, for
   example `http://127.0.0.1:8011`. The Engine's own default port is used unless you changed it.
 - A firewall or another program on the same port can block the connection.
 
-## Mistakes to avoid
+### Mistakes to avoid
 
 - Do not close the terminal that runs `cluaiz serve` if you started the Engine by hand: closing it stops the
   Engine, and the App loses its connection.

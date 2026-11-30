@@ -1,6 +1,7 @@
-# Not in this build yet
+<!-- name: Not available yet in the Cluaiz App
+description: Which Cluaiz App screens exist in the code but are hidden or unfinished in this build: automation workflows, the code workspace and the notebook. -->
 
-[Back to the guide](../get-started/overview.md)
+# Not available yet in the Cluaiz App
 
 Some parts of the App are written but switched off in the current build, so you cannot open them from the
 App. They are listed here so you know they are coming and do not search for them.
@@ -12,7 +13,7 @@ chats can call), a list of **runs** and an **Approvals** list. Its dashboard sho
 the last 24 hours, the success rate and failures, with buttons **Create workflow**, **New agent** and
 **Import** (a `.yaml` or `.json` flow file).
 
-![Preview of the hidden Automation screen: Dashboard, Workflows, Agents, Runs and Approvals](../assets/status/automation-preview.gif)
+![Preview of the hidden Automation screen with Dashboard, Workflows, Agents, Runs and Approvals](../assets/status/automation-preview.gif "Automation preview, not in this build")
 
 This preview was recorded by opening the screen from the development tools; you cannot open it from the App
 yet. In this build the Automation icon is hidden from the rail and its address opens the chat instead. The Engine
