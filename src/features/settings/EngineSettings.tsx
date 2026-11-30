@@ -463,7 +463,7 @@ export function EngineSettings() {
                                 <div className="flex flex-col max-w-sm">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">VRAM Safety Buffer</span>
                                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
-                                        Reserved GPU memory margin to guarantee 0% OOM crashes.
+                                        GPU memory the Engine leaves free when it decides how many layers and how much context go on the GPU. A bigger buffer lowers the risk of out-of-memory errors; it cannot rule them out.
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-3">
