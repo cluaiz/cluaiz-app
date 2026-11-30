@@ -31,7 +31,6 @@ export function GeneralSettings() {
 
     // Storage State
     const [cleanupPolicy, setCleanupPolicy] = useState('Immediate');
-    const [isSyncingStoragePolicy, setIsSyncingStoragePolicy] = useState(false);
     const [storageUsage, setStorageUsage] = useState('0.00 MB');
     const [fileCount, setFileCount] = useState(0);
     const [isCleaning, setIsCleaning] = useState(false);
@@ -188,28 +187,6 @@ export function GeneralSettings() {
         }
     };
 
-    const handleStoragePolicyChange = async (val: string) => {
-        setIsSyncingStoragePolicy(true);
-        try {
-            await toast.promise(
-                async () => {
-                    await storageApi.updateStorageSettings({ cleanup_policy: val } as any);
-                },
-                {
-                    loading: `Updating storage cleanup policy to ${val}...`,
-                    success: `Storage cleanup policy set to ${val}`,
-                    error: 'Failed to update storage cleanup policy'
-                }
-            );
-            // Only update local state after backend returns success
-            setCleanupPolicy(val);
-        } catch (err) {
-            console.error('[GeneralSettings] Failed to update storage cleanup policy:', err);
-        } finally {
-            setIsSyncingStoragePolicy(false);
-        }
-    };
-
     const handleCleanStorage = async () => {
         setIsCleaning(true);
         try {
@@ -259,29 +236,6 @@ export function GeneralSettings() {
         '9000': {
             desc: 'High-range port commonly used for isolated local engine clusters.',
             dynamic: `Target Gateway: ${getBaseUrl()} (High-Range Service Port)`
-        }
-    };
-
-    const cleanupDescriptions: Record<string, { desc: string; dynamic: string }> = {
-        Immediate: {
-            desc: 'Deletes downloaded media, charts, and temp files immediately after inference parses.',
-            dynamic: 'Policy: Aggressive disk cleanup (Purge immediate)'
-        },
-        '1_Day': {
-            desc: 'Retains temporary media files for 24 hours to allow prompt re-evaluation before removal.',
-            dynamic: 'Policy: Retain temp media for 24 hours'
-        },
-        '7_Days': {
-            desc: 'Preserves generated media files for 7 days before automated garbage collection.',
-            dynamic: 'Policy: Retain temp media for 7 days'
-        },
-        '30_Days': {
-            desc: 'Preserves all session media assets for 30 days before storage purging.',
-            dynamic: 'Policy: Retain temp media for 30 days'
-        },
-        Manual: {
-            desc: "Files are never automatically deleted. Requires clicking 'Clean Now' to free disk space.",
-            dynamic: 'Policy: Manual cleanup only (No automatic purging)'
         }
     };
 
@@ -381,16 +335,9 @@ export function GeneralSettings() {
             <SettingSection title="Temp Media & Storage">
                 <SettingItem
                     label="Cleanup Policy"
-                    loading={isSyncingStoragePolicy}
-                    disabled={isSyncingStoragePolicy}
-                    description={
-                        cleanupDescriptions[cleanupPolicy]?.desc ||
-                        'Automatically delete downloaded media/files to save disk space.'
-                    }
-                    dynamicDescription={
-                        cleanupDescriptions[cleanupPolicy]?.dynamic ||
-                        `Policy: ${cleanupPolicy}`
-                    }
+                    description="Not available yet. The Engine saves this choice but does not delete files on a schedule in this version. Use Clean Now below to delete temporary files."
+                    dynamicDescription={`Saved choice: ${cleanupPolicy}`}
+                    disabled
                     select={[
                         { value: 'Immediate', label: 'Immediate (After Parse)' },
                         { value: '1_Day', label: 'Older than 1 Day' },
@@ -399,7 +346,7 @@ export function GeneralSettings() {
                         { value: 'Manual', label: 'Manual' }
                     ]}
                     value={cleanupPolicy}
-                    onChange={handleStoragePolicyChange}
+                    onChange={() => {}}
                 />
                 <div className="flex items-center justify-between p-6 hover:bg-[var(--text-primary)]/5 transition-all border-b border-[var(--border-color)] last:border-none">
                     <div className="flex flex-col max-w-sm">

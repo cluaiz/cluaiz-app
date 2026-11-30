@@ -84,10 +84,9 @@ generated charts and similar files that a model has read.
 
 ### Cleanup Policy
 
-The menu offers **Immediate (After Parse)**, **Older than 1 Day**, **Older than 7 Days**, **Older than 30 Days**
-and **Manual**. The choice is saved in the Engine.
-
-Be aware: in this version the Engine saves the choice but has no code that deletes files on that schedule. Use
+The menu is greyed out and marked **Not available yet**. In this version the Engine saves a cleanup choice
+(**Immediate**, **1 day**, **7 days**, **30 days** or **Manual**) but has no code that deletes files on that
+schedule, so the App no longer lets you pick one. The row shows the choice the Engine has saved. Use
 **Clean Now** to free the space.
 
 ### Current Usage and Clean Now
