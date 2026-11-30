@@ -1,6 +1,6 @@
 # Not in this build yet
 
-[Back to the guide](README.md)
+[Back to the guide](../get-started/overview.md)
 
 Some parts of the App are written but switched off in the current build, so you cannot open them from the
 App. They are listed here so you know they are coming and do not search for them.
@@ -12,11 +12,11 @@ chats can call), a list of **runs** and an **Approvals** list. Its dashboard sho
 the last 24 hours, the success rate and failures, with buttons **Create workflow**, **New agent** and
 **Import** (a `.yaml` or `.json` flow file).
 
-![Preview of the hidden Automation screen: Dashboard, Workflows, Agents, Runs and Approvals](media/automation-preview.gif)
+![Preview of the hidden Automation screen: Dashboard, Workflows, Agents, Runs and Approvals](../assets/status/automation-preview.gif)
 
 This preview was recorded by opening the screen from the development tools; you cannot open it from the App
 yet. In this build the Automation icon is hidden from the rail and its address opens the chat instead. The Engine
-side of workflows is separate: the [APIs](apis.md) explorer lists the Engine's Automation group (flows,
+side of workflows is separate: the [APIs](../apis/apis.md) explorer lists the Engine's Automation group (flows,
 triggers and runs), and you can call those from there.
 
 ## Code workspace and "Ask AI" on a selection

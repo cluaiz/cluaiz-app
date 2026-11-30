@@ -1,6 +1,6 @@
 # Themes and layout
 
-[Back to the guide](README.md)
+[Back to the guide](../get-started/overview.md)
 
 Everything on this page is in **Settings > Theme**. These settings are saved in the App on this device, not in
 the Engine. The GIFs in this guide are greyscale on purpose; on your screen the themes have their real
@@ -8,7 +8,7 @@ colours.
 
 ## Theme
 
-![Clicking theme cards: OLED Black, Graphite, Light Modern, Soft Mint and back to Dark Modern](media/theme-switch.gif)
+![Clicking theme cards: OLED Black, Graphite, Light Modern, Soft Mint and back to Dark Modern](../assets/themes/theme-switch.gif)
 
 Click a card to switch the whole App at once. There are 8 themes:
 
@@ -20,7 +20,7 @@ remembers its own accent, so switching back brings it back.
 
 ## Match system, code colours and glow
 
-![Match system theme, the code block colours menu and the glow setting](media/theme-system-code.gif)
+![Match system theme, the code block colours menu and the glow setting](../assets/themes/theme-system-code.gif)
 
 - **Match system theme**: follow your computer's light or dark mode. When it changes, the App switches to the
   light or dark theme you picked last.
@@ -30,7 +30,7 @@ remembers its own accent, so switching back brings it back.
 
 ## Font and text size
 
-![Changing the text size step by step](media/theme-text.gif)
+![Changing the text size step by step](../assets/themes/theme-text.gif)
 
 - **Font**: the typeface of the whole App. **System (Default)** uses your computer's font. Other fonts are
   downloaded when you pick them, so the first switch needs the internet.
@@ -39,7 +39,7 @@ remembers its own accent, so switching back brings it back.
 
 ## Panel style and shading
 
-![Switching the panel style: Flat, Floating, Bordered and Islands](media/theme-panel-style.gif)
+![Switching the panel style: Flat, Floating, Bordered and Islands](../assets/themes/theme-panel-style.gif)
 
 - **Panel style**: how the sidebar and the main area sit in the window.
   - **Flat**: no gaps, no rounding.
@@ -52,7 +52,7 @@ remembers its own accent, so switching back brings it back.
 
 ## Density, zoom, motion and borders
 
-![Switching between Compact and Comfortable density, then the accessibility settings](media/theme-density-zoom.gif)
+![Switching between Compact and Comfortable density, then the accessibility settings](../assets/themes/theme-density-zoom.gif)
 
 - **Density**: **Compact** makes spacing and text in the whole App a little smaller; **Comfortable** is the
   default.
@@ -67,10 +67,10 @@ many changes, set Zoom back with **Reset** and the sliders back to **Default**.
 
 ## The sidebar
 
-![Folding and opening the sidebar with Ctrl + B](media/layout-sidebar.gif)
+![Folding and opening the sidebar with Ctrl + B](../assets/themes/layout-sidebar.gif)
 
 **Ctrl + B** folds the chat list away and brings it back. **Ctrl + Shift + B** hides it completely. Both keys can
-be changed in [Settings > Keyboard Shortcuts](settings.md#keyboard-shortcuts).
+be changed in [Settings > Keyboard Shortcuts](../settings/settings.md#keyboard-shortcuts).
 
 ## Tablet and phone widths
 
@@ -82,9 +82,9 @@ The App works from a window 300 px wide. It changes its layout by width:
 | 640 px to 1023 px (tablet) | The rail stays; the chat list opens over the page as a drawer. Tap beside it to close it. |
 | Under 640 px (phone) | One pane at a time: the list, or the page with a **Back** bar at the top |
 
-![At tablet width the chat list opens as a drawer over the page](media/layout-tablet.gif)
+![At tablet width the chat list opens as a drawer over the page](../assets/themes/layout-tablet.gif)
 
-![At phone width one pane is shown at a time, with a Back bar](media/layout-phone.gif)
+![At phone width one pane is shown at a time, with a Back bar](../assets/themes/layout-phone.gif)
 
 On a phone width, Settings shows its menu first, then one tab at a time with Back. The panel style is drawn
 Flat on phones; your chosen style comes back on a wider window.

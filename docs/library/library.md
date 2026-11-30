@@ -1,11 +1,11 @@
 # Library
 
-[Back to the guide](README.md)
+[Back to the guide](../get-started/overview.md)
 
 The **Library** (the picture icon in the rail) collects the images, videos, code files and documents you
 attached in any chat, so you can find them again without searching through chats.
 
-![The Library: the Media and Files filters](media/library.gif)
+![The Library: the Media and Files filters](../assets/library/library.gif)
 
 - The filters at the top: **All**, **Media** (images and videos) and **Files** (documents and code).
 - **Sort** changes the order, for example **Newest First**.
@@ -15,7 +15,7 @@ attached in any chat, so you can find them again without searching through chats
   more than one chat, the question says how many.
 
 When the Library is empty it says "Your Library is empty" and **Go to Chat** takes you back. Files appear
-here on their own when you attach them in a chat (see [Attach a file](chat.md#attach-a-file)).
+here on their own when you attach them in a chat (see [Attach a file](../chat/chat.md#attach-a-file)).
 
 How not to use it:
 

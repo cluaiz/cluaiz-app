@@ -1,6 +1,6 @@
 # Getting started
 
-[Back to the guide](README.md)
+[Back to the guide](overview.md)
 
 This page takes you from nothing installed to your first answer.
 
@@ -75,10 +75,10 @@ In browser mode (`--web`) the App may ask for the Engine's session token. The En
 
 ## 3. The first screen
 
-![The icon rail: New Chat, Search & Chats, Library, APIs, Toolkit and Settings](media/chat-tour.gif)
+![The icon rail: New Chat, Search & Chats, Library, APIs, Toolkit and Settings](../assets/chat/chat-tour.gif)
 
 You land on an empty chat that says "Hello there" (or a greeting for the time of day). The icon rail on the
-left opens every part of the App. [Chat](chat.md) explains each icon.
+left opens every part of the App. [Chat](../chat/chat.md) explains each icon.
 
 ## 4. Get a model
 
@@ -88,17 +88,17 @@ If the model name at the top of the chat is empty, no model is installed yet.
 2. In **Browse**, pick a small model family (for example Qwen) and install a small size.
 3. Come back to the chat and pick the model at the top.
 
-See [Models](models.md) for the details.
+See [Models](../models/models.md) for the details.
 
 ## 5. Ask your first question
 
-![Typing a question, pressing Enter and the answer streaming in](media/chat-send.gif)
+![Typing a question, pressing Enter and the answer streaming in](../assets/chat/chat-send.gif)
 
 Type in the box and press **Enter**. The first answer is slower because the model loads into memory first.
 
 ## When the App cannot reach the Engine
 
-![The App when the Engine is not reachable](media/start-engine-offline.gif)
+![The App when the Engine is not reachable](../assets/get-started/start-engine-offline.gif)
 
 If the Engine stops, or the App looks at the wrong port, the App shows it in several places: the input box
 says "Cluaiz Engine is offline...", a notice "Cluaiz Engine is Offline" appears in the corner, the model menu
@@ -106,7 +106,7 @@ says "Models unavailable" and the chat list says the chat history could not be r
 **Try again**. What to check:
 
 - Is the Engine running? In a terminal, `cluaiz serve` starts it.
-- Which port does it use? [Settings > General](settings.md#general) shows the address the App talks to, for
+- Which port does it use? [Settings > General](../settings/settings.md#general) shows the address the App talks to, for
   example `http://127.0.0.1:8011`. The Engine's own default port is used unless you changed it.
 - A firewall or another program on the same port can block the connection.
 

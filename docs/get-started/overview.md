@@ -33,21 +33,21 @@ curl -fsSL https://cluaiz.com/install.sh | bash
 
 Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?". Then open the App with
 `cluaiz-app`. The details, and what happens when the Engine is missing, are in
-[Getting started](getting-started.md).
+[Getting started](install.md).
 
 ## Contents
 
 | Page | What it covers |
 | --- | --- |
-| [Getting started](getting-started.md) | Install, the App question, opening the App, connecting to the Engine, first question |
-| [Chat](chat.md) | Model picker (Local and Cloud), sending, the context meter, thinking, attachments, @ tools, approvals, chat settings, memory, pin, archive, delete, search, private chat, voice |
-| [Models](models.md) | Browsing the model catalogue, installed models, cloud providers, which model does which job |
-| [Toolkit](toolkit.md) | Agent skills, connectors (MCP) and plugins: find, install, use |
-| [APIs explorer](apis.md) | The map of the Engine's APIs, sending a real request, documentation and code snippets |
-| [Library](library.md) | Files and images from your chats |
-| [Settings](settings.md) | Every Settings tab, one by one: General, Chats & History, Engine & Models, LLM Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
-| [Themes and layout](themes-and-layout.md) | Themes, accents, code colours, fonts, text size, panel styles, density, zoom, sidebar, tablet and phone widths |
-| [Not in this build yet](not-yet-available.md) | Automation (workflows), the code workspace with "Ask AI" on a selection, the notebook |
+| [Getting started](install.md) | Install, the App question, opening the App, connecting to the Engine, first question |
+| [Chat](../chat/chat.md) | Model picker (Local and Cloud), sending, the context meter, thinking, attachments, @ tools, approvals, chat settings, memory, pin, archive, delete, search, private chat, voice |
+| [Models](../models/models.md) | Browsing the model catalogue, installed models, cloud providers, which model does which job |
+| [Toolkit](../toolkit/toolkit.md) | Agent skills, connectors (MCP) and plugins: find, install, use |
+| [APIs explorer](../apis/apis.md) | The map of the Engine's APIs, sending a real request, documentation and code snippets |
+| [Library](../library/library.md) | Files and images from your chats |
+| [Settings](../settings/settings.md) | Every Settings tab, one by one: General, Chats & History, Engine & Models, LLM Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
+| [Themes and layout](../themes/themes-and-layout.md) | Themes, accents, code colours, fonts, text size, panel styles, density, zoom, sidebar, tablet and phone widths |
+| [Not in this build yet](../status/not-yet-available.md) | Automation (workflows), the code workspace with "Ask AI" on a selection, the notebook |
 
 ## Words used in this guide
 

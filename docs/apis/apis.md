@@ -1,6 +1,6 @@
 # APIs explorer
 
-[Back to the guide](README.md)
+[Back to the guide](../get-started/overview.md)
 
 The Engine has an API: a list of addresses (routes) and methods that programs use to talk to it. The App
 itself uses them. The **APIs** screen (the `< >` icon in the rail) shows all of them and lets you try each one
@@ -9,7 +9,7 @@ programs on Cluaiz.
 
 ## The map
 
-![The APIs screen: the grouped list on the left and the map of the Engine](media/apis-map.gif)
+![The APIs screen: the grouped list on the left and the map of the Engine](../assets/apis/apis-map.gif)
 
 The left side lists **127** APIs in groups, for example:
 
@@ -29,7 +29,7 @@ to move. The map is an explanation, not live activity.
 
 ## Send a request
 
-![Opening POST /v1/chat/completions, choosing a model and pressing Send](media/apis-send.gif)
+![Opening POST /v1/chat/completions, choosing a model and pressing Send](../assets/apis/apis-send.gif)
 
 1. Click an API in the list, for example **POST /v1/chat/completions**.
 2. Check the **Body Payload**. A working example is filled in. For chat, pick an installed model in the model
@@ -41,7 +41,7 @@ Buttons you will use: **Reset Payload** (back to the example), **Beautify JSON**
 
 ## Documentation and code
 
-![The Documentation and Code Snippets tabs of an API](media/apis-docs.gif)
+![The Documentation and Code Snippets tabs of an API](../assets/apis/apis-docs.gif)
 
 - **Documentation**: what the API does and its fields.
 - **Code Snippets**: the same request as code you can copy into your own program.

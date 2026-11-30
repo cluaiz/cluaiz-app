@@ -1,13 +1,13 @@
 # Models
 
-[Back to the guide](README.md)
+[Back to the guide](../get-started/overview.md)
 
 Models live in **Toolkit > AI Models** (the box icon in the rail). The screen has two tabs at the top:
 **Local** (models that run on your computer) and **Cloud** (models from online providers).
 
 ## Browse the catalogue
 
-![Opening AI Models, a model family and its README](media/models-browse.gif)
+![Opening AI Models, a model family and its README](../assets/models/models-browse.gif)
 
 **Local > Browse** lists the model catalogue from cluaiz.com, grouped by family (for example BGE, Bonsai,
 Gemma, Llama, Mistral, Nomic, Qwen and Whisper). Click a family to read its README: what the models are for,
@@ -30,20 +30,20 @@ How not to use it:
 
 ## Installed models
 
-![The Installed tab and the details of one installed model](media/models-installed.gif)
+![The Installed tab and the details of one installed model](../assets/models/models-installed.gif)
 
 **Local > Installed** shows the models already on this computer, with their task (Chat, Embedding and so on).
 Click one to see its details.
 
 To use an installed model:
 
-- For chat, pick it in the [model menu](chat.md#pick-a-model) at the top of a chat.
+- For chat, pick it in the [model menu](../chat/chat.md#pick-a-model) at the top of a chat.
 - For other jobs (embeddings, speech, documents), set it in its slot in
-  [Settings > Engine & Models](settings.md#engine--models).
+  [Settings > Engine & Models](../settings/settings.md#engine--models).
 
 ## Cloud models
 
-![The Cloud tab and the Add custom screen](media/models-cloud.gif)
+![The Cloud tab and the Add custom screen](../assets/models/models-cloud.gif)
 
 **Cloud** lists model providers (from the models.dev list) and the ones you connected. **Add custom** connects
 your own endpoint or API with your own key. A connected provider's models appear in the **Cloud** tab of the
@@ -65,4 +65,4 @@ Things to know:
 | Reading answers aloud | Settings > Engine & Models > Text-To-Speech Model |
 | Voice input | Settings > Engine & Models > Speech-To-Text Model |
 
-A loaded model uses memory. [Unload](chat.md#unload-a-model) frees it when you need the memory for something else.
+A loaded model uses memory. [Unload](../chat/chat.md#unload-a-model) frees it when you need the memory for something else.

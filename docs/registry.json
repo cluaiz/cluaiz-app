@@ -7,14 +7,14 @@
         "group": "Start here",
         "pages": [
           {
-            "slug": "README",
+            "slug": "overview",
             "title": "Overview",
-            "file_path": "docs/guide/README.md"
+            "file_path": "docs/get-started/overview.md"
           },
           {
-            "slug": "getting-started",
+            "slug": "install",
             "title": "Install and first start",
-            "file_path": "docs/guide/getting-started.md"
+            "file_path": "docs/get-started/install.md"
           }
         ]
       }
@@ -30,27 +30,27 @@
           {
             "slug": "chat",
             "title": "Chat",
-            "file_path": "docs/guide/chat.md"
+            "file_path": "docs/chat/chat.md"
           },
           {
             "slug": "models",
             "title": "Models",
-            "file_path": "docs/guide/models.md"
+            "file_path": "docs/models/models.md"
           },
           {
             "slug": "toolkit",
             "title": "Toolkit",
-            "file_path": "docs/guide/toolkit.md"
+            "file_path": "docs/toolkit/toolkit.md"
           },
           {
             "slug": "apis",
             "title": "APIs",
-            "file_path": "docs/guide/apis.md"
+            "file_path": "docs/apis/apis.md"
           },
           {
             "slug": "library",
             "title": "Library",
-            "file_path": "docs/guide/library.md"
+            "file_path": "docs/library/library.md"
           }
         ]
       }
@@ -66,12 +66,12 @@
           {
             "slug": "settings",
             "title": "Every setting",
-            "file_path": "docs/guide/settings.md"
+            "file_path": "docs/settings/settings.md"
           },
           {
             "slug": "themes-and-layout",
             "title": "Themes and layout",
-            "file_path": "docs/guide/themes-and-layout.md"
+            "file_path": "docs/themes/themes-and-layout.md"
           }
         ]
       }
@@ -87,7 +87,7 @@
           {
             "slug": "not-yet-available",
             "title": "Not available yet",
-            "file_path": "docs/guide/not-yet-available.md"
+            "file_path": "docs/status/not-yet-available.md"
           }
         ]
       }

@@ -1,11 +1,11 @@
 # Settings
 
-[Back to the guide](README.md)
+[Back to the guide](../get-started/overview.md)
 
 Open Settings with the **gear** at the bottom of the icon rail, or press **Ctrl + ,**. Close it with the
 **X** at the top or with **Esc**.
 
-![Opening Settings, moving between tabs and closing it again](media/settings-open.gif)
+![Opening Settings, moving between tabs and closing it again](../assets/settings/settings-open.gif)
 
 The menu on the left has one tab per area. Each tab is described below, in the same order as the menu.
 
@@ -30,7 +30,7 @@ that line: those switches are greyed out and have no effect today.
 
 ## General
 
-![The General tab: startup, network and temporary files, then Clean Now](media/settings-general.gif)
+![The General tab: startup, network and temporary files, then Clean Now](../assets/settings/settings-general.gif)
 
 ### Login & Startup
 
@@ -62,7 +62,7 @@ Do not change the port or host unless you know why. A wrong value cuts the App o
 
 ## Chats & History
 
-![The Chats & History tab, from chat history down to automatic cleanup](media/settings-chats.gif)
+![The Chats & History tab, from chat history down to automatic cleanup](../assets/settings/settings-chats.gif)
 
 ### Chat history
 
@@ -105,7 +105,7 @@ short delete time.
 
 ## Engine & Models
 
-![The Engine & Models tab: model slots, background tasks and updates](media/settings-engine.gif)
+![The Engine & Models tab: model slots, background tasks and updates](../assets/settings/settings-engine.gif)
 
 This tab decides which model does which job. Each row is a **slot**:
 
@@ -131,14 +131,14 @@ Other parts of the tab:
 - **Updates > Check now** asks GitHub for the newest release. Nothing is installed.
 - The **Models & Paths** and **LLM Optimization** buttons at the top switch between the two parts of the tab.
 
-![Opening the model load history](media/settings-engine-load-history.gif)
+![Opening the model load history](../assets/settings/settings-engine-load-history.gif)
 
 **Model Load History > Show** lists each time a model was loaded: where it was placed (GPU or CPU), the
 memory it planned and took, retries and how long it took. Useful when a model is slow to load.
 
 ## LLM Inference Configuration
 
-![The LLM Inference tab: hardware, samplers and the reasoning default](media/settings-inference.gif)
+![The LLM Inference tab: hardware, samplers and the reasoning default](../assets/settings/settings-inference.gif)
 
 These are the low-level options of the model runner (llama.cpp for GGUF files, ONNX Runtime for ONNX files).
 The label **Persisted to engine** means they are saved in the Engine and apply to every program that uses it.
@@ -166,7 +166,7 @@ window on a laptop uses a lot of memory. When unsure, use the Auto values.
 
 ## Vector Generation
 
-![The Vector Generation tab and the check of where embedding models fit](media/settings-vector.gif)
+![The Vector Generation tab and the check of where embedding models fit](../assets/settings/settings-vector.gif)
 
 - **Where Embedding Models Fit > Check** looks at today's free memory and says which embedding model runs on
   the GPU, which on the CPU, and which has no room.
@@ -176,7 +176,7 @@ The "Vectorize User Input" and "Vectorize AI Responses" switches are only in
 
 ## Project Files & Memory
 
-![Saving a project memory fact](media/settings-project.gif)
+![Saving a project memory fact](../assets/settings/settings-project.gif)
 
 The top line shows the **project folder** the Engine works in.
 
@@ -188,7 +188,7 @@ Keep facts short and true. A wrong fact is read by every chat in the project.
 
 ## Model Prompts
 
-![The Model Prompts tab, a prompt's history and a group of prompts](media/settings-prompts.gif)
+![The Model Prompts tab, a prompt's history and a group of prompts](../assets/settings/settings-prompts.gif)
 
 This tab shows every text the Engine itself sends to a model, grouped by what it is for (for example
 Compaction, Terminal agent, Memory notes, Tools and tool calls, Chat). **Most used** is open at the top.
@@ -202,7 +202,7 @@ wording, not the keys.
 
 ## Security & Access
 
-![Choosing how tools may run: Strict, then Sandboxed](media/settings-security.gif)
+![Choosing how tools may run: Strict, then Sandboxed](../assets/settings/settings-security.gif)
 
 **Agent Execution Security Mode** decides when a tool must ask you before it runs:
 
@@ -212,7 +212,7 @@ wording, not the keys.
 | Sandboxed (default) | Tools that only read run. Tools that write files, run programs, use the internet, MCP tools and tools that declare no permissions ask first. |
 | Strict | Every tool call asks, except tools you set to always allow. |
 
-A single chat can be stricter (see [Approvals](chat.md#approvals)), never looser.
+A single chat can be stricter (see [Approvals](../chat/chat.md#approvals)), never looser.
 
 **Security & SSO**: **Require Login on Boot** and **API Key Storage** show "The Engine does not use this
 setting yet, so changing it does nothing."
@@ -231,7 +231,7 @@ Engine does not use these settings yet.
 - **Stream Telemetry**: off means no performance data leaves your machine.
 - **Model Header**: adds the model's name to the chat stream.
 
-![Opening the audit log](media/settings-audit-log.gif)
+![Opening the audit log](../assets/settings/settings-audit-log.gif)
 
 **Audit Log > Show** lists every Engine method call: who called it, when, and whether it worked.
 
@@ -242,11 +242,11 @@ Do not share API keys in screenshots, chats or issues. Anyone with a key can use
 
 ## Theme
 
-The Theme tab has its own page: [Themes and layout](themes-and-layout.md).
+The Theme tab has its own page: [Themes and layout](../themes/themes-and-layout.md).
 
 ## Notifications
 
-![The Notifications tab: desktop notifications and sounds](media/settings-notifications.gif)
+![The Notifications tab: desktop notifications and sounds](../assets/settings/settings-notifications.gif)
 
 - **Notify when an answer is ready**: a desktop notification when an answer finishes while the App is in the
   background. **Send a test** sends one now. If the status says "Not allowed yet", your system or browser has
@@ -258,7 +258,7 @@ The Theme tab has its own page: [Themes and layout](themes-and-layout.md).
 
 ## Keyboard Shortcuts
 
-![Clicking a shortcut to change it, then Esc to cancel](media/settings-shortcuts.gif)
+![Clicking a shortcut to change it, then Esc to cancel](../assets/settings/settings-shortcuts.gif)
 
 | Action | Default keys |
 | --- | --- |
@@ -276,7 +276,7 @@ Avoid keys your system already uses (for example Alt + Tab), or the App never se
 
 ## Help & Feedback
 
-![The Help & Feedback tab](media/settings-help.gif)
+![The Help & Feedback tab](../assets/settings/settings-help.gif)
 
 Links to the Engine and App documentation on cluaiz.com, the feedback page, GitHub Issues, GitHub Sponsors and
 the Discord community. When you report a bug, say what you clicked, what you expected and what happened, and
