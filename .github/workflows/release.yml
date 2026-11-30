@@ -78,4 +78,4 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$TAG" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
-          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Cluaiz App ${TAG#app-v}" --notes-file ../.github/release-notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Cluaiz App ${TAG#app-v}" --notes-file ../.github/release-body.md
