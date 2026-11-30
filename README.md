@@ -7,7 +7,6 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 
 </br>
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-In_development-red?style=for-the-badge" alt="Status">
   <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/Built_with-Tauri_%26_React-24c8db?style=for-the-badge" alt="Tauri and React">
   <img src="https://img.shields.io/badge/Platform-Win_|_Mac_|_Linux-lightgrey?style=for-the-badge" alt="Platform">
@@ -25,7 +24,7 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center"><sub>
-Screen recordings from 30 November 2026, development build, default theme, real models. Local and cloud models in the same App. Waiting time is sped up, up to 50x while the local model works.
+Screen recordings from 30 November 2026, default theme, real models. Local and cloud models in the same App. Waiting time is sped up, up to 50x while the local model works.
 </sub></p>
 
 ## About the Cluaiz App
@@ -38,8 +37,7 @@ App, the terminal and your own programs at the same time.
 
 ## What you can do in it
 
-Everything below is in the code today and shown in the recording above. None of it is released yet, and it
-changes often.
+Everything below is in the code today and shown in the recording above.
 
 ### Chat
 
@@ -173,7 +171,7 @@ is listed in [Files.md](Files.md).
 - **Want to talk or help?** Join the [Discord](https://discord.gg/mab8kBURz).
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes.
 
-Until it is released, the App takes issues and feedback but not pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The App takes issues and feedback; pull requests open later. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
