@@ -102,7 +102,8 @@ export function EngineSettings() {
         );
         if (found) return found;
 
-        // Clean fallback so card renders immediately when a model is selected
+        // Not in the installed list yet: render the card with only what the id itself says.
+        // Size, context and quantization stay unknown ("?") instead of being guessed from the name.
         const format = id.toLowerCase().includes('onnx') ? 'onnx' : 'gguf';
         return {
             id,
@@ -111,15 +112,9 @@ export function EngineSettings() {
             huggingface_repo: id.includes('/') ? id : '',
             local_dir: '',
             files: [],
-            supported_tasks: ['text-generation', 'chat-completion'],
-            requires_gpu: true,
-            metadata: {
-                architecture: id.split('-')[0] || id,
-                parameters: 'Unknown',
-                context_window: '131072',
-                quantization: id.toLowerCase().includes('q4') ? '15' : 'Standard',
-                bit_depth: 'N/A'
-            }
+            supported_tasks: [],
+            requires_gpu: false,
+            metadata: {}
         };
     };
 

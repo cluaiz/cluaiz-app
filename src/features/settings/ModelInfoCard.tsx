@@ -60,22 +60,23 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
 
     const meta = model.metadata || {};
     const format = (model.format_type || 'gguf').toUpperCase();
-    const quant = meta.quantization || 'Standard';
-    const bitDepth = meta.bit_depth || 'N/A';
-    const params = meta.parameters || 'Unknown';
+    // Only values the Engine reported; anything missing or "Unknown" is shown as "?", never a guess.
+    const known = (value?: string | null) => {
+        const text = String(value ?? '').trim();
+        return text && text.toLowerCase() !== 'unknown' && text.toLowerCase() !== 'n/a' ? text : '?';
+    };
+    const quant = known(meta.quantization);
+    const bitDepth = known(meta.bit_depth);
+    const params = known(meta.parameters);
     const tasks = Array.isArray(model.supported_tasks) ? model.supported_tasks : [];
 
     let contextLabel = 'Context Window';
-    let context = meta.context_window || 'Unknown';
+    const context = known(meta.context_window);
 
     if (model.category === 'audio' || tasks.includes('speech_to_text')) {
         contextLabel = 'Audio Window';
-        if (!meta.context_window || meta.context_window === 'Unknown') {
-            context = '30s Max';
-        }
-    } else if (model.category === 'vision' && (!meta.context_window || meta.context_window === 'Unknown')) {
+    } else if (model.category === 'vision') {
         contextLabel = 'Vision Window';
-        context = '224×224 (Images)';
     }
 
     const hfRepo = model.huggingface_repo;

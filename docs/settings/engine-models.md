@@ -45,9 +45,10 @@ A slot only lists installed models that fit the job. If a menu is empty, install
 
 ### The chat model card
 
-Under the Chat Model menu the App shows facts about the model: context window, quantization and supported tasks
-(for example text-generation, chat-completion). Some facts can show **Unknown** or **N/A** when the model's
-catalogue entry does not give them.
+Under the Chat Model menu the App shows facts the Engine read from the model file: parameters (the weights
+counted in the file, for example 596.05M), bit precision, context window, quantization (for example Q4_K_M) and
+supported tasks (for example text-generation, chat-completion). A fact the Engine does not know shows **?**;
+bit precision is **?** for GGUF files in this version.
 
 - **Load Model** loads it into memory now, so the next message does not wait.
 - **Inspect Files & Header** opens a window with the model's manifest (its files and catalogue entry), the facts
