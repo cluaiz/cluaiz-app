@@ -25,8 +25,8 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center"><sub>
-Raw screen recordings from 30 November 2026, development build, default theme, real models and real files.
-<a href=".github/media/app-tour.mp4">Video (MP4, 6 minutes)</a>.
+Screen recordings from 30 November 2026, development build, default theme, real models and real files. Waiting time is sped up 2.5x to 8x.
+<a href=".github/media/app-tour.mp4">Video (MP4, 84 seconds)</a>.
 </sub></p>
 
 > [!WARNING]
