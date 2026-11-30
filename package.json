@@ -57,6 +57,7 @@
     "lowlight": "^3.3.0",
     "lucide-react": "^1.17.0",
     "mermaid": "^12.2.0",
+    "monaco-editor": "^0.57.0",
     "novel": "^1.0.2",
     "prosemirror-state": "^1.4.4",
     "react": "^19.2.6",

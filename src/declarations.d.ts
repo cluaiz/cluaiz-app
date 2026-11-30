@@ -24,3 +24,9 @@ declare module '*.css?inline' {
     const css: string;
     export default css;
 }
+
+// Vite `?worker` imports (used for the bundled Monaco workers)
+declare module '*?worker' {
+    const WorkerConstructor: { new (): Worker };
+    export default WorkerConstructor;
+}

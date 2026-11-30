@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import Editor, { OnMount, BeforeMount } from '@monaco-editor/react';
+import './monacoLoader';
 import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
 import { CodeEditorProps, CodeEditorLanguage } from './types';
 import { normalizeLanguage, getMonacoLanguagesWithCategories, DEFAULT_MONACO_LANGUAGES } from './languages';

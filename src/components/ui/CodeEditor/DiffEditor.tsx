@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { DiffEditor as MonacoDiffEditorReact, DiffOnMount, DiffBeforeMount } from '@monaco-editor/react';
+import './monacoLoader';
 import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
 import { DiffEditorProps, CodeEditorLanguage, DiffStats } from './types';
 import { DiffToolbar } from './DiffToolbar';

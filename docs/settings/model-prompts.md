@@ -57,9 +57,9 @@ Keep the change small and test it in one chat before you rely on it. Small model
 
 ### The prompt editors only show "Loading..."
 
-The text editor used on this page (Monaco) is downloaded from `cdn.jsdelivr.net` when it is first needed. When
-that site cannot be reached (no internet, or a network that blocks it), the editors stay on "Loading..." and the
-texts cannot be edited. The GIF above was recorded in that state. Connect to the internet and open the tab again.
+The text editor used on this page (Monaco) is part of the App, so it works without internet. Older App versions
+downloaded it from `cdn.jsdelivr.net` and stayed on "Loading..." when that site could not be reached; the GIF
+above was recorded with such a version. If you still see "Loading...", update the App.
 
 ### Chat titles stopped appearing
 

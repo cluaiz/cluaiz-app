@@ -35,3 +35,14 @@ fence parser or theme-color conversion in a feature. Diagram source remains data
 never a command to execute. Browser acceptance checks actual SVG under light/dark
 themes and the reported rpc.discover color-mix case. Rendering is distinct from
 executing the API described in that diagram.
+
+## Code editor (Monaco)
+
+`CodeEditor/` wraps `@monaco-editor/react`. `CodeEditor/monacoLoader.ts` passes the bundled `monaco-editor`
+package to `loader.config({ monaco })` and sets `MonacoEnvironment.getWorker` to Vite `?worker` bundles
+(editor, JSON, CSS, HTML, TypeScript). Without it, `@monaco-editor/react` downloads Monaco from
+`cdn.jsdelivr.net`, and every editor (Model Prompts included) stayed on "Loading..." offline. The alternative,
+copying Monaco's `min/vs` folder into `public/` and pointing `loader.config({ paths })` at it, was not taken: it
+duplicates the package on disk and must be re-copied on each upgrade. Checked on 2026-11-30 in the dev App:
+Model Prompts showed 4 editors with their texts and the page made 0 requests to jsdelivr, unpkg or cdnjs.
+`vite build` with the workers was not run.
