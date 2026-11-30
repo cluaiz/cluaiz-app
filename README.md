@@ -28,10 +28,6 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 Screen recordings from 30 November 2026, development build, default theme, real models. Local and cloud models in the same App. Waiting time is sped up, up to 50x while the local model works.
 </sub></p>
 
-> [!WARNING]
-> **In development.** Until the App pre-release is published, use the source build below
-> or use the [Engine](https://github.com/cluaiz/cluaiz) from a terminal.
-
 ## About the Cluaiz App
 
 The [Cluaiz Engine](https://github.com/cluaiz/cluaiz) runs and serves the models. The App is the window you
