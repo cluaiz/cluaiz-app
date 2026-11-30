@@ -46,7 +46,7 @@ Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?"
 | [APIs explorer](../apis/apis.md) | The map of the Engine's APIs, sending a real request, documentation and code snippets |
 | [Library](../library/library.md) | Files and images from your chats |
 | [Settings](../settings/settings.md) | Every Settings tab, one by one: General, Chats & History, Engine & Models, LLM Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
-| [Themes and layout](../themes/themes-and-layout.md) | Themes, accents, code colours, fonts, text size, panel styles, density, zoom, sidebar, tablet and phone widths |
+| [Themes and layout](../themes/themes.md) | Themes, accents, code colours, fonts, text size, panel styles, density, zoom, sidebar, tablet and phone widths |
 | [Not in this build yet](../status/not-yet-available.md) | Automation (workflows), the code workspace with "Ask AI" on a selection, the notebook |
 
 ## Words used in this guide

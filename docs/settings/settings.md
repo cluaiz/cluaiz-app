@@ -242,7 +242,7 @@ Do not share API keys in screenshots, chats or issues. Anyone with a key can use
 
 ## Theme
 
-The Theme tab has its own page: [Themes and layout](../themes/themes-and-layout.md).
+The Theme tab has its own page: [Themes and layout](../themes/themes.md).
 
 ## Notifications
 

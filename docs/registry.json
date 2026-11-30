@@ -69,9 +69,14 @@
             "file_path": "docs/settings/settings.md"
           },
           {
-            "slug": "themes-and-layout",
-            "title": "Themes and layout",
-            "file_path": "docs/themes/themes-and-layout.md"
+            "slug": "themes",
+            "title": "Change the theme",
+            "file_path": "docs/themes/themes.md"
+          },
+          {
+            "slug": "text-and-layout",
+            "title": "Text size and layout",
+            "file_path": "docs/themes/text-and-layout.md"
           }
         ]
       }
