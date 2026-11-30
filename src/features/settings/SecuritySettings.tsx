@@ -31,8 +31,8 @@ const DESCRIPTIONS = {
         'off': 'No restrictions. Use only with trusted plugins.'
     } as Record<string, string>,
     telemetry: {
-        true: 'Enabled: Sending anonymous performance data.',
-        false: 'Disabled: No data leaves your machine.'
+        true: 'Enabled: Each chat answer ends with context usage and attached-tool details, sent only to the program that asked.',
+        false: 'Disabled: Chat answers end with the normal token counts and timings only.'
     } as Record<string, string>,
     modelHeader: {
         true: 'Enabled: Injects model name and type tags directly into the chat stream for client apps to parse.',
@@ -425,7 +425,7 @@ export function SecuritySettings() {
                 />
                 <SettingItem
                     label="Stream Telemetry"
-                    description="Control performance and diagnostic metrics streaming."
+                    description="Add context usage details to the end of each chat answer. Nothing is sent anywhere else."
                     dynamicDescription={DESCRIPTIONS.telemetry[String(permissions?.stream_telemetry === true)]}
                     toggle
                     active={permissions?.stream_telemetry === true}

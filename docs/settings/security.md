@@ -64,8 +64,8 @@ use this setting yet". Tool approvals are decided by the security mode above, no
 ## Engine Security & Privacy
 
 - **Stream Telemetry**: when on, the Engine adds extra details to the end of each chat answer it sends to the
-  program that asked: how the context is used and which tools were attached. When off (the line says "No data
-  leaves your machine"), only the normal usage counts are sent. In both cases the data goes only to the program
+  program that asked: how the context is used and which tools were attached. When off, only the normal
+  usage counts and timings are sent. In both cases the data goes only to the program
   that asked the Engine, for example the App; the Engine does not send it anywhere else.
 - **Model Header**: when on, those details also name the loaded models. It only has an effect together with
   Stream Telemetry.
