@@ -220,16 +220,13 @@ Private chats do not read or write AI Memory.
 
 In the chat list on the left:
 
-- With a mouse, **point at a chat**: the **pin**, **Archive** and **bin** buttons appear at the right end of
-  the row.
-- On a touch screen, or with a mouse if you like, **drag a chat to the right** to show the **pin** button. Pinned chats stay on top, under the **Pinned** filter.
+- **Drag a chat to the right** to show the **pin** button. Pinned chats stay on top, under the **Pinned** filter.
 - **Drag a chat to the left** to show **Archive** and the **bin**.
 - The filters at the top: **All**, **Pinned** (when something is pinned), **Old** and **Archive**.
 
 ![Dragging a chat left, then pressing and holding the bin for 1.2 seconds to delete it](../assets/chat/chat-delete.gif "Delete a chat")
 
-To delete a chat, **press and hold the bin for 1.2 seconds** (the bin in the row or in the dragged-open
-row). A short click does nothing; this protects you
+To delete a chat, **press and hold the bin for 1.2 seconds**. A short click does nothing; this protects you
 from deleting by mistake. A deleted chat cannot be brought back.
 
 What happens to old chats on their own is set in [Settings > Chats & History](../settings/chats-history.md).
