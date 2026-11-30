@@ -45,8 +45,6 @@ What you get:
 You can also download an installer yourself from the
 [App releases page](https://github.com/cluaiz/cluaiz-app/releases).
 
-Note: the App is in development. Until its pre-release is published, some of this may change.
-
 ## 2. Open the App
 
 ```sh

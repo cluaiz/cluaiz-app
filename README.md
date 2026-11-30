@@ -171,7 +171,7 @@ is listed in [Files.md](Files.md).
 - **Want to talk or help?** Join the [Discord](https://discord.gg/mab8kBURz).
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes.
 
-The App takes issues and feedback; pull requests open later. See [CONTRIBUTING.md](CONTRIBUTING.md).
+How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
