@@ -48,7 +48,8 @@ help a model fit on a small GPU.
 ### Samplers & Penalties
 
 These decide how the model picks each next word. A label ending in **(model default)** means no value is set, so
-the model's own recommended value is used. Once you move a slider, that value is used instead.
+the model's own recommended value is used, and the value box says **Default**. Once you move a slider, that value
+is used instead.
 
 | Slider | Range | What it does |
 | --- | --- | --- |
@@ -63,9 +64,8 @@ the model's own recommended value is used. Once you move a slider, that value is
 A chat's own **Chat settings** (in the chat's + menu) win over these. When a chat leaves a value on Auto, the
 value here is used.
 
-There is no button on this page to go back to "(model default)" after you moved a slider. If answers get worse,
-set the slider to the model's recommended value (its model card usually says), or set that value per chat
-instead.
+A slider you moved gets a **Model default** button next to its value. Press it to clear your value, so the
+model's own recommended value is used again.
 
 ### Reasoning Default: Think Mode
 

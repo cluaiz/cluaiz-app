@@ -209,6 +209,9 @@ export interface SettingSliderProps {
     value: number;
     onChange: (v: number) => void;
     formatValue?: (v: number) => string;
+    /** Shown as a small button next to the value, in the style of the VRAM buffer's Auto button */
+    onReset?: () => void;
+    resetLabel?: string;
 }
 
 export const SettingSlider = ({
@@ -219,7 +222,9 @@ export const SettingSlider = ({
     step = 1,
     value,
     onChange,
-    formatValue
+    formatValue,
+    onReset,
+    resetLabel = 'Reset'
 }: SettingSliderProps) => (
     <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] last:border-none group">
         <div className="flex items-center justify-between max-lg:gap-3 mb-3">
@@ -229,9 +234,20 @@ export const SettingSlider = ({
                     <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">{description}</span>
                 )}
             </div>
-            <span className="text-xs font-mono text-[var(--accent-color)] font-bold px-2 py-0.5 rounded bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20">
-                {formatValue ? formatValue(value) : value}
-            </span>
+            <div className="flex items-center gap-3 shrink-0">
+                <span className="text-xs font-mono text-[var(--accent-color)] font-bold px-2 py-0.5 rounded bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20">
+                    {formatValue ? formatValue(value) : value}
+                </span>
+                {onReset && (
+                    <button
+                        type="button"
+                        onClick={onReset}
+                        className="text-xs px-2.5 py-1 rounded border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer"
+                    >
+                        {resetLabel}
+                    </button>
+                )}
+            </div>
         </div>
         <ElasticSlider
             min={min}

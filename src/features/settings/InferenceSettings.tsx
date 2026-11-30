@@ -181,7 +181,10 @@ export function InferenceSettings() {
                                     step={item.step}
                                     value={val as number}
                                     onChange={(v) => updateGgufSampler(item.key as keyof GgufSamplers, v)}
-                                    formatValue={(v) => (item.step < 1 ? v.toFixed(2) : String(v))}
+                                    // Not set: the slider rests at its minimum, which is not the value used
+                                    formatValue={(v) => (saved == null ? 'Default' : item.step < 1 ? v.toFixed(2) : String(v))}
+                                    onReset={saved == null ? undefined : () => updateGgufSampler(item.key as keyof GgufSamplers, null)}
+                                    resetLabel="Model default"
                                 />
                             );
                         })}
