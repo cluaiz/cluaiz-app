@@ -132,15 +132,17 @@ export function CustomDropdown({
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
+                // Capture phase + preventDefault: only this menu closes, not the Settings window around it
+                e.preventDefault();
                 setIsOpen(false);
                 setSearchQuery('');
             }
         };
         if (isOpen) {
-            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keydown', handleKeyDown, true);
         }
         return () => {
-            document.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('keydown', handleKeyDown, true);
         };
     }, [isOpen]);
 

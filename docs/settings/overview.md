@@ -12,7 +12,8 @@ is saved. Every tab has its own page with every setting, what it does, which val
 
 1. Click the **gear** at the bottom of the icon rail on the left, or press **Ctrl + ,**.
 2. Click a tab in the menu on the left. The page on the right shows that tab.
-3. Close Settings with the **X** at the top or with **Esc**.
+3. Close Settings with the **X** at the top or with **Esc**. When a menu is open, the first **Esc** closes only
+   the menu.
 
 On a phone-width window Settings first shows only the menu. Tap a tab to open it and **Back** to return to the
 menu.

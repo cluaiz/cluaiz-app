@@ -79,6 +79,8 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Capture phase + preventDefault: only this menu closes, not the Settings window around it
+        event.preventDefault();
         setIsOpen(false);
         setActiveCategoryId(null);
       }
@@ -87,13 +89,13 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
     if (isOpen) {
       updateDropdownPosition();
       document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('keydown', handleKeyDown);
+      document.addEventListener('keydown', handleKeyDown, true);
       window.addEventListener('resize', updateDropdownPosition);
       window.addEventListener('scroll', updateDropdownPosition, true);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('resize', updateDropdownPosition);
       window.removeEventListener('scroll', updateDropdownPosition, true);
     };
