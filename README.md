@@ -20,12 +20,8 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center">
-  <img src=".github/media/cluaiz-app-tour-v2.gif" alt="Cluaiz App tour: the launch logo and the eight built-in themes, Qwen3 4B running locally on a laptop GPU answering with a picnic checklist, Gemini 3.1 Flash Lite in the cloud reading a Wikipedia page with the browser tool, the Library with filters, the API map with a live call, and every Settings tab" title="Cluaiz App tour" width="100%">
+  <img src=".github/media/cluaiz-app-tour-v2.gif" alt="Cluaiz App tour: the launch logo and the eight built-in themes, Qwen3 4B running locally on a laptop GPU answering with a picnic checklist, Gemini 3.1 Flash Lite in the cloud reading a Wikipedia page with the browser tool, the Library with filters, the API map with a live call, and every Settings tab. Screen recordings from 30 November 2026, default theme, real models; waiting time sped up, up to 50x while the local model works." title="Cluaiz App tour" width="100%">
 </p>
-
-<p align="center"><sub>
-Screen recordings from 30 November 2026, default theme, real models. Local and cloud models in the same App. Waiting time is sped up, up to 50x while the local model works.
-</sub></p>
 
 ## About the Cluaiz App
 
