@@ -148,7 +148,9 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
       if (isMounted) setInstalledLoading(false);
     });
     return () => { isMounted = false; };
-  }, [scope, installedRevision]);
+  // Also re-read when a download stops showing (it may have finished while the model page was closed, so no
+  // result reached installedChanged) and when Local is opened again.
+  }, [scope, installedRevision, Boolean(download), place]);
 
 
   const families = useMemo(() => {

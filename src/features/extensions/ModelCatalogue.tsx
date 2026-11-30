@@ -138,7 +138,14 @@ export function ModelCatalogue() {
     await download.cancel();
     await discard(target);
   };
-  useEffect(() => { if (download.result) installedChanged(); }, [download.result]);
+  /* Read the installed models again whenever a download stops being tracked: with a result, and also without one
+     (the Engine restarted or dropped the task, or it failed), since the model may be on disk anyway. Only a
+     result used to count, so a download that ended any other way left "Installed N" at the old number. */
+  const tracked = useRef(downloading);
+  useEffect(() => {
+    if (tracked.current && !downloading) installedChanged();
+    tracked.current = downloading;
+  }, [downloading]);
   /* The Download button is the only progress shown: an ended download is forgotten, a failed one says why */
   useEffect(() => {
     if (download.busy || download.cancelling) return;

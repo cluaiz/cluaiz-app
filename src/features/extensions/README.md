@@ -1,3 +1,12 @@
+**Installed count refresh.** `ModelCatalogue` reads the installed models again (its own list and, through
+`modelDownloadStore.installedChanged`, the sidebar's "Installed N") whenever a download stops being tracked,
+not only when the task returns a result. `ToolkitSidebar` also reads them again when the shared download entry
+goes away and when Local or Cloud is chosen. Before, only a result counted: a download that finished while the
+model page was closed (for example while Cloud was open) left "Installed N" at the old number until a reload.
+Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine (port 8012, its own
+`CLUAIZ_HOME`). Downloading with Cloud open, then going back to Local: the count stayed at 1 before this change
+(the Engine listed 2) and shows 2 after it. The Engine-restart path was not run.
+
 # Extension workspace view host
 
 - **Purpose:** mount an App-owned bundled contribution inside the existing shell; optionally reuse the chat workspace alongside it.
@@ -279,6 +288,14 @@ the card with Files, and after Allow the page showed "3 of 3 allowed" and the
 notice "Internet, Engine methods allowed by your security mode".
 
 ## Download and install tracking
+
+**Installed count refresh.** `ModelCatalogue` reads the installed models again (its own list and, through
+`modelDownloadStore.installedChanged`, the sidebar's "Installed N") whenever a download stops being tracked,
+not only when the task returns a result. Before, only a result counted, so a download that ended any other way
+(the Engine restarted or dropped the task while the model was already on disk) left the old number until a
+reload. Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine (port 8012, own
+`CLUAIZ_HOME`): the count went from 1 to 2 when the download finished, also after switching to Cloud during the
+download and back to Local. The Engine-restart path itself was not run.
 
 `useCatalogueTask` and `CatalogueTaskStatus` share the existing CEP task owner.
 They keep one local receipt per Engine protocol/host/port and model/tool domain:
