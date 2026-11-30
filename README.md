@@ -21,7 +21,7 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center">
-  <img src=".github/media/app-demo.gif" alt="A tour of the Cluaiz App: themes, a chat with a local model, the API explorer, the Toolkit, Settings and the phone layout" width="100%">
+  <img src=".github/media/app-tour.gif" alt="Cluaiz App tour: launch logo, a chat with a local model, browsing and installing a model, colour themes, Settings, the Toolkit and the API explorer" title="Cluaiz App tour" width="100%">
 </p>
 
 <p align="center"><sub>
