@@ -100,16 +100,15 @@ not drawn.
   clock, at the strength you set. Outside those hours the App looks normal.
 - The tint makes colours warmer. Turn it off before you judge colours in an image or a chart.
 
-## Dashboard glow tint
+## App background tint
 
-![Dragging Dashboard glow tint from 0 to 50 and then 100 percent so the backgrounds take on the indigo accent, closing Settings to see the chat, then pressing None](../assets/themes/theme-glow.gif "Dashboard glow tint mixes the accent into the backgrounds")
+![Dragging the background tint slider (then named Dashboard glow tint) from 0 to 50 and then 100 percent so the backgrounds take on the indigo accent, closing Settings to see the chat, then pressing None](../assets/themes/theme-glow.gif "App background tint mixes the accent into the backgrounds")
 
-**Dashboard glow tint** mixes a little of the accent colour into the App's background and border colours. 0%
+**App background tint** (called Dashboard glow tint in older App versions) mixes a little of the accent colour into the App's background and border colours. 0%
 (**None**) keeps the theme's own colours. Higher values tint the panels, the sidebar and the borders more and
 more with the accent. A new install starts at 15%.
 
-Despite the name, the tint is not limited to the start screen: it changes the background colours of the whole
-App. If text looks hard to read after a strong tint, set it back with **None**.
+If text looks hard to read after a strong tint, set it back with **None**.
 
 ## Common problems
 

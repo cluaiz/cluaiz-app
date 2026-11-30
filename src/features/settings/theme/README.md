@@ -1,6 +1,6 @@
 # Settings > Theme
 
-The Theme tab of Settings: theme, accent, code block colours, night light and glow (all in the Appearance Theme card), font, text size, panel style, density, zoom,
+The Theme tab of Settings: theme, accent, code block colours, night light and App background tint (all in the Appearance Theme card), font, text size, panel style, density, zoom,
 reduce motion, and borders and contrast.
 
 ## Files

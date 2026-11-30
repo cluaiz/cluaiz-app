@@ -154,8 +154,8 @@ export function ThemeSettings() {
                     )}
                     <ThemeRow
                         icon={Sparkles}
-                        title="Dashboard glow tint"
-                        description="Strength of the soft background glow on the dashboard."
+                        title="App background tint"
+                        description="Mixes the accent colour into the backgrounds and borders of the whole App."
                         control={<><ValueBadge>{bgGlowOpacity}%</ValueBadge><ResetChip label="None" active={bgGlowOpacity === 0} onClick={() => setBgGlowOpacity(0)} /></>}
                     >
                         <ElasticSlider min={0} max={100} step={1} value={bgGlowOpacity} onChange={setBgGlowOpacity} />
