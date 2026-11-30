@@ -21,11 +21,11 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center">
-  <img src=".github/media/app-tour.gif" alt="Cluaiz App tour: the launch logo and the eight built-in themes and four panel styles, then Gemini 3.1 Flash Lite writing a small Python to-do app into a real folder, researching llama.cpp, Ollama and vLLM with the browser tool and saving a report, a PDF upload and the Library, the API map and list with a live call to Qwen3 30B A3B on a cloud L4 GPU, and every Settings tab" title="Cluaiz App tour" width="100%">
+  <img src=".github/media/app-tour.gif" alt="Cluaiz App tour: the launch logo and the eight built-in themes, Qwen3 4B running locally on a laptop GPU writing a picnic checklist, Gemini 3.1 Flash Lite in the cloud reading a Wikipedia page with the browser tool, the Library with filters, the API map with a live call, and every Settings tab" title="Cluaiz App tour" width="100%">
 </p>
 
 <p align="center"><sub>
-Screen recordings from 30 November 2026, development build, default theme, real models and real files. Waiting time is sped up 2.5x to 8x.
+Screen recordings from 30 November 2026, development build, default theme, real models and real files. Local and cloud models in the same App. Waiting time is sped up, up to 50x while the local model works.
 </sub></p>
 
 > [!WARNING]
