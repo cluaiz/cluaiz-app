@@ -157,7 +157,7 @@ export function ChatHistorySettings() {
                 <SettingItem
                     icon={History}
                     label="Save chat history"
-                    description="Keep chats on this device so they appear in the sidebar after a restart."
+                    description="Save new chats in the Engine (its data/chats folder) so they appear in the sidebar after a restart."
                     dynamicDescription={prefs.saveHistory
                         ? `${saved.length} saved chats · ${archived.length} archived`
                         : 'New chats start in Private Mode and are never saved'}

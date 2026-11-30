@@ -13,7 +13,8 @@ what to choose, and what cannot be undone.
 
 ### Save chat history
 
-On (default): every new chat is saved, so it is in the chat list after a restart. The line under the switch
+On (default): every new chat is saved in the Engine (the `data/chats` folder of its workspace), so it is in the
+chat list after a restart. The line under the switch
 counts your saved and archived chats.
 
 Off: new chats start in [Private Mode](../chat/chat.md) and are never saved. Chats you already have stay. Turn it
