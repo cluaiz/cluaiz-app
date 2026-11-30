@@ -21,12 +21,12 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center">
-  <img src=".github/media/app-tour.gif" alt="Cluaiz App intro: the launch logo, then the eight built-in colour themes picked one by one in Settings, then the four panel styles Flat, Floating, Islands and Bordered" title="Cluaiz App intro" width="100%">
+  <img src=".github/media/app-tour.gif" alt="Cluaiz App tour: the launch logo and the eight built-in themes and four panel styles, then Gemini 3.1 Flash Lite writing a small Python to-do app into a real folder, researching llama.cpp, Ollama and vLLM with the browser tool and saving a report, a PDF upload and the Library, the API map and list with a live call to Qwen3 30B A3B on a cloud L4 GPU, and every Settings tab" title="Cluaiz App tour" width="100%">
 </p>
 
 <p align="center"><sub>
-Recorded on 30 November 2026 from the development build. Every theme and layout is picked by clicking in
-Settings. <a href=".github/media/app-tour.mp4">Video (MP4, 14 seconds)</a>.
+Raw screen recordings from 30 November 2026, development build, default theme, real models and real files.
+<a href=".github/media/app-tour.mp4">Video (MP4, 6 minutes)</a>.
 </sub></p>
 
 > [!WARNING]
