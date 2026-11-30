@@ -21,13 +21,12 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
 </p>
 
 <p align="center">
-  <img src=".github/media/app-product-tour.gif" alt="Cluaiz App tour: the launch logo, four panel styles in dark and light colour themes, a new chat where Qwen3 30B A3B on a cloud L4 GPU searches the web, Gemini 3.1 Flash Lite using the browser tool, Gemma 4 31B reading a PDF and a photo, chat search and the Library, the API explorer with a live call, every Toolkit section, and every Settings tab" title="Cluaiz App product tour" width="100%">
+  <img src=".github/media/app-intro.gif" alt="Cluaiz App intro: the launch logo, then the eight built-in colour themes picked one by one in Settings, then the four panel styles Flat, Floating, Islands and Bordered" title="Cluaiz App intro" width="100%">
 </p>
 
 <p align="center"><sub>
-Recorded on 30 November 2026 from the development build with real Engines and real models: Qwen3 30B A3B and
-Gemma 4 31B on a cloud NVIDIA L4 GPU, and Gemini 3.1 Flash Lite through the Gemini API. Model loading is cut and
-waits for answers are sped up. <a href=".github/media/app-product-tour.mp4">Full video (MP4, 2 minutes)</a>.
+Recorded on 30 November 2026 from the development build. Every theme and layout is picked by clicking in
+Settings. <a href=".github/media/app-intro.mp4">Video (MP4, 14 seconds)</a>.
 </sub></p>
 
 > [!WARNING]
