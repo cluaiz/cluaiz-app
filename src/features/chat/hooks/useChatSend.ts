@@ -317,7 +317,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                 const reasoning = typeof chunk === 'object' ? chunk.reasoning : undefined;
                 const content = typeof chunk === 'object' ? chunk.content : chunk;
                 if (!reasoning && !content) return;
-                recordToken();
+                recordToken(`${reasoning || ''}${content || ''}`);
                 setProcessing(null);
                 // Ensure any in-progress load card closes immediately once tokens/thinking begin
                 updateAssistant(message => {

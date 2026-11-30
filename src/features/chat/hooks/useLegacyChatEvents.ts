@@ -69,10 +69,9 @@ export function useLegacyChatEvents(enabled: boolean, launchOnStartup: boolean, 
                     return;
                 }
 
-                recordToken();
-
                 const reasoning = typeof chunk === 'object' ? chunk.reasoning : undefined;
                 const content = typeof chunk === 'object' ? chunk.content : chunk;
+                recordToken(`${reasoning || ''}${typeof content === 'string' ? content : ''}`);
 
                 const session = store.sessions[store.activeSessionId];
                 const lastMsg = session?.messages[session.messages.length - 1];

@@ -75,6 +75,9 @@ export function useChatTelemetry() {
     const tokenCount = useRef<number>(0);
     const pendingTokensRef = useRef<number>(0);
     const lastUiUpdateRef = useRef<number>(0);
+    // Time spent waiting for tools (no tokens are produced then); kept out of the TPS time base.
+    const toolWaitStartRef = useRef<number | null>(null);
+    const toolWaitMsRef = useRef<number>(0);
 
     const catalogRef = useRef<{ skill: ComponentTelemetryItem[]; plugin: ComponentTelemetryItem[]; mcp: ComponentTelemetryItem[] }>({
         skill: [],
@@ -286,6 +289,9 @@ export function useChatTelemetry() {
         status: 'running' | 'completed' | 'failed' = 'completed',
         categoryHint?: string
     ) => {
+        if (status === 'running' && firstTokenTime.current !== null && toolWaitStartRef.current === null) {
+            toolWaitStartRef.current = performance.now();
+        }
         const targetCategoryName = resolveCategory(toolName, categoryHint);
         const catList = targetCategoryName === 'skills' 
             ? catalogRef.current.skill 
@@ -474,6 +480,8 @@ export function useChatTelemetry() {
         tokenCount.current = 0;
         pendingTokensRef.current = 0;
         lastUiUpdateRef.current = 0;
+        toolWaitStartRef.current = null;
+        toolWaitMsRef.current = 0;
         setLiveStats({
             tps: '0.00',
             ttft: '0.00',
@@ -483,10 +491,18 @@ export function useChatTelemetry() {
         });
     }, []);
 
-    const recordToken = useCallback(() => {
+    // One stream chunk is not one token: cloud providers send many tokens per chunk, so counting
+    // chunks made Gemini look like 13 tokens/s. A chunk of up to 8 characters counts as one token
+    // (the Engine streams one token per chunk); a longer chunk is estimated at 4 characters per token.
+    const recordToken = useCallback((text?: string) => {
         const now = performance.now();
-        tokenCount.current += 1;
-        pendingTokensRef.current += 1;
+        if (toolWaitStartRef.current !== null) {
+            toolWaitMsRef.current += now - toolWaitStartRef.current;
+            toolWaitStartRef.current = null;
+        }
+        const n = text && text.length > 8 ? Math.ceil(text.length / 4) : 1;
+        tokenCount.current += n;
+        pendingTokensRef.current += n;
 
         if (firstTokenTime.current === null) {
             firstTokenTime.current = now;
@@ -502,7 +518,7 @@ export function useChatTelemetry() {
             const elapsedSec = ((now - streamStartTime.current) / 1000).toFixed(2);
             
             let tps = '0.00';
-            const genElapsed = (now - (firstTokenTime.current || now)) / 1000;
+            const genElapsed = (now - (firstTokenTime.current || now) - toolWaitMsRef.current) / 1000;
             if (genElapsed > 0.05) {
                 tps = (tokenCount.current / genElapsed).toFixed(2);
             }
@@ -547,7 +563,7 @@ export function useChatTelemetry() {
         const ttftSec = firstTokenTime.current ? ((firstTokenTime.current - streamStartTime.current) / 1000).toFixed(2) : '0.00';
         const elapsedSec = ((now - streamStartTime.current) / 1000).toFixed(2);
         let tps = '0.00';
-        const genElapsed = (now - (firstTokenTime.current || now)) / 1000;
+        const genElapsed = (now - (firstTokenTime.current || now) - toolWaitMsRef.current) / 1000;
         if (genElapsed > 0.05) {
             tps = (tokenCount.current / genElapsed).toFixed(2);
         }
