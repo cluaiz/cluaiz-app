@@ -1,6 +1,6 @@
 ## Cluaiz App 0.1.0 (first release)
 
-**423 commits** from [`127a062`](https://github.com/cluaiz/cluaiz-app/commit/127a062) (2026-06-13) to [`a965095`](https://github.com/cluaiz/cluaiz-app/commit/a965095) (2026-11-30). Every commit is listed below; click a hash to open it on GitHub.
+**425 commits** from [`127a062`](https://github.com/cluaiz/cluaiz-app/commit/127a062) (2026-06-13) to [`e209990`](https://github.com/cluaiz/cluaiz-app/commit/e209990) (2026-11-30). Every commit is listed below; click a hash to open it on GitHub.
 
 [Changelog](https://github.com/cluaiz/cluaiz-app/blob/main/CHANGELOG.md) · [All commits](https://github.com/cluaiz/cluaiz-app/commits/main)
 
@@ -11,9 +11,9 @@
 | New features | 166 |
 | Fixes | 143 |
 | Refactors, build, CI and cleanup | 34 |
-| Docs | 72 |
+| Docs | 74 |
 | Tests | 8 |
-| **Total** | **423** |
+| **Total** | **425** |
 
 ### Areas
 
@@ -30,7 +30,7 @@
 | [Layout, navigation and UI](#layout-navigation-and-ui) | 23 | 18 | 9 |
 | [Desktop, Engine link and release](#desktop-engine-link-and-release) | 12 | 11 | 7 |
 | [Other](#other) | 0 | 0 | 5 |
-| [Docs](#docs) | | | 72 |
+| [Docs](#docs) | | | 74 |
 | [Tests](#tests) | | | 8 |
 
 ### Chat
@@ -566,6 +566,11 @@
 - Clarify GGUF SSE, retention and inline reference limits · [`3bb14ce`](https://github.com/cluaiz/cluaiz-app/commit/3bb14ce) · 2026-10-19
 - Sync native tempo and progressive audio contract · [`d7eb984`](https://github.com/cluaiz/cluaiz-app/commit/d7eb984) · 2026-10-20
 
+**release** (2)
+
+- The Engine installer waits 30 seconds for the App question · [`21952de`](https://github.com/cluaiz/cluaiz-app/commit/21952de) · 2026-11-29
+- App 0.1.0 release notes with every commit, and CHANGELOG.md · [`575fb65`](https://github.com/cluaiz/cluaiz-app/commit/575fb65) · 2026-11-30
+
 **api/explorer** (1)
 
 - Note the experimental flag on installed models · [`95a4b13`](https://github.com/cluaiz/cluaiz-app/commit/95a4b13) · 2026-10-19
@@ -582,10 +587,6 @@
 
 - Explain installation and launch modes · [`a7e9f9b`](https://github.com/cluaiz/cluaiz-app/commit/a7e9f9b) · 2026-11-27
 
-**release** (1)
-
-- The Engine installer waits 30 seconds for the App question · [`21952de`](https://github.com/cluaiz/cluaiz-app/commit/21952de) · 2026-11-29
-
 **structure** (1)
 
 - Move the App guide to docs/<section>/<page>.md with media in docs/assets/<section>/, like the Engine docs · [`137751a`](https://github.com/cluaiz/cluaiz-app/commit/137751a) · 2026-11-30
@@ -597,6 +598,10 @@
 **settings** (1)
 
 - One page per Settings tab with every setting checked against the code, and GIFs that scroll each tab and change its values · [`1263130`](https://github.com/cluaiz/cluaiz-app/commit/1263130) · 2026-11-30
+
+**contributing** (1)
+
+- How a change gets in; drop the pre-release and pull request notes elsewhere · [`e209990`](https://github.com/cluaiz/cluaiz-app/commit/e209990) · 2026-11-30
 
 ### Tests
 

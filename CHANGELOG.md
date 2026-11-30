@@ -2,11 +2,11 @@
 
 Every Cluaiz App release, newest first. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - 2026-11-29
+## [0.1.0] - 2026-11-30
 
-First release, 423 commits. [Release page](https://github.com/cluaiz/cluaiz-app/releases/tag/app-v0.1.0) · [Release notes](https://github.com/cluaiz/cluaiz-app/blob/app-v0.1.0/.github/release-notes.md) · [All commits](https://github.com/cluaiz/cluaiz-app/commits/main)
+First release, 425 commits. [Release page](https://github.com/cluaiz/cluaiz-app/releases/tag/app-v0.1.0) · [Release notes](https://github.com/cluaiz/cluaiz-app/blob/app-v0.1.0/.github/release-notes.md) · [All commits](https://github.com/cluaiz/cluaiz-app/commits/main)
 
-Commits: [`127a062`](https://github.com/cluaiz/cluaiz-app/commit/127a062) (2026-06-13) to [`a965095`](https://github.com/cluaiz/cluaiz-app/commit/a965095) (2026-11-30)
+Commits: [`127a062`](https://github.com/cluaiz/cluaiz-app/commit/127a062) (2026-06-13) to [`e209990`](https://github.com/cluaiz/cluaiz-app/commit/e209990) (2026-11-30)
 
 ### Included
 
