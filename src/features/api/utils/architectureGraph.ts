@@ -70,7 +70,7 @@ const copy: Record<string, Copy> = {
         purpose: 'A separate layer that runs saved flows on a trigger. Its steps call the same Engine methods, tools and models as any other client.',
         input: 'A flow file, a trigger (time, file, webhook, event or call) or a deliberate flows.run request.', output: 'Run records, step results or validation problems.',
         state: 'Flow files and run journals belong to Automation; tasks and approvals stay with the Engine.', model: 'Only ask and agent steps use a model.',
-        caution: 'Automation is a draft and its methods may change before a release. Browsing does not save or run a flow.' },
+        caution: 'Browsing does not save or run a flow.' },
     runtime: { title: 'Model & runtime', subtitle: 'Compatible GGUF / ONNX execution', lane: 'runtime',
         purpose: 'The runtime processes prepared input. A capable model may request a tool; the Engine executes it and feeds the result back for the next step.',
         input: 'Prepared context, compatible model data and tool results.', output: 'Generated output or a structured tool request.',

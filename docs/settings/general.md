@@ -1,5 +1,5 @@
 <!-- name: General settings in the Cluaiz App
-description: What every setting in Settings > General of the Cluaiz App does: launch on startup, run in background, connection protocol, API port, API host, temporary media cleanup and Clean Now, with what to choose and what to avoid. -->
+description: What every setting in Settings > General of the Cluaiz App does: run in background, connection protocol, API port, API host, temporary media and Clean Now, with what to choose and what to avoid. -->
 
 # General settings in the Cluaiz App
 
@@ -7,15 +7,9 @@ description: What every setting in Settings > General of the Cluaiz App does: la
 temporary files the Engine keeps. This page explains every setting on the tab, which value to choose, and what
 happens after you change it.
 
-![Scrolling through Settings > General: opening the Connection Protocol and API Host menus, setting Cleanup Policy to 7 days and back to Immediate, then pressing Clean Now](../assets/settings/settings-general.gif "Settings > General in the Cluaiz App")
+![Scrolling through Settings > General: opening the Connection Protocol and API Host menus, then pressing Clean Now](../assets/settings/settings-general.gif "Settings > General in the Cluaiz App")
 
 ## Login & Startup
-
-### Launch on startup
-
-Not available in this version. The switch is shown turned off and cannot be changed, because the App cannot yet
-register itself to start with your computer. Start the App yourself, or start the Engine with your system's own
-startup tools.
 
 ### Run in background
 
@@ -81,13 +75,6 @@ another device, and then turn on API authentication.
 
 The Engine keeps temporary files in a `temp_media` folder: images and files downloaded from a link you sent,
 generated charts and similar files that a model has read.
-
-### Cleanup Policy
-
-The menu is greyed out and marked **Not available yet**. In this version the Engine saves a cleanup choice
-(**Immediate**, **1 day**, **7 days**, **30 days** or **Manual**) but has no code that deletes files on that
-schedule, so the App no longer lets you pick one. The row shows the choice the Engine has saved. Use
-**Clean Now** to free the space.
 
 ### Current Usage and Clean Now
 

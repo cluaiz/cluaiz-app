@@ -73,7 +73,7 @@ export const RequestHeader: React.FC = () => {
         const p = methodPath(activeEndpoint.path);
         const local = getFilteredModelsForEndpoint(activeEndpoint.path, installedModels, reqBody).map(m => ({
             id: m.id,
-            label: `${m.id}${m.experimental ? ' (Experimental)' : ''}${p.includes('/ingest') ? (isEmbeddingModel(m) ? ' · embedding vectors' : ' · text from images/documents') : ''}`,
+            label: `${m.id}${p.includes('/ingest') ? (isEmbeddingModel(m) ? ' · embedding vectors' : ' · text from images/documents') : ''}`,
         }));
         const cloudKind = p.includes('/chat') || p.includes('/completion') ? 'chat'
             : p.includes('/embedding') ? 'embedding'

@@ -7,7 +7,7 @@ This guide explains the Cluaiz App for everyday users: what the App is, how to i
 setting, with what each one does, how to use it, the mistakes to avoid and the limits you should know. Each
 feature has a short animated picture (GIF) recorded from the real App.
 
-The App is in development and has not been released yet. Screens can change between versions. The GIFs were
+The GIFs were
 recorded on 29 and 30 November 2026 from the development build in a browser window, with a real Engine and small
 models on a laptop. The desktop window looks the same, plus a title bar. The theme GIFs are in colour so you can
 see each theme; the other GIFs are greyscale.
@@ -55,7 +55,6 @@ Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?"
 | [Change the theme](../themes/themes.md) | The 8 themes in colour, accent colours, match system theme, code colours, night light, glow |
 | [Text size and layout](../themes/text-and-layout.md) | Font, text size, panel styles, shades, density, zoom, reduce motion, borders, sidebar, tablet and phone widths |
 | [Common problems](../help/common-problems.md) | The App cannot connect, no model shows, slow answers, the theme changed and other frequent questions |
-| [Not available yet](../status/not-yet-available.md) | Automation (workflows), the code workspace with "Ask AI" on a selection, the notebook |
 
 ## Words used in this guide
 

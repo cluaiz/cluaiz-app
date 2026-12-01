@@ -1,4 +1,4 @@
-name: App pre-release
+name: App release
 
 on:
   push:
@@ -56,9 +56,9 @@ jobs:
           args: ${{ matrix.args }}
           tagName: ${{ github.ref_name }}
           releaseName: Cluaiz App ${{ github.ref_name }}
-          prerelease: true
+          prerelease: false
           releaseDraft: false
-          releaseBody: Cluaiz App pre-release. The full notes and SHA256SUMS.txt are added when every system has built.
+          releaseBody: Cluaiz App. The full notes and SHA256SUMS.txt are added when every system has built.
 
   # The Engine installer checks the App file it downloads against SHA256SUMS.txt and keeps that hash,
   # so a rebuilt release with the same version is installed again. Runs once, after every system built.

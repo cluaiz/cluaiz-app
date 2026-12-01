@@ -251,14 +251,6 @@ export function GeneralSettings() {
 
             {/* Login & Startup */}
             <SettingSection title="Login & Startup">
-                <SettingItem
-                    label="Launch on startup"
-                    description="Not available yet. The App cannot register itself to start with your computer in this version."
-                    toggle
-                    active={false}
-                    disabled
-                    onToggle={() => {}}
-                />
                 <DesktopBackgroundSetting />
             </SettingSection>
 
@@ -333,21 +325,6 @@ export function GeneralSettings() {
 
             {/* Temp Media & Storage */}
             <SettingSection title="Temp Media & Storage">
-                <SettingItem
-                    label="Cleanup Policy"
-                    description="Not available yet. The Engine saves this choice but does not delete files on a schedule in this version. Use Clean Now below to delete temporary files."
-                    dynamicDescription={`Saved choice: ${cleanupPolicy}`}
-                    disabled
-                    select={[
-                        { value: 'Immediate', label: 'Immediate (After Parse)' },
-                        { value: '1_Day', label: 'Older than 1 Day' },
-                        { value: '7_Days', label: 'Older than 7 Days' },
-                        { value: '30_Days', label: 'Older than 30 Days' },
-                        { value: 'Manual', label: 'Manual' }
-                    ]}
-                    value={cleanupPolicy}
-                    onChange={() => {}}
-                />
                 <div className="flex items-center justify-between p-6 hover:bg-[var(--text-primary)]/5 transition-all border-b border-[var(--border-color)] last:border-none">
                     <div className="flex flex-col max-w-sm">
                         <span className="text-sm font-bold text-[var(--text-primary)]">Current Usage</span>

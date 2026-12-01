@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The App is in development and has no release yet. Security fixes go to `main`.
+Security fixes go to `main` and to the next App release.
 
 ## Reporting a vulnerability
 

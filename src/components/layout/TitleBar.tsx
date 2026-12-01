@@ -95,10 +95,6 @@ export function TitleBar() {
                     <span className="text-xs font-bold text-[var(--text-primary)] tracking-widest">
                         Cluaiz
                     </span>
-                    {/* App 0.1.x is a pre-release; "Alpha" comes with 0.2.0 and "Beta" with 0.3.0. */}
-                    <span className="ml-1 text-px-7 leading-none font-medium text-[var(--text-muted)] opacity-70">
-                        Preview
-                    </span>
                 </span>
             </div>
 

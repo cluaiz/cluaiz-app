@@ -168,11 +168,6 @@
             "slug": "common-problems",
             "title": "Common problems",
             "file_path": "docs/help/common-problems.md"
-          },
-          {
-            "slug": "not-yet-available",
-            "title": "Not available yet",
-            "file_path": "docs/status/not-yet-available.md"
           }
         ]
       }

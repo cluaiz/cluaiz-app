@@ -1,4 +1,4 @@
-## Cluaiz App 0.1.0 (pre-release)
+## Cluaiz App 0.1.0
 
 **[Full release notes, every commit](https://github.com/cluaiz/cluaiz-app/blob/app-v0.1.0/.github/release-notes.md)** · [Changelog](https://github.com/cluaiz/cluaiz-app/blob/main/CHANGELOG.md) · [All commits](https://github.com/cluaiz/cluaiz-app/commits/app-v0.1.0)
 
