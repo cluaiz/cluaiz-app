@@ -158,7 +158,8 @@ test('real Explorer components render native model selection and the payload-typ
     const React = require('react');
     const {renderToStaticMarkup} = require('react-dom/server');
     const common = {react:React, 'react/jsx-runtime':require('react/jsx-runtime'),
-        'lucide-react':require('lucide-react')};
+        'lucide-react':require('lucide-react'), '../../animate-ui/icons':{Icons:require('lucide-react')},
+        '../../../components/animate-ui/icons':{Icons:require('lucide-react')}};
     const input = load('src/components/ui/Input.tsx', common);
     const {CustomDropdown} = load('src/components/ui/dropdown/CustomDropdown.tsx', {
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
@@ -177,6 +178,8 @@ test('real Explorer components render native model selection and the payload-typ
         '../services/apiTransport':{executeApiRequest:()=>{}},'../utils/modelFilter':filter,
         '../../../api/engine/audio/audio.api':{audioApi:{voiceCatalog:async()=>({data:[]})}},
         '../utils/requestPayload':payloadHelpers,
+        '../../../store/cloud/useProvidersStore':{providerModelsOfKind:()=>[],useProvidersStore:()=>[]},
+        './ApiModelPicker':{ApiModelPicker:({extras})=>React.createElement('div',null,extras.map(item=>item.label))},
     });
     assert.match(renderToStaticMarkup(React.createElement(RequestHeader)),/Native extraction \(no model\)/);
     const {RequestTabs} = load('src/features/api/components/RequestTabs.tsx', {
@@ -270,7 +273,7 @@ test('Explorer loads the generated catalog once and both views project every doc
     });
     await store.getState().loadApiData();
     assert.deepEqual(fetched,['/data/api-catalog.json']);
-    const {catalogPillars} = load('src/features/api/utils/catalogGroups.ts', {'lucide-react':require('lucide-react')});
+    const {catalogPillars} = load('src/features/api/utils/catalogGroups.ts', {'../../../components/animate-ui/icons':{Icons:require('lucide-react')}});
     const original = JSON.stringify(store.getState().apiData);
     const pillars = catalogPillars(store.getState().apiData);
     assert.equal(pillars.length,new Set(catalog.map(group => group.category)).size);

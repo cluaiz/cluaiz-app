@@ -110,13 +110,17 @@ const LottieInner: React.FC<{
     useEffect(() => {
         if (!shouldAutoplay || !lottieRef.current || initialPlayedRef.current) return;
         initialPlayedRef.current = true;
-        lottieRef.current?.goToAndPlay?.(0, true);
+        // lottie-react 3 has no goToAndPlay: stop() returns to frame 0, play() runs it once
+        lottieRef.current?.stop?.();
+        lottieRef.current?.play?.();
     }, [shouldAutoplay]);
 
     const handleMouseEnter = () => {
         if (!playOnHover) return;
         setIsHovered(true);
-        lottieRef.current?.goToAndPlay?.(0, true);
+        // lottie-react 3 has no goToAndPlay: stop() returns to frame 0, play() runs it once
+        lottieRef.current?.stop?.();
+        lottieRef.current?.play?.();
     };
 
     const handleMouseLeave = () => {

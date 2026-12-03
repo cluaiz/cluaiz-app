@@ -1,0 +1,100 @@
+.work-folder-preview {
+    --folder-color: color-mix(in srgb, var(--accent-color) 65%, var(--bg-tertiary));
+    position: relative;
+    padding-bottom: 1.25rem;
+}
+
+.work-folder-count {
+    position: absolute;
+    bottom: 0;
+    opacity: 0;
+}
+
+.group:is(:hover, :focus-within) .work-folder-count {
+    opacity: 1;
+}
+
+.work-folder-art {
+    width: 7rem;
+    height: 5.5rem;
+    position: relative;
+    perspective: 14rem;
+}
+
+.work-preview-compact .work-folder-preview { height: 6rem; }
+.work-preview-compact .work-folder-art { transform: scale(0.78); transform-origin: bottom; }
+.work-preview-compact .work-folder-art { margin-top: -1rem; }
+
+.work-folder-back, .work-folder-flap {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 0.45rem;
+}
+
+.work-folder-back {
+    background: var(--folder-color);
+}
+
+.work-folder-back::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 12%;
+    width: 40%;
+    height: 0.65rem;
+    border-radius: 0.45rem 0.65rem 0 0;
+    background: inherit;
+}
+
+.work-folder-papers {
+    position: absolute;
+    inset: 0.35rem 0.35rem auto;
+    opacity: 0;
+    transition: opacity 180ms ease;
+}
+
+.work-folder-paper {
+    position: absolute;
+    width: 72%;
+    left: 14%;
+    height: 4rem;
+    overflow: hidden;
+    border-radius: 0.3rem;
+    color: var(--text-primary);
+    font-size: 0.625rem;
+    transform: translateY(1rem);
+    transition: transform 240ms ease;
+    transition-delay: calc((var(--sheet) + 1.5) * 28ms);
+}
+
+.work-folder-summary {
+    --sheet: 0;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    font-size: 0.7rem;
+}
+
+.work-folder-flap {
+    top: 30%;
+    background: color-mix(in srgb, var(--folder-color) 84%, var(--text-primary));
+    transform-origin: bottom;
+    transition: transform 200ms ease;
+}
+
+.group:is(:hover, :focus-within) .work-folder-flap {
+    transform: rotateX(-64deg);
+}
+
+.group:is(:hover, :focus-within) .work-folder-papers {
+    opacity: 1;
+}
+
+.group:is(:hover, :focus-within) .work-folder-paper {
+    transform: translateX(calc(var(--sheet) * 42%)) translateY(calc(-0.8rem + var(--sheet) * 0.15rem))
+        rotate(calc(var(--sheet) * 9deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .work-folder-flap, .work-folder-papers, .work-folder-paper { transition: none; }
+}

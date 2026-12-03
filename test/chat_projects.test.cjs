@@ -42,16 +42,24 @@ test('chat projects store creates, updates, attaches resources, and builds promp
     const afterCreate = useChatProjectsStore.getState();
     assert.equal(afterCreate.isCreatingProject, false);
     assert.equal(afterCreate.activeProjectId, created.id);
-    assert.equal(afterCreate.projectPaneOpen, true);
+    assert.equal(afterCreate.projectHomeOpen, true);
+    assert.equal(afterCreate.projectPaneOpen, false);
+    store.openProject(created.id, false);
+    store.setProjectPaneOpen(true);
+    assert.equal(useChatProjectsStore.getState().projectHomeOpen, false);
     assert.equal(created.iconName, 'Cpu');
     assert.equal(created.attachments.length, 2);
 
     // 2. Context builder exposes instructions + text files + multimodal parts
-    const ctx = buildProjectContextParts(afterCreate.projects[created.id]);
+    const project = afterCreate.projects[created.id];
+    assert.equal(buildProjectContextParts(project).attachmentParts.length, 0);
+    assert.equal(buildProjectContextParts(project, ['att_2']).attachmentParts.length, 1);
+    const ctx = buildProjectContextParts(project, ['att_1', 'att_2']);
     assert.ok(ctx.systemPrefix.includes('[Project Instructions — "Rust Engine Research"]'));
-    assert.ok(ctx.systemPrefix.includes('[Project File: notes.md]'));
-    assert.equal(ctx.attachmentParts.length, 1);
-    assert.equal(ctx.attachmentParts[0].type, 'image_url');
+    assert.ok(!ctx.systemPrefix.includes('120 TPS'));
+    assert.ok(ctx.attachmentParts[0].text.includes('notes.md'));
+    assert.equal(ctx.attachmentParts.length, 2);
+    assert.equal(ctx.attachmentParts[1].type, 'image_url');
 
     // 3. Remove attachment and delete project cleanly
     afterCreate.removeAttachment(created.id, 'att_1');

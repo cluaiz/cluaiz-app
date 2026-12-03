@@ -20,7 +20,7 @@ interface Props {
 
 type TabKey = 'search' | 'map' | 'events' | 'grants';
 
-/** Inspects Engine conversation memory (`memory.*`): search, source item, chat map, event log, tool grants, and export. */
+/** Inspects Engine conversation memory (`sessions.*`): search, source item, chat map, event log, tool grants, and export. */
 export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = false, onOpenContextDiagnostics }: Props) {
   const conv = useConversationMemory({ open, chatId, privateChat });
   const [tab, setTab] = useState<TabKey>('search');
@@ -94,7 +94,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `cluaiz-chat-${exported.chat_id}.json`;
+      link.download = `cluaiz-chat-${exported.session_id}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -539,7 +539,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         )}
                       </div>
                       <p className="text-xs text-[var(--text-secondary)]">
-                        Tools granted temporary "remember in this chat" approval (`memory.grants`). Revoking forces the Engine to ask again before running the tool.
+                        Tools granted temporary "remember in this chat" approval (`sessions.grants`). Revoking forces the Engine to ask again before running the tool.
                       </p>
                       {confirmRevokeAll && (
                         <div className="flex items-center justify-between gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 text-xs">
@@ -608,11 +608,11 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         </Button>
                       </div>
                       <p className="text-xs text-[var(--text-secondary)]">
-                        Exports the Engine's verified <code>cluaiz-chat-export</code> (v1) event log and indexed cards for this chat. External attachment blobs, model weights, saved disk KV caches, and global notes are not included.
+                        Exports the Engine's verified <code>cluaiz-session-export</code> (v1) event log and indexed cards for this chat. External attachment blobs, model weights, saved disk KV caches, and global notes are not included.
                       </p>
                       {conv.lastExport && (
                         <div className="rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 text-xs" data-testid="conv-export-summary">
-                          Exported <code>{conv.lastExport.format}</code> v{conv.lastExport.version} for <code>{conv.lastExport.chat_id}</code>: {conv.lastExport.events.length} events and {conv.lastExport.cards.length} cards.
+                          Exported <code>{conv.lastExport.format}</code> v{conv.lastExport.version} for <code>{conv.lastExport.session_id}</code>: {conv.lastExport.events.length} events and {conv.lastExport.cards.length} cards.
                         </div>
                       )}
                     </div>

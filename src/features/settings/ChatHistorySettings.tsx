@@ -11,7 +11,6 @@ import { useSavedChatMemory } from './useSavedChatMemory';
 import { deleteSessionBatch } from '../../store/chat/deletion';
 import { toast } from '../../components/ui/toast';
 import { errorMessage } from '../../api/client/errors';
-import { AppChatImportSection } from './EngineMaintenance';
 const { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Pin, RotateCcw, Trash2, Layers } = AnimatedIcons;
 
 const PERIOD_LABELS: Record<number, string> = { 7: '7 days', 30: '30 days', 90: '3 months', 180: '6 months', 365: '1 year' };
@@ -157,7 +156,7 @@ export function ChatHistorySettings() {
                 <SettingItem
                     icon={History}
                     label="Save chat history"
-                    description="Save new chats in the Engine (its data/chats folder) so they appear in the sidebar after a restart."
+                    description="Save new chats in the Engine (the configured session store) so they appear in the sidebar after a restart."
                     dynamicDescription={prefs.saveHistory
                         ? `${saved.length} saved chats · ${archived.length} archived`
                         : 'New chats start in Private Mode and are never saved'}
@@ -284,7 +283,6 @@ export function ChatHistorySettings() {
                 </div>
             </SettingSection>
 
-            <AppChatImportSection />
 
             <SettingSection title="Archive">
                 <SettingItem

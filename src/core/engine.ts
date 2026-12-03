@@ -21,6 +21,7 @@ export const isNative = isTauri;
 export interface SendChatOptions {
     model?: string;
     session_id?: string;
+    project_id?: string;
     /** 'lite' for a private chat: the engine keeps nothing of it on disk (no chat memory) */
     temporary_chat?: 'lite' | 'strict';
     /** 'adaptive' keeps recent turns in the prompt and recalls older turns from the chat index */
@@ -212,6 +213,9 @@ export class cluaizEngine {
             }
             if (options?.session_id) {
                 payload.session_id = options.session_id;
+            }
+            if (options?.project_id) {
+                payload.project_id = options.project_id;
             }
             if (options?.temporary_chat) {
                 payload.temporary_chat = options.temporary_chat;

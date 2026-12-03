@@ -2,8 +2,6 @@ import { createRoot } from 'react-dom/client';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { isTauri } from '../../../src/api/client/ipc';
 import { useConnectionStore } from '../../../src/store/engine/useConnectionStore';
-import { chatStorageManager } from '../../../src/services/storage/ChatStorageManager';
-import { EngineFsChatStorageDriver } from '../../../src/services/storage/EngineFsChatStorageDriver';
 import { GuestWorkspaceHost } from '../../../src/features/extensions/GuestWorkspaceHost';
 import { readDeveloperDocument } from '../../../src/extensions/surfaces/document';
 import { ExtensionState, documentStateStorage } from '../../../src/extensions/storage';
@@ -11,7 +9,7 @@ import type { ExtensionCapability } from '../../../src/extensions/manifest';
 import { extensionServices } from '../../../src/extensions/services';
 import type { ExtensionServices } from '../../../src/extensions/sdk';
 import { http } from '../../../src/api/client/http';
-import { fsApi } from '../../../src/api/engine/fs/fs.api';
+import { chatRecordsApi } from '../../../src/api/engine/chat/chatHistory.api';
 import '../../../src/styles/index.css';
 
 // The real chat router updates history while creating/selecting a conversation.
@@ -54,7 +52,6 @@ async function until<T>(read: () => T | null | undefined, message: string, limit
 }
 // Same existing manager/driver as native-chat acceptance: keep all chat IO inside
 // this runner's disposable Engine home, not the user's default TauriFs data path.
-(chatStorageManager as unknown as { primaryDriver: EngineFsChatStorageDriver }).primaryDriver = new EngineFsChatStorageDriver();
 const fetchBrowser = window.fetch.bind(window);
 const allowed = new Set([location.origin, new URL(report).origin]);
 const blocked: string[] = [];
@@ -124,9 +121,8 @@ async function run() {
     assert(useChatStore.getState().activeSessionId === main, 'main chat selection unchanged');
     assert(useChatStore.getState().sessions[main].messages.length === 0, 'main chat messages unchanged');
     await until(() => !useChatStore.getState().streamingSessionId, 'owned stream finalization');
-    const disk = await fsApi.readFile({ path: `data/chats/${ready.id}/messages.jsonl` });
-    const rows = disk.content.trim().split('\n').map(line => JSON.parse(line));
-    assert(rows[1]?.text === ready.answer, 'actual model answer saved through the existing JSONL driver');
+    const { messages: rows } = await chatRecordsApi.messages(ready.id);
+    assert(rows[1]?.text === ready.answer, 'actual model answer saved through the Engine session API');
     if (!previous) {
         assert(ready.phase === 'created' && rows.length === 2, 'first guest run created exactly one real conversation turn');
         state.set('live.progress', { main, owned: ready.id, answer: ready.answer, instanceId: ready.instanceId });

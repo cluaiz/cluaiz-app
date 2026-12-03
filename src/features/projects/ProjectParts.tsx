@@ -11,13 +11,13 @@ import { useChatStore } from '../../store/chat/useChatStore';
 import type { ChatSession } from '../../store/chat/types';
 import { ProjectIconPicker } from './ProjectIcons';
 
-/** Non-archived, non-private chats of one project, pinned first, then newest. */
+/** Non-private chats of one project, pinned first, then newest. */
 export function useProjectChats(projectId: string | undefined): ChatSession[] {
     const sessions = useChatStore((s) => s.sessions);
     return useMemo(() => {
         if (!projectId) return [];
         return Object.values(sessions)
-            .filter((s) => !s.isIncognito && !s.archived && s.projectId === projectId)
+            .filter((s) => !s.isIncognito && s.projectId === projectId)
             .sort((a, b) => {
                 if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
                 if (a.pinned) return (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0);
@@ -87,7 +87,7 @@ export const ProjectHeaderIconButton: React.FC<{ title: string; onClick: () => v
  * Project header: icon (click to change), name and description (click to edit), a "..." menu with
  * rename, change icon, edit description and delete, then `actions` (close buttons) at the far right.
  */
-export const ProjectHeader: React.FC<{ project: ChatProject; compact?: boolean; actions?: React.ReactNode }> = ({ project, compact = false, actions }) => {
+export const ProjectHeader: React.FC<{ project: ChatProject; compact?: boolean; onInstructions(): void; actions?: React.ReactNode }> = ({ project, compact = false, onInstructions, actions }) => {
     const updateProject = useChatProjectsStore((s) => s.updateProject);
     const chatCount = useProjectChats(project.id).length;
     const [editing, setEditing] = useState<'name' | 'description' | null>(null);
@@ -102,7 +102,7 @@ export const ProjectHeader: React.FC<{ project: ChatProject; compact?: boolean; 
         if (value !== null && (field === 'description' || value)) updateProject(project.id, (prev) => ({ ...prev, [field]: value }));
         setEditing(null);
     };
-    const stats = `${chatCount} ${chatCount === 1 ? 'chat' : 'chats'} · ${project.attachments.length} ${project.attachments.length === 1 ? 'file' : 'files'}`;
+    const stats = `${chatCount} ${chatCount === 1 ? 'chat' : 'chats'}`;
     const menuItem = (label: string, icon: React.ReactNode, onClick: () => void, danger = false) => (
         <ActionDropdownItem danger={danger} icon={icon} onClick={() => { setMenuOpen(false); onClick(); }}>{label}</ActionDropdownItem>
     );
@@ -134,18 +134,12 @@ export const ProjectHeader: React.FC<{ project: ChatProject; compact?: boolean; 
                         <InlineTextEdit initial={project.description || ''} placeholder="What are you working on?" onDone={save('description')} />
                     </div>
                 ) : (
-                    <button
-                        type="button"
-                        onClick={() => setEditing('description')}
-                        className="block max-w-full truncate text-left text-xs mt-0.5 cursor-text text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                    >
-                        {!compact && (project.description?.trim() || <span className="text-[var(--text-muted)]">Add what you are working on</span>)}
-                        <span className="text-[var(--text-muted)]">{compact ? stats : ` · ${stats}`}</span>
-                    </button>
+                    <span className="block text-xs text-[var(--text-muted)]">{stats}</span>
                 )}
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+                {actions}
                 <Tooltip title="Project options" position="bottom">
                     <Button
                         ref={menuBtnRef}
@@ -163,10 +157,10 @@ export const ProjectHeader: React.FC<{ project: ChatProject; compact?: boolean; 
                 <ActionDropdown isOpen={menuOpen} onClose={() => setMenuOpen(false)} floating triggerRef={menuBtnRef} className="w-48">
                     {menuItem('Rename', <Icons.Pencil className="w-3.5 h-3.5" />, () => setEditing('name'))}
                     {menuItem('Change icon', <Icons.Smile className="w-3.5 h-3.5" />, () => setIconOpen(true))}
+                    {menuItem('Instructions', <Icons.ScrollText size={14} />, onInstructions)}
                     {menuItem('Edit description', <Icons.FileText className="w-3.5 h-3.5" />, () => setEditing('description'))}
                     {menuItem('Delete project', <Icons.Trash2 className="w-3.5 h-3.5" />, () => setConfirmDelete(true), true)}
                 </ActionDropdown>
-                {actions}
             </div>
             <DeleteProjectConfirm project={confirmDelete ? project : null} onDone={() => setConfirmDelete(false)} />
         </div>

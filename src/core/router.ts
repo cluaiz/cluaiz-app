@@ -12,6 +12,7 @@ import { extensionPath, parseExtensionPath, type ExtensionRoute } from '../exten
 export type SettingsTabId =
     | 'general'
     | 'chats'
+    | 'storage'
     | 'engine'
     | 'inference'
     | 'vector'
@@ -26,6 +27,7 @@ export type SettingsTabId =
 export const VALID_SETTINGS_TABS: SettingsTabId[] = [
     'general',
     'chats',
+    'storage',
     'engine',
     'inference',
     'vector',

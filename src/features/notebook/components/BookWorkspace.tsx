@@ -1,629 +1,163 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-import {
-    Notebook,
-    COVER_THEMES,
-    useNotebookStore,
-    NotebookSource,
-    NotebookSourceType
-} from '../../../store/notebook/useNotebookStore';
+import { Notebook, COVER_THEMES, useNotebookStore } from '../../../store/notebook/useNotebookStore';
+import { saveWorkFile } from '../../../store/notebook/workFiles';
 import { Button } from '../../../components/ui/Button';
-import { Tabs } from '../../../components/ui/Tabs';
-import { Tooltip } from '../../../components/ui/tooltip';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/Dialog';
-import { Input } from '../../../components/ui/Input';
-import { NotebookCard } from './NotebookCard';
-import { NotebookListRow } from './NotebookListRow';
-import { useChatStore } from '../../../store/chat/useChatStore';
-import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-const { BookOpen, FileText, Plus, FolderKanban, MessageSquare, Sparkles, Code2, UploadCloud, Eye, Copy, Check, Trash2, Layers, Bot, ExternalLink, ChevronRight, Edit3 } = AnimatedIcons;
+import { NotebookIcon } from './NotebookIcon';
+import { FolderGrid, ItemDialog } from './FolderGrid';
+import { DiskFolder } from '../disk/DiskFolder';
+import { PROJECT_DESCRIPTION_LIMIT } from '../description';
+import { updateWorkProject } from '../../../store/notebook/workProjects';
+import { toast } from '../../../components/ui/toast';
+import { errorText } from '../disk/diskApi';
+import { ProjectAgentPage } from './ProjectAgentPage';
+import { WorkProjectChats } from './WorkProjectChats';
+const { Bot, Edit3 } = AnimatedIcons;
 
-const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
-
-interface BookWorkspaceProps {
-    book: Notebook;
-}
-
-export const BookWorkspace: React.FC<BookWorkspaceProps> = ({ book }) => {
-    const {
-        getChildren,
-        setCurrentFolderId,
-        setActivePageId,
-        viewMode,
-        addSourceToItem,
-        removeSourceFromItem,
-        createItemChat,
-        updateItem,
-        createItem,
-    } = useNotebookStore();
-
-    const chatSessions = useChatStore((s) => s.sessions);
-    const children = getChildren(book.id);
-
-    const subBooks = children.filter((c) => c.itemType === 'book');
-    const pages = children.filter((c) => c.itemType === 'page');
-
-    const theme = COVER_THEMES[book.coverTheme] || COVER_THEMES.aurora;
-
-    // Tabs inside book: 'contents' | 'sources' | 'chats'
-    const [activeTab, setActiveTab] = useState<'contents' | 'sources' | 'chats'>('contents');
-
-    // Inline creation states
-    const [isCreatingSubBook, setIsCreatingSubBook] = useState(false);
-    const [isCreatingSubPage, setIsCreatingSubPage] = useState(false);
-    const [isAddSourceModalOpen, setIsAddSourceModalOpen] = useState(false);
-    const [inspectSource, setInspectSource] = useState<NotebookSource | null>(null);
-    const [copiedSourceId, setCopiedSourceId] = useState<string | null>(null);
-
-    // Source Form
-    const [sourceType, setSourceType] = useState<NotebookSourceType>('file');
-    const [sourceName, setSourceName] = useState('');
-    const [sourceLanguage, setSourceLanguage] = useState('typescript');
-    const [sourceContent, setSourceContent] = useState('');
-    const [sourceSize, setSourceSize] = useState<number | undefined>(undefined);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-
-    // Inline edit description
+function ProjectDescription({ description, onSave }: { description: string; onSave: (description: string) => Promise<unknown> }) {
     const [isEditingDesc, setIsEditingDesc] = useState(false);
-    const [descInput, setDescInput] = useState(book.description || '');
+    const [descInput, setDescInput] = useState(description);
 
-    const handleOpenItem = (item: Notebook) => {
-        if (item.itemType === 'book') {
-            setCurrentFolderId(item.id);
-        } else {
-            setActivePageId(item.id);
-        }
-    };
-
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        setSourceName(file.name);
-        setSourceSize(file.size);
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const text = event.target?.result;
-            if (typeof text === 'string') {
-                setSourceContent(text);
-            }
-        };
-        reader.readAsText(file);
-    };
-
-    const handleAddSourceSubmit = () => {
-        if (!sourceName.trim()) return;
-
-        addSourceToItem(book.id, {
-            name: sourceName.trim(),
-            type: sourceType,
-            size: sourceSize || (sourceContent ? new Blob([sourceContent]).size : 0),
-            content: sourceContent,
-            language: sourceType === 'code' ? sourceLanguage : undefined,
-        });
-
-        setSourceName('');
-        setSourceContent('');
-        setSourceSize(undefined);
-        setIsAddSourceModalOpen(false);
-    };
-
-    const handleCopySource = (source: NotebookSource) => {
-        if (source.content) {
-            navigator.clipboard.writeText(source.content);
-            setCopiedSourceId(source.id);
-            setTimeout(() => setCopiedSourceId(null), 2000);
-        }
-    };
-
-    const handleSaveDescription = () => {
-        updateItem(book.id, { description: descInput.trim() });
-        setIsEditingDesc(false);
-    };
-
-    const formatBytes = (bytes?: number) => {
-        if (!bytes) return '0 B';
-        const k = 1024;
-        const sizes = ['B', 'KB', 'MB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+    const handleSaveDescription = async () => {
+        if (descInput.length > PROJECT_DESCRIPTION_LIMIT) return;
+        try { await onSave(descInput.trim()); setIsEditingDesc(false); }
+        catch (error) { toast.error(errorText(error)); }
     };
 
     return (
-        <div className="flex-1 overflow-y-auto pb-24">
-            {/* 💎 Hero Cover Banner */}
-            <div
+        <div className="mt-1">
+            {isEditingDesc ? (
+                <form onSubmit={(event) => { event.preventDefault(); handleSaveDescription(); }}
+                    onKeyDown={(event) => { if (event.key === 'Escape') setIsEditingDesc(false); }}>
+                    <textarea
+                        value={descInput}
+                        onChange={(e) => setDescInput(e.target.value)}
+                        aria-label="Project description"
+                        maxLength={PROJECT_DESCRIPTION_LIMIT}
+                        placeholder="Add a description…"
+                        rows={1}
+                        className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-xs leading-relaxed text-[var(--text-primary)] shadow-none outline-none [field-sizing:content] focus:outline-none focus:ring-0"
+                        autoFocus
+                    />
+                    <div className="mt-2 flex items-center justify-end gap-2">
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setIsEditingDesc(false)}>Cancel</Button>
+                        <Button type="submit" size="sm" disabled={descInput.length > PROJECT_DESCRIPTION_LIMIT}>Save</Button>
+                    </div>
+                </form>
+            ) : (
+                <button type="button"
+                    aria-label="Edit project description"
+                    onClick={() => { setDescInput(description); setIsEditingDesc(true); }}
+                    className="group flex w-full items-start gap-2 text-left cursor-pointer text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                >
+                    <span className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">
+                        {description || 'Add a description…'}
+                    </span>
+                    <Edit3 className="w-3.5 h-3.5 opacity-70 text-[var(--accent-color)] shrink-0" />
+                </button>
+            )}
+        </div>
+    );
+}
+
+/**
+ * Inside a project or folder: the header (cover, icon, name) and one list of what is inside,
+ * like a folder on disk. There are only folders and pages; a page is either written in the editor or an
+ * uploaded document (PDF, Word, text, image), whose bytes are kept in IndexedDB (workFiles.ts).
+ */
+export const BookWorkspace: React.FC<{ book: Notebook }> = ({ book }) => {
+    const { getChildren, setCurrentFolderId, setActivePageId, updateItem, createItem } = useNotebookStore();
+    const children = getChildren(book.id);
+    const theme = COVER_THEMES[book.coverTheme] || COVER_THEMES.aurora;
+    const [agentOpen, setAgentOpen] = useState(false);
+    const [chatsOpen, setChatsOpen] = useState(false);
+    const [dialog, setDialog] = useState<{ kind: 'folder' | 'page'; item?: Notebook } | null>(null);
+    const [uploading, setUploading] = useState(0);
+    const fileInput = useRef<HTMLInputElement>(null);
+
+    const open = (item: Notebook) => (item.itemType === 'book' ? setCurrentFolderId(item.id) : setActivePageId(item.id));
+    const save = (title: string, icon: string) => {
+        if (dialog?.item) { updateItem(dialog.item.id, dialog.item.file ? { title } : { title, icon }); return; }
+        const id = createItem({ title, icon, itemType: dialog?.kind === 'folder' ? 'book' : 'page', parentId: book.id });
+        if (dialog?.kind === 'page') setActivePageId(id);
+    };
+    const upload = async (files: FileList | null) => {
+        if (!files?.length) return;
+        setUploading(files.length);
+        for (const file of Array.from(files)) {
+            const fileId = `wf-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+            try {
+                await saveWorkFile(fileId, file);
+                createItem({ title: file.name.replace(/\.[^.]+$/, ''), itemType: 'page', parentId: book.id, icon: '📄',
+                    file: { id: fileId, name: file.name, type: file.type, size: file.size } });
+            } catch (error) {
+                console.error('[work] upload failed:', error);
+            }
+            setUploading((left) => left - 1);
+        }
+        if (fileInput.current) fileInput.current.value = '';
+    };
+
+    if (agentOpen) {
+        return <ProjectAgentPage projectId={book.id} key={book.agentFolder} path={book.agentFolder} title={book.title} onBack={() => setAgentOpen(false)} />;
+    }
+
+    const projectHeader = (
+        <div className="relative mb-4 flex min-w-0 items-end gap-4">
+            <div className="flex h-16 w-16 shrink-0 translate-y-1 items-end text-[3.3rem] leading-none drop-shadow-xl">
+                <NotebookIcon icon={book.icon || '📘'} />
+            </div>
+            <div className="flex min-w-0 items-center gap-2">
+                <h1 className="min-w-0 truncate text-2xl font-bold leading-8 text-[var(--text-primary)] sm:text-3xl">
+                    {book.title}
+                </h1>
+                <span className="shrink-0 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-0.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    {book.parentId === null ? 'Project' : 'Folder'}
+                </span>
+            </div>
+        </div>
+    );
+
+    const description = <ProjectDescription description={book.description ?? ''}
+        onSave={(value) => updateWorkProject(book.id, { description: value })} />;
+
+    return (
+        <div data-work-scroll data-work-project className="flex min-h-0 flex-1 flex-col overflow-clip">
+            <div data-work-cover
                 style={!book.coverImage ? theme.coverStyle : undefined}
-                className="h-36 sm:h-44 w-full relative border-b border-[var(--border-color)]/60 overflow-hidden"
+                className="relative h-[clamp(6rem,12vw,9.5rem)] w-full shrink-0 overflow-hidden"
             >
                 {book.coverImage && (
                     <>
                         <img
                             src={book.coverImage}
                             alt=""
-                            className="absolute inset-0 w-full h-full object-cover"
+                            className="absolute inset-0 w-full h-full object-cover object-bottom"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                     </>
                 )}
-            </div>
-
-            {/* Main Header & Content Container — Outside overflow-hidden for ZERO clipping */}
-            <div className="max-w-6xl mx-auto px-4 sm:px-6">
-                {/* Header Row with Pure Big Emoji, Title & Quick Actions */}
-                <div className="-mt-8 sm:-mt-10 mb-6 relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div className="flex items-end gap-3 sm:gap-4">
-                        {/* Pure Big Emoji — Zero Background Box, Zero Border, Zero Clipping */}
-                        <div className="text-5xl sm:text-6xl select-none leading-none drop-shadow-xl shrink-0 cursor-default">
-                            {book.icon || '📘'}
-                        </div>
-                        <div className="mb-0.5">
-                            <span className={cn('text-px-10 font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-sm', theme.badgeClass)}>
-                                Notebook Container
-                            </span>
-                            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] truncate mt-1">
-                                {book.title}
-                            </h1>
-                        </div>
-                    </div>
-
-                    {/* Quick Action Buttons */}
-                    <div className="flex items-center gap-2 mb-0.5">
-                        <Button
-                            size="sm"
-                            variant="default"
-                            onClick={() => {
-                                setIsCreatingSubPage(true);
-                                setActiveTab('contents');
-                            }}
-                        >
-                            <Plus className="w-3.5 h-3.5 mr-1" />
-                            New Page
+                {/* No hard line under the banner: it fades into the page's theme background so the two read as one */}
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-primary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-primary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-primary)_75%,transparent)_80%,var(--bg-primary)_100%)]" />
+                {book.parentId === null && (
+                    <div className="absolute right-3 top-3 z-10 flex gap-2">
+                        <Button size="sm" variant="secondary" onClick={() => setChatsOpen(true)}>Chats</Button>
+                        <Button size="sm" variant="secondary" onClick={() => setAgentOpen(true)} className="gap-1.5">
+                            <Bot size="sm" /> Agent
                         </Button>
-                        <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                                setIsCreatingSubBook(true);
-                                setActiveTab('contents');
-                            }}
-                        >
-                            <BookOpen className="w-3.5 h-3.5 mr-1" />
-                            New Sub-Book
-                        </Button>
-                    </div>
-                </div>
-
-                {/* Description Row */}
-                <div className="mb-6 flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                        {isEditingDesc ? (
-                            <div className="flex items-center gap-2">
-                                <Input
-                                    value={descInput}
-                                    onChange={(e) => setDescInput(e.target.value)}
-                                    placeholder="Add a description for this notebook..."
-                                    className="h-8 text-xs rounded-xl bg-[var(--bg-secondary)]"
-                                    autoFocus
-                                />
-                                <Button size="sm" onClick={handleSaveDescription} className="h-8 rounded-xl text-xs font-semibold">
-                                    Save
-                                </Button>
-                                <Button size="sm" variant="ghost" onClick={() => setIsEditingDesc(false)} className="h-8 rounded-xl text-xs">
-                                    Cancel
-                                </Button>
-                            </div>
-                        ) : (
-                            <div
-                                onClick={() => setIsEditingDesc(true)}
-                                className="group flex items-center gap-2 cursor-pointer text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-                            >
-                                <p className="leading-relaxed">
-                                    {book.description || 'Click to add a description for this notebook project...'}
-                                </p>
-                                <Edit3 className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[var(--accent-color)] shrink-0" />
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* Sub-Tabs: Contents, Sources, Chats */}
-                <div className="border-b border-[var(--border-color)] pb-3 mb-6">
-                    <Tabs<'contents' | 'sources' | 'chats'>
-                        items={[
-                            { id: 'contents', label: 'Contents', icon: Layers, count: children.length },
-                            { id: 'sources', label: 'Sources', icon: FolderKanban, count: book.sources?.length },
-                            { id: 'chats', label: 'Chats', icon: MessageSquare, count: book.chatSessionIds?.length },
-                        ]}
-                        value={activeTab}
-                        onChange={setActiveTab}
-                    />
-                </div>
-
-                {/* TAB 1: CONTENTS (SUB-BOOKS & PAGES) */}
-                {activeTab === 'contents' && (
-                    <div className="space-y-8">
-                        {/* Sub-Notebooks Section */}
-                        {subBooks.length > 0 && (
-                            <div>
-                                <div className="flex items-center justify-between mb-3">
-                                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                                        <BookOpen className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                        <span>Sub-Notebooks ({subBooks.length})</span>
-                                    </h3>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => setIsCreatingSubBook(true)}
-                                        className="h-7 text-xs font-semibold text-[var(--accent-color)]"
-                                    >
-                                        <Plus className="w-3 h-3 mr-1" /> Add Sub-Book
-                                    </Button>
-                                </div>
-
-                                {viewMode === 'grid' ? (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                        {isCreatingSubBook && (
-                                            <NotebookCard
-                                                initialEditing={true}
-                                                defaultItemType="book"
-                                                parentId={book.id}
-                                                onSaveNew={(data) => {
-                                                    createItem({
-                                                        title: data.title,
-                                                        itemType: 'book',
-                                                        parentId: book.id,
-                                                        description: data.description,
-                                                        icon: data.icon,
-                                                        coverTheme: data.coverTheme,
-                                                        coverImage: data.coverImage,
-                                                    });
-                                                    setIsCreatingSubBook(false);
-                                                }}
-                                                onCancelNew={() => setIsCreatingSubBook(false)}
-                                            />
-                                        )}
-                                        {subBooks.map((item) => (
-                                            <NotebookCard key={item.id} item={item} onOpen={handleOpenItem} />
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="space-y-2">
-                                        {subBooks.map((item) => (
-                                            <NotebookListRow key={item.id} item={item} onOpen={handleOpenItem} />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Document Pages Section */}
-                        {pages.length > 0 && (
-                            <div>
-                                <div className="flex items-center justify-between mb-3">
-                                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                                        <FileText className="w-3.5 h-3.5 text-blue-400" />
-                                        <span>Document Pages ({pages.length})</span>
-                                    </h3>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => setIsCreatingSubPage(true)}
-                                        className="h-7 text-xs font-semibold text-[var(--accent-color)]"
-                                    >
-                                        <Plus className="w-3 h-3 mr-1" /> Add Page
-                                    </Button>
-                                </div>
-
-                                {viewMode === 'grid' ? (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                        {isCreatingSubPage && (
-                                            <NotebookCard
-                                                initialEditing={true}
-                                                defaultItemType="page"
-                                                parentId={book.id}
-                                                onSaveNew={(data) => {
-                                                    createItem({
-                                                        title: data.title,
-                                                        itemType: 'page',
-                                                        parentId: book.id,
-                                                        description: data.description,
-                                                        icon: data.icon,
-                                                        coverTheme: data.coverTheme,
-                                                        coverImage: data.coverImage,
-                                                    });
-                                                    setIsCreatingSubPage(false);
-                                                }}
-                                                onCancelNew={() => setIsCreatingSubPage(false)}
-                                            />
-                                        )}
-                                        {pages.map((item) => (
-                                            <NotebookCard key={item.id} item={item} onOpen={handleOpenItem} />
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="space-y-2">
-                                        {pages.map((item) => (
-                                            <NotebookListRow key={item.id} item={item} onOpen={handleOpenItem} />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* Empty State if neither sub-books nor pages */}
-                        {children.length === 0 && (
-                            <div className="text-center py-16 px-4 rounded-3xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
-                                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-3 text-[var(--text-muted)]">
-                                    <Layers className="w-6 h-6" />
-                                </div>
-                                <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1">
-                                    This notebook is empty
-                                </h3>
-                                <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto mb-5 leading-relaxed">
-                                    Add sub-notebooks to organize deeper topics or create document pages to start writing specifications.
-                                </p>
-                                <div className="flex items-center justify-center gap-3">
-                                    <Button
-                                        size="sm"
-                                        variant="default"
-                                        onClick={() => setIsCreatingSubPage(true)}
-                                    >
-                                        <Plus className="w-3.5 h-3.5 mr-1" />
-                                        Create First Page
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => setIsCreatingSubBook(true)}
-                                    >
-                                        <BookOpen className="w-3.5 h-3.5 mr-1" />
-                                        Create Sub-Book
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* TAB 2: SOURCES & INPUTS */}
-                {activeTab === 'sources' && (
-                    <div>
-                        <div className="flex items-center justify-between mb-4">
-                            <div>
-                                <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                                    Notebook Knowledge Sources
-                                </h3>
-                                <p className="text-xs text-[var(--text-muted)]">
-                                    Attach code snippets, architecture specs, or prompts to ground AI conversations for this notebook.
-                                </p>
-                            </div>
-                            <Button
-                                size="sm"
-                                onClick={() => setIsAddSourceModalOpen(true)}
-                                className="rounded-xl text-xs font-bold"
-                            >
-                                <Plus className="w-3.5 h-3.5 mr-1" />
-                                Attach Source
-                            </Button>
-                        </div>
-
-                        {book.sources?.length === 0 ? (
-                            <div className="text-center py-12 px-4 rounded-3xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
-                                <p className="text-xs text-[var(--text-muted)] mb-3">No sources attached to this notebook yet.</p>
-                                <Button size="sm" variant="outline" onClick={() => setIsAddSourceModalOpen(true)} className="rounded-xl text-xs">
-                                    <Plus className="w-3 h-3 mr-1" /> Attach Source
-                                </Button>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {book.sources.map((source) => (
-                                    <div
-                                        key={source.id}
-                                        className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 hover:bg-[var(--bg-secondary)] p-4 transition-all"
-                                    >
-                                        <div className="flex items-start justify-between gap-3 mb-2">
-                                            <div className="flex items-center gap-2.5 truncate">
-                                                <div className="w-8 h-8 rounded-xl bg-[var(--bg-tertiary)] flex items-center justify-center shrink-0">
-                                                    {source.type === 'code' ? (
-                                                        <Code2 className="w-4 h-4 text-emerald-400" />
-                                                    ) : source.type === 'prompt' ? (
-                                                        <Sparkles className="w-4 h-4 text-amber-400" />
-                                                    ) : (
-                                                        <FileText className="w-4 h-4 text-blue-400" />
-                                                    )}
-                                                </div>
-                                                <div className="truncate">
-                                                    <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
-                                                        {source.name}
-                                                    </h4>
-                                                    <span className="text-px-10 text-[var(--text-muted)]">
-                                                        {source.language || source.type} • {formatBytes(source.size)}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-center gap-1">
-                                                {source.content && (
-                                                    <button
-                                                        onClick={() => setInspectSource(source)}
-                                                        className="p-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                                                    >
-                                                        <Eye className="w-3.5 h-3.5" />
-                                                    </button>
-                                                )}
-                                                {source.content && (
-                                                    <button
-                                                        onClick={() => handleCopySource(source)}
-                                                        className="p-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                                                    >
-                                                        {copiedSourceId === source.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                                                    </button>
-                                                )}
-                                                <button
-                                                    onClick={() => removeSourceFromItem(book.id, source.id)}
-                                                    className="p-1.5 rounded-lg hover:bg-rose-500/10 text-[var(--text-muted)] hover:text-rose-400"
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        {source.content && (
-                                            <div className="p-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)]/70 text-px-11 font-mono text-[var(--text-secondary)] line-clamp-2">
-                                                {source.content.slice(0, 160)}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* TAB 3: CONTEXTUAL CHATS */}
-                {activeTab === 'chats' && (
-                    <div>
-                        <div className="p-5 rounded-3xl bg-gradient-to-r from-[var(--accent-color)]/10 via-[var(--bg-secondary)] to-[var(--bg-secondary)] border border-[var(--accent-color)]/20 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                                    <Bot className="w-4 h-4 text-[var(--accent-color)]" />
-                                    <span>Contextual Conversations</span>
-                                </h3>
-                                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                                    Chats initiated here ground AI responses in this notebook&apos;s nested books, pages, and attached sources.
-                                </p>
-                            </div>
-                            <Button
-                                size="sm"
-                                onClick={() => createItemChat(book.id)}
-                                className="rounded-xl text-xs font-bold shrink-0"
-                            >
-                                <Plus className="w-3.5 h-3.5 mr-1" />
-                                Start Notebook Chat
-                            </Button>
-                        </div>
-
-                        {book.chatSessionIds?.length === 0 ? (
-                            <div className="text-center py-12 px-4 rounded-3xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
-                                <p className="text-xs text-[var(--text-muted)] mb-3">No chat sessions linked to this notebook yet.</p>
-                                <Button size="sm" onClick={() => createItemChat(book.id)} className="rounded-xl text-xs font-semibold">
-                                    <Plus className="w-3.5 h-3.5 mr-1" /> Start First Chat
-                                </Button>
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                {book.chatSessionIds.map((sessionId) => {
-                                    const session = chatSessions[sessionId];
-                                    const title = session?.title || 'Notebook Discussion';
-                                    const messageCount = session?.messages?.length || session?.messageCount || 0;
-                                    const lastMessage = session?.messages?.[session.messages.length - 1]?.text || 'Active chat session';
-
-                                    return (
-                                        <div
-                                            key={sessionId}
-                                            onClick={async () => {
-                                                await useChatStore.getState().switchSession(sessionId, true);
-                                                useLayoutStore.getState().setActiveView('chat');
-                                            }}
-                                            className="p-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 cursor-pointer flex items-center justify-between gap-4"
-                                        >
-                                            <div className="flex items-center gap-3 truncate">
-                                                <div className="w-9 h-9 rounded-xl bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center shrink-0">
-                                                    <MessageSquare className="w-4 h-4" />
-                                                </div>
-                                                <div className="truncate">
-                                                    <h5 className="text-xs font-bold text-[var(--text-primary)] truncate">
-                                                        {title}
-                                                    </h5>
-                                                    <p className="text-px-11 text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
-                                                        {lastMessage}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-center gap-2 shrink-0">
-                                                <span className="px-2 py-0.5 rounded-full text-px-10 font-semibold bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
-                                                    {messageCount} msgs
-                                                </span>
-                                                <ExternalLink className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        )}
                     </div>
                 )}
             </div>
+            <div className="mx-auto w-full px-3 flex min-h-0 flex-1 flex-col">
+                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                    onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
+                    onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
+            </div>
 
-            {/* Modal to Add Source */}
-            <Dialog open={isAddSourceModalOpen} onOpenChange={setIsAddSourceModalOpen}>
-                <DialogContent className="max-w-lg p-6 bg-[var(--bg-secondary)] border-[var(--border-color)]">
-                    <DialogHeader>
-                        <DialogTitle className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                            <Plus className="w-4 h-4 text-[var(--accent-color)]" />
-                            <span>Attach Knowledge Source</span>
-                        </DialogTitle>
-                    </DialogHeader>
-
-                    <div className="space-y-4 my-2">
-                        <div>
-                            <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
-                                Source Name
-                            </label>
-                            <Input
-                                value={sourceName}
-                                onChange={(e) => setSourceName(e.target.value)}
-                                placeholder="e.g. system_architecture.rs"
-                                className="h-9 text-xs rounded-xl bg-[var(--bg-primary)]"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
-                                Content / Source Code
-                            </label>
-                            <textarea
-                                value={sourceContent}
-                                onChange={(e) => setSourceContent(e.target.value)}
-                                rows={6}
-                                placeholder="Paste or type content here..."
-                                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-3 text-xs font-mono text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-color)] resize-none"
-                            />
-                        </div>
-                    </div>
-
-                    <DialogFooter className="mt-4">
-                        <Button variant="ghost" onClick={() => setIsAddSourceModalOpen(false)} className="rounded-xl text-xs">
-                            Cancel
-                        </Button>
-                        <Button onClick={handleAddSourceSubmit} disabled={!sourceName.trim()} className="rounded-xl text-xs font-bold">
-                            Attach Source
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Modal to Inspect Source */}
-            <Dialog open={!!inspectSource} onOpenChange={() => setInspectSource(null)}>
-                <DialogContent className="max-w-2xl p-6 bg-[var(--bg-secondary)] border-[var(--border-color)]">
-                    <DialogHeader>
-                        <DialogTitle className="text-sm font-bold text-[var(--text-primary)]">
-                            {inspectSource?.name}
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="my-4 max-h-96 overflow-y-auto rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 font-mono text-xs text-[var(--text-primary)] whitespace-pre-wrap select-text">
-                        {inspectSource?.content}
-                    </div>
-                    <DialogFooter>
-                        <Button onClick={() => setInspectSource(null)} className="rounded-xl text-xs font-semibold">
-                            Close
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                    <input ref={fileInput} type="file" multiple hidden onChange={(e) => void upload(e.target.files)}
+                        accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,image/*" />
+            <ItemDialog value={dialog} onClose={() => setDialog(null)} onSave={save} />
+            {chatsOpen && <WorkProjectChats projectId={book.id} onClose={() => setChatsOpen(false)} />}
         </div>
     );
 };

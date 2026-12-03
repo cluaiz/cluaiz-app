@@ -5,7 +5,7 @@
 - **Purpose:** one chat-domain adapter for existing App/extension consumers, sharing transport and SSE parser owners.
 - **Generation:** POST /v1/chat/completions retains its dedicated JSON/SSE API; it is not moved into CEP.
 - **Controls/context:** chat.cancel, chat.skip_reasoning and chat.telemetry use authenticated callCep. Features do not construct envelopes or retired URLs.
-- **Saved Engine history & conversation memory:** `history.ts` and `history.types.ts` own `chatHistoryApi` over CEP `memory.*`: `getEvents` (`memory.events`), `getIndex` (`memory.index`), `search` (`memory.search`), `getItem` (`memory.item`), `exportChat` (`memory.export`), `importChat` (`memory.import`), `getGrants` (`memory.grants`), `revokeGrants` (`memory.revoke_grants`), and `deleteChat` (`memory.delete`). `memory.search` normalizes both per-chat card hits (`scope: 'chat'`) and cross-chat formatted text (`scope: 'workspace' | 'all'`), while `memory.item` checks that `m:<position>` matches `card.pos`. `memory.import` is an external-mode RAM replacement (`storage: 'external'`, max 50,000 events); default App chats use `storage: 'engine'` so the Engine persists event logs and `NoteStore` entries durably on disk. App files/fallback storage remain separate stages coordinated by the App store; `kv.delete` remains the cache-only control in `chatMemoryApi`.
+- **Saved Engine history & conversation memory:** `history.ts` and `history.types.ts` own `chatHistoryApi` over CEP `sessions.*`: `getEvents` (`sessions.events`), `getIndex` (`sessions.index`), `search` (`sessions.search`), `getItem` (`sessions.item`), `exportChat` (`sessions.export`), `importChat` (`sessions.import`), `getGrants` (`sessions.grants`), `revokeGrants` (`sessions.revoke_grants`), and `deleteSession` (`sessions.delete`). `sessions.search` normalizes both per-chat card hits (`scope: 'chat'`) and cross-chat formatted text (`scope: 'workspace' | 'all'`), while `sessions.item` checks that `m:<position>` matches `card.pos`. `sessions.import` is an external-mode RAM replacement (`storage: 'external'`, max 50,000 events); default App chats use `storage: 'engine'` so the Engine persists event logs and `NoteStore` entries durably on disk. Session history is stored by the Engine; `kv.delete` remains the cache-only control in `chatMemoryApi`.
 - **Context inspection & idle jobs:** `context.api.ts` and `context.types.ts` own `contextApi` over CEP `context.*`: `preview` (`context.preview`), `listReports` (`context.reports`), `getReport` (`context.report`), and `getJobs` (`context.jobs`). `context.preview` is a deliberate dry-run preflight that can load the model for tokenization without generating a response; retained context reports (`context.reports` / `context.report`) live in Engine RAM (newest 20 per chat) until restart.
 - **Transport:** explicit HTTP or desktop native IPC remains below this module. No speed, shared-memory or packaged-desktop claim follows from migration.
 
@@ -22,7 +22,7 @@ flowchart TD
     A --> T["Context response validation"]
     T --> P
     P --> E["Engine controls / tool context query"]
-    UI --> H["chatHistoryApi / memory.*"]
+    UI --> H["chatHistoryApi / sessions.*"]
     H --> P
     UI --> X["contextApi / context.*"]
     X --> P
@@ -37,7 +37,7 @@ flowchart TD
 | cancelStream | chat.cancel; validate matching id and cancelled acknowledgement |
 | skipReasoning | chat.skip_reasoning; matching id/skip_requested, or real refusal |
 | getContextTelemetry | chat.telemetry; App session_id maps once to chat_id; optional model/signal |
-| chatHistoryApi.getEvents / getIndex / search / getItem / exportChat / getGrants / revokeGrants / deleteChat | memory.events, memory.index, memory.search, memory.item, memory.export, memory.grants, memory.revoke_grants, memory.delete |
+| chatHistoryApi.getEvents / getIndex / search / getItem / exportChat / getGrants / revokeGrants / deleteSession | sessions.events, sessions.index, sessions.search, sessions.item, sessions.export, sessions.grants, sessions.revoke_grants, sessions.delete |
 | contextApi.preview / listReports / getReport / getJobs | context.preview, context.reports, context.report, context.jobs |
 
 - **Identity:** no active Engine id until one arrives. Earlier cancellation only aborts its owned local request; no timestamp-generated id is sent.

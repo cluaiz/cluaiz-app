@@ -45,7 +45,7 @@ const copy: Record<string, Copy> = {
         purpose: 'Conversation events preserve what happened. Notes hold durable facts. Context chooses what the next prompt includes. Saved KV can reuse compatible processing.',
         input: 'An actual chat id, query, note, context request or cache action.', output: 'Original records, note acknowledgments, reports, job status or cache usage.',
         state: 'Engine event/notes storage, RAM reports and saved KV have different lifetimes.', model: 'Many reads need no model. Context preview can load one for its tokenizer.',
-        caution: 'memory.import is RAM recovery for client-owned events. Invalidation retains history; cache cleanup is not chat deletion. User controls are still being integrated.' },
+        caution: 'sessions.import is RAM recovery for client-owned events. Invalidation retains history; cache cleanup is not chat deletion. User controls are still being integrated.' },
     tools: { title: 'Agents & tools', subtitle: 'Skills · plugins · MCP · approvals', lane: 'engine',
         purpose: 'The Engine offers relevant instructions and function schemas. A model requests an action; the host executes it and returns a result.',
         input: 'Tool bindings, schemas, skill instructions and structured action arguments.', output: 'A tool result, permission request or explicit failure.',
@@ -84,7 +84,7 @@ const copy: Record<string, Copy> = {
 };
 
 const categories: Record<string, string> = { 'ai-inference': 'inference', 'agents-tools': 'tools', filesystem: 'files', models: 'models', system: 'system', automation: 'automation' };
-const memoryDomains = new Set(['memory', 'notes', 'context', 'kv']);
+const memoryDomains = new Set(['sessions', 'notes', 'context', 'kv']);
 const makeNode = (id: string, groups: ArchitectureGroup[] = []): ArchitectureNode => ({ id, ...copy[id], groups });
 
 /** Module relationships are descriptive; API membership and examples always come from the catalog. */

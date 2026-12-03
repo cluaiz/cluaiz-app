@@ -1,7 +1,8 @@
 import type { ModelLoadEvent } from '../../api/engine/models/models.types';
 import type { EngineLoadReport } from '../../core/engine';
 
-export interface CreateChatSessionOptions { incognito?: boolean; activate?: boolean; extensionId?: string; projectId?: string; }
+export interface CreateChatSessionOptions { incognito?: boolean; activate?: boolean; extensionId?: string; projectId?: string; engineProjectId?: string;
+    projectFileIds?: string[]; }
 
 /** A tool call that asked for the user's yes or no, and how it was answered */
 export interface ChatPermissionRequest {
@@ -84,6 +85,8 @@ export interface ChatSession {
     extensionId?: string;
     /** Chat Project folder ID when this chat belongs to a Project */
     projectId?: string;
+    engineProjectId?: string;
+    projectFileIds?: string[];
     title: string;
     avatar?: string;
     tags: string[];
@@ -100,6 +103,7 @@ export interface ChatSession {
     createdAt: number;
     updatedAt: number;
     messages: ChatMessage[];
+    hasOlderMessages?: boolean;
     lastMessagePreview?: string;
     messageCount?: number;
     isIncognito?: boolean;
@@ -124,6 +128,7 @@ export interface ChatStore {
     createNewSession: (initialTitle?: string, options?: CreateChatSessionOptions) => string;
     switchSession: (sessionId: string | null, syncUrl?: boolean) => Promise<void>;
     loadMessages: (sessionId: string) => Promise<void>;
+    loadOlderMessages: (sessionId: string) => Promise<void>;
     /** True only after acknowledged Engine and App storage cleanup; errors stay visible. */
     deleteSession: (sessionId: string, eligible?: () => boolean) => Promise<boolean>;
     finalizeAssistantMessage: (sessionId: string) => Promise<void>;

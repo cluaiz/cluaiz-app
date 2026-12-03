@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { BrainEditor } from '../editor/NotebookRichEditor';
+import { NotebookIcon } from './NotebookIcon';
 import {
     Notebook,
     useNotebookStore,
@@ -142,6 +143,12 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                 {/* Editor Secondary Action Bar */}
                 <div className="sticky top-0 z-30 bg-[var(--bg-primary)]/80 backdrop-blur-md px-6 py-2 border-b border-[var(--border-color)]/60 flex items-center justify-between">
                     <div className="flex items-center gap-3">
+                        {/* Back to the notebook this page is in (the Work bar is hidden inside a project) */}
+                        <Tooltip title="Back" position="bottom">
+                            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl">
+                                <ArrowLeft size="sm" />
+                            </Button>
+                        </Tooltip>
                         {/* Page Icon Picker Trigger */}
                         <div className="relative">
                             <button
@@ -149,7 +156,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                 onClick={() => setIsIconPickerOpen(!isIconPickerOpen)}
                                 className="w-8 h-8 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-base cursor-pointer transition-all"
                             >
-                                {page.icon || '📑'}
+                                <NotebookIcon icon={page.icon || '📑'} />
                             </button>
 
                             {isIconPickerOpen && (

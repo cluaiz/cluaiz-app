@@ -59,7 +59,7 @@ test('new search cancels source loading without leaving View message disabled', 
   assert.equal(h.render().itemLoading, true);
   const search = view.runSearch({ query: 'new term' });
   assert.equal(h.pending[0].signal.aborted, true);
-  h.pending[1].resolve({ chat_id: 'chat-a', query: 'new term', scope: 'chat', results: [], text: null });
+  h.pending[1].resolve({ session_id: 'chat-a', query: 'new term', scope: 'chat', results: [], text: null });
   await Promise.all([item, search]);
   const after = h.render();
   assert.equal(after.itemLoading, false);

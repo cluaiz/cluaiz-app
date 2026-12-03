@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Icons } from '../../components/animate-ui/icons';
 import { useChatProjectsStore, type ChatProject } from '../../store/chat/useChatProjectsStore';
 import { useChatStore } from '../../store/chat/useChatStore';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 import { Tooltip } from '../../components/ui/tooltip';
 import { SwipeableChatCard } from '../../components/layout/SwipeableChatCard';
@@ -12,21 +12,21 @@ import { DeleteProjectConfirm, deleteProjectKeepChats } from './ProjectParts';
 
 interface ProjectSidebarDirectoryProps {
     searchQuery: string;
+    onViewAll?: () => void;
     /** true under the Archive filter: only archived projects; otherwise only non-archived ones */
     showArchived: boolean;
     inFlyout?: boolean;
     onCloseFlyout: () => void;
 }
 
-/** Opens the project page (its chats, files, instructions and a composer for a new chat). */
-export function openProjectPage(projectId: string, focusComposer = false) {
-    useChatProjectsStore.getState().openProject(projectId);
+/** Open project materials or a new draft scoped to this project. */
+export function openProjectPage(projectId: string, newChat = false) {
+    useChatProjectsStore.getState().openProject(projectId, !newChat);
     useLayoutStore.getState().setActiveView('chat');
     pushViewRoute('chat');
+    showPage();
     void useChatStore.getState().switchSession(null);
-    if (focusComposer) {
-        requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('[data-project-composer] textarea')?.focus());
-    }
+
 }
 
 /**
@@ -34,7 +34,7 @@ export function openProjectPage(projectId: string, focusComposer = false) {
  * swipe to pin, archive or hold-delete, right-click for the shared chat context menu, and a "+" on hover
  * that starts a new chat in the project. A project's chats are listed on its page, not here.
  */
-export const ProjectSidebarDirectory: React.FC<ProjectSidebarDirectoryProps> = ({ searchQuery, showArchived, inFlyout = false, onCloseFlyout }) => {
+export const ProjectSidebarDirectory: React.FC<ProjectSidebarDirectoryProps> = ({ searchQuery, onViewAll, showArchived, inFlyout = false, onCloseFlyout }) => {
     const projectsMap = useChatProjectsStore((s) => s.projects);
     const activeProjectId = useChatProjectsStore((s) => s.activeProjectId);
     const updateProject = useChatProjectsStore((s) => s.updateProject);
@@ -50,11 +50,12 @@ export const ProjectSidebarDirectory: React.FC<ProjectSidebarDirectoryProps> = (
     const projects = Object.values(projectsMap)
         .filter((p) => Boolean(p.archived) === showArchived && (!q || p.name.toLowerCase().includes(q)))
         .sort((a, b) => {
+            if (onViewAll) return b.updatedAt - a.updatedAt;
             if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
             if (a.pinned) return (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0);
             return b.updatedAt - a.updatedAt;
         });
-    const chatCount = (id: string) => Object.values(sessions).filter((s) => s.projectId === id && !s.archived && !s.isIncognito).length;
+    const chatCount = (id: string) => Object.values(sessions).filter((s) => s.projectId === id && !s.isIncognito).length;
 
     const done = () => { if (inFlyout) onCloseFlyout(); };
     const togglePin = (id: string) => updateProject(id, (p) => ({ ...p, pinned: !p.pinned, pinnedAt: !p.pinned ? Date.now() : undefined }));
@@ -74,7 +75,7 @@ export const ProjectSidebarDirectory: React.FC<ProjectSidebarDirectoryProps> = (
                     <Tooltip title="New project" position="bottom">
                         <button
                             type="button"
-                            onClick={() => { useChatProjectsStore.getState().startCreatingProject(); done(); }}
+                            onClick={() => { useChatProjectsStore.getState().startCreatingProject(); showPage(); done(); }}
                             aria-label="New project"
                             className="w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                         >
@@ -84,7 +85,7 @@ export const ProjectSidebarDirectory: React.FC<ProjectSidebarDirectoryProps> = (
                 )}
             </div>
 
-            {projects.map((project) => {
+            {(onViewAll ? projects.slice(0, 3) : projects).map((project) => {
                 const count = chatCount(project.id);
                 return (
                     <SwipeableChatCard
@@ -126,10 +127,13 @@ export const ProjectSidebarDirectory: React.FC<ProjectSidebarDirectoryProps> = (
                 );
             })}
 
+            {onViewAll && projects.length > 3 && (
+                <button type="button" className="w-full cursor-pointer px-3 py-2 text-left text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]" onClick={onViewAll}>View all</button>
+            )}
             {projects.length === 0 && (
                 <button
                     type="button"
-                    onClick={() => { useChatProjectsStore.getState().startCreatingProject(); done(); }}
+                    onClick={() => { useChatProjectsStore.getState().startCreatingProject(); showPage(); done(); }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                 >
                     <Icons.FolderPlus className="w-4 h-4 shrink-0" />

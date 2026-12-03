@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { toast } from '../../../components/ui/toast';
 import type { Dispatch, SetStateAction } from 'react';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { buildProjectContextParts, useChatProjectsStore, PROJECTS_ENABLED } from '../../../store/chat/useChatProjectsStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
@@ -52,9 +53,14 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
         if (!sessionId) {
             const activeProjectId = isIncognito || !PROJECTS_ENABLED ? undefined : (useChatProjectsStore.getState().activeProjectId || undefined);
+            const ide = useProjectStore.getState();
+            const engineProjectId = !isIncognito && !activeProjectId && ide.isWorkspaceOpen
+                ? ide.getActiveProject()?.engineProjectId : undefined;
             sessionId = store.createNewSession(isIncognito ? 'Temporary Chat' : undefined, {
                 incognito: isIncognito,
                 projectId: activeProjectId,
+                engineProjectId,
+                projectFileIds: activeProjectId ? useChatProjectsStore.getState().draftFileIds : undefined,
             });
         } else if (isIncognito) {
             store.updateSession(sessionId, s => ({ ...s, isIncognito: true }));
@@ -159,7 +165,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const activeProject = PROJECTS_ENABLED && currentSession?.projectId
                 ? useChatProjectsStore.getState().projects[currentSession.projectId]
                 : undefined;
-            const projectContext = buildProjectContextParts(activeProject);
+            const projectContext = buildProjectContextParts(activeProject, currentSession?.projectFileIds);
             const conversationMessages: Array<{ role: string; content: any }> = projectContext.systemPrefix
                 ? [{ role: 'system', content: projectContext.systemPrefix }, ...baseMessages]
                 : baseMessages;
@@ -182,6 +188,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                 ...options,
                 model: currentModelName,
                 session_id: sessionId,
+                project_id: isPrivateSession ? undefined : currentSession?.engineProjectId,
                 ...chatHistoryOptions(options, isPrivateSession),
                 messages: conversationMessages
             };

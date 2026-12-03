@@ -19,6 +19,7 @@ import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
 import { ApiSidebar } from '../../features/api/components/ApiSidebar';
 import { ToolkitSidebar } from '../../features/extensions/ToolkitSidebar';
+import { WorkSidebar, WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
 import { useToolkitNavStore } from '../../features/extensions/toolkitStore';
 import { Tabs } from '../ui/Tabs';
 import { ChatRibbon } from '../ui/ChatRibbon';
@@ -983,22 +984,22 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     useProjectStore.getState().openWorkspace();
                                     useLayoutStore.getState().setSplitPaneWidth(50);
                                     setIsFlyoutOpen(false);
+                                    showPage();
                                 }}
                             />
                             </>)}
 
-                            {/* Notebook is hidden from the sidebar for this release.
                             <DockIconButton
-                                tooltip="Notebook"
-                                icon={Icons.NotebookPen}
+                                tooltip="Work"
+                                icon={Icons.Briefcase}
                                 isActive={!settingsOpen && activeView === 'notebook'}
                                 onClick={() => {
                                     useLayoutStore.getState().setActiveView('notebook');
                                     pushViewRoute('notebook');
                                     setIsFlyoutOpen(false);
+                                    showPage();
                                 }}
                             />
-                            */}
 
                             {/* Library (Media & Files Hub) */}
                             <DockIconButton
@@ -1117,12 +1118,13 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                 <span>Toolkit Hub</span>
                             </button>
                         ) : (
-                            <h2 className="text-xl font-extrabold tracking-wide text-[var(--text-primary)]">
-                                {activeView === 'apis' ? 'APIs' : activeView === 'toolkit' ? 'Toolkit' : activeView === 'automation' ? 'Automation' : 'Chats'}
+                            <h2 className="flex items-end gap-1 text-xl font-extrabold tracking-wide text-[var(--text-primary)]">
+                                {activeView === 'apis' ? 'APIs' : activeView === 'toolkit' ? 'Toolkit' : activeView === 'automation' ? 'Automation' : activeView === 'notebook' ? 'Work' : 'Chats'}
+                                {activeView === 'notebook' && <WorkspaceCount />}
                             </h2>
                         )}
                         <div className="flex items-center gap-1">
-                            {activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && (
+                            {activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && activeView !== 'notebook' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         ref={plusBtnRef}
@@ -1161,6 +1163,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         <div className="flex-1 overflow-hidden flex flex-col min-h-0">
                             <ToolkitSidebar />
                         </div>
+                    ) : activeView === 'notebook' ? (
+                        <div className="flex-1 overflow-y-auto min-h-0"><WorkSidebar /></div>
                     ) : activeView === 'automation' ? (
                         <div ref={automationSidebarRef} className="flex-1 overflow-auto min-h-0" />
                     ) : (
@@ -1264,15 +1268,15 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                         </button>
                                     ) : (
                                         <h3 className="text-sm font-extrabold tracking-wide text-[var(--text-primary)]">
-                                            {activeView === 'apis' ? 'APIs' : activeView === 'toolkit' ? 'Toolkit' : activeView === 'automation' ? 'Automation' : 'Chats'}
+                                            {activeView === 'apis' ? 'APIs' : activeView === 'toolkit' ? 'Toolkit' : activeView === 'automation' ? 'Automation' : activeView === 'notebook' ? 'Work' : 'Chats'}
                                         </h3>
                                     )}
-                                    {activeView !== 'automation' && <span className="text-px-10 px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                                    {activeView !== 'automation' && activeView !== 'notebook' && <span className="text-px-10 px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                         {activeView === 'apis' || activeView === 'toolkit' ? '' : filteredChats.length}
                                     </span>}
                                 </div>
                                 <div className="flex items-center gap-1">
-                                    {activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && (
+                                    {activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && activeView !== 'notebook' && (
                                         <Tooltip title="New Chat" position="bottom">
                                             <button
                                                 onClick={() => {
@@ -1307,6 +1311,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                 <div className="flex-1 overflow-hidden flex flex-col min-h-0">
                                     <ToolkitSidebar />
                                 </div>
+                            ) : activeView === 'notebook' ? (
+                                <div className="flex-1 overflow-y-auto min-h-0"><WorkSidebar /></div>
                             ) : activeView === 'automation' ? (
                                 <div ref={automationFlyoutRef} className="flex-1 overflow-auto min-h-0" />
                             ) : (

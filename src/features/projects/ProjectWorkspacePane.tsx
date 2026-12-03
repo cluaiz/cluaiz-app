@@ -1,72 +1,54 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
 import { Icons } from '../../components/animate-ui/icons';
 import { useChatProjectsStore, type ChatProject } from '../../store/chat/useChatProjectsStore';
 import { useChatStore } from '../../store/chat/useChatStore';
-import { ProjectHeader, ProjectHeaderIconButton, ProjectInstructionsCard } from './ProjectParts';
+import { CategoryTabButton, LibrarySortButton, SORT_OPTIONS } from '../library/components/LibraryAssetParts';
+import type { LibrarySortOption } from '../library/types';
+import { ProjectHeader, ProjectHeaderIconButton, ProjectInstructionsCard, useProjectChats } from './ProjectParts';
+import { ProjectChatDirectorySlot } from './ProjectChatDirectorySlot';
 import { ProjectFilesPanel } from './ProjectFiles';
 
-interface ProjectWorkspacePaneProps {
-    /**
-     * - `full`: the project page (composer, instructions, files), shown while no chat of the project is
-     *   open; the project's chats are in the normal sidebar chat list
-     * - `split`: the right pane next to an open project chat (instructions and files)
-     */
-    mode: 'full' | 'split';
-    project: ChatProject;
-    /** The chat composer for a new chat in this project (used in `full` mode). */
-    composerSlot?: React.ReactNode;
-}
+const chatSortOptions = SORT_OPTIONS.filter(option => option.id !== 'largest');
 
-export const ProjectWorkspacePane: React.FC<ProjectWorkspacePaneProps> = ({ mode, project, composerSlot }) => {
-    if (mode === 'split') {
-        return (
-            <div className="flex flex-col h-full bg-[var(--bg-secondary)] text-[var(--text-primary)] overflow-hidden font-[family-name:var(--font-family)]">
-                <ProjectHeader
-                    project={project}
-                    compact
-                    actions={
-                        <>
-                            <ProjectHeaderIconButton
-                                title="Open project page"
-                                onClick={() => {
-                                    useChatProjectsStore.getState().openProject(project.id);
-                                    void useChatStore.getState().switchSession(null);
-                                }}
-                            >
-                                <Icons.FolderOpen className="w-4 h-4" />
-                            </ProjectHeaderIconButton>
-                            <ProjectHeaderIconButton title="Hide project pane" onClick={() => useChatProjectsStore.getState().setProjectPaneOpen(false)}>
-                                <Icons.X className="w-4 h-4" />
-                            </ProjectHeaderIconButton>
-                        </>
-                    }
-                />
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-                    <ProjectInstructionsCard project={project} />
-                    <ProjectFilesPanel project={project} />
-                </div>
-            </div>
-        );
+export function ProjectWorkspacePane({ project, mode }: { project: ChatProject; mode: 'full' | 'split' }) {
+    const chats = useProjectChats(project.id);
+    const [tab, setTab] = useState<'chats' | 'files'>('chats');
+    const [query, setQuery] = useState('');
+    const [sort, setSort] = useState<LibrarySortOption>('newest');
+    const [instructionsOpen, setInstructionsOpen] = useState(false);
+    const openProject = useChatProjectsStore(s => s.openProject);
+    const switchSession = useChatStore(s => s.switchSession);
+    function startChat() {
+        openProject(project.id, false);
+        void switchSession(null);
     }
 
-    return (
-        <div className="flex-1 h-full flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] overflow-hidden font-[family-name:var(--font-family)]">
-            <ProjectHeader
-                project={project}
-                actions={
-                    <ProjectHeaderIconButton title="Close project" onClick={() => useChatProjectsStore.getState().closeProject()}>
-                        <Icons.X className="w-4 h-4" />
-                    </ProjectHeaderIconButton>
-                }
-            />
-            <div className="flex-1 overflow-y-auto custom-scrollbar">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-                    {/* The sidebar's "+" on a project focuses this composer (see openProjectPage) */}
-                    <div data-project-composer>{composerSlot}</div>
-                    <ProjectInstructionsCard project={project} />
-                    <ProjectFilesPanel project={project} />
+    return <section aria-label="Project details" className="flex flex-col flex-1 h-full min-w-0 overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
+        <ProjectHeader project={project} compact={mode === 'split'} onInstructions={() => setInstructionsOpen(!instructionsOpen)} actions={<>
+            {mode === 'split' && <ProjectHeaderIconButton title="Open project page" onClick={() => {
+                openProject(project.id);
+                void switchSession(null);
+            }}><Icons.FolderOpen className="w-4 h-4" /></ProjectHeaderIconButton>}
+            <Button size="sm" onClick={startChat}><Icons.Plus size={14} /> New chat</Button>
+        </>} />
+        <div className="overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
+            {instructionsOpen && <ProjectInstructionsCard project={project} />}
+            <div className="flex flex-wrap items-center gap-2">
+                <Input wrapperClassName="flex-1 min-w-[140px]" leftIcon={<Icons.Search size={14} />}
+                    placeholder={tab === 'chats' ? 'Search project chats…' : 'Search project files…'}
+                    value={query} onChange={e => setQuery(e.target.value)} />
+                <div className="flex rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-0.5">
+                    <CategoryTabButton label="Chats" count={chats.length} icon={Icons.MessageSquare}
+                        isActive={tab === 'chats'} onClick={() => { setTab('chats'); setQuery(''); if (sort === 'largest') setSort('newest'); }} />
+                    <CategoryTabButton label="Files" count={project.attachments.length} icon={Icons.Folder}
+                        isActive={tab === 'files'} onClick={() => { setTab('files'); setQuery(''); }} />
                 </div>
+                <LibrarySortButton value={sort} onChange={setSort} options={tab === 'chats' ? chatSortOptions : SORT_OPTIONS} />
             </div>
+            {tab === 'files' ? <ProjectFilesPanel project={project} query={query} sort={sort} clearSearch={() => setQuery('')} />
+                : <ProjectChatDirectorySlot projectId={project.id} query={query} sort={sort} />}
         </div>
-    );
-};
+    </section>;
+}

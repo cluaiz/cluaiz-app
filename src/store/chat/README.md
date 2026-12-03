@@ -3,7 +3,7 @@
 ## Technical specification
 
 - **Purpose:** own the App's existing chat catalog, messages, selection and message mutations. Extension chats use this same owner.
-- **Platform support:** shared TypeScript state. ChatStorageManager selects the existing desktop/browser driver; platform persistence acceptance is separate from module tests.
+- **Platform support:** shared TypeScript state. ChatStorageManager uses the Engine session API on desktop and browser.
 - **Reuse:** UI and trusted bundled extension adapters call the same actions. This directory creates no second database or Engine protocol.
 
 ## Architectural flow
@@ -14,7 +14,7 @@ flowchart TD
   M["App-owned extension session adapter"] --> S
   S --> P["Existing ChatStorageManager"]
   S --> R["One deletion owner / in-flight deduplication"]
-  R --> E["chatHistoryApi / acknowledged memory.delete"]
+  R --> E["chatHistoryApi / acknowledged sessions.delete"]
   E --> DQ["Await both storage deletions and catalog pruning"]
   DQ --> V["Remove entry / selected route only after acknowledgment"]
   P --> D["Existing primary / fallback drivers"]
@@ -56,7 +56,7 @@ the retained entry/error is a retry handle, not a promise of rollback or readabl
 history after partial failure. Incognito cleanup never writes App history to disk.
 Seven isolated real-browser IndexedDB checks cover transactions/catalog/assets;
 real Engine memory deletion, native filesystem and power-loss acceptance remain
-separate. The Engine's `memory.delete` acknowledgment does not expose counts for
+separate. The Engine's `sessions.delete` acknowledgment does not expose counts for
 every internal store and is not a forensic erasure guarantee.
 
 SDK cancellation can finish before underlying cleanup. Partial/error turns stay

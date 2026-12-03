@@ -4,15 +4,13 @@ import { isTauri } from '../../../src/api/client/ipc';
 import { useConnectionStore } from '../../../src/store/engine/useConnectionStore';
 import { useEngineStore } from '../../../src/store/engine/useEngineStore';
 import { useChatStore } from '../../../src/store/chat/useChatStore';
-import { chatStorageManager } from '../../../src/services/storage/ChatStorageManager';
-import { EngineFsChatStorageDriver } from '../../../src/services/storage/EngineFsChatStorageDriver';
 import { extensionServices } from '../../../src/extensions/services';
 import { createExtensionSession } from '../../../src/extensions/sdk';
 import { WorkspaceExtensionRegistry, type ExtensionViewProps } from '../../../src/extensions/registry';
 import { ExtensionWorkspaceHost } from '../../../src/features/extensions/ExtensionWorkspaceHost';
 import { cluaizEngine } from '../../../src/core/engine';
 import { http } from '../../../src/api/client/http';
-import { fsApi } from '../../../src/api/engine/fs/fs.api';
+import { chatRecordsApi } from '../../../src/api/engine/chat/chatHistory.api';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import '../../../src/styles/index.css';
 
@@ -21,7 +19,6 @@ import '../../../src/styles/index.css';
 // The default Windows TauriFs storage directory is deliberately NOT certified here.
 const reportUrl = new URL(location.href).searchParams.get('report');
 if (!reportUrl || new URL(reportUrl).hostname !== '127.0.0.1') throw Error('Loopback report URL is required.');
-(chatStorageManager as unknown as { primaryDriver: EngineFsChatStorageDriver }).primaryDriver = new EngineFsChatStorageDriver();
 const browserFetch = window.fetch.bind(window);
 const allowedHttpOrigins = new Set([location.origin, new URL(reportUrl).origin]);
 const blockedHttp: string[] = [];
@@ -122,9 +119,8 @@ async function run() {
         state.expected = messages[1].text;
         assert(state.expected.trim() && messages[1].finishReason !== 'error', 'real model answer streamed into shared UI');
         assert(document.body.innerText.includes(state.expected.trim()), 'model answer rendered');
-        const disk = await fsApi.readFile({ path: `data/chats/${state.owned}/messages.jsonl` });
-        const rows = disk.content.trim().split('\n').map(line => JSON.parse(line));
-        assert(rows[1]?.text === state.expected, 'answer written through existing disk driver');
+        const { messages: rows } = await chatRecordsApi.messages(state.owned);
+        assert(rows[1]?.text === state.expected, 'answer written through Engine session API');
         localStorage.setItem(savedKey, JSON.stringify(state));
         await fetch(`${reportUrl}/progress`, { method: 'POST', body: JSON.stringify({ checks, phase: 'before-reload' }) });
         await getCurrentWindow().close();

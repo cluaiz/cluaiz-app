@@ -3,6 +3,10 @@ import { isTauri } from '../../api/client/ipc';
 
 export type ConnectionProtocol = 'ffi' | 'http';
 
+export function effectiveEngineHost(host: string): string {
+    return !host || host === '0.0.0.0' ? '127.0.0.1' : host;
+}
+
 interface ConnectionState {
     protocol: ConnectionProtocol;
     host: string;
@@ -70,9 +74,8 @@ export const useConnectionStore = create<ConnectionState>()((set, get) => ({
         saveFallbackConnection({ ...get(), host });
     },
     getBaseUrl: () => {
-        const rawHost = get().host;
         // Numerical IP routing: 0.0.0.0 server bind address routes to 127.0.0.1 loopback
-        const connectHost = (!rawHost || rawHost === '0.0.0.0') ? '127.0.0.1' : rawHost;
+        const connectHost = effectiveEngineHost(get().host);
         return `http://${connectHost}:${get().port}`;
     },
 }));

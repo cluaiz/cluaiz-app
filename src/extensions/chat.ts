@@ -113,7 +113,7 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
                 try {
                     const session = useChatStore.getState().sessions[handle.id];
                     if (session?.extensionId === identity.id) {
-                        if (failed && !session.isIncognito) await chatStorageManager.saveAllMessages(handle.id, session.messages);
+                        if (failed && !session.isIncognito) await chatStorageManager.saveMessages(handle.id, session.messages);
                         else await store.finalizeAssistantMessage(handle.id);
                     }
                 } finally {

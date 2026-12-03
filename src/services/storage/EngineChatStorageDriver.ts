@@ -1,0 +1,117 @@
+import { CepError } from '../../api/client/cep';
+import { chatRecordsApi, type SessionHeader } from '../../api/engine/chat/chatHistory.api';
+import { chatHistoryApi } from '../../api/engine/chat/history';
+import type { ChatMessage } from '../../store/chat/types';
+import { toSniffedDataUri } from '../../utils/mimeSniffer';
+import type { IChatStorageDriver, SessionIndexItem, SessionMetadata, SessionsIndex } from './types';
+
+const indexFields = [
+    'extensionId', 'projectId', 'projectFileIds', 'tags', 'pinned', 'pinnedAt', 'favourite',
+    'archived', 'archivedAt', 'muted', 'messageCount', 'lastMessagePreview',
+] as const;
+
+function metadata(header: SessionHeader): SessionMetadata {
+    return {
+        ...header.app,
+        id: header.id,
+        title: header.title ?? 'New Chat',
+        createdAt: Date.parse(header.created ?? '') || 0,
+        updatedAt: Date.parse(header.updated ?? '') || 0,
+        engineProjectId: header.project_id ?? undefined,
+    };
+}
+
+export class EngineChatStorageDriver implements IChatStorageDriver {
+    private indexBaseline = new Map<string, SessionIndexItem>();
+
+    async loadSessionsIndex(): Promise<SessionsIndex> {
+        const { sessions: records } = await chatRecordsApi.list();
+        const sessions = records.map(metadata);
+        this.indexBaseline = new Map(sessions.map((session) => [session.id, session]));
+        return { version: 1, lastActiveSessionId: null, sessions };
+    }
+
+    async saveSessionsIndex({ sessions }: SessionsIndex): Promise<void> {
+        for (const session of sessions) {
+            const before = this.indexBaseline.get(session.id);
+            const appChanges = indexFields.filter((field) => JSON.stringify(before?.[field]) !== JSON.stringify(session[field]));
+            const title = before?.title === session.title ? undefined : session.title;
+            const project = before?.engineProjectId === session.engineProjectId ? undefined : session.engineProjectId;
+            if (title === undefined && project === undefined && appChanges.length === 0) continue;
+            const existing = await this.headerOrNull(session.id);
+            const app = { ...existing?.app };
+            for (const field of appChanges) {
+                const value = session[field];
+                if (value === undefined) delete app[field];
+                else app[field] = value;
+            }
+            await chatRecordsApi.saveHeader(session.id, title, project, appChanges.length ? app : undefined);
+            this.indexBaseline.set(session.id, session);
+        }
+    }
+
+    private async headerOrNull(id: string) {
+        try { return await chatRecordsApi.header(id); }
+        catch (error) {
+            if (error instanceof CepError && (error.data as { type?: string } | undefined)?.type === 'session_not_found') return null;
+            throw error;
+        }
+    }
+
+    async loadSessionMetadata(id: string): Promise<SessionMetadata | null> {
+        const header = await this.headerOrNull(id);
+        return header ? metadata(header) : null;
+    }
+
+    async saveSessionMetadata(id: string, session: SessionMetadata): Promise<void> {
+        const header = await this.headerOrNull(id);
+        const app = { ...header?.app };
+        for (const field of ['extensionId', 'projectId', 'projectFileIds', 'model', 'systemPrompt'] as const) {
+            if (session[field] !== undefined) app[field] = session[field];
+        }
+        await chatRecordsApi.saveHeader(id, session.title, session.engineProjectId, app);
+    }
+
+    async loadSessionMessages(id: string, limit?: number, offset?: number): Promise<ChatMessage[]> {
+        return (await chatRecordsApi.messages(id, limit, offset)).messages;
+    }
+
+    loadSessionPage(id: string, limit: number, offset = 0) {
+        return chatRecordsApi.messages(id, limit, offset);
+    }
+
+    async appendMessage(id: string, message: ChatMessage): Promise<void> {
+        await this.saveMessages(id, [message]);
+    }
+
+    async saveMessages(id: string, messages: ChatMessage[]): Promise<void> {
+        await chatRecordsApi.write(id, messages, false, crypto.randomUUID());
+    }
+
+    async deleteMessage(id: string, messageId: string): Promise<void> {
+        const messages = await this.loadSessionMessages(id);
+        await this.saveAllMessages(id, messages.filter((message) => message.id !== messageId));
+    }
+
+    async saveAllMessages(id: string, messages: ChatMessage[]): Promise<void> {
+        await chatRecordsApi.write(id, messages, true, crypto.randomUUID());
+    }
+
+    async deleteSession(id: string, assertCurrent = () => {}): Promise<void> {
+        assertCurrent();
+        await chatHistoryApi.deleteSession(id);
+        this.indexBaseline.delete(id);
+    }
+
+    async saveAsset(id: string, _fileName: string, data: Uint8Array | Blob): Promise<string> {
+        const bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data;
+        const chunks: string[] = [];
+        for (let i = 0; i < bytes.length; i += 8192) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
+        return (await chatRecordsApi.putBlob(id, btoa(chunks.join('')))).ref;
+    }
+
+    async resolveAssetUrl(id: string, ref: string): Promise<string> {
+        const { base64 } = await chatRecordsApi.getBlob(id, ref);
+        return toSniffedDataUri(base64, '');
+    }
+}

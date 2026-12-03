@@ -14,6 +14,7 @@ import {
 // 0. Official Animated Lucide Icons from @animateicons/react
 import {
   NotebookPenIcon,
+  BriefcaseIcon,
   ArchiveIcon as AnimateArchiveIcon,
   FileArchiveIcon as AnimateFileArchiveIcon,
   ImageIcon as AnimateImageIcon,
@@ -350,6 +351,7 @@ export const FolderGit2 = createUseAnimationIcon(gitBranchAnimation);
 // Official Animated Lucide Icons (Built on motion/react with parent ref & hover support)
 export const NotebookPen = createAnimateIconsIcon(NotebookPenIcon);
 export const Notebook = NotebookPen;
+export const Briefcase = createAnimateIconsIcon(BriefcaseIcon);
 export const Archive = createAnimateIconsIcon(AnimateArchiveIcon);
 export const FileArchive = createAnimateIconsIcon(AnimateFileArchiveIcon);
 export const FolderArchive = createAnimateIconsIcon(AnimateFileArchiveIcon);
@@ -466,6 +468,7 @@ const bespokeRegistry: Record<string, React.ComponentType<any>> = {
   FolderGit2,
   NotebookPen: NotebookPen as any,
   Notebook: Notebook as any,
+  Briefcase: Briefcase as any,
   Archive: Archive as any,
   FileArchive: FileArchive as any,
   FolderArchive: FolderArchive as any,

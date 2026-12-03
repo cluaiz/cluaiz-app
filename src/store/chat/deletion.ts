@@ -6,7 +6,6 @@ import type { ChatSession } from './types';
 interface DeletionOwner {
   session(id: string): ChatSession | undefined;
   streaming(id: string): boolean;
-  beforeStorage(id: string): Promise<void>;
   removed(id: string): void;
   failed(id: string, error: unknown): void;
 }
@@ -43,14 +42,9 @@ export function createSessionDeleter(owner: DeletionOwner) {
     const task = Promise.resolve().then(async () => {
       try {
         guard();
-        await chatHistoryApi.deleteChat(id);
+        if (session.isIncognito) await chatHistoryApi.deleteSession(id);
+        else await chatStorageManager.deleteSession(id, guard);
         guard();
-        if (!session.isIncognito) {
-          await owner.beforeStorage(id);
-          guard();
-          await chatStorageManager.deleteSession(id, guard);
-          guard();
-        }
         owner.removed(id);
         return true;
       } catch (error) { owner.failed(id, error); return false; }

@@ -1,16 +1,16 @@
 import { IChatStorageDriver, SessionsIndex, SessionMetadata, withoutSession } from './types';
-import { EngineFsChatStorageDriver } from './EngineFsChatStorageDriver';
+import { EngineChatStorageDriver } from './EngineChatStorageDriver';
 import { ChatMessage } from '../../store/chat/useChatStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 
 /**
- * Chat history lives only in the Engine workspace (`data/chats`, read and written over CEP), on
+ * Chat history lives only in the Engine event store, on
  * desktop and in the browser. There is no second copy in browser storage or the App's own data
  * folder: a silent local fallback hid failed Engine reads and writes, so the sidebar showed a
  * different, almost empty list (2026-11-28). An Engine failure is now returned to the caller.
  */
 export class ChatStorageManager implements IChatStorageDriver {
-    private driver: IChatStorageDriver;
+    private driver: EngineChatStorageDriver;
     private writes: Promise<unknown> = Promise.resolve();
     private generation = 0;
     private deleted = new Set<string>();
@@ -36,9 +36,10 @@ export class ChatStorageManager implements IChatStorageDriver {
             if (next.protocol !== previous.protocol || next.host !== previous.host || next.port !== previous.port) {
                 ++this.generation;
                 this.deleted.clear();
+                this.driver = new EngineChatStorageDriver();
             }
         });
-        this.driver = new EngineFsChatStorageDriver();
+        this.driver = new EngineChatStorageDriver();
     }
 
     public getDriver(): IChatStorageDriver {
@@ -88,6 +89,23 @@ export class ChatStorageManager implements IChatStorageDriver {
 
     async appendMessage(sessionId: string, message: ChatMessage): Promise<void> {
         return this.ordered(() => { this.writable(sessionId); return this.driver.appendMessage(sessionId, message); });
+    }
+
+    async loadSessionPage(sessionId: string, limit: number, offset = 0) {
+        const started = this.generation;
+        await this.writes;
+        if (started !== this.generation) throw new Error('Engine connection changed before reading the session');
+        const page = await this.driver.loadSessionPage(sessionId, limit, offset);
+        if (started !== this.generation) throw new Error('Engine connection changed while reading the session');
+        return page;
+    }
+
+    saveMessages(sessionId: string, messages: ChatMessage[]) {
+        return this.ordered(() => { this.writable(sessionId); return this.driver.saveMessages(sessionId, messages); });
+    }
+
+    deleteMessage(sessionId: string, messageId: string) {
+        return this.ordered(() => { this.writable(sessionId); return this.driver.deleteMessage(sessionId, messageId); });
     }
 
     async saveAllMessages(sessionId: string, messages: ChatMessage[]): Promise<void> {

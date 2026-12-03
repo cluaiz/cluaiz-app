@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useIconHover } from '../../animate-ui/icons';
+import { toCssPx } from '../../../core/appZoom';
+import { useCloseOnOutsideScroll } from './useCloseOnOutsideScroll';
 
 export interface ActionDropdownProps {
     isOpen: boolean;
@@ -25,6 +27,7 @@ export function ActionDropdown({
 }: ActionDropdownProps) {
     const dropdownRef = useRef<HTMLDivElement>(null);
     const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
+    useCloseOnOutsideScroll(isOpen, onClose, dropdownRef);
 
     // Smart viewport positioning when floating=true
     useEffect(() => {
@@ -42,16 +45,16 @@ export function ActionDropdown({
             };
 
             if (align === 'right') {
-                style.right = Math.max(8, window.innerWidth - rect.right);
+                style.right = toCssPx(Math.max(8, window.innerWidth - rect.right));
             } else {
-                style.left = Math.max(8, rect.left);
+                style.left = toCssPx(Math.max(8, rect.left));
             }
 
             // If not enough room below (less than 240px) and more room above, flip upward
             if (below < 240 && rect.top > below) {
-                style.bottom = window.innerHeight - rect.top + 6;
+                style.bottom = toCssPx(window.innerHeight - rect.top + 6);
             } else {
-                style.top = rect.bottom + 6;
+                style.top = toCssPx(rect.bottom + 6);
             }
 
             setMenuStyle(style);
@@ -59,10 +62,8 @@ export function ActionDropdown({
 
         place();
         window.addEventListener('resize', place);
-        window.addEventListener('scroll', place, true);
         return () => {
             window.removeEventListener('resize', place);
-            window.removeEventListener('scroll', place, true);
         };
     }, [floating, isOpen, align, triggerRef]);
 

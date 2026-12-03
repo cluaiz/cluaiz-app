@@ -4,6 +4,8 @@ export interface SessionIndexItem {
     id: string;
     extensionId?: string;
     projectId?: string;
+    engineProjectId?: string;
+    projectFileIds?: string[];
     title: string;
     createdAt: number;
     updatedAt: number;
@@ -34,6 +36,8 @@ export interface SessionMetadata {
     id: string;
     extensionId?: string;
     projectId?: string;
+    engineProjectId?: string;
+    projectFileIds?: string[];
     title: string;
     createdAt: number;
     updatedAt: number;
@@ -63,19 +67,17 @@ export interface IChatStorageDriver {
     saveSessionMetadata(sessionId: string, meta: SessionMetadata): Promise<void>;
 
     /**
-     * Loads messages from the session's messages.jsonl.
-     * Guaranteed to safely recover from truncated/corrupted trailing lines.
+     * Loads stored messages, optionally paging backward from the newest.
      */
     loadSessionMessages(sessionId: string, limit?: number, offset?: number): Promise<ChatMessage[]>;
 
     /**
-     * Persists a completed message turn in messages.jsonl.
+     * Stores a message or updates the existing message with the same ID.
      */
     appendMessage(sessionId: string, message: ChatMessage): Promise<void>;
 
     /**
-     * Rewrites the session's messages.jsonl through the selected driver.
-     * Used when messages are modified in-place (e.g. reactions, stars, highlights, deletes).
+     * Replaces the complete message list. Callers must supply the entire session.
      */
     saveAllMessages(sessionId: string, messages: ChatMessage[]): Promise<void>;
 
@@ -85,13 +87,12 @@ export interface IChatStorageDriver {
     deleteSession(sessionId: string, assertCurrent?: () => void): Promise<void>;
 
     /**
-     * Saves a binary asset (image, doc, audio) to the session's assets directory.
-     * Returns the relative path reference (e.g., 'assets/img_123.png').
+     * Stores an attachment and returns its Engine blob reference.
      */
     saveAsset(sessionId: string, fileName: string, data: Uint8Array | Blob): Promise<string>;
 
     /**
-     * Resolves an asset's relative path to an accessible URL/URI for rendering.
+     * Resolves a stored attachment to a renderable URL.
      */
     resolveAssetUrl(sessionId: string, relativePath: string): Promise<string>;
 }

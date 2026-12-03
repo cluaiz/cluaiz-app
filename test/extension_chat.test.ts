@@ -25,8 +25,8 @@ function session(id = 'test.assistant', granted: readonly typeof EXTENSION_CAPAB
         setItem: (key, value) => { values.set(key, value); }, removeItem: key => { values.delete(key); } });
 }
 
-/** Only filesystem HTTP is replaced; store, manager, drivers and JSON/JSONL encoding are real. */
-function setup(t: TestContext) {
+/** Only CEP transport is replaced; the store and session storage driver are real. */
+async function setup(t: TestContext) {
     const warn = console.warn.bind(console);
     t.mock.method(console, 'warn', (message: unknown, ...args: unknown[]) => {
         // Node intentionally exercises the driver's memory fallback, not a browser DB.
@@ -36,30 +36,53 @@ function setup(t: TestContext) {
     });
     const previous = useChatStore.getState();
     const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
-    const files = new Map<string, string>();
+    const headers = new Map<string, { id: string; title?: string; app?: Record<string, unknown> }>();
+    const messages = new Map<string, ChatMessage[]>();
     const urls: string[] = [];
     const location = new URL('http://app.test/?c=main-chat');
     const history = { pushState: (_state: unknown, _unused: string, url: string) => { urls.push(url); },
         replaceState: (_state: unknown, _unused: string, url: string) => { urls.push(url); } };
     Object.defineProperty(globalThis, 'window', { configurable: true, value: { location, history } });
     t.mock.method(client, 'post', async (endpoint: string, body: unknown) => {
-        const call = body as { id: number; method: string; params: { path: string; text?: string } };
+        const call = body as { id: number; method: string; params: {
+            session_id: string; messages?: ChatMessage[]; replace?: boolean; title?: string; app?: Record<string, unknown>;
+        } };
         assert.equal(endpoint, '/v1/cep');
         const input = call.params;
+        const id = input.session_id;
         const result = (value: unknown) => ({ jsonrpc: '2.0', id: call.id, result: value }) as never;
-        if (call.method === 'fs.write') {
-            files.set(input.path, input.text!);
-            return result({ path: '/fixture/' + input.path, bytes: Buffer.byteLength(input.text!) });
+        if (call.method === 'sessions.list') return result({ sessions: [...headers.values()], total: headers.size });
+        if (call.method === 'sessions.header') {
+            const value = headers.get(id);
+            return value ? result(value) : { jsonrpc: '2.0', id: call.id,
+                error: { code: -32004, message: 'Not found', data: { type: 'session_not_found' } } } as never;
         }
-        if (call.method === 'fs.read') {
-            const text = files.get(input.path);
-            return text === undefined
-                ? { jsonrpc: '2.0', id: call.id, error: { code: -32004, message: 'Not found', data: { type: 'file_not_found' } } } as never
-                : result({ path: '/fixture/' + input.path, size: Buffer.byteLength(text), binary: false, text });
+        if (call.method === 'sessions.set_header') {
+            const value = { ...headers.get(id), id };
+            if (input.title !== undefined) value.title = input.title;
+            if (input.app !== undefined) value.app = input.app;
+            headers.set(id, value);
+            return result(value);
+        }
+        if (call.method === 'sessions.messages') {
+            const rows = messages.get(id) ?? [];
+            return result({ messages: rows, total: rows.length });
+        }
+        if (call.method === 'sessions.put_messages') {
+            const next = new Map((input.replace ? [] : messages.get(id) ?? []).map(row => [row.id, row]));
+            for (const row of input.messages ?? []) next.set(row.id, row);
+            messages.set(id, [...next.values()]);
+            return result({ written: input.messages?.length, total: next.size });
+        }
+        if (call.method === 'sessions.delete') {
+            headers.delete(id);
+            messages.delete(id);
+            return result({ session_id: id, events: { files: 1, bytes: 100 }, ledger: true, saved_kv: false, folder_removed: true });
         }
         assert.fail(`Unexpected network operation: ${endpoint}`);
     });
     useChatStore.setState({ sessions: {}, activeSessionId: null, streamingSessionId: null, isHydrated: true });
+    await chatStorageManager.loadSessionsIndex();
     const main = useChatStore.getState().createNewSession('Main chat');
     urls.length = 0;
     t.after(async () => {
@@ -68,15 +91,11 @@ function setup(t: TestContext) {
         if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);
         else Reflect.deleteProperty(globalThis, 'window');
     });
-    return { files, urls, main,
-        json: (path: string) => JSON.parse(files.get(path)!),
-        messages: (id: string): ChatMessage[] => (files.get(`data/chats/${id}/messages.jsonl`) || '')
-            .trim().split('\n').filter(Boolean).map(line => JSON.parse(line)),
-    };
+    return { headers, urls, main, messages: (id: string) => messages.get(id) ?? [] };
 }
 
 test('extension creates a normal saved chat without changing main selection or URL', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     const current = session();
     try {
         const handle = await current.sdk.chat.create({ title: 'Assistant chat' }).result;
@@ -86,27 +105,23 @@ test('extension creates a normal saved chat without changing main selection or U
         assert.deepEqual(storage.urls, []);
         assert.equal(store.sessions[handle.id].extensionId, current.sdk.identity.id);
         assert.equal(Object.isFrozen(handle), true);
-        const meta = storage.json(`data/chats/${handle.id}/meta.json`);
-        assert.equal(meta.extensionId, current.sdk.identity.id);
-        const index = storage.json('data/chats/sessions_index.json');
-        assert.equal(index.lastActiveSessionId, storage.main);
-        assert.equal(index.sessions.find((item: { id: string }) => item.id === handle.id).extensionId, current.sdk.identity.id);
-        assert.equal(index.sessions.length, 2, 'ordinary and extension chats use one catalog');
+        const meta = storage.headers.get(handle.id)?.app;
+        assert.equal(meta?.extensionId, current.sdk.identity.id);
+        assert.equal(storage.headers.size, 2, 'ordinary and extension chats use one catalog');
     } finally { current.dispose(); }
 });
 
 test('ordinary new-chat defaults still select the new chat and update its route', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     const id = useChatStore.getState().createNewSession('Another chat');
     await tick();
     assert.equal(useChatStore.getState().activeSessionId, id);
     assert.equal(storage.urls.length, 1);
-    assert.equal(storage.json('data/chats/sessions_index.json').lastActiveSessionId, id);
     assert.equal(useChatStore.getState().sessions[id].extensionId, undefined);
 });
 
-test('owned send reuses chat adapter and persists both messages through the old JSONL driver', async t => {
-    const storage = setup(t);
+test('owned send reuses chat adapter and persists both messages through the Engine session API', async t => {
+    const storage = await setup(t);
     const adapter = t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => {
         await tick();
         options?.onReasoning?.('Consider'); options?.onToken?.('Answer');
@@ -132,7 +147,7 @@ test('owned send reuses chat adapter and persists both messages through the old 
 });
 
 test('history rehydrates with its owner and the same package can reopen it without selecting it', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => { await tick(); options?.onToken?.('Saved answer'); });
     const first = session();
     const second = session();
@@ -149,14 +164,14 @@ test('history rehydrates with its owner and the same package can reopen it witho
         const snapshot = await second.sdk.chat.read(reopened).result;
         assert.equal(snapshot.messages[1].text, 'Saved answer');
         assert.equal(useChatStore.getState().activeSessionId, null);
-        assert.equal(storage.json(`data/chats/${old.id}/meta.json`).extensionId, first.sdk.identity.id);
+        assert.equal(storage.headers.get(old.id)?.app?.extensionId, first.sdk.identity.id);
         snapshot.messages[1].text = 'Caller mutation';
         assert.equal(useChatStore.getState().sessions[old.id].messages[1].text, 'Saved answer');
     } finally { first.dispose(); second.dispose(); }
 });
 
 test('another package, a copied handle and an ordinary chat cannot be claimed', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     const first = session(), second = session('other.assistant');
     const adapter = t.mock.method(chatApi, 'streamCompletion', async () => assert.fail('no unauthorized inference'));
     try {
@@ -171,7 +186,7 @@ test('another package, a copied handle and an ordinary chat cannot be claimed', 
 });
 
 test('session and send grants are independent and denial creates no session or network request', async t => {
-    setup(t);
+    await setup(t);
     const denied = session('test.denied', []);
     const readOnly = session('test.readonly', ['chat.sessions']);
     try {
@@ -186,21 +201,20 @@ test('session and send grants are independent and denial creates no session or n
 });
 
 test('private extension chat uses existing incognito behavior and is never written to index, metadata or JSONL', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => { options?.onToken?.('Private'); });
     const current = session();
     try {
         const handle = await current.sdk.chat.create({ incognito: true }).result;
         await current.sdk.chat.send(handle, request, () => {}).result;
         await tick();
-        assert.equal(storage.json('data/chats/sessions_index.json').sessions.some((item: { id: string }) => item.id === handle.id), false);
-        assert.ok([...storage.files.keys()].every(path => !path.includes(handle.id)));
+        assert.equal(storage.headers.has(handle.id), false);
         assert.equal((await current.sdk.chat.read(handle).result).messages[1].text, 'Private');
     } finally { current.dispose(); }
 });
 
 test('busy main chat refuses extension sending before adding a turn', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     const current = session();
     try {
         const handle = await current.sdk.chat.create().result;
@@ -212,7 +226,7 @@ test('busy main chat refuses extension sending before adding a turn', async t =>
 });
 
 test('switching main chats does not send global stop for a private extension running in the background', { timeout: 3000 }, async t => {
-    setup(t);
+    await setup(t);
     const started = deferred<void>(), finish = deferred<void>();
     const stop = t.mock.method(cluaizEngine, 'stop', async () => {});
     t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => {
@@ -234,7 +248,7 @@ test('switching main chats does not send global stop for a private extension run
 });
 
 test('the answer lease remains owned until existing assistant persistence finishes', { timeout: 3000 }, async t => {
-    setup(t);
+    await setup(t);
     const persisted = deferred<void>(), release = deferred<void>();
     const original = chatStorageManager.appendMessage.bind(chatStorageManager);
     t.mock.method(chatStorageManager, 'appendMessage', async (id, message) => {
@@ -257,7 +271,7 @@ test('the answer lease remains owned until existing assistant persistence finish
 });
 
 test('leaving the active ordinary private chat retains its existing stop behavior', async t => {
-    setup(t);
+    await setup(t);
     const stop = t.mock.method(cluaizEngine, 'stop', async () => {});
     const store = useChatStore.getState();
     const privateId = store.createNewSession('Private', { incognito: true });
@@ -269,7 +283,7 @@ test('leaving the active ordinary private chat retains its existing stop behavio
 });
 
 test('failed partial answer stays saved while the next request excludes that failed turn', async t => {
-    const storage = setup(t);
+    const storage = await setup(t);
     let count = 0;
     const adapter = t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => {
         await tick();
@@ -291,7 +305,7 @@ test('failed partial answer stays saved while the next request excludes that fai
 
 for (const action of ['cancel', 'dispose'] as const) {
     test(`${action} aborts only its owned request, suppresses late events and saves partial history`, { timeout: 3000 }, async t => {
-        const storage = setup(t);
+        const storage = await setup(t);
         const started = deferred<void>(), stopped = deferred<void>();
         let late!: () => void;
         t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => {
@@ -322,7 +336,7 @@ for (const action of ['cancel', 'dispose'] as const) {
 }
 
 test('history loading cannot resurrect a deleted session or overwrite newer in-memory messages', async t => {
-    setup(t);
+    await setup(t);
     const pending = deferred<ChatMessage[]>();
     t.mock.method(chatStorageManager, 'loadSessionMessages', () => pending.promise);
     const store = useChatStore.getState();
@@ -342,7 +356,7 @@ test('history loading cannot resurrect a deleted session or overwrite newer in-m
 });
 
 test('not-yet-loaded history and invalid session options fail without creating a chat', async t => {
-    setup(t);
+    await setup(t);
     const current = session();
     try {
         useChatStore.setState({ isHydrated: false });
@@ -356,7 +370,7 @@ test('not-yet-loaded history and invalid session options fail without creating a
 });
 
 test('a saved chat with unavailable history refuses sending instead of replacing it with an empty conversation', async t => {
-    setup(t);
+    await setup(t);
     const current = session();
     const adapter = t.mock.method(chatApi, 'streamCompletion', async () => assert.fail('missing history must not reach inference'));
     try {

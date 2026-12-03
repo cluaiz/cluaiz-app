@@ -204,8 +204,8 @@ async function run() {
     }
     assert.ok(result?.passed, result?.error || 'No native acceptance result.');
     assert.ok(progress, 'Native acceptance must create its first turn in this run before restoring it.');
-    const files = fs.readdirSync(path.join(home, 'data/chats'));
-    assert.ok(files.includes('sessions_index.json'), 'Real disk catalog is missing.');
+    const folders = fs.readdirSync(path.join(home, 'memory/sessions'));
+    assert.ok(folders.some(id => fs.existsSync(path.join(home, 'memory/sessions', id, 'session.json'))), 'Engine session header is missing.');
 } 
 run().then(() => { process.exitCode = 0; }, error => {
     result = { ...result, passed: false, error: error.message }; process.exitCode = 1;

@@ -13,7 +13,7 @@ what to choose, and what cannot be undone.
 
 ### Save chat history
 
-On (default): every new chat is saved in the Engine (the `data/chats` folder of its workspace), so it is in the
+On (default): every new chat is saved in the Engine (the configured session store), so it is in the
 chat list after a restart. The line under the switch
 counts your saved and archived chats.
 

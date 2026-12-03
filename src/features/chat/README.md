@@ -5,14 +5,11 @@
 - **Purpose:** existing chat conversations, streaming and workspace split view;
   the AI Memory dialog manages durable Engine facts/preferences (`notes.*`),
   the Conversation Memory dialog inspects per-chat recall, event log, tool grants,
-  and export (`memory.*`), and the Context Diagnostics dialog inspects retained
+  and export (`sessions.*`), and the Context Diagnostics dialog inspects retained
   preflight reports, dry-run context previews, and idle indexer jobs (`context.*`).
-- **Code workspace hidden (2026-11-27):** `CODE_WORKSPACE_ENABLED = false` in
-  `store/workspace/useProjectStore.ts` hides every way to open the code workspace (sidebar
-  button, launcher menu item, "Open in Workspace Editor" on code blocks, project cards) and a
-  saved split no longer opens it beside the chat. The chat is chat and tool calls only for now.
-  Views that bring their own pane (Automation, chat projects) are unchanged. Set it to `true`
-  to bring the workspace back.
+- **Code workspace:** `CODE_WORKSPACE_ENABLED` in `store/workspace/useProjectStore.ts`
+  enables the editor beside chat, the sidebar and launcher entries, and workspace actions
+  on eligible code blocks and attachments.
 - **Entry:** the right-click context menu (`GlobalChatContextMenu` — `CHAT OPTIONS`
   with `AI Memory`, `Conversation Memory`, `Context Diagnostics`, `Archive` /
   `Unarchive`, `Close chat`, and `Delete Chat`) in `ChatWorkspace`, plus the
@@ -35,7 +32,7 @@ flowchart LR
   C --> N["Engine NoteStore"]
   W --> CM["ConversationMemoryPanel: search, source item, map, events, grants, export"]
   CM --> CH["useConversationMemory"]
-  CH --> HA["chatHistoryApi / memory.*"]
+  CH --> HA["chatHistoryApi / sessions.*"]
   HA --> C
   W --> CD["ContextDetailsPanel: retained reports, explicit preview, idle jobs"]
   CD --> CX["useContextDetails"]
@@ -63,14 +60,14 @@ flowchart LR
   acknowledgment before showing saved state.
 
 - **components/ConversationMemoryPanel.tsx & hooks/useConversationMemory.ts:**
-  scoped to connection, chat id, and private flag. Reads `memory.index`,
-  `memory.events`, and `memory.grants` on open/refresh; runs `memory.search` only
+  scoped to connection, chat id, and private flag. Reads `sessions.index`,
+  `sessions.events`, and `sessions.grants` on open/refresh; runs `sessions.search` only
   on deliberate form submit and supplements chat-scoped results with `matchCardsForQuery`
   over loaded `index.cards` so single-word queries (such as a user's name) resolve
   even when Engine recall requires 2+ shared terms; displays indexed messages with
-  their primary `card.keywords` on the default tab; inspects `memory.item` by `m:<pos>`
+  their primary `card.keywords` on the default tab; inspects `sessions.item` by `m:<pos>`
   without equating Engine message positions with local UI message ids; revokes tool
-  grants via `memory.revoke_grants`; exports `cluaiz-chat-export` v1 JSON via `memory.export`.
+  grants via `sessions.revoke_grants`; exports `cluaiz-chat-export` v1 JSON via `sessions.export`.
 - **hooks/useChatSend.ts & core/engine.ts:** saved (non-private) chats pass
   `history_mode: 'adaptive'` on `/v1/chat/completions` so the Engine retains recent
   turns in the prompt, recalls older turns from its index, and offers memory tools
@@ -128,7 +125,7 @@ disclosed in its UI. Reading composer options does not issue requests or persist
 another settings copy. An empty preview sends no synthetic user prompt.
 
 - Saved disk KV caches remain in `Settings -> Chats & History -> Model Memory (Engine)`
-  via `chatMemoryApi`. External-mode memory import/events (`memory.import`) and
+  via `chatMemoryApi`. External-mode memory import/events (`sessions.import`) and
   model tool-use policy remain Phase D. Opening `AiMemoryPanel`,
   `ConversationMemoryPanel`, or `ContextDetailsPanel` loads no model automatically;
   only clicking `Run Preview` inside `ContextDetailsPanel` invokes `context.preview`.

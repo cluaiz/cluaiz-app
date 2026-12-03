@@ -1,9 +1,8 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Icons } from '../../components/animate-ui/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Tabs } from '../../components/ui/Tabs';
 import { ActionDropdown } from '../../components/ui/dropdown/ActionDropdown';
 import { Tooltip } from '../../components/ui/tooltip';
 import {
@@ -15,9 +14,17 @@ import {
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 import { NotebookCard } from './components/NotebookCard';
-import { NotebookListRow } from './components/NotebookListRow';
 import { BookWorkspace } from './components/BookWorkspace';
 import { PageEditorWorkspace } from './components/PageEditorWorkspace';
+import { FilePreview } from './components/FilePreview';
+import { NotebookIcon } from './components/NotebookIcon';
+import { WorkspaceDialogs } from './components/WorkspaceParts';
+import { AddProjectMenu } from './disk/AddProjectMenu';
+import { errorText } from './disk/diskApi';
+import { toast } from '../../components/ui/toast';
+import { projectsApi } from '../../api/engine/projects/projects.api';
+import { loadWorkProjects, rememberWorkProject } from '../../store/notebook/workProjects';
+import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -28,20 +35,28 @@ export const NotebookHub: React.FC = () => {
         activePageId,
         setCurrentFolderId,
         setActivePageId,
-        viewMode,
-        setViewMode,
         sortOption,
         setSortOption,
         searchQuery,
         setSearchQuery,
         getBreadcrumbs,
         getItem,
-        createItem,
     } = useNotebookStore();
 
     const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
     const [isCreatingInline, setIsCreatingInline] = useState(false);
-    const [shelfFilter, setShelfFilter] = useState<'all' | 'books' | 'pages'>('all');
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [loading, setLoading] = useState(true);
+    const reload = React.useCallback(async () => {
+        setLoading(true);
+        setLoadError(null);
+        try { await Promise.all([loadWorkProjects(), useWorkspaceStore.getState().loadWorkspaces()]); }
+        catch (error) { setLoadError(errorText(error)); }
+        finally { setLoading(false); }
+    }, []);
+    useEffect(() => { void reload(); }, [reload]);
+    const workspaceId = useWorkspaceStore((s) => s.activeId);
+    const isWorkGroup = !['all', 'recent', 'favorites'].includes(workspaceId);
     const sortTriggerRef = useRef<HTMLButtonElement>(null);
 
     // Active item pointers
@@ -58,29 +73,27 @@ export const NotebookHub: React.FC = () => {
     const rootItems = useMemo(() => {
         let items = Object.values(notebooks).filter((n) => n.parentId === null);
 
-        // Shelf filter
-        if (shelfFilter === 'books') {
-            items = items.filter((n) => n.itemType === 'book');
-        } else if (shelfFilter === 'pages') {
-            items = items.filter((n) => n.itemType === 'page');
-        }
+        // Workspace: "all" shows every project, a workspace shows only its own
+        const isView = workspaceId === 'all' || workspaceId === 'recent' || workspaceId === 'favorites';
+        if (workspaceId === 'favorites') items = items.filter((n) => n.favorite);
+        if (!isView) items = items.filter((n) => n.workspaceId === workspaceId);
+        // Recently opened: the last 12 touched, newest first, whatever sort is picked
+        if (workspaceId === 'recent') items = items.filter((item) => item.openedAt).sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0)).slice(0, 12);
 
         // Search query
         if (searchQuery.trim()) {
             const q = searchQuery.toLowerCase();
             // In search mode, search across all items or root
-            items = Object.values(notebooks).filter(
-                (n) =>
-                    n.title.toLowerCase().includes(q) ||
-                    n.description?.toLowerCase().includes(q) ||
-                    n.tags?.some((t) => t.toLowerCase().includes(q))
-            );
+            items = items.filter((item) => item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q));
         }
+
+        if (workspaceId === 'recent') return items;
 
         // Sorting
         return items.sort((a, b) => {
             if (sortOption === 'updated') return b.updatedAt - a.updatedAt;
             if (sortOption === 'created') return b.createdAt - a.createdAt;
+            if (sortOption === 'oldest') return a.createdAt - b.createdAt;
             if (sortOption === 'name') return a.title.localeCompare(b.title);
             if (sortOption === 'items') {
                 const countA = (a.sources?.length || 0) + (a.chatSessionIds?.length || 0);
@@ -89,7 +102,7 @@ export const NotebookHub: React.FC = () => {
             }
             return 0;
         });
-    }, [notebooks, shelfFilter, searchQuery, sortOption]);
+    }, [notebooks, workspaceId, searchQuery, sortOption]);
 
     // Navigation back handler
     const handleBack = () => {
@@ -117,16 +130,27 @@ export const NotebookHub: React.FC = () => {
 
     const handleOpenItem = (item: Notebook) => {
         if (item.itemType === 'book') {
-            setCurrentFolderId(item.id);
-            setActivePageId(null);
+            void projectsApi.open(item.id).then((project) => {
+                rememberWorkProject(project);
+                setCurrentFolderId(project.id);
+            }).catch((error) => toast.error(errorText(error)));
         } else {
             setActivePageId(item.id);
         }
     };
 
+    const sortIcons: Record<NotebookSortOption, React.ComponentType<{ className?: string; size?: string }>> = {
+        updated: Icons.Clock,
+        created: Icons.Sparkles,
+        oldest: Icons.History,
+        name: Icons.ArrowDownAZ,
+        items: Icons.Layers,
+    };
+
     const sortLabels: Record<NotebookSortOption, string> = {
-        updated: 'Recently Updated',
-        created: 'Date Created',
+        updated: 'Recently used',
+        created: 'Newly created',
+        oldest: 'Oldest',
         name: 'Name (A-Z)',
         items: 'Most Content',
     };
@@ -134,10 +158,12 @@ export const NotebookHub: React.FC = () => {
     return (
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)] overflow-hidden font-sans text-[var(--text-primary)] selection:bg-[var(--accent-color)]/30">
             {/* 💎 Reusable Header (Identical structure to LibraryHub) */}
-            <header className="flex-none h-14 bg-[var(--bg-primary)]/85 backdrop-blur-xl border-b border-[var(--border-color)] px-4 sm:px-6 flex items-center justify-between z-40 sticky top-0">
+            {/* Only the project list has this bar; inside a project its own page header is enough */}
+            {!currentFolderId && !activePageId && (
+            <header className="flex-none h-14 bg-[var(--bg-primary)]/85 backdrop-blur-xl border-b border-[var(--border-color)] px-4 sm:px-6 flex items-center justify-between gap-4 z-40 sticky top-0">
                 {/* Left: Back button + Title / Breadcrumbs */}
-                <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
-                    <Tooltip title="Go Back" position="bottom">
+                <div className="flex items-center gap-3 min-w-0 shrink-0">
+                    <span className={currentFolderId || activePageId ? "md:hidden" : "hidden"}><Tooltip title="Go Back" position="bottom">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -146,32 +172,34 @@ export const NotebookHub: React.FC = () => {
                         >
                             <Icons.ArrowLeft />
                         </Button>
-                    </Tooltip>
+                    </Tooltip></span>
 
-                    <div className="h-4 w-[1px] bg-[var(--border-color)] shrink-0 hidden sm:block" />
+                    <div className={`h-4 w-[1px] bg-[var(--border-color)] shrink-0 hidden ${currentFolderId || activePageId ? "sm:block md:hidden" : ""}`} />
 
                     {/* Breadcrumbs Navigation */}
-                    <nav className="flex items-center gap-1.5 min-w-0 text-xs font-semibold overflow-hidden">
+                    <nav className="flex items-center gap-1.5 min-w-0 text-sm font-semibold overflow-hidden">
                         <button
                             onClick={() => {
                                 setCurrentFolderId(null);
                                 setActivePageId(null);
                             }}
                             className={cn(
-                                'flex items-center gap-1.5 transition-colors cursor-pointer shrink-0',
+                                // On a phone the page bar above already names Work, so the root shows no icon there
+                                'items-center gap-1.5 transition-colors cursor-pointer shrink-0',
+                                !currentFolderId && !activePageId ? 'hidden sm:flex' : 'flex',
                                 !currentFolderId && !activePageId
                                     ? 'text-[var(--text-primary)] font-bold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             )}
                         >
-                            <Icons.BookOpen className="text-[var(--accent-color)]" />
-                            <span className="hidden sm:inline">Notebooks</span>
+                            <Icons.FolderOpen className="text-[var(--accent-color)]" />
+                            <span className="hidden sm:inline">Projects</span>
                         </button>
 
-                        {/* Count Badge on Root */}
+                        {/* How many projects the cards show right now, small at the bottom right of the title */}
                         {!currentFolderId && !activePageId && (
-                            <span className="ml-1 px-2 py-0.5 rounded-full text-px-10 font-bold bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20">
-                                {Object.values(notebooks).length}
+                            <span className="-ml-0.5 hidden sm:inline self-end text-px-10 font-medium tabular-nums text-[var(--text-muted)]">
+                                {rootItems.length}
                             </span>
                         )}
 
@@ -197,7 +225,7 @@ export const NotebookHub: React.FC = () => {
                                                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                                         )}
                                     >
-                                        <span className="text-xs">{crumb.icon}</span>
+                                        <span className="text-xs"><NotebookIcon icon={crumb.icon} /></span>
                                         <span className="truncate">{crumb.title}</span>
                                     </button>
                                 </React.Fragment>
@@ -207,12 +235,12 @@ export const NotebookHub: React.FC = () => {
                 </div>
 
                 {/* Center / Right: Search Bar + Controls */}
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
                     {/* Search Bar (Only shown on Shelf or Book Contents) */}
                     {!activePageId && (
-                        <div className="w-40 sm:w-60 md:w-72">
+                        <div className="min-w-0 flex-1 max-w-[18rem]">
                             <Input
-                                placeholder="Search notebooks..."
+                                placeholder="Search projects..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 leftIcon={<Icons.Search size="sm" />}
@@ -236,12 +264,12 @@ export const NotebookHub: React.FC = () => {
                             <Button
                                 ref={sortTriggerRef}
                                 variant="secondary"
-                                size="sm"
+                                size="default"
                                 onClick={() => setIsSortDropdownOpen(!isSortDropdownOpen)}
-                                className="hidden md:flex items-center gap-1.5"
+                                className="flex items-center gap-1.5 shrink-0" aria-label="Sort"
                             >
-                                <Icons.ArrowUpDown size="sm" />
-                                <span>{sortLabels[sortOption]}</span>
+                                {React.createElement(sortIcons[sortOption], { size: "sm" })}
+                                <span className="hidden lg:inline">{sortLabels[sortOption]}</span>
                             </Button>
 
                             <ActionDropdown
@@ -250,7 +278,7 @@ export const NotebookHub: React.FC = () => {
                                 triggerRef={sortTriggerRef}
                                 align="right"
                                 floating={true}
-                                className="w-48 p-1.5"
+                                className="w-52 p-1.5"
                             >
                                 {(Object.keys(sortLabels) as NotebookSortOption[]).map((opt) => (
                                     <button
@@ -266,7 +294,7 @@ export const NotebookHub: React.FC = () => {
                                                 : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
                                         )}
                                     >
-                                        <span>{sortLabels[opt]}</span>
+                                        <span className="flex items-center gap-2 whitespace-nowrap">{React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' })}{sortLabels[opt]}</span>
                                         {sortOption === opt && <Icons.Check size="sm" />}
                                     </button>
                                 ))}
@@ -274,85 +302,45 @@ export const NotebookHub: React.FC = () => {
                         </div>
                     )}
 
-                    {/* View Switcher (Grid / List) */}
+                    {/* New project: from the workspace, from any folder, or a new folder in the workspace */}
                     {!activePageId && (
-                        <div className="flex items-center p-0.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)]">
-                            <button
-                                onClick={() => setViewMode('grid')}
-                                className={cn(
-                                    'p-1.5 rounded-lg transition-all cursor-pointer',
-                                    viewMode === 'grid'
-                                        ? 'bg-[var(--bg-primary)] text-[var(--accent-color)] shadow-sm'
-                                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                                )}
-                            >
-                                <Icons.LayoutGrid size="sm" />
-                            </button>
-                            <button
-                                onClick={() => setViewMode('list')}
-                                className={cn(
-                                    'p-1.5 rounded-lg transition-all cursor-pointer',
-                                    viewMode === 'list'
-                                        ? 'bg-[var(--bg-primary)] text-[var(--accent-color)] shadow-sm'
-                                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                                )}
-                            >
-                                <Icons.List size="sm" />
-                            </button>
-                        </div>
-                    )}
-
-                    {/* Primary "+ New" Button */}
-                    {!activePageId && (
-                        <Button
-                            onClick={() => setIsCreatingInline(true)}
-                            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-md shadow-[var(--accent-color)]/10 active:scale-95"
-                        >
-                            <Icons.Plus size="sm" />
-                            <span className="hidden sm:inline">
-                                {currentFolderId ? 'New Item' : 'New Notebook'}
-                            </span>
-                        </Button>
+                        <AddProjectMenu onNew={() => setIsCreatingInline(true)} onAdd={async (path) => {
+                            const app = isWorkGroup ? { workspaceId } : undefined;
+                            const { project } = await projectsApi.link(path, app);
+                            rememberWorkProject(project);
+                            handleOpenItem(useNotebookStore.getState().notebooks[project.id]);
+                        }} />
                     )}
                 </div>
             </header>
+            )}
+            <WorkspaceDialogs />
 
             {/* Main Body Switcher */}
             <div className="flex-1 overflow-hidden relative flex flex-col">
                 {activePage ? (
                     // 1. PAGE EDITOR VIEW
-                    <PageEditorWorkspace page={activePage} onBack={handleBack} />
+                    activePage.file ? <FilePreview page={activePage} onBack={handleBack} /> : <PageEditorWorkspace page={activePage} onBack={handleBack} />
                 ) : currentBook ? (
                     // 2. INSIDE BOOK WORKSPACE VIEW
-                    <BookWorkspace book={currentBook} />
+                    <BookWorkspace key={currentBook.id} book={currentBook} />
                 ) : (
                     // 3. ROOT SHELF VIEW (Notion-Style Shelf Hub)
                     <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full pb-28">
-                        {/* Shelf Filter Pills */}
-                        <div className="flex items-center justify-between mb-6 pb-2 border-b border-[var(--border-color)]/60">
-                            <Tabs<'all' | 'books' | 'pages'>
-                                items={[
-                                    { id: 'all', label: 'All Projects' },
-                                    { id: 'books', label: 'Notebooks' },
-                                    { id: 'pages', label: 'Standalone Pages' },
-                                ]}
-                                value={shelfFilter}
-                                onChange={setShelfFilter}
-                            />
-
-                            <span className="text-xs text-[var(--text-muted)]">
-                                {rootItems.length} {rootItems.length === 1 ? 'item' : 'items'}
-                            </span>
-                        </div>
 
                         {/* Items Presentation (Grid vs List) */}
-                        {rootItems.length === 0 ? (
+                        {loading ? <p role="status">Loading projects…</p> : loadError ? (
+                            <div role="alert" className="space-y-3 text-sm">
+                                <p>{loadError}</p>
+                                <Button size="sm" onClick={() => void reload()}>Try again</Button>
+                            </div>
+                        ) : rootItems.length === 0 && !isCreatingInline ? (
                             <div className="text-center py-20 px-4 rounded-3xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
                                 <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
                                     <Icons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
                                 <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
-                                    {searchQuery ? 'No matching notebooks found' : 'Your Notebook Shelf is empty'}
+                                    {searchQuery ? 'No matching projects' : 'No projects here yet'}
                                 </h3>
                                 <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto mb-5 leading-relaxed">
                                     {searchQuery
@@ -365,26 +353,19 @@ export const NotebookHub: React.FC = () => {
                                     size="sm"
                                 >
                                     <Icons.Plus size="sm" className="mr-1.5" />
-                                    Create Notebook
+                                    New project
                                 </Button>
                             </div>
-                        ) : viewMode === 'grid' ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        ) : (
+                            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
                                 {isCreatingInline && (
                                     <NotebookCard
                                         initialEditing={true}
-                                        defaultItemType={shelfFilter === 'pages' ? 'page' : 'book'}
+                                        defaultItemType="book"
+                                        defaultWorkspaceId={['all', 'recent', 'favorites'].includes(workspaceId) ? undefined : workspaceId}
                                         parentId={null}
-                                        onSaveNew={(data) => {
-                                            const newId = createItem({
-                                                title: data.title,
-                                                itemType: data.itemType,
-                                                parentId: null,
-                                                description: data.description,
-                                                icon: data.icon,
-                                                coverTheme: data.coverTheme,
-                                                coverImage: data.coverImage,
-                                            });
+                                        onSaveNew={async ({ title, itemType, ...app }) => {
+                                            rememberWorkProject(await projectsApi.create(title, app));
                                             setIsCreatingInline(false);
                                         }}
                                         onCancelNew={() => setIsCreatingInline(false)}
@@ -392,12 +373,6 @@ export const NotebookHub: React.FC = () => {
                                 )}
                                 {rootItems.map((item) => (
                                     <NotebookCard key={item.id} item={item} onOpen={handleOpenItem} />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="space-y-2">
-                                {rootItems.map((item) => (
-                                    <NotebookListRow key={item.id} item={item} onOpen={handleOpenItem} />
                                 ))}
                             </div>
                         )}

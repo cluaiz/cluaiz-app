@@ -2,12 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ChatMessagePart } from '../../api/engine/chat/chat.types';
 
-/**
- * Projects are hidden everywhere in the App (owner, 2026-11-28) until the feature is redesigned:
- * no sidebar section or filter, no project page, pane or "Move to project", and no project
- * instructions or files are sent with chats. Saved project data is kept untouched.
- */
-export const PROJECTS_ENABLED = false;
+export const PROJECTS_ENABLED = true;
 
 export interface ChatProjectAttachment {
     id: string;
@@ -43,7 +38,10 @@ interface ChatProjectsState {
     isCreatingProject: boolean;
     projectPaneOpen: boolean;
     setActiveProjectId: (projectId: string | null) => void;
-    openProject: (projectId: string) => void;
+    openProject: (projectId: string, showDetails?: boolean) => void;
+    draftFileIds: string[];
+    setDraftFileIds: (ids: string[]) => void;
+    projectHomeOpen: boolean;
     closeProject: () => void;
     startCreatingProject: () => void;
     cancelCreatingProject: () => void;
@@ -72,10 +70,13 @@ export const useChatProjectsStore = create<ChatProjectsState>()(
             projects: {},
             activeProjectId: null,
             isCreatingProject: false,
-            projectPaneOpen: true,
+            projectPaneOpen: false,
             setActiveProjectId: (activeProjectId) => set({ activeProjectId }),
-            openProject: (projectId) => set({ activeProjectId: projectId, isCreatingProject: false, projectPaneOpen: true }),
-            closeProject: () => set({ activeProjectId: null, isCreatingProject: false, projectPaneOpen: false }),
+            draftFileIds: [],
+            setDraftFileIds: (draftFileIds) => set({ draftFileIds }),
+            projectHomeOpen: false,
+            openProject: (projectId, showDetails = true) => set({ activeProjectId: projectId, draftFileIds: [], isCreatingProject: false, projectHomeOpen: showDetails, projectPaneOpen: false }),
+            closeProject: () => set({ activeProjectId: null, projectHomeOpen: false, isCreatingProject: false, projectPaneOpen: false }),
             // Create is a modal over the current view, so the open project or chat stays behind it on Cancel
             startCreatingProject: () => set({ isCreatingProject: true }),
             cancelCreatingProject: () => set({ isCreatingProject: false }),
@@ -96,8 +97,9 @@ export const useChatProjectsStore = create<ChatProjectsState>()(
                 set((state) => ({
                     projects: { ...state.projects, [id]: project },
                     activeProjectId: id,
+                    projectHomeOpen: true,
                     isCreatingProject: false,
-                    projectPaneOpen: true,
+                    projectPaneOpen: false,
                 }));
                 return project;
             },
@@ -214,7 +216,7 @@ export async function fileToProjectAttachment(file: File): Promise<ChatProjectAt
  * Builds system/context blocks and multimodal parts from a project's instructions and attachments
  * so every chat inside the project automatically grounds on the project's files.
  */
-export function buildProjectContextParts(project: ChatProject | undefined): {
+export function buildProjectContextParts(project: ChatProject | undefined, selectedIds: readonly string[] = []): {
     systemPrefix: string;
     attachmentParts: ChatMessagePart[];
 } {
@@ -225,8 +227,9 @@ export function buildProjectContextParts(project: ChatProject | undefined): {
     }
     const attachmentParts: ChatMessagePart[] = [];
     for (const att of project.attachments || []) {
+        if (!selectedIds.includes(att.id)) continue;
         if (att.textContent !== undefined) {
-            blocks.push(`[Project File: ${att.name}]\n\`\`\`\n${att.textContent}\n\`\`\``);
+            attachmentParts.push({ type: 'text', text: `[Project file: ${att.name}]\n${att.textContent}` });
         } else if (att.dataUri) {
             const mime = (att.type || '').toLowerCase();
             if (mime.startsWith('image/')) {

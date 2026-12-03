@@ -75,7 +75,7 @@ export const fsApi = {
       if (!object(item) || !text(item.path) || !path(item.name) || typeof item.is_folder !== 'boolean'
         || !count(item.size) || !text(item.modified)) throw invalid('fs.list');
       return { path: item.path, name: item.name, isFolder: item.is_folder, is_folder: item.is_folder,
-        length: item.size, modified: item.modified };
+        length: item.size, modified: item.modified, ...(text(item.created) && { created: item.created }) };
     });
     return { status: 'success', items, truncated: result.truncated, skipped: result.skipped };
   },

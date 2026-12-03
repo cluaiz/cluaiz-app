@@ -107,7 +107,7 @@ other control is a CEP method at `POST /v1/cep` ([client/cep.ts](client/cep.ts);
 | [`system/`](engine/system/) | `/health` | `system.info`, `system.live`, `system.ps`, `system.plan`, `system.exec`, `system.audit` and `system.update_check` ([maintenance.ts](engine/system/maintenance.ts)) |
 | [`config/`](engine/config/) | | `config.get`, `config.set` (shared by `permission/`, `inference/`, `llm-optimization/`, `models/`) |
 | [`permission/`](engine/permission/) | | `tokens.list/create/revoke`, `approvals.list/approve/reject` |
-| [`chat/`](engine/chat/) | `/v1/chat/completions` (SSE) | `chat.cancel`, `chat.skip_reasoning`, `chat.telemetry`, `chat.import_app` ([importApp.ts](engine/chat/importApp.ts)), `context.*`, `memory.*` (history) |
+| [`chat/`](engine/chat/) | `/v1/chat/completions` (SSE) | `chat.cancel`, `chat.skip_reasoning`, `chat.telemetry`, `context.*`, `sessions.*` (history) |
 | [`chat-memory/`](engine/chat-memory/) | | `kv.status/delete/clear`, `config.set` (section `kv`) |
 | [`models/`](engine/models/) | `/v1/models`, `/api/tags` | `models.list/load/remove/inspect/download`, `models.embedding_room` ([embeddingRoom.ts](engine/models/embeddingRoom.ts)), `fs.read` (metadata files) |
 | [`inference/`](engine/inference/) | | `config.get/set` (sections `gguf`, `onnx`) |

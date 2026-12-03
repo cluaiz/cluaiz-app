@@ -18,6 +18,7 @@ export interface FileTreeNode {
 
 export interface Project {
     id: string;
+    engineProjectId?: string;
     name: string;
     description?: string;
     rootPath?: string;
@@ -29,6 +30,7 @@ export interface Project {
     updatedAt: number;
 }
 export interface RecentWorkspace {
+    id: string;
     path: string;
     name: string;
     lastOpened: number;

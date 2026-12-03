@@ -3,37 +3,9 @@ description: The App's chat Projects UI: the New project modal, the project page
 
 # Chat projects (UI)
 
-> **Hidden (2026-11-28):** `PROJECTS_ENABLED = false` in `src/store/chat/useChatProjectsStore.ts` hides
-> Projects everywhere (sidebar section and filter, project page and pane, chat header chip, Move to
-> project) and stops project instructions and files from being sent. Saved project data is kept. Set it
-> to `true` to bring the feature back.
+Open a project from the Chats sidebar to see its conversations. Chats and Files share Library search and sort controls. Files includes documents and images. The project menu opens instructions. New chat opens a scoped draft. The panel icon beside the chat menu toggles the project sidebar independently of the project home. The All filter previews the three most recently updated active projects. View all opens the Project filter. Project conversations reuse the sidebar row renderer, date groups, swipe drawers, context menu and selection actions. Ordinary chat history excludes conversations belonging to an existing project.
 
-A project groups chats that share instructions and files. This folder is the UI only. The data lives in
-`src/store/chat/useChatProjectsStore.ts` (browser storage key `cluaiz_chat_projects_v1`), and
-`buildProjectContextParts` in that store adds the instructions and files to every request of a project
-chat (`src/features/chat/hooks/useChatSend.ts`). A later step moves storage to the Engine; the UI reads
-and writes only through the store.
-
-## What the user sees
-
-- **Sidebar**: the chat list is unchanged: every chat, project chats included, in the usual date groups
-  with the usual swipe and menu. The filter chips are All, Project, (Pinned), Old, Archive; Project shows
-  only chats that belong to a project. Under All, Project and Archive a "Projects" heading lists one row
-  per project, using the same row as a chat: icon, name, description (or chat count), pin mark. Click
-  opens the project page; "+" on hover opens the page with the composer focused for a new chat; swipe
-  right to pin, swipe left to archive or hold-delete; right-click (or long-press) opens the shared chat
-  context menu with Pin, Rename, Change icon, Archive, Delete. Pinned projects come first. Archived
-  projects show only under Archive.
-- **New project**: a small modal with the icon/emoji picker and name in one row, an optional "What are
-  you working on?" box, Cancel / Create project.
-- **Project page**: header (icon, name, description and counts, all click to edit; a "..." menu with
-  Rename, Change icon, Edit description, Delete; close). Below it: the composer for a new chat, a compact
-  Instructions card (one line, Edit opens a textarea, Ctrl+Enter saves), then the Files panel. The
-  project's chats are not repeated here; they are in the sidebar chat list. Files uses the Library page
-  parts: All / Media / Files tabs with counts,
-  search, sort, grid or list, preview in the shared preview modal, download, delete; plus "Add files" and
-  drag and drop anywhere on the panel.
-- **Project pane** (next to an open project chat): the header, the Instructions card and the Files panel.
+The project materials remain in this browser profile under `cluaiz_chat_projects_v1`. Each chat stores the IDs of files selected under Project files. A new project draft starts with no files selected. The send path includes project instructions as a system message and the selected references as user content. Removing a file stops it being included in subsequent requests.
 
 ## Files
 
@@ -59,11 +31,8 @@ Shared code this folder changed so it could reuse it:
 | Decision | Why | Alternative not taken |
 |---|---|---|
 | Project rows reuse the chat row and chat context menu | Owner asked that projects behave exactly like chats; one component keeps swipe, hold-delete and menu identical | A separate project row and menu |
-| Project chats stay in the normal sidebar chat list; the page has no chat list | Owner: the sidebar chat list is the standard (round 3); a second list on the page, or chats nested under the row, was rejected | Chats tab on the page; tree under each project row |
-| "Project" filter chip shows project chats plus the project rows | Restores the chip the App had before this work, now over the normal chat rows | Removing the chip (round 2, rejected) |
 | `pinned`, `pinnedAt`, `archived` are optional on `ChatProject` | Projects saved before this change load unchanged | A store migration |
 | Project files use the Library parts | Owner asked for the Library look; moving the parts out of `LibraryHub` lets both use one copy | A project-only files card |
-| "+" on a project row opens the page and focuses the composer | The page composer already starts a chat in the active project (`useChatSend` reads `activeProjectId`) | A second way to create a chat |
 | "Change icon" from the sidebar opens the picker at the click point (`anchor`) | The row has no icon button to anchor to | Opening the project page first |
 | Filter row, search and history notice are `shrink-0`, list is `min-h-0` | Keeps the filter chips visible in the sidebar's flex column however long the list is | Leaving sizes to flex defaults |
 | Icon picker popover is portalled | `.ui-modal` hides overflow in unlayered CSS, so an in-place popover is clipped | A second modal |
@@ -100,5 +69,4 @@ hidden could not be reproduced here; the `shrink-0` fix is a guard, not a confir
 | Move project storage to the Engine | Projects live only in this browser profile | The planned Engine step |
 | Check chats, split pane and Library page in the real App | Not seen in the headless run | An isolated Engine (port 8011, own `CLUAIZ_HOME`) |
 | Find why the filter chips were hidden in the owner's App | Cause not reproduced | A screenshot or window size from the owner |
-| Redesign before turning Projects back on | The owner hid the feature after three rounds | Owner's design decision |
 | Find why the filter chips were hidden in the owner's App | Cause not reproduced | A screenshot or window size from the owner |

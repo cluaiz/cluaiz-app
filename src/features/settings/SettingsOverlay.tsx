@@ -6,6 +6,7 @@ import { SettingSection, SettingItem } from './SharedComponents';
 import { GeneralSettings } from './GeneralSettings';
 import { SecuritySettings } from './SecuritySettings';
 import { ThemeSettings } from './theme/ThemeSettings';
+import { ChatStorageSettings } from './ChatStorageSettings';
 import { ChatHistorySettings } from './ChatHistorySettings';
 import { NotificationsSettings } from './NotificationsSettings';
 import { ShortcutsSettings } from './ShortcutsSettings';
@@ -96,6 +97,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
     const navItems = [
         { id: 'general' as const, label: 'General', icon: SlidersHorizontal, desc: 'Startup options, network & storage' },
         { id: 'chats' as const, label: 'Chats & History', icon: MessagesSquare, desc: 'History, archive & cleanup' },
+        { id: 'storage' as const, label: 'Storage', icon: Layers, desc: 'Chat stores, storage rules and sync' },
         { id: 'engine' as const, label: 'Engine & Models', icon: Cpu, desc: 'Engine lifecycle & execution' },
         { id: 'inference' as const, label: 'LLM Inference Configuration', icon: Zap, desc: 'GGUF & ONNX parameters' },
         { id: 'vector' as const, label: 'Vector Generation', icon: Layers, desc: 'Embedding engine settings' },
@@ -113,6 +115,8 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 return <EngineOfflineGuard><GeneralSettings /></EngineOfflineGuard>;
             case 'chats':
                 return <ChatHistorySettings />;
+            case 'storage':
+                return <EngineOfflineGuard><ChatStorageSettings /></EngineOfflineGuard>;
             case 'engine':
                 return <EngineOfflineGuard><EngineSettings /></EngineOfflineGuard>;
             case 'inference':

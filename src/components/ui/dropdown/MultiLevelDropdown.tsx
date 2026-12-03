@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useCloseOnOutsideScroll } from './useCloseOnOutsideScroll';
 import { createPortal } from 'react-dom';
 import type { IconComponent as LucideIcon } from '../../animate-ui/icons';
 import { Icons as AnimatedIcons } from '../../animate-ui/icons';
 import { Button } from '../Button';
+import { toCssPx } from '../../../core/appZoom';
 const { SlidersHorizontal, ChevronRight, ChevronDown, Check, X } = AnimatedIcons;
 
 export interface MultiLevelOption {
@@ -52,16 +54,22 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
 
   const updateDropdownPosition = useCallback(() => {
     if (!containerRef.current) return;
+    // Measured in screen pixels, placed in CSS pixels: they differ under the App's CSS zoom (toCssPx)
     const rect = containerRef.current.getBoundingClientRect();
+    const viewWidth = toCssPx(window.innerWidth);
     const menuWidth = 240;
-    let left = rect.right - menuWidth;
+    let left = toCssPx(rect.right) - menuWidth;
     if (left < 8) left = 8;
-    if (left + menuWidth > window.innerWidth - 8) {
-      left = Math.max(8, window.innerWidth - menuWidth - 8);
+    if (left + menuWidth > viewWidth - 8) {
+      left = Math.max(8, viewWidth - menuWidth - 8);
     }
-    const top = rect.bottom + 6;
-    setDropdownPos({ top, left });
+    setDropdownPos({ top: toCssPx(rect.bottom) + 6, left });
   }, []);
+
+  useCloseOnOutsideScroll(isOpen, () => {
+    setIsOpen(false);
+    setActiveCategoryId(null);
+  }, primaryMenuRef, submenuRef);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -91,13 +99,11 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
       document.addEventListener('mousedown', handleClickOutside);
       document.addEventListener('keydown', handleKeyDown, true);
       window.addEventListener('resize', updateDropdownPosition);
-      window.addEventListener('scroll', updateDropdownPosition, true);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('resize', updateDropdownPosition);
-      window.removeEventListener('scroll', updateDropdownPosition, true);
     };
   }, [isOpen, updateDropdownPosition]);
 
@@ -113,11 +119,11 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
     if (e) {
       const catRect = e.currentTarget.getBoundingClientRect();
       const subWidth = 240;
-      let left = catRect.right + 6;
-      if (left + subWidth > window.innerWidth - 8) {
-        left = Math.max(8, catRect.left - subWidth - 6);
+      let left = toCssPx(catRect.right) + 6;
+      if (left + subWidth > toCssPx(window.innerWidth) - 8) {
+        left = Math.max(8, toCssPx(catRect.left) - subWidth - 6);
       }
-      setSubmenuPos({ top: catRect.top, left });
+      setSubmenuPos({ top: toCssPx(catRect.top), left });
     }
   };
 

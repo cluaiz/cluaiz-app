@@ -2,10 +2,19 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useChatStore } from '../chat/useChatStore';
 import { useLayoutStore } from '../ui/useLayoutStore';
+import { useWorkspaceStore } from './useWorkspaceStore';
+import { removeWorkFile } from './workFiles';
+
+/** A change inside a project counts as using its workspace, which moves that workspace up in the Work sidebar */
+function touchWorkspaceOf(notebooks: Record<string, Notebook>, id: string | null | undefined) {
+    let item = id ? notebooks[id] : undefined;
+    while (item?.parentId) item = notebooks[item.parentId];
+    if (item?.workspaceId) useWorkspaceStore.getState().touchWorkspace(item.workspaceId);
+}
 
 export type NotebookSourceType = 'file' | 'media' | 'code' | 'snippet' | 'prompt';
 export type NotebookItemType = 'book' | 'page';
-export type NotebookSortOption = 'updated' | 'created' | 'name' | 'items';
+export type NotebookSortOption = 'updated' | 'created' | 'oldest' | 'name' | 'items';
 
 export interface CoverTheme {
     id: string;
@@ -110,6 +119,16 @@ export interface Notebook {
     textContent?: string;
     sources: NotebookSource[];
     chatSessionIds: string[];
+    /** The Work workspace this root item belongs to; none means it shows only under All */
+    workspaceId?: string;
+    /** A project that is a real folder on disk: its absolute path (read and written through the Engine's fs.*) */
+    path?: string;
+    agentFolder?: string;
+    openedAt?: number;
+    /** Set on a page that is an uploaded document; the bytes live in IndexedDB under `file.id` (workFiles.ts) */
+    file?: { id: string; name: string; type: string; size: number };
+    /** Pinned by the person; shown under Favorites in the Work sidebar */
+    favorite?: boolean;
     createdAt: number;
     updatedAt: number;
 }
@@ -142,8 +161,13 @@ interface NotebookStore {
         coverImage?: string;
         tags?: string[];
         template?: string;
+        workspaceId?: string;
+        file?: Notebook['file'];
+        path?: string;
     }) => string;
     updateItem: (id: string, updates: Partial<Notebook>) => void;
+    /** Marks or unmarks a favorite without counting as an edit (updatedAt and workspace order stay) */
+    toggleFavorite: (id: string) => void;
     deleteItem: (id: string) => void;
 
     // Sources & Chats
@@ -286,11 +310,7 @@ const DEFAULT_PAGE: Notebook = {
 export const useNotebookStore = create<NotebookStore>()(
     persist(
         (set, get) => ({
-            notebooks: {
-                [DEFAULT_WELCOME_ROOT_BOOK.id]: DEFAULT_WELCOME_ROOT_BOOK,
-                [DEFAULT_SUB_BOOK.id]: DEFAULT_SUB_BOOK,
-                [DEFAULT_PAGE.id]: DEFAULT_PAGE,
-            },
+            notebooks: {},
 
             currentFolderId: null, // Start on the root shelf!
             activePageId: null, // Start on shelf view
@@ -312,7 +332,7 @@ export const useNotebookStore = create<NotebookStore>()(
                 const icon = params.icon || (itemType === 'book' ? '📘' : '📑');
                 const coverTheme = params.coverTheme || 'aurora';
                 const title = params.title.trim() || (itemType === 'book' ? 'Untitled Notebook' : 'Untitled Document');
-                const content = itemType === 'page' ? getTemplateContent(title, params.template) : null;
+                const content = itemType === 'page' && !params.file ? getTemplateContent(title, params.template) : null;
 
                 const newItem: Notebook = {
                     id,
@@ -330,6 +350,9 @@ export const useNotebookStore = create<NotebookStore>()(
                     textContent: itemType === 'page' ? title : undefined,
                     sources: [],
                     chatSessionIds: [],
+                    workspaceId: params.workspaceId,
+                    file: params.file,
+                    path: params.path,
                     createdAt: now,
                     updatedAt: now,
                 };
@@ -342,14 +365,23 @@ export const useNotebookStore = create<NotebookStore>()(
                 }));
 
                 // If created a page, immediately open it
-                if (itemType === 'page') {
+                // A new editor page opens at once; an uploaded file stays in the folder's grid
+                if (itemType === 'page' && !params.file) {
                     set({ activePageId: id });
                 }
 
+                queueMicrotask(() => touchWorkspaceOf(get().notebooks, id));
                 return id;
             },
 
+            toggleFavorite: (id: string) => set((state) => {
+                const current = state.notebooks[id];
+                if (!current) return state;
+                return { notebooks: { ...state.notebooks, [id]: { ...current, favorite: !current.favorite } } };
+            }),
+
             updateItem: (id: string, updates: Partial<Notebook>) => {
+                queueMicrotask(() => touchWorkspaceOf(get().notebooks, id));
                 set((state) => {
                     const current = state.notebooks[id];
                     if (!current) return state;
@@ -384,6 +416,8 @@ export const useNotebookStore = create<NotebookStore>()(
 
                     const toDelete = [id, ...findDescendantIds(id)];
                     toDelete.forEach((delId) => {
+                        const fileId = allNotebooks[delId]?.file?.id;
+                        if (fileId) void removeWorkFile(fileId);
                         delete allNotebooks[delId];
                     });
 
@@ -524,8 +558,8 @@ export const useNotebookStore = create<NotebookStore>()(
             },
         }),
         {
-            name: 'cluaiz-notebook-v2-store',
-            version: 2,
+            name: 'cluaiz-work-navigation',
+            partialize: ({ viewMode, sortOption }) => ({ viewMode, sortOption }),
         }
     )
 );

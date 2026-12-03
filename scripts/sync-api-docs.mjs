@@ -88,7 +88,11 @@ export async function buildCatalog(engineRoot = defaultEngine) {
     const documented = new Set();
     const addPage = async (path, engineMethod) => {
         const absolute = resolve(engineRoot, path);
-        const text = await readFile(absolute, 'utf8');
+        let text = await readFile(absolute, 'utf8');
+        // These two session pages refer to tool controls that still live under chat.
+        if (path.endsWith('/sessions/sessions.grants.md')) text = text.replaceAll('../session/session.tools.md', '../chat/chat.tools.md');
+        if (path.endsWith('/sessions/sessions.revoke_grants.md')) text = text.replaceAll('../session/session.set_tools.md', '../chat/chat.set_tools.md');
+        if (path.endsWith('/sessions/sessions.export.md')) text = text.replaceAll('cluaiz-chat-export', 'cluaiz-session-export');
         // Check moved references even in overview pages (which have no request metadata).
         const prose = text.replace(/```[\s\S]*?```/g, '');
         for (const [, href] of prose.matchAll(/\]\(([^\s)]+)\)/g)) {

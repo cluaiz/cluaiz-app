@@ -1,4 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { toCssPx } from '../../../core/appZoom';
+import { Star as SolidStar } from 'lucide-react';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import {
     Notebook,
@@ -8,9 +11,12 @@ import {
 } from '../../../store/notebook/useNotebookStore';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
-import { EmojiPicker } from '../../../components/ui/context-menu/EmojiPicker';
+import { ProjectIconPicker } from '../../projects/ProjectIcons';
+import { WorkspacePicker } from './WorkspaceParts';
+import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
 import { Button } from '../../../components/ui/Button';
-const { BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = AnimatedIcons;
+import { PAGE_DESCRIPTION_LIMIT } from '../description';
+const { Star, BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -25,6 +31,13 @@ function formatDate(timestamp: number): string {
     return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
+import { updateWorkProject, removeWorkProject } from '../../../store/notebook/workProjects';
+import { useProjectStore } from '../../../store/workspace/useProjectStore';
+import { showPage, useLayoutStore } from '../../../store/ui/useLayoutStore';
+import { useChatProjectsStore } from '../../../store/chat/useChatProjectsStore';
+import { toast } from '../../../components/ui/toast';
+import { errorText } from '../disk/diskApi';
+
 interface NotebookCardProps {
     item?: Notebook;
     onOpen?: (item: Notebook) => void;
@@ -38,7 +51,10 @@ interface NotebookCardProps {
         coverTheme: string;
         coverImage?: string;
         itemType: NotebookItemType;
-    }) => void;
+        workspaceId?: string;
+    }) => Promise<void>;
+    /** The workspace a new project starts in (the open tab) */
+    defaultWorkspaceId?: string;
     onCancelNew?: () => void;
 }
 
@@ -50,15 +66,22 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
     parentId = null,
     onSaveNew,
     onCancelNew,
+    defaultWorkspaceId,
 }) => {
     const isNew = !item;
-    const { getSubItemCounts, deleteItem, createItem, updateItem } = useNotebookStore();
-    const counts = item ? getSubItemCounts(item.id) : { subBooks: 0, pages: 0 };
+    const { createItem } = useNotebookStore();
 
+    const [saving, setSaving] = useState(false);
+    const savePending = useRef(false);
     const [isEditing, setIsEditing] = useState(initialEditing || isNew);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    /** Where a right-click opened the menu; null when the "⋯" button opened it */
+    const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+    const pointRef = useRef<HTMLSpanElement>(null);
+    const [editWorkspace, setEditWorkspace] = useState<string | undefined>(item ? item.workspaceId : defaultWorkspaceId);
+    const [pickerAnchor, setPickerAnchor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
     // Pick a default theme on initial mount
     const availableThemes = Object.keys(COVER_THEMES);
@@ -99,31 +122,39 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
         reader.readAsDataURL(file);
     };
 
-    const handleSave = (e?: React.MouseEvent | React.FormEvent) => {
+    const handleSave = async (e?: React.MouseEvent | React.FormEvent) => {
         if (e) e.stopPropagation();
-        if (!editTitle.trim()) return;
+        if (!editTitle.trim() || savePending.current) return;
+        if (!isBook && editDescription.length > PAGE_DESCRIPTION_LIMIT && editDescription !== item?.description) return;
 
-        if (isNew) {
-            if (onSaveNew) {
-                onSaveNew({
+        savePending.current = true;
+        setSaving(true);
+        try {
+            if (isNew) {
+                if (onSaveNew) {
+                    await onSaveNew({
+                        title: editTitle.trim(),
+                        description: isBook ? '' : editDescription.trim(),
+                        icon: editIcon,
+                        coverTheme: editThemeKey,
+                        coverImage: editCoverImage || undefined,
+                        itemType: editItemType,
+                        workspaceId: editWorkspace,
+                    });
+                }
+            } else if (item) {
+                await updateWorkProject(item.id, {
                     title: editTitle.trim(),
-                    description: editDescription.trim(),
+                    ...(!isBook && { description: editDescription.trim() }),
                     icon: editIcon,
                     coverTheme: editThemeKey,
                     coverImage: editCoverImage || undefined,
-                    itemType: editItemType,
+                    workspaceId: editWorkspace,
                 });
+                setIsEditing(false);
             }
-        } else if (item) {
-            updateItem(item.id, {
-                title: editTitle.trim(),
-                description: editDescription.trim(),
-                icon: editIcon,
-                coverTheme: editThemeKey,
-                coverImage: editCoverImage || undefined,
-            });
-            setIsEditing(false);
-        }
+        } catch (error) { toast.error(errorText(error)); }
+        finally { savePending.current = false; setSaving(false); }
     };
 
     const handleCancel = (e?: React.MouseEvent) => {
@@ -137,24 +168,9 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
             setEditIcon(item.icon);
             setEditThemeKey(item.coverTheme);
             setEditCoverImage(item.coverImage || null);
+            setEditWorkspace(item.workspaceId);
             setIsEditing(false);
         }
-    };
-
-    const handleDuplicate = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (!item) return;
-        createItem({
-            title: `${item.title} (Copy)`,
-            itemType: item.itemType,
-            parentId: item.parentId,
-            description: item.description,
-            icon: item.icon,
-            coverTheme: item.coverTheme,
-            coverImage: item.coverImage,
-            tags: [...item.tags],
-        });
-        setIsMenuOpen(false);
     };
 
     const handleDelete = (e: React.MouseEvent) => {
@@ -163,10 +179,10 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
         setIsDeleteModalOpen(true);
     };
 
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async () => {
         if (!item) return;
-        deleteItem(item.id);
-        setIsDeleteModalOpen(false);
+        try { await removeWorkProject(item.id); setIsDeleteModalOpen(false); }
+        catch (error) { toast.error(errorText(error)); }
     };
 
     return (
@@ -176,19 +192,28 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     onOpen(item);
                 }
             }}
-            className="group relative rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/50 hover:shadow-xl hover:shadow-black/10 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
+            // Right-click opens the same menu as the "⋯" button
+            onContextMenu={(e) => {
+                if (isEditing || !item) return;
+                e.preventDefault();
+                setMenuAt({ x: e.clientX, y: e.clientY });
+                setIsMenuOpen(true);
+            }}
+            className="group relative rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
         >
             {/* Top Cover Banner */}
             <div
                 style={!editCoverImage ? currentTheme.coverStyle : undefined}
-                className="h-24 w-full relative p-3 border-b border-[var(--border-color)]/60 overflow-hidden flex items-start justify-end gap-1.5"
+                className="h-24 w-full relative p-3 overflow-hidden flex items-start justify-end gap-1.5"
             >
+                {/* No hard line under the cover: it fades into the card's theme background, like the project page */}
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-10 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-secondary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-secondary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-secondary)_75%,transparent)_80%,var(--bg-secondary)_100%)]" />
                 {editCoverImage && (
                     <>
                         <img
                             src={editCoverImage}
                             alt=""
-                            className="absolute inset-0 w-full h-full object-cover"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-black/30" />
                     </>
@@ -196,7 +221,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 {/* Edit Controls On Banner */}
                 {isEditing ? (
-                    <div className="relative z-10 flex items-center gap-1 bg-black/50 backdrop-blur-md rounded-xl p-1 border border-white/10 shadow-lg">
+                    <div className="relative z-10 flex items-center gap-1 bg-[var(--bg-secondary)] rounded-xl p-1 border border-[var(--border-color)] shadow-lg">
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -210,7 +235,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 fileInputRef.current?.click();
                             }}
-                            className="px-2 py-1 rounded-lg text-white/90 hover:text-white hover:bg-white/20 transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-2 py-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
                             title="Upload Banner Image"
                         >
                             <Upload className="w-3 h-3" />
@@ -223,7 +248,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 handleCycleTheme();
                             }}
-                            className="px-2 py-1 rounded-lg text-white/90 hover:text-white hover:bg-white/20 transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-2 py-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
                             title="Cycle Theme Pattern"
                         >
                             <Palette className="w-3 h-3" />
@@ -246,15 +271,23 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     </div>
                 ) : (
                     /* Elevated Action Menu in View Mode */
+                    <>
+                    {/* A point at the cursor for a right-click menu, on <body> so the card's transform cannot move it */}
+                    {menuAt && createPortal(<span ref={pointRef} aria-hidden style={{ position: 'fixed', left: toCssPx(menuAt.x), top: toCssPx(menuAt.y), width: 0, height: 0 }} />, document.body)}
+                    {item?.favorite && <span title="Favorite" className="absolute top-3.5 left-3.5 z-10 flex items-center justify-center drop-shadow">
+                        {/* One filled star in the fixed rating-star gold, as a hex so no theme recolours it */}
+                        <SolidStar className="h-4 w-4" color="#FFC107" fill="#FFC107" strokeWidth={1.5} />
+                    </span>}
                     <div className="absolute top-2.5 right-2.5 z-10">
                         <button
                             ref={menuTriggerRef}
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
+                                setMenuAt(null);
                                 setIsMenuOpen(!isMenuOpen);
                             }}
-                            className="p-1.5 rounded-lg bg-black/30 hover:bg-black/50 text-white/80 hover:text-white backdrop-blur-md transition-colors cursor-pointer"
+                            aria-label="Project menu" className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <MoreVertical className="w-3.5 h-3.5" />
                         </button>
@@ -262,10 +295,10 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         <ActionDropdown
                             isOpen={isMenuOpen}
                             onClose={() => setIsMenuOpen(false)}
-                            triggerRef={menuTriggerRef}
-                            align="right"
+                            triggerRef={menuAt ? pointRef : menuTriggerRef}
+                            align={menuAt ? 'left' : 'right'}
                             floating={true}
-                            className="w-44 p-1.5"
+                            className="w-56 p-1.5 [&_span]:whitespace-nowrap"
                         >
                             <button
                                 type="button"
@@ -280,6 +313,18 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 <span>Open</span>
                             </button>
 
+                            {item?.path && <button type="button" className="w-full px-3 py-1.5 text-left text-xs rounded-lg hover:bg-[var(--bg-tertiary)]"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    setIsMenuOpen(false);
+                                    void useProjectStore.getState().openEngineProject(item.id).then(() => {
+                                        const layout = useLayoutStore.getState();
+                                        useChatProjectsStore.getState().setProjectPaneOpen(false);
+                                        if (layout.splitPaneWidth === 100) layout.setSplitPaneWidth(50);
+                                        layout.setActiveView('chat');
+                                        showPage();
+                                    }).catch((error) => toast.error(errorText(error)));
+                                }}>Open in IDE</button>}
                             <button
                                 type="button"
                                 onClick={(e) => {
@@ -295,12 +340,17 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                             <button
                                 type="button"
-                                onClick={handleDuplicate}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsMenuOpen(false);
+                                    if (item) void updateWorkProject(item.id, { favorite: !item.favorite }).catch((error) => toast.error(errorText(error)));
+                                }}
                                 className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center gap-2 cursor-pointer"
                             >
-                                <Copy className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                                <span>Duplicate</span>
+                                <Star className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                                <span>{item?.favorite ? 'Remove from favorites' : 'Add to favorites'}</span>
                             </button>
+
 
                             <div className="h-[1px] bg-[var(--border-color)] my-1" />
 
@@ -310,38 +360,40 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                <span>Delete</span>
+                                <span>Remove from Work</span>
                             </button>
                         </ActionDropdown>
                     </div>
+                    </>
                 )}
             </div>
 
             {/* Elevated Icon - Pure Big Emoji with Zero Background Box */}
-            <div className="px-4 -mt-5 flex items-center justify-between relative z-10">
+            <div className="pl-4 pr-2.5 -mt-5 flex items-center justify-between relative z-10">
                 {isEditing ? (
                     <button
                         ref={iconTriggerRef}
                         type="button"
                         onClick={(e) => {
                             e.stopPropagation();
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setPickerAnchor({ x: rect.left, y: rect.bottom + 4 });
                             setShowEmojiPicker(!showEmojiPicker);
                         }}
                         className="text-3xl select-none hover:scale-110 transition-transform cursor-pointer leading-none p-0 bg-transparent border-none outline-none drop-shadow-md"
-                        title="Click to choose emoji"
+                        title="Choose an icon or emoji"
                     >
-                        {editIcon}
+                        <NotebookIcon icon={editIcon} />
                     </button>
                 ) : (
                     <div className="text-3xl select-none group-hover:scale-110 transition-transform leading-none drop-shadow-md cursor-pointer">
-                        {item?.icon || (isBook ? '📘' : '📑')}
+                        <NotebookIcon icon={item?.icon || (isBook ? '📘' : '📑')} />
                     </div>
                 )}
 
                 <div className="flex items-center gap-1.5">
-                    <span className={cn('text-px-10 font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border', currentTheme.badgeClass)}>
-                        {isBook ? 'Notebook' : 'Page'}
-                    </span>
+                    <WorkspacePicker value={isEditing ? editWorkspace : item?.workspaceId} onChange={setEditWorkspace} editing={isEditing}
+                        fallback={isBook ? 'Notebook' : 'Page'} />
                 </div>
             </div>
 
@@ -363,19 +415,20 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 className="w-full text-sm font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-transparent border-none outline-none p-0 focus:ring-0 truncate"
                             />
                         </div>
-                        <div>
-                            <input
-                                type="text"
+                        {!isBook && <div>
+                            <textarea
                                 value={editDescription}
                                 onChange={(e) => setEditDescription(e.target.value)}
+                                aria-label="Description"
+                                maxLength={PAGE_DESCRIPTION_LIMIT}
+                                rows={2}
                                 onKeyDown={(e) => {
-                                    if (e.key === 'Enter') handleSave(e);
                                     if (e.key === 'Escape') handleCancel(e as any);
                                 }}
-                                placeholder={isBook ? 'Organized notebook container.' : 'Document notes and technical spec.'}
+                                placeholder="Document notes and technical spec."
                                 className="w-full text-xs text-[var(--text-muted)] placeholder:text-[var(--text-muted)]/60 bg-transparent border-none outline-none p-0 focus:ring-0 leading-relaxed"
                             />
-                        </div>
+                        </div>}
                     </div>
                 ) : (
                     <div>
@@ -383,7 +436,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             {item?.title}
                         </h3>
                         <p className="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
-                            {item?.description || (isBook ? 'Organized notebook container.' : 'Document notes and technical spec.')}
+                            {isBook ? 'Organized notebook container.' : item?.description || 'Document notes and technical spec.'}
                         </p>
                     </div>
                 )}
@@ -403,7 +456,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             <button
                                 type="button"
                                 onClick={handleSave}
-                                disabled={!editTitle.trim()}
+                                disabled={saving || !editTitle.trim()}
                                 className="px-2.5 py-0.5 rounded-md text-px-11 font-bold bg-[var(--accent-color)] text-white hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-1 shadow-sm"
                             >
                                 <Check className="w-3 h-3" />
@@ -412,64 +465,26 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         </div>
                     </div>
                 ) : (
-                    item && (
-                        <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-px-11 text-[var(--text-muted)]">
-                            <div className="flex items-center gap-2">
-                                {isBook ? (
-                                    <>
-                                        <span className="flex items-center gap-1">
-                                            <BookOpen className="w-3 h-3 text-[var(--accent-color)]" />
-                                            <span>{counts.subBooks} books</span>
-                                        </span>
-                                        <span>•</span>
-                                        <span className="flex items-center gap-1">
-                                            <FileText className="w-3 h-3 text-[var(--text-muted)]" />
-                                            <span>{counts.pages} pages</span>
-                                        </span>
-                                    </>
-                                ) : (
-                                    <span className="flex items-center gap-1">
-                                        <FileText className="w-3 h-3 text-[var(--accent-color)]" />
-                                        <span>Doc Page</span>
-                                    </span>
-                                )}
-                            </div>
-
-                            <div className="flex items-center gap-1 text-px-10">
-                                <Calendar className="w-3 h-3 opacity-60" />
-                                <span>{formatDate(item.updatedAt)}</span>
-                            </div>
-                        </div>
-                    )
+                    null
                 )}
             </div>
 
-            {/* Floating Clean Emoji Picker Popover — Direct ActionDropdown Portal, Zero Backdrop / Zero Modal Overlay */}
-            <ActionDropdown
-                isOpen={showEmojiPicker}
-                onClose={() => setShowEmojiPicker(false)}
-                triggerRef={iconTriggerRef}
-                align="left"
-                floating={true}
-                className="!p-0 !border-none !bg-transparent !shadow-none"
-            >
-                <EmojiPicker
-                    noAnimation={true}
-                    onSelect={(emoji) => {
-                        setEditIcon(emoji);
-                        setShowEmojiPicker(false);
-                    }}
-                    onClose={() => setShowEmojiPicker(false)}
-                />
-            </ActionDropdown>
+            {/* The same icon or emoji picker as Projects, portalled so the card does not clip it */}
+            <ProjectIconPicker
+                value={toPickerValue(editIcon)}
+                onChange={(value) => setEditIcon(fromPickerValue(value))}
+                open={showEmojiPicker}
+                onOpenChange={setShowEmojiPicker}
+                anchor={pickerAnchor}
+            />
 
             {/* Delete Modal */}
             {item && (
                 <ConfirmationModal
                     open={isDeleteModalOpen}
-                    title={`Delete ${isBook ? 'Notebook' : 'Page'}`}
+                    title="Remove project from Work?"
                     message={`Are you sure you want to delete "${item.title}"? ${
-                        isBook ? 'All nested sub-books, document pages, and attached sources will be removed.' : 'This page will be deleted.'
+                        isBook ? 'Your project files stay on disk.' : 'Your project files stay on disk.'
                     }`}
                     confirmText="Delete"
                     cancelText="Cancel"

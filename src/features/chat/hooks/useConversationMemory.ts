@@ -71,7 +71,7 @@ const empty = (key: string): State => ({
   message: null,
 });
 
-/** Supplements Engine `memory.search` with card keyword/entity matches so single-word queries (e.g. "aryan") resolve in-chat. */
+/** Supplements Engine `sessions.search` with card keyword/entity matches so single-word queries (e.g. "aryan") resolve in-chat. */
 export function matchCardsForQuery(
   cards: ConversationCard[],
   query: string,
@@ -131,7 +131,7 @@ export function matchCardsForQuery(
   return [...existingHits, ...extras];
 }
 
-/** Scoped conversation memory (`memory.*`) for the active saved chat; switching chat or Engine aborts stale requests. */
+/** Scoped conversation memory (`sessions.*`) for the active saved chat; switching chat or Engine aborts stale requests. */
 export function useConversationMemory({ open, chatId, privateChat = false }: Options) {
   const connection = useConnectionStore(state => `${state.protocol}:${state.getBaseUrl()}`);
   const key = JSON.stringify([connection, chatId || null, privateChat]);
@@ -167,7 +167,7 @@ export function useConversationMemory({ open, chatId, privateChat = false }: Opt
     try {
       const [index, eventsPage, grantsRes] = await Promise.all([
         chatHistoryApi.getIndex(chatId, controller.signal),
-        chatHistoryApi.getEvents({ chat_id: chatId, from_seq: 1, limit: 200 }, controller.signal),
+        chatHistoryApi.getEvents({ session_id: chatId, from_seq: 1, limit: 200 }, controller.signal),
         chatHistoryApi.getGrants(chatId, controller.signal),
       ]);
       if (!valid()) return;
@@ -220,7 +220,7 @@ export function useConversationMemory({ open, chatId, privateChat = false }: Opt
     setState(prev => ({ ...prev, loading: true, error: null }));
     try {
       const page = await chatHistoryApi.getEvents(
-        { chat_id: chatId, from_seq: snapshot.nextFromSeq, limit: 200 },
+        { session_id: chatId, from_seq: snapshot.nextFromSeq, limit: 200 },
         controller.signal
       );
       if (!valid()) return;
@@ -250,7 +250,7 @@ export function useConversationMemory({ open, chatId, privateChat = false }: Opt
       const scope = filters.scope ?? 'chat';
       const result = await chatHistoryApi.search(
         {
-          chat_id: chatId,
+          session_id: chatId,
           query: trimmed,
           scope,
           ...(filters.within_hours ? { within_hours: filters.within_hours } : {}),

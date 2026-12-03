@@ -38,13 +38,3 @@ test('embedding room accepts no chat model and rejects malformed candidates',asy
   const badRoom=load('src/api/engine/models/embeddingRoom.ts',{'../../client/cep':bad,'../../client/errors':bad.errors});
   await assert.rejects(badRoom.readEmbeddingRoom(),{statusText:'INVALID_MODELS_RESPONSE'});
 });
-
-test('App chat import runs as a task and returns its rows',async()=>{
-  const h=harness((url,body)=>{
-    if(body.method==='chat.import_app'){assert.equal(body.params.dry_run,true);assert.equal(body.params.all,true);
-      return reply(body,{task:{task_id:'t1',method:'chat.import_app',status:'working'}});}
-    return reply(body,{roots:['/r'],chats:[{chat_id:'c1',status:'dry run',messages:3}]});
-  });
-  const imp=load('src/api/engine/chat/importApp.ts',{'../../client/cepTask':h,'../../client/errors':h.errors});
-  assert.equal((await imp.importAppChats(true)).chats[0].messages,3);
-});

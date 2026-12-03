@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {load}=require('./cepHarness.cjs');
 const payload=load('src/features/api/utils/requestPayload.ts',{});
-const groups=load('src/features/api/utils/catalogGroups.ts',{'lucide-react':require('lucide-react')});
+const groups=load('src/features/api/utils/catalogGroups.ts',{'../../../components/animate-ui/icons':{Icons:require('lucide-react')}});
 const architecture=load('src/features/api/utils/architectureGraph.ts',{'./catalogGroups':groups,'./requestPayload':payload},
     {fetch:()=>{throw Error('Architecture inspection must not fetch or execute');}});
 const {buildArchitectureGraph:build,architectureEndpointKey:key,availableArchitectureScenarios:scenarios,
@@ -14,7 +14,7 @@ const entries=graph=>graph.nodes.flatMap(node=>node.groups.flatMap(group=>group.
 const json=value=>JSON.parse(JSON.stringify(value));
 const fixture=[
     {group:'Chat',category:'ai-inference',endpoints:[endpoint('POST','/v1/chat/completions'),endpoint('POST','chat.cancel')]},
-    ...['memory','notes','context','kv'].map(group=>({group,category:'ai-inference',endpoints:[endpoint('POST',group+'.read')]})),
+    ...['sessions','notes','context','kv'].map(group=>({group,category:'ai-inference',endpoints:[endpoint('POST',group+'.read')]})),
     {group:'fs',category:'filesystem',endpoints:[endpoint('POST','fs.read'),endpoint('POST','fs.write')]},
     {group:'models',category:'models',endpoints:[endpoint('GET','/v1/models')]},
     {group:'tools',category:'agents-tools',endpoints:[endpoint('POST','tools.list')]},
@@ -33,7 +33,7 @@ test('the actual generated catalog is fully reachable once without changing payl
 
 test('memory domains are separate from model computation and retain every group',()=>{
     const graph=build(fixture), memory=graph.nodes.find(node=>node.id==='memory');
-    assert.deepEqual(json(memory.groups.map(group=>group.title)),['memory','notes','context','kv']);
+    assert.deepEqual(json(memory.groups.map(group=>group.title)),['sessions','notes','context','kv']);
     assert.deepEqual(json(graph.nodes.find(node=>node.id==='inference').groups.map(group=>group.title)),['Chat']);
     assert.equal(graph.edges.some(edge=>edge.from==='files'&&edge.to==='runtime'),false);
     assert.ok(graph.edges.some(edge=>edge.from==='inference'&&edge.to==='memory'));

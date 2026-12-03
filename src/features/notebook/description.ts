@@ -1,0 +1,3 @@
+export const PROJECT_DESCRIPTION_LIMIT = 180;
+
+export const PAGE_DESCRIPTION_LIMIT = 360;

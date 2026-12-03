@@ -4,6 +4,7 @@ export interface DiskItemDto {
   isFolder: boolean;
   length: number;
   modified: string;
+  created?: string;
   is_folder?: boolean;
 }
 

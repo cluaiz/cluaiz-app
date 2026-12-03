@@ -1,0 +1,40 @@
+[data-work-project] {
+    --work-cover-overlap: 1.5rem;
+}
+
+[data-work-project] > [data-work-cover] {
+    margin-block-end: calc(-1 * var(--work-cover-overlap));
+}
+
+[data-work-project] [data-work-details] {
+    margin-block-start: var(--work-cover-overlap);
+}
+
+[data-work-project]:not(:has([data-work-split])) [data-work-files] {
+    margin-inline-end: -0.75rem;
+    padding-inline-end: 1.5rem;
+}
+
+[data-work-split] [data-work-files]::-webkit-scrollbar {
+    width: 10px;
+}
+
+[data-work-split] [data-work-files]::-webkit-scrollbar-thumb {
+    background: var(--text-muted);
+    border: 2px solid var(--bg-primary);
+}
+
+[data-work-split] [data-work-files]::-webkit-scrollbar-button:vertical:single-button {
+    display: block !important;
+    width: 10px !important;
+    height: 10px !important;
+    background: var(--text-muted);
+}
+
+[data-work-split] [data-work-files]::-webkit-scrollbar-button:vertical:decrement {
+    clip-path: polygon(50% 27%, 87% 74%, 13% 74%);
+}
+
+[data-work-split] [data-work-files]::-webkit-scrollbar-button:vertical:increment {
+    clip-path: polygon(13% 27%, 87% 27%, 50% 74%);
+}

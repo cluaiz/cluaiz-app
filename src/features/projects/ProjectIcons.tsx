@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { Icons } from '../../components/animate-ui/icons';
 import { EmojiPicker } from '../../components/ui/context-menu/EmojiPicker';
+import { AnimatedEmoji } from '../../components/ui/context-menu/AnimatedEmoji';
 import { Input } from '../../components/ui/Input';
+import { toCssPx } from '../../core/appZoom';
 
 /** A project icon is either an icon name ("Folder") or an emoji stored as "emoji:🚀". */
 const EMOJI_PREFIX = 'emoji:';
@@ -32,7 +34,9 @@ export function ProjectIcon({
     size?: number;
 }) {
     if (name?.startsWith(EMOJI_PREFIX)) {
-        return <span className={`inline-flex items-center justify-center leading-none ${className}`} style={{ fontSize: size ?? '1em' }}>{name.slice(EMOJI_PREFIX.length)}</span>;
+        return <span className={`inline-flex items-center justify-center leading-none ${className}`} style={{ fontSize: size ?? '1em' }}>
+            <AnimatedEmoji emoji={name.slice(EMOJI_PREFIX.length)} size={size ?? '1.2em'} />
+        </span>;
     }
     const Comp = (name && (Icons as any)[name]) || Icons.Folder;
     return <Comp className={className} size={size} />;
@@ -128,14 +132,18 @@ export function ProjectIconPicker({
     useLayoutEffect(() => {
         if (!open) return;
         const place = () => {
-            const rect = anchor
+            const raw = anchor
                 ? { left: anchor.x, top: anchor.y, bottom: anchor.y }
                 : triggerRef.current?.getBoundingClientRect();
-            if (!rect) return;
-            const left = Math.max(8, Math.min(rect.left, window.innerWidth - POPOVER_W - 8));
-            const below = window.innerHeight - rect.bottom;
+            if (!raw) return;
+            // Screen pixels to CSS pixels, which differ under the App's CSS zoom (toCssPx)
+            const rect = { left: toCssPx(raw.left), top: toCssPx(raw.top), bottom: toCssPx(raw.bottom) };
+            const viewW = toCssPx(window.innerWidth);
+            const viewH = toCssPx(window.innerHeight);
+            const left = Math.max(8, Math.min(rect.left, viewW - POPOVER_W - 8));
+            const below = viewH - rect.bottom;
             const top = below >= POPOVER_H + 16 || rect.top < POPOVER_H + 16
-                ? Math.min(rect.bottom + 8, Math.max(8, window.innerHeight - POPOVER_H - 8))
+                ? Math.min(rect.bottom + 8, Math.max(8, viewH - POPOVER_H - 8))
                 : rect.top - POPOVER_H - 8;
             setCoords({ left, top });
         };

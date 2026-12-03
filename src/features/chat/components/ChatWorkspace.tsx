@@ -44,7 +44,7 @@ import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore
 import { chatLoadLabel } from '../utils/chatLoadLabel';
 import { useChatProjectsStore, PROJECTS_ENABLED } from '../../../store/chat/useChatProjectsStore';
 import { ProjectWorkspacePane } from '../../projects/ProjectWorkspacePane';
-import { ProjectIcon } from '../../projects/ProjectIcons';
+import { ProjectChatFiles } from '../../projects/ProjectChatFiles';
 import { CreateProjectDialog } from '../../projects/CreateProjectDialog';
 import { ChatTopBar } from './ChatTopBar';
 
@@ -106,7 +106,7 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     const {
         projects: chatProjectsMap,
         activeProjectId: activeChatProjectId,
-        projectPaneOpen,
+        projectHomeOpen, projectPaneOpen,
         setProjectPaneOpen,
     } = useChatProjectsStore();
     const activeAudioDeck = useSpeechHighlightStore((s) => s.activeDeck);
@@ -140,18 +140,21 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     const candidate = requestedSessionId ? sessions[requestedSessionId] : null;
     const activeSession = isBoundChat && candidate?.extensionId !== chatBinding?.sdk.identity.id ? null : candidate;
     /** Private chat on (new chat toggle) or the open chat was started private: drives the private look */
-    const privateNow = Boolean(activeSession?.isIncognito || isIncognito);
     const activeSessionId = isBoundChat ? activeSession?.id ?? null : mainSessionId;
     const messages = activeSession?.messages ?? EMPTY_MESSAGES;
 
     // Chat Project Workspace resolution (Left Chat + Right Project Workspace, or Full-Screen on Create / Empty Project)
     const activeChatProject = PROJECTS_ENABLED && !isBoundChat
         ? ((activeSession?.projectId && chatProjectsMap[activeSession.projectId])
-            || (activeChatProjectId && chatProjectsMap[activeChatProjectId])
+            || (!activeSessionId && activeChatProjectId && chatProjectsMap[activeChatProjectId])
             || undefined)
         : undefined;
-    const projectRightPane = !isBoundChat && workspace === undefined && activeChatProject && messages.length > 0 && projectPaneOpen
-        ? <ProjectWorkspacePane mode="split" project={activeChatProject} />
+    const privateNow = activeSession ? Boolean(activeSession.isIncognito) : !activeChatProject && isIncognito;
+    const projectFileControl = activeChatProject && workspace === undefined
+        ? <ProjectChatFiles project={activeChatProject} session={activeSession} />
+        : null;
+    const projectRightPane = !isBoundChat && workspace === undefined && activeChatProject && projectPaneOpen
+        ? <ProjectWorkspacePane key={activeChatProject.id} mode="split" project={activeChatProject} />
         : undefined;
     const resolvedWorkspace = workspace ?? projectRightPane;
     // A view that brings its own pane (Automation) keeps its own split, so dragging there never opens the code
@@ -160,7 +163,6 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     const ownsSplit = workspace !== undefined;
     const visibleSplitPaneWidth = ownsSplit ? ownSplit : resolvedWorkspace !== undefined
         ? (splitPaneWidth === 100 ? 50 : splitPaneWidth)
-        // The code workspace is hidden for now: a saved split no longer opens it beside the chat
         : CODE_WORKSPACE_ENABLED ? splitPaneWidth : 100;
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
 
@@ -414,7 +416,7 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
             return;
         }
         if (action === 'close') {
-            if ((activeSession?.isIncognito || isIncognito) && activeSessionId) {
+            if (privateNow && activeSessionId) {
                 try { await cluaizEngine.stop(); } catch {}
                 if (!await deleteSession(activeSessionId)) return;
             }
@@ -470,7 +472,7 @@ main().catch(console.error);`);
     const messageReveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streamingHere || isSelectionMode });
 
     const { handleSendMessage: sendMainMessage, handleRetryMessage, processing } = useChatSend({
-        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, messages, telemetry
+        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, messages, telemetry
     });
     const activeProcessingLabel = useSystemEventsStore(state => processing?.sessionId === activeSessionId && processing
         ? chatLoadLabel(processing.label, processing.loadingModel, state.activeLoad)
@@ -563,29 +565,11 @@ main().catch(console.error);`);
     // The "New project" modal opens over whatever the main chat shows (store: isCreatingProject)
     const createProjectDialog = PROJECTS_ENABLED && !isBoundChat && workspace === undefined ? <CreateProjectDialog /> : null;
 
-    if (!isBoundChat && workspace === undefined && activeChatProject && messages.length === 0) {
+    if (!isBoundChat && workspace === undefined && activeChatProject && !activeSessionId && projectHomeOpen) {
         return (
             <>
             {createProjectDialog}
-            <ProjectWorkspacePane
-                mode="full"
-                project={activeChatProject}
-                composerSlot={
-                    <ChatInput
-                        previewOptionsRef={previewOptionsRef}
-                        inputValue={inputValue}
-                        setInputValue={setInputValue}
-                        handleSendMessage={handleSendMessage}
-                        replyingTo={replyingTo}
-                        setReplyingTo={setReplyingTo}
-                        editing={isBoundChat ? null : editing}
-                        onCancelEdit={() => setEditing(null)}
-                        isFloating={true}
-                        isStreaming={streamingHere}
-                        onStopStreaming={handleStopStreaming}
-                    />
-                }
-            />
+            <ProjectWorkspacePane key={activeChatProject.id} mode="full" project={activeChatProject} />
             </>
         );
     }
@@ -599,20 +583,7 @@ main().catch(console.error);`);
                 style={{ width: `${visibleSplitPaneWidth}%`, minWidth: visibleSplitPaneWidth < 100 ? CHAT_MIN_PX : undefined }}
                 className="@container/chat h-full flex flex-col bg-[var(--bg-primary)] overflow-hidden relative"
             >
-                {!isBoundChat && activeChatProject && messages.length > 0 && !projectPaneOpen && workspace === undefined && (
-                    <div className="absolute top-3 right-4 z-30">
-                        <button
-                            type="button"
-                            onClick={() => setProjectPaneOpen(true)}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)]/90 backdrop-blur-md border border-[var(--border-color)] hover:border-[var(--accent-color)]/50 text-xs font-bold text-[var(--text-primary)] shadow-md transition-colors cursor-pointer"
-                            title="Open Project Workspace"
-                        >
-                            <ProjectIcon name={activeChatProject.iconName} className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                            <span className="truncate max-w-[160px]">{activeChatProject.name}</span>
-                        </button>
-                    </div>
-                )}
-                {!isBoundChat && messages.length === 0 && (
+                {!isBoundChat && !activeChatProject && messages.length === 0 && (
                     <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
                         <PrivateModeToggleButton
                             isIncognito={isIncognito}
@@ -628,21 +599,21 @@ main().catch(console.error);`);
                         />
                     </div>
                 )}
-                {!isBoundChat && <ChatTopBar onSelectMessages={() => setIsSelectionMode(true)} />}
+                {!isBoundChat && <ChatTopBar projectPane={activeChatProject && workspace === undefined ? { open: projectPaneOpen, toggle: () => setProjectPaneOpen(!projectPaneOpen) } : undefined} onSelectMessages={() => setIsSelectionMode(true)} />}
                 {!isBoundChat && <AiMemoryPanel open={memoryOpen} onClose={() => setMemoryOpen(false)} chatId={activeSessionId}
-                    workspacePath={memoryWorkspace} privateChat={Boolean(activeSession?.isIncognito || isIncognito)} />}
+                    workspacePath={memoryWorkspace} privateChat={privateNow} />}
                 {!isBoundChat && <ConversationMemoryPanel open={conversationMemoryOpen} onClose={() => setConversationMemoryOpen(false)}
-                    chatId={activeSessionId} privateChat={Boolean(activeSession?.isIncognito || isIncognito)}
+                    chatId={activeSessionId} privateChat={privateNow}
                     onOpenContextDiagnostics={() => { setConversationMemoryOpen(false); setContextDetailsOpen(true); }} />}
                 {!isBoundChat && <ContextDetailsPanel open={contextDetailsOpen} onClose={() => setContextDetailsOpen(false)}
-                    chatId={activeSessionId} privateChat={Boolean(activeSession?.isIncognito || isIncognito)}
+                    chatId={activeSessionId} privateChat={privateNow}
                     messages={messages} draftText={inputValue} getRequestOptions={() => previewOptionsRef.current?.()} />}
 
 
                 {isBoundChat && !activeSession ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div> : messages.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-2 @lg/chat:p-4 @2xl/chat:p-8 z-20 relative">
 
-                        {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
+                        {activeChatProject ? <h1 className="mb-5 text-2xl font-semibold">{activeChatProject.name}</h1> : privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
 
                         {/* Background offline watermark when engine is not connected */}
                         {!isEngineOnline && (
@@ -651,6 +622,7 @@ main().catch(console.error);`);
                             </div>
                         )}
                         <motion.div layout layoutId="chat-input-wrapper" className="w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
+                            {projectFileControl}
                             <ChatInput
                                 previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                 key={isBoundChat ? activeSessionId : undefined}
@@ -703,7 +675,12 @@ main().catch(console.error);`);
                                 style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
                                 onContextMenu={handleGlobalContextMenu}
                                 ref={viewportRef}
-                                onScroll={handleScroll}
+                                onScroll={(event) => {
+                                    handleScroll(event);
+                                    if (event.currentTarget.scrollTop < 80 && activeSessionId && activeSession?.hasOlderMessages) {
+                                        void useChatStore.getState().loadOlderMessages(activeSessionId).catch(console.error);
+                                    }
+                                }}
                             >
                                 <div className="flex flex-col space-y-4 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto pb-6">
 
@@ -830,6 +807,7 @@ main().catch(console.error);`);
                                 </div>
                             ) : (
                                 <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
+                                    {projectFileControl}
                                     <ChatInput
                                         previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                         key={isBoundChat ? activeSessionId : undefined}
@@ -940,7 +918,7 @@ main().catch(console.error);`);
                     onClose={() => setGlobalMenu(null)}
                     onAction={handleGlobalAction}
                     isArchived={Boolean(activeSession?.archived)}
-                    isPrivateChat={Boolean(activeSession?.isIncognito || isIncognito)}
+                    isPrivateChat={privateNow}
                 />
             )}
         </div>

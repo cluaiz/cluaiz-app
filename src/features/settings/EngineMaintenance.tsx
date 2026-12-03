@@ -7,7 +7,6 @@ import { errorMessage } from '../../api/client/errors';
 import { cancelCepTask, listCepTasks, type TaskView } from '../../api/client/cepTask';
 import { checkForUpdate, readAuditLog, type AuditLog, type UpdateCheck } from '../../api/engine/system/maintenance';
 import { readEmbeddingRoom, type EmbeddingRoom } from '../../api/engine/models/embeddingRoom';
-import { importAppChats, type AppChatImport } from '../../api/engine/chat/importApp';
 import { LoadHistoryPanel } from './LoadHistoryPanel';
 
 const muted = 'text-xs text-[var(--text-secondary)]';
@@ -127,38 +126,6 @@ export function EmbeddingRoomSection() {
                 {!item.installed && <Badge variant="outline">not installed</Badge>}
                 {item.needs_gb !== undefined && <span className="text-[var(--text-muted)]">needs {gb(item.needs_gb)}</span>}
             </div>)}
-        </div>
-    </SettingSection>;
-}
-
-export function AppChatImportSection() {
-    const [result, setResult] = useState<{ dryRun: boolean; value: AppChatImport } | null>(null);
-    const [busy, setBusy] = useState(false);
-    const run = async (dryRun: boolean) => {
-        setBusy(true);
-        try {
-            const value = await importAppChats(dryRun);
-            setResult({ dryRun, value });
-            if (!dryRun) toast.success('Import finished');
-        } catch (reason) { toast.error(errorMessage(reason)); }
-        finally { setBusy(false); }
-    };
-    const rows = result?.value.chats ?? [];
-    const count = (status: string) => rows.filter(row => row.status === status).length;
-    const statuses = [...new Set(rows.map(row => row.status))];
-    return <SettingSection title="Old App Chats">
-        <div className="p-4 space-y-2">
-            <p className={muted}>Chats saved by older App versions can be copied into the Engine's conversation records, so the model can search and recall them. Chats the Engine already has are skipped.</p>
-            <div className="flex gap-2">
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(true)}>Count</Button>
-                <Button size="sm" disabled={busy || !result?.dryRun || !rows.length} onClick={() => void run(false)}>Import</Button>
-            </div>
-            {result && <p className={muted}>
-                {!rows.length ? 'No old chats found.' : result.dryRun
-                    ? `${rows.length} chats to import, ${rows.reduce((sum, row) => sum + (row.messages ?? 0), 0)} messages.`
-                    : `Done: ${statuses.map(status => `${count(status)} ${status}`).join(', ')}.`}
-            </p>}
-            {rows.filter(row => row.error).map(row => <p key={row.chat_id} className="text-xs text-red-400">{row.chat_id}: {row.error}</p>)}
         </div>
     </SettingSection>;
 }

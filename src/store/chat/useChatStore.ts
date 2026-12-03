@@ -19,7 +19,8 @@ export const generateChatId = () => {
     return `chat_${datePart}_${randPart}`;
 };
 
-const generateMessageId = () => Math.random().toString(36).substring(2, 11);
+const generateMessageId = () => crypto.randomUUID();
+const MESSAGE_PAGE_SIZE = 50;
 
 // Monotonic generation counter to prevent race conditions during rapid session switching
 let sessionSwitchGeneration = 0;
@@ -37,10 +38,12 @@ const syncIndexToStorage = (sessions: Record<string, ChatSession>, activeId: str
             id: s.id,
             extensionId: s.extensionId,
             projectId: s.projectId,
+            engineProjectId: s.engineProjectId,
+            projectFileIds: s.projectFileIds,
             title: s.title || 'New Chat',
             createdAt: s.createdAt,
             updatedAt: s.updatedAt,
-            messageCount: s.messages ? s.messages.length : (s.messageCount || 0),
+            messageCount: s.hasOlderMessages || !s.messages.length ? s.messageCount ?? s.messages.length : s.messages.length,
             lastMessagePreview: preview || undefined,
             tags: s.tags || [],
             pinned: Boolean(s.pinned),
@@ -68,25 +71,16 @@ const syncSessionMeta = (session: ChatSession) => {
         id: session.id,
         extensionId: session.extensionId,
         projectId: session.projectId,
+        engineProjectId: session.engineProjectId,
+        projectFileIds: session.projectFileIds,
         title: session.title || 'New Chat',
         createdAt: session.createdAt,
         updatedAt: session.updatedAt
     }).catch(err => console.warn("[ChatStore] Failed to save session metadata:", err));
 };
 
-// Debounce helper to rewrite messages.jsonl when in-place modifications occur (reactions, stars, pins, deletes)
-const syncTimers: Record<string, any> = {};
-const scheduleMessagesSync = (sessionId: string, messages: ChatMessage[]) => {
-    if (syncTimers[sessionId]) {
-        clearTimeout(syncTimers[sessionId]);
-    }
-    syncTimers[sessionId] = setTimeout(() => {
-        delete syncTimers[sessionId];
-        chatStorageManager.saveAllMessages(sessionId, messages).catch(err => {
-            console.error(`[ChatStore] Failed to save updated messages for session ${sessionId}:`, err);
-        });
-    }, 150);
-};
+const loadingOlder = new Set<string>();
+const reportMessageSaveError = (error: unknown) => toast.error(errorMessage(error));
 
 export const useChatStore = create<ChatStore>()(
     (set, get) => ({
@@ -118,6 +112,8 @@ export const useChatStore = create<ChatStore>()(
                             id: s.id,
                             extensionId: s.extensionId,
                             projectId: s.projectId,
+                            engineProjectId: s.engineProjectId,
+                            projectFileIds: s.projectFileIds,
                             title: s.title || 'New Chat',
                             tags: Array.isArray(s.tags) ? s.tags : [],
                             unread: 0,
@@ -143,15 +139,18 @@ export const useChatStore = create<ChatStore>()(
                 const routeChatId = currentRoute.activeChatId ?? initialRoute.activeChatId;
                 if (routeChatId && !sessionsMap[routeChatId]) {
                     try {
-                        const [meta, msgs] = await Promise.all([
+                        const [meta, page] = await Promise.all([
                             chatStorageManager.loadSessionMetadata(routeChatId),
-                            chatStorageManager.loadSessionMessages(routeChatId),
+                            chatStorageManager.loadSessionPage(routeChatId, MESSAGE_PAGE_SIZE),
                         ]);
-                        if (meta || (msgs && msgs.length > 0)) {
+                        const msgs = page.messages;
+                        if (meta || msgs.length > 0) {
                             sessionsMap[routeChatId] = {
                                 id: routeChatId,
                                 extensionId: meta?.extensionId,
                                 projectId: meta?.projectId,
+                                engineProjectId: meta?.engineProjectId,
+                                projectFileIds: meta?.projectFileIds,
                                 title: meta?.title || 'New Chat',
                                 tags: [],
                                 unread: 0,
@@ -161,8 +160,9 @@ export const useChatStore = create<ChatStore>()(
                                 muted: false,
                                 createdAt: meta?.createdAt || Date.now(),
                                 updatedAt: meta?.updatedAt || Date.now(),
-                                messageCount: msgs?.length || 0,
-                                messages: msgs || [],
+                                messageCount: page.total,
+                                messages: msgs,
+                                hasOlderMessages: page.total > msgs.length,
                             };
                         }
                     } catch {}
@@ -201,6 +201,8 @@ export const useChatStore = create<ChatStore>()(
                 id,
                 extensionId: options?.extensionId,
                 projectId: options?.projectId,
+                engineProjectId: options?.engineProjectId,
+                projectFileIds: options?.projectFileIds,
                 title: initialTitle || 'New Chat',
                 tags: [],
                 unread: 0,
@@ -231,7 +233,7 @@ export const useChatStore = create<ChatStore>()(
         loadMessages: async (sessionId) => {
             const session = get().sessions[sessionId];
             if (!session || session.messages.length) return;
-            const messages = await chatStorageManager.loadSessionMessages(sessionId);
+            const { messages, total } = await chatStorageManager.loadSessionPage(sessionId, MESSAGE_PAGE_SIZE);
             if ((session.messageCount || 0) > 0 && !messages.length
                 && get().sessions[sessionId]?.messages === session.messages) {
                 throw new Error('Saved chat messages could not be loaded; retry before sending another message.');
@@ -240,8 +242,26 @@ export const useChatStore = create<ChatStore>()(
                 const target = state.sessions[sessionId];
                 // Never resurrect a deleted session or replace messages added during I/O.
                 if (!target || target.messages !== session.messages) return state;
-                return { sessions: { ...state.sessions, [sessionId]: { ...target, messages } } };
+                return { sessions: { ...state.sessions, [sessionId]: { ...target, messages, messageCount: total, hasOlderMessages: total > messages.length } } };
             });
+        },
+
+        loadOlderMessages: async (sessionId) => {
+            const session = get().sessions[sessionId];
+            if (!session?.hasOlderMessages || loadingOlder.has(sessionId)) return;
+            loadingOlder.add(sessionId);
+            try {
+                const { messages, total } = await chatStorageManager.loadSessionPage(sessionId, MESSAGE_PAGE_SIZE, session.messages.length);
+                set((state) => {
+                    const current = state.sessions[sessionId];
+                    if (!current || current.messages !== session.messages) return state;
+                    const seen = new Set(current.messages.map((message) => message.id));
+                    const combined = [...messages.filter((message) => !seen.has(message.id)), ...current.messages];
+                    return { sessions: { ...state.sessions, [sessionId]: {
+                        ...current, messages: combined, hasOlderMessages: messages.length > 0 && total > combined.length,
+                    } } };
+                });
+            } finally { loadingOlder.delete(sessionId); }
         },
 
         switchSession: async (sessionId: string | null, syncUrl: boolean = true) => {
@@ -284,12 +304,6 @@ export const useChatStore = create<ChatStore>()(
         deleteSession: createSessionDeleter({
             session: id => get().sessions[id],
             streaming: id => get().streamingSessionId === id,
-            beforeStorage: async id => {
-                if (!syncTimers[id]) return;
-                clearTimeout(syncTimers[id]);
-                delete syncTimers[id];
-                await chatStorageManager.saveAllMessages(id, get().sessions[id].messages);
-            },
             failed: (id, error) => {
                 toast.error(`Chat deletion incomplete: ${errorMessage(error)}. The entry remains; retry when ready.`);
             },
@@ -668,13 +682,13 @@ export const useChatStore = create<ChatStore>()(
         },
 
         updateMessage: (sessionId, messageIndex, updater) => {
-            let updatedMessages: ChatMessage[] | null = null;
+            let updatedMessage: ChatMessage | undefined;
             set((state) => {
                 const session = state.sessions[sessionId];
                 if (!session || !session.messages[messageIndex]) return state;
                 const messages = [...session.messages];
                 messages[messageIndex] = updater(messages[messageIndex]);
-                updatedMessages = messages;
+                if (!session.isIncognito) updatedMessage = messages[messageIndex];
                 return {
                     sessions: {
                         ...state.sessions,
@@ -683,18 +697,16 @@ export const useChatStore = create<ChatStore>()(
                 };
             });
 
-            if (updatedMessages) {
-                scheduleMessagesSync(sessionId, updatedMessages);
-            }
+            if (updatedMessage) void chatStorageManager.appendMessage(sessionId, updatedMessage).catch(reportMessageSaveError);
         },
 
         deleteMessage: (sessionId, messageIndex) => {
-            let remainingMessages: ChatMessage[] | null = null;
+            let deletedId: string | undefined;
             set((state) => {
                 const session = state.sessions[sessionId];
-                if (!session) return state;
+                if (!session?.messages[messageIndex]) return state;
+                if (!session.isIncognito) deletedId = session.messages[messageIndex].id;
                 const messages = session.messages.filter((_, i) => i !== messageIndex);
-                remainingMessages = messages;
                 return {
                     sessions: {
                         ...state.sessions,
@@ -703,9 +715,7 @@ export const useChatStore = create<ChatStore>()(
                 };
             });
 
-            if (remainingMessages) {
-                scheduleMessagesSync(sessionId, remainingMessages);
-            }
+            if (deletedId) void chatStorageManager.deleteMessage(sessionId, deletedId).catch(reportMessageSaveError);
         },
 
         updateSession: (sessionId, updater) => {

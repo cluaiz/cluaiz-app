@@ -1,7 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Icons } from '../../components/animate-ui/icons';
 import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import {
     useChatProjectsStore,
@@ -15,7 +14,6 @@ import {
     AssetGrid,
     AssetTable,
     LibraryCategoryTabs,
-    LibrarySortButton,
     LibraryViewToggle,
     countLibraryAssets,
     downloadAsset,
@@ -44,13 +42,11 @@ function toAsset(att: ChatProjectAttachment): LibraryAsset {
 }
 
 /** The project's files with the Library look: All / Media / Files tabs, search, sort, grid or list. */
-export const ProjectFilesPanel: React.FC<{ project: ChatProject }> = ({ project }) => {
+export const ProjectFilesPanel: React.FC<{ project: ChatProject; query: string; sort: LibrarySortOption; clearSearch(): void }> = ({ project, query, sort, clearSearch }) => {
     const addAttachments = useChatProjectsStore((s) => s.addAttachments);
     const removeAttachment = useChatProjectsStore((s) => s.removeAttachment);
     const [category, setCategory] = useState<LibraryCategory>('all');
-    const [query, setQuery] = useState('');
-    const [sort, setSort] = useState<LibrarySortOption>('newest');
-    const [view, setView] = useState<'grid' | 'list'>('grid');
+    const [view, setView] = useState<'grid' | 'list'>('list');
     const [dragDepth, setDragDepth] = useState(0);
     const [reading, setReading] = useState(false);
     const [readError, setReadError] = useState<string | null>(null);
@@ -96,14 +92,6 @@ export const ProjectFilesPanel: React.FC<{ project: ChatProject }> = ({ project 
         >
             <div className="flex flex-wrap items-center gap-2">
                 <LibraryCategoryTabs counts={counts} value={category} onChange={setCategory} />
-                <Input
-                    wrapperClassName="flex-1 min-w-[140px]"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search files..."
-                    leftIcon={<Icons.Search className="w-3.5 h-3.5" />}
-                />
-                <LibrarySortButton value={sort} onChange={setSort} />
                 <LibraryViewToggle value={view} onChange={setView} />
                 <Button size="sm" onClick={() => inputRef.current?.click()} disabled={reading} className="gap-1.5 !h-9">
                     <Icons.Plus className="w-3.5 h-3.5" />
@@ -115,18 +103,18 @@ export const ProjectFilesPanel: React.FC<{ project: ChatProject }> = ({ project 
             {readError && <p role="alert" className="text-px-11 text-[var(--status-error)]">{readError}</p>}
 
             {shown.length > 0 ? (
-                view === 'grid' ? <AssetGrid assets={shown} actions={actions} /> : <AssetTable assets={shown} actions={actions} />
+                view === 'grid' ? <AssetGrid assets={shown} actions={actions} /> : <AssetTable assets={shown} actions={actions} showChatUsage={false} />
             ) : (
                 <button
                     type="button"
-                    onClick={() => (query ? setQuery('') : inputRef.current?.click())}
+                    onClick={() => (query ? clearSearch() : inputRef.current?.click())}
                     className="w-full py-12 rounded-2xl border border-dashed border-[var(--border-color)] flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer hover:border-[var(--accent-color)]/60 hover:bg-[var(--bg-tertiary)]/40 transition-colors"
                 >
                     <Icons.UploadCloud className="w-5 h-5 text-[var(--text-muted)]" />
                     <span className="text-xs font-medium text-[var(--text-secondary)]">
                         {query ? `No files match "${query}". Click to clear the search.` : 'Drop files here or click to add them'}
                     </span>
-                    {!query && <span className="text-px-11 text-[var(--text-muted)]">Every chat in this project gets these files</span>}
+                    {!query && <span className="text-px-11 text-[var(--text-muted)]">Choose which files to include when chatting</span>}
                 </button>
             )}
         </div>

@@ -7,6 +7,7 @@ import {
 } from '../../../store/notebook/useNotebookStore';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
+import { NotebookIcon } from './NotebookIcon';
 const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -29,7 +30,6 @@ interface NotebookListRowProps {
 
 export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }) => {
     const { getSubItemCounts, deleteItem, createItem } = useNotebookStore();
-    const { subBooks, pages } = getSubItemCounts(item.id);
 
     const theme = COVER_THEMES[item.coverTheme] || COVER_THEMES.aurora;
     const isBook = item.itemType === 'book';
@@ -37,20 +37,6 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const menuTriggerRef = useRef<HTMLButtonElement>(null);
-
-    const handleDuplicate = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        createItem({
-            title: `${item.title} (Copy)`,
-            itemType: item.itemType,
-            parentId: item.parentId,
-            description: item.description,
-            icon: item.icon,
-            coverTheme: item.coverTheme,
-            tags: [...item.tags],
-        });
-        setIsMenuOpen(false);
-    };
 
     const handleDelete = (e: React.MouseEvent) => {
         e.stopPropagation();
@@ -71,7 +57,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
             {/* Left: Icon & Title */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-sm flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
-                    {item.icon || (isBook ? '📘' : '📑')}
+                    <NotebookIcon icon={item.icon || (isBook ? '📘' : '📑')} />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -79,43 +65,17 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                         <h4 className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate">
                             {item.title}
                         </h4>
-                        <span className={cn('text-px-9 font-bold uppercase tracking-wider px-2 py-0.2 rounded-full border shrink-0', theme.badgeClass)}>
+                        <span className={cn('text-px-9 font-bold uppercase tracking-wider px-2 py-0.2 rounded-full border shrink-0 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]')}>
                             {isBook ? 'Notebook' : 'Page'}
                         </span>
                     </div>
 
                     <p className="text-px-11 text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
-                        {item.description || (isBook ? 'Notebook folder' : 'Document specification')}
+                        {isBook ? 'Notebook folder' : item.description || 'Document specification'}
                     </p>
                 </div>
             </div>
 
-            {/* Middle: Tags & Counters */}
-            <div className="hidden sm:flex items-center gap-4 text-xs text-[var(--text-muted)] shrink-0">
-                {isBook ? (
-                    <div className="flex items-center gap-2">
-                        <span className="flex items-center gap-1 font-semibold text-[var(--text-primary)]">
-                            <BookOpen className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                            <span>{subBooks} books</span>
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1 text-[var(--text-secondary)]">
-                            <FileText className="w-3.5 h-3.5" />
-                            <span>{pages} pages</span>
-                        </span>
-                    </div>
-                ) : (
-                    <span className="flex items-center gap-1 text-[var(--text-secondary)]">
-                        <FileText className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                        <span>Document</span>
-                    </span>
-                )}
-
-                <div className="flex items-center gap-1 text-px-11 min-w-[70px] justify-end">
-                    <Calendar className="w-3 h-3 opacity-60" />
-                    <span>{formatDate(item.updatedAt)}</span>
-                </div>
-            </div>
 
             {/* Right: Actions Menu */}
             <div className="flex items-center gap-1 shrink-0">
@@ -152,14 +112,6 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                         <span>Open</span>
                     </button>
 
-                    <button
-                        type="button"
-                        onClick={handleDuplicate}
-                        className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center gap-2 cursor-pointer"
-                    >
-                        <Copy className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                        <span>Duplicate</span>
-                    </button>
 
                     <div className="h-[1px] bg-[var(--border-color)] my-1" />
 

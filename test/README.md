@@ -299,7 +299,7 @@ two launches. Tauri 2.11.2 does not forward WindowConfig dataDirectory to the
 runtime attributes; that ineffective setting is no longer used for isolation.
 
 As in the earlier native-chat fixture, only this test selects the existing
-EngineFsChatStorageDriver so its files stay in the owned Engine home. This does
+EngineChatStorageDriver so sessions stay in the isolated Engine store. This does
 not certify the default Windows TauriFs path, browser live inference, other OSes,
 production downloaded install/signing or every model. Runtime/test logs live
 under the existing ignored extension-chat-hardening/native/<run-id>/ folder.

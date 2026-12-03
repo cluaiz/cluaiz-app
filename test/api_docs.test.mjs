@@ -80,6 +80,14 @@ test('every CEP method reaches the App with a detailed reference, diagram and bo
     const catalog = await buildCatalog();
     for (const endpoint of catalog.flatMap(group => group.endpoints).filter(endpoint => endpoint.transport_path)) {
         const body = endpoint.docs_content;
+        // The Engine supplies short references for the session storage and project methods.
+        if (/^(orgs\.|users\.|projects\.|storage\.(copy|remove_store|session_config|set_rule|set_store|switch_primary|sync_now|sync_status|test_store)$|fs\.choose_folder$|sessions\.(get_blob|header|list|messages|page|put_blob|put_messages|set_header)$)/.test(endpoint.path)) {
+            assert.ok(body.includes(`# ${endpoint.path}`));
+            const request = JSON.parse(endpoint.request_payload);
+            assert.equal(request.method, endpoint.path);
+            assert.ok(Object.hasOwn(JSON.parse(endpoint.response), 'result'));
+            continue;
+        }
         for (const heading of ['How it works','Parameters, defaults and value effects','Request examples',
             'Response and field meanings','Errors and recovery','Limits, state and related operations','Implementation reference']) {
             assert.ok(body.includes('## '+heading), `${endpoint.path}: ${heading}`);

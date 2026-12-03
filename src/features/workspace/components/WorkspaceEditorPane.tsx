@@ -34,7 +34,8 @@ export const WorkspaceEditorPane: React.FC = () => {
         syncFromDisk,
         openFolder,
         recentWorkspaces,
-        removeRecentWorkspace,
+        loadRecentWorkspaces,
+        openEngineProject,
         isSyncing,
         isLoadingFile,
         setActiveProject,
@@ -78,6 +79,10 @@ export const WorkspaceEditorPane: React.FC = () => {
 
     const activeProject = getActiveProject();
     const activeFile = getActiveFile();
+    useEffect(() => {
+        if (!activeProject) void loadRecentWorkspaces().catch((error) => console.warn('Could not load recent projects:', error));
+    }, [activeProject, loadRecentWorkspaces]);
+
     const cleanRecentWorkspaces = (recentWorkspaces || [])
         .filter(rw => !rw.path.startsWith('#<') && !rw.name.includes('CLIXML') && !rw.path.includes('CLIXML'))
         .slice(0, 5);
@@ -266,11 +271,11 @@ export const WorkspaceEditorPane: React.FC = () => {
         }
     };
 
-    const handleOpenRecentWorkspace = async (path: string) => {
+    const handleOpenRecentWorkspace = async (id: string, path: string) => {
         if (openingWorkspacePath || isOpeningFolder) return;
         setOpeningWorkspacePath(path);
         try {
-            await openFolder(path);
+            await openEngineProject(id);
         } catch (err) {
             console.error('Failed to open recent workspace:', err);
         } finally {
@@ -451,7 +456,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                         return (
                                             <div
                                                 key={rw.path}
-                                                onClick={() => handleOpenRecentWorkspace(rw.path)}
+                                                onClick={() => handleOpenRecentWorkspace(rw.id, rw.path)}
                                                 className={`group p-2.5 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)]/60 hover:border-[var(--border-color)] cursor-pointer transition-all flex items-center justify-between ${
                                                     isThisOpening ? 'opacity-80 border-[var(--accent-color)]/60 bg-[var(--accent-color)]/5' : ''
                                                 }`}
@@ -473,19 +478,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                                 <div className="flex items-center gap-1.5 flex-shrink-0">
                                                     {isThisOpening ? (
                                                         <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-color)]" />
-                                                    ) : (
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                removeRecentWorkspace(rw.path);
-                                                            }}
-                                                            className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-[var(--bg-primary)] text-[var(--text-muted)] hover:text-rose-400 transition-all flex-shrink-0 cursor-pointer"
-                                                            title="Remove from recent"
-                                                        >
-                                                            <X className="w-3.5 h-3.5" />
-                                                        </button>
-                                                    )}
+                                                    ) : null}
                                                 </div>
                                             </div>
                                         );

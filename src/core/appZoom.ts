@@ -40,7 +40,11 @@ async function applyToPage(value: number) {
             console.warn('[zoom] native zoom failed, using CSS zoom:', error);
         }
     }
-    (document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom = String(value);
+    // Viewport units are not divided by CSS zoom, so a 100vh frame would end at half the window at 50% and
+    // run past it at 150%; the frame sizes divide by --app-zoom (base.css, AppShell) to fill the window exactly
+    const root = document.documentElement;
+    (root.style as CSSStyleDeclaration & { zoom: string }).zoom = String(value);
+    root.style.setProperty('--app-zoom', String(value));
 }
 
 export function getZoom(): number {
@@ -99,4 +103,16 @@ export function startAppZoom() {
         event.preventDefault();
         if (event.deltaY < 0) zoomIn(); else zoomOut();
     }, { passive: false, capture: true });
+}
+
+/**
+ * Converts a screen measurement (getBoundingClientRect, clientX, innerWidth) into the CSS pixels a `position: fixed`
+ * element uses. Under the browser's CSS zoom on <html> the two differ by the zoom level, so a menu placed with raw
+ * screen numbers lands off its button by that factor (at 120%, 20% too far right). In the desktop App the zoom is
+ * native and this returns the number unchanged.
+ */
+export function toCssPx(screenPx: number): number {
+    if (typeof document === 'undefined') return screenPx;
+    const zoom = Number((document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom) || 1;
+    return screenPx / zoom;
 }

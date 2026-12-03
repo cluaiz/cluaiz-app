@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { listenToEngineStream, isTauri } from '../../core/tauri-api';
 import { UnlistenFn } from '@tauri-apps/api/event';
-import { useConnectionStore, saveFallbackConnection } from './useConnectionStore';
+import { useConnectionStore, saveFallbackConnection, effectiveEngineHost } from './useConnectionStore';
 import { http, systemApi, optimizationApi, modelsApi, nativeApi, type PermissionSchema, type OptimizationControl, client, usePermissionStore } from '../../api';
 import { toast } from '../../components/ui/toast';
 export type { PermissionSchema, OptimizationControl } from '../../api';
@@ -292,12 +292,13 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 };
 
                 // Transport is this client's choice. Server preferences cannot downgrade native IPC.
-                const launcherPort = useConnectionStore.getState().launcherPort;
-                if (!launcherPort && rawPerm.api_port) {
-                    useConnectionStore.getState().setPort(rawPerm.api_port);
+                const connection = useConnectionStore.getState();
+                if (!connection.launcherPort && rawPerm.api_port && rawPerm.api_port !== connection.port) {
+                    connection.setPort(rawPerm.api_port);
                 }
-                if (!launcherPort && rawPerm.api_host) {
-                    useConnectionStore.getState().setHost(rawPerm.api_host);
+                if (!connection.launcherPort && rawPerm.api_host
+                    && effectiveEngineHost(rawPerm.api_host) !== effectiveEngineHost(connection.host)) {
+                    connection.setHost(rawPerm.api_host);
                 }
 
                 saveFallbackConnection({

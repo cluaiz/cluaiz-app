@@ -7,6 +7,7 @@
 - **Platform boundary:** paths are interpreted by the Engine OS, not the browser OS. Canonicalization, symbolic links and allowed roots remain Engine responsibilities. Windows live acceptance is recorded in the integration proof; other-platform execution is separate.
 - **Consumers:** workspace bridge/editor, filesystem store, browser chat-history driver and model metadata adapter. Native desktop chat storage has a separate existing owner.
 - **Read cancellation:** readFile(payload, signal?) forwards an optional AbortSignal through the same client/transport. Existing callers keep their payload and defaults. Cancellation stops observing a read; UI owners also reject stale results. Caller identity, approvals and roots remain server-owned.
+- **Directory timestamps:** listDir retains an optional `created` timestamp when present. Work uses `modified` for sorting and displays creation time only from its own field.
 
 ## Architectural flow
 

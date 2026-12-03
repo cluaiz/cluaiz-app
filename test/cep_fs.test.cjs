@@ -30,6 +30,25 @@ test('partial directory listings retain skipped entries, zero sizes and readable
     assert.equal(r.truncated,true);assert.equal(r.skipped,2);
 });
 
+test('Work resolves Engine-relative folder previews and files against the folder being listed', async () => {
+    const root = String.raw`C:\Demo\Linked`;
+    const nested = String.raw`C:\Demo\Linked\Research`;
+    const h = fsHarness((url, body) => {
+        assert.equal(body.method, 'fs.list');
+        const { path, root: listingRoot } = body.params;
+        assert.equal(listingRoot, path);
+        assert.ok(path === root || path === nested);
+        const folder = path === root;
+        const name = folder ? 'Research' : 'preview.png';
+        return result(body, { items: [{ path: name, name, is_folder: folder, size: 0, modified: '' }], skipped: 0, truncated: false });
+    });
+    const { listFolder } = load('src/features/notebook/disk/diskApi.ts', { '../../../api/engine/fs': h });
+    const [folder] = await listFolder(root);
+    const [file] = await listFolder(folder.path);
+    assert.equal(folder.path, nested);
+    assert.equal(file.path, String.raw`C:\Demo\Linked\Research\preview.png`);
+});
+
 test('rename, copy, mkdir and delete return success only from matching CEP acknowledgements',async()=>{
     const h=fsHarness((url,body)=>result(body,
         ['fs.rename','fs.copy'].includes(body.method)?{from:'/work/a',to:'/work/b'}:{path:'/work/a'}));
@@ -59,6 +78,17 @@ test('malformed file, list, workspace and mutation results never become success 
         const h=fsHarness((url,body)=>result(body,value));
         await assert.rejects(h.fsApi[method](input),e=>e.statusText==='INVALID_FS_RESPONSE');
     }
+});
+
+test('the Work picker never falls back to the workspace-changing picker', async () => {
+    const h = fsHarness((url, body) => {
+        assert.equal(body.method, 'fs.choose_folder');
+        return result(body, { path: null });
+    });
+    const { projectsApi } = load('src/api/engine/projects/projects.api.ts', { '../../client/cep': h });
+    assert.equal(await projectsApi.pickFolder(), null);
+    assert.equal(h.requests.length, 1);
+    assert.equal(h.requests[0].options.timeoutMs, 0);
 });
 
 test('CEP permission/approval errors and HTTP failures retain their original details',async()=>{

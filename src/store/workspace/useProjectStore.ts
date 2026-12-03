@@ -1,8 +1,9 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { projectsApi } from '../../api/engine/projects/projects.api';
+import { rememberWorkProject } from '../notebook/workProjects';
 import { Project, ProjectFile, RecentWorkspace } from '../../features/workspace/types';
 import { normalizeLanguage } from '../../components/ui/CodeEditor/languages';
-import { systemApi, fsApi, nativeApi, dialogApi } from '../../api';
+import { systemApi, fsApi, nativeApi } from '../../api';
 import { toast } from '../../components/ui/toast';
 import { 
     readDiskFileFast,  
@@ -20,9 +21,8 @@ import {
 import { toSniffedDataUri, fixDataUriMime } from '../../utils/mimeSniffer';
 import { isMediaOrBinaryFile } from '../../utils/mediaResolver';
 
-/** The code workspace (editor, file tree, terminal) is hidden from users for now (owner, 2026-11-27):
- * chat and tool calls only. Set to true to bring back every way of opening it. */
-export const CODE_WORKSPACE_ENABLED = false;
+/** Shared switch for the editor, file tree, terminal and their entry points. */
+export const CODE_WORKSPACE_ENABLED = true;
 
 export const detectLanguageFromPath = (path: string): string => {
     const ext = path.split('.').pop()?.toLowerCase() || '';
@@ -44,7 +44,7 @@ export interface DiskItem {
 
 export const pickFolderFromOS = async (): Promise<string> => {
     try {
-        const folder = await dialogApi.pickFolder();
+        const folder = await projectsApi.pickFolder();
         return folder ? folder.trim() : '';
     } catch (err: any) {
         console.error('[useProjectStore] pickFolderFromOS error:', err);
@@ -166,7 +166,8 @@ interface ProjectStoreState {
     // Actions
     createOrUpdateProject: (id: string, name: string, files: Record<string, string>, description?: string, rootPath?: string) => Promise<void>;
     openFolder: (folderPath: string) => Promise<void>;
-    removeRecentWorkspace: (folderPath: string) => void;
+    loadRecentWorkspaces: () => Promise<void>;
+    openEngineProject: (id: string) => Promise<void>;
     setProjectRootPath: (rootPath: string) => void;
     setActiveProject: (id: string | null) => void;
     setActiveFile: (path: string) => void;
@@ -283,7 +284,6 @@ async function initWorkspaceWatcher(rootPath: string) {
 }
 
 export const useProjectStore = create<ProjectStoreState>()(
-    persist(
         (set, get) => ({
             projects: {},
             activeProjectId: null,
@@ -318,29 +318,33 @@ export const useProjectStore = create<ProjectStoreState>()(
                 }
             },
 
-            openFolder: async (folderPath: string) => {
-                const clean = folderPath.trim();
-                if (!clean || clean.startsWith('#<') || clean.includes('CLIXML') || clean.includes('Error')) return;
-                const folderName = clean.split(/[\\/]/).filter(Boolean).pop() || clean;
-                const projId = `folder_${folderName.toLowerCase().replace(/[^a-z0-9_-]/g, '_')}_${Date.now().toString(36)}`;
-                const recent = get().recentWorkspaces.filter(w => w.path !== clean && !w.path.startsWith('#<') && !w.name.includes('CLIXML'));
-                const updatedRecent: RecentWorkspace[] = [{ path: clean, name: folderName, lastOpened: Date.now() }, ...recent].slice(0, 5);
-                const project: Project = { id: projId, name: folderName, rootPath: clean, files: {}, folders: [], activeFilePath: '', openFilePaths: [], createdAt: Date.now(), updatedAt: Date.now() };
-                set((state) => ({ projects: { ...state.projects, [projId]: project }, activeProjectId: projId, isWorkspaceOpen: true, recentWorkspaces: updatedRecent }));
-                try {
-                    const res = await fsApi.setWorkspace({ workspace: clean });
-                    if (res && res.status !== 'success') {
-                        toast.error(`Engine setWorkspace: ${res.message || 'Operation failed'}`);
-                    }
-                } catch (err: any) {
-                    console.warn('[useProjectStore] setWorkspace error:', err);
-                    toast.error(`Engine workspace error: ${err?.message || err}`);
-                }
-                await get().syncFromDisk(projId);
+            loadRecentWorkspaces: async () => {
+                const { projects } = await projectsApi.list();
+                const recentWorkspaces = projects.filter((project) => project.opened)
+                    .map((project) => ({
+                        id: project.id, path: project.work_dir, name: project.name, lastOpened: Date.parse(project.opened!) || 0,
+                    })).sort((a, b) => b.lastOpened - a.lastOpened).slice(0, 5);
+                set({ recentWorkspaces });
             },
 
-            removeRecentWorkspace: (folderPath: string) => {
-                set((state) => ({ recentWorkspaces: state.recentWorkspaces.filter(w => w.path !== folderPath) }));
+            openFolder: async (folderPath) => {
+                if (!folderPath.trim()) return;
+                const { project } = await projectsApi.link(folderPath.trim());
+                await get().openEngineProject(project.id);
+            },
+
+            openEngineProject: async (id) => {
+                const record = await projectsApi.open(id);
+                rememberWorkProject(record);
+                const previous = get().projects[id];
+                const project: Project = {
+                    id, engineProjectId: id, name: record.name, rootPath: record.work_dir,
+                    files: previous?.files ?? {}, folders: previous?.folders ?? [],
+                    activeFilePath: previous?.activeFilePath ?? '', openFilePaths: previous?.openFilePaths ?? [],
+                    createdAt: Date.parse(record.created), updatedAt: Date.parse(record.updated),
+                };
+                set((state) => ({ projects: { ...state.projects, [id]: project }, activeProjectId: id, isWorkspaceOpen: true }));
+                await get().syncFromDisk(id);
             },
 
             setProjectRootPath: (rootPath: string) => {
@@ -799,25 +803,5 @@ export const useProjectStore = create<ProjectStoreState>()(
                 if (!proj || !proj.activeFilePath) return null;
                 return proj.files[proj.activeFilePath] || null;
             }
-        }),
-        {
-            name: 'cluaiz-project-store',
-            partialize: (state) => ({
-                activeProjectId: state.activeProjectId,
-                isWorkspaceOpen: state.isWorkspaceOpen,
-                recentWorkspaces: (state.recentWorkspaces || []).filter(w => !w.path.startsWith('#<') && !w.name.includes('CLIXML')),
-                projects: Object.fromEntries(
-                    Object.entries(state.projects).map(([id, p]) => [
-                        id,
-                        { id: p.id, name: p.name, description: p.description, rootPath: p.rootPath, activeFilePath: p.activeFilePath, openFilePaths: p.openFilePaths, createdAt: p.createdAt, updatedAt: p.updatedAt, files: {} }
-                    ])
-                )
-            }),
-            onRehydrateStorage: () => (state) => {
-                if (state?.recentWorkspaces) {
-                    state.recentWorkspaces = state.recentWorkspaces.filter(w => !w.path.startsWith('#<') && !w.name.includes('CLIXML'));
-                }
-            }
-        }
-    )
+        })
 );

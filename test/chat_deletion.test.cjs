@@ -11,7 +11,7 @@ function manager(primary={},fallback={},scope=connection()){
  const driver=value=>class {constructor(){return value;}};
  return load('src/services/storage/ChatStorageManager.ts',{
   '../../core/tauri-api':{isTauri:()=>false},
-  './EngineFsChatStorageDriver':{EngineFsChatStorageDriver:driver(primary)},
+  './EngineChatStorageDriver':{EngineChatStorageDriver:driver(primary)},
   './types':types,
   '../../store/engine/useConnectionStore':{useConnectionStore:scope},
  }).chatStorageManager;
@@ -91,46 +91,32 @@ test('late catalog and message saves cannot resurrect an acknowledged deletion',
  assert.deepEqual(saved,[{version:1,lastActiveSessionId:null,sessions:[{id:'b'}]}]);
 });
 test('full history adapter validates matching ids and partial cleanup without substituting KV-only deletion',async()=>{
- let result={chat_id:'a',events:{files:0,bytes:0},ledger:true,saved_kv:false,folder_removed:true};
+ let result={session_id:'a',events:{files:0,bytes:0},ledger:true,saved_kv:false,folder_removed:true};
  const h=harness((url,body)=>({jsonrpc:'2.0',id:body.id,result}));
  const {chatHistoryApi}=load('src/api/engine/chat/history.ts',{'../../client/cep':h,'../../client/errors':h.errors});
- await chatHistoryApi.deleteChat('a');assert.equal(h.requests[0].body.method,'memory.delete');
- for(const patch of [{chat_id:'other'},{events:{files:-1,bytes:0}},{saved_kv:0},{ledger:false}]){
-  const previous=result;result={...result,...patch};await assert.rejects(chatHistoryApi.deleteChat('a'),/invalid/);result=previous;
+ await chatHistoryApi.deleteSession('a');assert.equal(h.requests[0].body.method,'sessions.delete');
+ for(const patch of [{session_id:'other'},{events:{files:-1,bytes:0}},{saved_kv:0},{ledger:false}]){
+  const previous=result;result={...result,...patch};await assert.rejects(chatHistoryApi.deleteSession('a'),/invalid/);result=previous;
  }
- result.folder_removed=false;await assert.rejects(chatHistoryApi.deleteChat('a'),/incomplete/);
- await assert.rejects(chatHistoryApi.deleteChat(' '),/chat id/);
-});
-test('browser deletion pins directory and catalog to the original workspace and stops after stale read',async()=>{
- const calls=[];let root='/work-a',stale=false;
- const catalog={version:1,lastActiveSessionId:'a',sessions:[{id:'a'},{id:'b'}]};
- const fsApi={getWorkspace:async()=>({workspace:root}),readFile:async p=>{calls.push(['read',p.path]);root='/work-b';return {content:JSON.stringify(catalog)};},
-  deletePath:async p=>calls.push(['delete',p.path]),writeFile:async p=>calls.push(['write',p.path,JSON.parse(p.content)])};
- const {EngineFsChatStorageDriver}=load('src/services/storage/EngineFsChatStorageDriver.ts',{
-  './types':types,'../../api/engine/fs/fs.api':{fsApi},'../../api/client/cep':{CepError:class extends Error{}},'../../utils/mimeSniffer':{},
- });
- const d=new EngineFsChatStorageDriver();await d.deleteSession('a');
- assert.deepEqual(calls.map(c=>c[1]),['/work-a/data/chats/sessions_index.json','/work-a/data/chats/a','/work-a/data/chats/sessions_index.json']);
- assert.deepEqual(normalize(calls[2][2].sessions),[{id:'b'}]);calls.length=0;
- fsApi.readFile=async()=>{stale=true;return {content:JSON.stringify(catalog)};};
- await assert.rejects(d.deleteSession('a',()=>{if(stale)throw Error('scope changed');}),/scope changed/);assert.deepEqual(calls,[]);
+ result.folder_removed=false;await assert.rejects(chatHistoryApi.deleteSession('a'),/incomplete/);
+ await assert.rejects(chatHistoryApi.deleteSession(' '),/session id/);
 });
 function deletionHarness({engine=async()=>{},storage=async()=>{}}={}){
  const scope=connection(),calls=[],failures=[];
  const sessions={a:{id:'a',messages:[]},b:{id:'b',messages:[]}};let streaming=null;
  const api=load('src/store/chat/deletion.ts',{
-  '../../api/engine/chat/history':{chatHistoryApi:{deleteChat:async id=>{calls.push('engine:'+id);await engine(id);}}},
-  '../../services/storage/ChatStorageManager':{chatStorageManager:{deleteSession:async(id,guard)=>{guard();calls.push('disk:'+id);await storage(id);guard();}}},
+  '../../api/engine/chat/history':{chatHistoryApi:{deleteSession:async id=>{calls.push('engine:'+id);await engine(id);}}},
+  '../../services/storage/ChatStorageManager':{chatStorageManager:{deleteSession:async(id,guard)=>{guard();calls.push('engine:'+id);await engine(id);await storage(id);guard();}}},
   '../engine/useConnectionStore':{useConnectionStore:scope},
  });
  const owner={session:id=>sessions[id],streaming:id=>streaming===id,beforeStorage:async()=>{},
   removed:id=>{calls.push('removed:'+id);delete sessions[id];},failed:(id,error)=>failures.push(error.message)};
  return {...api,scope,calls,failures,sessions,owner,remove:api.createSessionDeleter(owner),setStreaming:id=>{streaming=id;}};
 }
-test('deletion is deduplicated and visible state survives until both acknowledgments',async()=>{
+test('deletion is deduplicated and visible state survives until the Engine acknowledgment',async()=>{
  const pending=deferred();const h=deletionHarness({storage:()=>pending.promise});
  const first=h.remove('a');assert.equal(h.remove('a'),first);
- await new Promise(r=>setTimeout(r,5));assert.ok(h.sessions.a);assert.deepEqual(h.calls,['engine:a','disk:a']);
+ await new Promise(r=>setTimeout(r,5));assert.ok(h.sessions.a);assert.deepEqual(h.calls,['engine:a']);
  pending.resolve();assert.equal(await first,true);assert.equal(h.sessions.a,undefined);assert.ok(h.sessions.b);
 });
 test('failed Engine or storage cleanup retains the entry, emits error and allows explicit retry',async()=>{

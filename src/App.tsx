@@ -25,7 +25,6 @@ import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, Set
 import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
-import { startWorkspaceSync } from './store/workspace/workspaceSync';
 import { startApprovalExpiry } from './features/chat/approvals';
 import { ToastContainer } from './components/ui/toast';
 import { ZoomPopup } from './components/ui/ZoomControl';
@@ -76,7 +75,6 @@ function MainAppContent() {
         pushSettingsRoute(newTab);
     };
 
-    useEffect(() => startWorkspaceSync(), []);
     useEffect(() => startApprovalExpiry(), []);
 
     // Synchronize browser URL when activeView changes after user interaction

@@ -1,10 +1,10 @@
-/** Engine conversation memory contracts (`memory.*` over CEP). */
+/** Engine conversation memory contracts (`sessions.*` over CEP). */
 export type ConversationSearchScope = 'chat' | 'workspace' | 'all';
 
 export interface ConversationEvent {
   v?: number;
   id?: string;
-  chat?: string;
+  session?: string;
   seq: number;
   ts?: string;
   kind: string;
@@ -12,13 +12,13 @@ export interface ConversationEvent {
 }
 
 export interface ConversationEventsParams {
-  chat_id: string;
+  session_id: string;
   from_seq?: number;
   limit?: number;
 }
 
 export interface ConversationEventsResponse {
-  chat_id: string;
+  session_id: string;
   total: number;
   skipped_lines: number;
   next_from_seq: number | null;
@@ -96,7 +96,7 @@ export interface ConversationGraph {
 }
 
 export interface ConversationIndexResponse {
-  chat_id: string;
+  session_id: string;
   cards: ConversationCard[];
   episodes: ConversationEpisode[];
   tasks: ConversationTask[];
@@ -104,7 +104,7 @@ export interface ConversationIndexResponse {
 }
 
 export interface ConversationSearchParams {
-  chat_id: string;
+  session_id: string;
   query: string;
   limit?: number;
   scope?: ConversationSearchScope;
@@ -121,7 +121,7 @@ export interface ConversationSearchHit {
 }
 
 export interface ConversationSearchResponse {
-  chat_id: string;
+  session_id: string;
   query: string;
   scope: ConversationSearchScope;
   results: ConversationSearchHit[];
@@ -129,22 +129,22 @@ export interface ConversationSearchResponse {
 }
 
 export interface ConversationItemResponse {
-  chat_id: string;
+  session_id: string;
   ref: string;
   card: ConversationCard;
   text: string;
 }
 
 export interface ConversationExportResponse {
-  format: 'cluaiz-chat-export';
+  format: 'cluaiz-session-export';
   version: 1;
-  chat_id: string;
+  session_id: string;
   events: ConversationEvent[];
   cards: ConversationCard[];
 }
 
 export interface ConversationImportResponse {
-  chat_id: string;
+  session_id: string;
   storage: 'external';
   events: number;
   cards: number;
@@ -156,11 +156,11 @@ export interface ConversationToolGrant {
 }
 
 export interface ConversationGrantsResponse {
-  chat_id: string;
+  session_id: string;
   grants: ConversationToolGrant[];
 }
 
 export interface RevokeGrantsResponse {
-  chat_id: string;
+  session_id: string;
   removed: number;
 }

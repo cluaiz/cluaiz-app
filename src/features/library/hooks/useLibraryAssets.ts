@@ -306,7 +306,7 @@ export function useLibraryAssets() {
                     messages: updatedMessages
                 };
 
-                chatStorageManager.saveAllMessages(sId, updatedMessages).catch((err) => {
+                chatStorageManager.saveMessages(sId, updatedMessages).catch((err) => {
                     console.error(`[Library] Failed to persist deleted asset for session ${sId}:`, err);
                 });
             }

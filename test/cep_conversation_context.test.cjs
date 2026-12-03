@@ -40,7 +40,7 @@ const sampleCard = (patch = {}) => ({
 const sampleEvent = (patch = {}) => ({
   v: 1,
   id: 'e1',
-  chat: 'chat-a',
+  session: 'chat-a',
   seq: 1,
   ts: '2026-10-28T06:00:00Z',
   kind: 'message',
@@ -48,24 +48,24 @@ const sampleEvent = (patch = {}) => ({
   ...patch,
 });
 
-test('memory.events and memory.index validate schemas, pagination and signal forwarding', async () => {
+test('sessions.events and sessions.index validate schemas, pagination and signal forwarding', async () => {
   const signal = new AbortController().signal;
   const h = setup((body, options) => {
     assert.equal(options.signal, signal);
-    if (body.method === 'memory.events') {
-      assert.deepEqual({ ...body.params }, { chat_id: 'chat-a', from_seq: 2, limit: 10 });
+    if (body.method === 'sessions.events') {
+      assert.deepEqual({ ...body.params }, { session_id: 'chat-a', from_seq: 2, limit: 10 });
       return reply(body, {
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         total: 3,
         skipped_lines: 0,
         next_from_seq: null,
         events: [sampleEvent({ seq: 2 }), sampleEvent({ seq: 3, kind: 'tool_result' })],
       });
     }
-    if (body.method === 'memory.index') {
-      assert.deepEqual({ ...body.params }, { chat_id: 'chat-a' });
+    if (body.method === 'sessions.index') {
+      assert.deepEqual({ ...body.params }, { session_id: 'chat-a' });
       return reply(body, {
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         cards: [sampleCard()],
         episodes: [{
           id: 'ep:0',
@@ -101,7 +101,7 @@ test('memory.events and memory.index validate schemas, pagination and signal for
     assert.fail('Unexpected method ' + body.method);
   });
 
-  const events = await h.chatHistoryApi.getEvents({ chat_id: 'chat-a', from_seq: 2, limit: 10 }, signal);
+  const events = await h.chatHistoryApi.getEvents({ session_id: 'chat-a', from_seq: 2, limit: 10 }, signal);
   assert.equal(events.events.length, 2);
   assert.equal(events.next_from_seq, null);
 
@@ -111,39 +111,39 @@ test('memory.events and memory.index validate schemas, pagination and signal for
   assert.equal(index.tasks[0].title, 'Inspect KV cache');
   assert.equal(index.graph.nodes.length, 1);
 
-  for (const badParams of [{ chat_id: '' }, { chat_id: 'chat-a', from_seq: 0 }, { chat_id: 'chat-a', limit: 5001 }]) {
+  for (const badParams of [{ session_id: '' }, { session_id: 'chat-a', from_seq: 0 }, { session_id: 'chat-a', limit: 5001 }]) {
     await assert.rejects(h.chatHistoryApi.getEvents(badParams), { statusText: /INVALID_(CHAT_ID|HISTORY_INPUT)/ });
   }
   const wrongSeq = setup(body => reply(body, {
-    chat_id: 'chat-a',
+    session_id: 'chat-a',
     total: 1,
     skipped_lines: 0,
     next_from_seq: null,
     events: [sampleEvent({ seq: 1 })],
   }));
-  await assert.rejects(wrongSeq.chatHistoryApi.getEvents({ chat_id: 'chat-a', from_seq: 2 }), { statusText: 'INVALID_HISTORY_RESPONSE' });
+  await assert.rejects(wrongSeq.chatHistoryApi.getEvents({ session_id: 'chat-a', from_seq: 2 }), { statusText: 'INVALID_HISTORY_RESPONSE' });
 });
 
-test('memory.search handles both chat-scoped card hits and cross-chat text results, and memory.item verifies m:<pos>', async () => {
+test('sessions.search handles both chat-scoped card hits and cross-chat text results, and sessions.item verifies m:<pos>', async () => {
   const h = setup(body => {
-    if (body.method === 'memory.search') {
+    if (body.method === 'sessions.search') {
       if (body.params.scope === 'workspace') {
         return reply(body, {
-          chat_id: 'chat-a',
+          session_id: 'chat-a',
           query: 'kv cache',
           scope: 'workspace',
           text: '[chat-b m:4] KV cache details',
         });
       }
       return reply(body, {
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         query: 'kv cache',
         results: [{ ref: 'm:0', score: 2.5, why: ['kv', 'cache'], card: sampleCard({ pos: 0 }) }],
       });
     }
-    if (body.method === 'memory.item') {
+    if (body.method === 'sessions.item') {
       return reply(body, {
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         ref: 'm:0',
         card: sampleCard({ pos: 0 }),
         text: 'Full raw message text at position 0',
@@ -152,13 +152,13 @@ test('memory.search handles both chat-scoped card hits and cross-chat text resul
     assert.fail('Unexpected method ' + body.method);
   });
 
-  const chatHits = await h.chatHistoryApi.search({ chat_id: 'chat-a', query: '  kv cache  ' });
+  const chatHits = await h.chatHistoryApi.search({ session_id: 'chat-a', query: '  kv cache  ' });
   assert.equal(chatHits.scope, 'chat');
   assert.equal(chatHits.results.length, 1);
   assert.equal(chatHits.results[0].ref, 'm:0');
   assert.equal(chatHits.text, null);
 
-  const workspaceText = await h.chatHistoryApi.search({ chat_id: 'chat-a', query: 'kv cache', scope: 'workspace' });
+  const workspaceText = await h.chatHistoryApi.search({ session_id: 'chat-a', query: 'kv cache', scope: 'workspace' });
   assert.equal(workspaceText.scope, 'workspace');
   assert.equal(workspaceText.results.length, 0);
   assert.match(workspaceText.text, /chat-b m:4/);
@@ -168,7 +168,7 @@ test('memory.search handles both chat-scoped card hits and cross-chat text resul
 
   await assert.rejects(h.chatHistoryApi.getItem('chat-a', 'msg-uuid-1'), { statusText: 'INVALID_HISTORY_INPUT' });
   const mismatchedPos = setup(body => reply(body, {
-    chat_id: 'chat-a',
+    session_id: 'chat-a',
     ref: 'm:0',
     card: sampleCard({ pos: 2 }),
     text: 'Wrong pos',
@@ -176,26 +176,26 @@ test('memory.search handles both chat-scoped card hits and cross-chat text resul
   await assert.rejects(mismatchedPos.chatHistoryApi.getItem('chat-a', 'm:0'), { statusText: 'INVALID_HISTORY_RESPONSE' });
 });
 
-test('memory.export, memory.grants and memory.revoke_grants validate exact wire shapes and prevent duplicate grants', async () => {
+test('sessions.export, sessions.grants and sessions.revoke_grants validate exact wire shapes and prevent duplicate grants', async () => {
   const h = setup(body => {
-    if (body.method === 'memory.export') {
+    if (body.method === 'sessions.export') {
       return reply(body, {
-        format: 'cluaiz-chat-export',
+        format: 'cluaiz-session-export',
         version: 1,
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         events: [sampleEvent()],
         cards: [sampleCard()],
       });
     }
-    if (body.method === 'memory.grants') {
+    if (body.method === 'sessions.grants') {
       return reply(body, {
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         grants: [{ tool: 'fs.write', minutes_left: 25 }],
       });
     }
-    if (body.method === 'memory.revoke_grants') {
+    if (body.method === 'sessions.revoke_grants') {
       return reply(body, {
-        chat_id: 'chat-a',
+        session_id: 'chat-a',
         removed: body.params.tool ? 1 : 2,
       });
     }
@@ -203,7 +203,7 @@ test('memory.export, memory.grants and memory.revoke_grants validate exact wire 
   });
 
   const exported = await h.chatHistoryApi.exportChat('chat-a');
-  assert.equal(exported.format, 'cluaiz-chat-export');
+  assert.equal(exported.format, 'cluaiz-session-export');
   assert.equal(exported.version, 1);
   assert.equal(exported.events.length, 1);
 
@@ -217,7 +217,7 @@ test('memory.export, memory.grants and memory.revoke_grants validate exact wire 
   assert.equal(revokedAll.removed, 2);
 
   const dupGrants = setup(body => reply(body, {
-    chat_id: 'chat-a',
+    session_id: 'chat-a',
     grants: [{ tool: 'fs.write', minutes_left: 10 }, { tool: 'fs.write', minutes_left: 5 }],
   }));
   await assert.rejects(dupGrants.chatHistoryApi.getGrants('chat-a'), { statusText: 'INVALID_HISTORY_RESPONSE' });
@@ -245,7 +245,7 @@ test('context.preview, context.reports, context.report and context.jobs validate
     hint_tokens: 20,
     load_room_tokens: 5990,
     loaded_in_chat: ['fs.read'],
-    bound: ['fs.read', 'memory.search'],
+    bound: ['fs.read', 'sessions.search'],
   };
 
   const h = setup(body => {
@@ -389,11 +389,13 @@ test('cluaizEngine.send forwards history_mode adaptive for saved chats and omits
 
   await cluaizEngine.send('remember my name is aryan', {
     session_id: 'chat-saved',
+    project_id: 'project-a',
     history_mode: 'adaptive',
     messages: [{ role: 'user', content: 'remember my name is aryan' }],
   });
   assert.equal(sentPayloads[0].history_mode, 'adaptive');
   assert.equal(sentPayloads[0].session_id, 'chat-saved');
+  assert.equal(sentPayloads[0].project_id, 'project-a');
 
   await cluaizEngine.send('private question', {
     session_id: 'chat-private',
@@ -402,6 +404,7 @@ test('cluaizEngine.send forwards history_mode adaptive for saved chats and omits
   });
   assert.equal(sentPayloads[1].temporary_chat, 'lite');
   assert.equal(sentPayloads[1].history_mode, undefined);
+  assert.equal(sentPayloads[1].project_id, undefined);
 });
 
 test('only a structured stream event becomes a tool card', async () => {
@@ -436,7 +439,7 @@ test('a denied or failed Engine tool result cannot show a success checkmark', as
   assert.match(results[0].result, /timed out after 120 seconds/);
 });
 
-test('memory.import validates external RAM import events and rejects cross-chat or malformed replies', async () => {
+test('sessions.import validates external RAM import events and rejects cross-chat or malformed replies', async () => {
   const calls = [];
   let overrideReply = null;
   const { chatHistoryApi } = load('src/api/engine/chat/history.ts', {
@@ -445,7 +448,7 @@ test('memory.import validates external RAM import events and rejects cross-chat 
         calls.push({ method, params });
         if (overrideReply) return overrideReply;
         return {
-          chat_id: params.chat_id,
+          session_id: params.session_id,
           storage: 'external',
           events: params.events.length,
           cards: 1,
@@ -455,20 +458,20 @@ test('memory.import validates external RAM import events and rejects cross-chat 
     '../../client/errors': load('src/api/client/errors.ts'),
   });
 
-  const imported = await chatHistoryApi.importChat('c1', [sampleEvent({ chat: 'c1' })]);
-  assert.equal(calls[0].method, 'memory.import');
+  const imported = await chatHistoryApi.importChat('c1', [sampleEvent({ session: 'c1' })]);
+  assert.equal(calls[0].method, 'sessions.import');
   assert.equal(imported.storage, 'external');
   assert.equal(imported.events, 1);
   assert.equal(imported.cards, 1);
 
   await assert.rejects(
-    () => chatHistoryApi.importChat('c1', [sampleEvent({ chat: 'c2' })]),
+    () => chatHistoryApi.importChat('c1', [sampleEvent({ session: 'c2' })]),
     { statusText: 'INVALID_HISTORY_RESPONSE' },
   );
 
-  overrideReply = { chat_id: 'c1', storage: 'engine', events: 1, cards: 1 };
+  overrideReply = { session_id: 'c1', storage: 'engine', events: 1, cards: 1 };
   await assert.rejects(
-    () => chatHistoryApi.importChat('c1', [sampleEvent({ chat: 'c1' })]),
+    () => chatHistoryApi.importChat('c1', [sampleEvent({ session: 'c1' })]),
     { statusText: 'INVALID_HISTORY_RESPONSE' },
   );
 });
@@ -490,6 +493,7 @@ test('router pushChatRoute and pushViewRoute strip stale API Explorer endpoint a
   const { pushChatRoute, pushViewRoute } = load(
     'src/core/router.ts',
     {
+      './releaseFeatures': { releaseFeatures: { automation: false } },
       '../store/ui/useLayoutStore': {
         useLayoutStore: { getState: () => ({ activeExtension: null }) },
       },
