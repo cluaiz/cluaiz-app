@@ -71,5 +71,5 @@ Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?"
 
 ## Get help
 
-- Questions and talk: [Discord](https://discord.gg/mab8kBURz)
+- Questions and talk: [Discord](https://discord.gg/CYU6X9f7vd)
 - Bugs: [open an issue](https://github.com/cluaiz/cluaiz-app/issues/new/choose). Leave out keys and tokens.

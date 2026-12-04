@@ -57,7 +57,7 @@ Skills, plugins and MCP servers live in [cluaiz-tools](https://github.com/cluaiz
 
 ## Stay in touch
 
-Join the [Discord](https://discord.gg/mab8kBURz) to talk about the App.
+Join the [Discord](https://discord.gg/CYU6X9f7vd) to talk about the App.
 
 ## Code of conduct
 

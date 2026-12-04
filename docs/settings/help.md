@@ -19,7 +19,7 @@ users. This page lists each link and says what to put in a bug report.
 - **Feedback & Bug Report** (cluaiz.com/feedback): send feedback, a feature wish or a bug report on the website.
 - **GitHub Issues** (github.com/cluaiz/cluaiz/issues): report a technical problem and follow open bugs.
 - **Sponsor Cluaiz**: support the project on GitHub Sponsors.
-- **Discord Community** (discord.gg/mab8kBURz): ask questions and talk with other users.
+- **Discord Community** (discord.gg/CYU6X9f7vd): ask questions and talk with other users.
 
 ## Write a useful bug report
 

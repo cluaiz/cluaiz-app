@@ -16,7 +16,7 @@ Chat with Cluaiz, manage models and tools, and explore the API from a desktop wi
   <a href="https://cluaiz.com"><b>Website</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/cluaiz/cluaiz"><b>Engine</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/cluaiz/cluaiz-tools"><b>Tools</b></a> &nbsp;|&nbsp;
-  <a href="https://discord.gg/mab8kBURz"><b>Discord</b></a>
+  <a href="https://discord.gg/CYU6X9f7vd"><b>Discord</b></a>
 </p>
 
 <p align="center">
@@ -164,7 +164,7 @@ is listed in [Files.md](Files.md).
 ## Community
 
 - **Found a bug, or something is missing?** [Open an issue](https://github.com/cluaiz/cluaiz-app/issues/new/choose).
-- **Want to talk or help?** Join the [Discord](https://discord.gg/mab8kBURz).
+- **Want to talk or help?** Join the [Discord](https://discord.gg/CYU6X9f7vd).
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes.
 
 How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md).

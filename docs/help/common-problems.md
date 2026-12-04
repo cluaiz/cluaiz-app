@@ -75,6 +75,6 @@ See [Settings](../settings/overview.md).
 
 ## Still stuck
 
-Ask on [Discord](https://discord.gg/mab8kBURz) or open an issue on
+Ask on [Discord](https://discord.gg/CYU6X9f7vd) or open an issue on
 [GitHub](https://github.com/cluaiz/cluaiz-app/issues/new/choose). Say what you clicked, what you expected and
 what happened, and leave out keys and tokens.

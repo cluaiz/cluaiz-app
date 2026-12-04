@@ -202,10 +202,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 icon={MessageCircle}
                                 label="Discord Community"
                                 description="Join the Cluaiz Discord server for live community support and discussions."
-                                onClick={() => window.open('https://discord.gg/mab8kBURz', '_blank', 'noopener,noreferrer')}
+                                onClick={() => window.open('https://discord.gg/CYU6X9f7vd', '_blank', 'noopener,noreferrer')}
                             >
                                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
-                                    <span>discord.gg/mab8kBURz</span>
+                                    <span>discord.gg/CYU6X9f7vd</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
                             </SettingItem>
