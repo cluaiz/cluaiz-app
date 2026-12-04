@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { ThemeProvider } from './core/ThemeProvider';
 import { AppShell } from './components/layout/AppShell';
 import { ChatWorkspace } from './features/chat/components/ChatWorkspace';
@@ -10,7 +11,7 @@ import { EngineLaunchGate } from './features/settings/components/EngineLaunchGat
 import { Icons as AnimatedIcons } from './components/animate-ui/icons';
 
 import { useThemeStore, isThemeDark } from './store/ui/useThemeStore';
-import { useLayoutStore } from './store/ui/useLayoutStore';
+import { showPage, useLayoutStore } from './store/ui/useLayoutStore';
 import { ExtensionWorkspaceHost } from './features/extensions/ExtensionWorkspaceHost';
 import { ExtensionActivities } from './features/extensions/ExtensionActivities';
 import { DesktopLifecycleBootstrap } from './core/DesktopLifecycleBootstrap';
@@ -29,6 +30,7 @@ import { startApprovalExpiry } from './features/chat/approvals';
 import { ToastContainer } from './components/ui/toast';
 import { ZoomPopup } from './components/ui/ZoomControl';
 import { LaunchSplash } from './components/ui/LaunchSplash';
+import { closeTopDialog } from './components/ui/Dialog';
 
 function MainAppContent() {
     useEffect(() => { startChatHistory(); }, []);
@@ -55,6 +57,7 @@ function MainAppContent() {
         // No tab asked for (the rail's Settings button): reopen the tab used last time
         const targetTab = (tab as SettingsTabId) || readLastSettingsTab();
         rememberSettingsTab(targetTab);
+        setIsLauncherOpen(false);
         setSettingsState({ isOpen: true, tab: targetTab });
         pushSettingsRoute(targetTab);
     };
@@ -73,6 +76,26 @@ function MainAppContent() {
         rememberSettingsTab(newTab);
         setSettingsState(prev => ({ ...prev, tab: newTab }));
         pushSettingsRoute(newTab);
+    };
+
+    const startChatFromShortcut = (privateChat: boolean) => {
+        if (activeView !== 'chat') {
+            // Mount the chat composer before dispatching its new-draft event.
+            flushSync(() => useLayoutStore.getState().setActiveView('chat'));
+        }
+        if (settingsState.isOpen) setSettingsState(previous => ({ ...previous, isOpen: false }));
+        setIsLauncherOpen(false);
+        showPage();
+        document.dispatchEvent(new CustomEvent(privateChat ? 'start-new-private-chat' : 'start-new-chat'));
+    };
+
+    const closeShortcutOverlay = () => {
+        if (isLauncherOpen) setIsLauncherOpen(false);
+        else if (previewModalAsset) setPreviewModalAsset(null);
+        else if (closeTopDialog()) return true;
+        else if (settingsState.isOpen) handleCloseSettings();
+        else return false;
+        return true;
     };
 
     useEffect(() => startApprovalExpiry(), []);
@@ -194,6 +217,8 @@ function MainAppContent() {
     return (
         <>
             <AppShell
+                onStartChat={startChatFromShortcut}
+                onCloseOverlay={closeShortcutOverlay}
                 sidebarContent={
                     <SidebarContent
                         automationSidebarRef={setAutomationSidebar}

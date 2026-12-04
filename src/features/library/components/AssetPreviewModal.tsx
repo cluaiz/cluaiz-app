@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { FileIcon } from 'react-material-icon-theme';
 import { LibraryAsset } from '../types';
@@ -38,17 +38,6 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
     onJumpToChat
 }) => {
     const [copied, setCopied] = useState(false);
-
-    // ESC key closes preview modal
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                onClose();
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
 
     const resolvedContent = React.useMemo(() => {
         if (!asset) return '';

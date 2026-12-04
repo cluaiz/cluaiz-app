@@ -1,39 +1,26 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useState, type KeyboardEvent } from 'react';
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
-import { useShortcutStore, formatBinding, ActionId, ShortcutBinding, parseKeyboardEvent } from '../../store/ui/useShortcutStore';
+import { useShortcutStore, formatBinding, bindingsMatch, parseKeyboardEvent, type ActionId, type ShortcutBinding } from '../../store/ui/useShortcutStore';
 import { Button } from '../../components/ui/Button';
 const { Keyboard, RotateCcw } = AnimatedIcons;
+
+function isDesktopOnly({ ctrlKey, altKey, metaKey, shiftKey, key }: ShortcutBinding) {
+    if (!ctrlKey || altKey || metaKey) return false;
+    return shiftKey ? key === 'n' : ['n', 't', 'w', 'tab'].includes(key);
+}
 
 export function ShortcutsSettings() {
     const { shortcuts, updateShortcut, resetAllShortcuts, resetShortcut } = useShortcutStore();
     const [listeningId, setListeningId] = useState<ActionId | null>(null);
 
-    useEffect(() => {
-        if (!listeningId) return;
-
-        const handleKeyDown = (e: KeyboardEvent) => {
-            e.preventDefault();
-            
-            // Ignore standalone modifier key presses
-            if (['Control', 'Alt', 'Shift', 'Meta'].includes(e.key)) {
-                return;
-            }
-
-            // Also ignore Escape if used to cancel listening
-            if (e.key === 'Escape') {
-                setListeningId(null);
-                return;
-            }
-
-            const newBinding = parseKeyboardEvent(e);
-            updateShortcut(listeningId, newBinding);
-            setListeningId(null);
-        };
-
-        window.addEventListener('keydown', handleKeyDown, { capture: true });
-        return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
-    }, [listeningId, updateShortcut]);
+    const recordBinding = (id: ActionId, event: KeyboardEvent<HTMLButtonElement>) => {
+        if (listeningId !== id || event.nativeEvent.isComposing) return;
+        if (['Control', 'Alt', 'Shift', 'Meta'].includes(event.key)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key !== 'Escape') updateShortcut(id, parseKeyboardEvent(event));
+        setListeningId(null);
+    };
 
     return (
         <div className="space-y-8 select-none">
@@ -68,9 +55,14 @@ export function ShortcutsSettings() {
                                 <div className="flex flex-col">
                                     <span className="text-sm font-bold text-[var(--text-primary)]">{item.label}</span>
                                     <span className="text-px-11 text-[var(--text-muted)]">{item.description}</span>
+                                    {isDesktopOnly(item.binding) && (
+                                        <span className="mt-1 text-px-11 text-[var(--text-secondary)]">
+                                            Desktop App only. Browsers reserve this shortcut.
+                                        </span>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    {formatBinding(item.binding) !== formatBinding(item.defaultBinding) && !isListening && (
+                                    {!bindingsMatch(item.binding, item.defaultBinding) && !isListening && (
                                         <button 
                                             onClick={() => resetShortcut(item.id)}
                                             className="text-px-10 text-[var(--text-muted)] hover:text-red-400 underline-offset-2 hover:underline transition-colors cursor-pointer"
@@ -80,7 +72,14 @@ export function ShortcutsSettings() {
                                         </button>
                                     )}
                                     <button
-                                        onClick={() => setListeningId(isListening ? null : item.id)}
+                                        type="button"
+                                        data-shortcut-recording={isListening ? '' : undefined}
+                                        onClick={(event) => {
+                                            event.currentTarget.focus();
+                                            setListeningId(isListening ? null : item.id);
+                                        }}
+                                        onBlur={() => { if (isListening) setListeningId(null); }}
+                                        onKeyDown={(event) => recordBinding(item.id, event)}
                                         className={`px-3 py-1.5 rounded-lg border text-xs font-mono font-bold tracking-wide transition-all cursor-pointer shadow-sm ${
                                             isListening 
                                                 ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] border-[var(--accent-color)] shadow-[0_0_10px_var(--accent-glow)] animate-pulse' 

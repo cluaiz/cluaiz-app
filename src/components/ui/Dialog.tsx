@@ -1,6 +1,23 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+
+const closeDialogs = new Set<() => void>();
+
+export function closeTopDialog(): boolean {
+    const close = [...closeDialogs].pop();
+    if (!close) return false;
+    close();
+    return true;
+}
 
 export const Dialog = ({ open, onOpenChange, children }: { open?: boolean; onOpenChange?: (open: boolean) => void; children: React.ReactNode }) => {
+    const onChange = useRef(onOpenChange);
+    useEffect(() => { onChange.current = onOpenChange; }, [onOpenChange]);
+    useEffect(() => {
+        if (!open) return;
+        const close = () => onChange.current?.(false);
+        closeDialogs.add(close);
+        return () => { closeDialogs.delete(close); };
+    }, [open]);
     if (!open) return null;
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

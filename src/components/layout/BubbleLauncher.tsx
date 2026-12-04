@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Icons } from '../animate-ui/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
@@ -11,6 +12,11 @@ interface BubbleLauncherProps {
 }
 
 export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: BubbleLauncherProps) {
+    const overlay = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (isOpen) overlay.current?.focus({ preventScroll: true });
+    }, [isOpen]);
+
     const handleSelect = (action: string) => {
         onClose();
         if (action === 'settings') {
@@ -55,6 +61,10 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
         <AnimatePresence>
             {isOpen && (
                 <div
+                    ref={overlay}
+                    tabIndex={-1}
+                    role="dialog"
+                    aria-label="Launcher"
                     className={`fixed inset-0 z-[200] ${!coords ? 'flex items-center justify-center' : ''} font-[family-name:var(--font-family)]`}
                     style={{ fontFamily: 'var(--font-family)' }}
                 >

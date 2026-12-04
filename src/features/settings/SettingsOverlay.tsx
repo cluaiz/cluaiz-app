@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Icons as AnimatedIcons, createAnimateIconsIcon } from '../../components/animate-ui/icons';
 import * as AnimateLucide from '@animateicons/react/lucide';
@@ -56,6 +56,10 @@ type TabId = SettingsTabId;
 export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTabChange }: SettingsOverlayProps) {
     const [activeTab, setActiveTab] = useState<TabId>(initialTab);
     const [inTauri, setInTauri] = useState(false);
+    const overlay = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (isOpen) overlay.current?.focus({ preventScroll: true });
+    }, [isOpen]);
     // Hooks stay above the `if (!isOpen) return null` below (React needs the same hooks every render).
     const sidebarPosition = useLayoutStore(state => state.sidebarPosition);
     const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
@@ -83,14 +87,6 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
         onTabChange?.(tab);
         setPhonePane('page');
     };
-
-    // Esc closes Settings (there is no close button; the rail and Esc close it)
-    useEffect(() => {
-        if (!isOpen) return;
-        const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) onClose(); };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
@@ -226,6 +222,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 In the App it starts under the title bar: pt-8 is the title bar's own h-8 (2rem). A fixed 32px
                 left a dark line when Compact density makes the title bar 30px. */}
             <div
+                ref={overlay}
+                tabIndex={-1}
+                role="dialog"
+                aria-label="Settings"
                 className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${phone ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : inTauri ? 'pt-8' : ''} `}
                 style={{ ...(sidebarPosition === 'right' ? { right: overlayInset } : { left: overlayInset }), ...frameStyle }}
             >

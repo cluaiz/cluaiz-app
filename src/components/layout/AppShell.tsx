@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
-import { useShortcutStore, bindingsMatch, parseKeyboardEvent } from '../../store/ui/useShortcutStore';
+import { useShortcutStore, bindingsMatch, parseKeyboardEvent, type ActionId } from '../../store/ui/useShortcutStore';
 import { ResizableSidebar } from './ResizableSidebar';
 import { TitleBar } from './TitleBar';
 import { useThemeStore, isThemeDark } from '../../store/ui/useThemeStore';
@@ -12,17 +12,17 @@ interface AppShellProps {
     sidebarContent?: React.ReactNode;
     mainContent?: React.ReactNode;
     rightPanelContent?: React.ReactNode;
+    onStartChat?: (privateChat: boolean) => void;
+    onCloseOverlay?: () => boolean;
 }
 
-export function AppShell({ sidebarContent, mainContent, rightPanelContent }: AppShellProps) {
+export function AppShell({ sidebarContent, mainContent, rightPanelContent, onStartChat, onCloseOverlay }: AppShellProps) {
     const {
         sidebarOpen,
         sidebarCollapsed,
         sidebarWidth,
         sidebarPeeked,
         sidebarPosition,
-        toggleSidebar,
-        toggleSidebarCollapsed,
         setSidebarPeeked,
         rightPanelOpen
     } = useLayoutStore();
@@ -78,57 +78,51 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent }: App
         if (dx > 80 && Math.abs(touch.clientY - start.y) < dx / 2) useLayoutStore.getState().setMobilePane('list');
     };
 
-    // 1. Dynamic Keyboard Shortcut Listener
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            // Ignore if typing in input
-            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-                return;
-            }
-
-            const currentBinding = parseKeyboardEvent(e);
-            const getBinding = useShortcutStore.getState().getBindingForAction;
-
-            if (bindingsMatch(currentBinding, getBinding('hideSidebar'))) {
-                // The icon rail always stays; this opens or closes the panel next to it.
-                e.preventDefault();
-                toggleSidebarCollapsed();
-                setSidebarPeeked(false);
-                return;
-            }
-
-            if (bindingsMatch(currentBinding, getBinding('toggleSidebar'))) {
-                e.preventDefault();
-                if (!useLayoutStore.getState().sidebarOpen) {
-                    // If it was hidden via Ctrl+B, opening it via Ctrl+Shift+B should show it and toggle collapse
-                    useLayoutStore.setState({ sidebarOpen: true });
-                }
-                toggleSidebarCollapsed();
-                return;
-            }
-
-            if (bindingsMatch(currentBinding, getBinding('newChat'))) {
-                e.preventDefault();
-                document.dispatchEvent(new CustomEvent('start-new-chat'));
-                return;
-            }
-
-            if (bindingsMatch(currentBinding, getBinding('privateChat'))) {
-                e.preventDefault();
-                document.dispatchEvent(new CustomEvent('start-new-private-chat'));
-                return;
-            }
-
-            if (bindingsMatch(currentBinding, getBinding('openLauncher'))) {
-                e.preventDefault();
-                document.dispatchEvent(new CustomEvent('open-launcher'));
-                return;
-            }
+        const collapseSidebar = (clearPeek: boolean) => {
+            const layout = useLayoutStore.getState();
+            if (!layout.sidebarOpen) useLayoutStore.setState({ sidebarOpen: true });
+            layout.toggleSidebarCollapsed();
+            if (clearPeek) layout.setSidebarPeeked(false);
         };
 
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [toggleSidebar, toggleSidebarCollapsed, setSidebarPeeked]);
+        const actions: Record<ActionId, () => void | boolean> = {
+            newChat: () => onStartChat?.(false),
+            privateChat: () => onStartChat?.(true),
+            toggleSidebar: () => collapseSidebar(false),
+            hideSidebar: () => collapseSidebar(true),
+            openLauncher: () => { document.dispatchEvent(new CustomEvent('open-launcher')); },
+            settingsMenu: () => { document.dispatchEvent(new CustomEvent('open-settings')); },
+            closeOverlay: () => {
+                if (onCloseOverlay?.()) return true;
+                const layout = useLayoutStore.getState();
+                if (layout.drawerOpen) layout.setDrawerOpen(false);
+                else if (viewport === 'phone' && layout.mobilePane === 'page' && sidebarContent) layout.setMobilePane('list');
+                else return false;
+                return true;
+            },
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || event.isComposing) return;
+            const target = event.composedPath()[0];
+            if (target instanceof Element && target.closest('[data-shortcut-recording]')) return;
+            const editing = target instanceof HTMLElement &&
+                (target.isContentEditable || target.closest('input, textarea, [role="textbox"]'));
+            if (editing && (event.key === 'Escape' || !(event.ctrlKey || event.altKey || event.metaKey))) return;
+
+            const binding = parseKeyboardEvent(event);
+            const match = useShortcutStore.getState().shortcuts.find(shortcut => bindingsMatch(binding, shortcut.binding));
+            const action = match && actions[match.id];
+            if (!action || action() === false) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+        };
+
+        window.addEventListener('keydown', handleKeyDown, { capture: true });
+        return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
+    }, [onStartChat, onCloseOverlay, viewport, sidebarContent]);
 
     // 2. Mouse Move Edge Detection (<= 5px to peek, > width + 40px to hide)
     useEffect(() => {

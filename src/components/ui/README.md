@@ -3,6 +3,9 @@
 This folder provides shared App UI primitives. The rendering owners described
 here are reused by ordinary Markdown, API documentation and graph process cards.
 
+`Dialog.tsx` registers each open dialog's dismissal callback. The App's
+Close Overlay shortcut calls the top dialog's callback.
+
 ```mermaid
 flowchart LR
     M[MarkdownRenderer] --> C[Ordinary code fence]

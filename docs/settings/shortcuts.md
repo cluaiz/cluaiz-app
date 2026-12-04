@@ -32,10 +32,14 @@ Zoom keys are fixed and not on this tab: **Ctrl +**, **Ctrl -** and **Ctrl 0** (
 A changed shortcut gets a **Reset** link next to it that puts that one back. **Reset All** at the top
 puts every shortcut back.
 
+Modified App shortcuts can run with the cursor in an editor. Typing keys and
+Escape stay with the editor. Settings marks Ctrl + N, Ctrl + T, Ctrl + W,
+Ctrl + Shift + N, and Ctrl + Tab as **Desktop App only**. If the browser takes
+one of these keys while recording, set that binding in the desktop App.
+
 ## What not to do
 
-- Do not use keys your system or browser already uses, such as Alt + Tab, Ctrl + W or Ctrl + T. The App never
-  sees them, or the browser closes the tab.
+- Avoid system shortcuts such as Alt + Tab. The operating system can take them before the App receives them.
 - Do not give two actions the same keys.
 - Keep Escape for Close Overlay / Back unless you have a reason; many windows expect it.
 
