@@ -33,7 +33,13 @@ sequenceDiagram
 
 `mod.rs` registers `engine_native_start`, `engine_native_head`, `engine_native_read` and `engine_native_cancel`. Tauri supplies the actual calling `Webview`; it is not a caller-supplied identity field. Only WebView label `main` is admitted. A parent containing an extension child cannot be converted into a `WebviewWindow`, so these commands must not require that single-WebView wrapper. Guest children do not inherit their shared parent's transport ownership. `EngineState.native_config` supplies the endpoint and selected home; the host reads `session.token` there for each request.
 
-`client.rs` builds origin-form API requests, removes caller-selected auth/host/hop-by-hop framing and adds the host's session bearer. It connects only through the selected local named pipe or Unix socket. There is no TCP connector/fallback. Hyper drives HTTP/1 framing on this I/O; a connection guard aborts its driver when the response owner ends.
+The main-only start command also accepts an explicit request credential selected
+by trusted App code. It rejects empty or multiline values. With no explicit
+credential it reads the configured home's session token as before. Extension
+children cannot call start or select credentials. Key lifecycle integration is
+owned separately from this transport.
+
+`client.rs` builds origin-form API requests, removes caller-selected auth/host/hop-by-hop framing and adds the selected host credential. It connects only through the selected local named pipe or Unix socket. There is no TCP connector/fallback. Hyper drives HTTP/1 framing on this I/O; a connection guard aborts its driver when the response owner ends.
 
 `requests.rs` owns a maximum of 32 response slots. Each holds one queued chunk, at most 64 KiB, with request-specific headers and cancellation. A read/header operation keeps its slot active while waiting. Idle unread responses are eligible for cleanup after 120 seconds; requests have a one-hour lifetime ceiling. These are transport budgets, not model context or input-media settings. The bridge input ceiling is 128 MiB; encoded/numeric WebView arrays involve additional allocations.
 

@@ -13,10 +13,10 @@ interface TransportSelection {
 /** The stored "ffi" label selects native IPC; failure never downgrades to HTTP. */
 export function createEngineFetch(selection: TransportSelection): EngineFetch {
     const native = createNativeFetch(selection.nativeInvoke, selection.getBaseUrl);
-    return (input, init) => {
+    return (input, init, authToken) => {
         if (selection.getProtocol() === 'ffi') {
             if (!selection.isTauri()) return Promise.reject(new Error('Native Engine transport requires the desktop App.'));
-            return native(input, init);
+            return native(input, init, authToken);
         }
         return selection.httpFetch(input, init);
     };

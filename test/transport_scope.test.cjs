@@ -14,11 +14,27 @@ function harness(fetcher,nativeInvoke=async()=>{throw Error('Unexpected native i
   '../../store/engine/useConnectionStore':{useConnectionStore:connection},
  },{fetch:(url,init)=>fetcher(url,init,calls.length)});
  const {http}=load('src/api/client/http.ts',{'./errors':errors,
-  './transport':{engineFetch:async(url,init)=>{calls.push({url,init});return transport.engineFetch(url,init);}},
+  './transport':{engineFetch:async(url,init,authToken)=>{calls.push({url,init});return transport.engineFetch(url,init,authToken);}},
   '../../store/engine/useConnectionStore':{useConnectionStore:connection},
  },web);
  return {http,connection,errors,calls};
 }
+
+test('scoped credential failures never synchronize or fall back to the owner',async()=>{
+ let refreshes=0;
+ const h=harness(()=>json({error:'unauthorized'},401));
+ h.http.setToken('owner-test');h.http.setAuthTokenSyncHandler(async()=>{refreshes++;return 'owner-refreshed';});
+ await assert.rejects(h.http.post('/v1/cep',{method:'tools.list'},{authToken:'extension-test'}),error=>error.status===401);
+ assert.equal(h.calls.length,1);assert.equal(refreshes,0);assert.equal(h.http.getToken(),'owner-test');
+ assert.equal(new Headers(h.calls[0].init.headers).get('authorization'),'Bearer extension-test');
+ assert.equal('authToken' in h.calls[0].init,false);
+});
+
+test('empty scoped credentials fail before sending instead of using owner authority',async()=>{
+ const h=harness(()=>json({unexpected:true}));h.http.setToken('owner-test');
+ await assert.rejects(h.http.get('/v1/cep',{authToken:''}),error=>error.statusText==='INVALID_CREDENTIAL');
+ assert.equal(h.calls.length,0);
+});
 
 test('401 from an obsolete connection cannot replay a mutation against the newly selected Engine',async()=>{
  const first=deferred();const h=harness((url,init,n)=>n===1?first.promise:json({unexpected:'replayed'}));

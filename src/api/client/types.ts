@@ -4,6 +4,8 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   params?: Record<string, string | number | boolean | undefined>;
   timeoutMs?: number;
   skipAuth?: boolean;
+  /** Trusted App-selected credential for an isolated caller. Never falls back to owner authentication. */
+  authToken?: string;
 }
 
 export type AuthTokenSyncHandler = () => Promise<string | null>;

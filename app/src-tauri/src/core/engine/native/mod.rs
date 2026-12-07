@@ -20,12 +20,19 @@ pub async fn engine_native_start(
     state: State<'_, EngineState>,
     requests: State<'_, NativeRequests>,
     request: client::NativeRequest,
+    credential: Option<String>,
 ) -> Result<String, String> {
     let owner = host_webview(&webview)?;
     let config = state.native_config.lock().map_err(|_| "Engine connection state is unavailable.")?
         .clone().ok_or("Native Engine is not connected. Start a compatible Engine or select explicit HTTP mode.")?;
-    let token = std::fs::read_to_string(config.home.join("session.token"))
-        .map_err(|_| "Native Engine session token is unavailable.")?;
+    let token = match credential {
+        Some(token) if token.trim().is_empty() || token.contains(['\r', '\n']) => {
+            return Err("Invalid scoped Engine credential.".into());
+        }
+        Some(token) => token,
+        None => std::fs::read_to_string(config.home.join("session.token"))
+            .map_err(|_| "Native Engine session token is unavailable.")?,
+    };
     requests.start(owner, config.endpoint, token, request)
 }
 

@@ -130,7 +130,10 @@ class HttpClient {
       if (params.size) url += (url.includes('?') ? '&' : '?') + params.toString();
     }
     // Capture the payload/headers once. A 401 retry must not reserialize a mutated caller object.
-    const { body: payload, params: _params, timeoutMs: _timeout, skipAuth, signal: caller, ...requestOptions } = options;
+    const { body: payload, params: _params, timeoutMs: _timeout, skipAuth, authToken, signal: caller, ...requestOptions } = options;
+    if (authToken !== undefined && (!authToken.trim() || /[\r\n]/.test(authToken))) {
+      throw new ApiError('Invalid scoped Engine credential', 400, 'INVALID_CREDENTIAL', url);
+    }
     const body = payload === undefined ? undefined : JSON.stringify(payload);
     const headers = { 'Content-Type': 'application/json', ...((options.headers as Record<string, string>) || {}) };
     const timeout = options.timeoutMs ?? this.defaultTimeoutMs;
@@ -174,12 +177,12 @@ class HttpClient {
         guard();
         const credential = this.credentialVersion;
         const attemptHeaders: Record<string, string> = { ...headers };
-        const token = skipAuth ? null : this.getToken();
+        const token = authToken ?? (skipAuth ? null : this.getToken());
         if (token) attemptHeaders.Authorization = token.startsWith('Bearer ') ? token : 'Bearer ' + token;
         let response: Response;
         try {
           response = await wait(engineFetch(url, { ...requestOptions, headers: attemptHeaders,
-            signal: controller.signal, body }).then(value => {
+            signal: controller.signal, body }, authToken).then(value => {
               if (cause || version !== this.connectionVersion) { discard(value); guard(); }
               return value;
             }));
@@ -200,7 +203,7 @@ class HttpClient {
             else if (data?.error) message = typeof data.error === 'string' ? data.error : JSON.stringify(data.error);
           } catch { guard(); /* Empty/non-JSON errors retain their actual HTTP status. */ }
           const denied = new ApiError(message, response.status, response.statusText, url, details);
-          if (response.status === 401 && attempt === 0 && !skipAuth) {
+          if (response.status === 401 && attempt === 0 && !skipAuth && authToken === undefined) {
             // A manually replaced key wins over a delayed refresh for this same connection.
             if (credential !== this.credentialVersion) {
               if (this.getToken()) continue;

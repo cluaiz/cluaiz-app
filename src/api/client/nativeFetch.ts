@@ -2,7 +2,7 @@
 export const MAX_NATIVE_REQUEST_BYTES = 128 * 1024 * 1024;
 export const MAX_NATIVE_CHUNK_BYTES = 64 * 1024;
 export type NativeInvoke = <T>(command: string, args: Record<string, unknown>) => Promise<T>;
-export type EngineFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+export type EngineFetch = (input: RequestInfo | URL, init?: RequestInit, authToken?: string) => Promise<Response>;
 interface NativeHead { status: number; headers: [string, string][]; }
 interface NativeChunk { data: number[]; done: boolean; }
 const abortError = () => new DOMException('Engine request cancelled.', 'AbortError');
@@ -51,7 +51,10 @@ async function requestBytes(request: Request, wait: <T>(task: Promise<T>) => Pro
 
 /** Response-compatible native IPC; no network fallback or caller-selected native endpoint. */
 export function createNativeFetch(invoke: NativeInvoke, engineBaseUrl: string | (() => string)): EngineFetch {
-    return async (input, init) => {
+    return async (input, init, authToken) => {
+        if (authToken !== undefined && (!authToken.trim() || /[\r\n]/.test(authToken))) {
+            throw new TypeError('Invalid scoped Engine credential.');
+        }
         const url = targetUrl(input, typeof engineBaseUrl === 'function' ? engineBaseUrl() : engineBaseUrl);
         // Request owns body encoding (including FormData boundary) and input/init precedence.
         const request = input instanceof Request ? new Request(input, init) : new Request(url, init);
@@ -98,7 +101,7 @@ export function createNativeFetch(invoke: NativeInvoke, engineBaseUrl: string | 
             const headers = [...request.headers.entries()].filter(([name]) => !hostHeaders.has(name.toLowerCase()));
             const started = call<string>('engine_native_start', { request: {
                 method: request.method, path: url.pathname + url.search, headers, body,
-            } }).then(value => {
+            }, ...(authToken === undefined ? {} : { credential: authToken }) }).then(value => {
                 if (typeof value !== 'string' || !value || value.length > 256) throw new Error('Invalid native Engine request identity.');
                 id = value;
                 if (ended || signal.aborted) release();

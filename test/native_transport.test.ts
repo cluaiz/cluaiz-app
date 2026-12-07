@@ -32,6 +32,17 @@ function bridge(options: { status?: number; headers?: [string, string][]; chunks
         count: (command: string) => calls.filter(call => call.command === command).length };
 }
 
+test('explicit host-selected credential travels only in native start metadata', async () => {
+    const native = bridge();
+    const response = await native.fetch('/v1/cep', { method: 'POST', body: '{}' }, 'extension-test');
+    await response.text();
+    assert.equal(native.calls[0].args.credential, 'extension-test');
+    assert.deepEqual((native.calls[0].args.request as any).headers, [['content-type', 'text/plain;charset=UTF-8']]);
+    const invalid = bridge();
+    await assert.rejects(invalid.fetch('/v1/cep', {}, ''), /credential/);
+    assert.equal(invalid.calls.length, 0);
+});
+
 test('native request and JSON response preserve method, query, headers and status without forwarding host authority', async () => {
     const native = bridge({ status: 429, headers: [['content-type', 'application/json'], ['retry-after', '10']],
         chunks: [{ data: encode('{"error":"busy"}'), done: true }] });

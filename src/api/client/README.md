@@ -113,4 +113,12 @@ or evidence that a client abort terminates server work.
 
 ## Native connector evidence
 
+Trusted App callers can pass a request-scoped `authToken`. HTTP uses that token
+without changing the owner token or attempting owner synchronization after 401.
+Native requests carry it in main-only command metadata, outside the request
+headers. An absent value retains the existing native session-token lookup. Empty
+or multiline values are rejected. Guest code receives no raw client or token.
+The extension credential store and install/revoke lifecycle still need their
+own integration before this transport option is an installed-extension API.
+
 `test/native_transport.test.ts` uses the actual TS adapter with an injected invoke boundary. `test/native-transport/` compiles the actual Rust connector/ownership modules and runs OS pipe fixtures. Engine `api/tests/native_contract.rs` exercises the real native gateway and shared router. A successful module test does not establish native WebView UI acceptance or model inference quality. Executed commands/results are recorded in `.agent/plan/extension-foundation-implementation_plan.md`.
