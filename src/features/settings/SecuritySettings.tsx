@@ -25,11 +25,6 @@ interface ModalConfig {
 }
 
 const DESCRIPTIONS = {
-    wasmFirewall: {
-        'auto': 'Blocks dangerous plugins automatically based on heuristics.',
-        'strict': 'Maximum security. All WASM plugins are heavily restricted.',
-        'off': 'No restrictions. Use only with trusted plugins.'
-    } as Record<string, string>,
     telemetry: {
         true: 'Enabled: Each chat answer ends with context usage and attached-tool details, sent only to the program that asked.',
         false: 'Disabled: Chat answers end with the normal token counts and timings only.'
@@ -38,18 +33,6 @@ const DESCRIPTIONS = {
         true: 'Enabled: Injects model name and type tags directly into the chat stream for client apps to parse.',
         false: 'Disabled: The chat stream will only contain raw generated text without metadata headers.'
     } as Record<string, string>,
-    vecUser: {
-        true: 'Enabled: Your inputs are vectorized and stored in semantic memory.',
-        false: 'Disabled: Your inputs are not saved to semantic memory.'
-    } as Record<string, string>,
-    vecAi: {
-        true: 'Enabled: AI responses are vectorized and stored in semantic memory.',
-        false: 'Disabled: AI responses are not saved to semantic memory.'
-    } as Record<string, string>,
-    kvCache: {
-        true: 'Enabled: Allows models to cache conversation state in memory for faster responses.',
-        false: 'Disabled: Models process the entire conversation history from scratch every time.'
-    } as Record<string, string>
 };
 
 const NOT_USED = 'The Engine does not use this setting yet, so changing it does nothing.';
@@ -60,11 +43,6 @@ const KEYSTORE_OPTIONS = [
     { value: 'memory', label: 'In-Memory (Erased on exit)' }
 ];
 
-const WASM_OPTIONS = [
-    { value: 'auto', label: 'Auto' },
-    { value: 'strict', label: 'Strict' },
-    { value: 'off', label: 'Off' }
-];
 
 export function SecuritySettings() {
     const permissions = useEngineStore((s) => s.permissions);
@@ -73,11 +51,7 @@ export function SecuritySettings() {
     const generateApiKey = useEngineStore((s) => s.generateApiKey);
     const revokeApiKey = useEngineStore((s) => s.revokeApiKey);
     const updateAgentSecurityMode = useEngineStore((s) => s.updateAgentSecurityMode);
-    const updateFirewall = useEngineStore((s) => s.updateFirewall);
     const updateTelemetry = useEngineStore((s) => s.updateTelemetry);
-    const updateVectorizeUserInput = useEngineStore((s) => s.updateVectorizeUserInput);
-    const updateVectorizeAiResponse = useEngineStore((s) => s.updateVectorizeAiResponse);
-    const updateKvCache = useEngineStore((s) => s.updateKvCache);
     const updateModelHeaderInfo = useEngineStore((s) => s.updateModelHeaderInfo);
     const updatePermission = useEngineStore((s) => s.updatePermission);
     const pendingKeys = useEngineStore((s) => s.pendingKeys || {});
@@ -290,7 +264,7 @@ export function SecuritySettings() {
                 />
 
                 <AnimatePresence>
-                    {permissions?.api_auth?.required === true && (
+                    {isEngineOnline && (
                         <motion.div
                             key="api-keys-manager-panel"
                             initial={{ opacity: 0, height: 0 }}
@@ -413,17 +387,6 @@ export function SecuritySettings() {
             {/* 4. Engine Security & Privacy */}
             <SettingSection title="Engine Security & Privacy">
                 <SettingItem
-                    label="WASM Firewall Mode"
-                    description="Configure security isolation for dynamic WebAssembly extensions."
-                    dynamicDescription={DESCRIPTIONS.wasmFirewall[permissions?.wasm_firewall || 'auto']}
-                    select={WASM_OPTIONS}
-                    value={permissions?.wasm_firewall || 'auto'}
-                    onChange={(val) => updateFirewall(val as any)}
-                    loading={Boolean(pendingKeys['wasm_firewall'])}
-                    disabled={Boolean(pendingKeys['wasm_firewall']) || !isEngineOnline}
-                    {...gate('wasm_firewall')}
-                />
-                <SettingItem
                     label="Stream Telemetry"
                     description="Add context usage details to the end of each chat answer. Nothing is sent anywhere else."
                     dynamicDescription={DESCRIPTIONS.telemetry[String(permissions?.stream_telemetry === true)]}
@@ -448,43 +411,6 @@ export function SecuritySettings() {
             </SettingSection>
 
             <AuditLogSection />
-
-            {/* 5. Context & Memory Permissions */}
-            <SettingSection title="Context & Memory Permissions">
-                <SettingItem
-                    label="Vectorize User Input"
-                    description="Automatically creates embedding vectors for incoming user prompts."
-                    dynamicDescription={DESCRIPTIONS.vecUser[String(permissions?.vectorize_user_input === true)]}
-                    toggle
-                    active={permissions?.vectorize_user_input === true}
-                    onToggle={() => updateVectorizeUserInput(!permissions?.vectorize_user_input)}
-                    loading={Boolean(pendingKeys['vectorize_user_input'])}
-                    disabled={Boolean(pendingKeys['vectorize_user_input']) || !isEngineOnline}
-                    {...gate('vectorize_user_input')}
-                />
-                <SettingItem
-                    label="Vectorize AI Responses"
-                    description="Embeds output responses into the local neural vector store."
-                    dynamicDescription={DESCRIPTIONS.vecAi[String(permissions?.vectorize_ai_response === true)]}
-                    toggle
-                    active={permissions?.vectorize_ai_response === true}
-                    onToggle={() => updateVectorizeAiResponse(!permissions?.vectorize_ai_response)}
-                    loading={Boolean(pendingKeys['vectorize_ai_response'])}
-                    disabled={Boolean(pendingKeys['vectorize_ai_response']) || !isEngineOnline}
-                    {...gate('vectorize_ai_response')}
-                />
-                <SettingItem
-                    label="Key-Value Cache (KV Cache)"
-                    description="Accelerates multi-turn chat sessions by caching model state."
-                    dynamicDescription={DESCRIPTIONS.kvCache[String(permissions?.enable_kvcache === true)]}
-                    toggle
-                    active={permissions?.enable_kvcache === true}
-                    onToggle={() => updateKvCache(!permissions?.enable_kvcache)}
-                    loading={Boolean(pendingKeys['enable_kvcache'])}
-                    disabled={Boolean(pendingKeys['enable_kvcache']) || !isEngineOnline}
-                    {...gate('enable_kvcache')}
-                />
-            </SettingSection>
 
             {/* Confirmation / Alert Modal */}
             <AnimatePresence>
