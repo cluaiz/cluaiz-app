@@ -17,6 +17,10 @@ App service object. `scopedChat.ts` stores saved conversations through the same
 key's existing `sessions.*` methods, checks extension metadata, and retains private
 conversations only for the current instance. The App chat cache is not its data
 source. Engine still decides method groups, scopes and session authority.
+Chat reads preflight the existing guest wire limits, including node count and
+depth. Oversized history returns a recoverable service error. Private chat titles
+and completed turns share a bounded per-instance storage budget; rejected updates
+leave the prior snapshot intact.
 Browser documents without a desktop credential adapter advertise storage only;
 required Engine capabilities fail before opening rather than using owner access.
 

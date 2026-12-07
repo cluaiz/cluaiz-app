@@ -7,6 +7,7 @@ import { extensionTextPayload } from './requests';
 import { buildChatHistory } from '../features/chat/utils/chatRequest';
 import { MAX_EXTENSION_JOB_HISTORY } from './jobs';
 import { EXTENSION_STATE_LIMIT_BYTES } from './storage';
+import { guestMessage } from './guest/protocol';
 
 export interface ScopedChatBackend {
     call<T>(method: string, params: object, signal: AbortSignal): Promise<T>;
@@ -19,6 +20,21 @@ export function createScopedChat(identity: { id: string }, backend: ScopedChatBa
     const privateChats = new Map<string, ExtensionChatSnapshot>();
     const sending = new Set<string>();
     let closed = false;
+    function bounded(snapshot: ExtensionChatSnapshot) {
+        try { guestMessage('result', { id: Number.MAX_SAFE_INTEGER, value: snapshot }); }
+        catch { throw Error('Chat history exceeds the supported size. Start another chat.'); }
+        if (new TextEncoder().encode(JSON.stringify(snapshot)).byteLength > EXTENSION_STATE_LIMIT_BYTES) {
+            throw Error('Chat history exceeds the supported size. Start another chat.');
+        }
+        return snapshot;
+    }
+    function retainPrivate(snapshot: ExtensionChatSnapshot) {
+        bounded(snapshot);
+        const candidates = [...privateChats.values()].filter(value => value.id !== snapshot.id);
+        candidates.push(snapshot);
+        if (new TextEncoder().encode(JSON.stringify(candidates)).byteLength > EXTENSION_STATE_LIMIT_BYTES) throw Error('Private chat storage is full. Start a new extension session.');
+        privateChats.set(snapshot.id, snapshot);
+    }
     function ready(signal: AbortSignal) {
         signal.throwIfAborted();
         if (closed) throw new DOMException('Extension chat is closed.', 'AbortError');
@@ -34,12 +50,12 @@ export function createScopedChat(identity: { id: string }, backend: ScopedChatBa
         ready(signal);
         if (!handles.has(handle)) throw Error('Chat handle was not issued to this extension.');
         const local = privateChats.get(handle.id);
-        if (local) return structuredClone(local);
+        if (local) return structuredClone(bounded(local));
         const saved = await header(handle.id, signal);
         const value = await backend.call<{ messages: ChatMessage[] }>('sessions.messages', { session_id: handle.id }, signal);
         if (!Array.isArray(value.messages) || value.messages.some(row => !row || typeof row.id !== 'string' || typeof row.text !== 'string'
             || !['user', 'assistant', 'system'].includes(row.sender))) throw Error('Engine returned invalid chat messages.');
-        return { id: handle.id, title: saved.title ?? '', messages: value.messages };
+        return bounded({ id: handle.id, title: saved.title ?? '', messages: value.messages });
     }
     return {
         create: async (options, signal) => {
@@ -49,7 +65,7 @@ export function createScopedChat(identity: { id: string }, backend: ScopedChatBa
             if (options?.incognito) {
                 if (privateChats.size >= MAX_EXTENSION_JOB_HISTORY) throw Error('Too many private extension chats.');
                 const id = crypto.randomUUID();
-                privateChats.set(id, { id, title: options.title ?? '', messages: [] });
+                retainPrivate({ id, title: options.title ?? '', messages: [] });
                 return issue(id);
             }
             const value = await backend.call<SessionHeader>('sessions.create', { title: options?.title }, signal);
@@ -69,6 +85,7 @@ export function createScopedChat(identity: { id: string }, backend: ScopedChatBa
                 const user: ChatMessage = { id: crypto.randomUUID(), sender: 'user', text: request.input, date, time };
                 const assistant: ChatMessage = { id: crypto.randomUUID(), sender: 'assistant', text: '', date, time, model: request.model };
                 const payload = extensionTextPayload(request);
+                bounded({ ...snapshot, messages: [...snapshot.messages, user] });
                 await backend.stream({ ...payload, session_id: privateChats.has(handle.id) ? undefined : handle.id,
                     messages: buildChatHistory([...snapshot.messages, user]) as ChatCompletionRequest['messages'] }, event => {
                     ready(signal);
@@ -79,7 +96,10 @@ export function createScopedChat(identity: { id: string }, backend: ScopedChatBa
                 }, signal);
                 ready(signal);
                 const messages = [...snapshot.messages, user, assistant];
-                if (privateChats.has(handle.id)) privateChats.set(handle.id, { ...snapshot, messages });
+                const updated = bounded({ ...snapshot, messages });
+                if (privateChats.has(handle.id)) {
+                    retainPrivate(updated);
+                }
                 else await backend.call('sessions.put_messages', { session_id: handle.id, messages: [user, assistant], replace: false, write_id: assistant.id }, signal);
             } finally { sending.delete(handle.id); }
         },

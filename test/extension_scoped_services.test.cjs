@@ -39,11 +39,19 @@ test('missing keys and browser hosts cannot reach any shared provider',async()=>
 
 test('scoped saved chats use Engine ownership and refuse a different extension',async()=>{
  const calls=[],rows=new Map();let next=0;
- const {createScopedChat}=load('src/extensions/scopedChat.ts',{
-  './requests':{extensionTextPayload:r=>({model:r.model})},
-  '../features/chat/utils/chatRequest':{buildChatHistory:messages=>messages.map(m=>({role:m.sender,content:m.text}))},
-  './jobs':{MAX_EXTENSION_JOB_HISTORY:128},'./storage':{EXTENSION_STATE_LIMIT_BYTES:1024*1024},
- },{crypto:webcrypto,DOMException,TextEncoder,structuredClone});
+ // Bundle the real protocol and chat together; VM object prototypes are not a
+ // substitute for the single realm used by the production host.
+ const built=await require('esbuild').build({entryPoints:['src/extensions/scopedChat.ts'],bundle:true,platform:'node',format:'cjs',write:false,plugins:[{
+  name:'scoped-chat-boundaries',setup(build){
+   build.onResolve({filter:/^(\.\/requests|\.\.\/features\/chat\/utils\/chatRequest)$/},args=>({path:args.path,namespace:'chat-boundary'}));
+   build.onLoad({filter:/.*/,namespace:'chat-boundary'},args=>({contents:args.path==='./requests'
+    ? 'export const extensionTextPayload = r => ({model:r.model});'
+    : 'export const buildChatHistory = messages => messages.map(m=>({role:m.sender,content:m.text}));'}));
+  }
+ }]});
+ const bundled={exports:{}};
+ new Function('module','exports','require',built.outputFiles[0].text)(bundled,bundled.exports,require);
+ const {createScopedChat}=bundled.exports;
  const backend={call:async(method,params)=>{
   calls.push({method,params});
   if(method==='sessions.create'){const row={id:'session-'+(++next),messages:[]};rows.set(row.id,row);return row;}
@@ -60,8 +68,22 @@ test('scoped saved chats use Engine ownership and refuse a different extension',
  await assert.rejects(first.read({id:handle.id},signal),/not issued/);
  await first.send(handle,{model:'fixture',input:'question'},()=>{},signal);
  assert.equal((await first.read(handle,signal)).messages.at(-1).text,'answer');
+ const retained=rows.get(handle.id).messages;
+ rows.get(handle.id).messages=[{id:'large',sender:'user',text:'x'.repeat(1024*1024)}];
+ await assert.rejects(first.read(handle,signal),/history exceeds/);
+ rows.get(handle.id).messages=retained;
+ const many=Array.from({length:5999},(_,id)=>({id:String(id),sender:'user',text:''}));
+ rows.get(handle.id).messages=many;
+ await assert.rejects(first.read(handle,signal),/history exceeds/);
+ rows.get(handle.id).messages=retained;
+ assert.equal((await first.read(handle,signal)).messages.length,2,'oversized read must not dispose the chat');
+ await assert.rejects(first.send(handle,{model:'fixture',input:'x'.repeat(1024*1024)},()=>{},signal),/history exceeds/);
  const before=calls.length,privateHandle=await first.create({incognito:true},signal);
  await first.send(privateHandle,{model:'fixture',input:'private'},()=>{},signal);
  assert.equal(calls.length,before,'private chat must not write Engine history');
+ await assert.rejects(first.send(privateHandle,{model:'fixture',input:'x'.repeat(1024*1024)},()=>{},signal),/history exceeds/);
+ await assert.rejects(first.create({incognito:true,title:'x'.repeat(1024*1024)},signal),/history exceeds/);
+ await first.create({incognito:true,title:'a'.repeat(600000)},signal);
+ await assert.rejects(first.create({incognito:true,title:'b'.repeat(600000)},signal),/storage is full/);
  first.dispose();await assert.rejects(first.read(handle,signal));
 });
