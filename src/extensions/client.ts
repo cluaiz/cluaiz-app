@@ -31,6 +31,7 @@ export interface ExtensionSDK {
     readonly identity: ReturnType<typeof createExtensionIdentity>;
     readonly host: typeof EXTENSION_HOST;
     readonly grantedCapabilities: readonly ExtensionCapability[];
+    call(method: string, params: Record<string, JsonValue>): ExtensionJob<unknown>;
     readonly storage: Readonly<{
         get(key: string): JsonValue | null;
         set(key: string, value: JsonValue): void;

@@ -1,5 +1,23 @@
 # App extension foundation
 
+## App-mediated CEP calls
+
+The short author package `@cluaiz/sdk` exposes lazy `cluaiz.call(method, params)`.
+The private guest bridge requires `cep.call`; the manifest also declares nonempty
+Engine groups, scopes and request limits. Method names, results and CEP error
+code/data retain their Engine meaning. `engineConnection.ts` uses only the
+extension's approved key, never a missing-key fallback to owner credentials.
+The user explicitly creates access in App permissions. Native credentials are
+stored through the main-only OS store and bound to the original Engine connection.
+Revocation precedes disable, CEP permission removal, update and uninstall.
+
+Controlled checks: `test/extension_guest.test.ts` passed 23 tests and
+`test/extension_contracts.test.ts` passed 11 on 2026-12-07. The public client and
+credential lifecycle checks run with
+`node --test test/extension_public_sdk.test.cjs test/extension_engine_access.test.cjs`
+and passed 6 tests. Native installed-guest-to-live-Engine acceptance is separate
+from these controlled checks. See [native credentials](../../app/src-tauri/src/features/extensions/README.md).
+
 ## Purpose and boundary
 
 - **Owner:** App workspace contributions and their client-side lifetime. Engine `ToolsRegistry` remains owner of skills/plugins/MCP installation and execution; this is not another tools downloader.

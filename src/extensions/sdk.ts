@@ -18,6 +18,7 @@ export interface ExtensionServices {
     speak(request: SpeechRequest, signal: AbortSignal): Promise<Blob>;
     transcribe(request: ExtensionTranscriptionRequest, signal: AbortSignal): Promise<TranscriptionResponse>;
     chat?(identity: Readonly<{ id: string; instanceId: string }>): ExtensionChatServices | Promise<ExtensionChatServices>;
+    call?(method: string, params: Record<string, JsonValue>, signal: AbortSignal): Promise<unknown>;
 }
 
 /** Host-issued context for reviewed bundled code. It is not a hostile-JS sandbox. */
@@ -49,6 +50,10 @@ export function createExtensionSession(input: unknown, granted: readonly Extensi
         identity,
         host: EXTENSION_HOST,
         grantedCapabilities: Object.freeze([...permissions]),
+        call: (method: string, params: Record<string, JsonValue>) => run('cep.call', signal => {
+            if (!services.call) return Promise.reject(new Error('Extension Engine access is not connected.'));
+            return services.call(method, params, signal);
+        }),
         storage: Object.freeze({
             get: (key: string) => { requireCapability('storage.read'); return state.get(key); },
             set: (key: string, value: JsonValue) => { requireCapability('storage.write'); state.set(key, value); },

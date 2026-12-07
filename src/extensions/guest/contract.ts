@@ -31,6 +31,12 @@ export interface ExtensionConnection {
 /** Host-only wire reference; public chat callers still receive an opaque object handle. */
 export interface GuestChatReference extends ExtensionChatHandle { readonly token: string; }
 export type GuestErrorCode = 'PROTOCOL' | 'CLOSED' | 'DENIED' | 'UNAVAILABLE' | 'INVALID_REQUEST' | 'SERVICE_FAILED';
+export class ExtensionCepError extends Error {
+    constructor(readonly code: number, message: string, readonly data?: unknown) {
+        super(message);
+        this.name = 'ExtensionCepError';
+    }
+}
 export class ExtensionError extends Error {
     constructor(readonly code: GuestErrorCode) {
         super({

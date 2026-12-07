@@ -9,6 +9,7 @@ import { connectExtension } from '../src/extensions/guest/client';
 import { messagePortTransport, type GuestTransport } from '../src/extensions/guest/transport';
 import { GUEST_LIMITS, guestMessage, wireCopy } from '../src/extensions/guest/protocol';
 import { validateGuestTheme, type GuestThemeSource } from '../src/extensions/guest/theme';
+import { CepError } from '../src/api/client/cep';
 
 // These are controlled service boundaries, not model inference or platform isolation evidence.
 function deferred<T = void>() {
@@ -83,6 +84,21 @@ function rawHost(t: test.TestContext, options: { services?: ExtensionServices; g
     t.after(() => { host.close(); channel.port2.close(); });
     return { host, peer: peer(channel.port2) };
 }
+
+test('CEP calls retain method names, results and Engine errors over the private port', async t => {
+    const services = providers();
+    services.call = async (method, params) => {
+        assert.equal(method, 'tools.list');
+        if (params.kind === 'denied') throw new CepError(-32002, 'Denied by Engine', { reason: 'scope' });
+        return { items: [], kind: params.kind };
+    };
+    const { connection } = await fixture(t, { services, grants: ['cep.call'] });
+    assert.deepEqual(await connection.sdk.call('tools.list', { kind: 'skill' }).result, { items: [], kind: 'skill' });
+    await assert.rejects(connection.sdk.call('tools.list', { kind: 'denied' }).result,
+        (error: any) => error.code === -32002 && error.data.reason === 'scope');
+    const refused = await fixture(t, { services, grants: [] });
+    await assert.rejects(refused.connection.sdk.call('tools.list', {}).result, code('DENIED'));
+});
 
 test('one guest API uses real ports with both host descriptors and acknowledged storage', async t => {
     for (const kind of ['web', 'desktop'] as const) {

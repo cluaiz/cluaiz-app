@@ -9,6 +9,7 @@ import { ExtensionPermissions } from './ExtensionPermissions';
 import type { ExtensionCapability } from '../../extensions/manifest';
 import { extensionActivities } from '../../extensions/activities';
 import { useSyncExternalStore } from 'react';
+import { connectExtensionEngine, revokeExtensionEngine } from '../../extensions/engineConnection';
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof installedExtensions.read>>>;
 export function InstalledExtensions() {
@@ -72,6 +73,10 @@ export function InstalledExtensions() {
                 </div>)}
                 {editing?.record.id === record.id && <div className="space-y-3">
                     <ExtensionPermissions document={editing.document} grants={grants} onChange={setGrants} disabled={busy} />
+                    {editing.document.contract.engine && editing.record.grants.includes('cep.call') && <div className="flex gap-2">
+                        <Button disabled={busy} onClick={() => void run(() => connectExtensionEngine(editing.document.contract))}>Create Engine access key</Button>
+                        <Button variant="outline" disabled={busy} onClick={() => void run(() => revokeExtensionEngine(record.id))}>Revoke Engine access</Button>
+                    </div>}
                     <Button disabled={busy} onClick={() => void run(async () => {
                         await installedExtensions.configure(record.id, editing.record.revision, grants, editing.record.enabled); setEditing(null);
                     })}>Save permissions</Button>

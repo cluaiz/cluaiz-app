@@ -5,7 +5,7 @@ export { validExtensionId, validViewId } from './validation';
 export const EXTENSION_HOST_API = 1;
 export const EXTENSION_CAPABILITIES = [
     'storage.read', 'storage.write', 'models.list', 'ai.generate', 'ai.stream', 'audio.speech', 'audio.transcribe',
-    'chat.sessions', 'chat.send',
+    'chat.sessions', 'chat.send', 'cep.call',
 ] as const;
 export type ExtensionCapability = typeof EXTENSION_CAPABILITIES[number];
 export interface ExtensionView {

@@ -5,6 +5,6 @@
   "type": "module",
   "files": ["dist", "README.md"],
   "exports": {
-    ".": { "types": "./dist/types/packages/extension-sdk/src/guest.d.ts", "import": "./dist/guest.js" }
+    ".": { "types": "./dist/types/packages/sdk/src/index.d.ts", "import": "./dist/index.js" }
   }
 }

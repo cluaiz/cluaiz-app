@@ -1,4 +1,5 @@
 import { validateExtensionManifest, type ExtensionManifest } from './manifest';
+import { validateEngineAccess, type ExtensionEngineAccess } from './engineAccess';
 import { contractRecord as record, contractText as text, MAX_DECLARED_CAPABILITIES,
     MAX_EXTENSION_VIEWS, packageEntry, validExtensionId, validReleaseVersion, validViewId } from './validation';
 
@@ -16,6 +17,7 @@ export interface ExtensionContract {
     runtime: Readonly<{ kind: typeof RUNTIME_PROFILES[number]; entry?: string }>;
     activation: 'on-demand' | 'background';
     capabilities: Readonly<{ required: readonly string[]; optional: readonly string[] }>;
+    engine?: ExtensionEngineAccess;
     contributes: Readonly<{ views: readonly ExtensionViewContract[] }>;
 }
 
@@ -50,6 +52,8 @@ export function validateExtensionContract(input: unknown): ExtensionContract {
     const required = capabilities(requested.required);
     const optional = capabilities(requested.optional);
     if (required.some(cap => optional.includes(cap))) throw new Error('Required and optional capabilities must be distinct.');
+    const engine = data.engine === undefined ? undefined : validateEngineAccess(data.engine);
+    if ([...required, ...optional].includes('cep.call') !== Boolean(engine)) throw Error('CEP access requires declared Engine permissions.');
     const contributions = record(data.contributes);
     if (!Array.isArray(contributions.views) || contributions.views.length > MAX_EXTENSION_VIEWS) throw new Error('Invalid extension view count.');
     const ids = new Set<string>();
@@ -67,7 +71,7 @@ export function validateExtensionContract(input: unknown): ExtensionContract {
     return Object.freeze({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension' as const, id, name, version,
         host_api: Object.freeze({ min: api.min as number, max: api.max as number }),
         runtime: Object.freeze({ kind, ...(entry ? { entry } : {}) }), activation: data.activation,
-        capabilities: Object.freeze({ required, optional }), contributes: Object.freeze({ views: Object.freeze(views) }) });
+        capabilities: Object.freeze({ required, optional }), ...(engine ? { engine } : {}), contributes: Object.freeze({ views: Object.freeze(views) }) });
 }
 
 /** Explicit v0 adapter; the App composition root still owns the actual executable loader. */

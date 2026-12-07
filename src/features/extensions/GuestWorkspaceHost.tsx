@@ -5,6 +5,7 @@ import { documentStateStorage, type StateStorage } from '../../extensions/storag
 import { EXTENSION_HOST_API, type ExtensionCapability } from '../../extensions/manifest';
 import type { DeveloperDocument } from '../../extensions/surfaces/document';
 import { isTauri } from '../../api/client/ipc';
+import { extensionEngineCaller } from '../../extensions/engineConnection';
 
 interface Props {
     document: DeveloperDocument;
@@ -35,7 +36,9 @@ export function GuestWorkspaceHost({ document: source, grants, services = extens
         const session = createExtensionSession({ hub_type: 'extension', id: contract.id, name: contract.name,
             version: contract.version, host_api: EXTENSION_HOST_API, capabilities: source.requested,
             contributes: { views: contract.contributes.views.map(({ id, title }) => ({ id, title, slot: 'workspace' })) } },
-        grants, services, stateStorage ?? documentStateStorage(view));
+        grants, source.contract.engine && grants.includes('cep.call')
+            ? { ...services, call: extensionEngineCaller(source.contract) } : services,
+        stateStorage ?? documentStateStorage(view));
         const failed = (reason: Error) => {
             stopped = true;
             session.dispose(); closeSurface?.();

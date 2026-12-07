@@ -4,6 +4,7 @@ import type { ExtensionJob } from '../jobs';
 import { EXTENSION_CAPABILITIES, type ExtensionCapability } from '../manifest';
 import type { SpeechRequest } from '../../api/engine/audio/audio.types';
 import type { JsonValue } from '../storage';
+import { CepError } from '../../api/client/cep';
 import { ExtensionError, type GuestHost, type GuestErrorCode, type GuestChatReference } from './contract';
 import { GUEST_LIMITS, GUEST_METHODS, guestMessage, parseGuestMessage, wireRecord, type GuestMethod, type WireValue } from './protocol';
 import type { GuestTransport } from './transport';
@@ -75,9 +76,18 @@ export function attachExtensionHost(options: GuestHostOptions) {
         const sdk = session.sdk;
         const arity: Record<GuestMethod, number> = { 'storage.get': 1, 'storage.set': 2, 'storage.remove': 1,
             'models.list': 0, 'ai.generate': 1, 'ai.stream': 1, 'audio.speech': 1, 'audio.transcribe': 1,
-            'chat.create': 1, 'chat.open': 1, 'chat.read': 1, 'chat.send': 2 };
+            'chat.create': 1, 'chat.open': 1, 'chat.read': 1, 'chat.send': 2, 'cep.call': 2 };
         if (args.length !== arity[method]) return invalid();
         switch (method) {
+            case 'cep.call': {
+                const params = wireRecord(args[1]);
+                JSON.stringify(params, (_key, value) => { if (value instanceof Blob) invalid(); return value; });
+                const job = sdk.call(string(args[0]), params as Record<string, JsonValue>);
+                return { ...job, result: job.result.then(result => ({ result }), error => {
+                    if (!(error instanceof CepError)) throw error;
+                    return { error: { code: error.code, message: error.message, data: error.data } };
+                }) };
+            }
             case 'storage.get': return Promise.resolve(sdk.storage.get(string(args[0])));
             case 'storage.set': {
                 // JSON state must never contain Blob/non-JSON data.

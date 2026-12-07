@@ -24,6 +24,16 @@ function catalogue(id = 'old-workspace', canonicalId = 'publisher.workspace') {
 }
 const selection = { version: '1.2.3', canonicalId: 'publisher.workspace' };
 
+test('CEP access needs explicit bounded Engine groups, scopes and limits', () => {
+    const value = { ...contract(), capabilities: { required: ['cep.call'], optional: [] },
+        engine: { groups: ['tools'], scopes: ['read'], rate_limits: [{ max_requests: 30, window_seconds: 60 }] } };
+    assert.deepEqual(validateExtensionContract(value).engine, value.engine);
+    assert.throws(() => validateExtensionContract({ ...value, engine: undefined }));
+    assert.throws(() => validateExtensionContract({ ...value, engine: { ...value.engine, scopes: ['admin'] } }));
+    assert.throws(() => validateExtensionContract({ ...value, engine: { ...value.engine, groups: [] } }));
+    assert.throws(() => validateExtensionContract({ ...value, engine: { ...value.engine, rate_limits: [] } }));
+});
+
 test('extension contract is a copied deeply immutable metadata value', () => {
     const input = { ...contract(), ignored_remote_loader: 'https://invalid.example/code.js' };
     const value = validateExtensionContract(input);

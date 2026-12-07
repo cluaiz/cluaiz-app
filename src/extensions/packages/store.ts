@@ -8,6 +8,7 @@ import { validateInstalledRecord, validatePackageGrants, INSTALLED_EXTENSION_LIM
     type PackageStorage, type InstalledExtensionRecord, type StoredExtension } from './records';
 import { documentBytes, sha256, type PreparedExtensionPackage } from './admission';
 import type { ExtensionCapability } from '../manifest';
+import { revokeExtensionEngine } from '../engineConnection';
 
 export class InstalledExtensionStore {
     constructor(private readonly storage: PackageStorage) {}
@@ -35,6 +36,7 @@ export class InstalledExtensionStore {
         if ((current?.record.revision ?? null) !== expected) throw new Error('Extension changed since this package was inspected. Inspect it again.');
         if (current && current.record.version === document.contract.version) throw new Error('This version is already installed. Build a new version before updating.');
         if (await sha256(documentBytes(document.html)) !== prepared.documentHash) throw new Error('Prepared extension bytes changed.');
+        if (current?.document.contract.engine) await revokeExtensionEngine(current.record.id);
         const now = Date.now();
         const record = validateInstalledRecord({ id: document.contract.id, name: document.contract.name, version: document.contract.version,
             documentHash: prepared.documentHash, packageHash: prepared.packageHash, revision: crypto.randomUUID(),
@@ -47,12 +49,16 @@ export class InstalledExtensionStore {
         const current = await this.read(id);
         if (!current || current.record.revision !== expected) throw new Error('Extension changed. Refresh before editing its permissions.');
         validatePackageGrants(current.document, grants);
+        if (current.document.contract.engine && (!enabled || !grants.includes('cep.call'))) await revokeExtensionEngine(id);
         const record = { ...current.record, grants: [...grants], enabled, updatedAt: Date.now(), revision: crypto.randomUUID() };
         await this.storage.commit(id, expected, { record, html: current.document.html });
         this.changed(id);
     }
     async uninstall(id: string, expected: string) {
         if (!validExtensionId(id) || workspaceExtensions.get(id)) throw new Error('Bundled extensions cannot be uninstalled here.');
+        const current = await this.read(id);
+        if (!current || current.record.revision !== expected) throw Error('Extension changed. Refresh before uninstalling.');
+        if (current.document.contract.engine) await revokeExtensionEngine(id);
         await this.storage.commit(id, expected, null);
         this.changed(id);
     }

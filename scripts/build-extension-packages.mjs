@@ -12,6 +12,7 @@ const { default: tailwind } = await import(pathToFileURL(appRequire.resolve('@ta
 const sdk = path.join(root, 'packages/extension-sdk');
 const devkit = path.join(root, 'packages/extension-devkit');
 const entries = ['index', 'ui', 'guest'].map(name => path.join(sdk, 'src', `${name}.ts`));
+const publicSdkEntry = path.join(root, 'packages/sdk/src/index.ts');
 await fs.mkdir(path.join(sdk, 'dist'), { recursive: true });
 await bundle({ entryPoints: entries, bundle: true, format: 'esm', platform: 'browser', jsx: 'automatic',
     outdir: path.join(sdk, 'dist'), external: ['react', 'react/*', 'react-dom', 'react-dom/*'], logLevel: 'warning' });
@@ -27,7 +28,7 @@ try {
     await fs.rm(actual, { recursive: true, force: true });
 } catch (error) { if (error.code !== 'ENOENT') throw error; }
 
-const program = ts.createProgram(entries, {
+const program = ts.createProgram([...entries, publicSdkEntry], {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
     strict: true, skipLibCheck: true, types: ['vite/client'], declaration: true, emitDeclarationOnly: true,
@@ -65,7 +66,9 @@ await bundle({ entryPoints: [path.join(devkit, 'src/preview.tsx')], bundle: true
 for (const [name, entry] of [['ui', 'ui'], ['sdk', 'guest']]) {
     const output = path.join(root, 'packages', name, 'dist');
     await fs.mkdir(output, { recursive: true });
-    await fs.copyFile(path.join(sdk, 'dist', `${entry}.js`), path.join(output, `${entry}.js`));
+    if (name === 'sdk') await bundle({ entryPoints: [publicSdkEntry], bundle: true, format: 'esm', platform: 'browser',
+        outfile: path.join(output, 'index.js'), logLevel: 'warning' });
+    else await fs.copyFile(path.join(sdk, 'dist', `${entry}.js`), path.join(output, `${entry}.js`));
     await fs.cp(types, path.join(output, 'types'), { recursive: true });
     if (name === 'ui') await fs.copyFile(path.join(sdk, 'dist/ui.css'), path.join(output, 'styles.css'));
 }

@@ -11,6 +11,7 @@ export const GUEST_LIMITS = Object.freeze({
     streamEvents: MAX_EXTENSION_JOB_HISTORY, streamTextBytes: 16 * 1024,
 });
 export const GUEST_METHODS = Object.freeze({
+    'cep.call': 'cep.call',
     'storage.get': 'storage.read', 'storage.set': 'storage.write', 'storage.remove': 'storage.write',
     'models.list': 'models.list', 'ai.generate': 'ai.generate', 'ai.stream': 'ai.stream',
     'audio.speech': 'audio.speech', 'audio.transcribe': 'audio.transcribe',

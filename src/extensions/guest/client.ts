@@ -3,7 +3,7 @@ import type { ExtensionJob } from '../jobs';
 import { EXTENSION_CAPABILITIES, EXTENSION_HOST_API, type ExtensionCapability } from '../manifest';
 import { validExtensionId, validReleaseVersion } from '../validation';
 import type { ExtensionChatHandle, ExtensionStreamListener } from '../client';
-import { ExtensionError, type GuestHost, type ExtensionConnection, type GuestExtensionSDK } from './contract';
+import { ExtensionError, ExtensionCepError, type GuestHost, type ExtensionConnection, type GuestExtensionSDK } from './contract';
 import { errorCode, exactKeys, GUEST_LIMITS, guestMessage, parseGuestMessage, wireRecord, type GuestMethod } from './protocol';
 import type { GuestTransport } from './transport';
 import { validateGuestTheme, type GuestTheme } from './theme';
@@ -111,6 +111,14 @@ export function connectExtension(transport: GuestTransport, options: ConnectOpti
     function createSDK(host: GuestHost): GuestExtensionSDK {
         return Object.freeze({
             identity: host.identity, host, grantedCapabilities: host.grantedCapabilities,
+            call: (method: string, params: Parameters<GuestExtensionSDK['call']>[1]) => run<unknown>('cep.call', [method, params], undefined, value => {
+                const reply = wireRecord(value);
+                if (Object.keys(reply).length !== 1) throw new ExtensionError('PROTOCOL');
+                if (Object.prototype.hasOwnProperty.call(reply, 'result')) return reply.result;
+                const error = wireRecord(reply.error);
+                if (!Number.isSafeInteger(error.code) || typeof error.message !== 'string') throw new ExtensionError('PROTOCOL');
+                throw new ExtensionCepError(Number(error.code), error.message, error.data);
+            }),
             storage: Object.freeze({
                 get: (key: string) => run<Awaited<ReturnType<GuestExtensionSDK['storage']['get']>>>('storage.get', [key]).result,
                 set: (key: string, value: Parameters<GuestExtensionSDK['storage']['set']>[1]) =>

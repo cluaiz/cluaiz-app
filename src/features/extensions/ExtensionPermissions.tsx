@@ -8,6 +8,10 @@ export function ExtensionPermissions({ document: source, grants, onChange, disab
 }) {
     return <fieldset disabled={disabled} className="space-y-2">
         <legend className="text-sm font-medium mb-2">Permissions</legend>
+        {source.contract.engine && <p className="text-sm">
+            Engine groups: {source.contract.engine.groups.join(', ')}. Scopes: {source.contract.engine.scopes.join(', ')}.
+            Limits: {source.contract.engine.rate_limits.map(limit => `${limit.max_requests} requests per ${limit.window_seconds}s`).join(', ')}.
+        </p>}
         {source.requested.length === 0 && <p className="text-sm">No host permissions requested.</p>}
         {source.requested.map(cap => {
             const required = source.contract.capabilities.required.includes(cap);
