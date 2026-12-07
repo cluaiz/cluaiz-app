@@ -6,7 +6,7 @@ import { permissionApi } from '../../../api/engine/permission/permission.api';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '../../../components/ui/toast';
-const { Key, Shield, Eye, EyeOff, Loader2, Terminal, X, Copy, Check } = AnimatedIcons;
+const { Key, Shield, Eye, EyeOff, Loader2, Terminal, X } = AnimatedIcons;
 
 export function AuthTokenModal() {
   const isOpen = usePermissionStore((s) => s.isAuthModalOpen);
@@ -17,20 +17,7 @@ export function AuthTokenModal() {
   const [showPassword, setShowPassword] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
-
   if (!isOpen) return null;
-
-  const handleCopy = (cmd: string) => {
-    try {
-      navigator.clipboard.writeText(cmd);
-      setCopiedCmd(cmd);
-      setTimeout(() => setCopiedCmd(null), 1500);
-      toast.success(`Copied: ${cmd}`);
-    } catch {
-      // Fallback
-    }
-  };
 
   const handleConnect = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -112,54 +99,10 @@ export function AuthTokenModal() {
             </div>
 
             <p className="text-[var(--text-muted)] text-px-11 leading-relaxed">
-              Run this command in your terminal to display your active token:
+              For a local Engine, open <code>session.token</code> in the Cluaiz home folder
+              and paste its current value below. The Engine replaces it on restart.
+              If you connect to a remote Engine, use the API key its owner provided.
             </p>
-
-            <div className="pt-0.5">
-              {/* Show Tokens Command */}
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] font-mono text-px-11 group">
-                <span className="text-[var(--accent-color)] select-all truncate">
-                  cluaiz token show
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('cluaiz token show')}
-                  className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0 ml-2"
-                  title="Copy command"
-                >
-                  {copiedCmd === 'cluaiz token show' ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
-              </div>
-
-              {/* Sub-commands helpers */}
-              <div className="flex items-center justify-between text-px-11 text-[var(--text-muted)] px-1 pt-0.5">
-                <span className="truncate">Need a new token?</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('cluaiz token create')}
-                  className="font-mono text-px-10 text-[var(--text-secondary)] hover:text-[var(--accent-color)] underline underline-offset-2 transition-colors cursor-pointer ml-1 truncate"
-                  title="Click to copy create command"
-                >
-                  cluaiz token create
-                </button>
-              </div>
-
-              <div className="flex items-center justify-between text-px-11 text-[var(--text-muted)] px-1">
-                <span className="truncate">View all commands:</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('cluaiz token -h')}
-                  className="font-mono text-px-10 text-[var(--text-secondary)] hover:text-[var(--accent-color)] underline underline-offset-2 transition-colors cursor-pointer ml-1 truncate"
-                  title="Click to copy help command"
-                >
-                  cluaiz token -h
-                </button>
-              </div>
-            </div>
           </div>
 
           {/* Token Input Form */}
