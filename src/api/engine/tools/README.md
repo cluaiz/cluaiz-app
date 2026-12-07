@@ -87,6 +87,9 @@ flowchart LR
 
 ## Verification
 
+`cache.ts` exports `CacheReport` so declaration generation can name the public
+cache result inferred through the existing components facade.
+
 ```text
 node --test test/cep_tools.test.cjs test/cep_tool_files.test.cjs test/cep_tool_execution.test.cjs test/cep_tool_settings.test.cjs test/cep_session_tools.test.cjs test/cep_chat.test.cjs
 ```

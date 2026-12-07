@@ -83,10 +83,18 @@ The App guest/surface READMEs document protocol/resource limits and platform pro
 
 ## Files and build
 
+The same build also prepares the short local author packages at `packages/ui`
+and `packages/sdk`. Their public entries reuse this package's compiled UI and
+guest client. The UI stylesheet is exported as `@cluaiz/ui/styles.css`.
+The proposed CEP call surface remains pending host credential integration.
+
 - `src/index.ts`: pure metadata validation and type exports only.
 - `src/ui.ts`: direct shared UI entry; `src/guest.ts`: author connection entry.
 - Generated `dist`: ESM, compiled CSS and the complete declaration dependency
   graph, so consumers need no App source checkout. Do not hand-edit generated files.
+- Declaration generation checks TypeScript sources individually. JSON dependencies
+  have no declaration output and are excluded from this emission pass. Vite client
+  declarations provide the CSS import types used by the shared components.
 - From the App repo run `npm run build:extensions`, then `npm pack --workspace
   @cluaiz/extension-sdk --ignore-scripts --pack-destination <existing-output-folder>`.
   `private: true` prevents accidental publication; local pack/install is allowed.

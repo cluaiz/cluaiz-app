@@ -8,7 +8,9 @@
   "workspaces": [
     "app",
     "packages/extension-sdk",
-    "packages/extension-devkit"
+    "packages/extension-devkit",
+    "packages/ui",
+    "packages/sdk"
   ],
   "scripts": {
     "sync:api": "node scripts/sync-api-docs.mjs",

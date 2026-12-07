@@ -1,0 +1,10 @@
+{
+  "name": "@cluaiz/sdk",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "files": ["dist", "README.md"],
+  "exports": {
+    ".": { "types": "./dist/types/packages/extension-sdk/src/guest.d.ts", "import": "./dist/guest.js" }
+  }
+}

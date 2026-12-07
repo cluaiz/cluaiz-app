@@ -1,0 +1,13 @@
+{
+  "name": "@cluaiz/ui",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "files": ["dist", "README.md"],
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": { "types": "./dist/types/packages/extension-sdk/src/ui.d.ts", "import": "./dist/ui.js" },
+    "./styles.css": "./dist/styles.css"
+  },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" }
+}

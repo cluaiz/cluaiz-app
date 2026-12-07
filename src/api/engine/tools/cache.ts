@@ -8,7 +8,7 @@ export interface ToolCacheInfo {
   entries: Array<{path: string; size: number}>;
   [key: string]: unknown;
 }
-interface CacheReport extends ToolCacheInfo { kind: string; name: string }
+export interface CacheReport extends ToolCacheInfo { kind: string; name: string }
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;

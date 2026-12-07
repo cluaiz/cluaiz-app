@@ -30,7 +30,7 @@ try {
 const program = ts.createProgram(entries, {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
-    strict: true, skipLibCheck: true, declaration: true, emitDeclarationOnly: true,
+    strict: true, skipLibCheck: true, types: ['vite/client'], declaration: true, emitDeclarationOnly: true,
     rootDir: root, outDir: path.join(sdk, 'dist/types'),
 });
 const previewTypes = ts.createProgram([path.join(devkit, 'src/preview.tsx')], {
@@ -40,8 +40,16 @@ const diagnostics = [...ts.getPreEmitDiagnostics(program), ...ts.getPreEmitDiagn
 if (diagnostics.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(diagnostics, {
     getCanonicalFileName: name => name, getCurrentDirectory: () => root, getNewLine: () => '\n',
 }));
-const emitted = program.emit();
-if (emitted.emitSkipped) throw new Error('SDK declaration generation failed.');
+// JSON dependencies have no declaration output. TypeScript marks a whole-program
+// declaration-only emit as skipped for those files even when TS declarations exist.
+for (const source of program.getSourceFiles()) {
+    if (source.isDeclarationFile || source.scriptKind === ts.ScriptKind.JSON) continue;
+    const emitted = program.emit(source);
+    if (emitted.emitSkipped || emitted.diagnostics.length) throw new Error(
+        ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, {
+            getCanonicalFileName: name => name, getCurrentDirectory: () => root, getNewLine: () => '\n',
+        }) || `SDK declaration generation failed for ${source.fileName}.`);
+}
 
 const css = await buildVite({ configFile: false, root, publicDir: false, plugins: [tailwind()],
     build: { write: false, emptyOutDir: false, rollupOptions: { input: path.join(root, 'src/styles/extension.css') } } });
@@ -53,4 +61,12 @@ await fs.mkdir(path.join(devkit, 'dist'), { recursive: true });
 await bundle({ entryPoints: [path.join(devkit, 'src/preview.tsx')], bundle: true, format: 'esm',
     platform: 'browser', jsx: 'automatic', external: ['react', 'react/*', 'react-dom', 'react-dom/*'],
     outfile: path.join(devkit, 'dist/preview.js'), logLevel: 'warning' });
-console.log('Built local SDK ESM/types/UI CSS and devkit preview. No packages published.');
+// Short public entries reuse the exact built client/UI and declaration graph.
+for (const [name, entry] of [['ui', 'ui'], ['sdk', 'guest']]) {
+    const output = path.join(root, 'packages', name, 'dist');
+    await fs.mkdir(output, { recursive: true });
+    await fs.copyFile(path.join(sdk, 'dist', `${entry}.js`), path.join(output, `${entry}.js`));
+    await fs.cp(types, path.join(output, 'types'), { recursive: true });
+    if (name === 'ui') await fs.copyFile(path.join(sdk, 'dist/ui.css'), path.join(output, 'styles.css'));
+}
+console.log('Built SDK ESM/types, @cluaiz/ui, @cluaiz/sdk, shared CSS and devkit preview. No packages published.');
