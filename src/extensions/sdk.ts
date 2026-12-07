@@ -12,6 +12,7 @@ import type { ExtensionSDK, ExtensionTextRequest, ExtensionStreamListener, Exten
 export type { ExtensionSDK, ExtensionTextRequest, ExtensionStreamEvent, ExtensionStreamListener,
     ExtensionTranscriptionRequest } from './client';
 export interface ExtensionServices {
+    capabilities?: readonly ExtensionCapability[];
     listModels(signal: AbortSignal): Promise<InstalledModelsResponse>;
     generate(request: ExtensionTextRequest, signal: AbortSignal): Promise<ChatCompletionResponse>;
     stream(request: ExtensionTextRequest, onEvent: ExtensionStreamListener, signal: AbortSignal): Promise<void>;
@@ -25,7 +26,8 @@ export interface ExtensionServices {
 export function createExtensionSession(input: unknown, granted: readonly ExtensionCapability[],
     services: ExtensionServices, stateStorage: StateStorage) {
     const manifest = validateExtensionManifest(input);
-    const permissions = new Set(granted.filter(cap => manifest.capabilities.includes(cap)));
+    const supported = services.capabilities ?? EXTENSION_HOST.capabilities;
+    const permissions = new Set(granted.filter(cap => manifest.capabilities.includes(cap) && supported.includes(cap)));
     const state = new ExtensionState(manifest.id, stateStorage);
     const identity = createExtensionIdentity(manifest);
     const ownedJobs = new ExtensionJobs(`${manifest.id}:${identity.instanceId}`);
@@ -48,7 +50,7 @@ export function createExtensionSession(input: unknown, granted: readonly Extensi
     }
     const sdk: ExtensionSDK = Object.freeze({
         identity,
-        host: EXTENSION_HOST,
+        host: Object.freeze({ ...EXTENSION_HOST, capabilities: Object.freeze([...supported]) }),
         grantedCapabilities: Object.freeze([...permissions]),
         call: (method: string, params: Record<string, JsonValue>) => run('cep.call', signal => {
             if (!services.call) return Promise.reject(new Error('Extension Engine access is not connected.'));

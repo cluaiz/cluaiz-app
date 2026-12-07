@@ -1,5 +1,6 @@
 import { client } from '../../client';
 import { callCep } from '../../client/cep';
+import type { RequestOptions } from '../../client/types';
 import { ApiError } from '../../client/errors';
 import { permissionApi } from '../permission/permission.api';
 import { readHardwareSummary } from '../system/systemData';
@@ -26,8 +27,8 @@ export const modelsApi = {
   /**
    * Fetches installed models from the Engine model registry
    */
-  getInstalled: async (signal?: AbortSignal): Promise<InstalledModelsResponse> => {
-    const result = await callCep<unknown>('models.list', {}, { signal });
+  getInstalled: async (signal?: AbortSignal, options?: RequestOptions): Promise<InstalledModelsResponse> => {
+    const result = await callCep<unknown>('models.list', {}, { ...options, signal });
     if (!Array.isArray(result) || result.some(entry => !entry || typeof entry !== 'object'
       || typeof entry.id !== 'string' || !entry.id.trim()
       || (entry.format !== undefined && typeof entry.format !== 'string')

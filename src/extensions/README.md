@@ -11,6 +11,20 @@ The user explicitly creates access in App permissions. Native credentials are
 stored through the main-only OS store and bound to the original Engine connection.
 Revocation precedes disable, CEP permission removal, update and uninstall.
 
+Installed documents use `scopedServices.ts` for every Engine operation, including
+model discovery, generation, streaming and audio. They never inherit the bundled
+App service object. `scopedChat.ts` stores saved conversations through the same
+key's existing `sessions.*` methods, checks extension metadata, and retains private
+conversations only for the current instance. The App chat cache is not its data
+source. Engine still decides method groups, scopes and session authority.
+Browser documents without a desktop credential adapter advertise storage only;
+required Engine capabilities fail before opening rather than using owner access.
+
+HTTP 429 crosses the guest bridge as `ExtensionBusyError` with status 429 and an
+optional `retryAfterSeconds`. Messages use the parsed Retry-After header; missing
+headers produce “Busy, retry later”. Scoped stream and speech calls do not run an
+admission retry loop or read owner configuration to guess a delay.
+
 Controlled checks: `test/extension_guest.test.ts` passed 23 tests and
 `test/extension_contracts.test.ts` passed 11 on 2026-12-07. The public client and
 credential lifecycle checks run with

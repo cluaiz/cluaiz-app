@@ -1,5 +1,10 @@
 # Speech catalogue adapters
 
+`audioApi.speech` and `transcriptions` accept an optional trusted request credential
+after the AbortSignal. Installed extension adapters supply it per request; the
+default App caller remains unchanged. Scoped speech returns admission refusals
+without the normal speech retry loop. A 429 carries Retry-After through `ApiError`.
+
 `audioApi.voiceCatalog/voices/languages` serve the normal voice/language settings
 and API Explorer. Their shared owner, `audioCatalog.ts`, calls the existing
 authenticated CEP client; no browser URL/query construction is needed in UI.

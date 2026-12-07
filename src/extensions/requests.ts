@@ -2,6 +2,7 @@ import { chatApi } from '../api/engine/chat/chat.api';
 import { errorMessage } from '../api/client/errors';
 import type { ChatCompletionRequest } from '../api/engine/chat/chat.types';
 import type { ExtensionTextRequest, ExtensionStreamListener } from './sdk';
+import type { RequestOptions } from '../api/client/types';
 
 /** One payload policy shared by stateless generation and App-owned chat sessions. */
 export function extensionTextPayload(request: ExtensionTextRequest): ChatCompletionRequest {
@@ -14,8 +15,9 @@ export function extensionTextPayload(request: ExtensionTextRequest): ChatComplet
         max_tokens: request.maxTokens, temporary_chat: 'strict', tools: [], tool_choice: 'none' };
 }
 
-export async function streamExtensionChat(payload: ChatCompletionRequest, onEvent: ExtensionStreamListener, signal: AbortSignal) {
+export async function streamExtensionChat(payload: ChatCompletionRequest, onEvent: ExtensionStreamListener, signal: AbortSignal, options?: RequestOptions) {
     await chatApi.streamCompletion(payload, {
+        authToken: options?.authToken,
         signal,
         onToken: text => onEvent({ type: 'text', text }),
         onReasoning: text => onEvent({ type: 'reasoning', text }),

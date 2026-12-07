@@ -4,6 +4,7 @@ import { ipc, isTauri } from '../api/client/ipc';
 import { sha256, documentBytes } from './packages/admission';
 import type { ExtensionContract } from './contract';
 import type { JsonValue } from './storage';
+import type { RequestOptions } from '../api/client/types';
 
 interface Credential { keyName: string; token: string; policyHash: string; }
 async function requireAuthentication() {
@@ -66,11 +67,10 @@ export async function revokeExtensionEngine(id: string) {
 }
 
 /** Bind one admitted package to its own credential. Missing keys never use owner auth. */
-export function extensionEngineCaller(contract: ExtensionContract) {
+export function extensionEngineScope(contract: ExtensionContract) {
     let bound: string | undefined;
     const owner = client.getToken();
-    return async (method: string, params: Record<string, JsonValue>, signal: AbortSignal) => {
-        if (!/^[a-z_]+\.[a-z_]+$/.test(method)) throw Error('Invalid CEP method name.');
+    return async <T>(action: (options: RequestOptions) => Promise<T>, signal: AbortSignal): Promise<T> => {
         const connection = await identity();
         bound ??= connection;
         if (bound !== connection || client.getToken() !== owner || signal.aborted) throw new DOMException('Extension connection changed.', 'AbortError');
@@ -78,6 +78,16 @@ export function extensionEngineCaller(contract: ExtensionContract) {
         if (!saved || saved.policyHash !== await policy(contract)) throw Error('Approve Engine access in this extension’s permissions.');
         await requireAuthentication();
         if (signal.aborted || await identity() !== connection || client.getToken() !== owner) throw new DOMException('Extension request cancelled.', 'AbortError');
-        return callCep(method, params, { signal, authToken: saved.token });
+        const result = await action({ signal, authToken: saved.token });
+        if (signal.aborted || await identity() !== connection || client.getToken() !== owner) throw new DOMException('Extension request cancelled.', 'AbortError');
+        return result;
+    };
+}
+
+export function extensionEngineCaller(contract: ExtensionContract) {
+    const scope = extensionEngineScope(contract);
+    return (method: string, params: Record<string, JsonValue>, signal: AbortSignal) => {
+        if (!/^[a-z_]+\.[a-z_]+$/.test(method)) return Promise.reject(Error('Invalid CEP method name.'));
+        return scope(options => callCep(method, params, options), signal);
     };
 }

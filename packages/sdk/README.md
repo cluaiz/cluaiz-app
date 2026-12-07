@@ -33,6 +33,10 @@ explicitly creates the extension key in App permissions. The desktop App stores 
 in the OS credential store; guest code receives no token. Engine checks authority.
 Changing Engine connection or permissions requires revoking prior access first.
 Disable, permission removal, update and uninstall revoke access before proceeding.
+Installed model, AI, audio and saved-chat helpers use this same scoped credential.
+Their required Engine groups/scopes must be declared along with `cep.call`.
+Browser hosts without a credential adapter support local storage operations;
+they do not silently execute these helpers using the App owner's connection.
 
 ## Pending
 

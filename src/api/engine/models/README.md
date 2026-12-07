@@ -1,5 +1,9 @@
 # Installed models and chat selection
 
+`getInstalled(signal, options)` accepts trusted request options for the isolated
+extension adapter. The same inventory validator is reused with the extension key;
+ordinary App callers omit these options.
+
 `models.api.ts` owns the installed inventory for the normal App, the extension
 services and API Explorer. `getInstalled(signal?)` uses CEP `models.list` through
 the shared [CEP caller](../../client/cep.ts). HTTP/native choice, authentication,

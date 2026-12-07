@@ -61,6 +61,20 @@ test('another Engine cannot create, execute or revoke the original extension cre
   assert.equal(f.saved.size,0);
 });
 
+test('scoped adapter results are rejected after connection changes during execution',async()=>{
+ const f=fixture();await f.api.connectExtensionEngine(f.contract);
+ const scope=f.api.extensionEngineScope(f.contract);
+ let finish,started;
+ const entered=new Promise(resolve=>{started=resolve;});
+ const result=scope(async options=>{
+  assert.equal(options.authToken,'extension-fixture');started();
+  return new Promise(resolve=>{finish=resolve;});
+ },new AbortController().signal);
+ const outcome=result.catch(error=>error);
+ await entered;f.endpoint('http://127.0.0.1:8013');finish('stale answer');
+ assert.equal((await outcome).name,'AbortError');
+});
+
 test('no key, changed grants, owner switch and disabled authentication fail before guest execution',async()=>{
   const f=fixture();
   const call=f.api.extensionEngineCaller(f.contract);

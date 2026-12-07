@@ -1,8 +1,9 @@
-import { ApiError } from './errors';
+import { ApiError, retryAfterSeconds } from './errors';
 import { http } from './http';
 import { engineFetch } from './transport';
 
 export interface SseOptions {
+  authToken?: string;
   onToken?: (token: string) => void;
   onReasoning?: (reasoning: string) => void;
   onEvent?: (rawEvent: unknown) => void;
@@ -51,7 +52,8 @@ export async function streamSse(
     ...(options.headers || {}),
   };
 
-  const token = http.getToken();
+  if (options.authToken !== undefined && (!options.authToken.trim() || /[\r\n]/.test(options.authToken))) throw new ApiError('Invalid scoped Engine credential', 400, 'INVALID_CREDENTIAL');
+  const token = options.authToken ?? http.getToken();
   if (token) {
     headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
   }
@@ -63,7 +65,7 @@ export async function streamSse(
       headers,
       body: JSON.stringify(body),
       signal: options.signal,
-    });
+    }, options.authToken);
   } catch (err: unknown) {
     const isAbort = (err as Error)?.name === 'AbortError';
     if (isAbort) {
@@ -89,7 +91,8 @@ export async function streamSse(
     } catch {
       // Non-JSON response
     }
-    const apiErr = new ApiError(errorMsg, response.status, response.statusText, url);
+    const apiErr = new ApiError(errorMsg, response.status, response.statusText, url, undefined,
+      response.status === 429 ? retryAfterSeconds(response.headers.get('Retry-After')) : undefined);
     options.onError?.(apiErr);
     throw apiErr;
   }

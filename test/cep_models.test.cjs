@@ -110,6 +110,7 @@ function speechHarness(handler){
     const catalog=load('src/api/engine/audio/audioCatalog.ts',{'../../client/cep':h,'../../client/errors':h.errors});
     const unexpected=()=>{throw Error('Unexpected audio generation/retired route');};
     const audio=load('src/api/engine/audio/audio.api.ts',{
+        '../../client/errors':h.errors,
         '../../client':{client:h.client},'../../client/transport':{engineFetch:unexpected},
         './audio.endpoints':{AUDIO_ENDPOINTS:{}},'../../../utils/mimeSniffer':{base64ToBlob:unexpected,sniffMimeType:unexpected},
         './speechRequest':{requestSpeech:unexpected},'./audioCatalog':catalog,

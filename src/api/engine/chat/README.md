@@ -1,5 +1,10 @@
 # Component: chat generation, controls and context
 
+`createCompletion` accepts optional trusted request options after its timeout.
+The installed extension adapter uses these to forward its own Engine key.
+Streaming takes the same explicit credential through `SseOptions.authToken`.
+Ordinary App calls omit both and retain their existing authentication behavior.
+
 ## Technical specification
 
 - **Purpose:** one chat-domain adapter for existing App/extension consumers, sharing transport and SSE parser owners.

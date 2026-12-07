@@ -1,3 +1,10 @@
+**Installed document services.** `GuestWorkspaceHost` chooses credential-bound
+`scopedExtensionServices` for installed documents. The bundled App adapter is not
+its default. Browser hosts advertise storage only; a package requiring Engine
+capabilities gets an explicit desktop-access error. Optional unavailable services
+are absent from the granted capability descriptor. Trusted test services can still
+be injected explicitly.
+
 **Installed count refresh.** `ModelCatalogue` reads the installed models again (its own list and, through
 `modelDownloadStore.installedChanged`, the sidebar's "Installed N") whenever a download stops being tracked,
 not only when the task returns a result. `ToolkitSidebar` also reads them again when the shared download entry

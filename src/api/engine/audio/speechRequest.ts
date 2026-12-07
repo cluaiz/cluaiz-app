@@ -18,11 +18,12 @@ function waitForAdmission(milliseconds: number, signal?: AbortSignal): Promise<v
     });
 }
 
-export async function requestSpeech(url: string, options: RequestInit): Promise<Response> {
+export async function requestSpeech(url: string, options: RequestInit, authToken?: string): Promise<Response> {
     const signal = options.signal || undefined;
     for (let attempt = 0; ; attempt++) {
         signal?.throwIfAborted();
-        const response = await engineFetch(url, options);
+        const response = await engineFetch(url, options, authToken);
+        if (authToken !== undefined) return response;
         if (response.status !== 429 || attempt === MAX_BUSY_RETRIES) return response;
         const error = await response.clone().json().catch(() => null);
         if (error?.error?.type !== 'speech_busy') return response;

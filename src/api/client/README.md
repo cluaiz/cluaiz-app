@@ -1,5 +1,11 @@
 # Component: Engine API transport
 
+Scoped request options also cover SSE. An explicit credential is forwarded to the
+native connector and HTTP Authorization header; empty credentials fail before IO.
+Scoped streams do not read owner settings or retry an admission refusal. HTTP
+errors retain a parsed Retry-After value in `ApiError.retryAfterSeconds` for the
+guest bridge. The parser accepts integer seconds and HTTP dates.
+
 ## Technical specification
 
 - **Purpose:** keep one set of Engine domain adapters and parsers while selecting an explicit HTTP service or a local desktop IPC connection.

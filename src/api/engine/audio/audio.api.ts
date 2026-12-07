@@ -3,6 +3,7 @@ import { engineFetch } from '../../client/transport';
 import { AUDIO_ENDPOINTS } from './audio.endpoints';
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
 import { requestSpeech } from './speechRequest';
+import { ApiError, retryAfterSeconds } from '../../client/errors';
 import { getVoiceCatalog, getSttLanguages } from './audioCatalog';
 import type {
   SpeechRequest,
@@ -93,10 +94,10 @@ export const audioApi = {
   /**
    * Generates spoken audio from text using OpenAI-compatible TTS.
    */
-  speech: async (payload: SpeechRequest, signal?: AbortSignal): Promise<Blob> => {
+  speech: async (payload: SpeechRequest, signal?: AbortSignal, authToken?: string): Promise<Blob> => {
     const baseUrl = client.getBaseUrl();
     const url = `${baseUrl}${AUDIO_ENDPOINTS.SPEECH}`;
-    const token = client.getToken();
+    const token = authToken ?? client.getToken();
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -110,7 +111,8 @@ export const audioApi = {
       headers,
       body: JSON.stringify(payload),
       signal,
-    });
+    }, authToken);
+    if (res.status === 429) throw new ApiError('Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));
 
     const contentType = res.headers.get('content-type') || '';
     if (contentType.includes('text/event-stream')) {
@@ -155,10 +157,10 @@ export const audioApi = {
    * Transcribes audio into text using OpenAI-compatible STT.
    * Supports both pure JSON with Base64 Data URI and multipart FormData.
    */
-  transcriptions: async (payload: { file: string; model?: string; language?: string; languages?: string[]; stream?: boolean } | FormData, signal?: AbortSignal): Promise<TranscriptionResponse> => {
+  transcriptions: async (payload: { file: string; model?: string; language?: string; languages?: string[]; stream?: boolean } | FormData, signal?: AbortSignal, authToken?: string): Promise<TranscriptionResponse> => {
     const baseUrl = client.getBaseUrl();
     const url = `${baseUrl}${AUDIO_ENDPOINTS.TRANSCRIPTIONS}`;
-    const token = client.getToken();
+    const token = authToken ?? client.getToken();
 
     const headers: Record<string, string> = {};
     if (token) {
@@ -178,7 +180,8 @@ export const audioApi = {
       headers,
       body,
       signal,
-    });
+    }, authToken);
+    if (res.status === 429) throw new ApiError('Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');

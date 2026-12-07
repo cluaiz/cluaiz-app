@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createExtensionSession, type ExtensionServices } from '../../extensions/sdk';
-import { extensionServices } from '../../extensions/services';
+import { scopedExtensionServices } from '../../extensions/scopedServices';
 import { documentStateStorage, type StateStorage } from '../../extensions/storage';
 import { EXTENSION_HOST_API, type ExtensionCapability } from '../../extensions/manifest';
 import type { DeveloperDocument } from '../../extensions/surfaces/document';
 import { isTauri } from '../../api/client/ipc';
-import { extensionEngineCaller } from '../../extensions/engineConnection';
 
 interface Props {
     document: DeveloperDocument;
@@ -18,7 +17,7 @@ interface Props {
 }
 
 /** Host-admitted immutable document; all services stay behind this owned session. */
-export function GuestWorkspaceHost({ document: source, grants, services = extensionServices, stateStorage, floating = false, onClosed, onError }: Props) {
+export function GuestWorkspaceHost({ document: source, grants, services, stateStorage, floating = false, onClosed, onError }: Props) {
     const container = useRef<HTMLDivElement>(null);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {
@@ -30,14 +29,17 @@ export function GuestWorkspaceHost({ document: source, grants, services = extens
         let stopped = false;
         let closeSurface: (() => void) | undefined;
         const { contract } = source;
+        const adapters = services ?? scopedExtensionServices(contract);
+        if (adapters.capabilities && contract.capabilities.required.some(cap => !adapters.capabilities!.includes(cap as ExtensionCapability))) {
+            setError('This package requires approved Engine access in the desktop App.'); return;
+        }
         if (contract.capabilities.required.some(cap => !grants.includes(cap as ExtensionCapability))) {
             setError('A required extension capability was not granted.'); return;
         }
         const session = createExtensionSession({ hub_type: 'extension', id: contract.id, name: contract.name,
             version: contract.version, host_api: EXTENSION_HOST_API, capabilities: source.requested,
             contributes: { views: contract.contributes.views.map(({ id, title }) => ({ id, title, slot: 'workspace' })) } },
-        grants, source.contract.engine && grants.includes('cep.call')
-            ? { ...services, call: extensionEngineCaller(source.contract) } : services,
+        grants, adapters,
         stateStorage ?? documentStateStorage(view));
         const failed = (reason: Error) => {
             stopped = true;

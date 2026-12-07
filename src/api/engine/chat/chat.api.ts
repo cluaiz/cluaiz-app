@@ -2,6 +2,7 @@ import { http, streamSse, type SseOptions } from '../../client';
 import { CHAT_ENDPOINTS } from './chat.endpoints';
 import { callCep } from '../../client/cep';
 import { ApiError } from '../../client/errors';
+import type { RequestOptions } from '../../client/types';
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
@@ -73,11 +74,11 @@ export const chatApi = {
    * Non-streaming Chat Completion request.
    */
   // timeoutMs: the client's default is 10 seconds; a whole answer written by a local model can take longer
-  createCompletion: async (payload: ChatCompletionRequest, signal?: AbortSignal, timeoutMs?: number): Promise<ChatCompletionResponse> => {
+  createCompletion: async (payload: ChatCompletionRequest, signal?: AbortSignal, timeoutMs?: number, options?: RequestOptions): Promise<ChatCompletionResponse> => {
     return http.post<ChatCompletionResponse>(CHAT_ENDPOINTS.COMPLETIONS, {
       ...payload,
       stream: false,
-    }, { signal, timeoutMs });
+    }, { ...options, signal, timeoutMs });
   },
 
   /**
