@@ -28,6 +28,29 @@ flowchart LR
 | protocol.rs | Serve only the caller's immutable HTML, reject other paths, attach CSP/no-store headers |
 | bridge.rs | Route bounded JSON from actual native caller to its host, and owner-checked replies back |
 | packages.rs | Main-only App data receipt/HTML storage, OS file lock, revision checks and atomic catalog replacement |
+| credentials.rs | Main-only OS credential storage, extension identity validation and original Engine connection binding |
+
+## Extension Engine credentials
+
+The trusted App saves manually approved extension keys through `credentials.rs`.
+Guest WebViews have no credential command permission. Keys use the OS credential
+store instead of package receipts or browser storage. One slot per extension holds
+its original connection fingerprint and policy hash. A different connection cannot
+read, replace or remove that slot; reconnect the original Engine and revoke first.
+Native Engine identity hashes the canonical configured home; HTTP identity is
+provided by the trusted App connection owner.
+
+Windows check, 2026-12-07:
+`cargo test --manifest-path app/src-tauri/Cargo.toml --lib features::extensions::credentials --offline -- --include-ignored`
+returned `test result: ok. 2 passed; 0 failed; 0 ignored`. The explicit OS test
+creates a unique fixture, checks write/read, wrong-connection refusal and deletion.
+It needs OS credential-store access, so the sandboxed run failed with Windows
+error 5; the run outside the sandbox passed. No real Engine credential was used.
+
+| Pending | Acceptance |
+| --- | --- |
+| macOS and Linux credential stores | Run the same explicit OS check on each target. |
+| Installed guest calling live Engine | Exercise approval, CEP call, revoke and uninstall through the native App. |
 
 The command inventory in ../../../commands.rs feeds both dispatch and permission
 generation. Main operations target the main WebView specifically. Selecting the

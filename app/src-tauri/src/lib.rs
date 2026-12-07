@@ -21,6 +21,8 @@ use features::extensions::{
     extension_guest_message, extension_host_message, extension_surface_close,
     extension_surface_open, extension_surface_resize,
     extension_packages_list, extension_package_read, extension_package_commit,
+    extension_engine_credential_read, extension_engine_credential_save, extension_engine_credential_remove,
+    extension_engine_connection_id,
 };
 use tauri::Manager;
 use features::desktop_lifecycle::{desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit};

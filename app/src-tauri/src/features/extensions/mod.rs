@@ -1,5 +1,9 @@
 //! App-owned document surfaces and UI package persistence; inference stays in existing services.
 #[cfg(desktop)]
+mod credentials;
+#[cfg(desktop)]
+pub use credentials::{extension_engine_connection_id, extension_engine_credential_read, extension_engine_credential_save, extension_engine_credential_remove};
+#[cfg(desktop)]
 mod packages;
 #[cfg(desktop)]
 pub use packages::{extension_package_commit, extension_package_read, extension_packages_list};
@@ -35,6 +39,14 @@ pub fn configure(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::W
 
 #[cfg(not(desktop))]
 mod unavailable {
+    #[tauri::command]
+    pub fn extension_engine_connection_id() -> Result<(), String> { Err("Desktop Engine identity is unavailable.".into()) }
+    #[tauri::command]
+    pub fn extension_engine_credential_read() -> Result<(), String> { Err("Desktop credential storage is unavailable.".into()) }
+    #[tauri::command]
+    pub fn extension_engine_credential_save() -> Result<(), String> { Err("Desktop credential storage is unavailable.".into()) }
+    #[tauri::command]
+    pub fn extension_engine_credential_remove() -> Result<(), String> { Err("Desktop credential storage is unavailable.".into()) }
     #[tauri::command]
     pub async fn extension_packages_list() -> Result<(), String> { Err("Native extension packages are unavailable on this platform".into()) }
     #[tauri::command]

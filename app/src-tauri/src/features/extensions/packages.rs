@@ -39,7 +39,7 @@ struct Catalog {
     schema_version: u8,
     records: BTreeMap<String, PackageRecord>,
 }
-fn valid_id(id: &str) -> bool {
+pub(super) fn valid_id(id: &str) -> bool {
     let parts: Vec<_> = id.split('.').collect();
     id.len() <= 120
         && parts.len() == 2

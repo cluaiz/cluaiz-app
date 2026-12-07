@@ -37,6 +37,9 @@ hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
 uuid = { version = "1", features = ["v4"] }
 
+[target.'cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))'.dependencies]
+keyring = { version = "4.2", features = ["v1"] }
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_System_JobObjects", "Win32_Foundation", "Win32_System_Threading"] }
 # Same versions Tauri's wry already uses; needed to answer WebView2 permission requests.

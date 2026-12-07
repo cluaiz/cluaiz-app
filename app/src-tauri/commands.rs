@@ -16,6 +16,8 @@ macro_rules! app_commands {
                 extension_surface_open, extension_surface_resize, extension_surface_close,
                 extension_host_message,
                 extension_packages_list, extension_package_read, extension_package_commit,
+                extension_engine_credential_read, extension_engine_credential_save, extension_engine_credential_remove,
+                extension_engine_connection_id,
                 desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit
             ]
             guest [extension_guest_message]
