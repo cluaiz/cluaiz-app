@@ -6,13 +6,15 @@ export class ApiError extends Error {
   public readonly statusText: string;
   public readonly endpoint: string;
   public readonly details?: unknown;
+  public readonly retryAfterSeconds?: number;
 
   constructor(
     message: string,
     status: number = 0,
     statusText: string = 'UNKNOWN_ERROR',
     endpoint: string = '',
-    details?: unknown
+    details?: unknown,
+    retryAfterSeconds?: number
   ) {
     super(message);
     this.name = 'ApiError';
@@ -20,6 +22,7 @@ export class ApiError extends Error {
     this.statusText = statusText;
     this.endpoint = endpoint;
     this.details = details;
+    this.retryAfterSeconds = retryAfterSeconds;
 
     // Maintain proper prototype chain
     Object.setPrototypeOf(this, ApiError.prototype);
@@ -36,6 +39,14 @@ export class ApiError extends Error {
   public isNotFound(): boolean {
     return this.status === 404;
   }
+}
+
+/** HTTP Retry-After accepts a nonnegative integer or an HTTP date. */
+export function retryAfterSeconds(header: string | null, now = Date.now()): number | undefined {
+  if (!header?.trim()) return undefined;
+  const value = header.trim();
+  const seconds = /^\d+$/.test(value) ? Number(value) : (Date.parse(value) - now) / 1000;
+  return Number.isFinite(seconds) && seconds >= 0 ? Math.ceil(seconds) : undefined;
 }
 
 /**

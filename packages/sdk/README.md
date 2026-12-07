@@ -25,6 +25,9 @@ resolves to an unsubscribe function. The theme binding helper applies current an
 subsequent host theme changes and returns its own cleanup function.
 
 `cluaiz.call` preserves Engine method names, results and CEP error code/data.
+HTTP busy responses throw `ExtensionBusyError` with `status: 429` and optional
+`retryAfterSeconds`; no automatic guest retry is performed. Other server failures
+retain the guest's redacted service-error contract.
 The manifest declares `cep.call` plus Engine groups, scopes and rate limits. A user
 explicitly creates the extension key in App permissions. The desktop App stores it
 in the OS credential store; guest code receives no token. Engine checks authority.

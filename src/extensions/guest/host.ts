@@ -5,6 +5,7 @@ import { EXTENSION_CAPABILITIES, type ExtensionCapability } from '../manifest';
 import type { SpeechRequest } from '../../api/engine/audio/audio.types';
 import type { JsonValue } from '../storage';
 import { CepError } from '../../api/client/cep';
+import { ApiError } from '../../api/client/errors';
 import { ExtensionError, type GuestHost, type GuestErrorCode, type GuestChatReference } from './contract';
 import { GUEST_LIMITS, GUEST_METHODS, guestMessage, parseGuestMessage, wireRecord, type GuestMethod, type WireValue } from './protocol';
 import type { GuestTransport } from './transport';
@@ -84,6 +85,10 @@ export function attachExtensionHost(options: GuestHostOptions) {
                 JSON.stringify(params, (_key, value) => { if (value instanceof Blob) invalid(); return value; });
                 const job = sdk.call(string(args[0]), params as Record<string, JsonValue>);
                 return { ...job, result: job.result.then(result => ({ result }), error => {
+                    if (error instanceof ApiError && error.status === 429) {
+                        const seconds = error.retryAfterSeconds;
+                        return { busy: { retryAfterSeconds: Number.isFinite(seconds) && seconds! >= 0 ? seconds : null } };
+                    }
                     if (!(error instanceof CepError)) throw error;
                     return { error: { code: error.code, message: error.message, data: error.data } };
                 }) };
@@ -186,7 +191,9 @@ export function attachExtensionHost(options: GuestHostOptions) {
                     send('result', { id, value: value === undefined ? null : value });
                 }, error => {
                     if (!active.delete(id) || closed) return;
-                    send('error', { id, code: error instanceof ExtensionError ? error.code : 'SERVICE_FAILED' });
+                    const seconds = error instanceof ApiError && error.status === 429 ? error.retryAfterSeconds : undefined;
+                    send('error', { id, code: error instanceof ExtensionError ? error.code : 'SERVICE_FAILED',
+                        ...(error instanceof ApiError && error.status === 429 ? { retryAfterSeconds: typeof seconds === 'number' && Number.isFinite(seconds) && seconds >= 0 ? seconds : null } : {}) });
                 });
             } catch (error) {
                 send('error', { id, code: error instanceof ExtensionError ? error.code : 'INVALID_REQUEST' });

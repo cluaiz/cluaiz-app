@@ -10,6 +10,7 @@ import { messagePortTransport, type GuestTransport } from '../src/extensions/gue
 import { GUEST_LIMITS, guestMessage, wireCopy } from '../src/extensions/guest/protocol';
 import { validateGuestTheme, type GuestThemeSource } from '../src/extensions/guest/theme';
 import { CepError } from '../src/api/client/cep';
+import { ApiError } from '../src/api/client/errors';
 
 // These are controlled service boundaries, not model inference or platform isolation evidence.
 function deferred<T = void>() {
@@ -84,6 +85,32 @@ function rawHost(t: test.TestContext, options: { services?: ExtensionServices; g
     t.after(() => { host.close(); channel.port2.close(); });
     return { host, peer: peer(channel.port2) };
 }
+
+test('busy responses cross the private port without retries or private server details', async t => {
+    let calls = 0;
+    const services = providers();
+    services.call = async () => { calls++; throw new ApiError('private server detail', 429, 'busy', '', { private: true }, 7); };
+    const { connection } = await fixture(t, { services });
+    await assert.rejects(connection.sdk.call('tools.list', {}).result, error => {
+        const busy = error as Error & { status: number; retryAfterSeconds: number };
+        assert.equal(busy.status, 429);
+        assert.equal(busy.retryAfterSeconds, 7);
+        assert.equal(busy.message, 'Busy, retry in 7 s');
+        assert.equal('details' in busy, false);
+        return true;
+    });
+    assert.equal(calls, 1);
+});
+
+test('legacy helper busy responses retain their retry interval', async t => {
+    const services = providers();
+    services.generate = async () => { throw new ApiError('private detail', 429, 'busy', '', undefined, 3); };
+    const { connection } = await fixture(t, { services });
+    await assert.rejects(connection.sdk.ai.generate(request).result, error => {
+        assert.equal((error as Error).message, 'Busy, retry in 3 s');
+        return true;
+    });
+});
 
 test('CEP calls retain method names, results and Engine errors over the private port', async t => {
     const services = providers();

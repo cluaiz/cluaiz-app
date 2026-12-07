@@ -3,7 +3,7 @@ import type { ExtensionJob } from '../jobs';
 import { EXTENSION_CAPABILITIES, EXTENSION_HOST_API, type ExtensionCapability } from '../manifest';
 import { validExtensionId, validReleaseVersion } from '../validation';
 import type { ExtensionChatHandle, ExtensionStreamListener } from '../client';
-import { ExtensionError, ExtensionCepError, type GuestHost, type ExtensionConnection, type GuestExtensionSDK } from './contract';
+import { ExtensionError, ExtensionCepError, ExtensionBusyError, type GuestHost, type ExtensionConnection, type GuestExtensionSDK } from './contract';
 import { errorCode, exactKeys, GUEST_LIMITS, guestMessage, parseGuestMessage, wireRecord, type GuestMethod } from './protocol';
 import type { GuestTransport } from './transport';
 import { validateGuestTheme, type GuestTheme } from './theme';
@@ -115,6 +115,13 @@ export function connectExtension(transport: GuestTransport, options: ConnectOpti
                 const reply = wireRecord(value);
                 if (Object.keys(reply).length !== 1) throw new ExtensionError('PROTOCOL');
                 if (Object.prototype.hasOwnProperty.call(reply, 'result')) return reply.result;
+                if (Object.prototype.hasOwnProperty.call(reply, 'busy')) {
+                    const busy = wireRecord(reply.busy);
+                    exactKeys(busy, ['retryAfterSeconds']);
+                    const seconds = busy.retryAfterSeconds;
+                    if (seconds !== null && (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0)) throw new ExtensionError('PROTOCOL');
+                    throw new ExtensionBusyError(seconds === null ? undefined : seconds as number);
+                }
                 const error = wireRecord(reply.error);
                 if (!Number.isSafeInteger(error.code) || typeof error.message !== 'string') throw new ExtensionError('PROTOCOL');
                 throw new ExtensionCepError(Number(error.code), error.message, error.data);
@@ -195,7 +202,9 @@ export function connectExtension(transport: GuestTransport, options: ConnectOpti
                 }
             } else {
                 pending.delete(message.id as number); call.dispose();
-                if (message.type === 'error') call.reject(new ExtensionError(errorCode(message.code)));
+                if (message.type === 'error') call.reject(Object.prototype.hasOwnProperty.call(message, 'retryAfterSeconds')
+                    ? new ExtensionBusyError(message.retryAfterSeconds === null ? undefined : message.retryAfterSeconds as number)
+                    : new ExtensionError(errorCode(message.code)));
                 else call.resolve(message.value);
             }
         } catch { close(new ExtensionError('PROTOCOL')); }

@@ -31,6 +31,13 @@ export interface ExtensionConnection {
 /** Host-only wire reference; public chat callers still receive an opaque object handle. */
 export interface GuestChatReference extends ExtensionChatHandle { readonly token: string; }
 export type GuestErrorCode = 'PROTOCOL' | 'CLOSED' | 'DENIED' | 'UNAVAILABLE' | 'INVALID_REQUEST' | 'SERVICE_FAILED';
+export class ExtensionBusyError extends Error {
+    readonly status = 429;
+    constructor(readonly retryAfterSeconds?: number) {
+        super(retryAfterSeconds === undefined ? 'Busy, retry later' : `Busy, retry in ${retryAfterSeconds} s`);
+        this.name = 'ExtensionBusyError';
+    }
+}
 export class ExtensionCepError extends Error {
     constructor(readonly code: number, message: string, readonly data?: unknown) {
         super(message);

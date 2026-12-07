@@ -1,4 +1,4 @@
-import { ApiError } from './errors';
+import { ApiError, retryAfterSeconds } from './errors';
 import { engineFetch } from './transport';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import type { RequestOptions, AuthTokenSyncHandler } from './types';
@@ -202,7 +202,8 @@ class HttpClient {
             if (data?.message) message = data.message;
             else if (data?.error) message = typeof data.error === 'string' ? data.error : JSON.stringify(data.error);
           } catch { guard(); /* Empty/non-JSON errors retain their actual HTTP status. */ }
-          const denied = new ApiError(message, response.status, response.statusText, url, details);
+          const denied = new ApiError(message, response.status, response.statusText, url, details,
+            response.status === 429 ? retryAfterSeconds(response.headers.get('Retry-After')) : undefined);
           if (response.status === 401 && attempt === 0 && !skipAuth && authToken === undefined) {
             // A manually replaced key wins over a delayed refresh for this same connection.
             if (credential !== this.credentialVersion) {

@@ -91,7 +91,10 @@ export function parseGuestMessage(input: unknown): GuestMessage {
     };
     const required = fields[message.type];
     if (!required || !Object.prototype.hasOwnProperty.call(fields, message.type)) return fail();
-    exactKeys(message, ['v', 'type', ...required]);
+    const busy = message.type === 'error' && Object.prototype.hasOwnProperty.call(message, 'retryAfterSeconds');
+    exactKeys(message, ['v', 'type', ...required, ...(busy ? ['retryAfterSeconds'] : [])]);
+    if (busy && (message.code !== 'SERVICE_FAILED' || (message.retryAfterSeconds !== null &&
+        (typeof message.retryAfterSeconds !== 'number' || !Number.isFinite(message.retryAfterSeconds) || message.retryAfterSeconds < 0)))) return fail();
     if ('id' in message && (!Number.isSafeInteger(message.id) || (message.id as number) <= 0)) return fail();
     if ('seq' in message && (!Number.isSafeInteger(message.seq) || (message.seq as number) <= 0)) return fail();
     if (message.type === 'request' && (typeof message.method !== 'string' || !Array.isArray(message.args))) return fail();

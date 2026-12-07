@@ -20,6 +20,15 @@ function harness(fetcher,nativeInvoke=async()=>{throw Error('Unexpected native i
  return {http,connection,errors,calls};
 }
 
+test('HTTP busy preserves Retry-After without replaying the request',async()=>{
+ const h=harness(()=>new Response(JSON.stringify({error:'busy'}),{status:429,headers:{'content-type':'application/json','Retry-After':'7'}}));
+ await assert.rejects(h.http.post('/v1/cep',{}, {authToken:'extension-test'}),error=>error.status===429&&error.retryAfterSeconds===7);
+ assert.equal(h.calls.length,1);
+ const parse=h.errors.retryAfterSeconds;
+ assert.equal(parse(null),undefined);assert.equal(parse('invalid'),undefined);
+ assert.equal(parse('0'),0);assert.equal(parse('Thu, 01 Jan 1970 00:00:07 GMT',0),7);
+});
+
 test('scoped credential failures never synchronize or fall back to the owner',async()=>{
  let refreshes=0;
  const h=harness(()=>json({error:'unauthorized'},401));
