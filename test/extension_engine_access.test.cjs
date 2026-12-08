@@ -3,16 +3,18 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const {load}=require('./cepHarness.cjs');
 
-function fixture() {
+function fixture(revokeFailure, listedKeys=[]) {
+  class CepError extends Error { constructor(code){super('fixture CEP error');this.code=code;} }
   let token='owner-fixture', endpoint='http://127.0.0.1:8011', required=true;
   const saved=new Map(), calls=[];
   const api=load('src/extensions/engineConnection.ts',{
     '../api/client/client':{client:{getProtocol:()=> 'http',getBaseUrl:()=>endpoint,getToken:()=>token}},
-    '../api/client/cep':{callCep:async(method,params,options)=>{
+    '../api/client/cep':{CepError,callCep:async(method,params,options)=>{
       calls.push({method,params,options});
       if(method==='config.get')return {engine:{api_auth:{required}}};
       if(method==='tokens.create')return {name:params.name,token:'extension-fixture'};
-      if(method==='tokens.revoke')return {};
+      if(method==='tokens.revoke'){if(revokeFailure)throw typeof revokeFailure==='number'?new CepError(revokeFailure):revokeFailure;return {};}
+      if(method==='tokens.list')return {tokens:listedKeys};
       return {method,params};
     }},
     '../api/client/ipc':{isTauri:()=>true,ipc:{invoke:async(command,args)=>{
@@ -29,6 +31,24 @@ function fixture() {
   const contract={id:'fixture.notes',engine:{groups:['tools'],scopes:['read'],rate_limits:[{max_requests:30,window_seconds:60}]}};
   return {api,calls,saved,contract,owner:value=>{token=value;},endpoint:value=>{endpoint=value;},auth:value=>{required=value;}};
 }
+
+test('explicit revoke forgets a deleted key only after the Engine confirms absence',async()=>{
+ const f=fixture(-32004);await f.api.connectExtensionEngine(f.contract);
+ await f.api.revokeExtensionEngine(f.contract.id);
+ assert.equal(f.saved.size,0);
+ assert.equal(f.calls.filter(call=>call.method==='tokens.list').length,1);
+});
+
+test('network, permission, malformed lists and still-present keys retain the local credential',async()=>{
+ for(const [failure,keys]of [[Error('offline'),[]],[-32003,[]],[-32004,null],[-32004,[{}]]]){
+  const f=fixture(failure,keys);await f.api.connectExtensionEngine(f.contract);
+  await assert.rejects(f.api.revokeExtensionEngine(f.contract.id));assert.equal(f.saved.size,1);
+ }
+ // The list is deliberately mutable to simulate an Engine that still lists the key.
+ const keys=[],g=fixture(-32004,keys);await g.api.connectExtensionEngine(g.contract);
+ keys.push({name:[...g.saved.values()][0].value.keyName});
+ await assert.rejects(g.api.revokeExtensionEngine(g.contract.id));assert.equal(g.saved.size,1);
+});
 
 test('manual approval creates an isolated key and CEP calls use only that credential',async()=>{
   const f=fixture();

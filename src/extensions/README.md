@@ -10,6 +10,9 @@ extension's approved key, never a missing-key fallback to owner credentials.
 The user explicitly creates access in App permissions. Native credentials are
 stored through the main-only OS store and bound to the original Engine connection.
 Revocation precedes disable, CEP permission removal, update and uninstall.
+If explicit revocation reports that a key is already absent, App confirms absence
+with the same Engine's key list before deleting its local credential. Network,
+permission, malformed-list and still-present-key failures retain that credential.
 
 Installed documents use `scopedServices.ts` for every Engine operation, including
 model discovery, generation, streaming and audio. They never inherit the bundled

@@ -1,5 +1,5 @@
 import { client } from '../api/client/client';
-import { callCep } from '../api/client/cep';
+import { callCep, CepError } from '../api/client/cep';
 import { ipc, isTauri } from '../api/client/ipc';
 import { sha256, documentBytes } from './packages/admission';
 import type { ExtensionContract } from './contract';
@@ -61,8 +61,16 @@ export async function revokeExtensionEngine(id: string) {
     const saved = await read(id, connection);
     if (!saved) return;
     if (await identity() !== connection || client.getToken() !== owner) throw Error('Engine connection changed before revocation.');
-    await callCep('tokens.revoke', { token: saved.keyName });
-    if (await identity() !== connection) throw Error('Engine connection changed during revocation.');
+    try { await callCep('tokens.revoke', { token: saved.keyName }); }
+    catch (error) {
+        // A deleted key cannot be revoked again. Confirm its absence using the
+        // same owner/Engine before releasing only this local credential.
+        if (!(error instanceof CepError) || error.code !== -32004) throw error;
+        if (await identity() !== connection || client.getToken() !== owner) throw Error('Engine connection changed during revocation.');
+        const listed = await callCep<{ tokens: { name: string }[] }>('tokens.list', {});
+        if (!Array.isArray(listed.tokens) || listed.tokens.some(key => !key || typeof key.name !== 'string' || key.name === saved.keyName)) throw error;
+    }
+    if (await identity() !== connection || client.getToken() !== owner) throw Error('Engine connection changed during revocation.');
     await ipc.invoke('extension_engine_credential_remove', { id, connection });
 }
 
