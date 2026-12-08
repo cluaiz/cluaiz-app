@@ -4,7 +4,12 @@ import { EXTENSION_HOST_API, EXTENSION_SCHEMA_VERSION, validateExtensionContract
 import { jsonBytes } from './project.mjs';
 
 export async function scaffold(target, options) {
-    if (!options.id || !options.sdk || !options.devkit) throw new Error('create needs --id, --sdk <local.tgz> and --devkit <local.tgz>. Packages are not published.');
+    if (!options.id || !options.sdk || (!options.ui && !options.devkit) || (options.ui && options.devkit)) {
+        throw new Error('create needs --id, --sdk <local.tgz> and either --ui or legacy --devkit <local.tgz>.');
+    }
+    const short = !!options.ui;
+    const clientImport = short ? '@cluaiz/sdk' : '@cluaiz/extension-sdk/guest';
+    const uiImport = short ? '@cluaiz/ui' : '@cluaiz/extension-sdk/ui';
     const app = validateExtensionContract({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension',
         id: options.id, name: options.name || options.id, version: '0.1.0',
         host_api: { min: EXTENSION_HOST_API, max: EXTENSION_HOST_API },
@@ -17,12 +22,12 @@ export async function scaffold(target, options) {
         return 'file:' + file.replaceAll(path.sep, '/');
     };
     const sdk = await localPackage('sdk');
-    const devkit = await localPackage('devkit');
+    const companion = await localPackage(short ? 'ui' : 'devkit');
     const [publisher, name] = app.id.split('.');
     const pkg = { name: `@${publisher}/${name}`, version: app.version, private: true, type: 'module', hub_type: 'extension', app,
         scripts: { dev: 'cluaiz-extension dev', check: 'cluaiz-extension check', build: 'cluaiz-extension build', pack: 'cluaiz-extension pack' },
-        dependencies: { '@cluaiz/extension-sdk': sdk, react: '^19.0.0', 'react-dom': '^19.0.0' },
-        devDependencies: { '@cluaiz/extension-devkit': devkit, '@types/react': '^19.0.0', '@types/react-dom': '^19.0.0' } };
+        dependencies: { ...(short ? { '@cluaiz/sdk': sdk, '@cluaiz/ui': companion } : { '@cluaiz/extension-sdk': sdk }), react: '^19.0.0', 'react-dom': '^19.0.0' },
+        devDependencies: { ...(!short && { '@cluaiz/extension-devkit': companion }), '@types/react': '^19.0.0', '@types/react-dom': '^19.0.0' } };
     // Fail before any file writes if the author's target already exists.
     await fs.mkdir(target);
     await fs.mkdir(path.join(target, 'src'));
@@ -34,15 +39,15 @@ export async function scaffold(target, options) {
     await fs.writeFile(path.join(target, '.gitignore'), 'node_modules/\ndist/\n.cluaiz/\nartifacts/\n.env*\n');
     await fs.writeFile(path.join(target, 'index.html'), '<!doctype html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n');
     await fs.writeFile(path.join(target, 'src/main.tsx'), `import { createRoot } from 'react-dom/client';
-import { bootstrapExtension, bindExtensionTheme, type ExtensionConnection } from '@cluaiz/extension-sdk/guest';
-import '@cluaiz/extension-sdk/ui.css';
+import { bootstrapExtension, bindExtensionTheme, type ExtensionConnection } from '${clientImport}';
+import '${short ? '@cluaiz/ui/styles.css' : '@cluaiz/extension-sdk/ui.css'}';
 import { Workspace } from './Workspace';
 const root = createRoot(document.getElementById('root')!);
 // A reviewed host adapter may supply a connection. Standalone mode never invents one.
 export async function mountWorkspace(connection?: ExtensionConnection) {
     let unbind = () => {};
     if (import.meta.env.DEV) {
-        const { ExtensionPreview } = await import('@cluaiz/extension-devkit/preview');
+        const { ExtensionPreview } = await import('${short ? '@cluaiz/sdk' : '@cluaiz/extension-devkit'}/preview');
         root.render(<ExtensionPreview connection={connection}><Workspace sdk={connection?.sdk} /></ExtensionPreview>);
     } else {
         if (connection) unbind = bindExtensionTheme(connection.sdk.theme, document.documentElement);
@@ -55,8 +60,8 @@ void bootstrapExtension().then(connection => mountWorkspace(connection ?? undefi
 });
 `);
     await fs.writeFile(path.join(target, 'src/Workspace.tsx'), `import { useState } from 'react';
-import { Button, Input, Card, CardHeader, CardTitle, CardContent } from '@cluaiz/extension-sdk/ui';
-import type { GuestExtensionSDK } from '@cluaiz/extension-sdk/guest';
+import { Button, Input, Card, CardHeader, CardTitle, CardContent } from '${uiImport}';
+import type { GuestExtensionSDK } from '${clientImport}';
 
 export function Workspace({ sdk }: { sdk?: GuestExtensionSDK }) {
     const [draft, setDraft] = useState('');
@@ -71,5 +76,5 @@ export function Workspace({ sdk }: { sdk?: GuestExtensionSDK }) {
     </Card></main>;
 }
 `);
-    await fs.writeFile(path.join(target, 'README.md'), '# ' + app.id + '\n\nInstall the selected local dependencies, then use `npm run dev`, `npm run check`, `npm run build` and `npm run pack`.\n\nStandalone development preview is UI-only. To use App services, open `/extensions/developer.preview/main` in the App development build, select your built `dist/index.html` and review its permissions. Run only your own unsigned developer output: publisher identity is not verified. The archive is not installable in the current bundled registry.\n');
+    await fs.writeFile(path.join(target, 'README.md'), '# ' + app.id + '\n\nInstall the selected local dependencies, then use `npm run dev`, `npm run check`, `npm run build` and `npm run pack`.\n\nStandalone development preview shows the shared UI and theme controls. To connect App services, open Apps > App Store, choose the generated `artifacts/*.tgz`, review its permissions and approve installation. Open the installed extension from the Apps sidebar.\n');
 }

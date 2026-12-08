@@ -1,4 +1,10 @@
-# Extension devkit — private author alpha
+# Extension author tooling
+
+The supported two-package author workflow packages this implementation into
+`@cluaiz/sdk` as `cluaiz-extension` and `@cluaiz/sdk/preview`. See the
+[SDK author command](../sdk/README.md#author-command). Generated projects import
+`@cluaiz/sdk` and `@cluaiz/ui`. The `--devkit` path below preserves the existing
+internal workflow; it is not a third required public package.
 
 - **Purpose:** create, typecheck, preview, build and package an independent web UI project.
 - **Platform:** Node matching `engines` in package.json; browser preview. No native worker.
@@ -12,7 +18,7 @@ flowchart LR
   C --> E["check + build: metadata / types / assets"]
   E --> F["Receipt-listed bytes + SHA-256"]
   F --> G["pack: unsigned npm tarball"]
-  G --> H["Future installer/runtime; currently unavailable"]
+  G --> H["App package review and installation"]
 ```
 
 ## Local author workflow
@@ -51,7 +57,7 @@ metadata; it is not a native select or a separately maintained theme list. Toolk
 → UI components & SDK is the shared component reference and author guide. In a
 development App, Toolkit → Extensions → Developer preview opens the existing
 manual built-HTML/grants/run workflow. General end-user install/update remains
-unavailable; this navigation does not bypass that boundary.
+owned by the App package installer; developer preview does not bypass admission.
 
 `check` validates `package.json.app` using the existing extension schema and checks
 the project's TypeScript. This devkit builds only on-demand `webview` packages

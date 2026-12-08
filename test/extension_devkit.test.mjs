@@ -83,6 +83,33 @@ test('generated paths reject traversal, absolute paths and output junctions', as
     assert.deepEqual(await fs.readdir(outside), []);
 });
 
+test('short-package scaffold needs only SDK and UI packs and validates companions before writing', async t => {
+    const root = await temporary(t);
+    const archive = path.join(root, 'fixture.tgz');
+    await fs.writeFile(archive, 'local archive path fixture');
+    const target = path.join(root, 'short-project');
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: archive, devkit: archive }), /either/);
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: path.join(root, 'missing.tgz') }), { code: 'ENOENT' });
+    await assert.rejects(fs.stat(target), { code: 'ENOENT' });
+    await scaffold(target, { id: 'test.short', sdk: archive, ui: archive });
+    const pkg = await readJson(path.join(target, 'package.json'));
+    assert.match(pkg.dependencies['@cluaiz/sdk'], /^file:/);
+    assert.match(pkg.dependencies['@cluaiz/ui'], /^file:/);
+    assert.equal(pkg.dependencies['@cluaiz/extension-sdk'], undefined);
+    assert.equal(pkg.devDependencies['@cluaiz/extension-devkit'], undefined);
+    assert.equal(pkg.scripts.pack, 'cluaiz-extension pack');
+    const main = await fs.readFile(path.join(target, 'src/main.tsx'), 'utf8');
+    const workspace = await fs.readFile(path.join(target, 'src/Workspace.tsx'), 'utf8');
+    assert.match(main, /from '@cluaiz\/sdk'/);
+    assert.match(main, /import\('@cluaiz\/sdk\/preview'\)/);
+    assert.match(main, /@cluaiz\/ui\/styles.css/);
+    assert.match(workspace, /from '@cluaiz\/ui'/);
+    assert.doesNotMatch(main + workspace, /@cluaiz\/extension-/);
+    const before = await fs.readFile(path.join(target, 'package.json'));
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: archive }), { code: 'EEXIST' });
+    assert.deepEqual(await fs.readFile(path.join(target, 'package.json')), before);
+});
+
 test('metadata version and unsupported devkit profiles fail explicitly', async t => {
     const root = await simpleProject(t);
     const pkg = metadata();

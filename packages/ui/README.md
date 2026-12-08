@@ -15,4 +15,9 @@ Engine connection. The package remains private until release checks complete.
 
 ## Pending
 
-Registry release and independent consumer acceptance are tracked in the SDK plan.
+The local tarball includes the App's Apache-2.0 license. A fresh Windows consumer
+installed UI/SDK tarballs offline, passed strict TypeScript and built Button,
+Input, Card, CustomDropdown and shared CSS into an extension artifact. The build
+tool ran from the checkout in that check. The SDK now packages the author command;
+see [SDK author workflow](../sdk/README.md#author-command). Registry release and
+cross-platform acceptance are tracked in the SDK plan.
