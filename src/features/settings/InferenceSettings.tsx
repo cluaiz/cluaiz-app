@@ -17,7 +17,7 @@ export function InferenceSettings() {
         load,
         updateGgufHardware,
         updateGgufSampler,
-        updateGgufUserMoved,
+        updateGgufThinkMode,
         updateOnnxField,
     } = useInferenceStore();
 
@@ -101,7 +101,7 @@ export function InferenceSettings() {
                                 { value: '40', label: '40 Layers' },
                                 { value: '48', label: '48 Layers' }
                             ]}
-                            value={String(ggufConfig.hardware_and_execution.n_gpu_layers)}
+                            value={String(ggufConfig.n_gpu_layers)}
                             onChange={(val) => updateGgufHardware('n_gpu_layers', parseInt(val, 10))}
                         />
                         <SettingItem
@@ -117,15 +117,15 @@ export function InferenceSettings() {
                                 { value: '32768', label: '32,768 Tokens' },
                                 { value: '65536', label: '65,536 Tokens' }
                             ]}
-                            value={String(ggufConfig.hardware_and_execution.n_ctx)}
+                            value={String(ggufConfig.n_ctx)}
                             onChange={(val) => updateGgufHardware('n_ctx', parseInt(val, 10))}
                         />
                         <SettingItem
                             label="No MMAP (no_mmap)"
                             description="Bypasses mmap() file I/O calls. Reads tensor weights directly into physical host RAM."
                             toggle
-                            active={Boolean(ggufConfig.hardware_and_execution.no_mmap)}
-                            onToggle={() => updateGgufHardware('no_mmap', !ggufConfig.hardware_and_execution.no_mmap)}
+                            active={Boolean(ggufConfig.no_mmap)}
+                            onToggle={() => updateGgufHardware('no_mmap', !ggufConfig.no_mmap)}
                         />
                         <SettingItem
                             label="Batch Size (batch_size)"
@@ -139,7 +139,7 @@ export function InferenceSettings() {
                                 { value: '4096', label: '4096' },
                                 { value: '8192', label: '8192' }
                             ]}
-                            value={String(ggufConfig.hardware_and_execution.batch_size ?? 512)}
+                            value={String(ggufConfig.batch_size ?? 512)}
                             onChange={(val) => updateGgufHardware('batch_size', parseInt(val, 10))}
                         />
                         <SettingItem
@@ -152,7 +152,7 @@ export function InferenceSettings() {
                                 { value: '1024', label: '1024' },
                                 { value: '2048', label: '2048' }
                             ]}
-                            value={String(ggufConfig.hardware_and_execution.ubatch_size ?? 512)}
+                            value={String(ggufConfig.ubatch_size ?? 512)}
                             onChange={(val) => updateGgufHardware('ubatch_size', parseInt(val, 10))}
                         />
                     </SettingSection>
@@ -196,12 +196,12 @@ export function InferenceSettings() {
                             label="Think Mode"
                             description="Default for all chats. This is the same setting as Thinking Mode in the chat + menu; changing one changes the other. Auto / On = the model may think and decides itself, Off = no thinking."
                             select={[
-                                { value: 'Auto', label: 'Auto (Default)' },
-                                { value: 'On', label: 'On' },
-                                { value: 'Off', label: 'Off' }
+                                { value: 'auto', label: 'Auto (Default)' },
+                                { value: 'on', label: 'On' },
+                                { value: 'off', label: 'Off' }
                             ]}
-                            value={ggufConfig.user_moved_flags.think_mode || 'Auto'}
-                            onChange={(val) => updateGgufUserMoved('think_mode', val)}
+                            value={ggufConfig.think_mode || 'auto'}
+                            onChange={(val) => updateGgufThinkMode('think_mode', val as 'auto' | 'on' | 'off')}
                         />
                     </SettingSection>
                 </>

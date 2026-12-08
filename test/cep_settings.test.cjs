@@ -81,7 +81,7 @@ test('configuration sections keep saved null/zero/false values and reject missin
 });
 
 test('partial GGUF sampler changes retain other samplers and return acknowledged sections',async()=>{
-    const gguf={hardware_and_execution:{n_ctx:0,n_gpu_layers:-1},samplers:{temp:null,top_k:31,seed:0},user_moved_flags:{think_mode:'Auto'}};
+    const gguf={n_ctx:0,n_gpu_layers:-1,samplers:{temp:null,top_k:31,seed:0},think_mode:'auto'};
     const onnx={n_gpu_layers:0,intra_op_num_threads:2};
     const h=settingsHarness((url,body)=>{
         const section=body.params.section;
@@ -122,7 +122,7 @@ test('optimization store uses saved values and rolls back only its failed draft'
 
 test('inference store accepts saved defaults and a late save does not overwrite a newer draft',async()=>{
     let resolveSave;
-    const saved={hardware_and_execution:{n_ctx:2048},samplers:{temp:null},user_moved_flags:{think_mode:'Auto'}};
+    const saved={n_ctx:2048,samplers:{temp:null},think_mode:'auto'};
     const h=settingsHarness((url,body)=>body.method==='config.get'?result(body,{[body.params.section]:saved}):
         new Promise(resolve=>{resolveSave=()=>resolve(result(body,{gguf:saved}));}));
     const store=load('src/api/engine/inference/inference.store.ts',{
@@ -130,13 +130,13 @@ test('inference store accepts saved defaults and a late save does not overwrite 
         '../../../components/ui/toast':{toast},
     }).useInferenceStore;
     await store.getState().load();
-    const next={...saved,hardware_and_execution:{n_ctx:1024}};
+    const next={...saved,n_ctx:1024};
     const saving=store.getState().saveGguf(next);
     await new Promise(resolve=>setImmediate(resolve));resolveSave();await saving;
-    assert.equal(store.getState().gguf.hardware_and_execution.n_ctx,2048);
+    assert.equal(store.getState().gguf.n_ctx,2048);
     const second=store.getState().saveGguf(next);
     await new Promise(resolve=>setImmediate(resolve));
-    const later={...saved,hardware_and_execution:{n_ctx:4096}};store.setState({gguf:later});
+    const later={...saved,n_ctx:4096};store.setState({gguf:later});
     resolveSave();await second;assert.equal(store.getState().gguf,later);
 });
 
@@ -156,13 +156,13 @@ test('storage cleanup reports actual counts and refreshes remaining usage instea
 
 test('saved KV settings and usage are joined; deletion uses CEP chat ids without URL rewriting',async()=>{
     const settings={enabled:true,max_disk_gb:4,max_age_days:30};
-    const usage={directory:'fixture-cache',bytes:15,chats:[]};
+    const usage={directory:'fixture-cache',bytes:15,sessions:[]};
     const h=settingsHarness((url,body)=>result(body,body.method==='kv.status'?usage:
-        body.method==='kv.delete'?{chat_id:body.params.chat_id,deleted:true}:
+        body.method==='kv.delete'?{session_id:body.params.session_id,deleted:true}:
         body.method==='kv.clear'?{deleted:2}:{kv:settings}));
     const status=await h.chatMemoryApi.getStatus();assert.equal(status.settings,settings);assert.equal(status.bytes,15);
     assert.equal((await h.chatMemoryApi.updateSettings({enabled:false})).settings,settings);
-    const id='chat with/slash & text';assert.equal((await h.chatMemoryApi.deleteChat(id)).chat_id,id);
+    const id='chat with/slash & text';assert.equal((await h.chatMemoryApi.deleteSessionCache(id)).session_id,id);
     assert.equal((await h.chatMemoryApi.clear()).deleted,2);
     assert.ok(h.requests.every(request=>request.url==='/v1/cep'));
     const bad=settingsHarness((url,body)=>result(body,body.method==='kv.status'?{}:{kv:settings}));
@@ -184,6 +184,7 @@ test('the existing Engine settings screen marks unsupported Brain Mode disabled'
         './ModelInfoCard':{ModelInfoCard:empty},'./ModelInspectorModal':{ModelInspectorModal:empty},
         './TtsVoiceSelector':{TtsVoiceSelector:empty},'./SttLanguageSelector':{SttLanguageSelector:empty},
         './EngineMaintenance':{LoadHistorySection:empty,TasksSection:empty,UpdateCheckSection:empty},
+        './EngineContractSettings':{EngineContractSettings:empty},
         '../../components/animate-ui/icons':{Icons:require('lucide-react')},
         '../../components/ui/dropdown/CustomDropdown':{CustomDropdown:empty},'lucide-react':require('lucide-react'),
     });
@@ -208,4 +209,24 @@ test('a failed debounced settings save restores the last acknowledged value',asy
     while(store.getState().status!=='error'&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));
     assert.equal(store.getState().status,'error');
     assert.equal(store.getState().onnx.intra_op_num_threads,2);
+});
+
+
+test('GGUF granular edits send flat fields and retain sampler and zero/false values',async()=>{
+    const gguf={n_gpu_layers:-1,n_ctx:2048,no_mmap:false,batch_size:512,ubatch_size:128,think_mode:'auto',samplers:{temp:0,top_k:31}};
+    const h=settingsHarness((url,body)=>result(body,{[body.params.section]:body.method==='config.set'?body.params.patch:gguf}));
+    const store=load('src/api/engine/inference/inference.store.ts',{
+        zustand:require('zustand'),'./inference.api':h,'../../client/errors':h.errors,
+        '../../../components/ui/toast':{toast},
+    }).useInferenceStore;
+    await store.getState().load();
+    store.getState().updateGgufHardware('n_gpu_layers',0);
+    store.getState().updateGgufHardware('no_mmap',false);
+    store.getState().updateGgufThinkMode('think_mode','off');
+    await new Promise(resolve=>setTimeout(resolve,450));
+    const patch=h.requests.find(r=>r.body.method==='config.set').body.params.patch;
+    assert.equal(patch.n_gpu_layers,0);assert.equal(patch.no_mmap,false);
+    assert.equal(patch.think_mode,'off');assert.equal(patch.n_ctx,2048);
+    assert.equal(patch.samplers.temp,0);assert.equal(patch.samplers.top_k,31);
+    assert.deepEqual(Object.keys(patch).sort(),Object.keys(gguf).sort());
 });

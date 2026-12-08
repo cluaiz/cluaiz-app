@@ -7,8 +7,6 @@ import type {
   GgufConfig,
   OnnxConfig,
   GgufSamplers,
-  GgufHardwareExecution,
-  UserMovedFlags,
 } from './inference.types';
 
 interface InferenceState {
@@ -25,8 +23,8 @@ interface InferenceState {
 
   // Granular update actions with debounce
   updateGgufSampler: <K extends keyof GgufSamplers>(key: K, value: GgufSamplers[K]) => void;
-  updateGgufHardware: <K extends keyof GgufHardwareExecution>(key: K, value: GgufHardwareExecution[K]) => void;
-  updateGgufUserMoved: <K extends keyof UserMovedFlags>(key: K, value: UserMovedFlags[K]) => void;
+  updateGgufHardware: <K extends keyof Omit<GgufConfig, 'samplers' | 'think_mode'>>(key: K, value: GgufConfig[K]) => void;
+  updateGgufThinkMode: (key: 'think_mode', value: GgufConfig['think_mode']) => void;
 
   updateOnnxField: <K extends keyof OnnxConfig>(key: K, value: OnnxConfig[K]) => void;
 }
@@ -125,10 +123,7 @@ export const useInferenceStore = create<InferenceState>((set, get) => ({
 
     const next: GgufConfig = {
       ...current,
-      hardware_and_execution: {
-        ...current.hardware_and_execution,
-        [key]: value,
-      },
+      [key]: value,
     };
 
     set({ gguf: next });
@@ -139,16 +134,13 @@ export const useInferenceStore = create<InferenceState>((set, get) => ({
     }, 300);
   },
 
-  updateGgufUserMoved: (key, value) => {
+  updateGgufThinkMode: (key, value) => {
     const current = get().gguf;
     if (!current) return;
 
     const next: GgufConfig = {
       ...current,
-      user_moved_flags: {
-        ...current.user_moved_flags,
-        [key]: value,
-      },
+      [key]: value,
     };
 
     set({ gguf: next });

@@ -4,16 +4,6 @@
  * get/update_onnx_config); every field is stored in settings.json.
  */
 
-/** llama.cpp meanings: n_gpu_layers -1 = Auto, n_ctx 0 = Auto / -1 = Max / N tokens.
- *  null = automatic (engine default); a null sent back leaves the setting as it is. */
-export interface GgufHardwareExecution {
-  n_gpu_layers: number;
-  n_ctx: number;
-  no_mmap: boolean | null;
-  batch_size: number | null;
-  ubatch_size: number | null;
-}
-
 /** null = not set: the model's own default (then llama.cpp's) */
 export interface GgufSamplers {
   temp: number | null;
@@ -26,14 +16,16 @@ export interface GgufSamplers {
   seed?: number | null;
 }
 
-export interface UserMovedFlags {
-  think_mode: 'Auto' | 'On' | 'Off' | string;
-}
-
+/** llama.cpp meanings: n_gpu_layers -1 = Auto, n_ctx 0 = Auto / -1 = Max / N tokens.
+ *  null = automatic (engine default); a null sent back leaves the setting as it is. */
 export interface GgufMetadataHeaders {
-  hardware_and_execution: GgufHardwareExecution;
+  n_gpu_layers: number;
+  n_ctx: number;
+  no_mmap: boolean | null;
+  batch_size: number | null;
+  ubatch_size: number | null;
+  think_mode: 'auto' | 'on' | 'off';
   samplers: GgufSamplers;
-  user_moved_flags: UserMovedFlags;
 }
 
 export type GgufConfig = GgufMetadataHeaders;
