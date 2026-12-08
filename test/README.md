@@ -1,5 +1,34 @@
 # Chat attachment regression tests
 
+## SDK consumer and platform checks
+
+Run `npm run build:extensions`, then `npm run test:sdk-consumer`. The consumer is
+created outside the checkout, installs SDK/UI tarballs without changing generated
+dependencies, and runs the installed CLI, strict declarations, check/build/pack
+and standalone-endpoint refusal. No private Cluaiz package dependency is installed.
+Add `-- --browser` after installing Python Playwright 1.58.0 and its Chromium.
+`SDK_TEST_PYTHON` selects the Python executable; `SDK_BROWSER_CHANNEL=chrome` uses
+an existing Chrome install instead of Playwright Chromium.
+
+The browser checks real preview theme changes and App package review/install/open
+with working controls. It allows HTTP only to its two ephemeral loopback servers;
+Engine tests are separate. This is web App acceptance, not a native credential-store
+or Tauri certification. It does not claim universal network isolation.
+
+`sdk_test_process.mjs` owns command deadlines and failure logs. Its regression
+suite, `node --test test/sdk_test_process.test.mjs`, checks error output, a live-root
+timeout, a parent that exits before its piped child and bounded output failure. Test cleanup validates the
+owned temporary root. Results, logs and screenshots are under
+`node_modules/.cache/cluaiz-tests/sdk-consumer/<run>/`; temporary dependencies are
+removed. Re-run from npm so the actual npm CLI path is available.
+
+`.github/workflows/sdk-check.yml` defines macOS Node 20.19.0/24 checks on reviewed
+`sdk-check/**` branch pushes, pull requests or manual dispatch. It uploads only
+JSON/log/screenshot proof and has no publish/release step. Linux uses the same
+commands on the approved Google CPU VM. A workflow file is not evidence that its
+remote jobs passed; record each actual run before claiming platform acceptance.
+
+
 ## Toolkit / component reference
 
 Build private packages with npm run build:extensions, then run

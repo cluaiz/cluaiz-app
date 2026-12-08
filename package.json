@@ -18,6 +18,7 @@
     "test:api-docs": "node --test test/api_docs.test.mjs test/api_explorer.test.cjs",
     "build:extensions": "node scripts/build-extension-packages.mjs",
     "test:extensions": "node --test test/extension_devkit.test.mjs",
+    "test:sdk-consumer": "node test/sdk_consumer_acceptance.mjs",
     "test:component-reference": "node test/component_reference.mjs",
     "test:extension-artifact": "node test/build_extension_runtime_artifact.mjs",
     "test:extension-runtime": "node test/extension_runtime_acceptance.mjs",
