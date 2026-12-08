@@ -35,11 +35,21 @@ test('speech and transcription adapters forward the explicit token through nativ
   '../../client/transport':{engineFetch:async(url,init,token)=>{calls.push({init,token});return response();}},
   './audio.endpoints':{AUDIO_ENDPOINTS:{SPEECH:'/speech',TRANSCRIPTIONS:'/transcribe'}},
   '../../../utils/mimeSniffer':{base64ToBlob:()=>new Blob(),sniffMimeType:()=> 'audio/wav'},
-  './speechRequest':{requestSpeech:async(url,init,token)=>{calls.push({init,token});return new Response(new Blob(['audio']),{headers:{'content-type':'audio/wav'}});}},
+  './speechRequest':{requestSpeech:async(url,init,token)=>{calls.push({init,token});return init.headers.Accept==='text/event-stream'
+   ? new Response('data: {"status":"done","result":{"output":{"audio_data":"YQ=="}}}\n')
+   : new Response(new Blob(['audio']),{headers:{'content-type':'audio/wav'}});}},
   './audioCatalog':{},
- },{Response,FormData});
- await audioApi.speech({input:'text'},undefined,'extension-test');
+  './speechPayload':load('src/api/engine/audio/speechPayload.ts',{}),
+ },{Response,FormData,TextDecoder});
+ await audioApi.speech({input:'text',response_format:'wav'},undefined,'extension-test');
+ assert.equal('response_format' in JSON.parse(calls[0].init.body),false);
+ await assert.rejects(audioApi.speech({input:'text',response_format:'mp3'},undefined,'extension-test'),/produces WAV/);
  await audioApi.transcriptions({file:'data:audio/wav;base64,AA=='},undefined,'extension-test');
  assert.equal(calls.length,2);
  for(const call of calls){assert.equal(call.token,'extension-test');assert.equal(call.init.headers.Authorization,'Bearer extension-test');}
+ await audioApi.speechStream({input:'text',response_format:'wav'},()=>{});
+ const streamed=JSON.parse(calls.at(-1).init.body);
+ assert.equal(streamed.stream,true);assert.equal('response_format' in streamed,false);
+ await assert.rejects(audioApi.speechStream({input:'text',response_format:'mp3'},()=>{}),/produces WAV/);
+ assert.equal(calls.length,3);
 });

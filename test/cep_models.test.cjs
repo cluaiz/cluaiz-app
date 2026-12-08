@@ -114,6 +114,7 @@ function speechHarness(handler){
         '../../client':{client:h.client},'../../client/transport':{engineFetch:unexpected},
         './audio.endpoints':{AUDIO_ENDPOINTS:{}},'../../../utils/mimeSniffer':{base64ToBlob:unexpected,sniffMimeType:unexpected},
         './speechRequest':{requestSpeech:unexpected},'./audioCatalog':catalog,
+        './speechPayload':load('src/api/engine/audio/speechPayload.ts',{}),
     });
     return {...h,...audio};
 }

@@ -70,7 +70,7 @@ export interface SpeechRequest {
   input: string;
   voice?: string;
   language?: string;
-  response_format?: 'mp3' | 'opus' | 'aac' | 'flac' | 'wav' | 'pcm';
+  response_format?: 'wav';
   speed?: number;
   stream?: boolean;
   keep_alive?: number;

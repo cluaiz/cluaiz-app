@@ -3,6 +3,7 @@ import { engineFetch } from '../../client/transport';
 import { AUDIO_ENDPOINTS } from './audio.endpoints';
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
 import { requestSpeech } from './speechRequest';
+import { speechPayload } from './speechPayload';
 import { ApiError, retryAfterSeconds } from '../../client/errors';
 import { getVoiceCatalog, getSttLanguages } from './audioCatalog';
 import type {
@@ -50,7 +51,7 @@ export const audioApi = {
     const res = await requestSpeech(`${client.getBaseUrl()}${AUDIO_ENDPOINTS.SPEECH}`, {
       method: 'POST',
       headers: { ...authHeaders(true), Accept: 'text/event-stream' },
-      body: JSON.stringify({ ...payload, stream: true }),
+      body: JSON.stringify({ ...speechPayload(payload), stream: true }),
       signal,
     });
     if (!res.ok || !res.body) {
@@ -109,7 +110,7 @@ export const audioApi = {
     const res = await requestSpeech(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload),
+      body: JSON.stringify(speechPayload(payload)),
       signal,
     }, authToken);
     if (res.status === 429) throw new ApiError('Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));

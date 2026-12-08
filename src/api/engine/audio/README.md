@@ -5,6 +5,11 @@ after the AbortSignal. Installed extension adapters supply it per request; the
 default App caller remains unchanged. Scoped speech returns admission refusals
 without the normal speech retry loop. A 429 carries Retry-After through `ApiError`.
 
+`speechPayload.ts` maps the App's optional WAV selector to the existing Engine
+speech DTO. Engine does not accept `response_format`, so both whole and streamed
+speech omit that field. A different format fails before IO instead of returning
+WAV bytes under an incorrect format request. `SpeechRequest` exposes WAV only.
+
 `audioApi.voiceCatalog/voices/languages` serve the normal voice/language settings
 and API Explorer. Their shared owner, `audioCatalog.ts`, calls the existing
 authenticated CEP client; no browser URL/query construction is needed in UI.
