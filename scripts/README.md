@@ -30,6 +30,16 @@ implementation imports. It writes only package `dist` files. It does not publish
 the Engine or enable external execution. Compiler errors are fatal; generated
 files are ignored by Git and must not be hand-maintained as another source owner.
 
+The short `packages/ui/dist` and `packages/sdk/dist` directories are replaced on
+each build so removed entry points cannot remain in a later tarball. Cleanup
+rejects linked package/output directories or a different canonical path. Keep
+source files outside `dist`; a failed build must be rerun before packing.
+
+The SDK output also bundles the existing devkit CLI and validators into
+`dist/cli.mjs`. Node built-ins, TypeScript and Vite stay external; the SDK manifest
+declares the latter dependencies and its command. Preview JavaScript is reused
+from the devkit build, and its declaration points at the short SDK package.
+
 The UI entry re-exports existing Button/Input/Card, Badge, Tag, ToggleSwitch,
 AlertBanner, CustomDropdown and Tooltip implementations. Its Tailwind source
 list includes those owners and Input used by the dropdown, while shared tokens
