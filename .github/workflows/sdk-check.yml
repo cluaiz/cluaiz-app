@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 25
     env:
       SDK_APP_TEST_ROUTE: /toolkit?section=extensions
+      SDK_TEST_PROCESS_EVIDENCE: node_modules/.cache/cluaiz-tests/sdk-consumer/process-tests
     strategy:
       fail-fast: false
       matrix:

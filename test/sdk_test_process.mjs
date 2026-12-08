@@ -10,7 +10,7 @@ export function testProcess(binary, args, { cwd, env, log, timeout = 180000 }) {
         const started = new Date().toISOString();
         const child = spawn(binary, args, { cwd, env, windowsHide: true, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
         const stdout = [], stderr = [];
-        let bytes = 0, failure, stopping, exited, exitTimer;
+        let bytes = 0, failure, cleanupFailure, stopping, exited, exitTimer;
         const windowsChildren = async () => {
             const script = "$ErrorActionPreference='Stop'; $parentId=[uint32]$env:SDK_TEST_PARENT; $start=[datetime]::Parse($env:SDK_TEST_START).ToUniversalTime(); $end=[datetime]::Parse($env:SDK_TEST_END).ToUniversalTime(); Get-CimInstance Win32_Process -Filter ('ParentProcessId = ' + $parentId) | Where-Object { $_.CreationDate.ToUniversalTime() -ge $start -and $_.CreationDate.ToUniversalTime() -le $end } | ForEach-Object { & taskkill.exe /PID ([string]$_.ProcessId) /T /F | Out-Null }";
             await execute('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
@@ -33,7 +33,7 @@ export function testProcess(binary, args, { cwd, env, log, timeout = 180000 }) {
                 }
                 else { try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; } }
             })();
-            stopping.catch(error => { failure = error; });
+            stopping.catch(error => { cleanupFailure = error; });
         }
         function capture(target, chunk) {
             bytes += chunk.length;
@@ -54,14 +54,15 @@ export function testProcess(binary, args, { cwd, env, log, timeout = 180000 }) {
             clearTimeout(timer);
             clearTimeout(exitTimer);
             try {
-                await stopping;
+                try { await stopping; } catch (error) { cleanupFailure = error; }
                 // Remove any ordinary descendants left after an unexpected POSIX exit.
                 if (process.platform !== 'win32' && child.pid) {
-                    try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+                    try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') cleanupFailure = error; }
                 }
                 const text = Buffer.concat(stdout).toString();
-                await fs.writeFile(log, text + Buffer.concat(stderr).toString() + (failure ? '\n' + failure.message : ''));
-                if (failure || code !== 0) throw Error(`Test command failed (${code}); see ${log}`, { cause: failure });
+                const diagnostic = error => error ? '\n' + JSON.stringify({ message: error.message, code: error.code, syscall: error.syscall }) : '';
+                await fs.writeFile(log, text + Buffer.concat(stderr).toString() + diagnostic(failure) + diagnostic(cleanupFailure));
+                if (failure || cleanupFailure || code !== 0) throw Error(`Test command failed (${code}); see ${log}`, { cause: failure ?? cleanupFailure });
                 resolve(text);
             } catch (error) { reject(error); }
         });

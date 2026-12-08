@@ -5,18 +5,29 @@ import path from 'node:path';
 import os from 'node:os';
 import { testProcess } from './sdk_test_process.mjs';
 
+function keepFailureLog(t, log) {
+    t.after(async () => {
+        try {
+            if (process.env.SDK_TEST_PROCESS_EVIDENCE) {
+                await fs.mkdir(process.env.SDK_TEST_PROCESS_EVIDENCE, { recursive: true });
+                await fs.copyFile(log, path.join(process.env.SDK_TEST_PROCESS_EVIDENCE, path.basename(log)));
+            }
+        } finally { await fs.rm(path.dirname(log), { recursive: true, force: true }); }
+    });
+}
+
 test('test-command failure retains its error output', async t => {
     const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'cluaiz-sdk-process-'));
-    t.after(() => fs.rm(root, { recursive: true, force: true }));
     const log = path.join(root, 'failure.log');
+    keepFailureLog(t, log);
     await assert.rejects(testProcess(process.execPath, ['-e', "console.error('controlled rejection');process.exit(7)"], { cwd: root, env: process.env, log }));
     assert.match(await fs.readFile(log, 'utf8'), /controlled rejection/);
 });
 
 test('timeout stops the owned parent and its running child', async t => {
     const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'cluaiz-sdk-process-'));
-    t.after(() => fs.rm(root, { recursive: true, force: true }));
     const log = path.join(root, 'timeout.log');
+    keepFailureLog(t, log);
     const source = "const {spawn}=require('node:child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});console.log(JSON.stringify({parent:process.pid,child:c.pid}));setInterval(()=>{},1000);";
     await assert.rejects(testProcess(process.execPath, ['-e', source], { cwd: root, env: process.env, log, timeout: 2000 }));
     const output = await fs.readFile(log, 'utf8');
@@ -35,8 +46,8 @@ test('timeout stops the owned parent and its running child', async t => {
 
 test('an already exited parent does not leave its piped child running', async t => {
     const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'cluaiz-sdk-process-'));
-    t.after(() => fs.rm(root, { recursive: true, force: true }));
     const log = path.join(root, 'early-exit.log');
+    keepFailureLog(t, log);
     const source = "const {spawn}=require('node:child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:['ignore','inherit','inherit']});console.log(JSON.stringify({child:c.pid}));process.exit(7);";
     await assert.rejects(testProcess(process.execPath, ['-e', source], { cwd: root, env: process.env, log, timeout: 20000 }));
     const { child } = JSON.parse((await fs.readFile(log, 'utf8')).split('\n')[0]);
@@ -50,8 +61,8 @@ test('an already exited parent does not leave its piped child running', async t 
 
 test('output overflow is bounded and stops its owned child', async t => {
     const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'cluaiz-sdk-process-'));
-    t.after(() => fs.rm(root, { recursive: true, force: true }));
     const log = path.join(root, 'overflow.log');
+    keepFailureLog(t, log);
     const source = "const {spawn}=require('node:child_process');const c=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:['ignore','inherit','inherit']});console.log(JSON.stringify({child:c.pid}));process.stdout.write('x'.repeat(9*1024*1024),()=>process.exit(7));";
     await assert.rejects(testProcess(process.execPath, ['-e', source], { cwd: root, env: process.env, log, timeout: 20000 }));
     const output = await fs.readFile(log, 'utf8');
@@ -64,4 +75,19 @@ test('output overflow is bounded and stops its owned child', async t => {
         catch (error) { assert.equal(error.code, 'ESRCH'); live = false; }
     }
     assert.equal(live, false, 'Owned descendant survived bounded output failure');
+});
+
+if (process.platform !== 'win32') test('cleanup syscall errors are logged before rejecting', async t => {
+    const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'cluaiz-sdk-process-'));
+    const log = path.join(root, 'cleanup-error.log');
+    keepFailureLog(t, log);
+    const kill = process.kill;
+    process.kill = (pid, signal) => {
+        if (pid < 0) throw Object.assign(Error('controlled group cleanup failure'), { code: 'EACCES' });
+        return kill(pid, signal);
+    };
+    try {
+        await assert.rejects(testProcess(process.execPath, ['-e', "console.log('completed fixture')"], { cwd: root, env: process.env, log }));
+    } finally { process.kill = kill; }
+    assert.match(await fs.readFile(log, 'utf8'), /controlled group cleanup failure/);
 });
