@@ -1,5 +1,9 @@
 # App core and desktop lifetime
 
+Native status and Show look up the main `Window`, because installing an extension
+child WebView means Tauri no longer classifies main as a single `WebviewWindow`.
+The main-only command/caller checks and close-to-tray policy stay unchanged.
+
 - **Purpose:** shared App entry infrastructure: routes, theme, existing Engine
   connection helpers and desktop window lifetime. Domain APIs and extension jobs
   retain their existing owners.

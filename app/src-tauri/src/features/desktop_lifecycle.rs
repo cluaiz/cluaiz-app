@@ -61,7 +61,8 @@ mod desktop {
     fn status(app: &tauri::AppHandle) -> Result<DesktopStatus, String> {
         let state = app.state::<DesktopLifecycle>();
         let main = app
-            .get_webview_window(HOST_VIEW)
+            // A main window with extension child webviews is not a WebviewWindow.
+            .get_window(HOST_VIEW)
             .ok_or("Main window is unavailable")?;
         let error = state
             .error
@@ -78,7 +79,7 @@ mod desktop {
     }
     pub fn show_main(app: &tauri::AppHandle) -> Result<(), String> {
         let main = app
-            .get_webview_window(HOST_VIEW)
+            .get_window(HOST_VIEW)
             .ok_or("Main window is unavailable")?;
         main.show()
             .and_then(|_| main.unminimize())
