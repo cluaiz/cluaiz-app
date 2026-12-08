@@ -44,6 +44,7 @@ try:
         if os.environ.get('SDK_BROWSER_CHANNEL'): options['channel'] = os.environ['SDK_BROWSER_CHANNEL']
         browser = pw.chromium.launch(**options)
         context = browser.new_context()
+        context.add_init_script("if(window.top===window)localStorage.setItem('cluaiz_connection_fallback',JSON.stringify({protocol:'http',host:'127.0.0.1',port:8011}));")
         allowed = {f'http://127.0.0.1:{port}' for port in (preview_port, app_port)}
         def route_request(route):
             from urllib.parse import urlsplit
