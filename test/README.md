@@ -23,7 +23,7 @@ owned temporary root. Results, logs and screenshots are under
 removed. Re-run from npm so the actual npm CLI path is available.
 
 `.github/workflows/sdk-check.yml` defines macOS Node 20.19.0/24 checks on reviewed
-`sdk-check/**` branch pushes, pull requests or manual dispatch. It uploads only
+`sdk-check/**` branch pushes or manual dispatch. It uploads only
 JSON/log/screenshot proof and has no publish/release step. Linux uses the same
 commands on the approved Google CPU VM. A workflow file is not evidence that its
 remote jobs passed; record each actual run before claiming platform acceptance.

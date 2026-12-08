@@ -55,10 +55,8 @@ export function testProcess(binary, args, { cwd, env, log, timeout = 180000 }) {
             clearTimeout(exitTimer);
             try {
                 try { await stopping; } catch (error) { cleanupFailure = error; }
-                // Remove any ordinary descendants left after an unexpected POSIX exit.
-                if (process.platform !== 'win32' && child.pid) {
-                    try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { if (error.code !== 'ESRCH') cleanupFailure = error; }
-                }
+                // exit/timeout already starts the owned group cleanup. Killing its
+                // numeric id again after close can target a retired group on macOS.
                 const text = Buffer.concat(stdout).toString();
                 const diagnostic = error => error ? '\n' + JSON.stringify({ message: error.message, code: error.code, syscall: error.syscall }) : '';
                 await fs.writeFile(log, text + Buffer.concat(stderr).toString() + diagnostic(failure) + diagnostic(cleanupFailure));

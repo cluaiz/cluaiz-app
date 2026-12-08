@@ -91,3 +91,16 @@ if (process.platform !== 'win32') test('cleanup syscall errors are logged before
     } finally { process.kill = kill; }
     assert.match(await fs.readFile(log, 'utf8'), /controlled group cleanup failure/);
 });
+
+if (process.platform !== 'win32') test('an exited POSIX process group is cleaned only once', async t => {
+    const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'cluaiz-sdk-process-'));
+    const log = path.join(root, 'single-cleanup.log');
+    keepFailureLog(t, log);
+    const kill = process.kill;
+    let groups = 0;
+    process.kill = (pid, signal) => { if (pid < 0) groups++; return kill(pid, signal); };
+    try {
+        await assert.rejects(testProcess(process.execPath, ['-e', "console.log('exiting');process.exit(7)"], { cwd: root, env: process.env, log }));
+    } finally { process.kill = kill; }
+    assert.equal(groups, 1);
+});
