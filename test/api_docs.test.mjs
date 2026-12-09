@@ -5,27 +5,85 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildCatalog, readPage, examplesFromBody, syncApiDocs } from '../scripts/sync-api-docs.mjs';
 
+const shortReferences = new Set(JSON.parse(await readFile(new URL('./fixtures/short-api-references.json', import.meta.url), 'utf8')));
+const undescribedSourceParams = new Set(['embeddings.get.session_id', 'embeddings.put_document.session_id',
+    'embeddings.remove_document.ref', 'embeddings.remove_document.session_id', 'agents.set.role', 'agents.set.skills']);
+function described(param, path) {
+    assert.equal(typeof param.desc, 'string', `${path}.${param.name} needs a description field`);
+    if (undescribedSourceParams.has(`${path}.${param.name}`)) return;
+    assert.ok(param.desc?.trim(), `${path}.${param.name} needs a description`);
+}
+function referenceFormat(endpoint) {
+    if (shortReferences.has(endpoint.path)) return;
+    assert.ok(endpoint.docs_content.includes('## Parameters, defaults and value effects'), `${endpoint.path}: detailed reference required`);
+}
+
+test('Engine documentation exceptions only shrink and must still be needed', async () => {
+    assert.ok(shortReferences.size <= 55, 'Short reference exceptions grew');
+    assert.ok(undescribedSourceParams.size <= 6, 'Blank description exceptions grew');
+    const endpoints = (await buildCatalog()).flatMap(group => group.endpoints);
+    const cep = new Map(endpoints.filter(endpoint => endpoint.transport_path).map(endpoint => [endpoint.path, endpoint]));
+    for (const method of shortReferences) {
+        const endpoint = cep.get(method);
+        assert.ok(endpoint, `Remove obsolete short reference exception: ${method}`);
+        assert.ok(!endpoint.docs_content.includes('## Parameters, defaults and value effects'),
+            `Remove expanded reference from the short list: ${method}`);
+    }
+    const params = new Map();
+    function collect(fields, path) {
+        for (const field of fields) {
+            const key = `${path}.${field.name}`;
+            params.set(key, field);
+            if (field.fields) collect(field.fields, key);
+        }
+    }
+    for (const endpoint of endpoints) collect(endpoint.params, endpoint.path);
+    for (const key of undescribedSourceParams) {
+        assert.equal(params.get(key)?.desc?.trim(), '', `Remove resolved description exception: ${key}`);
+    }
+});
+
+test('documentation guards reject empty descriptions and shortened detailed references', () => {
+    assert.throws(() => described({ name: 'new', desc: '' }, 'test.read'), /needs a description/);
+    assert.throws(() => referenceFormat({ path: 'models.list', docs_content: '# models.list' }), /detailed reference required/);
+});
+
 test('CEP methods and dedicated HTTP pages produce unique documented requests', async () => {
     const catalog = await buildCatalog();
     const endpoints = catalog.flatMap(group => group.endpoints);
     const discovery = JSON.parse(await readFile(new URL('../../cluaiz/docs/api/cep/openrpc.json', import.meta.url), 'utf8'));
     // Automation methods share /v1/cep but are not Engine methods, so they are not in openrpc.json.
     const automation = catalog.filter(group => group.category === 'automation').flatMap(group => group.endpoints);
-    // Ten dedicated HTTP pages: chat, speech, transcription, embeddings, ingest, pull, show, models, delete, health
-    assert.equal(endpoints.length, discovery.methods.length + automation.length + 10);
+    {
+        const endpoints = catalog.flatMap(group => group.endpoints).filter(endpoint => endpoint.path !== '/metrics');
+        assert.equal(endpoints.length, discovery.methods.length + automation.length + 10);
+    }
+    const http = endpoints.filter(endpoint => !endpoint.transport_path);
+    assert.deepEqual(http.map(endpoint => `${endpoint.method} ${endpoint.path}`).sort(), [
+        'POST /v1/chat/completions', 'POST /v1/audio/speech', 'POST /v1/audio/transcriptions',
+        'POST /v1/embeddings', 'POST /v1/ingest', 'DELETE /api/delete', 'POST /api/pull',
+        'POST /api/show', 'GET /v1/models', 'GET /health', 'GET /metrics',
+    ].sort());
+    assert.ok(http.some(endpoint => endpoint.path === '/metrics' && endpoint.response.startsWith('# HELP')));
+    for (const method of ['search', 'get', 'status', 'reindex', 'put_document', 'remove_document']) {
+        assert.ok(endpoints.some(endpoint => endpoint.path === `embeddings.${method}`));
+    }
+    assert.ok(endpoints.some(endpoint => endpoint.path === 'usage.get'));
+    assert.ok(endpoints.some(endpoint => endpoint.path === 'system.backup'));
     assert.equal(endpoints.filter(endpoint => endpoint.transport_path).length, discovery.methods.length + automation.length);
     assert.equal(new Set(endpoints.map(endpoint => `${endpoint.method} ${endpoint.path}`)).size, endpoints.length);
     assert.equal(new Set(catalog.map(group => group.category)).size, automation.length ? 6 : 5);
-    const described = (params, path) => {
+    const validParams = (params, path) => {
         for (const param of params) {
-            assert.ok(param.desc?.trim(), `${path}.${param.name} needs a description`);
-            if (param.fields) described(param.fields, `${path}.${param.name}`);
+            assert.ok(param.name && param.type, `${path} needs a named, typed parameter`);
+            described(param, path);
+            if (param.fields) validParams(param.fields, `${path}.${param.name}`);
         }
     };
     for (const endpoint of endpoints) {
         assert.ok(endpoint.docs_content.trim().startsWith('#'));
         assert.ok(Array.isArray(endpoint.params));
-        described(endpoint.params, endpoint.path);
+        validParams(endpoint.params, endpoint.path);
         for (const example of endpoint.payload_examples) {
             const request = JSON.parse(example.payload);
             if (endpoint.transport_path) {
@@ -80,8 +138,8 @@ test('every CEP method reaches the App with a detailed reference, diagram and bo
     const catalog = await buildCatalog();
     for (const endpoint of catalog.flatMap(group => group.endpoints).filter(endpoint => endpoint.transport_path)) {
         const body = endpoint.docs_content;
-        // The Engine supplies short references for the session storage and project methods.
-        if (/^(orgs\.|users\.|projects\.|storage\.(copy|remove_store|session_config|set_rule|set_store|switch_primary|sync_now|sync_status|test_store)$|fs\.choose_folder$|sessions\.(get_blob|header|list|messages|page|put_blob|put_messages|set_header)$)/.test(endpoint.path)) {
+        referenceFormat(endpoint);
+        if (shortReferences.has(endpoint.path)) {
             assert.ok(body.includes(`# ${endpoint.path}`));
             const request = JSON.parse(endpoint.request_payload);
             assert.equal(request.method, endpoint.path);

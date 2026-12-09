@@ -25,7 +25,8 @@ export function readPage(text, path) {
     if (isCep && (request?.jsonrpc !== '2.0' || request.method !== header.method || !object(request.params))) {
         throw Error(`${path}: CEP example does not match the documented method`);
     }
-    if (header.response != null) JSON.parse(header.response);
+    // CEP replies are JSON. HTTP also documents text and streaming responses.
+    if (header.response != null && isCep) JSON.parse(header.response);
     return { header, request, body: text.slice(match[0].length), isCep };
 }
 
