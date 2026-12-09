@@ -30,6 +30,7 @@ export function formatModelTag(raw?: string): string {
 }
 
 export interface SwipeableChatCardProps {
+    readOnly?: boolean;
     chat: ChatItemCardData;
     isSelected: boolean;
     selectMode: boolean;
@@ -51,6 +52,7 @@ export interface SwipeableChatCardProps {
 }
 
 export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
+    readOnly = false,
     chat,
     isSelected,
     selectMode,
@@ -86,7 +88,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
     }, [isEditing, chat.name]);
 
     const handleSaveTitle = () => {
-        if (onSaveTitle) {
+        if (!readOnly && onSaveTitle) {
             onSaveTitle(editTitle.trim() || chat.name || 'New Chat');
         }
     };
@@ -149,6 +151,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
             className="relative overflow-hidden rounded-xl my-1 select-none bg-transparent"
             {...scrollReveal}
         >
+            {!readOnly && <>
             {/* Left Drawer (Revealed on Right Swipe): Pin / Unpin (Icon Only, Compact 42px, Dim Theme Accent) */}
             <div
                 className={`absolute inset-y-0 left-0 flex items-stretch z-0 transition-opacity duration-150 ${
@@ -211,9 +214,10 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                 </div>
             </div>
 
+            </>}
             {/* Front Card Surface: Pure Neutral Dark, Zero Muddy Yellow, Clean 2px Left Accent Border */}
             <motion.div
-                drag={!selectMode ? 'x' : false}
+                drag={!readOnly && !selectMode ? 'x' : false}
                 dragConstraints={{ left: -80, right: 42 }}
                 dragElastic={0.12}
                 style={{ x }}
@@ -221,7 +225,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                 onDragEnd={handleDragEnd}
                 onClick={handleCardClick}
                 onContextMenu={(e) => {
-                    if (!selectMode && !isOpened && Math.abs(x.get()) < 5) {
+                    if (!readOnly && !selectMode && !isOpened && Math.abs(x.get()) < 5) {
                         e.preventDefault();
                         onContextMenu(e);
                     }
