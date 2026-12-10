@@ -45,6 +45,15 @@ jobs:
       - run: node test/extension_packages.mjs
       - run: node test/extension_packages.mjs --desktop
       - run: npm run test:sdk-consumer -- --browser
+      - name: Keep tested SDK dependencies
+        uses: actions/upload-artifact@v4
+        with:
+          name: cluaiz-sdk-packs-node-${{ matrix.node }}
+          path: |
+            node_modules/.cache/cluaiz-tests/sdk-consumer/**/cluaiz-sdk-*.tgz
+            node_modules/.cache/cluaiz-tests/sdk-consumer/**/cluaiz-ui-*.tgz
+          retention-days: 7
+          if-no-files-found: error
       - name: Keep test proof
         if: always()
         uses: actions/upload-artifact@v4
