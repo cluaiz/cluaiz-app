@@ -6,7 +6,7 @@ const doc: ComponentDoc = {
     id: 'foundations-using-the-sdk',
     title: 'Using the SDK',
     group: 'Foundations',
-    order: 5,
+    order: 8,
     description: 'Install, connect, follow the theme and build an extension screen from SDK parts.',
     importLine: '',
     props: [],
