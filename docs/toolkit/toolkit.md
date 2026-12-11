@@ -1,9 +1,9 @@
-<!-- name: Toolkit: skills, connectors and plugins in the Cluaiz App
-description: How to find, install and use agent skills, MCP connectors and plugins from the Cluaiz Tools registry in the Toolkit of the Cluaiz App. -->
+<!-- name: Models & Tools in the Cluaiz App
+description: Find models, agent skills, MCP connectors and plugins in the Cluaiz App, and open the separate Apps launcher. -->
 
-# Toolkit: skills, connectors and plugins in the Cluaiz App
+# Models & Tools in the Cluaiz App
 
-The **Toolkit** (the box icon in the rail) is where you find and install what the Engine can use:
+Open **Models & Tools** from the box icon in the rail to find models and Engine tools.
 
 | Section | What it holds |
 | --- | --- |
@@ -15,12 +15,16 @@ The **Toolkit** (the box icon in the rail) is where you find and install what th
 Skills, connectors and plugins come from the public [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools)
 registry.
 
-## The Toolkit Hub
+## Browse sections
 
 ![Opening the Toolkit and its hub with the four sections AI Models, Connectors, Agent Skills and Plugins & Tools](../assets/toolkit/toolkit-hub.gif "The Toolkit hub")
 
-**Toolkit Hub** (top left) shows the four sections and how many items each one has. Click a section to open
+**Models & Tools** (top left) shows the four sections and how many items each one has. Click a section to open
 it. Each section has **Browse** (what you can install) and **Installed** (what you have).
+
+The nine-dot **Apps** button below Models & Tools opens **App Store** and **App Studio**.
+App Store opens bundled apps and installs compatible extension packages. App Studio
+contains the SDK reference, devkit build steps, and package import.
 
 ## Agent skills
 

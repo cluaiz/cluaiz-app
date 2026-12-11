@@ -48,7 +48,7 @@ Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?"
 | [Chat](../chat/chat.md) | Model picker (Local and Cloud), sending, the context meter, thinking, attachments, @ tools, approvals, chat settings, memory, pin, archive, delete, search, private chat, unloading |
 | [Models](../models/models.md) | The model catalogue, installed models, cloud providers, which model does which job |
 | [Install a model](../models/install-a-model.md) | Step by step: pick a family, a model and a package, download it, then use it in a chat |
-| [Toolkit](../toolkit/toolkit.md) | Agent skills, connectors (MCP) and plugins: find, install, use |
+| [Models & Tools](../toolkit/toolkit.md) | Models, agent skills, connectors (MCP), plugins, and the Apps launcher |
 | [APIs explorer](../apis/apis.md) | The map of the Engine's APIs, sending a real request, documentation and code snippets |
 | [Library](../library/library.md) | Files and images from your chats |
 | [Settings](../settings/overview.md) | One page per Settings tab: General, Chats & History, Engine & Models, Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
