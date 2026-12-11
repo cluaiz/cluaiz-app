@@ -96,7 +96,7 @@ function BubbleMenuContent({
         <div className="flex flex-col gap-2  pt-0">
           <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-1 mb-1">
             <div className="flex gap-1">
-              <button
+              <Button variant="bare"
                 onClick={() => setColorType("text")}
                 className={cn(
                   "px-2 py-0.5 text-px-10 font-bold rounded-md transition-all",
@@ -106,8 +106,8 @@ function BubbleMenuContent({
                 )}
               >
                 Text
-              </button>
-              <button
+              </Button>
+              <Button variant="bare"
                 onClick={() => setColorType("background")}
                 className={cn(
                   "px-2 py-0.5 text-px-10 font-bold rounded-md transition-all",
@@ -117,19 +117,19 @@ function BubbleMenuContent({
                 )}
               >
                 Highlight
-              </button>
+              </Button>
             </div>
-            <button
+            <Button variant="bare"
               type="button"
               onClick={() => setShowColorSelector(false)}
               className="text-px-10 font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-white px-1"
             >
               ✕
-            </button>
+            </Button>
           </div>
           <div className="flex items-center gap-1">
             {COLORS.map((c) => (
-              <button
+              <Button variant="bare"
                 key={c.name}
                 type="button"
                 onClick={() => {
@@ -215,15 +215,15 @@ function BubbleMenuContent({
             <LinkIcon className="h-4 w-4" />
           </EditorBubbleItem>
           <div className="mx-1 h-5 w-px bg-neutral-700/60" />
-          <button
+          <Button variant="bare"
             type="button"
             onClick={() => setShowColorSelector(true)}
             className="rounded-lg p-2 text-neutral-300 hover:bg-white/10"
             title="Text Color"
           >
             <Palette className="h-4 w-4" />
-          </button>
-          <button
+          </Button>
+          <Button variant="bare"
             type="button"
             onClick={() => {
               const event = new CustomEvent("open-emoji-modal", { detail: { editor } });
@@ -233,7 +233,7 @@ function BubbleMenuContent({
             title="Insert Emoji"
           >
             <Smile className="h-4 w-4" />
-          </button>
+          </Button>
 
           {editor.isActive("table") && (
             <>
@@ -277,14 +277,14 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
 
   return (
     <div className="relative">
-      <button
+      <Button variant="bare"
         type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10 transition-all whitespace-nowrap"
       >
         {getCurrentLabel()}
         <ChevronDown className="h-3 w-3 opacity-60" />
-      </button>
+      </Button>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
@@ -292,7 +292,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
             {options.map((opt) => {
               const isActive = getCurrentLabel() === opt.label;
               return (
-                <button
+                <Button variant="bare"
                   key={opt.label}
                   type="button"
                   onClick={() => { opt.action(); setOpen(false); }}
@@ -306,7 +306,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
                   <span className="opacity-70">{opt.icon}</span>
                   {opt.label}
                   {isActive && <span className="ml-auto text-px-10 text-neutral-500">✓</span>}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -332,14 +332,14 @@ function TableActionMenu({ editor }: { editor: any }) {
 
   return (
     <div className="relative">
-      <button
+      <Button variant="bare"
         type="button"
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10 transition-all whitespace-nowrap"
       >
         Table
         <ChevronDown className="h-3 w-3 opacity-60" />
-      </button>
+      </Button>
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
@@ -348,7 +348,7 @@ function TableActionMenu({ editor }: { editor: any }) {
               return (
                 <div key={opt.label}>
                   {(idx === 4 || idx === 6) && <div className="h-px bg-neutral-200 dark:bg-white/10 my-1 mx-2" />}
-                  <button
+                  <Button variant="bare"
                     type="button"
                     onClick={() => { opt.action(); setOpen(false); }}
                     className={cn(
@@ -362,7 +362,7 @@ function TableActionMenu({ editor }: { editor: any }) {
                       opt.danger ? "opacity-70 group-hover:opacity-100 text-red-500 dark:text-red-400" : "opacity-70"
                     )}>{opt.icon}</span>
                     <span className={cn(opt.danger && "font-semibold")}>{opt.label}</span>
-                  </button>
+                  </Button>
                 </div>
               );
             })}
