@@ -1038,3 +1038,47 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* SegmentedControl (packages/sdk/src/ui/segmented-control/SegmentedControl.tsx). Copied from the App's
+   GGUF / ONNX switch in src/features/settings/InferenceSettings.tsx: track `flex gap-2 p-1 rounded-xl
+   border bg-[var(--bg-secondary)]/80`, item `px-4 py-1.5 rounded-lg text-xs font-bold`, active item
+   `bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm`. md is that look; sm and lg change the
+   item padding (--control-px-*) and font size. */
+.ui-segmented {
+  display: inline-flex;
+  width: fit-content;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border: var(--border-w-1) solid var(--border-color);
+  border-radius: var(--radius-card);
+  background-color: color-mix(in srgb, var(--bg-secondary) 80%, transparent);
+}
+.ui-segmented-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--motion-fast) var(--ease-standard);
+}
+.ui-segmented-item:hover:not(:disabled) { color: var(--text-primary); }
+.ui-segmented-item.ui-segmented-item-active {
+  background-color: var(--accent-color);
+  color: var(--bg-primary);
+  box-shadow: var(--shadow-sm);
+}
+.ui-segmented-item:focus-visible {
+  outline: var(--focus-ring-w) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-w);
+}
+.ui-segmented-item:disabled { cursor: not-allowed; opacity: 0.5; }
+.ui-segmented-item > svg { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
+.ui-segmented-sm .ui-segmented-item { padding: var(--space-1) var(--control-px-sm); font-size: var(--text-px-11, 11px); line-height: 1rem; }
+.ui-segmented-md .ui-segmented-item { padding: 0.375rem var(--control-px-md); font-size: 0.75rem; line-height: 1rem; }
+.ui-segmented-lg .ui-segmented-item { padding: var(--space-2) var(--control-px-lg); font-size: 0.875rem; line-height: 1.25rem; }

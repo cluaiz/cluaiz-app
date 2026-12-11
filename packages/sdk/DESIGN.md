@@ -286,3 +286,11 @@ icon size needs no `!` classes. Without `iconSize` the variable is unset and the
 or `required` it renders a visually hidden text input that holds the current value, so the value posts
 with the form and `required` blocks submit while it is empty (a `type="hidden"` input would skip browser
 validation). Focus on that input moves to the trigger. The trigger gets `aria-required`.
+
+## SegmentedControl
+
+`SegmentedControl` is a row of pill options where one is selected, copied from the App's GGUF / ONNX
+switch (`src/features/settings/InferenceSettings.tsx`). Props: `options` (`value`, `label`, `icon?`,
+`disabled?`), `value`, `onChange`, `size` (`sm | md | lg`, padding from `--control-px-*`; md is the App
+look). It is `role="radiogroup"` with `role="radio"` options; only the selected option is a Tab stop, and
+Arrow keys, Home and End move the selection, skipping disabled options. Look: `ui-segmented` in tokens.css.
