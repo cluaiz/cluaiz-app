@@ -53,6 +53,7 @@ component onto tokens does not change how it looks.
 | Focus | `--focus-ring-w`, `--focus-ring-color` | 1px, `--accent-color` | theme, accent | keyboard focus outline of every control |
 | Sidebar | `--sidebar-w`, `--sidebar-w-collapsed`, `--sidebar-mark-w` | 352px, 52px, 3px | fixed | Sidebar width open and collapsed (the App's default sidebar width and icon rail); width of the active edge mark |
 | Title bar | `--titlebar-h`, `--window-close-bg`, `--window-close-text` | 2rem, Tailwind red-500, white | fixed | TitleBar height; hover colours of the window Close button |
+| Divider | `--divider-line-w` | 1.5px | fixed | Line of the ResizableDivider between split panes |
 
 ## Using the tokens
 
@@ -160,6 +161,37 @@ import { TitleBar } from '.../packages/sdk/src/layout';
 - `bordered={false}` removes the line under the bar (the App does this in the floating panel style).
 - The look is the `ui-titlebar` rules in `src/theme/tokens.css`, copied from the App's title bar
   (`src/components/layout/TitleBar.tsx`). The App's own title bar does not use this component yet.
+
+## SplitView
+
+`SplitView` (`src/layout/split-view/SplitView.tsx`) shows two panes with the SDK `ResizableDivider`
+between them.
+
+```tsx
+import { SplitView } from '.../packages/sdk/src/layout';
+
+<SplitView
+  primary={<Chat />}
+  secondary={<Editor />}
+  size={share}            // primary pane share in percent; or defaultSize={50} without size
+  onSizeChange={setShare}
+  minSize={20}
+  maxSize={80}
+  secondaryCollapsed={!editorOpen}
+/>
+```
+
+- `direction="horizontal"` (default) puts the panes side by side, `vertical` stacks them. `reversed` puts
+  the secondary pane first, like the App's swap layout button; `dividerAction` shows such a button on the
+  divider on hover.
+- Sizes are percent shares of the primary pane, kept between `minSize` and `maxSize`.
+- The divider is a focusable `role="separator"` with `aria-valuenow`. Arrow keys move it by `keyboardStep`
+  percent (default 2), Home and End go to `minSize` and `maxSize`. Drag works with the mouse.
+- `ResizableDivider` takes `orientation` (`vertical` default, `horizontal` for stacked panes) and passes
+  other div attributes to the handle.
+- The look is the `ui-split` rules in `src/theme/tokens.css`, copied from the App's chat split
+  (`src/features/chat/components/ChatWorkspace.tsx`, `ChatSplitSidePane.tsx`). The App's splits do not use
+  this component yet.
 
 ## Adding or changing a token
 

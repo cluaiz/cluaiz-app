@@ -4,3 +4,4 @@ export * from './panel/ResizableDivider';
 export * from './tabs/AttachedTab';
 export * from './sidebar/Sidebar';
 export * from './title-bar/TitleBar';
+export * from './split-view/SplitView';
