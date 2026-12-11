@@ -7,12 +7,11 @@ import { ModelInspectorModal } from './ModelInspectorModal';
 import { TtsVoiceSelector } from './TtsVoiceSelector';
 import { SttLanguageSelector } from './SttLanguageSelector';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
 import { EngineContractSettings } from './EngineContractSettings';
 import { Button } from '../../../packages/sdk/src/ui';
-const { Loader2 } = AnimatedIcons;
 
 const DESC_CONTEXT: Record<string, string> = {
     'auto': 'When a chat outgrows the context, the oldest turns are left out automatically: only as much as needed.',

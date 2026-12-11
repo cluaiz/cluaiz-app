@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Layers, Pin, RotateCcw, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 import { SettingSection, SettingItem, SelectOption } from './SharedComponents';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import { useChatStore } from '../../store/chat/useChatStore';
@@ -12,7 +12,6 @@ import { deleteSessionBatch } from '../../store/chat/deletion';
 import { toast } from '../../components/ui/toast';
 import { Button } from '../../../packages/sdk/src/ui';
 import { errorMessage } from '../../api/client/errors';
-const { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Pin, RotateCcw, Trash2, Layers } = AnimatedIcons;
 
 const PERIOD_LABELS: Record<number, string> = { 7: '7 days', 30: '30 days', 90: '3 months', 180: '6 months', 365: '1 year' };
 const days = (values: number[], never: string): SelectOption[] =>

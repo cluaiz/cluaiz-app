@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { RefreshCw } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { errorMessage } from '../../api/client/errors';
 import { modelsApi } from '../../api/engine/models/models.api';
 import type { LoadHistoryRecord } from '../../api/engine/models/models.types';
-const { RefreshCw } = AnimatedIcons;
 
 interface LoadHistoryPanelProps {
     modelId?: string;

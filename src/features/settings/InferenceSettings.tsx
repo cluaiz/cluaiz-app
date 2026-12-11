@@ -2,9 +2,8 @@ import { useState, useEffect } from 'react';
 import { SettingSection, SettingItem, SettingSlider } from './SharedComponents';
 import { useInferenceStore } from '../../api/engine/inference';
 import type { GgufSamplers } from '../../api/engine/inference';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { AlertCircle, Check, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 import { SegmentedControl } from '../../../packages/sdk/src/ui';
-const { Check, Loader2, AlertCircle } = AnimatedIcons;
 
 export function InferenceSettings() {
     const [activeSubTab, setActiveSubTab] = useState<'gguf' | 'onnx'>('gguf');

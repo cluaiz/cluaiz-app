@@ -1,8 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Keyboard, RotateCcw } from '../../../packages/sdk/src/icons/animated/named';
 import { useShortcutStore, formatBinding, bindingsMatch, parseKeyboardEvent, type ActionId, type ShortcutBinding } from '../../store/ui/useShortcutStore';
 import { Button } from '../../components/ui/Button';
-const { Keyboard, RotateCcw } = AnimatedIcons;
 
 function isDesktopOnly({ ctrlKey, altKey, metaKey, shiftKey, key }: ShortcutBinding) {
     if (!ctrlKey || altKey || metaKey) return false;

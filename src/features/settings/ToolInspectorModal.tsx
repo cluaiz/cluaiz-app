@@ -4,7 +4,7 @@ import { componentsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '../../components/ui/toast';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { AlertTriangle, Blocks, Check, ChevronRight, Code, Copy, Cpu, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, Trash2, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { openToolFile } from '../../api/engine/tools/files';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { CodeEditor } from '../../components/ui/CodeEditor';
@@ -13,7 +13,6 @@ import { detectLanguageFromPath } from '../../store/workspace/useProjectStore';
 import { BINARY_FILE } from '../../utils/binaryFiles';
 import { BinaryFileNotice } from './BinaryFileNotice';
 import { Button } from '../../../packages/sdk/src/ui';
-const { Zap, Blocks, Cpu, Trash2, X, Folder, FileText, FileCode, Eye, Code, Copy, Check, ChevronRight, Loader2, AlertTriangle, ExternalLink } = AnimatedIcons;
 
 export interface ToolComponent {
     id: string;

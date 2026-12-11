@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ToggleSwitch } from './SharedComponents';
 import { componentsApi, skillsApi, pluginsApi, mcpApi } from '../../api';
 import { toast } from '../../components/ui/toast';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, UserCheck, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { ToolPermissionsPanel } from './ToolPermissionsPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';
@@ -11,7 +11,6 @@ import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { ToolMatchTester } from './ToolMatchTester';
 import { SECURITY_POLICY_OPTIONS } from './toolModes';
-const { Zap, Blocks, Cpu, CheckCircle2, ExternalLink, RefreshCw, Loader2, Search, X, Bot, UserCheck, ShieldCheck } = AnimatedIcons;
 
 const PAGE_SIZE = 20;
 

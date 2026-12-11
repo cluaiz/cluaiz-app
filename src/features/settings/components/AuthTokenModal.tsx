@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Eye, EyeOff, Key, Loader2, Shield, Terminal, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { client } from '../../../api';
 import { permissionApi } from '../../../api/engine/permission/permission.api';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '../../../components/ui/toast';
 import { Button, IconButton, Input } from '../../../../packages/sdk/src/ui';
-const { Key, Shield, Eye, EyeOff, Loader2, Terminal, X } = AnimatedIcons;
 
 export function AuthTokenModal() {
   const isOpen = usePermissionStore((s) => s.isAuthModalOpen);

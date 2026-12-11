@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Check, Globe, Languages, Search, X } from '../../../packages/sdk/src/icons/animated/named';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import { Input } from '../../../packages/sdk/src/ui';
 import {
@@ -9,7 +9,6 @@ import {
     MAX_SPEAKER_LANGUAGES,
 } from '../../services/audio/speakerLanguages';
 import { Button } from '../../../packages/sdk/src/ui';
-const { Languages, Search, X, Check, Globe } = AnimatedIcons;
 
 interface SttLanguageSelectorProps {
     modelId: string;

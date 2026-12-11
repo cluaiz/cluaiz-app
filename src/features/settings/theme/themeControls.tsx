@@ -1,9 +1,8 @@
 import { isThemeDark, useThemeStore, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { islandsFrame } from '../../../core/panelStyle';
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../../packages/sdk/src/ui';
-const { Check } = AnimatedIcons;
 
 /*
  * Building blocks for Settings > Theme only. They follow the theme cards' look (rounded-xl tiles, a

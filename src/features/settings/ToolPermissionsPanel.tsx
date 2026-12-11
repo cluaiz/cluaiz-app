@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { KeyRound, Loader2, ShieldCheck } from '../../../packages/sdk/src/icons/animated/named';
 import { AccordionGroup } from '../../components/ui/Accordion';
 import { ToggleSwitch } from '../../components/ui/ToggleSwitch';
 import { Input } from '../../components/ui/Input';
@@ -10,7 +10,6 @@ import {
     getToolSettings, setToolPermission, setToolUserSetting,
     type ToolPermission, type ToolUserSetting,
 } from '../../api/engine/tools/settings';
-const { KeyRound, Loader2, ShieldCheck } = AnimatedIcons;
 
 /** A permission's fixed options as the Engine sends them, such as `access: strict · hosts: api.github.com` */
 function optionsText(options: Record<string, unknown>): string {

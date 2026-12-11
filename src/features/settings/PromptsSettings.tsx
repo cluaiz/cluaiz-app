@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Bot, Brain, FolderTree, History, ListChecks, MessagesSquare, Minimize2, RotateCcw, Save, Search, Star, TriangleAlert, Workflow, Wrench } from '../../../packages/sdk/src/icons/animated/named';
 import { SettingSection } from './SharedComponents';
 import { CodeEditor } from '../../components/ui/CodeEditor';
 import { Button } from '../../components/ui/Button';
@@ -8,7 +8,6 @@ import { toast } from '../../components/ui/toast';
 import { errorMessage } from '../../api/client/errors';
 import { promptsApi, type EnginePrompt, type PromptVersion } from '../../api/engine/prompts';
 import { AccordionGroup } from '../../components/ui/Accordion';
-const { History, RotateCcw, Save, TriangleAlert, Star, MessagesSquare, Brain, Search, ListChecks, Wrench, Bot, Minimize2, FolderTree, Workflow } = AnimatedIcons;
 
 /**
  * Groups for the 60 prompts, by what they are for (owner, 2026-11-29: one long list of ids was hard to read).

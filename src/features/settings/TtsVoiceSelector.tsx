@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Globe, Sparkles, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
 import { Input } from '../../../packages/sdk/src/ui';
 import { audioApi } from '../../api/engine/audio/audio.api';
@@ -10,7 +10,6 @@ import {
     getStoredTtsSettings,
     saveStoredTtsSettings,
 } from '../../components/ui/AudioControlSettingsModal';
-const { Volume2, Globe, Sparkles } = AnimatedIcons;
 
 interface TtsVoiceSelectorProps {
     modelId: string;

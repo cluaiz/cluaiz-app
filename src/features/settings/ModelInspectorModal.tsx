@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Check, Copy, Dna, Download, FileCode, FileText, History, MessageSquare, RefreshCw, Search, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { modelsApi } from '../../api';
@@ -8,7 +8,6 @@ import { errorMessage } from '../../api/client/errors';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { LoadHistoryPanel } from './LoadHistoryPanel';
-const { X, Download, RefreshCw, Copy, Check, Search, Zap, FileCode, MessageSquare, Dna, FileText, History } = AnimatedIcons;
 
 interface ModelInspectorModalProps {
     isOpen: boolean;

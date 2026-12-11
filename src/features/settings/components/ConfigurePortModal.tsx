@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check, Loader2, Network, RefreshCw, Server, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
 import { toast } from '../../../components/ui/toast';
 import { Button, Input, SelectableCard } from '../../../../packages/sdk/src/ui';
-const { Network, Server, Check, X, Loader2, RefreshCw } = AnimatedIcons;
 
 interface ConfigurePortModalProps {
     isOpen: boolean;

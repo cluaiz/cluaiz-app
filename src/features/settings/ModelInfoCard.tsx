@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Loader2, Play } from '../../../packages/sdk/src/icons/animated/named';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { modelsApi } from '../../api/engine/models/models.api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '../../components/ui/toast';
 import { Button } from '../../../packages/sdk/src/ui';
-const { Loader2, Play } = AnimatedIcons;
 
 interface ModelInfoCardProps {
     model: InstalledModelDetail;

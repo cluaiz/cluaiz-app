@@ -1,9 +1,8 @@
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { ChevronRight, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
 import { ElasticSlider } from '../../components/ui/cursor/ElasticSlider';
 import { ToggleSwitch, ToggleSwitchProps } from '../../components/ui/ToggleSwitch';
 import { Button } from '../../../packages/sdk/src/ui';
-const { ChevronRight, Loader2 } = AnimatedIcons;
 
 export { ToggleSwitch, CustomDropdown };
 export type { ToggleSwitchProps, DropdownOption };

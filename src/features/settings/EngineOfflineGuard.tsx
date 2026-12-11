@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Key, Loader2, Network, Play, RefreshCw, ServerOff } from '../../../packages/sdk/src/icons/animated/named';
 import { useEngineStore } from '../../store/engine/useEngineStore';
 import { usePermissionStore } from '../../api';
 import { cluaizEngine } from '../../core/engine';
 import { toast } from '../../components/ui/toast';
 import { Button } from '../../../packages/sdk/src/ui';
 import { ConfigurePortModal } from './components/ConfigurePortModal';
-const { ServerOff, RefreshCw, Play, Loader2, Key, Network } = AnimatedIcons;
 
 interface EngineOfflineGuardProps {
     children: React.ReactNode;

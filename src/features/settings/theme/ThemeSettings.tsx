@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useThemeStore, isThemeDark, type PanelStyle } from '../../../store/ui/useThemeStore';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ALargeSmall, AppWindow, Clock, CodeXml, Contrast, FoldVertical, Layers, PanelLeft, PanelRight, Pause, Sparkles, SunDim, SunMoon, Type, ZoomIn } from '../../../../packages/sdk/src/icons/animated/named';
 import { SettingSection, CustomDropdown } from '../SharedComponents';
 import { ElasticSlider } from '../../../components/ui/cursor/ElasticSlider';
 import { ZoomControl } from '../../../components/ui/ZoomControl';
@@ -10,7 +10,6 @@ import { FONTS, loadAllFonts } from '../../../config/fonts';
 import { ThemePreviewCard } from './ThemePreviewCard';
 import { ThemeRows, ThemeRow, Switch, Segmented, ValueBadge, ResetChip, OptionTile, PanelPreview, CodeSample, CONTROL_FRAME, cn } from './themeControls';
 // Row icons. ALargeSmall has no animated version, so the proxy gives the static Lucide icon (same artwork style).
-const { Type, SunMoon, AppWindow, PanelLeft, PanelRight, Layers, ALargeSmall, FoldVertical, Pause, Contrast, CodeXml, Clock, SunDim, Sparkles, ZoomIn } = AnimatedIcons;
 
 /** Interface fonts in the picker's shape (one list in config/fonts.ts) */
 const FONT_CHOICES = FONTS.map(font => ({ value: font.value, label: font.label, fontFamily: font.stack }));

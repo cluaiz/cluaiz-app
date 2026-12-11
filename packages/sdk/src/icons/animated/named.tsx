@@ -2,22 +2,24 @@
 // Each export draws exactly what `Icons.<Name>` returns: the same component, size rule and hover animation.
 // Add a name here when a feature needs one; keep it in the same group the Proxy would pick for that name.
 import {
-    AlignJustifyIcon, AlignLeftIcon, ArrowLeftRightIcon, ArrowUpAZIcon, ArrowUpRightIcon, BlocksIcon, BoldIcon,
-    BrainIcon, Building2Icon, CalendarClockIcon, CalendarDaysIcon, CameraIcon, CheckIcon as AnimatedCheckIcon,
-    ChevronsUpDownIcon, CircleAlertIcon, CircleCheckIcon, CirclePauseIcon, CircleUserRoundIcon, CircleXIcon,
-    ClapperboardIcon, ClockArrowDownIcon, ClockArrowUpIcon, ClockIcon, CloudIcon, CodeXmlIcon, CommandIcon,
-    CornerDownLeftIcon, CornerDownRightIcon, CpuIcon, DatabaseIcon, ExternalLinkIcon, EyeOffIcon, FileCodeIcon,
-    FilePlusIcon, FileUpIcon, FlameIcon, FolderIcon, FolderMinusIcon, FolderOpenIcon, FolderPlusIcon, GhostIcon,
-    GlobeIcon, GripVerticalIcon, HandIcon, HardDriveIcon, Heading1Icon, Heading2Icon, HistoryIcon, HourglassIcon,
-    InboxIcon, ItalicIcon, KeyIcon, KeyRoundIcon, LayoutDashboardIcon, ListChecksIcon, ListOrderedIcon, LogOutIcon,
-    MapIcon, MapPinIcon, MessageSquarePlusIcon, MicIcon, MinusIcon, MonitorIcon, MusicIcon, NetworkIcon,
-    PaletteIcon, PauseIcon, PinIcon, PinOffIcon, PlayIcon, PlugIcon, PowerIcon, QuoteIcon, RadarIcon, RadioIcon,
-    RedoIcon, RefreshCwIcon, RepeatIcon, ReplyIcon, SaveIcon, ScissorsIcon, ScrollTextIcon, ServerIcon,
-    SettingsIcon, ShieldAlertIcon, ShieldCheckIcon, ShieldIcon, SkipForwardIcon, SlidersHorizontalIcon,
-    SmartphoneIcon, SparklesIcon, SquareCheckIcon, StrikethroughIcon, TableIcon, TabletIcon, TelescopeIcon,
-    TerminalIcon, TimerIcon, TriangleAlertIcon, TypeIcon, UnderlineIcon, UndoIcon, UploadIcon, UserCheckIcon,
-    UsersIcon, VideoIcon, Volume2Icon, WandSparklesIcon, WebhookIcon, WifiOffIcon, WorkflowIcon, WrapTextIcon,
-    ZapIcon, ZoomInIcon, ZoomOutIcon,
+    AlignJustifyIcon, AlignLeftIcon, AppWindowIcon, ArrowLeftRightIcon, ArrowUpAZIcon, ArrowUpRightIcon,
+    BellRingIcon, BlocksIcon, BoldIcon, BrainIcon, BugIcon, Building2Icon, CalendarClockIcon, CalendarDaysIcon,
+    CalendarXIcon, CameraIcon, CheckIcon as AnimatedCheckIcon, ChevronsUpDownIcon, CircleAlertIcon,
+    CircleCheckIcon, CirclePauseIcon, CircleUserRoundIcon, CircleXIcon, ClapperboardIcon, ClockArrowDownIcon,
+    ClockArrowUpIcon, ClockIcon, CloudIcon, CodeXmlIcon, CommandIcon, ContrastIcon, CornerDownLeftIcon,
+    CornerDownRightIcon, CpuIcon, DatabaseIcon, ExternalLinkIcon, EyeOffIcon, FileCodeIcon, FilePlusIcon,
+    FileUpIcon, FlameIcon, FoldVerticalIcon, FolderIcon, FolderMinusIcon, FolderOpenIcon, FolderPlusIcon,
+    FolderTreeIcon, GhostIcon, GlobeIcon, GripVerticalIcon, HandIcon, HardDriveIcon, Heading1Icon, Heading2Icon,
+    HistoryIcon, HourglassIcon, InboxIcon, ItalicIcon, KeyIcon, KeyRoundIcon, KeyboardIcon, LanguagesIcon,
+    LayoutDashboardIcon, ListChecksIcon, ListOrderedIcon, LockOpenIcon, LogOutIcon, MapIcon, MapPinIcon,
+    MessageCircleIcon, MessageSquarePlusIcon, MessagesSquareIcon, MicIcon, MinusIcon, MonitorIcon, MusicIcon,
+    NetworkIcon, PaletteIcon, PanelLeftIcon, PauseIcon, PinIcon, PinOffIcon, PlayIcon, PlugIcon, PowerIcon,
+    QuoteIcon, RadarIcon, RadioIcon, RedoIcon, RefreshCwIcon, RepeatIcon, ReplyIcon, SaveIcon, ScissorsIcon,
+    ScrollTextIcon, ServerIcon, SettingsIcon, ShieldAlertIcon, ShieldCheckIcon, ShieldIcon, SkipForwardIcon,
+    SlidersHorizontalIcon, SmartphoneIcon, SparklesIcon, SquareCheckIcon, StrikethroughIcon, SunDimIcon,
+    SunMoonIcon, TableIcon, TabletIcon, TelescopeIcon, TerminalIcon, TimerIcon, TriangleAlertIcon, TypeIcon,
+    UnderlineIcon, UndoIcon, UploadIcon, UserCheckIcon, UsersIcon, VideoIcon, Volume2Icon, VolumeXIcon,
+    WandSparklesIcon, WebhookIcon, WifiOffIcon, WorkflowIcon, WrapTextIcon, ZapIcon, ZoomInIcon, ZoomOutIcon,
 } from '@animateicons/react/lucide';
 import {
     ArchiveRestore as ArchiveRestoreGlyph, ArrowDownAZ as ArrowDownAZGlyph,
@@ -29,13 +31,15 @@ import {
     Variable as VariableGlyph, ZapOff as ZapOffGlyph, CaseSensitive as CaseSensitiveGlyph,
     ChevronsDownUp as ChevronsDownUpGlyph, Columns2 as Columns2Glyph, Crosshair as CrosshairGlyph,
     FolderUp as FolderUpGlyph, GripHorizontal as GripHorizontalGlyph, Link2 as Link2Glyph,
-    PlayCircle as PlayCircleGlyph, Rows2 as Rows2Glyph,
+    PlayCircle as PlayCircleGlyph, Rows2 as Rows2Glyph, BrainCircuit as BrainCircuitGlyph,
+    ServerOff as ServerOffGlyph, Dna as DnaGlyph, PanelRight as PanelRightGlyph, ALargeSmall as ALargeSmallGlyph,
 } from 'lucide-react';
 import {
     createAnimateIconsIcon, withSectionHover, wrapLucideIcon,
     Bot as BotFrames, Plus as PlusFrames, Search as SearchFrames, SlidersHorizontal as SlidersHorizontalFrames, X as XFrames,
 } from './index';
 
+export { createAnimateIconsIcon };
 export type { IconComponent } from './index';
 export { useIconHover } from '@animateicons/react';
 
@@ -45,7 +49,7 @@ export {
     Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clipboard, Code, Code2, Copy, Download,
     Edit3, Eye, FileCode, FileText, FolderGit2, GitBranch, Image, Info, Layers, LayoutGrid, Link, List, Lock,
     Maximize, MessageSquare, MoreHorizontal, MoreVertical, Package, Pencil, RotateCcw, RotateCw, Send, Star,
-    Trash2, Wrench,
+    Trash2, Wrench, Moon, Settings, Heart,
 } from './index';
 
 // Frame icons that start when the whole button or row is hovered.
@@ -173,6 +177,23 @@ export const Volume2 = createAnimateIconsIcon(Volume2Icon);
 export const WrapText = createAnimateIconsIcon(WrapTextIcon);
 export const ZoomIn = createAnimateIconsIcon(ZoomInIcon);
 export const ZoomOut = createAnimateIconsIcon(ZoomOutIcon);
+export const CalendarX = createAnimateIconsIcon(CalendarXIcon);
+export const BellRing = createAnimateIconsIcon(BellRingIcon);
+export const VolumeX = createAnimateIconsIcon(VolumeXIcon);
+export const AlertTriangle = createAnimateIconsIcon(TriangleAlertIcon);
+export const AppWindow = createAnimateIconsIcon(AppWindowIcon);
+export const MessagesSquare = createAnimateIconsIcon(MessagesSquareIcon);
+export const FolderTree = createAnimateIconsIcon(FolderTreeIcon);
+export const LockOpen = createAnimateIconsIcon(LockOpenIcon);
+export const Bug = createAnimateIconsIcon(BugIcon);
+export const MessageCircle = createAnimateIconsIcon(MessageCircleIcon);
+export const Keyboard = createAnimateIconsIcon(KeyboardIcon);
+export const Languages = createAnimateIconsIcon(LanguagesIcon);
+export const SunMoon = createAnimateIconsIcon(SunMoonIcon);
+export const PanelLeft = createAnimateIconsIcon(PanelLeftIcon);
+export const FoldVertical = createAnimateIconsIcon(FoldVerticalIcon);
+export const Contrast = createAnimateIconsIcon(ContrastIcon);
+export const SunDim = createAnimateIconsIcon(SunDimIcon);
 
 // Static Lucide icons (no animated version): size from the size token or the w-/h- class, stroke 2.
 export const ArchiveRestore = wrapLucideIcon(ArchiveRestoreGlyph);
@@ -205,3 +226,8 @@ export const GripHorizontal = wrapLucideIcon(GripHorizontalGlyph);
 export const Link2 = wrapLucideIcon(Link2Glyph);
 export const PlayCircle = wrapLucideIcon(PlayCircleGlyph);
 export const Rows2 = wrapLucideIcon(Rows2Glyph);
+export const BrainCircuit = wrapLucideIcon(BrainCircuitGlyph);
+export const ServerOff = wrapLucideIcon(ServerOffGlyph);
+export const Dna = wrapLucideIcon(DnaGlyph);
+export const PanelRight = wrapLucideIcon(PanelRightGlyph);
+export const ALargeSmall = wrapLucideIcon(ALargeSmallGlyph);

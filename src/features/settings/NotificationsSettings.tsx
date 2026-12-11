@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SettingSection } from './SharedComponents';
 import { ThemeRows, ThemeRow, Switch, ValueBadge, CONTROL_FRAME } from './theme/themeControls';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Play, Send, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
 import { ElasticSlider } from '../../components/ui/cursor/ElasticSlider';
 import { CustomDropdown, type DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
 import {
@@ -12,7 +12,6 @@ import {
     type SoundOption,
 } from '../../store/ui/useNotificationStore';
 import { soundManager } from '../../services/sound/soundManager';
-const { Bell, BellRing, Volume2, VolumeX, Send, CheckCircle2, AlertTriangle, Moon, AppWindow, Play } = AnimatedIcons;
 
 const toOptions = (list: SoundOption[]): DropdownOption[] => list.map(sound => ({
     value: sound.id,

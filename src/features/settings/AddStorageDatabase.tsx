@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useIconHover } from '@animateicons/react';
 import { chatStorageApi, type StoreSpec } from '../../api/engine/chat/chatStorage.api';
-import { Icons } from '../../components/animate-ui/icons';
+import { ArrowLeft, Cloud, Database, Layers, Plug, Plus, X } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../components/ui/Button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/Dialog';
 import { Input } from '../../components/ui/Input';
@@ -14,10 +14,10 @@ const sqlEngines = [
 ];
 
 const cards = [
-    { kind: 'sql', label: 'SQL', detail: 'Postgres, MySQL or SQLite', icon: Icons.Database },
-    { kind: 'document', label: 'MongoDB', detail: 'Document database', icon: Icons.Layers },
-    { kind: 'objects', label: 'Cloud storage', detail: 'S3-compatible storage for files', icon: Icons.Cloud },
-    { kind: 'plugin', label: 'Custom', detail: 'Connect a storage plugin', icon: Icons.Plug },
+    { kind: 'sql', label: 'SQL', detail: 'Postgres, MySQL or SQLite', icon: Database },
+    { kind: 'document', label: 'MongoDB', detail: 'Document database', icon: Layers },
+    { kind: 'objects', label: 'Cloud storage', detail: 'S3-compatible storage for files', icon: Cloud },
+    { kind: 'plugin', label: 'Custom', detail: 'Connect a storage plugin', icon: Plug },
 ] as const;
 
 type Choice = typeof cards[number];
@@ -31,18 +31,18 @@ export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; 
         setChoice(undefined);
     };
     return <>
-        <Button variant="outline" aria-haspopup="dialog" onClick={() => setVisible(true)}><Icons.Plus size={16} />Add database</Button>
+        <Button variant="outline" aria-haspopup="dialog" onClick={() => setVisible(true)}><Plus size={16} />Add database</Button>
         <Dialog open={visible} onOpenChange={open => { if (!open && !busy) close(); }}>
             <DialogContent>
                 <section role="dialog" aria-modal="true" aria-labelledby="add-database-title" className="flex max-h-[calc(100dvh-2rem)] flex-col">
                     <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border-color)] px-4 py-4 sm:px-6">
                         {choice && <Button type="button" size="icon" variant="ghost" aria-label="Back to database types"
-                            disabled={busy} onClick={() => setChoice(undefined)}><Icons.ArrowLeft size={16} /></Button>}
+                            disabled={busy} onClick={() => setChoice(undefined)}><ArrowLeft size={16} /></Button>}
                         <div id="add-database-title" className="min-w-0 flex-1">
                             <DialogTitle>{choice ? `Add ${choice.label}` : 'Add database'}</DialogTitle>
                         </div>
                         <Button type="button" size="icon" variant="ghost" aria-label="Close add database"
-                            disabled={busy} onClick={close}><Icons.X size={16} /></Button>
+                            disabled={busy} onClick={close}><X size={16} /></Button>
                     </div>
                     {choice ? <StoreEditor choice={choice} existing={existing} busy={busy} setBusy={setBusy} onClose={close}
                         onSaved={() => { close(); onSaved(); }} />

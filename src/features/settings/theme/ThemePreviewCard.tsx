@@ -1,9 +1,8 @@
 import { type AppTheme } from '../../../store/ui/useThemeStore';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check } from '../../../../packages/sdk/src/icons/animated/named';
 import { THEMES, THEME_ACCENTS } from '../../../config/themes';
 import { cn } from './themeControls';
 import { Button } from '../../../../packages/sdk/src/ui';
-const { Check } = AnimatedIcons;
 
 /**
  * A theme choice drawn as a small App window in that theme's own colours (THEMES): sidebar with chat rows, a

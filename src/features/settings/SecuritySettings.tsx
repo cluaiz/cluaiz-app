@@ -2,13 +2,12 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { useEngineStore } from '../../store/engine/useEngineStore';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { Box, Check, Copy, Eye, EyeOff, Key, Loader2, Lock, LockOpen, Shield, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { toast } from '../../components/ui/toast';
 import { AuditLogSection } from './EngineMaintenance';
 import { Button } from '../../../packages/sdk/src/ui';
-const { Key, Copy, Check, Trash2, Shield, Eye, EyeOff, Loader2, LockOpen, Box, Lock } = AnimatedIcons;
 
 /** One icon per agent security mode: open lock = full access, box = sandbox, closed lock = strict */
 const MODE_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {

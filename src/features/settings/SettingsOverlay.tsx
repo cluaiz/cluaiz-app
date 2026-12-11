@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons, createAnimateIconsIcon } from '../../components/animate-ui/icons';
+import { ArrowLeft, BookOpen, Bug, ExternalLink, Heart, MessageCircle, Settings, X, createAnimateIconsIcon } from '../../../packages/sdk/src/icons/animated/named';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { GeneralSettings } from './GeneralSettings';
@@ -25,7 +25,6 @@ import { Button } from '../../../packages/sdk/src/ui';
 
 /** Width of the always-visible icon rail in SidebarContent. */
 const RAIL_WIDTH = 52;
-const { Settings, ExternalLink, Heart, BookOpen, Bug, MessageCircle, ArrowLeft, X } = AnimatedIcons;
 
 /**
  * Settings menu icons, all from the one animated Lucide set: the earlier mix (Lottie Layers, Bell and Help next to

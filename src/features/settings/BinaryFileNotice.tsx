@@ -1,6 +1,5 @@
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { FileBox } from '../../../packages/sdk/src/icons/animated/named';
 import { binaryFileKind } from '../../utils/binaryFiles';
-const { FileBox } = AnimatedIcons;
 
 /** In place of a text view: a file of bytes (a .wasm plugin, a library, model data) is named and explained, not printed */
 export function BinaryFileNotice({ name }: { name: string }) {
