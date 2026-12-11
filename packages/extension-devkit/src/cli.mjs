@@ -8,14 +8,14 @@ import { buildProject, packProject } from './build.mjs';
 
 try {
     const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-        id: { type: 'string' }, name: { type: 'string' }, sdk: { type: 'string' }, devkit: { type: 'string' },
+        id: { type: 'string' }, name: { type: 'string' }, sdk: { type: 'string' }, ui: { type: 'string' }, devkit: { type: 'string' },
         project: { type: 'string' }, port: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     } });
     const [command, target, ...extra] = positionals;
     if (values.help || !command) {
-        console.log('cluaiz-extension create <new-folder> --id publisher.app --sdk <local.tgz> --devkit <local.tgz>');
+        console.log('cluaiz-extension create <new-folder> --id publisher.app --sdk <local.tgz> --ui <local.tgz>');
         console.log('cluaiz-extension check|dev|build|pack [--project <folder>] [--port <loopback-port>]');
-        console.log('Private alpha author tools. Preview is UI-only; no Engine connection or installation.');
+        console.log('Build and pack App extensions. Standalone preview uses local UI only.');
     } else {
         if (extra.length || (command !== 'create' && target)) throw new Error('Unexpected positional arguments. Use --help.');
         const root = path.resolve(values.project || process.cwd());

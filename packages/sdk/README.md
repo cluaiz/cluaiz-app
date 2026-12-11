@@ -38,8 +38,36 @@ Their required Engine groups/scopes must be declared along with `cep.call`.
 Browser hosts without a credential adapter support local storage operations;
 they do not silently execute these helpers using the App owner's connection.
 
+## Author command
+
+The same SDK tarball includes `cluaiz-extension` and `@cluaiz/sdk/preview`.
+The command bundles the existing devkit implementation and contract validators;
+it does not import files from an App checkout. TypeScript and Vite are declared
+Node dependencies for authoring. Installed extension archives contain built web
+assets, not those tools or their `node_modules`.
+
+Install the local SDK tarball in an author-tools folder, then run its command:
+
+```powershell
+npm install --save-dev C:/packages/cluaiz-sdk-0.1.0-alpha.1.tgz
+npm exec -- cluaiz-extension create C:/work/my-notes --id author.notes --sdk C:/packages/cluaiz-sdk-0.1.0-alpha.1.tgz --ui C:/packages/cluaiz-ui-0.1.0-alpha.1.tgz
+```
+
+The target must be new. In the generated project, run `npm install`, `npm run dev`,
+`npm run check`, `npm run build` and `npm run pack`. Development uses a loopback
+preview with the shared theme controls. Install the resulting `artifacts/*.tgz`
+through Apps > App Store, review permissions and open it from the Apps sidebar.
+Standalone preview does not create an App or Engine connection. Missing companion
+packs, existing targets and invalid metadata fail before source files are written.
+
 ## Pending
 
-Local packs are used for acceptance. npm publication is held for the owner's later
-approval. Whole native installation-to-CEP acceptance and macOS/Linux credential
-store checks remain required; unit checks alone do not establish those flows.
+Local packs include the App's Apache-2.0 license. A fresh offline consumer installed
+the short SDK/UI tarballs, passed strict TypeScript, built shared controls/CSS and
+packed a self-contained extension on Windows. A separate temporary project outside
+the checkout installed the SDK command and passed create/check/build/pack without
+private Cluaiz package dependencies. npm registry publication remains a separate gate.
+Windows native acceptance separately exercised installation, scoped Engine calls,
+generation, streaming, saved history, speech, transcription, revoke and uninstall.
+macOS/Linux credential checks, Engine-version compatibility and owner release
+approval remain required. No package has been published by these checks.
