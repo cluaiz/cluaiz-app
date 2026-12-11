@@ -23,7 +23,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         items: [
             { id: 'input', label: 'Input', path: 'packages/sdk/src/ui/input/Input.tsx', description: 'Text input with validation error states and disabled modes.' },
             { id: 'toggleswitch', label: 'ToggleSwitch', path: 'packages/sdk/src/ui/choice/ToggleSwitch.tsx', description: 'Controlled boolean switch with loading and disabled states.' },
-            { id: 'elasticslider', label: 'ElasticSlider', path: 'src/components/ui/cursor/ElasticSlider.tsx', description: 'Spring physics numeric slider with boundary sigmoid stretch.' }
+            { id: 'elasticslider', label: 'ElasticSlider', path: 'packages/sdk/src/ui/slider/ElasticSlider.tsx', description: 'Spring physics numeric slider with boundary sigmoid stretch.' }
         ]
     },
     {

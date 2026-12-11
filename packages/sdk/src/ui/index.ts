@@ -19,3 +19,6 @@ export * from './display/DateDivider';
 export * from './overlay/context-menu/useContextMenu';
 export * from './overlay/context-menu/ActionListMenu';
 export * from './overlay/context-menu/LottieEmoji';
+export * from './slider/WakeSlider';
+export { default as WakeSlider } from './slider/WakeSlider';
+export * from './slider/ElasticSlider';
