@@ -2,6 +2,7 @@ import { isThemeDark, useThemeStore, type PanelStyle } from '../../../store/ui/u
 import { islandsFrame } from '../../../core/panelStyle';
 import React from 'react';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Button } from '../../../../packages/sdk/src/ui';
 const { Check } = AnimatedIcons;
 
 /*
@@ -66,7 +67,7 @@ export function ThemeRow({ icon: Icon, title, description, control, children, on
 /** One switch for every on / off setting on this page: rounded track, round knob */
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (next: boolean) => void; label: string }) {
     return (
-        <button
+        <Button variant="bare"
             type="button"
             role="switch"
             aria-checked={checked}
@@ -85,7 +86,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
                     checked ? 'left-[18px] bg-[var(--accent-contrast)]' : 'left-[2px] bg-[var(--text-muted)]'
                 )}
             />
-        </button>
+        </Button>
     );
 }
 
@@ -101,7 +102,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
             {options.map(option => {
                 const active = option.value === value;
                 return (
-                    <button
+                    <Button variant="bare"
                         key={String(option.value)}
                         type="button"
                         role="radio"
@@ -117,7 +118,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
                         )}
                     >
                         {option.label}
-                    </button>
+                    </Button>
                 );
             })}
         </div>
@@ -134,7 +135,7 @@ export const ValueBadge = ({ children }: { children: React.ReactNode }) => (
 /** Sets a slider back to 0; shown as chosen (filled) while the value already is 0 */
 export function ResetChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
     return (
-        <button
+        <Button variant="bare"
             type="button"
             aria-pressed={active}
             onClick={onClick}
@@ -147,7 +148,7 @@ export function ResetChip({ label, active, onClick }: { label: string; active: b
             )}
         >
             {label}
-        </button>
+        </Button>
     );
 }
 
@@ -159,7 +160,7 @@ export function OptionTile({ label, active, onClick, children }: {
     label: string; active: boolean; onClick: () => void; children: React.ReactNode;
 }) {
     return (
-        <button type="button" onClick={onClick} aria-pressed={active} className="group/tile flex flex-col gap-2 text-left cursor-pointer">
+        <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group/tile flex flex-col gap-2 text-left cursor-pointer">
             <div
                 className={cn(
                     'relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-[var(--bg-primary)] transition-all',
@@ -172,7 +173,7 @@ export function OptionTile({ label, active, onClick, children }: {
                 <span className={cn('text-xs font-semibold', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>{label}</span>
                 {active && <Check className="w-3.5 h-3.5 text-[var(--text-primary)]" />}
             </div>
-        </button>
+        </Button>
     );
 }
 

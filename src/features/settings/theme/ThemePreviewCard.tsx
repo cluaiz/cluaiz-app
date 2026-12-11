@@ -2,6 +2,7 @@ import { type AppTheme } from '../../../store/ui/useThemeStore';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { THEMES, THEME_ACCENTS } from '../../../config/themes';
 import { cn } from './themeControls';
+import { Button } from '../../../../packages/sdk/src/ui';
 const { Check } = AnimatedIcons;
 
 /**
@@ -15,7 +16,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
     const t = THEMES[id].properties;
     const line = (width: string, color: string, height = 4) => <div className="rounded-full" style={{ width, height, background: color }} />;
     return (
-        <button type="button" onClick={onClick} aria-pressed={active} className="group flex flex-col gap-2.5 text-left cursor-pointer">
+        <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group flex flex-col gap-2.5 text-left cursor-pointer">
             <div
                 className={cn(
                     'relative w-full aspect-[16/10] rounded-xl overflow-hidden transition-all',
@@ -63,6 +64,6 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                 <span className={cn('text-xs font-semibold', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>{THEMES[id].name}</span>
                 {active && <Check className="w-3.5 h-3.5 text-[var(--text-primary)]" />}
             </div>
-        </button>
+        </Button>
     );
 }
