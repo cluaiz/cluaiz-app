@@ -5,7 +5,7 @@ import type { ComponentDoc } from '../types';
 const doc: ComponentDoc = {
     id: 'button',
     title: 'Button',
-    group: 'UI',
+    group: 'Inputs',
     description: 'A clickable action with visual variants and sizes. Accepts every native button attribute.',
     importLine: "import { Button } from '@cluaiz/sdk';",
     props: [

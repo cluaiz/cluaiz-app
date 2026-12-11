@@ -6,7 +6,7 @@ import type { ComponentDoc } from '../types';
 const doc: ComponentDoc = {
     id: 'input',
     title: 'Input',
-    group: 'UI',
+    group: 'Inputs',
     description: 'A one-line text field with sizes, a left icon, a right element and an error state. Accepts every native input attribute.',
     importLine: "import { Input } from '@cluaiz/sdk';",
     props: [

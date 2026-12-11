@@ -5,7 +5,7 @@ import type { ComponentDoc } from '../types';
 const doc: ComponentDoc = {
     id: 'spinner',
     title: 'Spinner',
-    group: 'UI',
+    group: 'Display',
     description: 'A loading spinner. Size comes from the icon tokens, colour from the parent text colour. Screen readers announce its aria-label.',
     importLine: "import { Spinner } from '@cluaiz/sdk';",
     props: [

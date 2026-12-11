@@ -5,7 +5,7 @@ import type { ComponentDoc } from '../types';
 const doc: ComponentDoc = {
     id: 'passwordinput',
     title: 'PasswordInput',
-    group: 'UI',
+    group: 'Inputs',
     description: 'An Input for secrets with a show and hide button. Takes every Input prop except type and rightElement.',
     importLine: "import { PasswordInput } from '@cluaiz/sdk';",
     props: [

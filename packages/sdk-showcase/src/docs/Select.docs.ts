@@ -28,7 +28,7 @@ const [value, setValue] = useState('');
 const doc: ComponentDoc = {
     id: 'select',
     title: 'Select',
-    group: 'UI',
+    group: 'Inputs',
     description: 'A single-value select with sizes, an error state and search when the list has 10 or more options.',
     importLine: "import { Select } from '@cluaiz/sdk';",
     props: [
