@@ -13,7 +13,16 @@ cluaiz.com show the same pages.
 - `src/Showcase.tsx` draws the page: an SDK `Sidebar` with one entry per component (grouped, with
   search), then title, main example with `Preview | Code` tabs, install and import lines, more examples
   and the props table. Controls come from the SDK (`Sidebar`, `Tabs`, `Input`, `IconButton`, `Card`,
-  `Badge`).
+  `Badge`, `Button`, `SegmentedControl`, `ToggleSwitch`).
+- Customize panel: a docs file may set `controls` (`fields` of kind `select`, `boolean` or `text`, plus
+  `render(values)` and `code(values)`). The page then shows a live preview, one SDK control per field
+  and the matching code. Helpers in `src/controls.ts` drop select and boolean values at their default
+  and empty text, so the code shows only what was changed. Button, Input, Spinner, Badge and
+  IconButton have controls; the rest show examples only. Checked in headless Chrome against the
+  built bundle: picking `destructive` on the Button page put `variant="destructive"` in the code.
+- The App's Toolkit, UI SDK screen (`src/components/ComponentShowcase.tsx`) renders `Showcase`
+  from this source with the App's theme variables; `src/styles/index.css` adds this folder as a
+  Tailwind source.
 - `src/mount.tsx` exports `mountShowcase(element, { theme?, initialId? })`. It returns an unmount
   function. With no `theme` it uses the host page's CSS variables, or the dark theme when the host sets
   none.
@@ -48,8 +57,9 @@ then open it in a browser.
 | Item | Why open |
 |---|---|
 | Docs for SegmentedControl, SelectableCard, SwipeToast, LottieEmoji, WakeSlider, the dropdown family and animated icons | not written yet |
-| Customize panel (every prop as a control) | plan 4a, later piece |
+| Customize controls for the other pages | only 5 pages have `controls` so far |
 | Props table generated from TypeScript | plan 4a, later piece |
-| App screen and cluaiz.com route mount this bundle | later piece; the App's current showcase in `src/components/showcase` stays until then |
+| cluaiz.com route mounts this bundle | later piece |
+| Remove the old App showcase in `src/components/showcase` | still used by `ShowcaseDirectory` in `src/features/extensions/AppStudio.tsx` (a second sidebar beside the new one) |
 | Static-site build | plan 4a, later piece |
 | Bundle size (animated icons via `CustomDropdown`) | needs an SDK change |
