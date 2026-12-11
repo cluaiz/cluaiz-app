@@ -53,21 +53,21 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
         return <div className={`${row} bg-[var(--bg-tertiary)]`}>
             <ProjectIcon name={ws.icon} className="h-3.5 w-3.5 shrink-0" size={14} />
             <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{ws.name}</span>
-            <button type="button" onClick={() => { onDone(); edit(ws); }} className="rounded-md px-2 py-1 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Edit</button>
-            <button type="button" onClick={() => { onDone(); remove(ws); }} className="rounded-md px-2 py-1 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Delete</button>
-            <button type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><NotebookIcons.X className="h-3.5 w-3.5" /></button>
+            <Button variant="bare" type="button" onClick={() => { onDone(); edit(ws); }} className="rounded-md px-2 py-1 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Edit</Button>
+            <Button variant="bare" type="button" onClick={() => { onDone(); remove(ws); }} className="rounded-md px-2 py-1 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Delete</Button>
+            <Button variant="bare" type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><NotebookIcons.X className="h-3.5 w-3.5" /></Button>
         </div>;
     }
     return <div className={`group/ws ${row} ${chosen ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]' : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'}`}>
-        <button type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer">
+        <Button variant="bare" type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer">
             <ProjectIcon name={ws.icon} className="h-3.5 w-3.5 shrink-0" size={14} />
             <span className="min-w-0 flex-1 truncate">{ws.name}</span>
             {chosen && <NotebookIcons.Check className="h-3.5 w-3.5 shrink-0" />}
-        </button>
-        <button type="button" aria-label={`More for ${ws.name}`} onClick={() => setActions(true)}
+        </Button>
+        <Button variant="bare" type="button" aria-label={`More for ${ws.name}`} onClick={() => setActions(true)}
             className="rounded-md p-1 text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] group-hover/ws:opacity-100 focus:opacity-100 cursor-pointer">
             <NotebookIcons.MoreHorizontal className="h-3.5 w-3.5" />
-        </button>
+        </Button>
     </div>;
 }
 
@@ -80,16 +80,16 @@ function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNon
     const total = useWorkspaceStore((s) => s.workspaces.length);
     const plain = 'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-xs font-medium transition-colors cursor-pointer';
     return <ActionDropdown isOpen={open} onClose={onClose} triggerRef={triggerRef as React.RefObject<HTMLButtonElement>} floating align="left" className="w-60 max-h-80 overflow-y-auto p-1.5">
-        {withNone && <button type="button" onClick={() => { onClose(); onPick(undefined); }}
+        {withNone && <Button variant="bare" type="button" onClick={() => { onClose(); onPick(undefined); }}
             className={`${plain} ${value ? 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]' : 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]'}`}>
             <NotebookIcons.LayoutGrid className="h-3.5 w-3.5" /><span className="flex-1">No collection</span>{!value && <NotebookIcons.Check className="h-3.5 w-3.5" />}
-        </button>}
+        </Button>}
         {list.map((ws) => <WorkspaceRow key={ws.id} ws={ws} chosen={ws.id === value} onPick={() => { onClose(); onPick(ws.id); }} onDone={onClose} />)}
         {onCreated && total < MAX_WORKSPACES && <>
             <div className="my-1 h-px bg-[var(--border-color)]/60" />
-            <button type="button" onClick={() => { onClose(); edit('new', onCreated); }} className={`${plain} text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]`}>
+            <Button variant="bare" type="button" onClick={() => { onClose(); edit('new', onCreated); }} className={`${plain} text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]`}>
                 <NotebookIcons.Plus className="h-3.5 w-3.5" />New collection
-            </button>
+            </Button>
         </>}
         {children}
     </ActionDropdown>;
@@ -228,10 +228,10 @@ export function WorkspacePicker({ value, onChange, editing = false, fallback, mo
         ? <ProjectModeBadges modes={modes} leading={current ? staticBadge : undefined} badgeClass={badge} />
         : staticBadge;
     const picker = <>
-        <button ref={trigger} type="button" aria-expanded={open} disabled={disabled} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
+        <Button variant="bare" ref={trigger} type="button" aria-expanded={open} disabled={disabled} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
             className={`${badge} cursor-pointer hover:text-[var(--text-primary)]`} title={onModesChange ? 'Choose collection and modes' : 'Choose a collection'}>
             {label}<NotebookIcons.ChevronDown className="h-3 w-3" />
-        </button>
+        </Button>
         <WorkspaceMenu open={open} onClose={() => setOpen(false)} triggerRef={trigger} list={workspaces} value={value}
             onPick={onChange} withNone onCreated={(id) => onChange(id)}>
             {modes && onModesChange && <fieldset className="mt-1 border-t border-[var(--border-color)]/60 pt-1" aria-label="Modes">

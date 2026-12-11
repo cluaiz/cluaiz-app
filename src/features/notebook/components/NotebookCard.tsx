@@ -242,7 +242,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             onChange={handleImageUpload}
                             className="hidden"
                         />
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -253,9 +253,9 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         >
                             <Upload className="w-3 h-3" />
                             <span>Banner</span>
-                        </button>
+                        </Button>
 
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -266,10 +266,10 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         >
                             <Palette className="w-3 h-3" />
                             <span>Theme</span>
-                        </button>
+                        </Button>
 
                         {editCoverImage && (
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -279,7 +279,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 title="Remove Image"
                             >
                                 <X className="w-3 h-3" />
-                            </button>
+                            </Button>
                         )}
                     </div>
                 ) : (
@@ -292,7 +292,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         <Lucide.Star className="h-4 w-4" color="#FFC107" fill="#FFC107" strokeWidth={1.5} />
                     </span>}
                     <div className="absolute top-2.5 right-2.5 z-10">
-                        <button
+                        <Button variant="bare"
                             ref={menuTriggerRef}
                             type="button"
                             onClick={(e) => {
@@ -303,7 +303,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             aria-label="Project menu" className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <MoreVertical className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
 
                         <ActionDropdown
                             isOpen={isMenuOpen}
@@ -367,7 +367,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
             {/* Elevated Icon - Pure Big Emoji with Zero Background Box */}
             <div className="pl-4 pr-2.5 -mt-5 flex items-center justify-between relative z-10">
                 {isEditing ? (
-                    <button
+                    <Button variant="bare"
                         ref={iconTriggerRef}
                         type="button"
                         onClick={(e) => {
@@ -380,7 +380,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         title="Choose an icon or emoji"
                     >
                         <NotebookIcon icon={editIcon} />
-                    </button>
+                    </Button>
                 ) : (
                     <div className="text-3xl select-none group-hover:scale-110 transition-transform leading-none drop-shadow-md cursor-pointer">
                         <NotebookIcon icon={item?.icon || (isBook ? '📘' : '📑')} />
@@ -435,10 +435,10 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             {item?.title}
                         </h3>
                         {isBook && !item?.description.trim() ? (
-                            <button type="button" className="cursor-pointer rounded text-left text-xs leading-relaxed text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-[var(--accent-color)]"
+                            <Button variant="bare" type="button" className="cursor-pointer rounded text-left text-xs leading-relaxed text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-[var(--accent-color)]"
                                 onClick={(event) => { event.stopPropagation(); startEditing(true); }}>
                                 Add a description…
-                            </button>
+                            </Button>
                         ) : (
                             <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
                                 {item?.description || 'Document notes and technical spec.'}
@@ -452,14 +452,14 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-px-11 text-[var(--text-muted)]">
                         <span className="text-px-10 text-[var(--text-muted)]">Enter ↵ save</span>
                         <div className="flex items-center gap-1.5">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={handleCancel}
                                 className="px-2 py-0.5 rounded-md text-px-11 font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                             >
                                 Cancel
-                            </button>
-                            <button
+                            </Button>
+                            <Button variant="bare"
                                 type="button"
                                 onClick={handleSave}
                                 disabled={saving || !editTitle.trim() || invalidDescription}
@@ -467,7 +467,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             >
                                 <Check className="w-3 h-3" />
                                 <span>{isNew ? 'Create' : 'Save'}</span>
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 ) : (

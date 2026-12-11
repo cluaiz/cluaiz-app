@@ -97,14 +97,14 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
         </div>
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
         <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} triggerRef={point} floating align="left" className="w-44 p-1.5">
-            <button type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onOpen(); }}><NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open</button>
-            {onAddToChat && <button type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`}
+            <Button variant="bare" type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onOpen(); }}><NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open</Button>
+            {onAddToChat && <Button variant="bare" type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`}
                 onClick={() => { setMenu(false); onAddToChat(entry); }}>
                 <NotebookIcons.MessageSquare size={14} aria-hidden="true" /> Add to chat
-            </button>}
-            <button type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onRename(); }}><NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename</button>
+            </Button>}
+            <Button variant="bare" type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onRename(); }}><NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename</Button>
             <div className="my-1 h-px bg-[var(--border-color)]" />
-            <button type="button" className={`${row} text-rose-400 hover:bg-rose-500/10`} onClick={() => { setMenu(false); onDelete(); }}><NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete</button>
+            <Button variant="bare" type="button" className={`${row} text-rose-400 hover:bg-rose-500/10`} onClick={() => { setMenu(false); onDelete(); }}><NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete</Button>
         </ActionDropdown>
     </>;
 }
@@ -272,7 +272,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         <nav className="mb-3 flex min-w-0 flex-wrap items-center gap-1 text-xs text-[var(--text-muted)]" aria-label="Folder path">
             {[rootName, ...trail].map((name, i) => <React.Fragment key={i}>
                 {i > 0 && <NotebookIcons.ChevronRight className="h-3 w-3" />}
-                <button type="button" onClick={() => goToFolder(trail.slice(0, i))} className={`truncate max-w-[180px] cursor-pointer hover:text-[var(--text-primary)] ${i === trail.length ? 'font-semibold text-[var(--text-primary)]' : ''}`}>{name}</button>
+                <Button variant="bare" type="button" onClick={() => goToFolder(trail.slice(0, i))} className={`truncate max-w-[180px] cursor-pointer hover:text-[var(--text-primary)] ${i === trail.length ? 'font-semibold text-[var(--text-primary)]' : ''}`}>{name}</Button>
             </React.Fragment>)}
             <span className="ml-2 truncate text-px-10 opacity-70" title={here}>{here}</span>
         </nav>
@@ -297,15 +297,15 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                     {busy > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>
                 <ActionDropdown isOpen={addOpen} onClose={() => setAddOpen(false)} triggerRef={addRef} floating align="right" className="w-44 p-1.5">
-                    {!study && <button type="button" className={addRow} onClick={newNote}>
+                    {!study && <Button variant="bare" type="button" className={addRow} onClick={newNote}>
                         <NotebookIcons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page
-                    </button>}
-                    <button type="button" className={addRow} onClick={() => { setAddOpen(false); setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n) => makeFolder(joinPath(here, n)) }); }}>
+                    </Button>}
+                    <Button variant="bare" type="button" className={addRow} onClick={() => { setAddOpen(false); setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n) => makeFolder(joinPath(here, n)) }); }}>
                         <NotebookIcons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder
-                    </button>
-                    <button type="button" className={addRow} onClick={() => { setAddOpen(false); fileInput.current?.click(); }}>
+                    </Button>
+                    <Button variant="bare" type="button" className={addRow} onClick={() => { setAddOpen(false); fileInput.current?.click(); }}>
                         <NotebookIcons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload
-                    </button>
+                    </Button>
                 </ActionDropdown>
                 <input ref={fileInput} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
             </div>

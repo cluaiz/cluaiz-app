@@ -9,6 +9,7 @@ import { WorkspaceRow, useWorkspaceUi } from './WorkspaceParts';
 import { openWorkRoute, useWorkRoute } from '../workNavigation';
 import { PROJECT_MODES, projectModeView } from '../projectModes';
 import { ClockIcon, LayoutGridIcon, ListChecksIcon } from '@animateicons/react/lucide';
+import { Button } from '../../../components/ui/Button';
 
 const AllProjectsIcon = createAnimateIconsIcon(LayoutGridIcon);
 const RecentlyOpenedIcon = createAnimateIconsIcon(ClockIcon);
@@ -38,17 +39,17 @@ export function WorkSidebar() {
 
     return <nav aria-label="Work" className="px-2 pb-4">
         <div className={sectionClass}>Views</div>
-        <button type="button" onClick={() => go('all')} className={navClass(activeId === 'all')}>
+        <Button variant="bare" type="button" onClick={() => go('all')} className={navClass(activeId === 'all')}>
             <AllProjectsIcon className="h-4 w-4 shrink-0" /><span className="flex-1">All projects</span>
             <span className="tabular-nums text-[var(--text-muted)]">{roots.length}</span>
-        </button>
-        <button type="button" onClick={() => go('recent')} className={navClass(activeId === 'recent')}>
+        </Button>
+        <Button variant="bare" type="button" onClick={() => go('recent')} className={navClass(activeId === 'recent')}>
             <RecentlyOpenedIcon className="h-4 w-4 shrink-0" /><span className="flex-1">Recently opened</span>
-        </button>
-        <button type="button" onClick={() => go('favorites')} className={navClass(activeId === 'favorites')}>
+        </Button>
+        <Button variant="bare" type="button" onClick={() => go('favorites')} className={navClass(activeId === 'favorites')}>
             <NotebookIcons.Star className="h-4 w-4 shrink-0" /><span className="flex-1">Favorites</span>
             <span className="tabular-nums text-[var(--text-muted)]">{roots.filter((n) => n.favorite).length}</span>
-        </button>
+        </Button>
 
         <div className="mt-2 border-t border-[var(--border-color)]/60">
             <div className={sectionClass}>Modes</div>
@@ -56,27 +57,27 @@ export function WorkSidebar() {
                 const view = projectModeView(id);
                 const Icon = modeIcons[id];
                 const count = roots.filter((project) => project.modes?.includes(id)).length;
-                return <button key={id} type="button" aria-current={activeId === view ? 'page' : undefined}
+                return <Button variant="bare" key={id} type="button" aria-current={activeId === view ? 'page' : undefined}
                     onClick={() => go(view)} className={navClass(activeId === view)}>
                     <Icon className="h-4 w-4 shrink-0" />
                     <span className="flex-1">{label}</span>
                     <span className="tabular-nums text-[var(--text-muted)]">{count}</span>
-                </button>;
+                </Button>;
             })}
         </div>
         <div className="mt-2 flex items-center justify-between border-t border-[var(--border-color)]/60 pr-1">
             <div className={sectionClass}>Collections</div>
             {workspaces.length < MAX_WORKSPACES && <Tooltip title="New collection" position="bottom">
-                <button type="button" aria-label="New collection" onClick={() => edit('new', go)}
+                <Button variant="bare" type="button" aria-label="New collection" onClick={() => edit('new', go)}
                     className="mt-3 flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors cursor-pointer hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]">
                     <NotebookIcons.Plus className="h-3.5 w-3.5" />
-                </button>
+                </Button>
             </Tooltip>}
         </div>
         {ordered.length === 0
-            ? <button type="button" onClick={() => edit('new', go)} className={navClass(false)}>
+            ? <Button variant="bare" type="button" onClick={() => edit('new', go)} className={navClass(false)}>
                 <NotebookIcons.Plus className="h-4 w-4 shrink-0" /><span>New collection</span>
-            </button>
+            </Button>
             : ordered.map((ws) => <WorkspaceRow key={ws.id} ws={ws} chosen={ws.id === activeId} onPick={() => go(ws.id)} onDone={() => undefined} />)}
     </nav>;
 }
