@@ -71,18 +71,18 @@ function ToolAccessLine({ permissions, settings, open }: {
     return <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-[var(--border-color)] pt-3 text-[var(--text-secondary)]">
         {permissions.length ? permissions.map(permission => {
             const Icon = PERMISSION_ICONS[permission.kind] ?? ShieldCheck;
-            return <button key={permission.kind} type="button" className={chip} onClick={() => open('access')}
+            return <Button variant="bare" key={permission.kind} type="button" className={chip} onClick={() => open('access')}
                 title={permission.info}>
                 <Icon size={13} className={permission.on ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)]'} />
                 <span className={permission.on ? '' : 'line-through text-[var(--text-muted)]'}>{permission.title}</span>
                 {!permission.on && <span className="text-[var(--text-muted)]">blocked</span>}
-            </button>;
+            </Button>;
         }) : <span className={`${chip} cursor-default hover:bg-transparent`}><ShieldCheck size={13} /> Uses nothing on this computer</span>}
-        {keys && <button type="button" className={chip} onClick={() => open('keys')}
+        {keys && <Button variant="bare" type="button" className={chip} onClick={() => open('keys')}
             title={missing ? 'This tool needs a key to work' : 'Optional keys for outside services, for better results'}>
             <KeyRound size={13} className={missing ? 'text-amber-400' : 'text-[var(--text-muted)]'} />{keys}
             {!set && <span className="font-semibold text-[var(--accent-color)]">Add key</span>}
-        </button>}
+        </Button>}
     </div>;
 }
 

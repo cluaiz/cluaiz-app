@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '../../components/ui/Button';
 
 import { ThemedLogo } from './ProviderLogo';
 import { Input } from '../../components/ui/Input';
@@ -56,9 +57,9 @@ export function ToolSidebarDirectory({ section }: { section: ToolSection }) {
                 {catalogue.busy && !packages.length && <div className={`${status} flex items-center justify-center gap-2`}>
                     <Loader2 size={13} className="animate-spin" /> Reading packages…
                 </div>}
-                {catalogue.error && !packages.length && <button type="button" onClick={() => void catalogue.refresh()} className={`${status} w-full`} title={catalogue.error}>
+                {catalogue.error && !packages.length && <Button variant="bare" type="button" onClick={() => void catalogue.refresh()} className={`${status} w-full`} title={catalogue.error}>
                     Package list could not be read. Retry
-                </button>}
+                </Button>}
                 {listing === 'installed' && engineError && <p className={status} title={engineError}>Installed packages could not be read from the Engine.</p>}
                 {!catalogue.busy && !shown.length && !engineError && <p className={status}>
                     {query ? <>No packages match &ldquo;{query}&rdquo;</> : listing === 'installed' ? `No ${title.toLowerCase()} installed yet. Pick one in Browse.` : 'No packages published yet.'}

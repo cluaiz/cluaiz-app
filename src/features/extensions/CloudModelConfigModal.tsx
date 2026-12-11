@@ -78,13 +78,13 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                 <p className="text-px-11 text-[var(--text-muted)]">{provider.company}</p>
               </div>
             </div>
-            <button
+            <Button variant="bare"
               type="button"
               onClick={onClose}
               className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
             >
               <X size={16} />
-            </button>
+            </Button>
           </div>
 
           {/* Form Body */}
@@ -129,14 +129,14 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                   placeholder={provider.apiKeyHelp}
                   wrapperClassName="w-full pr-9 font-mono text-xs"
                 />
-                <button
+                <Button variant="bare"
                   type="button"
                   onClick={() => setShowKey(!showKey)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
                   title={showKey ? 'Hide Key' : 'Show Key'}
                 >
                   {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
-                </button>
+                </Button>
               </div>
               <p className="text-px-10 text-[var(--text-muted)]">
                 Never sent to any third-party servers. Communicates directly from your device to {provider.name}.
@@ -160,14 +160,14 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
             {/* Actions */}
             <div className="flex items-center justify-between pt-3 border-t border-[var(--border-color)]">
               {isConfigured ? (
-                <button
+                <Button variant="bare"
                   type="button"
                   onClick={handleRemove}
                   className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 hover:underline cursor-pointer"
                 >
                   <Trash2 size={13} />
                   <span>Remove Key</span>
-                </button>
+                </Button>
               ) : (
                 <div />
               )}

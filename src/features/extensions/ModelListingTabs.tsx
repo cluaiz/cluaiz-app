@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '../../components/ui/Button';
 import { Tabs } from '../../components/ui/Tabs';
 import type { ModelListing } from './modelCatalogueStore';
 import { Boxes, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
@@ -6,7 +7,7 @@ import { Boxes, Sparkles } from '../../../packages/sdk/src/icons/animated/named'
 /** One of the two segments at the top of the models sidebar */
 export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; active: boolean; onClick: () => void }) {
   return (
-    <button
+    <Button variant="bare"
       type="button"
       onClick={onClick}
       className={`flex-1 py-1.5 px-2 rounded-lg text-px-11 font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
@@ -17,7 +18,7 @@ export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.C
     >
       <Icon size={12} className={active ? 'text-[var(--accent-color)]' : 'opacity-60'} />
       <span>{label}</span>
-    </button>
+    </Button>
   );
 }
 

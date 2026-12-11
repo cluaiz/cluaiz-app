@@ -73,8 +73,8 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
   return <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 pb-1">
     <div className="relative flex-1 max-w-sm">
       <Input value={query} onChange={event => onQuery(event.target.value)} placeholder={placeholder} sizeVariant="sm" leftIcon={<Search size={14} />}
-        rightElement={query ? <button type="button" onClick={() => onQuery('')} title="Clear search"
-          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer p-0.5"><X size={12} /></button> : null} />
+        rightElement={query ? <Button variant="bare" type="button" onClick={() => onQuery('')} title="Clear search"
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer p-0.5"><X size={12} /></Button> : null} />
     </div>
     <div className="relative flex items-center gap-2 self-end sm:self-auto">
       {filter}
@@ -86,12 +86,12 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
       {open && <>
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
         <div className="absolute right-0 top-full mt-1.5 w-44 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-xl z-40 py-1 font-mono text-xs overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-          {(Object.keys(sorts) as Sort[]).map(option => <button key={option} type="button" onClick={() => { onSort(option); setOpen(false); }}
+          {(Object.keys(sorts) as Sort[]).map(option => <Button variant="bare" key={option} type="button" onClick={() => { onSort(option); setOpen(false); }}
             className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors ${
               sort === option ? 'text-[var(--accent-color)] font-bold bg-[var(--bg-tertiary)]/50' : 'text-[var(--text-secondary)]'}`}>
             <span>{sorts[option]}</span>
             {sort === option && <Check size={12} />}
-          </button>)}
+          </Button>)}
         </div>
       </>}
     </div>
@@ -138,7 +138,7 @@ export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker
   );
 
   return <Card className="h-full min-w-0 overflow-hidden" style={{ padding: 0 }}>
-    <button type="button" aria-label={`View ${title}`} onClick={onOpen} className="w-full h-full text-left p-4 flex flex-col gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] rounded-[var(--radius-card)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer">
+    <Button variant="bare" type="button" aria-label={`View ${title}`} onClick={onOpen} className="w-full h-full text-left p-4 flex flex-col gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] rounded-[var(--radius-card)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer">
       <div className="flex items-center gap-3">
         <CatalogueLogo source={source} base={imageBase} name={title} icon={icon} />
         <div className="min-w-0 flex-1">
@@ -157,7 +157,7 @@ export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker
         <p className="min-w-0 text-px-11 text-[var(--text-muted)] truncate">{[identity !== title ? identity : '', meta].filter(Boolean).join(' · ')}</p>
         <span className="text-xs text-[var(--text-secondary)] inline-flex gap-1.5 items-center shrink-0">View details <ArrowUpRight size={13} /></span>
       </div>
-    </button>
+    </Button>
   </Card>;
 }
 export function CatalogueFilter({ label, icon: Icon, children }: { label: string; icon: LucideIcon; children: ReactNode }) {

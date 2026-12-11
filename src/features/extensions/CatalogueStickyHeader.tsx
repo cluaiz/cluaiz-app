@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Search, X } from '../../../packages/sdk/src/icons/animated/named';
 
@@ -63,14 +64,14 @@ export const CatalogueStickyHeader: React.FC<CatalogueStickyHeaderProps> = ({
               leftIcon={<Search size={14} className="text-[var(--text-muted)]" />}
               rightElement={
                 searchQuery ? (
-                  <button
+                  <Button variant="bare"
                     type="button"
                     onClick={() => onSearchChange('')}
                     className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                     title="Clear search"
                   >
                     <X size={12} />
-                  </button>
+                  </Button>
                 ) : undefined
               }
               className="h-8 text-xs bg-[var(--bg-secondary)] border-[var(--border-color)]"

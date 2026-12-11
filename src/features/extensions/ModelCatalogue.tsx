@@ -238,7 +238,7 @@ export function ModelCatalogue() {
         {/* Navigation Breadcrumb back to Family when inside a Model Detail page */}
         {selectedModel && (
           <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
-            <button
+            <Button variant="bare"
               type="button"
               onClick={() => {
                 setSelectedModel(null);
@@ -247,7 +247,7 @@ export function ModelCatalogue() {
               className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors"
             >
               <ArrowLeft size={14} /> Back to {family || 'All Families'}
-            </button>
+            </Button>
             <span className="text-[var(--border-color)]">/</span>
             <span className="text-[var(--accent-color)] font-bold truncate max-w-[200px]">
               {selectedModel.name || selectedModel.id}
@@ -258,7 +258,7 @@ export function ModelCatalogue() {
         {/* Navigation Breadcrumb back to All Families when inside Family Overview (Level 2) */}
         {!selectedModel && family && (
           <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
-            <button
+            <Button variant="bare"
               type="button"
               onClick={() => {
                 setFamily('');
@@ -268,7 +268,7 @@ export function ModelCatalogue() {
               className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors"
             >
               <ArrowLeft size={14} /> Back to All Families
-            </button>
+            </Button>
             <span className="text-[var(--border-color)]">/</span>
             <span className="text-[var(--accent-color)] font-bold">
               {family}
@@ -447,13 +447,13 @@ export function ModelCatalogue() {
                   {sortedModels.length === 0 ? (
                     <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-tertiary)]/20">
                       <p className="text-xs font-mono text-[var(--text-muted)]">{familyModelQuery ? <>No models matched &ldquo;{familyModelQuery}&rdquo;</> : 'No models match the selected filters.'}</p>
-                      <button
+                      <Button variant="bare"
                         type="button"
                         onClick={() => { setFamilyModelQuery(''); familyFilter.clear(); }}
                         className="mt-2 text-xs font-mono text-[var(--accent-color)] hover:underline cursor-pointer"
                       >
                         Clear search and filters
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <div className="space-y-6">

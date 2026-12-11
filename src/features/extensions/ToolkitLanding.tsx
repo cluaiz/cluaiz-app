@@ -70,7 +70,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
 
       {/* 2. Quick KPI Statistics Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('models')}
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
@@ -87,9 +87,9 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
             <span>{summary.models.installedCount} installed</span>
           </div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('tools', { kind: 'mcp' })}
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
@@ -106,9 +106,9 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
             <span>{summary.mcp.installedCount} active</span>
           </div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('tools', { kind: 'skill' })}
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
@@ -125,9 +125,9 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
             <span>{summary.skills.installedCount} active</span>
           </div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('extensions')}
           className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
@@ -141,9 +141,9 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             <span className="text-px-10 text-[var(--text-muted)]">bundled</span>
           </div>
           <div className="text-px-10 text-[var(--text-muted)] truncate">Integrated</div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('components')}
           className="col-span-2 sm:col-span-1 text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
@@ -157,7 +157,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             <span className="text-px-10 text-[var(--text-muted)]">suites</span>
           </div>
           <div className="text-px-10 text-[var(--text-muted)] truncate">Components</div>
-        </button>
+        </Button>
       </div>
 
       {/* 3. Global Filter Input */}
@@ -399,7 +399,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {summary.components.categories.map((category, idx) => (
-            <button
+            <Button variant="bare"
               key={category}
               type="button"
               onClick={() => onSelectSection('components')}
@@ -414,7 +414,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
                 </span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] group-hover:translate-x-0.5 transition-all shrink-0" />
-            </button>
+            </Button>
           ))}
         </div>
       </section>

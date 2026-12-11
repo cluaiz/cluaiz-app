@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '../../components/ui/Button';
 import { packagesUnknown, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { CatalogueLogo } from './CatalogueUI';
@@ -70,11 +71,11 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
         background: 'color-mix(in srgb, var(--accent-color) 7%, var(--bg-secondary))' } : undefined}
       title={`View ${title} details`}
     >
-      {onToggleMark ? <button type="button" aria-pressed={Boolean(mark)} title={mark ? `${mark} · click to remove` : toggleLabel}
+      {onToggleMark ? <Button variant="bare" type="button" aria-pressed={Boolean(mark)} title={mark ? `${mark} · click to remove` : toggleLabel}
         onClick={event => { event.stopPropagation(); onToggleMark(); }} onKeyDown={event => event.stopPropagation()}
         className={`absolute top-2 right-2 p-0.5 rounded-full cursor-pointer transition-colors ${mark ? 'text-emerald-400' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}>
         {mark ? <CheckCircle2 size={16} /> : <Circle size={16} />}
-      </button>
+      </Button>
         : mark && <CheckCircle2 size={16} role="img" aria-label={mark} className="absolute top-2.5 right-2.5 text-emerald-400"><title>{mark}</title></CheckCircle2>}
 
       {/* Top Section: Logo + Header Details */}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { MultiLevelDropdown } from '../../components/ui/dropdown';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
@@ -60,12 +61,12 @@ export function CloudModelsTab() {
             {(catalogue.busy || loading) && !known.length && <div className={`${status} flex items-center justify-center gap-2`}>
                 <Loader2 size={13} className="animate-spin" /> Reading providers…
             </div>}
-            {catalogue.error && !known.length && <button type="button" onClick={() => void catalogue.refresh()} className={`${status} w-full`} title={catalogue.error}>
+            {catalogue.error && !known.length && <Button variant="bare" type="button" onClick={() => void catalogue.refresh()} className={`${status} w-full`} title={catalogue.error}>
                 Provider list could not be read. Retry
-            </button>}
-            {error && <button type="button" onClick={() => void refresh()} className={`${status} w-full`} title={error}>
+            </Button>}
+            {error && <Button variant="bare" type="button" onClick={() => void refresh()} className={`${status} w-full`} title={error}>
                 Connected providers could not be read. Retry
-            </button>}
+            </Button>}
             {!catalogue.busy && known.length > 0 && !entries.length && <p className={status}>
                 {listing === 'installed' && !query && !filter.active ? 'No provider connected yet. Open one in Browse and add its API key.' : 'No providers match.'}
             </p>}

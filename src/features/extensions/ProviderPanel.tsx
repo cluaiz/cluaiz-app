@@ -106,9 +106,9 @@ export function ProviderPanel() {
     return <div className="w-full flex flex-col min-h-full">
         <div className="mx-auto w-full max-w-7xl p-6 space-y-5">
             {selected && <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
-                <button type="button" onClick={() => select(null)} className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors">
+                <Button variant="bare" type="button" onClick={() => select(null)} className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors">
                     <ArrowLeft size={14} /> Back to All Providers
-                </button>
+                </Button>
                 <span className="text-[var(--border-color)]">/</span>
                 <span className="text-[var(--accent-color)] font-bold">{name}</span>
             </div>}

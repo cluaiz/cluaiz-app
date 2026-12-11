@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Button } from '../../components/ui/Button';
 import { CloudModelsTab } from './CloudModelsTab';
 import { InstalledFamilies } from './InstalledFamilies';
 import { ToolSidebarDirectory } from './ToolSidebarDirectory';
@@ -298,13 +299,13 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                     <p className="text-px-11 text-[var(--text-muted)]">
                       Browse the catalogue in the &ldquo;Browse&rdquo; tab to download and install local weights.
                     </p>
-                    <button
+                    <Button variant="bare"
                       type="button"
                       onClick={() => setListing('browse')}
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer"
                     >
                       Browse Catalogue
-                    </button>
+                    </Button>
                   </div>
                 )}
 

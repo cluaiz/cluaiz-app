@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Button } from '../../components/ui/Button';
 import { motion, useTransform, type MotionValue, useMotionValue } from 'framer-motion';
 import type { PublicModel, PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
@@ -262,7 +263,7 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
         {/* The chat minimap's look: a white line at the card's place, glowing for the open card; green tip when marked */}
         {places.length > 0 && <div className="absolute inset-x-2 sm:inset-x-4 inset-y-0 pointer-events-none">
           {places.map(place => (
-            <button key={place.key} type="button" onClick={() => jump(place.at)} style={{ left: `${place.at * 100}%` }}
+            <Button variant="bare" key={place.key} type="button" onClick={() => jump(place.at)} style={{ left: `${place.at * 100}%` }}
               title={[place.key, place.open && 'Open', place.mark].filter(Boolean).join(' · ')}
               className="absolute inset-y-0 -translate-x-1/2 px-1 flex items-center cursor-pointer pointer-events-auto">
               <span className="relative block w-[2px] h-3 sm:h-5 rounded-[1px] bg-white" style={{
@@ -272,7 +273,7 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
               }}>
                 {place.mark && <span className="absolute -top-1 left-0 block w-[2px] h-[2px] rounded-[1px] bg-emerald-400" />}
               </span>
-            </button>
+            </Button>
           ))}
         </div>}
         </div>
