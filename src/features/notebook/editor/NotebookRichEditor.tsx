@@ -288,7 +288,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[#1a1a1a] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt) => {
               const isActive = getCurrentLabel() === opt.label;
               return (
@@ -343,7 +343,7 @@ function TableActionMenu({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[#1a1a1a] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt, idx) => {
               return (
                 <div key={opt.label}>
@@ -394,7 +394,7 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[#0A0A0A] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl overflow-y-visible">
+      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl overflow-y-visible">
         <div className="p-6 space-y-6">
           <DialogHeader className="space-y-2">
             <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center mb-2">
@@ -411,7 +411,7 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSetLink();
               }}
-              className="h-11 bg-neutral-50 dark:bg-[#0E0E0E] border-neutral-200 dark:border-white/5 focus:ring-blue-500 rounded-xl px-4"
+              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-blue-500 rounded-xl px-4"
               autoFocus
             />
           </div>
@@ -451,7 +451,7 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[#0A0A0A] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl overflow-y-visible">
+      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl overflow-y-visible">
         <div className="p-6 space-y-6">
           <DialogHeader className="space-y-2">
             <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-500/10 flex items-center justify-center mb-2">
@@ -468,7 +468,7 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSetYoutube();
               }}
-              className="h-11 bg-neutral-50 dark:bg-[#0E0E0E] border-neutral-200 dark:border-white/5 focus:ring-red-500 rounded-xl px-4"
+              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-red-500 rounded-xl px-4"
               autoFocus
             />
           </div>
@@ -527,7 +527,7 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-fit bg-white dark:bg-[#111111] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl">
+      <DialogContent className="sm:max-w-fit bg-white dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl">
         <DialogTitle className="sr-only">Choose an Emoji</DialogTitle>
         <EmojiPicker
           theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
@@ -637,7 +637,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
             }
           }}
         >
-          <EditorCommand className="z-50 h-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#111111] shadow-2xl shadow-black/10 overflow-hidden">
+          <EditorCommand className="z-50 h-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 overflow-hidden">
             <ScrollArea className="h-[400px] w-full">
               <div className="flex flex-col p-2">
                 <EditorCommandEmpty className="px-3 py-2 text-xs font-semibold uppercase tracking-widest text-neutral-400">
@@ -675,7 +675,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                 placement: "top",
                 onHidden: () => setShowColorSelector(false)
               }}
-              className="flex w-fit items-center gap-0.5 rounded-md border border-neutral-200/50 dark:border-neutral-800/50 bg-white/80 dark:bg-[#111111]/80 backdrop-blur-xl p-1 shadow-2xl shadow-black/10"
+              className="flex w-fit items-center gap-0.5 rounded-md border border-neutral-200/50 dark:border-neutral-800/50 bg-white/80 dark:bg-[var(--bg-secondary)]/80 backdrop-blur-xl p-1 shadow-2xl shadow-black/10"
             >
               <BubbleMenuContent
                 showColorSelector={showColorSelector}
