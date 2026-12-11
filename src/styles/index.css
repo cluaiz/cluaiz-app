@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @source "..";
+@source "../../packages/sdk/src";
 
 /* ==========================================================================
    CLUAIZ UNIFIED DESIGN SYSTEM

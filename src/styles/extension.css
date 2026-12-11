@@ -1,10 +1,10 @@
 /* Compiled for the author UI package; existing App CSS remains the source owner. */
 @import "tailwindcss" source(none);
-@source "../components/ui/Button.tsx";
-@source "../components/ui/Input.tsx";
-@source "../components/ui/Card.tsx";
-@source "../components/ui/Badge.tsx";
-@source "../components/ui/Tag.tsx";
+@source "../../packages/sdk/src/ui/button/Button.tsx";
+@source "../../packages/sdk/src/ui/input/Input.tsx";
+@source "../../packages/sdk/src/layout/page/Card.tsx";
+@source "../../packages/sdk/src/ui/display/Badge.tsx";
+@source "../../packages/sdk/src/ui/display/Tag.tsx";
 @source "../components/ui/ToggleSwitch.tsx";
 @source "../components/ui/AlertBanner.tsx";
 @source "../components/ui/dropdown/CustomDropdown.tsx";
