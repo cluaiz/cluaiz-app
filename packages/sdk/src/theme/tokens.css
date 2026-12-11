@@ -104,6 +104,35 @@
   --motion-slow: 0ms;
 }
 
+/* TextArea (packages/sdk/src/ui/textarea/TextArea.tsx). It shares .ui-input (colours, border, radius,
+   focus ring) from src/styles/components.css; these rules undo the one-line height and use tokens for the
+   rest. The doubled class outranks .ui-input, which loads after this file. */
+.ui-input.ui-textarea {
+  display: block;
+  height: auto;
+  min-height: var(--control-h-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ui-input.ui-textarea-sm {
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.ui-input.ui-textarea-lg {
+  min-height: var(--control-h-lg);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* autoResize: TextArea sets the height from the content, so the drag handle is hidden. */
+.ui-input.ui-textarea-auto {
+  resize: none;
+}
+
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
