@@ -25,7 +25,7 @@ export function AppStudio() {
         <section className="flex h-full min-h-0 flex-col">
             <header className="shrink-0 border-b border-[var(--border-color)] px-6 pt-5">
                 <h1 className="mb-3 text-lg font-bold">App Studio</h1>
-                <Tabs variant="underline" items={panels} value={panel} onChange={value => setToolkitParams({ panel: value === 'build' ? null : value })} />
+                <Tabs variant="underline" items={panels} value={panel} onChange={value => setToolkitParams({ panel: value === 'build' ? null : value, component: null })} />
             </header>
             <div className="min-h-0 flex-1 overflow-auto">
                 {panel === 'sdk' && <Suspense fallback={<p role="status" className="p-6">Opening UI SDK…</p>}><Showcase /></Suspense>}

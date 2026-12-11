@@ -1,3 +1,4 @@
 import { Showcase } from '../../packages/sdk-showcase/src/Showcase';
-/** Toolkit → UI SDK: the SDK showcase (the same component cluaiz.com mounts), drawn with the App's current theme variables. */
-export function ComponentShowcase() { return <div className="h-full min-h-0"><Showcase /></div>; }
+import { useSdkComponentId } from '../features/extensions/SdkShowcaseNav';
+/** App Studio, UI SDK: the open component's page (the SDK showcase cluaiz.com mounts) with the App's theme variables; the list is in the App's main sidebar. */
+export function ComponentShowcase() { return <div className="h-full min-h-0"><Showcase hideSidebar activeId={useSdkComponentId()} /></div>; }

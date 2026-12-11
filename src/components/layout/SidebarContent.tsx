@@ -23,7 +23,9 @@ import { Tabs } from '../ui/Tabs';
 import { ChatRibbon } from '../ui/ChatRibbon';
 import { SwipeableChatCard } from './SwipeableChatCard';
 import { APP_DESTINATIONS } from './appsIcons';
-import { AppsDirectory } from './AppsDirectory';
+import { AppsSidebarBody } from './AppsDirectory';
+import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';
+import { toolkitParam } from '../../features/extensions/toolkitNavigation';
 import { CloseSidebarButton } from './SidebarButtons';
 import { SidebarIconRail } from './SidebarIconRail';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
@@ -58,7 +60,9 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         else if (viewport === 'desktop') layout.setSidebarCollapsed(false);
     }, [projectChatsId, viewport]);
     const appsView = activeView === 'extensions' || APP_DESTINATIONS.some(destination => destination.view === activeView);
-    const sidebarTitle = projectChatsId ? 'Chats' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
+    useToolkitUrl();
+    const sdkList = activeView === 'app-studio' && toolkitParam('panel') === 'sdk';
+    const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
         ? 'Models & Tools' : activeView === 'automation' ? 'Automation' : activeView === 'notebook' ? 'Work'
         : activeView === 'profile' ? 'Profile' : 'Chats';
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
@@ -232,7 +236,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
     // 🚀 Collapsed Sidebar Floating Flyout State
     const [isFlyoutOpen, setIsFlyoutOpen] = useState(false);
-    const renderAppsDirectory = () => <AppsDirectory activeView={activeView}
+    const renderAppsDirectory = () => <AppsSidebarBody activeView={activeView}
         activeExtensionId={activeExtension?.extensionId} onNavigate={() => setIsFlyoutOpen(false)} />;
     const startSidebarChat = () => {
         const projectId = activeFilter === 'Project' ? projectFilter : null;

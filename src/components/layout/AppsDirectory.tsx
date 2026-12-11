@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { MainViewId } from '../../core/router';
 import { navigateTo } from '../../core/router';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
@@ -6,6 +6,21 @@ import { installedExtensions, type InstalledExtensionRecord } from '../../extens
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Package } from '../../../packages/sdk/src/icons/animated/named';
 import { APP_DESTINATIONS } from './appsIcons';
+import { toolkitParam } from '../../features/extensions/toolkitNavigation';
+import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';
+
+const SdkShowcaseNav = lazy(() => import('../../features/extensions/SdkShowcaseNav').then(m => ({ default: m.SdkShowcaseNav })));
+
+/** The Apps sidebar: the UI SDK component list while App Studio's UI SDK tab is open, else the Apps directory. */
+export function AppsSidebarBody(props: { activeView: MainViewId; activeExtensionId?: string; onNavigate: () => void }) {
+    useToolkitUrl();
+    if (props.activeView === 'app-studio' && toolkitParam('panel') === 'sdk') {
+        return <Suspense fallback={<p role="status" className="px-4 text-xs text-[var(--text-muted)]">Loading components…</p>}>
+            <SdkShowcaseNav onNavigate={props.onNavigate} />
+        </Suspense>;
+    }
+    return <AppsDirectory {...props} />;
+}
 
 export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
     activeView: MainViewId;

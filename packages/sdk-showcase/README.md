@@ -23,6 +23,12 @@ cluaiz.com show the same pages.
 - The App's Toolkit, UI SDK screen (`src/components/ComponentShowcase.tsx`) renders `Showcase`
   from this source with the App's theme variables; `src/styles/index.css` adds this folder as a
   Tailwind source.
+- `Showcase` can also be driven by a host: `activeId` sets the open page, `onSelect` reports a pick
+  from the built-in sidebar, and `hideSidebar` leaves the sidebar out. `buildSections(docs)`,
+  `filterDocs(query)`, `COMPONENT_DOCS` and `GROUP_ORDER` let the host draw the list itself. The App
+  does this: its main left sidebar lists the components (`src/features/extensions/SdkShowcaseNav.tsx`)
+  and the page shows `<Showcase hideSidebar activeId=... />`, so there is one sidebar, like the
+  App's other sections. `mountShowcase` keeps the built-in sidebar.
 - `src/mount.tsx` exports `mountShowcase(element, { theme?, initialId? })`. It returns an unmount
   function. With no `theme` it uses the host page's CSS variables, or the dark theme when the host sets
   none.
@@ -60,6 +66,6 @@ then open it in a browser.
 | Customize controls for the other pages | only 5 pages have `controls` so far |
 | Props table generated from TypeScript | plan 4a, later piece |
 | cluaiz.com route mounts this bundle | later piece |
-| Remove the old App showcase in `src/components/showcase` | still used by `ShowcaseDirectory` in `src/features/extensions/AppStudio.tsx` (a second sidebar beside the new one) |
+| Remove the old App showcase in `src/components/showcase` | no App screen imports it now; tests (`test/component_reference.test.tsx`, `test/build_extension_runtime_artifact.mjs`) still import it |
 | Static-site build | plan 4a, later piece |
 | Bundle size (animated icons via `CustomDropdown`) | needs an SDK change |
