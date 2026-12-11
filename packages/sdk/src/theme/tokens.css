@@ -38,7 +38,9 @@
 
   /* Control heights (buttons, inputs, selects, tabs). Source: .ui-btn-sm/md/lg in
      src/styles/components.css (2rem / 2.25rem / 2.5rem) and Input.tsx sizes (h-8 / h-9 / h-10).
-     They grow with Text size so larger text still fits; at the default scale (1) they are unchanged. */
+     They grow with Text size so larger text still fits; at the default scale (1) they are unchanged.
+     xs (1.75rem = 28px) is the old App close buttons (w-7 h-7), used by IconButton size="xs". */
+  --control-h-xs: 1.75rem;
   --control-h-sm: 2rem;
   --control-h-md: 2.25rem;
   --control-h-lg: 2.5rem;
@@ -178,6 +180,7 @@
 /* IconButton (packages/sdk/src/ui/icon-button/IconButton.tsx). It shares .ui-icon-btn (colours, radius,
    hover, active look) from src/styles/components.css; these rules make it square at a control height and
    size the icon from the icon tokens, or from --ui-icon-btn-icon when the iconSize prop sets it. The doubled class outranks .ui-icon-btn, which loads after this file. */
+.ui-icon-btn.ui-icon-btn-xs,
 .ui-icon-btn.ui-icon-btn-sm,
 .ui-icon-btn.ui-icon-btn-md,
 .ui-icon-btn.ui-icon-btn-lg {
@@ -189,14 +192,17 @@
   transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
 }
 
+.ui-icon-btn.ui-icon-btn-xs { width: var(--control-h-xs); height: var(--control-h-xs); }
 .ui-icon-btn.ui-icon-btn-sm { width: var(--control-h-sm); height: var(--control-h-sm); }
 .ui-icon-btn.ui-icon-btn-md { width: var(--control-h-md); height: var(--control-h-md); }
 .ui-icon-btn.ui-icon-btn-lg { width: var(--control-h-lg); height: var(--control-h-lg); }
 
+.ui-icon-btn.ui-icon-btn-xs > svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
 .ui-icon-btn.ui-icon-btn-sm > svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
 .ui-icon-btn.ui-icon-btn-md > svg { width: var(--ui-icon-btn-icon, var(--icon-md)); height: var(--ui-icon-btn-icon, var(--icon-md)); }
 .ui-icon-btn.ui-icon-btn-lg > svg { width: var(--ui-icon-btn-icon, var(--icon-lg)); height: var(--ui-icon-btn-icon, var(--icon-lg)); }
 
+.ui-icon-btn.ui-icon-btn-xs:focus-visible,
 .ui-icon-btn.ui-icon-btn-sm:focus-visible,
 .ui-icon-btn.ui-icon-btn-md:focus-visible,
 .ui-icon-btn.ui-icon-btn-lg:focus-visible {

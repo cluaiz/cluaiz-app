@@ -39,7 +39,7 @@ component onto tokens does not change how it looks.
 | Colour | `--bg-*`, `--text-*`, `--border-color`, `--accent-*` | from the theme | theme, accent, border strength | every colour |
 | Typography | `--text-xs ... --text-6xl`, `--text-px-7 ... --text-px-17`, `--font-sans` | Tailwind sizes times `--text-scale` | text size, font, compact | all text |
 | Spacing | `--space-unit`, `--space-0 ... --space-12` | unit 0.25rem; step N = N times the unit | compact | padding, margin, gap |
-| Control height | `--control-h-sm`, `--control-h-md`, `--control-h-lg` | 2rem, 2.25rem, 2.5rem | compact | buttons, inputs, selects, tabs |
+| Control height | `--control-h-xs`, `--control-h-sm`, `--control-h-md`, `--control-h-lg` | 1.75rem, 2rem, 2.25rem, 2.5rem | compact | buttons, inputs, selects, tabs |
 | Control padding | `--control-px-sm`, `--control-px-md`, `--control-px-lg` | 0.75rem, 1rem, 1.5rem | compact | side padding of a control of that size |
 | Control gap | `--control-gap` | 0.5rem | compact | space between icon and label in a control |
 | Radius | `--radius-badge`, `--radius-btn`, `--radius-card`, `--radius-modal`, `--radius-pill` | 6px, 8px, 12px, 16px, 9999px | theme radius | badges; controls; cards and panels; dialogs; pills |
@@ -287,6 +287,7 @@ disabled look. `sizeVariant` is ignored; TextArea `autoResize` still works. The 
 The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--icon-sm|md|lg))`.
 `<IconButton iconSize="1.125rem">` (or a number of px) sets `--ui-icon-btn-icon` on the button, so a custom
 icon size needs no `!` classes. Without `iconSize` the variable is unset and the look is unchanged.
+`size="xs"` is 28px (`--control-h-xs`, the old `w-7 h-7` close buttons) with the `--icon-sm` icon.
 
 ## Select in forms
 
