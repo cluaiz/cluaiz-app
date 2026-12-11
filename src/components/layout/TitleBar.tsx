@@ -8,13 +8,14 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { isMobileDevice } from '../../core/viewport';
 import { usePanelStyle } from '../../core/panelStyle';
-const { Minus, Square, X, MoreVertical, PanelLeftOpen, Copy } = AnimatedIcons;
+import { SidebarToggleIcon } from './SidebarToggleIcon';
+const { Minus, Square, X, MoreVertical, Copy } = AnimatedIcons;
 
 export function TitleBar() {
     const [inTauri, setInTauri] = useState(false);
     const [isMaximized, setIsMaximized] = useState(false);
     const { theme } = useThemeStore();
-    const { sidebarOpen, sidebarCollapsed, setSidebarCollapsed } = useLayoutStore();
+    const { sidebarOpen, sidebarCollapsed, sidebarPosition, setSidebarCollapsed } = useLayoutStore();
     // Floating panels: no line under the title bar, so the bar and the frame read as one surface around the panel
     const { floating } = usePanelStyle();
 
@@ -120,7 +121,7 @@ export function TitleBar() {
                         className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                         title="Expand Sidebar"
                     >
-                        <PanelLeftOpen size={14} />
+                        <SidebarToggleIcon side={sidebarPosition} open={false} size={14} />
                     </button>
                 </div>
             )}

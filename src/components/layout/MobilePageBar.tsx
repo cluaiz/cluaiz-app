@@ -5,11 +5,14 @@ const { ArrowLeft } = AnimatedIcons;
 
 const VIEW_TITLES: Record<string, string> = {
     apis: 'APIs',
-    toolkit: 'Toolkit',
+    toolkit: 'Models & Tools',
+    'app-store': 'App Store',
+    'app-studio': 'App Studio',
     library: 'Library',
     automation: 'Automation',
-    notebook: 'Notebook',
+    notebook: 'Work',
     extensions: 'Extension',
+    profile: 'Profile',
 };
 
 /**

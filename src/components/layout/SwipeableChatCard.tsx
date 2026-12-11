@@ -49,6 +49,7 @@ export interface SwipeableChatCardProps {
     leading?: React.ReactNode;
     /** Optional content shown at the right on row hover (a project row shows "+ new chat" here) */
     trailing?: React.ReactNode;
+    footer?: React.ReactNode;
 }
 
 export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
@@ -69,6 +70,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
     onTogglePin,
     leading,
     trailing,
+    footer,
 }) => {
     // Real-time Motion Value & Guaranteed Spring Snapping
     const x = useMotionValue(0);
@@ -291,6 +293,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                             {subtitleText}
                         </span>
                     )}
+                    {!isEditing && !selectMode && footer}
                 </div>
 
                 {trailing && !selectMode && !isEditing && (

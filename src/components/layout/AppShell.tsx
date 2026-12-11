@@ -1,12 +1,14 @@
 import React, { useEffect } from 'react';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
-import { useShortcutStore, bindingsMatch, parseKeyboardEvent, type ActionId } from '../../store/ui/useShortcutStore';
+import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
+import { useShortcutStore, bindingsMatch, parseKeyboardEvent, DICTATION_SHORTCUT, type ActionId } from '../../store/ui/useShortcutStore';
 import { ResizableSidebar } from './ResizableSidebar';
 import { TitleBar } from './TitleBar';
 import { useThemeStore, isThemeDark } from '../../store/ui/useThemeStore';
 import { usePanelStyle } from '../../core/panelStyle';
 import { useViewport } from '../../core/viewport';
 import { MobilePageBar } from './MobilePageBar';
+import { isWorkPath, parseCurrentRoute, navigateTo, type MainViewId } from '../../core/router';
+
 
 interface AppShellProps {
     sidebarContent?: React.ReactNode;
@@ -53,11 +55,15 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
         }
     }, [sidebarOpen]);
 
-    // Phone: the system Back gesture (Android) or the browser Back on a page returns to the list first
+    // Work history already points to its destination inside the page.
+    // Other views return to the phone list on system Back.
     useEffect(() => {
         if (viewport !== 'phone') return;
         const onPop = () => {
-            if (useLayoutStore.getState().mobilePane === 'page') useLayoutStore.getState().setMobilePane('list');
+            const layout = useLayoutStore.getState();
+            const { view } = parseCurrentRoute();
+            if (isWorkPath(window.location.pathname) || view === 'app-store' || view === 'app-studio') layout.setMobilePane('page');
+            else if (layout.mobilePane === 'page') layout.setMobilePane('list');
         };
         window.addEventListener('popstate', onPop);
         return () => window.removeEventListener('popstate', onPop);
@@ -86,13 +92,27 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
             if (clearPeek) layout.setSidebarPeeked(false);
         };
 
-        const actions: Record<ActionId, () => void | boolean> = {
+        const openView = (view: MainViewId) => {
+            if (useLayoutStore.getState().settingsOpen) document.dispatchEvent(new CustomEvent('close-settings'));
+            navigateTo({ view });
+            showPage();
+        };
+        const actions: Record<ActionId, (event: KeyboardEvent) => void | boolean> = {
             newChat: () => onStartChat?.(false),
             privateChat: () => onStartChat?.(true),
             toggleSidebar: () => collapseSidebar(false),
             hideSidebar: () => collapseSidebar(true),
             openLauncher: () => { document.dispatchEvent(new CustomEvent('open-launcher')); },
             settingsMenu: () => { document.dispatchEvent(new CustomEvent('open-settings')); },
+            openWork: () => openView('notebook'),
+            openLibrary: () => openView('library'),
+            openModelsTools: () => openView('toolkit'),
+            pushToTalk: (event) => {
+                if (useLayoutStore.getState().settingsOpen || document.querySelector('[aria-modal="true"]')) return false;
+                return !document.dispatchEvent(new CustomEvent(DICTATION_SHORTCUT, {
+                    detail: { repeat: event.repeat }, cancelable: true,
+                }));
+            },
             closeOverlay: () => {
                 if (onCloseOverlay?.()) return true;
                 const layout = useLayoutStore.getState();
@@ -112,9 +132,13 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
             if (editing && (event.key === 'Escape' || !(event.ctrlKey || event.altKey || event.metaKey))) return;
 
             const binding = parseKeyboardEvent(event);
-            const match = useShortcutStore.getState().shortcuts.find(shortcut => bindingsMatch(binding, shortcut.binding));
+            const shortcuts = useShortcutStore.getState().shortcuts;
+            const dictate = shortcuts.find(shortcut => shortcut.id === 'pushToTalk');
+            const composerDictation = dictate && target instanceof Element &&
+                target.closest('[data-chat-composer]') && bindingsMatch(binding, dictate.defaultBinding);
+            const match = composerDictation ? dictate : shortcuts.find(shortcut => bindingsMatch(binding, shortcut.binding));
             const action = match && actions[match.id];
-            if (!action || action() === false) return;
+            if (!action || action(event) === false) return;
 
             event.preventDefault();
             event.stopPropagation();
@@ -162,8 +186,8 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
 
     // Arrange elements depending on left or right position settings
     // No sidebar content (the Engine install screen) means no empty sidebar column.
-    const renderSidebar = () => sidebarContent && !phonePage ? (
-        <ResizableSidebar>
+    const renderSidebar = () => sidebarContent ? (
+        <ResizableSidebar hidden={phonePage}>
             {sidebarContent}
         </ResizableSidebar>
     ) : null;
@@ -197,7 +221,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
     return (
         // The safe-area padding keeps the App clear of a phone's notch and home bar (index.html sets
         // viewport-fit=cover); it is 0 on desktops
-        <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-all-theme font-[family-name:var(--font-family)] select-none relative pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]" style={frameStyle}
+        <div className="flex flex-col h-[calc(100dvh/var(--app-zoom,1))] w-full overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-all-theme font-[family-name:var(--font-family)] select-none relative pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]" style={frameStyle}
             onTouchStart={phonePage ? onEdgeTouchStart : undefined}
             onTouchEnd={phonePage ? onEdgeTouchEnd : undefined}
         >

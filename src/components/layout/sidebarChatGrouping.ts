@@ -1,0 +1,200 @@
+import type { ChatSession } from '../../store/chat/useChatStore';
+
+export interface SidebarChatItem {
+    id: string;
+    projectId?: string;
+    name: string;
+    avatar: string;
+    time: string;
+    message: string;
+    tags: string[];
+    model?: string;
+    modelProvider?: string;
+    unread: number;
+    pinned: boolean;
+    pinnedAt?: number;
+    favourite: boolean;
+    status: string;
+    sent: boolean;
+    muted: boolean;
+    updatedAt?: number;
+    blocked?: boolean;
+    isNew?: boolean;
+    isUnknown?: boolean;
+    archived?: boolean;
+}
+
+/** Parses a display timestamp string into a Date for sidebar date grouping. */
+export const getChatDate = (timeStr: string): Date => {
+    const baseDate = new Date();
+    if (timeStr.includes('PM') || timeStr.includes('AM') || timeStr.includes(':')) {
+        return baseDate;
+    }
+    if (timeStr.toLowerCase() === 'yesterday') {
+        const yesterday = new Date(baseDate);
+        yesterday.setDate(baseDate.getDate() - 1);
+        return yesterday;
+    }
+    const parts = timeStr.split('/');
+    if (parts.length === 3) {
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const year = parseInt(parts[2], 10);
+        return new Date(year, month - 1, day);
+    }
+    return baseDate;
+};
+
+/** Groups filtered sidebar chats into date buckets (Today, Yesterday, Previous 7 Days, Older). */
+export const groupSidebarChats = (filteredChats: SidebarChatItem[], isOldFilter: boolean) => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfYesterday = startOfToday - 24 * 60 * 60 * 1000;
+    const startOf7Days = startOfToday - 7 * 24 * 60 * 60 * 1000;
+
+    if (isOldFilter) {
+        const groups: { title: string; chats: SidebarChatItem[] }[] = [
+            { title: 'Older', chats: [] },
+            { title: 'Previous 7 Days', chats: [] },
+            { title: 'Yesterday', chats: [] }
+        ];
+        filteredChats.forEach(chat => {
+            const time = chat.updatedAt || (chat.time ? getChatDate(chat.time).getTime() : 0);
+            if (time < startOf7Days) groups[0].chats.push(chat);
+            else if (time < startOfYesterday) groups[1].chats.push(chat);
+            else groups[2].chats.push(chat);
+        });
+        return groups.filter(g => g.chats.length > 0);
+    }
+
+    const dateGroups: { title: string; chats: SidebarChatItem[] }[] = [
+        { title: 'Today', chats: [] },
+        { title: 'Yesterday', chats: [] },
+        { title: 'Previous 7 Days', chats: [] },
+        { title: 'Older', chats: [] }
+    ];
+    filteredChats.forEach(chat => {
+        const time = chat.updatedAt || (chat.time ? getChatDate(chat.time).getTime() : 0);
+        if (time >= startOfToday) dateGroups[0].chats.push(chat);
+        else if (time >= startOfYesterday) dateGroups[1].chats.push(chat);
+        else if (time >= startOf7Days) dateGroups[2].chats.push(chat);
+        else dateGroups[3].chats.push(chat);
+    });
+    return dateGroups.filter(g => g.chats.length > 0);
+};
+
+/** Filters and sorts sidebar chats by search query, active tab, and optional project scope. */
+export const filterAndSortSidebarChats = (
+    chats: SidebarChatItem[],
+    searchQuery: string,
+    activeFilter: string,
+    projectChatsId?: string,
+    projectFilter?: string | null,
+): SidebarChatItem[] => {
+    const filterNorm = activeFilter.toLowerCase();
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const queryNorm = searchQuery.toLowerCase();
+
+    return chats.filter(chat => {
+        if (projectChatsId && chat.projectId !== projectChatsId) return false;
+        const searchMatches = chat.name.toLowerCase().includes(queryNorm) ||
+            chat.message.toLowerCase().includes(queryNorm);
+        if (!searchMatches) return false;
+
+        const chatTime = chat.updatedAt || (chat.time ? getChatDate(chat.time).getTime() : 0);
+        if (filterNorm === 'all') {
+            if (chat.archived) return false;
+        } else if (filterNorm === 'project') {
+            if (!projectFilter || chat.projectId !== projectFilter || chat.archived) return false;
+        } else if (filterNorm === 'pinned') {
+            if (!chat.pinned || chat.archived) return false;
+        } else if (filterNorm === 'favourites') {
+            if (!chat.favourite || chat.archived) return false;
+        } else if (filterNorm === 'old') {
+            if (chatTime >= todayStart.getTime() || chat.archived) return false;
+        } else if (filterNorm === 'archive') {
+            if (!chat.archived && !chat.tags.some(t => t.toUpperCase().includes('ARCHIVE'))) return false;
+        } else {
+            const hasTag = chat.tags.some(t => t.split(':')[0].toLowerCase() === filterNorm);
+            if (!hasTag) return false;
+        }
+        return true;
+    }).sort((a, b) => {
+        if (filterNorm === 'old') {
+            const timeA = a.updatedAt || (a.time ? getChatDate(a.time).getTime() : 0);
+            const timeB = b.updatedAt || (b.time ? getChatDate(b.time).getTime() : 0);
+            return timeA - timeB;
+        }
+        if (a.pinned && !b.pinned) return -1;
+        if (!a.pinned && b.pinned) return 1;
+        if (a.pinned && b.pinned) return (b.pinnedAt ?? 0) - (a.pinnedAt ?? 0);
+        return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+    });
+};
+
+/** Projects store ChatSession records into lightweight SidebarChatItem rows for rendering. */
+export const mapSessionsToSidebarChats = (sessions: Record<string, ChatSession>): SidebarChatItem[] => {
+    return Object.values(sessions)
+        .filter(s => !s.isIncognito && (s.messages.length > 0 || s.messageCount !== 0))
+        .map(session => {
+            const lastMsg = session.messages && session.messages.length > 0
+                ? session.messages[session.messages.length - 1]
+                : null;
+            const lastUserMsg = session.messages
+                ? [...session.messages].reverse().find(m => m.sender === 'user')
+                : null;
+            const msgDate = lastMsg?.date || (lastMsg as any)?.timestamp || session.createdAt || Date.now();
+            let timeStr = '';
+            if (msgDate) {
+                const d = new Date(msgDate);
+                if (!isNaN(d.getTime())) {
+                    timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+                }
+            }
+
+            let previewMsg = 'New Chat...';
+            let isSentByUser = false;
+            if (lastMsg) {
+                if (lastMsg.sender === 'user') {
+                    previewMsg = lastMsg.text?.trim() || 'New Chat...';
+                    isSentByUser = true;
+                } else if (lastMsg.text?.trim()) {
+                    previewMsg = lastMsg.text.trim();
+                    isSentByUser = false;
+                } else if (lastMsg.thinking || !lastMsg.telemetry) {
+                    previewMsg = lastUserMsg?.text?.trim() || 'Thinking...';
+                    isSentByUser = Boolean(lastUserMsg);
+                } else {
+                    previewMsg = lastUserMsg?.text?.trim() || 'New Chat...';
+                    isSentByUser = Boolean(lastUserMsg);
+                }
+            } else if (session.lastMessagePreview) {
+                previewMsg = session.lastMessagePreview;
+            }
+
+            const lastAssistantMsg = session.messages
+                ? [...session.messages].reverse().find(m => m.sender === 'assistant' && m.model)
+                : null;
+            return {
+                id: session.id,
+                projectId: session.engineProjectId,
+                name: session.title?.trim() || 'Untitled chat',
+                avatar: session.avatar || '',
+                time: timeStr,
+                message: previewMsg,
+                tags: session.tags || [],
+                model: session.model || lastAssistantMsg?.model,
+                modelProvider: session.modelProvider || 'local',
+                unread: session.unread || 0,
+                pinned: session.pinned || false,
+                pinnedAt: session.pinnedAt,
+                favourite: session.favourite || false,
+                status: 'online',
+                sent: isSentByUser,
+                muted: session.muted || false,
+                archived: session.archived || false,
+                updatedAt: session.updatedAt || msgDate || Date.now()
+            };
+        });
+};

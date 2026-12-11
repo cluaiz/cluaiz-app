@@ -5,9 +5,10 @@ import { useSidebarPanel } from './useSidebarPanel';
 
 interface ResizableSidebarProps {
     children: React.ReactNode;
+    hidden?: boolean;
 }
 
-export function ResizableSidebar({ children }: ResizableSidebarProps) {
+export function ResizableSidebar({ children, hidden }: ResizableSidebarProps) {
     const { 
         sidebarOpen, 
         sidebarWidth, 
@@ -79,7 +80,7 @@ export function ResizableSidebar({ children }: ResizableSidebarProps) {
 
     if (viewport === 'phone') {
         return (
-            <div className="relative w-full h-full flex flex-col bg-[var(--bg-secondary)] text-[var(--text-primary)] overflow-hidden">
+            <div style={hidden ? { display: 'none' } : undefined} className="relative w-full h-full flex flex-col bg-[var(--bg-secondary)] text-[var(--text-primary)] overflow-hidden">
                 {children}
             </div>
         );

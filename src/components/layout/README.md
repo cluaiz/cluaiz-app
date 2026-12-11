@@ -5,11 +5,45 @@ It reads the current bindings from `useShortcutStore` during capture.
 Modified shortcuts can run while an editor has focus. Escape and keys with
 no Ctrl, Alt, or Meta stay with the focused editor. Other unbound keys reach
 the browser and focused control as usual.
+Dictate activates the visible chat composer's microphone button on keydown.
+Key repeats are ignored.
+While the composer is focused, Ctrl+D starts dictation even if an older
+shortcut assignment uses Ctrl+D for another action.
+Work uses the animated Layers icon on the rail.
+
+`SidebarToggleIcon.tsx` shares the animated open and close icons across
+sidebar controls and mirrors them for right-side panels.
+The rail logo opens the sidebar when the panel is closed. The expanded rail
+shows the logo with the default cursor.
+Work project chats reuse the Chats directory and its card actions. The Work
+route scopes the shared filters and keeps chat selection in the project view.
 
 The focused shortcut recorder handles key events while assigning a binding.
 The shell dispatches each action through one handler table. The close action
 uses the App's current launcher, preview, dialog, and Settings state, then
 the sidebar drawer or phone list.
+
+The rail lists Models & Tools above the nine-dot Apps button. Apps opens the
+existing `BubbleLauncher` beside the rail with App Store and App Studio.
+Both destinations use their own URLs.
+`AppsDirectory.tsx` reads installed package receipts from the existing package
+store and shows them below App Store and App Studio. It subscribes to package
+changes, so install, enable, disable and uninstall update the same sidebar.
+Opening a package uses the installed workspace route, which rechecks the
+receipt and enabled state before navigation. Disabled apps stay visible but
+cannot be opened. The package name comes from its validated installed record.
+The Chrome widget acceptance check uploads a package, finds its sidebar row,
+opens it there, and confirms the workspace heading. Rerun with
+`python test/website_widget_acceptance.py` after building the App preview and
+widget fixture as described in the widget folder README.
+The Apps button, popup tiles, and sidebar rows animate their icons once when
+the pointer enters the control. They follow the App's Reduce motion setting.
+
+The Profile button sits below Settings and opens `/profile`. Its sidebar and
+compact page tabs show the same sections. Team and Activity appear when the
+active non-Personal organization has another member. The chat list hides edit
+actions for chats where the signed-in user is a Viewer.
+See [Profile](../../features/profile/README.md).
 
 ## Read-only chat cards
 

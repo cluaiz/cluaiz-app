@@ -1,0 +1,223 @@
+import React, { useState } from 'react';
+import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
+import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
+import { navigateTo, pushViewRoute } from '../../core/router';
+import { releaseFeatures } from '../../core/releaseFeatures';
+import { Icons } from '../animate-ui/icons';
+import { Tooltip } from '../ui/tooltip';
+import { CluaizLogo } from '../ui/CluaizLogo';
+import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
+import { AppsGridIcon } from './appsIcons';
+import { DockIconButton, ExpandSidebarButton } from './SidebarButtons';
+
+interface SidebarIconRailProps {
+    islands: boolean;
+    sidebarCardClass: string;
+    viewport: 'desktop' | 'tablet' | 'phone';
+    sidebarCollapsed: boolean;
+    setSidebarCollapsed: (collapsed: boolean) => void;
+    appsView: boolean;
+    isFlyoutOpen: boolean;
+    setIsFlyoutOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    handleFlyoutOpen: () => void;
+    handleFlyoutLeave: () => void;
+    onNewChatClick: () => void;
+}
+
+/** Fixed 52px navigation rail shown on the left or right edge of the app. */
+export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
+    islands,
+    sidebarCardClass,
+    viewport,
+    sidebarCollapsed,
+    setSidebarCollapsed,
+    appsView,
+    isFlyoutOpen,
+    setIsFlyoutOpen,
+    handleFlyoutOpen,
+    handleFlyoutLeave,
+    onNewChatClick,
+}) => {
+    const { activeView, sidebarPosition, settingsOpen } = useLayoutStore();
+    const [isLogoHovered, setIsLogoHovered] = useState(false);
+
+    return (
+        <div
+            onClickCapture={(e) => {
+                if ((e.target as HTMLElement).closest('[data-rail-settings]')) return;
+                document.dispatchEvent(new CustomEvent('close-settings'));
+            }}
+            className={`w-[52px] shrink-0 flex flex-col h-full min-h-0 border-[var(--border-color)] ${islands ? `relative bg-[var(--bg-secondary)] ${sidebarCardClass}` : sidebarCollapsed ? '' : sidebarPosition === 'right' ? 'border-l' : 'border-r'}`}
+            style={{ borderStyle: 'var(--border-style)' }}
+        >
+            <div
+                onMouseEnter={() => setIsLogoHovered(true)}
+                onMouseLeave={() => setIsLogoHovered(false)}
+                onClick={viewport === 'tablet' && sidebarCollapsed ? () => setSidebarCollapsed(false) : undefined}
+                className="py-3 flex items-center justify-center"
+            >
+                <div className={`w-9 h-9 flex items-center justify-center select-none flex-shrink-0 ${sidebarCollapsed ? '' : 'cursor-default'}`}>
+                    {sidebarCollapsed ? (
+                        <Tooltip title="Open Sidebar" position="right">
+                            {isLogoHovered ? (
+                                <ExpandSidebarButton sidebarPosition={sidebarPosition} onClick={() => setSidebarCollapsed(false)} />
+                            ) : (
+                                <CluaizLogo size={30} glow alt="Cluaiz Logo" />
+                            )}
+                        </Tooltip>
+                    ) : (
+                        <CluaizLogo size={30} glow alt="Cluaiz Logo" />
+                    )}
+                </div>
+            </div>
+            <div className="flex-1 flex flex-col justify-between items-center py-2 w-full min-h-0 select-none">
+                <div className="flex flex-col items-center gap-2 w-full">
+                    <DockIconButton tooltip="New Chat" icon={Icons.Plus} onClick={onNewChatClick} />
+
+                    <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
+                        <DockIconButton
+                            tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Models & Tools" : activeView === 'automation' ? "Automation navigation" : "Search & Chats"}
+                            icon={Icons.Search}
+                            isActive={!settingsOpen && isFlyoutOpen}
+                            onClick={() => setIsFlyoutOpen(prev => !prev)}
+                        />
+                    </div>
+
+                    {CODE_WORKSPACE_ENABLED && (<>
+                        <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
+                        <DockIconButton
+                            tooltip="Open Workspace"
+                            icon={Icons.FolderGit2}
+                            onClick={() => {
+                                useLayoutStore.getState().setActiveView('chat');
+                                useProjectStore.getState().openWorkspace();
+                                useLayoutStore.getState().setSplitPaneWidth(50);
+                                setIsFlyoutOpen(false);
+                                showPage();
+                            }}
+                        />
+                    </>)}
+
+                    <DockIconButton
+                        tooltip="Work"
+                        icon={Icons.Layers}
+                        isActive={!settingsOpen && activeView === 'notebook'}
+                        onClick={() => {
+                            useLayoutStore.getState().setActiveView('notebook');
+                            pushViewRoute('notebook');
+                            setIsFlyoutOpen(false);
+                            showPage();
+                        }}
+                    />
+
+                    <DockIconButton
+                        tooltip="Library"
+                        icon={Icons.Image}
+                        isActive={!settingsOpen && activeView === 'library'}
+                        onClick={() => {
+                            useLayoutStore.getState().setActiveView('library');
+                            pushViewRoute('library');
+                            setIsFlyoutOpen(false);
+                            showPage();
+                        }}
+                    />
+
+                    {releaseFeatures.automation && <DockIconButton
+                        tooltip="Automation"
+                        icon={Icons.Workflow}
+                        isActive={!settingsOpen && activeView === 'automation'}
+                        onClick={() => {
+                            useLayoutStore.getState().setActiveView('automation');
+                            pushViewRoute('automation');
+                            setIsFlyoutOpen(false);
+                        }}
+                    />}
+
+                    <div
+                        onMouseEnter={() => { if (activeView === 'apis') handleFlyoutOpen(); }}
+                        onMouseLeave={handleFlyoutLeave}
+                        className="relative flex items-center justify-center"
+                    >
+                        <DockIconButton
+                            tooltip="APIs"
+                            icon={Icons.Code2}
+                            isActive={!settingsOpen && activeView === 'apis'}
+                            onClick={() => {
+                                const isCurrent = activeView === 'apis';
+                                useLayoutStore.getState().setActiveView('apis');
+                                document.dispatchEvent(new CustomEvent('open-apis'));
+                                setIsFlyoutOpen(prev => isCurrent ? !prev : true);
+                            }}
+                        />
+                    </div>
+
+                    <div
+                        onMouseEnter={() => { if (activeView === 'toolkit') handleFlyoutOpen(); }}
+                        onMouseLeave={handleFlyoutLeave}
+                        className="relative flex items-center justify-center"
+                    >
+                        <DockIconButton
+                            tooltip="Models & Tools"
+                            icon={Icons.Boxes}
+                            isActive={!settingsOpen && activeView === 'toolkit'}
+                            onClick={() => {
+                                const isCurrent = activeView === 'toolkit';
+                                useLayoutStore.getState().setActiveView('toolkit');
+                                pushViewRoute('toolkit');
+                                document.dispatchEvent(new CustomEvent('open-toolkit'));
+                                if (isCurrent) {
+                                    setIsFlyoutOpen(prev => !prev);
+                                } else {
+                                    if (viewport === 'desktop') useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
+                                    else setSidebarCollapsed(false);
+                                    setIsFlyoutOpen(false);
+                                }
+                            }}
+                        />
+                    </div>
+
+                    <DockIconButton
+                        tooltip="Apps"
+                        icon={AppsGridIcon}
+                        opensDialog
+                        isActive={!settingsOpen && appsView}
+                        onClick={(event) => {
+                            const rect = event.currentTarget.getBoundingClientRect();
+                            setIsFlyoutOpen(false);
+                            document.dispatchEvent(new CustomEvent('open-launcher', { detail: {
+                                mode: 'apps', x: sidebarPosition === 'right' ? rect.left - 8 : rect.right + 8,
+                                y: rect.top, toggle: true,
+                            } }));
+                        }}
+                    />
+                </div>
+
+                <div className="flex flex-col items-center gap-2 w-full pb-1">
+                    <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
+                    <AppUpdateNotice />
+                    <div data-rail-settings>
+                        <DockIconButton
+                            tooltip={settingsOpen ? 'Close settings' : 'Settings'}
+                            icon={Icons.Settings}
+                            isActive={settingsOpen}
+                            onClick={() => {
+                                document.dispatchEvent(new CustomEvent(settingsOpen ? 'close-settings' : 'open-settings'));
+                                setIsFlyoutOpen(false);
+                            }}
+                        />
+                    </div>
+                    <DockIconButton
+                        tooltip="Profile"
+                        icon={Icons.CircleUserRound}
+                        isActive={!settingsOpen && activeView === 'profile'}
+                        onClick={() => {
+                            navigateTo({ view: 'profile' });
+                            setIsFlyoutOpen(false);
+                            showPage();
+                        }}
+                    />
+                </div>
+            </div>
+        </div>
+    );
+};

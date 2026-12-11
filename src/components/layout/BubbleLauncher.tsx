@@ -1,25 +1,32 @@
 import { useEffect, useRef } from 'react';
 import { Icons } from '../animate-ui/icons';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
+import { navigateTo } from '../../core/router';
+import { APP_DESTINATIONS } from './appsIcons';
 
 interface BubbleLauncherProps {
     isOpen: boolean;
+    mode?: 'commands' | 'apps';
     coords?: {x: number, y: number} | null;
     onClose: () => void;
     onOpenSettings?: (tab?: string) => void;
 }
 
-export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: BubbleLauncherProps) {
+export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode = 'commands' }: BubbleLauncherProps) {
     const overlay = useRef<HTMLDivElement>(null);
     useEffect(() => {
         if (isOpen) overlay.current?.focus({ preventScroll: true });
-    }, [isOpen]);
+    }, [isOpen, mode]);
 
     const handleSelect = (action: string) => {
         onClose();
-        if (action === 'settings') {
+        if (action === 'app-store' || action === 'app-studio') {
+            document.dispatchEvent(new CustomEvent('close-settings'));
+            navigateTo({ view: action });
+            showPage();
+        } else if (action === 'settings') {
             onOpenSettings?.('general');
         } else if (action === 'new_chat') {
             useLayoutStore.getState().setActiveView('chat');
@@ -28,6 +35,7 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
             useLayoutStore.getState().setActiveView('chat');
             useProjectStore.getState().openWorkspace();
             useLayoutStore.getState().setSplitPaneWidth(50);
+            showPage();
         } else if (action === 'apis') {
             useLayoutStore.getState().setActiveView('apis');
             document.dispatchEvent(new CustomEvent('open-apis'));
@@ -37,11 +45,11 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
         }
     };
 
-    const items = [
+    const items = mode === 'apps' ? APP_DESTINATIONS.map(({ view, label, icon }) => ({ action: view, label, icon })) : [
         { action: 'new_chat', label: 'New Chat', icon: Icons.MessageSquare },
         ...(CODE_WORKSPACE_ENABLED ? [{ action: 'workspace', label: 'Workspace', icon: Icons.FolderGit2 }] : []),
         { action: 'apis', label: 'APIs', icon: Icons.Code2 },
-        { action: 'toolkit', label: 'Toolkit', icon: Icons.Boxes },
+        { action: 'toolkit', label: 'Models & Tools', icon: Icons.Boxes },
         { action: 'settings', label: 'Settings', icon: Icons.Settings },
     ];
     // Keep the grid even: up to 4 items is a 2 x 2 grid, more items use rows of 3 (6 = 3 x 2, 9 = 3 x 3).
@@ -51,6 +59,7 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
     // Safely clamp the X coordinate so the menu doesn't overflow the right edge of the screen
     const getLeftPos = () => {
         if (!coords) return 0;
+        if (mode === 'apps' && useLayoutStore.getState().sidebarPosition === 'right') return Math.max(8, coords.x - menuWidth);
         if (coords.x + menuWidth > window.innerWidth) {
             return window.innerWidth - menuWidth - 16;
         }
@@ -64,7 +73,7 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
                     ref={overlay}
                     tabIndex={-1}
                     role="dialog"
-                    aria-label="Launcher"
+                    aria-label={mode === 'apps' ? 'Apps' : 'Launcher'}
                     className={`fixed inset-0 z-[200] ${!coords ? 'flex items-center justify-center' : ''} font-[family-name:var(--font-family)]`}
                     style={{ fontFamily: 'var(--font-family)' }}
                 >
@@ -83,7 +92,10 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings }: Bubb
                         exit={{ opacity: 0, scale: 0.95, y: coords ? -5 : 10 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
                         className={`relative z-10 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-3xl shadow-2xl p-3 overflow-hidden grid gap-1 ${coords ? 'absolute' : ''}`}
-                        style={{ width: menuWidth, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...(coords ? { left: getLeftPos(), top: coords.y } : {}) }}
+                        style={{ width: menuWidth, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...(coords ? {
+                            left: getLeftPos(),
+                            top: mode === 'apps' ? Math.max(8, Math.min(coords.y, window.innerHeight - 112)) : coords.y,
+                        } : {}) }}
                     >
                         {items.map(item => (
                             <MenuItem key={item.action} icon={item.icon} label={item.label} onClick={() => handleSelect(item.action)} />

@@ -114,11 +114,11 @@ const SECTION_SELECTOR = 'button,a,label,summary,[role="button"],[role="menuitem
 /** Settings > Theme > Reduce motion puts this class on <html>; icons then stay still */
 const motionReduced = () => typeof document !== 'undefined' && document.documentElement.classList.contains('reduce-motion');
 
-function useSectionHover(anchor: React.RefObject<HTMLElement | null>, start: () => void, stop: () => void) {
+export function useSectionHover(anchor: React.RefObject<HTMLElement | null>, start: () => void, stop: () => void, fallbackToIcon = false) {
   const handlers = React.useRef({ start, stop });
   handlers.current = { start, stop };
   React.useEffect(() => {
-    const section = anchor.current?.parentElement?.closest<HTMLElement>(SECTION_SELECTOR);
+    const section = anchor.current?.parentElement?.closest<HTMLElement>(SECTION_SELECTOR) ?? (fallbackToIcon ? anchor.current : null);
     if (!section) return;
     const enter = () => { if (!motionReduced()) handlers.current.start(); };
     const leave = () => handlers.current.stop();
@@ -128,7 +128,7 @@ function useSectionHover(anchor: React.RefObject<HTMLElement | null>, start: () 
       section.removeEventListener('mouseenter', enter);
       section.removeEventListener('mouseleave', leave);
     };
-  }, [anchor]);
+  }, [anchor, fallbackToIcon]);
 }
 
 // The local frame-animated icons (Bot, X, Search, Plus, SlidersHorizontal) only animate when the pointer
@@ -162,6 +162,7 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
     const own = animationData?.interaction;
     const interaction = (rest as any).interaction
       || (defaultInteraction !== 'hover' ? defaultInteraction : own === 'hover' || own === 'click-toggle' ? 'hover' : 'hover-replay');
+    const replayOnClick = interaction === 'click-replay';
 
     const triggerAnimRef = React.useRef<{ start: () => void; stop: () => void }>({
       start: () => {},
@@ -182,7 +183,15 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
     );
 
     const anchorRef = React.useRef<HTMLSpanElement>(null);
-    useSectionHover(anchorRef, () => triggerAnimRef.current.start(), () => triggerAnimRef.current.stop());
+    useSectionHover(anchorRef, () => { if (!replayOnClick) triggerAnimRef.current.start(); }, () => triggerAnimRef.current.stop());
+    React.useEffect(() => {
+      if (!replayOnClick) return;
+      const target = anchorRef.current?.closest(SECTION_SELECTOR) ?? anchorRef.current;
+      if (!target) return;
+      const replay = () => triggerAnimRef.current.start();
+      target.addEventListener('click', replay);
+      return () => target.removeEventListener('click', replay);
+    }, [replayOnClick]);
 
     return (
       <span ref={anchorRef} className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}>
@@ -193,12 +202,17 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
           interaction={interaction}
           autoplay={defaults.autoplay ? true : undefined}
           render={(eventProps, animationProps) => {
-            triggerAnimRef.current.start = () => { if (!motionReduced()) eventProps.onMouseEnter({ defaultPrevented: false } as any); };
+            triggerAnimRef.current.start = () => {
+              if (motionReduced()) return;
+              const trigger = replayOnClick ? eventProps.onClick : eventProps.onMouseEnter;
+              trigger({ defaultPrevented: false } as any);
+            };
             triggerAnimRef.current.stop = () => eventProps.onMouseLeave({ defaultPrevented: false } as any);
             return (
               <span
                 {...animationProps}
                 {...eventProps}
+                onClick={replayOnClick ? undefined : eventProps.onClick}
                 onMouseEnter={event => { if (!motionReduced()) eventProps.onMouseEnter(event); }}
                 onFocus={event => { if (!motionReduced()) eventProps.onFocus(event); }}
               />
@@ -327,7 +341,7 @@ export const Notification = createUseAnimationIcon(notificationAnimation);
 export const Bell = createUseAnimationIcon(notificationAnimation);
 export const RotateCw = createUseAnimationIcon(rotateCwAnimation);
 export const RotateCcw = createUseAnimationIcon(rotateCcwAnimation);
-export const Send = createUseAnimationIcon(sendAnimation);
+export const Send = createUseAnimationIcon(sendAnimation, 'click-replay');
 export const Volume = createUseAnimationIcon(volumeAnimation);
 export const Filter = createUseAnimationIcon(filterAnimation);
 export const Heart = createUseAnimationIcon(heartAnimation);
