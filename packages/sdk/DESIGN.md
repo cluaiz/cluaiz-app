@@ -279,3 +279,10 @@ focus ring of their own beyond the browser default.
 The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--icon-sm|md|lg))`.
 `<IconButton iconSize="1.125rem">` (or a number of px) sets `--ui-icon-btn-icon` on the button, so a custom
 icon size needs no `!` classes. Without `iconSize` the variable is unset and the look is unchanged.
+
+## Select in forms
+
+`Select` takes `value` (controlled) or `defaultValue` (uncontrolled; it keeps its own state). With `name`
+or `required` it renders a visually hidden text input that holds the current value, so the value posts
+with the form and `required` blocks submit while it is empty (a `type="hidden"` input would skip browser
+validation). Focus on that input moves to the trigger. The trigger gets `aria-required`.
