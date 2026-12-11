@@ -117,6 +117,15 @@
 
   /* App frame right panel. Source: w-80 (20rem) on the right panel aside in src/components/layout/AppShell.tsx. */
   --right-panel-w: 20rem;
+
+  /* Chat message. Source: max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] on the user message column
+     in src/features/chat/components/MessageBubble.tsx, and text-red-400 / bg-red-500/10 on the error icon in
+     src/features/chat/components/ChatErrorCard.tsx (one colour here; the icon box mixes it to 10%). The red
+     reads the Tailwind red-400 variable and falls back to its Tailwind v4 value when Tailwind is not loaded. */
+  --bubble-max-w-sm: 92%;
+  --bubble-max-w-md: 85%;
+  --bubble-max-w-lg: 75%;
+  --chat-error-color: var(--color-red-400, oklch(70.4% 0.191 22.216));
 }
 
 /* Settings > Theme > Reduce motion: ThemeProvider toggles this class on <html>. */
@@ -644,6 +653,137 @@
 
 .ui-frame[data-sidebar-side='left'] .ui-frame-panel { border-left-width: var(--border-w-1); }
 .ui-frame[data-sidebar-side='right'] .ui-frame-panel { border-right-width: var(--border-w-1); }
+
+/* Chat MessageBubble (packages/sdk/src/patterns/chat/MessageBubble.tsx). Copied from the App's chat message
+   (src/features/chat/components/MessageBubble.tsx): the user card is bg-secondary with a border, rounded-2xl
+   (--radius-modal) with a squared top-right corner and a small tail, p-3, the time inside at the bottom right
+   at 0.78 of the chat text size; the assistant answer is plain full-width text with a faint top line over its
+   footer. Text size follows --chat-bubble-font-size, which ThemeProvider sets, else --text-sm. The column
+   widths step up inside a container named "chat" (MessageList declares it), like the App's @lg/@2xl/chat. */
+.ui-bubble {
+  display: flex;
+  width: 100%;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  font-family: var(--font-family, inherit);
+}
+.ui-bubble[data-role='user'] { justify-content: flex-end; align-items: flex-end; }
+.ui-bubble[data-role='assistant'] { justify-content: flex-start; align-items: flex-start; }
+.ui-bubble[data-role='system'] { justify-content: center; }
+
+.ui-bubble-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--space-unit) * 1.5);
+  width: fit-content;
+  min-width: 0;
+  max-width: var(--bubble-max-w-sm);
+}
+@container chat (min-width: 32rem) { .ui-bubble-column { max-width: var(--bubble-max-w-md); } }
+@container chat (min-width: 42rem) { .ui-bubble-column { max-width: var(--bubble-max-w-lg); } }
+
+.ui-bubble-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--space-3);
+  background-color: var(--bg-secondary);
+  border: var(--border-w-1) var(--border-style, solid) var(--border-color);
+  border-radius: var(--radius-modal);
+  border-top-right-radius: 0;
+  box-shadow: var(--shadow-sm);
+}
+.ui-bubble[data-role='user'][data-status='error'] .ui-bubble-card { border-color: var(--chat-error-color); }
+
+.ui-bubble-tail {
+  position: absolute;
+  top: calc(var(--border-w-1) * -1);
+  right: calc(var(--space-1) * -1);
+  width: calc(var(--space-unit) * 1.75);
+  height: calc(var(--space-unit) * 2.5);
+  pointer-events: none;
+  z-index: 1;
+}
+.ui-bubble-tail-fill { fill: var(--bg-secondary); }
+.ui-bubble-tail-line { stroke: var(--border-color); stroke-width: 1; }
+.ui-bubble[data-role='user'][data-status='error'] .ui-bubble-tail-line { stroke: var(--chat-error-color); }
+
+.ui-bubble-content {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--chat-bubble-font-size, var(--text-sm));
+  line-height: 1.625;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.ui-bubble[data-role='user'] .ui-bubble-content { font-weight: 500; }
+.ui-bubble-plain { white-space: pre-wrap; }
+
+.ui-bubble-time {
+  color: var(--text-muted);
+  font-size: calc(var(--chat-bubble-font-size, var(--text-sm)) * 0.78);
+  user-select: none;
+}
+.ui-bubble-time-end { display: flex; justify-content: flex-end; margin-top: var(--space-1); margin-left: auto; }
+
+.ui-bubble-avatar { display: flex; flex-shrink: 0; }
+
+.ui-bubble-answer { display: flex; flex: 1; flex-direction: column; width: 100%; min-width: 0; }
+
+.ui-bubble-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: calc(var(--space-unit) * 2.5);
+  padding-top: calc(var(--space-unit) * 1.5);
+  border-top: var(--border-w-1) solid color-mix(in srgb, var(--border-color) 10%, transparent);
+  color: var(--text-muted);
+  font-size: calc(var(--chat-bubble-font-size, var(--text-sm)) * 0.78);
+}
+.ui-bubble-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; flex-shrink: 0; }
+
+.ui-bubble-waiting {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-unit) * 1.5);
+  padding: var(--space-2) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.ui-bubble-waiting [role='status'] { margin-left: var(--space-2); }
+.ui-bubble-dots { gap: calc(var(--space-unit) * 1.5); }
+
+.ui-bubble-error { display: flex; align-items: flex-start; gap: var(--space-3); }
+.ui-bubble-error-mark {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: calc(var(--space-unit) * 0.5);
+  padding: calc(var(--space-unit) * 1.5);
+  border-radius: var(--radius-card);
+  color: var(--chat-error-color);
+  background-color: color-mix(in srgb, var(--chat-error-color) 10%, transparent);
+}
+.ui-bubble-error-icon { flex-shrink: 0; color: var(--chat-error-color); }
+
+.ui-bubble-system {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--bubble-max-w-sm);
+  padding: calc(var(--space-unit) * 0.5) var(--space-2);
+  border: var(--border-w-1) var(--border-style, solid) var(--border-color);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.ui-bubble-system .ui-bubble-content { font-size: inherit; text-align: center; }
+.ui-bubble-system .ui-bubble-waiting { padding: 0; }
 
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);

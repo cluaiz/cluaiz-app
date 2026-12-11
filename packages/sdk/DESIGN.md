@@ -55,6 +55,7 @@ component onto tokens does not change how it looks.
 | Title bar | `--titlebar-h`, `--window-close-bg`, `--window-close-text` | 2rem, Tailwind red-500, white | fixed | TitleBar height; hover colours of the window Close button |
 | Divider | `--divider-line-w` | 1.5px | fixed | Line of the ResizableDivider between split panes |
 | App frame | `--right-panel-w` | 20rem | fixed | Width of the AppFrame right panel (the App's right panel) |
+| Chat message | `--bubble-max-w-sm`, `--bubble-max-w-md`, `--bubble-max-w-lg`, `--chat-error-color` | 92%, 85%, 75%, Tailwind red-400 | fixed | Widest user message in a narrow, medium (32rem) and wide (42rem) chat; colour of the chat error mark and of a failed user message's border |
 
 ## Using the tokens
 
