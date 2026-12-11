@@ -1,6 +1,12 @@
 import { createElement as h } from 'react';
 import { Spinner } from '../../../sdk/src/ui/spinner/Spinner';
-import type { ComponentDoc } from '../types';
+import { changedProps, jsxAttrs } from '../controls';
+import type { ComponentDoc, ControlField } from '../types';
+
+const spinnerFields: ControlField[] = [
+    { name: 'size', kind: 'select', options: ['xs', 'sm', 'md', 'lg'], default: 'md' },
+    { name: 'aria-label', kind: 'text', default: 'Loading' },
+];
 
 const doc: ComponentDoc = {
     id: 'spinner',
@@ -30,6 +36,11 @@ const doc: ComponentDoc = {
             render: () => h(Spinner, { className: 'text-[var(--accent-color)]', 'aria-label': 'Loading model' }),
         },
     ],
+    controls: {
+        fields: spinnerFields,
+        render: values => h(Spinner, changedProps(spinnerFields, values)),
+        code: values => `<Spinner${jsxAttrs(spinnerFields, values)} />`,
+    },
 };
 
 export default doc;

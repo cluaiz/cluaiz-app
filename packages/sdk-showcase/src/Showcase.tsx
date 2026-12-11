@@ -8,8 +8,12 @@ import { Tabs } from '../../sdk/src/layout/tabs/Tabs';
 import { Sidebar } from '../../sdk/src/layout/sidebar/Sidebar';
 import type { SidebarSection } from '../../sdk/src/layout/sidebar/Sidebar';
 import * as Lucide from '../../sdk/src/icons/lucide';
+import { Button } from '../../sdk/src/ui/button/Button';
+import { SegmentedControl } from '../../sdk/src/ui/segmented-control/SegmentedControl';
+import { ToggleSwitch } from '../../sdk/src/ui/choice/ToggleSwitch';
 import { COMPONENT_DOCS, GROUP_ORDER } from './registry';
-import type { ComponentDoc, ExampleDoc } from './types';
+import { defaultValues } from './controls';
+import type { ComponentDoc, ControlField, ControlValues, ControlsDoc, ExampleDoc } from './types';
 
 const INSTALL = 'npm i @cluaiz/sdk';
 
@@ -97,6 +101,44 @@ function PropsTable({ doc }: { doc: ComponentDoc }) {
     );
 }
 
+function ControlInput({ field, value, onChange }: { field: ControlField; value: string | boolean; onChange: (value: string | boolean) => void }) {
+    const id = `showcase-control-${field.name}`;
+    let input: React.ReactNode;
+    if (field.kind === 'boolean') {
+        input = <ToggleSwitch id={id} size="sm" active={value === true} onToggle={() => onChange(value !== true)} />;
+    } else if (field.kind === 'select') {
+        input = <SegmentedControl size="sm" aria-label={field.name} options={field.options.map(option => ({ value: option, label: option }))} value={String(value)} onChange={onChange} />;
+    } else {
+        input = <Input id={id} sizeVariant="sm" value={String(value)} onChange={event => onChange(event.target.value)} />;
+    }
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor={id} className="w-24 shrink-0 font-mono text-xs text-[var(--text-secondary)]">{field.name}</label>
+            <div className="min-w-0 flex-1">{input}</div>
+        </div>
+    );
+}
+
+/** Customize: edit a few props of the page's component and see the preview and code change live. */
+function CustomizePanel({ controls }: { controls: ControlsDoc }) {
+    const [values, setValues] = useState<ControlValues>(() => defaultValues(controls.fields));
+    return (
+        <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="m-0 text-base font-semibold text-[var(--text-primary)]">Customize</h2>
+                <Button variant="ghost" size="sm" onClick={() => setValues(defaultValues(controls.fields))}>Reset</Button>
+            </div>
+            <Card className="flex min-h-32 flex-wrap items-center justify-center gap-3 p-6">{controls.render(values)}</Card>
+            <Card className="flex flex-col gap-3 p-4">
+                {controls.fields.map(field => (
+                    <ControlInput key={field.name} field={field} value={values[field.name]} onChange={value => setValues(prev => ({ ...prev, [field.name]: value }))} />
+                ))}
+            </Card>
+            <CodeBlock code={controls.code(values)} />
+        </section>
+    );
+}
+
 function ComponentPage({ doc }: { doc: ComponentDoc }) {
     const [main, ...rest] = doc.examples;
     return (
@@ -109,6 +151,7 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
                 <p className="m-0 text-sm text-[var(--text-secondary)]">{doc.description}</p>
             </header>
             {main && <ExampleBlock key={doc.id + main.title} example={main} />}
+            {doc.controls && <CustomizePanel controls={doc.controls} />}
             <section className="flex flex-col gap-3">
                 <h2 className="m-0 text-base font-semibold text-[var(--text-primary)]">Install and import</h2>
                 <CodeBlock code={INSTALL} />

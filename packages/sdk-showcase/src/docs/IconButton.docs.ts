@@ -2,12 +2,19 @@ import { createElement as h, useState } from 'react';
 import { IconButton } from '../../../sdk/src/ui/icon-button/IconButton';
 import { Icon } from '../../../sdk/src/icons/Icon';
 import { Star, X } from '../../../sdk/src/icons/lucide';
-import type { ComponentDoc } from '../types';
+import { changedProps, jsxAttrs } from '../controls';
+import type { ComponentDoc, ControlField } from '../types';
 
 function ToggleDemo() {
     const [on, setOn] = useState(false);
     return h(IconButton, { 'aria-label': 'Favourite', active: on, onClick: () => setOn(!on) }, h(Icon, { icon: Star }));
 }
+
+const iconButtonFields: ControlField[] = [
+    { name: 'size', kind: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
+    { name: 'active', kind: 'boolean', default: false },
+    { name: 'disabled', kind: 'boolean', default: false },
+];
 
 const doc: ComponentDoc = {
     id: 'icon-button',
@@ -47,6 +54,11 @@ const doc: ComponentDoc = {
             render: () => h(ToggleDemo),
         },
     ],
+    controls: {
+        fields: iconButtonFields,
+        render: values => h(IconButton, { 'aria-label': 'Favourite', ...changedProps(iconButtonFields, values) }, h(Icon, { icon: Star })),
+        code: values => `<IconButton aria-label="Favourite"${jsxAttrs(iconButtonFields, values)}><Icon icon={Lucide.Star} /></IconButton>`,
+    },
 };
 
 export default doc;

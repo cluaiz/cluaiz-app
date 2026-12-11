@@ -1,6 +1,14 @@
 import { createElement as h } from 'react';
 import { Button } from '../../../sdk/src/ui/button/Button';
-import type { ComponentDoc } from '../types';
+import { changedProps, jsxAttrs } from '../controls';
+import type { ComponentDoc, ControlField } from '../types';
+
+const buttonFields: ControlField[] = [
+    { name: 'variant', kind: 'select', options: ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'], default: 'default' },
+    { name: 'size', kind: 'select', options: ['sm', 'default', 'lg'], default: 'default' },
+    { name: 'disabled', kind: 'boolean', default: false },
+    { name: 'label', kind: 'text', default: 'Save' },
+];
 
 const doc: ComponentDoc = {
     id: 'button',
@@ -54,6 +62,11 @@ const doc: ComponentDoc = {
             render: () => h(Button, { disabled: true }, 'Save'),
         },
     ],
+    controls: {
+        fields: buttonFields,
+        render: values => h(Button, changedProps(buttonFields, values, ['label']), String(values.label)),
+        code: values => `<Button${jsxAttrs(buttonFields, values, ['label'])}>${values.label}</Button>`,
+    },
 };
 
 export default doc;

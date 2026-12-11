@@ -1,8 +1,14 @@
 import { createElement as h } from 'react';
 import { Badge } from '../../../sdk/src/ui/display/Badge';
-import type { ComponentDoc } from '../types';
+import { changedProps, jsxAttrs } from '../controls';
+import type { ComponentDoc, ControlField } from '../types';
 
 const variants = ['default', 'secondary', 'outline', 'destructive', 'cyber', 'pixel'] as const;
+
+const badgeFields: ControlField[] = [
+    { name: 'variant', kind: 'select', options: [...variants], default: 'default' },
+    { name: 'label', kind: 'text', default: 'Ready' },
+];
 
 const doc: ComponentDoc = {
     id: 'badge',
@@ -22,6 +28,11 @@ const doc: ComponentDoc = {
             render: () => variants.map(v => h(Badge, { key: v, variant: v }, v)),
         },
     ],
+    controls: {
+        fields: badgeFields,
+        render: values => h(Badge, changedProps(badgeFields, values, ['label']), String(values.label)),
+        code: values => `<Badge${jsxAttrs(badgeFields, values, ['label'])}>${values.label}</Badge>`,
+    },
 };
 
 export default doc;

@@ -1,7 +1,15 @@
 import { createElement as h } from 'react';
 import { Input } from '../../../sdk/src/ui/input/Input';
 import * as Lucide from '../../../sdk/src/icons/lucide';
-import type { ComponentDoc } from '../types';
+import { changedProps, jsxAttrs } from '../controls';
+import type { ComponentDoc, ControlField } from '../types';
+
+const inputFields: ControlField[] = [
+    { name: 'sizeVariant', kind: 'select', options: ['sm', 'default', 'lg'], default: 'default' },
+    { name: 'placeholder', kind: 'text', default: 'Model name' },
+    { name: 'error', kind: 'text', default: '' },
+    { name: 'disabled', kind: 'boolean', default: false },
+];
 
 const doc: ComponentDoc = {
     id: 'input',
@@ -47,6 +55,11 @@ const doc: ComponentDoc = {
             render: () => h(Input, { disabled: true, placeholder: 'Read only' }),
         },
     ],
+    controls: {
+        fields: inputFields,
+        render: values => h(Input, changedProps(inputFields, values)),
+        code: values => `<Input${jsxAttrs(inputFields, values)} />`,
+    },
 };
 
 export default doc;

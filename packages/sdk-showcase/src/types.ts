@@ -28,4 +28,21 @@ export interface ComponentDoc {
     props: PropDoc[];
     /** The first example is the page's main preview. */
     examples: ExampleDoc[];
+    /** Optional Customize panel for this page. */
+    controls?: ControlsDoc;
+}
+
+/** One editable prop in the Customize panel. */
+export type ControlField =
+    | { name: string; kind: 'select'; options: string[]; default: string }
+    | { name: string; kind: 'boolean'; default: boolean }
+    | { name: string; kind: 'text'; default: string };
+
+export type ControlValues = Record<string, string | boolean>;
+
+/** Optional Customize panel: the fields to edit, plus a live render and the matching code for the chosen values. */
+export interface ControlsDoc {
+    fields: ControlField[];
+    render: (values: ControlValues) => React.ReactNode;
+    code: (values: ControlValues) => string;
 }
