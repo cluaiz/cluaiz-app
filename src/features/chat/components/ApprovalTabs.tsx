@@ -4,6 +4,7 @@ import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
 import { AttachedTab } from '../../../components/ui/AttachedTab';
 import { decideChatApproval, messageApprovals, type ChatApproval } from '../approvals';
+import { Button } from '../../../../packages/sdk/src/ui';
 // CheckIcon is the Lucide-drawn check (the Lottie Check starts empty and only draws on hover)
 
 /** The calls of the open chat that wait for the user's yes or no. */
@@ -69,19 +70,19 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
                         </div>
                     )}
                     <div className="flex items-center gap-2">
-                        <button type="button" className={`${button} text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => setShowReason(open => !open)} title="Write a reason for the model">
+                        <Button variant="bare" type="button" className={`${button} text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => setShowReason(open => !open)} title="Write a reason for the model">
                             <MessageSquare size={14} /> Reason
-                        </button>
+                        </Button>
                         <div className="flex-1" />
-                        <button type="button" className={`${button} border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => void decide(false)} title="Reject this call">
+                        <Button variant="bare" type="button" className={`${button} border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => void decide(false)} title="Reject this call">
                             <X size={14} /> Reject
-                        </button>
-                        <button type="button" className={`${button} border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => void decide(true, 'chat')} title="Approve, and let this tool run without asking in this chat for an hour">
+                        </Button>
+                        <Button variant="bare" type="button" className={`${button} border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} disabled={busy} onClick={() => void decide(true, 'chat')} title="Approve, and let this tool run without asking in this chat for an hour">
                             <Check size={14} /> Allow in this chat
-                        </button>
-                        <button type="button" className={`${button} bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90`} disabled={busy} onClick={() => void decide(true)} title="Approve this call">
+                        </Button>
+                        <Button variant="bare" type="button" className={`${button} bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90`} disabled={busy} onClick={() => void decide(true)} title="Approve this call">
                             <Check size={14} /> Approve
-                        </button>
+                        </Button>
                     </div>
                 </div>
             }

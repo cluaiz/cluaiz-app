@@ -10,6 +10,7 @@ import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
 import { cloudAccepts } from '../utils/cloudAttachments';
 import { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from './chatInputHelpers';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 
 interface ChatInputContentProps {
@@ -126,16 +127,16 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
             <div className="flex items-center gap-1 @lg/chat:gap-1.5 min-w-0">
                 <div className="relative">
                     {!textOnly && isAttachOpen && attachmentMenu}
-                    <button
+                    <Button variant="bare"
                         ref={attachButtonRef}
                         disabled={textOnly}
                         type="button"
                         onClick={onToggleAttach}
-                        className={`transition-colors p-1.5 rounded-full cursor-pointer ${isAttachOpen ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent-color)]'}`}
+                        className={`transition-colors p-1.5 rounded-full cursor-pointer disabled:opacity-100 ${isAttachOpen ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent-color)]'}`}
                         title={textOnly ? 'Files and tools are not connected to extension chat yet' : 'Add context, files, or skills'}
                     >
                         <Plus className={`w-5 h-5 transition-transform duration-300 ${isAttachOpen ? 'rotate-45' : 'rotate-0'}`} />
-                    </button>
+                    </Button>
                 </div>
 
                 {!textOnly && <ChatSettingsDialog thinking={{
@@ -170,16 +171,16 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
 
                 <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
                     {isStreaming ? (
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={onStopStreaming}
                             className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-sm transition-transform active:scale-95 cursor-pointer"
                             title="Stop generating"
                         >
                             <Square className="w-2.5 h-2.5 fill-current" />
-                        </button>
+                        </Button>
                     ) : (
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={onSendWithAttachments}
                             disabled={!isEngineOnline || !(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
@@ -191,7 +192,7 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                             title={(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) ? "Send message" : "Type a message to send"}
                         >
                             <Send className="w-3 h-3 -ml-0.5" />
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>

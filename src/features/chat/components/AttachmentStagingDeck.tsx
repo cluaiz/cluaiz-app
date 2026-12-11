@@ -4,6 +4,7 @@ import { FileIcon } from 'react-material-icon-theme';
 import { openAttachmentInWorkspace } from '../utils/workspaceAttachmentOpener';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import type { LibraryAsset } from '../../library/types';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 export interface StagedAttachment {
     id: string;
@@ -314,7 +315,7 @@ export const AttachmentCard: React.FC<{
 
             {/* Expand Pasted Text Action */}
             {item.isPastedText && onExpandPastedText && (
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={(e) => {
                         e.stopPropagation();
@@ -324,12 +325,12 @@ export const AttachmentCard: React.FC<{
                     title="Unpack into prompt input"
                 >
                     <CornerDownRight className="w-3.5 h-3.5" />
-                </button>
+                </Button>
             )}
 
             {/* Sleek Delete Badge (X) - INSIDE the card so it NEVER clips */}
             {onRemove && (
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={(e) => {
                         e.stopPropagation();
@@ -339,7 +340,7 @@ export const AttachmentCard: React.FC<{
                     title="Remove file"
                 >
                     <X className="w-3.5 h-3.5" />
-                </button>
+                </Button>
             )}
         </div>
     );
@@ -402,28 +403,28 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                 {/* Left Navigation Arrow with Edge Gradient Fade */}
                 {shouldShowControls && canScrollLeft && (
                     <div className="absolute left-0 top-0 bottom-0 z-40 flex items-center pr-3 pl-0 bg-gradient-to-r from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent pointer-events-none">
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('left')}
                             className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
                             title="Previous attachment"
                         >
                             <ChevronLeft className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     </div>
                 )}
 
                 {/* Right Navigation Arrow with Edge Gradient Fade */}
                 {shouldShowControls && canScrollRight && (
                     <div className="absolute right-0 top-0 bottom-0 z-40 flex items-center pl-3 pr-0 bg-gradient-to-l from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent pointer-events-none">
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('right')}
                             className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
                             title="Next attachment"
                         >
                             <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     </div>
                 )}
 

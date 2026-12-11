@@ -2,6 +2,7 @@ import React from 'react';
 import { SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { getEffortColor, type EffortVisualConfig } from './chatInputHelpers';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 const PROMPT_EFFORTS = ['Low', 'Medium', 'High', 'Max'] as const;
 const CELESTIAL_STARS = [
@@ -66,7 +67,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
 
     return (
         <div ref={effortRef}>
-            <button
+            <Button variant="bare"
                 type="button"
                 onClick={onToggle}
                 className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium border border-transparent cursor-pointer select-none ${
@@ -80,7 +81,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
             >
                 <ActiveEffortIcon className="w-3.5 h-3.5 flex-shrink-0 transition-colors duration-200 text-current" />
                 <span className="hidden @sm/chat:inline capitalize">{displayEffortLabel}</span>
-            </button>
+            </Button>
 
             {isOpen && (
                 <div
@@ -93,7 +94,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         <span className="font-semibold capitalize" style={{ color: effortConfig.levelColor }}>
                             {displayEffortLabel}
                         </span>
-                        <button
+                        <Button variant="bare"
                             type="button"
                             aria-label="Thinking and chat settings"
                             title="Custom thinking budget and more settings"
@@ -101,8 +102,8 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                             className="inline-flex text-[var(--text-muted)] hover:text-[var(--accent-color)] cursor-pointer"
                         >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="bare"
                             type="button"
                             onClick={() => onChooseEffort(effort === 'auto' ? 'medium' : 'auto')}
                             className={`ml-auto px-2 py-0.5 text-px-10 font-medium rounded-full transition-colors cursor-pointer border ${
@@ -112,7 +113,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                             }`}
                         >
                             Auto
-                        </button>
+                        </Button>
                     </div>
 
                     <div className="mt-1 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
@@ -180,7 +181,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         {PROMPT_EFFORTS.map((label, i) => {
                             const isCurrent = sliderIdx === i && effort !== 'auto';
                             return (
-                                <button
+                                <Button variant="bare"
                                     key={label}
                                     type="button"
                                     onClick={() => onChooseEffort(label.toLowerCase())}
@@ -190,7 +191,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                                     }`}
                                 >
                                     {label}
-                                </button>
+                                </Button>
                             );
                         })}
                     </div>

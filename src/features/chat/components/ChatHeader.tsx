@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 interface ChatHeaderProps {
     activeChatData: any;
@@ -57,7 +58,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         {pinnedMessages.map((msg, i) => (
                             <div key={i} className="flex items-center gap-1.5 bg-[var(--bg-primary)] border border-[var(--border-color)] px-2.5 py-1 rounded-md shrink-0 max-w-[200px] group relative hover:border-[var(--text-muted)] transition-colors overflow-hidden">
                                 <span className="text-px-11 text-[var(--text-primary)] truncate font-medium leading-tight">{msg.text}</span>
-                                <button
+                                <Button variant="bare"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         onUnpin?.(msg.originalIndex);
@@ -66,7 +67,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                                     title="Unpin"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path><line x1="2" y1="2" x2="22" y2="22"></line></svg>
-                                </button>
+                                </Button>
                             </div>
                         ))}
                     </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../../../../packages/sdk/src/icons/animated/named';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 interface ChatErrorCardProps {
     errorText: string;
@@ -61,14 +62,14 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
                     {/* Expandable Technical Diagnostics (zero URL exposure) */}
                     {sanitizedError && (
                         <div className="mt-2">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => setShowDetails(!showDetails)}
                                 className="flex items-center gap-1 text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none font-mono"
                             >
                                 {showDetails ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                                 <span>{showDetails ? 'Hide details' : 'View diagnostics'}</span>
-                            </button>
+                            </Button>
 
                             {showDetails && (
                                 <div className="mt-1.5 p-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]/50 text-px-11 font-mono text-red-400/90 break-words break-all leading-tight">
@@ -81,14 +82,14 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
                     {/* Action Bar with Sidebar Tab Style Button */}
                     {onRetry && (
                         <div className="mt-3 flex items-center gap-2">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={onRetry}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 active:scale-95 text-xs font-semibold transition-all cursor-pointer shadow-[0_0_12px_var(--accent-color)]/10"
                             >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>{hasPartialContent ? 'Resume Generating' : 'Retry Request'}</span>
-                            </button>
+                            </Button>
                         </div>
                     )}
                 </div>

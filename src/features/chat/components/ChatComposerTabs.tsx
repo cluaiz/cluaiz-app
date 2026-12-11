@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pencil, X, CornerDownRight, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { ApprovalTabs } from './ApprovalTabs';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 
 interface QueuedPromptItem {
@@ -50,14 +51,14 @@ export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
                         <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
                         <span className="truncate text-px-12 font-medium text-[var(--text-primary)]">{editing.text}</span>
                     </div>
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={onCancelEdit}
                         className="shrink-0 border-l border-[var(--border-color)] pl-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent flex items-center"
                         title="Cancel edit"
                     >
                         <X className="w-3.5 h-3.5" />
-                    </button>
+                    </Button>
                 </div>
             )}
             {replyingTo && (
@@ -75,14 +76,14 @@ export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
                         </span>
                     </div>
                     <div className="flex items-center shrink-0 border-l border-[var(--border-color)] pl-3">
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onCancelReply(); }}
                             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0 flex items-center justify-center"
                             title="Cancel reply"
                         >
                             <X className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
@@ -98,30 +99,30 @@ export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
                         </span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0 border-l border-[var(--border-color)] pl-3">
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={() => onSteer(item)}
                             className="flex items-center gap-1 text-px-11 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
                             title="Steer"
                         >
                             <span>↳ Steer</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="bare"
                             type="button"
                             onClick={() => onEditQueued(item)}
                             className="text-[var(--text-muted)] hover:text-[var(--accent-color)] transition-colors cursor-pointer bg-transparent border-0 p-0"
                             title="Edit prompt"
                         >
                             <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button variant="bare"
                             type="button"
                             onClick={() => onRemoveQueued(item.id)}
                             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
                             title="Cancel"
                         >
                             <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     </div>
                 </div>
             ))}
