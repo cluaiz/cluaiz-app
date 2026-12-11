@@ -5,7 +5,7 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
 import { toast } from '../../../components/ui/toast';
-import { Button, Input } from '../../../../packages/sdk/src/ui';
+import { Button, Input, SelectableCard } from '../../../../packages/sdk/src/ui';
 const { Network, Server, Check, X, Loader2, RefreshCw } = AnimatedIcons;
 
 interface ConfigurePortModalProps {
@@ -154,28 +154,14 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             {presets.map((preset) => {
                                 const isSelected = selectedPort === preset.port;
                                 return (
-                                    <button
+                                    <SelectableCard
                                         key={preset.port}
-                                        type="button"
+                                        selected={isSelected}
                                         onClick={() => handleSelectPreset(preset.port)}
-                                        className={`flex flex-col items-start p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                                            isSelected
-                                                ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] text-[var(--text-primary)] shadow-sm'
-                                                : 'bg-[var(--bg-tertiary)] border-[var(--border-color)] text-[var(--text-secondary)] hover:border-white/20'
-                                        }`}
-                                    >
-                                        <div className="flex items-center justify-between w-full mb-1">
-                                            <span className="text-xs font-bold font-mono text-[var(--text-primary)]">
-                                                {preset.label}
-                                            </span>
-                                            {isSelected && (
-                                                <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                            )}
-                                        </div>
-                                        <span className="text-px-10 text-[var(--text-secondary)] leading-tight">
-                                            {preset.desc}
-                                        </span>
-                                    </button>
+                                        title={preset.label}
+                                        description={preset.desc}
+                                        monoTitle
+                                    />
                                 );
                             })}
                         </div>
