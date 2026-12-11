@@ -8,6 +8,7 @@ import {
     languageLabel,
     MAX_SPEAKER_LANGUAGES,
 } from '../../services/audio/speakerLanguages';
+import { Button } from '../../../packages/sdk/src/ui';
 const { Languages, Search, X, Check, Globe } = AnimatedIcons;
 
 interface SttLanguageSelectorProps {
@@ -102,13 +103,13 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                 </div>
 
                 {chosen.length > 0 && (
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={() => update([])}
                         className="text-px-11 text-[var(--text-muted)] hover:text-red-400 transition-colors cursor-pointer"
                     >
                         Clear All
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -121,14 +122,14 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 transition-all"
                         >
                             <span>{labels.get(code) || code}</span>
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => toggle(code)}
                                 className="p-0.5 hover:bg-black/20 rounded cursor-pointer transition-colors"
                                 title={`Remove ${labels.get(code) || code}`}
                             >
                                 <X size={11} />
-                            </button>
+                            </Button>
                         </span>
                     ))}
                 </div>
@@ -151,7 +152,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                         {matches.slice(0, 40).map((code) => {
                             const isSelected = chosen.includes(code);
                             return (
-                                <button
+                                <Button variant="bare"
                                     key={code}
                                     type="button"
                                     onClick={() => toggle(code)}
@@ -163,7 +164,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                                 >
                                     {isSelected && <Check size={10} />}
                                     <span>{labels.get(code) || code}</span>
-                                </button>
+                                </Button>
                             );
                         })}
                         {matches.length === 0 && (
