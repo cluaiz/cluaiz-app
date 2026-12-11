@@ -104,6 +104,10 @@ import { Icon, Lucide } from '.../packages/sdk/src/icons';
   add a name to use another one.
 - Animated icons (hover and tap animations) live in `src/icons/animated`. The App reaches them
   through `src/components/animate-ui/icons`, which re-exports that folder.
+- Features import animated icons by name from `src/icons/animated/named.tsx`
+  (`import { Search, Trash2 } from '.../packages/sdk/src/icons/animated/named'`). Each export draws what
+  `Icons.<Name>` draws. The `Icons` Proxy pulls every lucide and animated icon into the bundle, so new
+  code does not use it; add a missing name to `named.tsx` in the group the Proxy would pick.
 - `npm run check:sdk` rule 7 counts direct `lucide-react` imports in `src/features` and
   `src/components`, so the move to `Icon` can be measured.
 
@@ -269,3 +273,9 @@ caller styles a custom button itself; the other variants sit on `.ui-btn` in `sr
 whose colour rules use `!important` (so callers needed `!` classes to change them). Their look is unchanged.
 Note: `.ui-btn:focus-visible` there sets `ring:`, which is not a CSS property, so the old variants show no
 focus ring of their own beyond the browser default.
+
+## IconButton iconSize
+
+The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--icon-sm|md|lg))`.
+`<IconButton iconSize="1.125rem">` (or a number of px) sets `--ui-icon-btn-icon` on the button, so a custom
+icon size needs no `!` classes. Without `iconSize` the variable is unset and the look is unchanged.

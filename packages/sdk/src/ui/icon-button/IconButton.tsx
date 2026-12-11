@@ -15,6 +15,12 @@ export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
      * adds the accent `ui-icon-btn-active` look. Leave it out for a plain action button.
      */
     active?: boolean;
+    /**
+     * Icon size for the direct child svg: a CSS length ("1.125rem", "var(--icon-lg)") or a number of px.
+     * Leave it out to keep the size token of `size`. It sets the `--ui-icon-btn-icon` variable that the
+     * size rules read, so a caller never needs `!` classes on the icon.
+     */
+    iconSize?: string | number;
 }
 
 const sizeClasses: Record<NonNullable<IconButtonProps['size']>, string> = {
@@ -24,11 +30,15 @@ const sizeClasses: Record<NonNullable<IconButtonProps['size']>, string> = {
 };
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({ size = 'md', active, type = 'button', className = '', children, ...props }, ref) => (
+    ({ size = 'md', active, iconSize, type = 'button', className = '', style, children, ...props }, ref) => (
         <button
             {...props}
             ref={ref}
             type={type}
+            style={iconSize === undefined ? style : {
+                ...style,
+                ['--ui-icon-btn-icon' as string]: typeof iconSize === 'number' ? `${iconSize}px` : iconSize
+            } as React.CSSProperties}
             aria-pressed={active === undefined ? undefined : active}
             className={`ui-icon-btn ${sizeClasses[size]} ${active ? 'ui-icon-btn-active' : ''} ${className}`}
         >

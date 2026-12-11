@@ -177,7 +177,7 @@
 
 /* IconButton (packages/sdk/src/ui/icon-button/IconButton.tsx). It shares .ui-icon-btn (colours, radius,
    hover, active look) from src/styles/components.css; these rules make it square at a control height and
-   size the icon from the icon tokens. The doubled class outranks .ui-icon-btn, which loads after this file. */
+   size the icon from the icon tokens, or from --ui-icon-btn-icon when the iconSize prop sets it. The doubled class outranks .ui-icon-btn, which loads after this file. */
 .ui-icon-btn.ui-icon-btn-sm,
 .ui-icon-btn.ui-icon-btn-md,
 .ui-icon-btn.ui-icon-btn-lg {
@@ -193,9 +193,9 @@
 .ui-icon-btn.ui-icon-btn-md { width: var(--control-h-md); height: var(--control-h-md); }
 .ui-icon-btn.ui-icon-btn-lg { width: var(--control-h-lg); height: var(--control-h-lg); }
 
-.ui-icon-btn.ui-icon-btn-sm > svg { width: var(--icon-sm); height: var(--icon-sm); }
-.ui-icon-btn.ui-icon-btn-md > svg { width: var(--icon-md); height: var(--icon-md); }
-.ui-icon-btn.ui-icon-btn-lg > svg { width: var(--icon-lg); height: var(--icon-lg); }
+.ui-icon-btn.ui-icon-btn-sm > svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
+.ui-icon-btn.ui-icon-btn-md > svg { width: var(--ui-icon-btn-icon, var(--icon-md)); height: var(--ui-icon-btn-icon, var(--icon-md)); }
+.ui-icon-btn.ui-icon-btn-lg > svg { width: var(--ui-icon-btn-icon, var(--icon-lg)); height: var(--ui-icon-btn-icon, var(--icon-lg)); }
 
 .ui-icon-btn.ui-icon-btn-sm:focus-visible,
 .ui-icon-btn.ui-icon-btn-md:focus-visible,
