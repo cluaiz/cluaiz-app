@@ -36,7 +36,7 @@ npm run build:showcase
 ```
 
 Writes `dist/sdk-showcase.js` (ES module) and `dist/sdk-showcase.css` (git-ignored). Measured on
-2026-12-11: JS 2,245,665 bytes (402 KB gzip), CSS 108,228 bytes (18 KB gzip). Most of the JS is the
+2026-12-11 with 38 pages: JS 2,475,916 bytes (471 KB gzip), CSS 113,208 bytes (18.6 KB gzip). Most of the JS is the
 animated icon set that `CustomDropdown` (used by `Select`) imports.
 
 Manual check used: serve `dist/` with any static server, load a page that imports
@@ -47,7 +47,7 @@ then open it in a browser.
 
 | Item | Why open |
 |---|---|
-| Docs for the other SDK components | first piece covers 6 |
+| Docs for SegmentedControl, SelectableCard, SwipeToast, LottieEmoji, WakeSlider, the dropdown family and animated icons | not written yet |
 | Customize panel (every prop as a control) | plan 4a, later piece |
 | Props table generated from TypeScript | plan 4a, later piece |
 | App screen and cluaiz.com route mount this bundle | later piece; the App's current showcase in `src/components/showcase` stays until then |
