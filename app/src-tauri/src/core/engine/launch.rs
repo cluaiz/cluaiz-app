@@ -60,8 +60,12 @@ fn is_engine_health(body: &[u8]) -> bool {
 }
 
 async fn healthy(port: u16) -> bool {
+    connected_healthy("127.0.0.1", port).await
+}
+
+pub(crate) async fn connected_healthy(host: &str, port: u16) -> bool {
     timeout(Duration::from_millis(800), async {
-        let stream = TcpStream::connect((std::net::Ipv4Addr::LOCALHOST, port))
+        let stream = TcpStream::connect((host, port))
             .await
             .ok()?;
         let (mut sender, connection) = hyper::client::conn::http1::handshake(TokioIo::new(stream))
@@ -69,7 +73,7 @@ async fn healthy(port: u16) -> bool {
             .ok()?;
         let request = hyper::Request::builder()
             .uri("/health")
-            .header(hyper::header::HOST, format!("127.0.0.1:{port}"))
+            .header(hyper::header::HOST, format!("{host}:{port}"))
             .header(hyper::header::CONNECTION, "close")
             .body(Empty::<Bytes>::new())
             .ok()?;

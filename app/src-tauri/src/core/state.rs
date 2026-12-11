@@ -28,12 +28,19 @@ impl Default for EngineState {
 
 impl EngineState {
     pub fn stop_owned(&self) {
-        if let Ok(mut child) = self.child_process.lock() {
-            if let Some(mut child) = child.take() {
-                let _ = child.kill();
-                let _ = child.wait();
+        let _ = self.try_stop_owned();
+    }
+
+    pub fn try_stop_owned(&self) -> Result<(), String> {
+        let mut slot = self.child_process.lock().map_err(|_| "Engine process state is unavailable")?;
+        if let Some(child) = slot.as_mut() {
+            if child.try_wait().map_err(|error| error.to_string())?.is_none() {
+                child.kill().map_err(|error| error.to_string())?;
+                child.wait().map_err(|error| error.to_string())?;
             }
+            *slot = None;
         }
+        Ok(())
     }
 }
 

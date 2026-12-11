@@ -25,7 +25,7 @@ use features::extensions::{
     extension_engine_connection_id,
 };
 use tauri::Manager;
-use features::desktop_lifecycle::{desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit};
+use features::desktop_lifecycle::{desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit, desktop_stop_engine, desktop_tray_connection, desktop_tray_ack_quit};
 
 macro_rules! native_handler {
     (main [$($main:ident),*] guest [$($guest:ident),*]) => {
