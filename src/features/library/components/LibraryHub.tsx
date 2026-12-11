@@ -13,6 +13,7 @@ import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropd
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { toast } from '../../../components/ui/toast';
+import { Button } from '../../../../packages/sdk/src/ui';
 import { Input } from '../../../components/ui/Input';
 import {
     AssetGrid,
@@ -178,14 +179,14 @@ export const LibraryHub: React.FC = () => {
                             placeholder="Search media, code, documents..."
                             leftIcon={<Icons.Search className="w-3.5 h-3.5" />}
                             rightElement={searchQuery ? (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => setSearchQuery('')}
                                     className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                     title="Clear search"
                                 >
                                     <Icons.X className="w-3.5 h-3.5" />
-                                </button>
+                                </Button>
                             ) : undefined}
                         />
                     </div>
@@ -202,13 +203,13 @@ export const LibraryHub: React.FC = () => {
                         {/* 3-dots Menu Button: Active in split pane or on mobile (< 640px) */}
                         <div className={`relative ${!isSplitOpen ? 'sm:hidden' : 'block'}`}>
                             <Tooltip title="View & Sort options" position="bottom">
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => setIsHeaderMenuOpen((prev) => !prev)}
                                     className="h-9 w-9 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                                 >
                                     <Icons.MoreVertical className="w-4 h-4 text-[var(--text-muted)]" />
-                                </button>
+                                </Button>
                             </Tooltip>
 
                             <ActionDropdown
@@ -286,21 +287,21 @@ export const LibraryHub: React.FC = () => {
                                     : 'Images, videos, code files, and documents attached in any conversation will automatically appear here.'}
                             </p>
                             {searchQuery ? (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => setSearchQuery('')}
                                     className="px-4 py-2 text-xs font-semibold rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors cursor-pointer"
                                 >
                                     Clear Search
-                                </button>
+                                </Button>
                             ) : (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={handleBackToChat}
                                     className="px-4 py-2 text-xs font-bold rounded-xl bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
                                 >
                                     Go to Chat
-                                </button>
+                                </Button>
                             )}
                         </div>
                     ) : viewMode === 'grid' ? (
