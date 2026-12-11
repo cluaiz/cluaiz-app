@@ -2,6 +2,7 @@ import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
 import { ElasticSlider } from '../../components/ui/cursor/ElasticSlider';
 import { ToggleSwitch, ToggleSwitchProps } from '../../components/ui/ToggleSwitch';
+import { Button } from '../../../packages/sdk/src/ui';
 const { ChevronRight, Loader2 } = AnimatedIcons;
 
 export { ToggleSwitch, CustomDropdown };
@@ -133,13 +134,13 @@ export const SettingItem = ({
                         />
                     </div>
                 ) : action ? (
-                    <button
+                    <Button variant="bare"
                         type="button"
                         disabled={isBlocked}
                         className="text-px-10 font-black text-[var(--accent-color)] uppercase tracking-widest hover:opacity-80 transition-opacity cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {action}
-                    </button>
+                    </Button>
                 ) : (
                     <ChevronRight size={16} className="text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors" />
                 )}
@@ -239,13 +240,13 @@ export const SettingSlider = ({
                     {formatValue ? formatValue(value) : value}
                 </span>
                 {onReset && (
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={onReset}
                         className="text-xs px-2.5 py-1 rounded border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer"
                     >
                         {resetLabel}
-                    </button>
+                    </Button>
                 )}
             </div>
         </div>
