@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { audioApi } from '../../api/engine/audio/audio.api';
+import { Input } from '../../../packages/sdk/src/ui';
 import {
     getSpeakerLanguages,
     saveSpeakerLanguages,
@@ -136,16 +137,15 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
             {/* Search and picker box if model has languages */}
             {available.length > 0 && (
                 <div className="space-y-2 pt-1 border-t border-[var(--border-color)]/40">
-                    <div className="relative">
-                        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
-                        <input
-                            type="text"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder={`Search ${available.length} languages (e.g. Hindi, English, Spanish)...`}
-                            className="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-color)]"
-                        />
-                    </div>
+                    <Input
+                        type="text"
+                        sizeVariant="sm"
+                        aria-label="Search languages"
+                        leftIcon={<Search size={13} />}
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={`Search ${available.length} languages (e.g. Hindi, English, Spanish)...`}
+                    />
 
                     <div className="max-h-36 overflow-y-auto pr-1 flex flex-wrap gap-1.5 custom-scrollbar">
                         {matches.slice(0, 40).map((code) => {
