@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
 import { formatSecondsOnly } from './messageFormatters';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 
 interface ThoughtProcessCardProps {
@@ -50,7 +51,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
     return (
         <div className="w-full my-1 select-none text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.92)' }}>
             <div className="inline-flex items-center gap-2">
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={() => {
                         userInteractedRef.current = true;
@@ -76,10 +77,10 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                     <ChevronDown
                         className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/thought:text-[var(--text-primary)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                     />
-                </button>
+                </Button>
 
                 {isStreaming && onSkipThinking && (
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -90,7 +91,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                         className="inline-flex items-center px-1.5 py-0.5 rounded text-px-11 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer select-none"
                     >
                         <span>Skip</span>
-                    </button>
+                    </Button>
                 )}
             </div>
             {isOpen && (

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 export interface PickerLocalModel { id: string; label: string; entry?: ModelRegistryEntry }
 export interface PickerCloudModel { model: string; id: string; provider: string }
@@ -40,15 +41,15 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
 
     const q = query.trim().toLowerCase();
     const row = (key: string, chosen: boolean, logo: React.ReactNode, name: string, note: string | undefined, pick: () => void) => (
-        <button type="button" key={key} data-chosen-model={chosen} disabled={disabled} onClick={pick} title={name}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 ${rowText} font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-wait ${chosen ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
+        <Button variant="bare" type="button" key={key} data-chosen-model={chosen} disabled={disabled} onClick={pick} title={name}
+            className={`w-full flex items-center justify-between px-2.5 py-1.5 ${rowText} font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-100 ${chosen ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
             <span className="flex items-center gap-1.5 truncate min-w-0">
                 {logo}
                 <span className="truncate">{name}</span>
                 {note && <span className="text-px-10 text-[var(--text-muted)] truncate">{note}</span>}
             </span>
             {chosen && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
-        </button>
+        </Button>
     );
     const grouped = <T,>(items: T[], familyOf: (item: T) => ModelFamily, draw: (item: T) => React.ReactNode) =>
         groupByFamily(items, familyOf).flatMap((group, _index, groups) => [
@@ -59,12 +60,12 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
     const localShown = local.filter(model => !q || `${model.label} ${model.id}`.toLowerCase().includes(q));
     const cloudShown = cloud.filter(model => !q || `${model.model} ${model.provider}`.toLowerCase().includes(q));
     const tabButton = (id: 'local' | 'cloud', label: string, count: number, Icon: typeof Cloud) => (
-        <button type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+        <Button variant="bare" type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-px-11 font-semibold transition-colors cursor-pointer ${tab === id ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
             <Icon className="w-3.5 h-3.5 shrink-0" size={14} />
             {label}
             <span className="font-mono text-px-9 text-[var(--accent-color)]">{count}</span>
-        </button>
+        </Button>
     );
 
     return (

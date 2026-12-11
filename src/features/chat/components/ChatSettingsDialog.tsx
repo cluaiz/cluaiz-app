@@ -57,9 +57,9 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                     <span className="block text-px-11 text-[var(--text-muted)]">{item.help}</span></span>
                 <span className="flex items-center gap-1">
                     <span className={`font-mono text-xs ${value === undefined ? 'text-[var(--text-muted)]' : 'text-[var(--accent-color)]'}`}>{value ?? 'Auto'}</span>
-                    {value !== undefined && <button type="button" aria-label={`${item.label}: back to Auto`} title="Back to Auto"
+                    {value !== undefined && <Button variant="bare" type="button" aria-label={`${item.label}: back to Auto`} title="Back to Auto"
                         onClick={() => update(chatId, { [key]: undefined })}
-                        className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></button>}
+                        className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></Button>}
                 </span>
             </div>
             <Slider min={item.min} max={item.max} step={item.step} value={value ?? item.start} height={28}
@@ -91,8 +91,8 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                         <span className="flex items-center gap-2 font-semibold text-[var(--text-primary)]"><Brain size={14} /> Thinking budget</span>
                         <span className="flex items-center gap-1">
                             <span className="font-mono text-xs text-[var(--accent-color)]">{typeof thinking.effort === 'number' ? `${thinking.effort} tokens` : String(thinking.effort)}</span>
-                            {typeof thinking.effort === 'number' && <button type="button" aria-label="Thinking budget: back to Auto" title="Back to Auto"
-                                onClick={() => thinking.chooseEffort('auto')} className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></button>}
+                            {typeof thinking.effort === 'number' && <Button variant="bare" type="button" aria-label="Thinking budget: back to Auto" title="Back to Auto"
+                                onClick={() => thinking.chooseEffort('auto')} className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></Button>}
                         </span>
                     </div>
                     <p className="text-px-11 text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>

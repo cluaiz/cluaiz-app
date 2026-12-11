@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { RichHoverCard, stripMarkdown } from '../../../components/ui/RichHoverCard';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 export interface ChatScrollbarMinimapProps {
     messages: ChatMessage[];
@@ -520,7 +521,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                     onToggleBookmark={() => handleToggleBookmark(tick.id)}
                                     position="right"
                                 >
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         aria-label={`Go to conversation turn ${tick.turnIndex}`}
                                         aria-current={isActive ? 'location' : undefined}
@@ -543,7 +544,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                         {isBookmarked && (
                                             <span className="ml-[2px] block h-[2px] w-[2px] shrink-0 rounded-[1px] bg-[var(--accent-color)]" />
                                         )}
-                                    </button>
+                                    </Button>
                                 </RichHoverCard>
                             </div>
                         );

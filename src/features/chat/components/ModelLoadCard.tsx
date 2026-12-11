@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, ChevronDown } from '../../../../packages/sdk
 
 import type { ChatModelLoadState } from '../../../store/chat/types';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 interface ModelLoadCardProps {
     modelLoad?: ChatModelLoadState;
@@ -111,14 +112,14 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
 
     return (
         <div className="my-1 w-full select-text text-left text-xs">
-            <button type="button" aria-expanded={open} onClick={() => setExpanded(!open)}
+            <Button variant="bare" type="button" aria-expanded={open} onClick={() => setExpanded(!open)}
                 className="inline-flex max-w-full cursor-pointer items-center gap-1.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                 {failed || interrupted
                     ? <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--status-error)]" />
                     : <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-color)]" />}
                 <span>{title}{status === 'loaded' && placement ? ` · ${placement}` : ''}</span>
                 <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
+            </Button>
             {open && (
                 <div className="mt-1 space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 px-3 py-2.5">
                     {(model || modelFacts || contextFacts) && (

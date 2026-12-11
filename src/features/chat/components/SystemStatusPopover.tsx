@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Tabs } from '../../../components/ui/Tabs';
 import { useChatControlsStore, type TelemetryMode } from '../../../store/chat/useChatControlsStore';
 import { useLiveSystem } from '../hooks/useLiveSystem';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 const MODES: { id: TelemetryMode; label: string }[] = [
     { id: 'on', label: 'Always' }, { id: 'smart', label: 'While open' }, { id: 'off', label: 'Off' },
@@ -39,14 +40,14 @@ export function SystemStatusPopover() {
     const vramTotal = live?.gpus.reduce((sum, gpu) => sum + gpu.vram_total_bytes, 0) ?? 0;
 
     return <div ref={box} className="relative flex items-center" onMouseEnter={() => { if (!pinned) setHovered(true); }} onMouseLeave={() => { if (!pinned) setHovered(false); }}>
-        <button type="button" onClick={() => setPinned(value => !value)} title="Live RAM and GPU memory"
+        <Button variant="bare" type="button" onClick={() => setPinned(value => !value)} title="Live RAM and GPU memory"
             className={`flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 transition-colors cursor-pointer ${open ? 'bg-white/[0.08] text-[var(--text-primary)]' : 'hover:bg-white/[0.04] hover:text-[var(--text-primary)]'}`}>
             <span className="hidden @md/chat:inline">System:</span>
             {live && mode !== 'off' ? <>
                 <b className="font-semibold text-[var(--text-primary)]">RAM {pct(live.memory.used_gb, live.memory.total_gb)}%</b>
                 {vramTotal > 0 && <b className="hidden font-semibold text-[var(--text-primary)] @md/chat:inline">· VRAM {pct(vramUsed, vramTotal)}%</b>}
             </> : <span>{mode === 'off' ? 'off' : '…'}</span>}
-        </button>
+        </Button>
         {open && <div className="absolute bottom-full right-0 z-[90] mb-1.5 w-[300px] max-w-[calc(100cqw-1rem)] space-y-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 text-px-11 text-[var(--text-primary)] shadow-2xl @lg/chat:w-[340px]">
             <div className="flex items-center justify-between font-semibold">
                 <span className="font-bold">System</span>

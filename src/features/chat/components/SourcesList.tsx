@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Globe, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ToolSource } from '../utils/toolSources';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 /** First sources shown before "Show all" */
 const VISIBLE = 4;
@@ -113,14 +114,14 @@ export function SourcesList({ sources }: { sources: ToolSource[] }) {
                 ))}
             </div>
             {sources.length > VISIBLE && (
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={() => setShowAll(open => !open)}
                     className="mt-2 flex items-center gap-1 text-px-11 font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                     <ChevronDown size={13} className={showAll ? 'rotate-180 transition-transform' : 'transition-transform'} />
                     {showAll ? 'Show fewer' : `Show all ${sources.length}`}
-                </button>
+                </Button>
             )}
         </section>
     );

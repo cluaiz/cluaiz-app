@@ -3,6 +3,7 @@ import { Copy, Trash2, X, Reply } from '../../../../packages/sdk/src/icons/anima
 import { MessageContextMenu } from '../../../components/ui/context-menu/MessageContextMenu';
 import { GlobalChatContextMenu } from '../../../components/ui/context-menu/GlobalChatContextMenu';
 import type { ChatMessage } from '../../../store/chat/types';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 
 interface ChatMessageSelectionBarProps {
@@ -23,16 +24,16 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
 }) => (
     <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-3 mx-2 mb-2 rounded-2xl flex items-center justify-between shadow-lg">
         <div className="flex items-center gap-3">
-            <button
+            <Button variant="bare"
                 onClick={onClear}
                 className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1.5 rounded-md hover:bg-[var(--bg-secondary)]"
             >
                 <X size={20} />
-            </button>
+            </Button>
             <span className="text-[var(--text-primary)] font-bold text-sm">{selectedIndices.length} Selected</span>
         </div>
         <div className="flex items-center gap-2">
-            <button
+            <Button variant="bare"
                 onClick={() => {
                     if (selectedIndices.length === 0) return;
                     const textToCopy = [...selectedIndices].sort((a, b) => a - b).map(i => messages[i].text).join('\n\n');
@@ -43,9 +44,9 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors font-medium text-sm disabled:opacity-50"
             >
                 <Copy size={16} /> Copy
-            </button>
+            </Button>
             {!readOnly && (
-                <button
+                <Button variant="bare"
                     onClick={() => {
                         if (selectedIndices.length === 0) return;
                         onDeleteIndices([...selectedIndices].sort((a, b) => b - a));
@@ -55,7 +56,7 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors font-medium text-sm disabled:opacity-50"
                 >
                     <Trash2 size={16} /> Delete
-                </button>
+                </Button>
             )}
         </div>
     </div>
@@ -84,7 +85,7 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
             { label: 'Copy', icon: Copy, run: () => navigator.clipboard.writeText(selectionMenu.text) },
             ...(!readOnly ? [{ label: 'Reply', icon: Reply, run: () => onReply({ text: selectionMenu.text, messageIndex: selectionMenu.messageIndex, type: 'selection' }) }] : []),
         ].map(({ label, icon: Icon, run }) => (
-            <button
+            <Button variant="bare"
                 key={label}
                 type="button"
                 className="group flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
@@ -97,7 +98,7 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
             >
                 <Icon size={15} className="opacity-70 group-hover:opacity-100 transition-opacity" />
                 {label}
-            </button>
+            </Button>
         ))}
     </div>
 );

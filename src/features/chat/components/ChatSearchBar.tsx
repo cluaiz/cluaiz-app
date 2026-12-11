@@ -5,6 +5,7 @@ import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropd
 import { CalendarDropdown, type DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
 import type { ChatMessage } from '../../../store/chat/types';
 import { messageKinds, type MessageKind } from '../utils/chatExport';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 const KINDS: { id: MessageKind; label: string; icon: typeof ImageIcon }[] = [
     { id: 'image', label: 'Images', icon: ImageIcon }, { id: 'document', label: 'Documents', icon: FileText },
@@ -88,13 +89,13 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
                 onKeyDown={event => { if (event.key === 'Escape') { clear(); onClose(); } }}
                 className="w-full min-w-0 border-0 bg-transparent text-xs font-medium text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
             {active && <span className="shrink-0 text-px-10 text-[var(--text-muted)]">{shown.length}</span>}
-            <button ref={trigger} type="button" aria-label="Filters" aria-expanded={menu} onClick={() => setMenu(!menu)} title="Filters"
+            <Button variant="bare" ref={trigger} type="button" aria-label="Filters" aria-expanded={menu} onClick={() => setMenu(!menu)} title="Filters"
                 className={`relative shrink-0 rounded p-0.5 transition-colors cursor-pointer ${filterCount ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                 <SlidersHorizontal size={14} />
                 {filterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--accent-color)] px-1 text-px-9 font-bold text-white">{filterCount}</span>}
-            </button>
-            <button type="button" aria-label="Close search" title="Close search" onClick={() => { clear(); onClose(); }}
-                className="shrink-0 p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"><Icons.X className="w-3.5 h-3.5" /></button>
+            </Button>
+            <Button variant="bare" type="button" aria-label="Close search" title="Close search" onClick={() => { clear(); onClose(); }}
+                className="shrink-0 p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"><Icons.X className="w-3.5 h-3.5" /></Button>
         </div>
         <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} floating triggerRef={trigger} className="w-56">
             <div className="px-3 pb-1 pt-1.5 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Show messages with</div>
@@ -107,9 +108,9 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
             {allReactions.length > 0 && <>
                 <div className="px-3 pb-1 pt-2 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Reactions</div>
                 <div className="flex flex-wrap gap-1 px-2 pb-1">
-                    {allReactions.map(reaction => <button key={reaction} type="button" aria-pressed={reactions.has(reaction)}
+                    {allReactions.map(reaction => <Button variant="bare" key={reaction} type="button" aria-pressed={reactions.has(reaction)}
                         onClick={() => setReactions(toggle(reactions, reaction))}
-                        className={`rounded-lg border px-1.5 py-0.5 text-sm cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)]/50 bg-[var(--accent-color)]/15' : 'border-transparent hover:bg-[var(--bg-tertiary)]'}`}>{reaction}</button>)}
+                        className={`rounded-lg border px-1.5 py-0.5 text-sm cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)]/50 bg-[var(--accent-color)]/15' : 'border-transparent hover:bg-[var(--bg-tertiary)]'}`}>{reaction}</Button>)}
                 </div>
             </>}
             {filterCount > 0 && <><div className="my-1 h-px bg-[var(--border-color)]/60" />

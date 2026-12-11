@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ContextWindowPopover, type ContextModelInfo, type CompactState } from './ContextWindowPopover';
 // import { SystemStatusPopover } from './SystemStatusPopover';
 import { ContextBreakdown, LivePerformanceStats, formatTokensK } from '../hooks/useChatTelemetry';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 interface LiveTelemetryBarProps {
     breakdown: ContextBreakdown | null;
@@ -85,7 +86,7 @@ export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
                 onMouseEnter={() => { if (!isPinned) setIsHovered(true); }}
                 onMouseLeave={() => { if (!isPinned) setIsHovered(false); }}
             >
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={() => {
                         setIsPinned(prev => !prev);
@@ -99,7 +100,7 @@ export const LiveTelemetryBar: React.FC<LiveTelemetryBarProps> = ({
                     <b className="text-[var(--text-primary)] font-semibold">{formatTokensK(totalActive)}</b> /{' '}
                     <span className="text-[var(--text-muted)]">{totalLimit > 0 ? formatTokensK(totalLimit) : '?'}</span>{' '}
                     {totalLimit > 0 && <span className="hidden text-[var(--text-muted)] opacity-80 @sm/chat:inline">({activePct}%)</span>}
-                </button>
+                </Button>
 
                 {/* Popover */}
                 <ContextWindowPopover

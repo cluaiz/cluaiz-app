@@ -5,6 +5,7 @@ import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { TypingDots } from '../../../components/ui/TypingDots';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 
 /** Empty-chat heading shown in private mode instead of the normal greeting. */
@@ -31,7 +32,7 @@ export const PrivateModeToggleButton: React.FC<{
             title={isIncognito ? 'Disable Private Mode' : 'Enable Private Mode'}
             position="bottom-end"
         >
-            <button
+            <Button variant="bare"
                 type="button"
                 aria-label={isIncognito ? 'Disable Private Mode' : 'Enable Private Mode'}
                 onClick={onClick}
@@ -44,7 +45,7 @@ export const PrivateModeToggleButton: React.FC<{
                 }`}
             >
                 <Icons.Ghost ref={iconRef} className="w-4 h-4" size={16} />
-            </button>
+            </Button>
         </Tooltip>
     );
 };

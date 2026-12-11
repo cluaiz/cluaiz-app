@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronRight, Cloud, Cpu } from '../../../../packages/sdk/src/icons/animated/named';
 import { AUTO_COMPACT_PERCENT } from '../utils/compactChat';
 import { ContextBreakdown, formatTokensK, formatDuration, ComponentTelemetryItem } from '../hooks/useChatTelemetry';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 /** The model the chat runs on, as the popover explains its context size */
 export interface ContextModelInfo {
@@ -121,14 +122,14 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
         );
         if (!expandable) return <div className="flex items-center gap-2 px-2 py-1.5 pr-[27px]">{content}</div>;
         return (
-            <button
+            <Button variant="bare"
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenCategory(prev => (prev === category ? null : category!))}
                 className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
             >
                 {content}
-            </button>
+            </Button>
         );
     };
 
@@ -215,26 +216,26 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                 <div className="mt-1.5 border-t border-[var(--border-color)] pt-2 flex items-start gap-2">
                     <p className="flex-1 text-px-10.5 leading-snug text-[var(--text-muted)]">{compactLine}</p>
                     {onCompact && compact?.canCompact && (
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={() => { onClose(); onCompact(); }}
                             title="Replace the chat so far with a short summary; the messages stay visible"
                             className="shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                         >
                             Compact now
-                        </button>
+                        </Button>
                     )}
                 </div>
 
                 {onInspectContext && (
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={() => { onClose(); onInspectContext(); }}
                         className="mt-2 w-full flex items-center justify-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1.5 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                     >
                         Inspect reports, preview and jobs
                         <ChevronRight size={12} className="text-[var(--text-muted)]" />
-                    </button>
+                    </Button>
                 )}
             </div>
         </>

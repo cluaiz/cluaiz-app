@@ -23,6 +23,7 @@ import { extractToolSources } from '../utils/toolSources';
 import { PermissionApprovalCard } from './PermissionApprovalCard';
 import { messageApprovals } from '../approvals';
 import { AttachmentStagingDeck, AttachmentCard } from './AttachmentStagingDeck';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 interface CollapsibleUserMessageProps {
     text: string;
@@ -83,7 +84,7 @@ const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
 
             {/* Show more / Show less Toggle Button */}
             {isOverflowing && (
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={(e) => {
                         e.stopPropagation();
@@ -102,7 +103,7 @@ const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
                             <ChevronDown className="w-3.5 h-3.5" />
                         </>
                     )}
-                </button>
+                </Button>
             )}
         </div>
     );
@@ -677,7 +678,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
                         <div className="flex items-center gap-2 ml-auto shrink-0" style={{ fontSize: 'inherit' }}>
                             {msg.text && !msg.finishReason?.includes('error') && !msg.text.startsWith('Request failed:') && (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => {
                                         if (isThisDeckOpen) {
@@ -702,7 +703,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                     ) : (
                                         <Volume2Icon size={14} isAnimated />
                                     )}
-                                </button>
+                                </Button>
                             )}
                             <span>{formatDisplayTime(msg.time)}</span>
                         </div>

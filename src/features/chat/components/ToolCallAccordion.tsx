@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Terminal, Check, Loader2, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { formatDuration } from '../hooks/useChatTelemetry';
+import { Button } from '../../../../packages/sdk/src/ui';
 
 export interface ToolCallData {
     id: string;
@@ -77,7 +78,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
 
     return (
         <div className="w-full my-1 select-none font-mono text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.88)' }}>
-            <button
+            <Button variant="bare"
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => {
@@ -108,7 +109,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     <span className="text-rose-500 ml-1" style={{ fontSize: '0.85em' }}>Failed</span>
                 )}
                 <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/tool:text-[var(--text-primary)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
+            </Button>
 
             {/* Live running execution indicator */}
             {toolCall.status === 'running' && (
