@@ -73,15 +73,15 @@ export function AuthTokenModal() {
           className="relative w-full max-w-md p-6 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl text-[var(--text-primary)]"
         >
           {/* Close button */}
-          <IconButton
-            size="sm"
+          <Button
+            variant="bare"
             onClick={handleClose}
-            className="absolute top-4 right-4"
+            className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
             title="Dismiss"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />
-          </IconButton>
+          </Button>
 
           {/* Header */}
           <div className="flex items-center gap-3 mb-4">
@@ -107,7 +107,7 @@ export function AuthTokenModal() {
             </p>
             <div className="flex items-center justify-between gap-2">
               <code className="select-all text-xs">cluaiz token session</code>
-              <Button type="button" variant="link" size="sm" className="!text-xs !font-normal !tracking-normal underline !text-[var(--text-primary)]" onClick={() => {
+              <Button variant="bare" type="button" className="text-xs underline cursor-pointer" onClick={() => {
                 void navigator.clipboard.writeText('cluaiz token session').then(
                   () => toast.success('Command copied'),
                   () => toast.error('Could not copy the command'),
@@ -137,6 +137,7 @@ export function AuthTokenModal() {
                 rightElement={
                   <IconButton
                     size="sm"
+                    iconSize={16}
                     aria-label={showPassword ? 'Hide token' : 'Show token'}
                     onClick={() => setShowPassword(!showPassword)}
                   >
@@ -154,18 +155,17 @@ export function AuthTokenModal() {
 
             {/* Actions */}
             <div className="flex items-center justify-end gap-2.5 pt-2">
-              <Button
+              <Button variant="bare"
                 type="button"
-                variant="ghost"
                 onClick={handleClose}
-                className="!h-auto !py-2 !font-medium !tracking-normal !text-[var(--text-muted)] !rounded-lg"
+                className="px-4 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
               >
                 Cancel
               </Button>
-              <Button
+              <Button variant="bare"
                 type="submit"
                 disabled={isVerifying || !tokenInput.trim()}
-                className="!h-auto !py-2 !font-semibold !tracking-normal !rounded-lg shadow-md"
+                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold ui-btn-primary rounded-lg shadow-md transition-all cursor-pointer"
               >
                 {isVerifying ? (
                   <>

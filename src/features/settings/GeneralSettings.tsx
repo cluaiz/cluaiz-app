@@ -338,14 +338,14 @@ export function GeneralSettings() {
                     </div>
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="bare"
                         onClick={handleCleanStorage}
                         disabled={isCleaning}
-                        className={`!h-auto !py-2 !rounded-xl !tracking-normal ${
+                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                             cleanSuccess
-                                ? '!bg-emerald-500/20 !text-emerald-400 !border-emerald-500/30'
-                                : '!bg-red-500/15 hover:!bg-red-500/25 !text-red-400 !border-red-500/20 hover:!border-red-500/40'
-                        }`}
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/20 hover:border-red-500/40'
+                        } cursor-pointer`}
                     >
                         {isCleaning ? 'Cleaning...' : cleanSuccess ? 'Cleaned!' : 'Clean Now'}
                     </Button>

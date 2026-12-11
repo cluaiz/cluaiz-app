@@ -263,14 +263,12 @@ export function ChatHistorySettings() {
                                                 {formatBytes(record.bytes)} · {record.tokens.toLocaleString()} tokens · {record.positions.toLocaleString()} positions · Last used {lastUsedDate}
                                             </div>
                                         </div>
-                                        <Button
+                                        <Button variant="bare"
                                             type="button"
-                                            variant="outline"
-                                            size="sm"
                                             data-testid={`saved-kv-delete-${record.session_id}`}
                                             disabled={memoryBusy || Boolean(memoryError)}
                                             onClick={() => deleteSingleCache(record.session_id, record.model, record.bytes)}
-                                            className="shrink-0 !h-auto !rounded-md !border-destructive/30 !bg-destructive/10 !px-2.5 !py-1 !text-px-11 !font-medium !tracking-normal !text-destructive hover:!bg-destructive/20"
+                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-px-11 font-medium text-destructive hover:bg-destructive/20 cursor-pointer"
                                         >
                                             Remove Cache
                                         </Button>

@@ -5,7 +5,7 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
 import { toast } from '../../../components/ui/toast';
-import { Button, IconButton, Input } from '../../../../packages/sdk/src/ui';
+import { Button, Input } from '../../../../packages/sdk/src/ui';
 const { Network, Server, Check, X, Loader2, RefreshCw } = AnimatedIcons;
 
 interface ConfigurePortModalProps {
@@ -134,14 +134,15 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                                 </p>
                             </div>
                         </div>
-                        <IconButton
-                            size="sm"
+                        <Button
+                            type="button"
+                            variant="bare"
                             onClick={onClose}
                             aria-label="Close"
-                            className="!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-all cursor-pointer"
                         >
                             <X className="w-4 h-4" />
-                        </IconButton>
+                        </Button>
                     </div>
 
                     {/* Presets */}
@@ -226,29 +227,27 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                         {/* Buttons */}
                         <div className="flex items-center justify-end gap-2.5 mt-5">
                             {testStatus === 'failed' && (
-                                <Button
+                                <Button variant="bare"
                                     type="button"
-                                    variant="secondary"
                                     onClick={handleSaveAnyway}
-                                    className="!h-auto !py-2 !px-3.5 !rounded-xl !font-medium !tracking-normal"
+                                    className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
                                 >
                                     Save Anyway
                                 </Button>
                             )}
 
-                            <Button
+                            <Button variant="bare"
                                 type="button"
-                                variant="ghost"
                                 onClick={onClose}
-                                className="!h-auto !py-2 !px-3.5 !rounded-xl !font-medium !tracking-normal hover:!bg-transparent"
+                                className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                             >
                                 Cancel
                             </Button>
 
-                            <Button
+                            <Button variant="bare"
                                 type="submit"
                                 disabled={isTesting}
-                                className="!h-auto !py-2 !rounded-xl !font-semibold !tracking-normal shadow-md"
+                                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold ui-btn-primary shadow-md cursor-pointer"
                             >
                                 {isTesting ? (
                                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
