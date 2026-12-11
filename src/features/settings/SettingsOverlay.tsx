@@ -21,6 +21,7 @@ import { isTauri } from '../../core/tauri-api';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { usePanelStyle } from '../../core/panelStyle';
 import { useViewport, isMobileDevice } from '../../core/viewport';
+import { Button } from '../../../packages/sdk/src/ui';
 
 /** Width of the always-visible icon rail in SidebarContent. */
 const RAIL_WIDTH = 52;
@@ -266,10 +267,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                             </div>
                             {/* Phone: the rail is covered, so the menu has its own Close */}
                             {phone && (
-                                <button type="button" onClick={onClose} aria-label="Close settings"
+                                <Button variant="bare" type="button" onClick={onClose} aria-label="Close settings"
                                     className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
                                     <X size={18} />
-                                </button>
+                                </Button>
                             )}
                         </div>
 
@@ -280,7 +281,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                     const Icon = item.icon;
                                     const isActive = activeTab === item.id;
                                     return (
-                                        <button
+                                        <Button variant="bare"
                                             key={item.id}
                                             onClick={() => handleSelectTab(item.id)}
                                             className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all text-left cursor-pointer group ${isActive
@@ -293,7 +294,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                                 <span className="text-xs font-extrabold truncate">{item.label}</span>
                                                 <span className="text-px-9 text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">{item.desc}</span>
                                             </div>
-                                        </button>
+                                        </Button>
                                     );
                                 })}
                             </nav>
@@ -301,7 +302,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
 
                         {/* Bottom Help Trigger / Footer */}
                         <div className="p-4 pt-3 border-t border-[var(--border-color)] shrink-0 bg-[var(--bg-secondary)]/30 space-y-2">
-                            <button
+                            <Button variant="bare"
                                 onClick={() => handleSelectTab('help')}
                                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all text-left cursor-pointer group ${activeTab === 'help'
                                         ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 shadow-sm'
@@ -313,7 +314,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                     <span className="text-xs font-extrabold">Help & Feedback</span>
                                     <span className="text-px-9 text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">Docs, shortcuts & support</span>
                                 </div>
-                            </button>
+                            </Button>
 
                         </div>
                     </div>
@@ -326,10 +327,10 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         {/* Header bar */}
                         <div className="h-14 px-8 max-lg:px-5 max-sm:px-2 border-b border-[var(--border-color)] flex items-center gap-1 shrink-0 select-none">
                             {phone && (
-                                <button type="button" onClick={() => setPhonePane('menu')} aria-label="Back to Settings"
+                                <Button variant="bare" type="button" onClick={() => setPhonePane('menu')} aria-label="Back to Settings"
                                     className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
                                     <ArrowLeft size={18} />
-                                </button>
+                                </Button>
                             )}
                            <div className="min-w-0 flex-1">
                                 <h2 className="text-sm font-black text-[var(--text-primary)] uppercase tracking-wider truncate">
