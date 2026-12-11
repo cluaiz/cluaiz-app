@@ -66,7 +66,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
     {
         group: 'Icons & Media Previews',
         items: [
-            { id: 'animatedicons', label: 'Animated Icons', path: 'src/components/animate-ui/icons/', description: '10 physics-driven micro-interaction animated vector icons.', tag: 'Anim' },
+            { id: 'animatedicons', label: 'Animated Icons', path: 'packages/sdk/src/icons/animated/', description: '10 physics-driven micro-interaction animated vector icons.', tag: 'Anim' },
             { id: 'binarypreview', label: 'BinaryFileCard', path: 'src/components/preview/BinaryFileCard.tsx', description: 'Fallback preview for tar.gz archives and native binaries.' }
         ]
     }
