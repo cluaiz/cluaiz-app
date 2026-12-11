@@ -220,6 +220,41 @@ import { AppFrame, TitleBar, Sidebar, SplitView } from '.../packages/sdk/src/lay
 - The look is the `ui-frame` rules in `src/theme/tokens.css`, copied from the App's shell
   (`src/components/layout/AppShell.tsx`). The App's shell does not use this component yet.
 
+## Patterns: ChatWindow
+
+Patterns in `src/patterns` put components together into a whole surface. `src/patterns/chat` has
+`MessageBubble` (one message), `MessageList` (the scrolling log), `Composer` (the input box) and
+`ChatWindow`, which puts the last two under an optional header. All four take props only: the caller owns
+the messages, the input text and what sending does, so an outside app builds a chat on its own data.
+
+```tsx
+import { useState } from 'react';
+import { ChatWindow, type ChatMessageItem } from '.../packages/sdk/src/patterns';
+
+export function MyChat() {
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [text, setText] = useState('');
+  const send = (value: string) => {
+    setMessages(list => [...list, { id: String(list.length), role: 'user', content: value, timestamp: Date.now() }]);
+    setText('');
+  };
+  return (
+    <ChatWindow header={<b>My chat</b>} messages={messages} value={text} onChange={setText} onSubmit={send} />
+  );
+}
+```
+
+- `MessageBubble` draws a string with its line breaks kept; pass rendered markdown as a node. With
+  `status="streaming"` and empty content it shows the typing dots; `status="error"` adds the error mark.
+- `MessageList` sticks to the bottom while the reader is at the bottom and shows a "Jump to latest" button
+  after they scroll up. It is `role="log"` with `aria-live="polite"`. `renderMessage` replaces the bubble.
+- `Composer`: Enter sends, Shift+Enter adds a line, Enter never sends while an IME is composing. `busy`
+  swaps send for a stop button that calls `onStop`.
+- The look is the `ui-bubble`, `ui-msglist`, `ui-composer` and `ui-chatwin` rules in `src/theme/tokens.css`,
+  copied from the App's chat (`src/features/chat/components/MessageBubble.tsx`, `ChatWorkspace.tsx`,
+  `ChatInput.tsx`, `ChatInputContent.tsx`, `ChatTopBar.tsx`). The App's own chat does not use these
+  components.
+
 ## Adding or changing a token
 
 A new token goes into `src/theme/tokens.css` with a comment that says where its default comes from,

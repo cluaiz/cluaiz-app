@@ -919,6 +919,62 @@
 .ui-composer-send:not(.ui-composer-stop) > svg { margin-left: calc(var(--space-unit) * -0.5); }
 .ui-composer-stop > svg { fill: currentColor; }
 
+/* Chat ChatWindow (packages/sdk/src/patterns/chat/ChatWindow.tsx). Copied from the App's chat column: the
+   header from src/features/chat/components/ChatTopBar.tsx (h-12, items centred and spread, gap-2, px-2 /
+   px-4 from a 32rem chat), and the input area from ChatWorkspace.tsx (same centred column as the messages,
+   px-2 / px-4 / px-8 from a 32rem / 42rem chat, h-6 fade above it). The root is the "chat" container. */
+.ui-chatwin {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container: chat / inline-size;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.ui-chatwin-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--space-12);
+  padding: 0 var(--space-2);
+}
+@container chat (min-width: 32rem) { .ui-chatwin-header { padding: 0 var(--space-4); } }
+
+.ui-chatwin-input {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: var(--chat-column-w-sm);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-2) var(--space-3);
+}
+.ui-chatwin-input::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-6) * -1);
+  left: 0;
+  right: 0;
+  height: var(--space-6);
+  background: linear-gradient(to bottom, transparent, var(--bg-primary));
+  pointer-events: none;
+}
+@container chat (min-width: 32rem) { .ui-chatwin-input { padding-inline: var(--space-4); } }
+@container chat (min-width: 42rem) { .ui-chatwin-input { padding-inline: var(--space-8); } }
+@container chat (min-width: 56rem) { .ui-chatwin-input { max-width: var(--chat-column-w-md); } }
+@container chat (min-width: 80rem) { .ui-chatwin-input { max-width: var(--chat-column-w-lg); } }
+
+.ui-chatwin-footer {
+  padding-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
