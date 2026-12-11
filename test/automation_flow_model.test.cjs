@@ -5,7 +5,7 @@ const {load}=require('./cepHarness.cjs');
 const yaml=require(require.resolve('yaml',{paths:[path.join(__dirname,'..')]}));
 
 const icons=new Proxy({},{get:(_,name)=>name});
-const kinds=load('src/features/automation/model/kinds.ts',{'lucide-react':icons});
+const kinds=load('src/features/automation/model/kinds.ts',{'lucide-react':icons,'../../../components/animate-ui/icons':{Icons:icons}});
 const doc=load('src/features/automation/model/flowDoc.ts',{yaml});
 const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc});
 const plain=value=>JSON.parse(JSON.stringify(value));

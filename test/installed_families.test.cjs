@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {load}=require('./cepHarness.cjs');
+const {animatedIcons}=require('./helpers/animated_icons_stub.cjs');
 const api=load('src/api/catalogue/models.ts',{'./public':{}});
 const view=load('src/features/extensions/catalogueView.ts',{'../../api/catalogue/models':api},{URL});
 const plain=value=>JSON.parse(JSON.stringify(value));
@@ -18,7 +19,7 @@ test('installed models are grouped under their catalogue family; unknown ones go
 test('a family page offers only the types and formats its models have, and filters by them from the URL',()=>{
   let search='?type=tts';
   const params=()=>new URLSearchParams(search);
-  const filters=load('src/features/extensions/familyFilter.ts',{'lucide-react':{},'./catalogueView':view,
+  const filters=load('src/features/extensions/familyFilter.ts',{'lucide-react':{},'../../components/animate-ui/icons':animatedIcons(),'./catalogueView':view,
     './cloudModelView':{KIND_LABELS:{chat:'Chat',embedding:'Embedding',tts:'Speech (TTS)',stt:'Transcription (STT)'}},
     './toolkitNavigation':{toolkitParam:name=>params().get(name)??'',setToolkitParams(){}},'./useToolkitUrl':{useToolkitUrl(){}}});
   const chat={...model('a','F','r/a'),tasks:['image-text-to-text'],variants:[{format:'gguf'}]};

@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require(require.resolve('typescript', { paths: [path.join(__dirname, '../../app')] }));
 const root = path.resolve(__dirname, '../..');
+const { animatedIcons } = require('./animated_icons_stub.cjs');
 
 function load(relative, imports, globals = {}) {
     const source = fs.readFileSync(path.join(root, relative), 'utf8');
@@ -67,6 +68,7 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
         'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
         'lucide-react': {}, 'framer-motion': { motion: { span: 'span' } },
         '@animateicons/react/lucide': {},
+        '../animate-ui/icons': animatedIcons(),
         '../../api/engine/audio/audio.api': { audioApi: { speech: (payload, signal) => {
             calls.push({ payload, signal }); return speech(payload, signal);
         }, voiceCatalog: (model, signal) => {
@@ -80,6 +82,8 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
             subscribeTtsSettings: listener => { listeners.add(listener); return () => listeners.delete(listener); },
         },
         '../../store/chat/useSpeechHighlightStore': { useSpeechHighlightStore: { getState: () => highlight } },
+        // The word painter marks DOM text ranges; there is no DOM here.
+        './speechHighlight': { useSpeechHighlightPainter() {}, scrollToSpeechHighlight: () => false },
         './toast': { toast: { error: message => errors.push(message) } },
         './AudioControlSettingsModal': { getStoredTtsSettings: () => settings, saveStoredTtsSettings() {} },
     }, { Audio: AudioBoundary, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, URL: {
