@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Input } from '../../components/ui/Input';
+import { Select } from '../../../packages/sdk/src/ui';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import { RateWindowFields, readRateWindows } from '../profile/ApiKeyRules';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
@@ -77,7 +78,6 @@ export function ApiSecuritySettings() {
     </div>;
 }
 
-const selectClass = 'rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2';
 
 function PolicyFields({ config, busy }: { config: AuthConfig; busy: boolean }) {
     const [enabled, setEnabled] = useState(config.rate_limit?.enabled ?? false);
@@ -93,14 +93,12 @@ function PolicyFields({ config, busy }: { config: AuthConfig; busy: boolean }) {
                 {label}<Input name={key} type="number" min={0} step={1} defaultValue={config[key]} required />
             </label>)}
             {config.key_storage && <label className="grid gap-1">Key storage
-                <select name="key_storage" className={selectClass} defaultValue={config.key_storage}>
-                    <option value="plain">Plain</option><option value="hash">Hash</option>
-                </select>
+                <Select name="key_storage" aria-label="Key storage" defaultValue={config.key_storage}
+                    options={[{ value: 'plain', label: 'Plain' }, { value: 'hash', label: 'Hash' }]} />
             </label>}
             {config.access_log && <label className="grid gap-1">Access logging
-                <select name="access_log" className={selectClass} defaultValue={config.access_log}>
-                    <option value="off">Off</option><option value="denials">Denials</option><option value="all">All requests</option>
-                </select>
+                <Select name="access_log" aria-label="Access logging" defaultValue={config.access_log}
+                    options={[{ value: 'off', label: 'Off' }, { value: 'denials', label: 'Denials' }, { value: 'all', label: 'All requests' }]} />
             </label>}
         </div>
         {config.app_access !== undefined && <label className="flex items-center gap-2 text-sm">

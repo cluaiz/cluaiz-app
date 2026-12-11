@@ -3,6 +3,7 @@ import { accessResults, securityApi, type AccessFilter } from '../../api/engine/
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
+import { Select } from '../../../packages/sdk/src/ui';
 import { useProfileQuery } from '../profile/useProfileQuery';
 
 const time = (date: string) => new Date(date).toLocaleString();
@@ -29,10 +30,8 @@ export function SecurityAccessLog() {
             <label className="space-y-1 text-sm">Key name<Input name="key" /></label>
             <label className="space-y-1 text-sm">Client address<Input name="ip" /></label>
             <label className="grid gap-1 text-sm">Result
-                <select className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3" name="result">
-                    <option value="">All results</option>
-                    {accessResults.map(result => <option key={result} value={result}>{result.replace(/_/g, ' ')}</option>)}
-                </select>
+                <Select name="result" aria-label="Result" defaultValue="" placeholder="All results"
+                    options={[{ value: '', label: 'All results' }, ...accessResults.map(result => ({ value: result, label: result.replace(/_/g, ' ') }))]} />
             </label>
             <label className="space-y-1 text-sm">From (local time)<Input type="datetime-local" name="from" /></label>
             <label className="space-y-1 text-sm">Before (local time)<Input type="datetime-local" name="to" /></label>

@@ -4,6 +4,7 @@ import { isEngineOwner } from '../../api/engine/profile/profile.api';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
+import { Select } from '../../../packages/sdk/src/ui';
 import { isProfileViewer, useProfileAccess } from '../profile/ProfileAccessState';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
 
@@ -80,10 +81,8 @@ function SectionEditor({ section }: { section: Section }) {
             <fieldset disabled={status.busy} className="grid gap-3 sm:grid-cols-2">
                 {fields.map(({ path, label, value }) => <label key={path} className="grid gap-1 text-sm">
                     {label}
-                    {typeof value === 'boolean' ? <select name={path} defaultValue={String(value)}
-                        className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2">
-                        <option value="true">On</option><option value="false">Off</option>
-                    </select> : <Input name={path} type={typeof value === 'number' ? 'number' : 'text'} min={0}
+                    {typeof value === 'boolean' ? <Select name={path} aria-label={label} defaultValue={String(value)}
+                        options={[{ value: 'true', label: 'On' }, { value: 'false', label: 'Off' }]} /> : <Input name={path} type={typeof value === 'number' ? 'number' : 'text'} min={0}
                         step={1} required={typeof value === 'number'} defaultValue={value} />}
                 </label>)}
             </fieldset>
