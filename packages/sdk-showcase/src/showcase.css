@@ -11,3 +11,6 @@
   color: var(--text-primary);
   font-family: var(--font-family, sans-serif);
 }
+
+/* Code colours for the standalone bundle. Inside the App, ThemeProvider sets the chosen highlight.js style instead. */
+@import "highlight.js/styles/github-dark.css" layer(base);

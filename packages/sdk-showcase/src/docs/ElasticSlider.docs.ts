@@ -1,11 +1,18 @@
 import { createElement as h, useState } from 'react';
 import { ElasticSlider } from '../../../sdk/src/ui/slider/ElasticSlider';
-import type { ComponentDoc } from '../types';
+import { jsxAttrs } from '../controls';
+import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
-function Demo() {
+const sliderFields: ControlField[] = [
+    { name: 'step', kind: 'range', min: 1, max: 20, step: 1, default: 1 },
+    { name: 'height', kind: 'range', min: 20, max: 72, step: 2, unit: 'px', default: 36 },
+    { name: 'bars', kind: 'range', min: 8, max: 64, step: 1, default: 36 },
+];
+
+function Demo({ options = {} }: { options?: ControlValues }) {
     const [value, setValue] = useState(40);
     return h('div', { style: { width: 280 } },
-        h(ElasticSlider, { min: 0, max: 100, value, onChange: setValue }),
+        h(ElasticSlider, { min: 0, max: 100, value, onChange: setValue, ...(options as Record<string, number>) }),
         h('div', { className: 'text-xs' }, `Value: ${value}`));
 }
 
@@ -32,6 +39,11 @@ const doc: ComponentDoc = {
             render: () => h(Demo),
         },
     ],
+    controls: {
+        fields: sliderFields,
+        render: values => h(Demo, { options: values }),
+        code: values => `const [value, setValue] = useState(40);\n<ElasticSlider min={0} max={100} value={value} onChange={setValue}${jsxAttrs(sliderFields, values)} />`,
+    },
 };
 
 export default doc;

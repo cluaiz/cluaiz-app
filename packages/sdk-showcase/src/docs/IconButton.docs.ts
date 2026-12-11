@@ -14,6 +14,7 @@ const iconButtonFields: ControlField[] = [
     { name: 'size', kind: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
     { name: 'active', kind: 'boolean', default: false },
     { name: 'disabled', kind: 'boolean', default: false },
+    { name: 'iconSize', kind: 'range', min: 10, max: 28, step: 1, unit: 'px', default: 16 },
 ];
 
 const doc: ComponentDoc = {

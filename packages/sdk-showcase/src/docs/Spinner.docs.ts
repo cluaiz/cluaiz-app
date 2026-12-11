@@ -6,6 +6,7 @@ import type { ComponentDoc, ControlField } from '../types';
 const spinnerFields: ControlField[] = [
     { name: 'size', kind: 'select', options: ['xs', 'sm', 'md', 'lg'], default: 'md' },
     { name: 'aria-label', kind: 'text', default: 'Loading' },
+    { name: 'color', kind: 'color', default: 'var(--accent-color)' },
 ];
 
 const doc: ComponentDoc = {
@@ -38,8 +39,12 @@ const doc: ComponentDoc = {
     ],
     controls: {
         fields: spinnerFields,
-        render: values => h(Spinner, changedProps(spinnerFields, values)),
-        code: values => `<Spinner${jsxAttrs(spinnerFields, values)} />`,
+        // The spinner takes its colour from the parent text colour, so the colour control sets it on a wrapper.
+        render: values => h('span', { style: { color: String(values.color) } }, h(Spinner, changedProps(spinnerFields, values, ['color']))),
+        code: values => {
+            const spinner = `<Spinner${jsxAttrs(spinnerFields, values, ['color'])} />`;
+            return `<span style={{ color: '${values.color}' }}>\n    ${spinner}\n</span>`;
+        },
     },
 };
 

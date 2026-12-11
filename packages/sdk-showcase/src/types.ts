@@ -36,9 +36,14 @@ export interface ComponentDoc {
 export type ControlField =
     | { name: string; kind: 'select'; options: string[]; default: string }
     | { name: string; kind: 'boolean'; default: boolean }
-    | { name: string; kind: 'text'; default: string };
+    | { name: string; kind: 'text'; default: string }
+    /** A number slider. `unit` is shown after the value only (for example "px"); the prop gets the number. */
+    | { name: string; kind: 'range'; min: number; max: number; step?: number; unit?: string; default: number }
+    /** A CSS colour: a hex value or a theme variable such as "var(--accent-color)". */
+    | { name: string; kind: 'color'; default: string };
 
-export type ControlValues = Record<string, string | boolean>;
+export type ControlValue = string | boolean | number;
+export type ControlValues = Record<string, ControlValue>;
 
 /** Optional Customize panel: the fields to edit, plus a live render and the matching code for the chosen values. */
 export interface ControlsDoc {

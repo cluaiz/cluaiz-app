@@ -1,0 +1,110 @@
+/* The showcase scale: the only spacing, radius and size values the docs page uses; colours map to the SDK theme tokens, so the page follows the active theme. Imported by
+   Showcase.tsx, so the App (which renders Showcase directly) and the standalone bundle get the same look. */
+.sc-root {
+  --sc-s1: 4px;
+  --sc-s2: 8px;
+  --sc-s3: 12px;
+  --sc-s4: 16px;
+  --sc-s6: 24px;
+  --sc-s8: 32px;
+  --sc-r-tile: 10px;
+  --sc-r-card: 16px;
+  --sc-r-pill: 999px;
+  --sc-tile-h: 40px;
+  --sc-surface: var(--bg-primary);
+  --sc-tile: var(--bg-secondary);
+  --sc-tile-hover: var(--bg-tertiary);
+  --sc-border: var(--border-color);
+  --sc-text: var(--text-primary);
+  --sc-muted: var(--text-secondary);
+  background: var(--sc-surface);
+  color: var(--sc-text);
+  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+}
+
+/* Headings and text */
+.sc-root .sc-h1 { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--sc-text); }
+.sc-root .sc-h2 { margin: 0; font-size: 24px; font-weight: 600; color: var(--sc-text); }
+.sc-root .sc-h3 { margin: 0; font-size: 14px; font-weight: 500; color: var(--sc-text); }
+.sc-root .sc-muted { margin: 0; font-size: 14px; color: var(--sc-muted); line-height: 1.6; }
+.sc-root .sc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s3); flex-wrap: wrap; }
+.sc-root .sc-stack { display: flex; flex-direction: column; gap: var(--sc-s3); }
+
+/* Pill tabs (SDK SegmentedControl). The active tab is a solid light pill with dark text; nothing fades. */
+.sc-root .ui-segmented.sc-tabs { gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); }
+.sc-root .sc-tabs .ui-segmented-item {
+  height: 32px; padding: 0 var(--sc-s3); gap: var(--sc-s2); border-radius: var(--sc-r-pill);
+  font-size: 14px; font-weight: 500; color: var(--sc-muted); background: transparent; opacity: 1; box-shadow: none;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.sc-root .sc-tabs .ui-segmented-item * { opacity: 1; color: inherit; }
+.sc-root .sc-tabs .ui-segmented-item:hover:not(.ui-segmented-item-active) { color: var(--sc-text); background: var(--sc-tile); }
+.sc-root .sc-tabs .ui-segmented-item.ui-segmented-item-active { background: var(--sc-text); color: var(--sc-surface); }
+
+/* Pill icon buttons (SDK IconButton) */
+.sc-root .ui-icon-btn.sc-icon { width: 32px; height: 32px; border-radius: var(--sc-r-pill); color: var(--sc-muted); background: transparent; opacity: 1; transition: color 150ms ease, background-color 150ms ease; }
+.sc-root .ui-icon-btn.sc-icon:hover { color: var(--sc-text); background: var(--sc-tile-hover); }
+.sc-root .ui-icon-btn.sc-icon.ui-icon-btn-active { color: var(--sc-surface); background: var(--sc-text); }
+.sc-root .sc-iconbar { display: flex; gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); }
+
+/* Ghost Reset button (SDK Button variant="bare") */
+.sc-root .sc-ghost { display: inline-flex; align-items: center; gap: var(--sc-s2); height: 32px; padding: 0 var(--sc-s3); border: 0; border-radius: var(--sc-r-pill); background: transparent; color: var(--sc-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
+.sc-root .sc-ghost:hover { color: var(--sc-text); background: var(--sc-tile); }
+
+/* Cards */
+.sc-root .sc-card { border: 1px solid var(--sc-border); border-radius: var(--sc-r-card); }
+.sc-root .sc-preview { position: relative; display: flex; align-items: center; justify-content: center; min-height: 420px; padding: var(--sc-s8); border: 1px solid var(--sc-border); border-radius: var(--sc-r-card); background: var(--sc-surface); }
+.sc-root .sc-preview-reset { position: absolute; top: var(--sc-s3); right: var(--sc-s3); }
+.sc-root .sc-customize { padding: var(--sc-s3); display: grid; gap: var(--sc-s2); grid-template-columns: repeat(3, minmax(0, 1fr)); container-type: inline-size; }
+@media (max-width: 1100px) { .sc-root .sc-customize { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .sc-root .sc-customize { grid-template-columns: minmax(0, 1fr); } }
+
+/* Control tiles: the whole tile is the control. */
+.sc-root .sc-tile {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s2);
+  height: var(--sc-tile-h); padding: 0 var(--sc-s3); border: 1px solid transparent; border-radius: var(--sc-r-tile);
+  background: var(--sc-tile); font-size: 14px; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease;
+}
+.sc-root .sc-tile:hover { background: var(--sc-tile-hover); }
+.sc-root .sc-tile:focus-within { border-color: var(--sc-muted); }
+.sc-root .sc-tile-label { position: relative; z-index: 1; font-weight: 500; color: var(--sc-text); white-space: nowrap; pointer-events: none; }
+.sc-root .sc-tile-value { position: relative; z-index: 1; color: var(--sc-muted); white-space: nowrap; pointer-events: none; }
+
+/* Select tile: the SDK Select fills the tile; its trigger shows the value and chevron on the right. */
+.sc-root .sc-tile-select .sc-select { position: absolute; inset: 0; }
+.sc-root .sc-tile-select .sc-select > div { height: 100%; }
+.sc-root .sc-tile-select .sc-select .ui-select {
+  height: 100%; min-width: 0; padding: 0 var(--sc-s3); justify-content: flex-end; gap: var(--sc-s2);
+  border: 0; border-radius: var(--sc-r-tile); background: transparent; box-shadow: none; outline: none;
+  color: var(--sc-muted); font-size: 14px; font-weight: 400;
+}
+.sc-root .sc-tile-select .sc-select .ui-select:hover { background: transparent; }
+.sc-root .sc-tile-select .sc-select .ui-select svg { color: var(--sc-muted); }
+
+/* Slider tile: the tile is the track; a native range input on top takes drag and keys. */
+.sc-root .sc-tile-range { overflow: hidden; }
+.sc-root .sc-range-fill { position: absolute; inset: 0 auto 0 0; background: var(--sc-border); pointer-events: none; }
+.sc-root .sc-range-fill::after { content: ''; position: absolute; right: 0; top: 50%; width: 2px; height: var(--sc-s4); transform: translateY(-50%); border-radius: var(--sc-r-pill); background: var(--sc-text); }
+.sc-root .sc-range-ticks {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(to right, var(--sc-border) 0 1px, transparent 1px var(--sc-s3));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 35%, black 35% 65%, transparent 65%);
+          mask-image: linear-gradient(to bottom, transparent 35%, black 35% 65%, transparent 65%);
+}
+.sc-root .sc-range-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 2; }
+
+/* Colour tile: the swatch opens the picker (an SDK Input of type color, hidden under the swatch). */
+.sc-root .sc-swatch { position: relative; width: 16px; height: 16px; border-radius: var(--sc-s1); border: 1px solid var(--sc-border); overflow: hidden; }
+.sc-root .sc-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sc-root .sc-colour { display: flex; align-items: center; gap: var(--sc-s2); position: relative; z-index: 1; }
+
+/* Text tile: borderless input on the right. */
+.sc-root .sc-text-input { width: 100%; background: transparent; border: 0; outline: none; text-align: right; color: var(--sc-muted); font: inherit; font-size: 14px; }
+
+/* Props table */
+.sc-root .sc-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+.sc-root .sc-table th { padding: var(--sc-s3) var(--sc-s4); font-weight: 500; color: var(--sc-muted); }
+.sc-root .sc-table td { padding: var(--sc-s3) var(--sc-s4); color: var(--sc-muted); vertical-align: top; }
+.sc-root .sc-table td:first-child { color: var(--sc-text); font-weight: 500; }
+.sc-root .sc-table tbody tr:nth-child(odd) { background: var(--sc-tile); }
+.sc-root .sc-code > div { margin: 0; border-color: var(--sc-border); border-radius: var(--sc-r-card); }
