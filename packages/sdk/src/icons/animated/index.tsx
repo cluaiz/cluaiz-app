@@ -133,7 +133,7 @@ export function useSectionHover(anchor: React.RefObject<HTMLElement | null>, sta
 
 // The local frame-animated icons (Bot, X, Search, Plus, SlidersHorizontal) only animate when the pointer
 // is on the icon itself. This wrapper starts them when the whole row or button is hovered, like the rest.
-function withSectionHover(Comp: React.ComponentType<any>): React.ForwardRefExoticComponent<any> {
+export function withSectionHover(Comp: React.ComponentType<any>): React.ForwardRefExoticComponent<any> {
   const Wrapped = React.forwardRef<any, any>((props, ref) => {
     const anchorRef = React.useRef<HTMLSpanElement>(null);
     // undefined until the first hover, so an icon inside a parent AnimateIcon keeps following its parent.
@@ -228,7 +228,7 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
 }
 
 // Clean fallback wrapper for icons without dedicated vector animation with safe ref forwarding
-function wrapLucideIcon(Component: LucideIcon): React.ForwardRefExoticComponent<any> {
+export function wrapLucideIcon(Component: LucideIcon): React.ForwardRefExoticComponent<any> {
   const PureIcon = React.forwardRef<any, IconProps>((props, ref) => {
     const { size, className = '', strokeWidth = 2, ...rest } = props;
     const resolvedSize = resolveIconSize(size, className);
