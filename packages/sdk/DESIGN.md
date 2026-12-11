@@ -294,3 +294,11 @@ switch (`src/features/settings/InferenceSettings.tsx`). Props: `options` (`value
 `disabled?`), `value`, `onChange`, `size` (`sm | md | lg`, padding from `--control-px-*`; md is the App
 look). It is `role="radiogroup"` with `role="radio"` options; only the selected option is a Tab stop, and
 Arrow keys, Home and End move the selection, skipping disabled options. Look: `ui-segmented` in tokens.css.
+
+## SelectableCard
+
+`SelectableCard` is a card button with a selected state, copied from the port preset cards in
+`src/features/settings/components/ConfigurePortModal.tsx`. Slots: `title`, `description`, `icon`; children
+go under them. `selected` shows the accent border, the 10% accent fill and a check mark. Alone it is a
+toggle button (`aria-pressed`); inside a `role="radiogroup"` pass `role="radio"` and it uses
+`aria-checked`. `monoTitle` gives the port presets' monospace title. Look: `ui-selcard` in tokens.css.

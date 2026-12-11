@@ -32,3 +32,4 @@ export * from './slider/ElasticSlider';
 export * from './markdown';
 export * from './hover-card';
 export * from './segmented-control/SegmentedControl';
+export * from './selectable-card/SelectableCard';
