@@ -10,6 +10,8 @@ export interface DropdownOption {
     label: string;
     description?: string;
     fontFamily?: string;
+    /** Shown but not selectable. */
+    disabled?: boolean;
 }
 
 export interface CustomDropdownProps {
@@ -29,6 +31,10 @@ export interface CustomDropdownProps {
     /** Controlled opt-in multi-select; ordinary single-value callers remain unchanged. */
     selectedValues?: string[];
     onValuesChange?: (values: string[]) => void;
+    /** Extra classes on the trigger button (size, error look). */
+    triggerClassName?: string;
+    /** Extra attributes on the trigger button, for example id and aria-* from a Field or label. */
+    triggerProps?: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'disabled' | 'onClick' | 'className'>;
 }
 
 /** Marks a floating list so popovers treat clicks in it as inside themselves */
@@ -47,7 +53,9 @@ export function CustomDropdown({
     floating = false,
     previewFont = false,
     selectedValues,
-    onValuesChange
+    onValuesChange,
+    triggerClassName = '',
+    triggerProps
 }: CustomDropdownProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [customInputVal, setCustomInputVal] = useState('');
@@ -147,6 +155,7 @@ export function CustomDropdown({
     }, [isOpen]);
 
     const handleSelect = (val: string) => {
+        if (normalizedOptions.some(opt => opt.value === val && opt.disabled)) return;
         if (selectedValues) {
             onValuesChange?.(selectedValues.includes(val) ? selectedValues.filter(value => value !== val) : [...selectedValues, val]);
             return;
@@ -164,6 +173,7 @@ export function CustomDropdown({
         >
             {/* Trigger Button */}
             <button
+                {...triggerProps}
                 type="button"
                 disabled={disabled || loading}
                 aria-expanded={isOpen}
@@ -171,7 +181,7 @@ export function CustomDropdown({
                 onClick={() => setIsOpen((prev) => !prev)}
                 className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--accent-color)]/40 min-w-[180px] ${
                     isOpen ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30' : ''
-                } ${disabled || loading ? 'opacity-60 cursor-not-allowed' : ''}`}
+                } ${disabled || loading ? 'opacity-60 cursor-not-allowed' : ''} ${triggerClassName}`}
             >
                 <span 
                     className="truncate"
@@ -246,9 +256,13 @@ export function CustomDropdown({
                                             type="button"
                                             role="option"
                                             aria-selected={isSelected}
+                                            aria-disabled={opt.disabled || undefined}
+                                            disabled={opt.disabled}
                                             onClick={() => handleSelect(opt.value)}
                                             className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-xs font-medium text-left transition-colors cursor-pointer group ${
-                                                isSelected
+                                                opt.disabled
+                                                    ? 'opacity-50 cursor-not-allowed text-[var(--text-muted)]'
+                                                    : isSelected
                                                     ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] font-bold'
                                                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
                                             }`}

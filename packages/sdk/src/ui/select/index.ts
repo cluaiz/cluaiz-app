@@ -6,3 +6,5 @@ export { CalendarDropdown } from './CalendarDropdown';
 export { FilterDropdown } from './FilterDropdown';
 export { MultiLevelDropdown } from './MultiLevelDropdown';
 export type { MultiLevelDropdownProps, MultiLevelCategory, MultiLevelOption } from './MultiLevelDropdown';
+export { Select } from './Select';
+export type { SelectProps, SelectOption } from './Select';

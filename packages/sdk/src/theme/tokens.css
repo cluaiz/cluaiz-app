@@ -171,6 +171,13 @@
   color: var(--text-muted);
 }
 
+/* Select (packages/sdk/src/ui/select/Select.tsx). The trigger is CustomDropdown's button; these rules set
+   its height and side padding from the control tokens. The doubled class outranks the trigger's own
+   utility classes. */
+.ui-select.ui-select-sm { height: var(--control-h-sm); padding: 0 var(--control-px-sm); font-size: var(--text-xs); }
+.ui-select.ui-select-md { height: var(--control-h-md); padding: 0 var(--control-px-md); font-size: var(--text-xs); }
+.ui-select.ui-select-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); font-size: var(--text-sm); }
+
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
