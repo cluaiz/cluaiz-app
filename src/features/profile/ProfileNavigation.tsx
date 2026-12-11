@@ -1,4 +1,4 @@
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Tabs } from '../../components/ui/Tabs';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { create } from 'zustand';

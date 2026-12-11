@@ -2,7 +2,7 @@ import { useIconHover } from '@animateicons/react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useCallback, useState } from 'react';
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { CepError } from '../../api/client/cep';

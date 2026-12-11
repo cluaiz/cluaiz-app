@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { profileApi } from '../../api/engine/profile/profile.api';
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { CalendarDropdown } from '../../components/ui/dropdown/CalendarDropdown';

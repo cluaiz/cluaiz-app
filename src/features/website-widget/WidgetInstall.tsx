@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Input } from '../../extensions/ui';
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import type { WidgetConfig } from './design';
 
 function scriptSource(input: string): URL | undefined {

@@ -8,7 +8,7 @@ import { BubbleLauncher } from './components/layout/BubbleLauncher';
 import { SettingsOverlay } from './features/settings/SettingsOverlay';
 import { AuthTokenModal } from './features/settings/components/AuthTokenModal';
 import { EngineLaunchGate } from './features/settings/components/EngineLaunchGate';
-import { Icons as AnimatedIcons } from './components/animate-ui/icons';
+import { Cpu, Database, Maximize2 } from '../packages/sdk/src/icons/animated/named';
 
 import { useThemeStore, isThemeDark } from './store/ui/useThemeStore';
 import { showPage, useLayoutStore } from './store/ui/useLayoutStore';
@@ -346,7 +346,6 @@ function MainAppContent() {
 }
 
 import React from 'react';
-const { Cpu, Database, Maximize2 } = AnimatedIcons;
 
 class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasError: boolean, error: Error | null}> {
   constructor(props: {children: React.ReactNode}) {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../extensions/ui';
 import { Tabs } from '../../components/ui/Tabs';
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { WidgetDesignContext, type WidgetDesign, type ColorPart, type IconPart } from './designContext';
 import { ROBOT_ANIMATIONS, SIMPLE_ANIMATIONS, type WidgetConfig } from './design';
 import { IdentityDesigner } from './IdentityDesigner';

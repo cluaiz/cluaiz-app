@@ -1,5 +1,5 @@
 import { useWidgetDesign } from './designContext';
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 
 export function IdentityDesigner() {
     const { widgetConfig, updateIcon } = useWidgetDesign();

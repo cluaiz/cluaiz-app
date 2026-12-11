@@ -4,7 +4,7 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Tabs } from '../../components/ui/Tabs';
-import { Icons } from '../../components/animate-ui/icons';
+import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Button, Card, CustomDropdown } from '../../extensions/ui';
 import type { ExtensionViewProps } from '../../extensions/registry';
 import type { JsonValue } from '../../extensions/storage';
