@@ -97,6 +97,7 @@ const LottieInner: React.FC<{
     loop,
     autoplay,
     onComplete,
+    hoverCount,
     ...restProps
 }) => {
     const lottieRef = useRef<any>(null);
@@ -106,6 +107,12 @@ const LottieInner: React.FC<{
     // Respect explicit autoplay prop; fallback to false if playOnHover
     const shouldAutoplay = autoplay !== undefined ? autoplay : !playOnHover;
     const shouldLoop = loop ?? false;
+
+    useEffect(() => {
+        if (!hoverCount || document.documentElement.classList.contains('reduce-motion')) return;
+        lottieRef.current?.stop?.();
+        lottieRef.current?.play?.();
+    }, [hoverCount, animationData]);
 
     useEffect(() => {
         if (!shouldAutoplay || !lottieRef.current || initialPlayedRef.current) return;

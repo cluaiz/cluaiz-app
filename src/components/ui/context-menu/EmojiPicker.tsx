@@ -123,7 +123,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                                     setSearch('');
                                 }}
                                 className={cn(
-                                    "p-2 rounded-full transition-all flex-shrink-0 group relative cursor-pointer",
+                                    "flex h-9 w-9 items-center justify-center rounded-full transition-all flex-shrink-0 group relative cursor-pointer",
                                     isActive
                                         ? "text-[var(--accent-color)] bg-[var(--accent-color)]/10"
                                         : "text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"

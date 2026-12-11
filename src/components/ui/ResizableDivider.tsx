@@ -30,10 +30,12 @@ export const ResizableDivider: React.FC<ResizableDividerProps> = ({
 
             {/* Optional center action button (e.g. swap layout), visible strictly on hover */}
             {centerAction && (
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity duration-150 pointer-events-auto">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150 pointer-events-auto">
                     <Tooltip title={centerAction.tooltip} position="top">
                         <button
                             type="button"
+                            aria-label={centerAction.tooltip}
+                            onMouseDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 centerAction.onClick(e);

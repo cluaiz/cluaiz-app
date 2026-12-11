@@ -18,6 +18,7 @@ interface MessageContextMenuProps {
     isDeleted?: boolean;
     /** The chat's last message of yours: Edit puts it back in the input to change and send again */
     canEdit?: boolean;
+    readOnly?: boolean;
     onClose: () => void;
     onAction: (action: string) => void;
     onReact: (emoji: string) => void;
@@ -36,6 +37,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
     isStarred,
     isDeleted = false,
     canEdit = false,
+    readOnly = false,
     onClose,
     onAction,
     onReact
@@ -74,7 +76,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
         { id: 'star', label: isStarred ? 'Unstar' : 'Star', icon: isStarred ? StarOff : Star },
         { id: 'select', label: 'Select', icon: CheckSquare },
         { id: 'delete', label: 'Delete', icon: Trash2, color: 'text-rose-400' },
-    ];
+    ].filter(action => !readOnly || action.id === 'copy' || action.id === 'select');
 
     // Adjust coordinates to fit view
     const menuWidth = 230;
@@ -108,7 +110,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 {!showPicker ? (
                     <>
                         {/* reactions row */}
-                        {!isDeleted && (
+                        {!readOnly && !isDeleted && (
                             <div className="flex items-center gap-2 px-2.5 py-2 bg-transparent rounded-t-2xl">
                                 <div className="flex items-center gap-0.5">
                                     {reactions.map((r) => {

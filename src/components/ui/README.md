@@ -2,9 +2,23 @@
 
 This folder provides shared App UI primitives. The rendering owners described
 here are reused by ordinary Markdown, API documentation and graph process cards.
+Markdown context references use encoded fragments to preserve paths in the
+renderer. Paragraphs choose their own text direction. Reference chips isolate
+file names from the surrounding text.
+Tooltips convert the trigger bounds and viewport to App CSS coordinates
+before positioning the portal and arrow.
+`dropdown/CalendarDropdown.tsx` supports chat date ranges and a single-date
+selection for Profile activity. Single-date consumers supply the latest
+selectable day.
+`VoiceInputControl` sends the shortcut to the existing VoicePill button. Both
+entry points use the current microphone mode and the same error handling.
 
 `Dialog.tsx` registers each open dialog's dismissal callback. The App's
 Close Overlay shortcut calls the top dialog's callback.
+
+`Checkbox.tsx` keeps native input semantics with an App-themed indicator.
+Wrap it in a label or provide an accessible name for keyboard and screen
+reader use. The visible indicator follows the theme and Reduce motion setting.
 
 ```mermaid
 flowchart LR
@@ -20,7 +34,8 @@ flowchart LR
 - `MarkdownRenderer.tsx` owns Markdown/GFM routing, links, tables and document
   presentation. Mermaid fences use MermaidDiagram; other fenced code uses the
   existing CodeBlock. Fenced blocks own their own container rather than nesting
-  another pre around their full rendering.
+  another pre around their full rendering. Inline code wraps within the text
+  column, including long strings without spaces.
 - `MarkdownCodeBlock.tsx` is the existing ordinary code/project block extracted
   from MarkdownRenderer without changing its body or language mapping. It owns
   syntax highlighting, copy/expand and explicit workspace-open behavior.

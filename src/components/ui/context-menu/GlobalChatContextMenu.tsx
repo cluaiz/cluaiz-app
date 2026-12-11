@@ -15,6 +15,7 @@ interface GlobalChatContextMenuProps {
     isDark?: boolean;
     isArchived?: boolean;
     isPrivateChat?: boolean;
+    allowArchive?: boolean;
 }
 
 export const GlobalChatContextMenu: React.FC<GlobalChatContextMenuProps> = ({
@@ -27,7 +28,8 @@ export const GlobalChatContextMenu: React.FC<GlobalChatContextMenuProps> = ({
     isMuted = false,
     isDark = false,
     isArchived = false,
-    isPrivateChat = false
+    isPrivateChat = false,
+    allowArchive = true,
 }) => {
     if (!isOpen) return null;
 
@@ -35,7 +37,7 @@ export const GlobalChatContextMenu: React.FC<GlobalChatContextMenuProps> = ({
         { id: 'ai_memory', label: 'AI Memory', icon: Brain },
         { id: 'conversation_memory', label: 'Conversation Memory', icon: History },
         { id: 'context_diagnostics', label: 'Context Diagnostics', icon: Cpu },
-        ...(!isPrivateChat ? [{ id: 'archive', label: isArchived ? 'Unarchive' : 'Archive', icon: Archive }] : []),
+        ...(allowArchive && !isPrivateChat ? [{ id: 'archive', label: isArchived ? 'Unarchive' : 'Archive', icon: Archive }] : []),
         { id: 'close', label: 'Close chat', icon: AnimatedX, color: 'text-red-500' },
     ];
 

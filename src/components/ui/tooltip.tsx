@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toCssPx, useAppZoom } from '../../core/appZoom';
 
 export interface TooltipProps {
     children: React.ReactNode;
@@ -20,6 +21,7 @@ interface CoordsState {
 
 export function Tooltip({ children, title, subtitle, disabled = false, position = 'top', className = '' }: TooltipProps) {
     const [isVisible, setIsVisible] = useState(false);
+    const { changeCount } = useAppZoom();
     const triggerRef = useRef<HTMLElement>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
     const [coords, setCoords] = useState<CoordsState>({
@@ -31,7 +33,14 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
 
     const updateCoords = useCallback(() => {
         if (!triggerRef.current) return;
-        const rect = triggerRef.current.getBoundingClientRect();
+        const bounds = triggerRef.current.getBoundingClientRect();
+        const rect = {
+            left: toCssPx(bounds.left), right: toCssPx(bounds.right),
+            top: toCssPx(bounds.top), bottom: toCssPx(bounds.bottom),
+            width: toCssPx(bounds.width), height: toCssPx(bounds.height),
+        };
+        const viewportWidth = toCssPx(window.innerWidth);
+        const viewportHeight = toCssPx(window.innerHeight);
         const tooltipEl = tooltipRef.current;
 
         const tooltipWidth = tooltipEl ? tooltipEl.offsetWidth : 260;
@@ -49,7 +58,7 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
         if (position === 'right') {
             actualPos = 'right';
             finalLeft = rect.right + 10;
-            if (finalLeft + tooltipWidth > window.innerWidth - padding) {
+            if (finalLeft + tooltipWidth > viewportWidth - padding) {
                 finalLeft = Math.max(padding, rect.left - tooltipWidth - 10);
             }
             finalTop = rect.top + (rect.height / 2) - (tooltipHeight / 2);
@@ -57,14 +66,14 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
             actualPos = 'bottom';
             const halfWidth = tooltipWidth / 2;
             const idealLeft = triggerCenterX - halfWidth;
-            finalLeft = Math.max(padding, Math.min(window.innerWidth - tooltipWidth - padding, idealLeft));
+            finalLeft = Math.max(padding, Math.min(viewportWidth - tooltipWidth - padding, idealLeft));
             arrowX = Math.max(14, Math.min(tooltipWidth - 14, triggerCenterX - finalLeft));
             finalTop = rect.bottom + 8;
         } else {
             // 'top' is preferred: check if enough room above
             const halfWidth = tooltipWidth / 2;
             const idealLeft = triggerCenterX - halfWidth;
-            finalLeft = Math.max(padding, Math.min(window.innerWidth - tooltipWidth - padding, idealLeft));
+            finalLeft = Math.max(padding, Math.min(viewportWidth - tooltipWidth - padding, idealLeft));
             arrowX = Math.max(14, Math.min(tooltipWidth - 14, triggerCenterX - finalLeft));
             const roomAbove = rect.top;
             if (roomAbove < tooltipHeight + 16) {
@@ -77,7 +86,7 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
         }
 
         // Clamp vertically
-        finalTop = Math.max(padding, Math.min(window.innerHeight - tooltipHeight - padding, finalTop));
+        finalTop = Math.max(padding, Math.min(viewportHeight - tooltipHeight - padding, finalTop));
 
         setCoords({
             x: Math.round(finalLeft),
@@ -103,7 +112,7 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
                 window.removeEventListener('resize', updateCoords);
             };
         }
-    }, [isVisible, updateCoords]);
+    }, [isVisible, updateCoords, changeCount]);
 
     return (
         <span
@@ -133,7 +142,7 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
                                 position: 'fixed',
                                 left: coords.x,
                                 top: coords.y,
-                                maxWidth: 'min(420px, calc(100vw - 24px))',
+                                maxWidth: 'min(420px, calc(100vw / var(--app-zoom, 1) - 24px))',
                                 zIndex: 99999,
                                 fontFamily: 'var(--font-family)',
                             }}

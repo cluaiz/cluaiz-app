@@ -8,16 +8,23 @@ export interface DateRange {
     to?: Date | undefined;
 }
 
-interface CalendarDropdownProps {
+type CalendarDropdownProps = {
     isOpen: boolean;
     onClose: () => void;
+    align?: 'left' | 'right' | 'center';
+    triggerRef?: React.RefObject<HTMLElement | null>;
+} & ({
+    mode?: 'range';
     dateRange: DateRange | undefined;
     onDateRangeChange: (range: DateRange | undefined) => void;
     bookedDates: Date[];
     filteredChatsCount: number;
-    align?: 'left' | 'right' | 'center';
-    triggerRef?: React.RefObject<HTMLElement | null>;
-}
+} | {
+    mode: 'single';
+    date: Date;
+    maxDate: Date;
+    onDateChange: (date: Date) => void;
+});
 
 const formatDate = (date: Date | undefined) => {
     if (!date) return '';
@@ -28,16 +35,13 @@ const formatDate = (date: Date | undefined) => {
     return `${day} ${month} ${year}`;
 };
 
-export function CalendarDropdown({
-    isOpen,
-    onClose,
-    dateRange,
-    onDateRangeChange,
-    bookedDates,
-    filteredChatsCount,
-    align = 'right',
-    triggerRef
-}: CalendarDropdownProps) {
+export function CalendarDropdown(props: CalendarDropdownProps) {
+    const { isOpen, onClose, align = 'right', triggerRef } = props;
+    const single = props.mode === 'single';
+    const range = single ? undefined : props.dateRange;
+    const dateRange = single ? { from: props.date } : range;
+    const selectedDay = dateRange?.from?.getTime();
+    const resetOnOpen = single && isOpen;
     const dropdownRef = useRef<HTMLDivElement>(null);
     
     // Drag-to-select range states
@@ -46,18 +50,25 @@ export function CalendarDropdown({
     const lastMonthChangeRef = useRef<number>(0);
 
     // Initial calendar month/year
-    const today = useMemo(() => new Date(), []);
+    const localToday = useMemo(() => new Date(), []);
+    const today = single ? props.maxDate : localToday;
     const [viewDate, setViewDate] = useState(() => {
-        if (dateRange?.from) return new Date(dateRange.from);
-        return new Date();
+        return selectedDay === undefined ? new Date() : new Date(selectedDay);
     });
 
     // Update viewDate if dateRange changes from outside
     useEffect(() => {
-        if (dateRange?.from) {
-            setViewDate(new Date(dateRange.from));
+        if ((!single || resetOnOpen) && selectedDay !== undefined) {
+            setViewDate(new Date(selectedDay));
         }
-    }, [dateRange]);
+    }, [selectedDay, range, single, resetOnOpen]);
+
+    const selectDay = (date: Date) => {
+        if (props.mode !== 'single') return;
+        props.onDateChange(date);
+        onClose();
+        triggerRef?.current?.focus();
+    };
 
     const currentMonth = viewDate.getMonth();
     const currentYear = viewDate.getFullYear();
@@ -209,21 +220,21 @@ export function CalendarDropdown({
 
     // Mousedown starts drag range selection
     const handleDayMouseDown = (dayDate: Date) => {
-        if (isFuture(dayDate)) return;
+        if (props.mode === 'single' || isFuture(dayDate)) return;
         setIsDragging(true);
         setDragStart(dayDate);
-        onDateRangeChange({ from: dayDate, to: dayDate });
+        props.onDateRangeChange({ from: dayDate, to: dayDate });
     };
 
     // MouseEnter expands range selection when holding/dragging
     const handleDayMouseEnter = (dayDate: Date, isCurrentMonth: boolean) => {
-        if (!isDragging || !dragStart || isFuture(dayDate)) return;
+        if (props.mode === 'single' || !isDragging || !dragStart || isFuture(dayDate)) return;
 
         // Set range bound correctly
         if (dayDate >= dragStart) {
-            onDateRangeChange({ from: dragStart, to: dayDate });
+            props.onDateRangeChange({ from: dragStart, to: dayDate });
         } else {
-            onDateRangeChange({ from: dayDate, to: dragStart });
+            props.onDateRangeChange({ from: dayDate, to: dragStart });
         }
 
         // Navigate month if hovering padded outside dates
@@ -236,12 +247,12 @@ export function CalendarDropdown({
     // Double click clears the active filter completely
     const handleDayDoubleClick = (e: React.MouseEvent) => {
         e.stopPropagation();
-        onDateRangeChange(undefined);
+        if (props.mode !== 'single') props.onDateRangeChange(undefined);
     };
 
     // Check if date is booked (has chat history)
     const isBooked = (date: Date) => {
-        return bookedDates.some(bd => isSameDay(bd, date));
+        return props.mode !== 'single' && props.bookedDates.some(bd => isSameDay(bd, date));
     };
 
     // Check if day is selected
@@ -269,6 +280,8 @@ export function CalendarDropdown({
             {isOpen && (
                 <motion.div
                     ref={dropdownRef}
+                    role={single ? 'group' : undefined}
+                    aria-label={single ? 'Choose a date' : undefined}
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
@@ -280,6 +293,8 @@ export function CalendarDropdown({
                     {/* Header */}
                     <div className="flex items-center justify-between px-3 py-2.5 border-b border-[var(--border-color)]">
                         <button
+                            type="button"
+                            aria-label="Previous month"
                             onClick={prevMonth}
                             className="p-1 rounded-lg hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
@@ -289,6 +304,8 @@ export function CalendarDropdown({
                             {monthNames[currentMonth]} {currentYear}
                         </span>
                         <button
+                            type="button"
+                            aria-label="Next month"
                             onClick={nextMonth}
                             disabled={isFutureMonthDisabled}
                             className={`p-1 rounded-lg transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
@@ -352,6 +369,13 @@ export function CalendarDropdown({
                                 itemStyle.color = 'var(--accent-color)';
                             }
 
+                            if (single) return (
+                                <button key={idx} type="button" aria-label={formatDate(date)} aria-pressed={selection === 'single'}
+                                    disabled={isDateFuture} onClick={() => selectDay(date)} className={dayClasses}>
+                                    {date.getDate()}
+                                </button>
+                            );
+
                             return (
                                 <div
                                     key={idx}
@@ -372,17 +396,17 @@ export function CalendarDropdown({
                     </div>
 
                     {/* Footer */}
-                    <div className="px-2.5 py-2 border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
+                    {props.mode !== 'single' && <div className="px-2.5 py-2 border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
                         {dateRange?.from ? (
                             <span className="truncate max-w-full px-1">
                                 {formatDate(dateRange.from)}
-                                {dateRange.to && !isSameDay(dateRange.from, dateRange.to) ? ` - ${formatDate(dateRange.to)}` : ''} : {filteredChatsCount} chats found
+                                {dateRange.to && !isSameDay(dateRange.from, dateRange.to) ? ` - ${formatDate(dateRange.to)}` : ''} : {props.filteredChatsCount} chats found
                             </span>
                         ) : (
                             <span>Bold dates have chat history</span>
                         )}
-                    </div>
+                    </div>}
                 </motion.div>
             )}
         </AnimatePresence>

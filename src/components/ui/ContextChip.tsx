@@ -25,6 +25,7 @@ export interface ContextChipProps {
     icon?: React.ReactNode;
     /** Removal callback */
     onRemove?: () => void;
+    onPreview?: () => void;
     /** Extra CSS classes */
     className?: string;
     /** Whether user interaction is disabled */
@@ -45,6 +46,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
     lineRange,
     icon,
     onRemove,
+    onPreview,
     className = '',
     disabled = false
 }) => {
@@ -66,7 +68,13 @@ export const ContextChip: React.FC<ContextChipProps> = ({
         tooltipSubtitle = 'Active Skill / Tool';
     }
 
-    const handleChipClick = (e: React.MouseEvent) => {
+    const handleChipClick = (e: React.SyntheticEvent) => {
+        if (onPreview) {
+            e.preventDefault();
+            e.stopPropagation();
+            onPreview();
+            return;
+        }
         if (type === 'folder') {
             e.preventDefault();
             e.stopPropagation();
@@ -168,16 +176,20 @@ export const ContextChip: React.FC<ContextChipProps> = ({
         return <Sparkles className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />;
     };
 
+    const Chip = onPreview ? 'button' : 'span';
     const chipBody = (
-        
-        <span
+        <Chip
+            type={onPreview ? 'button' : undefined}
             contentEditable={false}
+            dir="ltr"
+            aria-label={onPreview ? `Preview ${displayName}` : undefined}
+            onMouseUp={onPreview ? (event) => event.stopPropagation() : undefined}
             data-chip-id={id}
             data-chip-type={type}
             data-raw-path={rawPath || ''}
             data-line-range={lineRange || ''}
             onClick={handleChipClick}
-            className={`relative inline-flex items-center align-middle gap-1.5 pl-2 ${onRemove ? 'pr-2 group-hover:pr-5' : 'pr-2'} py-0.5 mx-0.5 my-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-color)] text-px-11 font-mono font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]/60 transition-all select-all selection:bg-[var(--accent-color)] selection:text-white shadow-xs group cursor-pointer ${className}`}
+            className={`relative inline-flex items-center align-middle gap-1.5 pl-2 ${onRemove ? 'pr-2 group-hover:pr-5' : 'pr-2'} py-0.5 mx-0.5 my-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-color)] text-px-11 font-mono font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]/60 transition-all ${onPreview ? 'select-none' : 'select-all selection:bg-[var(--accent-color)] selection:text-white'} shadow-xs group cursor-pointer ${className}`}
             style={{
                 verticalAlign: 'baseline',
                 lineHeight: '1.15rem'
@@ -194,7 +206,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
                 </span>
             )}
 
-            {!disabled && onRemove && (
+            {!onPreview && !disabled && onRemove && (
                 <button
                     type="button"
                     contentEditable={false}
@@ -209,8 +221,12 @@ export const ContextChip: React.FC<ContextChipProps> = ({
                     <X className="w-2.5 h-2.5" />
                 </button>
             )}
-        </span>
+        </Chip>
     );
+
+    if (onPreview) {
+        return <Tooltip title={tooltipTitle} subtitle="Click to preview" position="top">{chipBody}</Tooltip>;
+    }
 
     if (type === 'file') {
         return (

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { EmojiMeta } from '../../../assets/EmojiMeta';
 import { LottieEmoji } from './LottieEmoji';
+import { useSectionHover } from '../../animate-ui/icons';
 
 /** EmojiMeta keys are the code points in lowercase hex joined by "_" ("263a_fe0f"); some are stored without fe0f */
 function lottiePath(emoji: string): string | undefined {
@@ -18,9 +19,15 @@ function lottiePath(emoji: string): string | undefined {
  */
 export function AnimatedEmoji({ emoji, size = '1.2em' }: { emoji: string; size?: string | number }) {
     const path = lottiePath(emoji);
+    const anchor = useRef<HTMLSpanElement>(null);
+    const [hoverCount, setHoverCount] = useState(0);
+    useSectionHover(anchor, () => {
+        if (path) setHoverCount((count) => count + 1);
+        else anchor.current?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 240 });
+    }, () => {}, true);
     // No animation file: the character in the same box, so it is the same size as an animated one
-    if (!path) return <span className="inline-flex shrink-0 items-center justify-center align-middle leading-none" style={{ width: size, height: size, fontSize: `calc(${typeof size === 'number' ? `${size}px` : size} * 0.85)` }}>{emoji}</span>;
-    return <span className="inline-flex shrink-0 items-center justify-center align-middle leading-none" style={{ width: size, height: size }}>
-        <LottieEmoji path={path} alt={emoji} style={{ width: '100%', height: '100%' }} playOnHover loop={false} autoplay={false} />
+    if (!path) return <span ref={anchor} className="inline-flex shrink-0 items-center justify-center align-middle leading-none" style={{ width: size, height: size, fontSize: `calc(${typeof size === 'number' ? `${size}px` : size} * 0.85)` }}>{emoji}</span>;
+    return <span ref={anchor} className="inline-flex shrink-0 items-center justify-center align-middle leading-none" style={{ width: size, height: size }}>
+        <LottieEmoji key={path} path={path} alt={emoji} style={{ width: '100%', height: '100%' }} playOnHover={false} hoverCount={hoverCount} loop={false} autoplay={false} />
     </span>;
 }

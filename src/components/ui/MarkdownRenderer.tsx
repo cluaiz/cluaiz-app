@@ -14,6 +14,7 @@ export interface MarkdownRendererProps {
     content: string;
     className?: string;
     allowWorkspaceOpen?: boolean;
+    onPreviewReference?: (path: string, isFolder: boolean) => void;
     messageId?: string;
 }
 
@@ -284,24 +285,20 @@ const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({
     content, 
     className = '', 
     allowWorkspaceOpen = false,
+    onPreviewReference,
     messageId,
 }) => {
-    if (!content) return null;
-
     const { metadata, cleanBody } = parseMarkdownWithFrontmatter(content);
 
     const parsedBody = React.useMemo(() => {
         if (!cleanBody) return '';
         return cleanBody.replace(/@\[([^\]]+)\]/g, (_m, inner) => {
             const trimmed = inner.trim();
-            const lineMatch = trimmed.match(/:(L\d+(?:-L\d+)?)$/i);
-            const pathOnly = lineMatch ? trimmed.slice(0, -lineMatch[0].length) : trimmed;
-            const lineSuffix = lineMatch ? `#${lineMatch[1]}` : '';
-            const baseName = extractBaseName(pathOnly) || pathOnly;
-            const targetUrl = pathOnly.startsWith('file://') ? `${pathOnly}${lineSuffix}` : `file:///${pathOnly.replace(/\\/g, '/')}${lineSuffix}`;
-            return `[${baseName}](${targetUrl})`;
+            return `[file](#cluaiz-ref=${encodeURIComponent(trimmed).replace(/[()]/g, char => char === '(' ? '%28' : '%29')})`;
         });
     }, [cleanBody]);
+
+    if (!content) return null;
 
     return (
         <article
@@ -331,7 +328,7 @@ const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({
 
                         return (
                             <code
-                                className="px-1.5 py-0.5 text-px-11 font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-nowrap select-text"
+                                className="px-1.5 py-0.5 text-px-11 font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
                                 {...props}
                             >
                                 {children}
@@ -382,7 +379,7 @@ const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({
                     },
                     p({ children }: any) {
                         return (
-                            <p className="mb-4 text-[1em] leading-relaxed text-[var(--text-secondary)] font-normal last:mb-0">
+                            <p dir="auto" className="mb-4 text-start text-[1em] leading-relaxed text-[var(--text-secondary)] font-normal last:mb-0">
                                 {children}
                             </p>
                         );
@@ -405,7 +402,7 @@ const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({
                         return (
                             <li className="flex items-start gap-2.5 text-[1em] text-[var(--text-secondary)] leading-relaxed">
                                 <span className="text-[var(--accent-color)] mt-1.5 shrink-0 text-px-8 select-none">■</span>
-                                <div className="flex-1 min-w-0">
+                                <div dir="auto" className="flex-1 min-w-0 text-start">
                                     {children}
                                 </div>
                             </li>
@@ -481,6 +478,18 @@ const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({
                         );
                     },
                     a({ children, href, ...props }: any) {
+                        if (href?.startsWith('#cluaiz-ref=')) {
+                            try {
+                                const reference = decodeURIComponent(href.slice('#cluaiz-ref='.length));
+                                const line = reference.match(/:(L\d+(?:-L\d+)?)$/i);
+                                const path = line ? reference.slice(0, -line[0].length) : reference;
+                                const isFolder = /[\\/]$/.test(path);
+                                return <ContextChip id={path} rawPath={path} type={isFolder ? 'folder' : 'file'}
+                                    lineRange={line?.[1]} onPreview={onPreviewReference ? () => onPreviewReference(path, isFolder) : undefined} />;
+                            } catch {
+                                return <>{children}</>;
+                            }
+                        }
                         let isFilePath = false;
                         let cleanPath = href || '';
                         let lineRange: string | undefined = undefined;
@@ -580,6 +589,7 @@ export const MarkdownRenderer = React.memo(MarkdownRendererComponent, (prev, nex
         prev.content === next.content &&
         prev.className === next.className &&
         prev.allowWorkspaceOpen === next.allowWorkspaceOpen &&
+        prev.onPreviewReference === next.onPreviewReference &&
         prev.messageId === next.messageId
     );
 });

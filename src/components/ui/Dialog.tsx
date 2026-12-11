@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 const closeDialogs = new Set<() => void>();
 
@@ -19,13 +20,16 @@ export const Dialog = ({ open, onOpenChange, children }: { open?: boolean; onOpe
         return () => { closeDialogs.delete(close); };
     }, [open]);
     if (!open) return null;
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    // Portalled to <body> so a card or panel with its own stacking context cannot draw over the overlay, and clicks
+    // stop here so they do not reach the component that opened the dialog (React bubbles through portals)
+    return createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={(e) => e.stopPropagation()}>
             <div className="ui-modal-overlay" onClick={() => onOpenChange?.(false)} />
             <div className="z-50 relative w-full max-w-lg p-0 animate-in fade-in zoom-in-95">
                 {children}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

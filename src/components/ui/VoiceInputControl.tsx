@@ -10,6 +10,7 @@ import {
 import { useDictation } from '../../features/chat/hooks/useDictation';
 import { speechTurns } from '../../services/audio/speechTurns';
 import { useVoiceSessionStore } from '../../store/chat/useVoiceSessionStore';
+import { DICTATION_SHORTCUT } from '../../store/ui/useShortcutStore';
 const { Mic, MicOff, ChevronDown } = AnimatedIcons;
 
 export type VoiceMode = 'record_send' | 'live_interaction';
@@ -24,6 +25,7 @@ export interface VoiceInputControlProps {
     isAnswering?: boolean;
     /** Everything heard since the microphone started (shown in the input box) */
     onText?: (text: string) => void;
+    dictationShortcut?: boolean;
     /** Voice mode: the user finished a turn; send it */
     onTurnEnd?: (text: string) => void;
     /** Voice mode: the user spoke over the answer; stop it */
@@ -47,6 +49,7 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
     className = '',
     isAnswering = false,
     onText,
+    dictationShortcut = false,
     onTurnEnd,
     onInterrupt,
     onError,
@@ -57,6 +60,7 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
     const mode = micSettings.mode;
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [liveFrequency, setLiveFrequency] = useState(0);
+    const controlRef = useRef<HTMLDivElement>(null);
     const setVoiceSession = useVoiceSessionStore((s) => s.setActive);
 
     // Voice mode turn: after a turn is sent, wait for the answer to be written and said
@@ -123,9 +127,21 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
     const stopMic = () => {
         awaitingAnswerRef.current = false;
         if (fallbackRef.current) clearTimeout(fallbackRef.current);
-        dictation.stop();
+        void dictation.stop();
         setLiveFrequency(0);
     };
+
+    useEffect(() => {
+        if (!dictationShortcut) return;
+        const activateMic = (event: Event) => {
+            const button = controlRef.current?.querySelector('button');
+            if (event.defaultPrevented || !button || button.disabled || !button.getClientRects().length) return;
+            event.preventDefault();
+            if (!(event as CustomEvent<{ repeat: boolean }>).detail.repeat) button.click();
+        };
+        document.addEventListener(DICTATION_SHORTCUT, activateMic);
+        return () => document.removeEventListener(DICTATION_SHORTCUT, activateMic);
+    }, [dictationShortcut]);
 
     // The user typed in the box: the microphone stops at once and nothing heard is typed any more
     useImperativeHandle(ref, () => ({
@@ -136,13 +152,6 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
             setLiveFrequency(0);
         },
     }));
-
-    const toggleVoiceState = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        if (disabled) return;
-        if (dictation.active) stopMic();
-        else void dictation.start();
-    };
 
     const handleSettingsChange = (newSettings: MicSettings) => {
         // Switching mode ends the running session
@@ -188,7 +197,7 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
     }, [isActive, liveFrequency]);
 
     return (
-        <div className={`relative flex items-center ${className}`}>
+        <div ref={controlRef} className={`relative flex items-center ${className}`}>
             {/* Record Mode: VoicePill Interactive Component (Single Dedicated Pill Control) */}
             <VoicePill
                 size={32}
@@ -202,10 +211,10 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
                 slideToCancel={true}
                 active={isActive}
                 audioLevel={liveFrequency}
-                reactive="mic"
+                reactive="simulated"
                 disabled={disabled}
                 onStart={() => {
-                    if (!dictation.active) void dictation.start();
+                    if (!dictation.active) void dictation.start(mode === 'live_interaction' ? 'voice' : 'record');
                 }}
                 onStop={({ reason }) => {
                     if (reason === 'cancel') {

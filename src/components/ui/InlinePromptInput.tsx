@@ -22,7 +22,7 @@ export interface InlinePromptInputHandle {
     focus: () => void;
     clear: () => void;
     insertChip: (chip: Omit<InlineChipData, 'id'>) => void;
-    insertText: (text: string) => void;
+    insertText: (text: string, atEnd?: boolean) => void;
     getSerializedContent: () => {
         text: string;
         files: { path: string; lineRange?: string; name: string }[];
@@ -216,7 +216,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 if (chip) {
                     if (chip.type === 'file' || chip.type === 'folder') {
                         const rawPath = chip.rawPath || chip.name || '';
-                        const tag = chip.lineRange ? `@[${rawPath}:${chip.lineRange}]` : `@[${rawPath}]`;
+                        const path = chip.type === 'folder' && !/[\\/]$/.test(rawPath) ? `${rawPath}/` : rawPath;
+                        const tag = chip.lineRange ? `@[${path}:${chip.lineRange}]` : `@[${path}]`;
                         files.push({
                             path: rawPath,
                             lineRange: chip.lineRange,
@@ -350,12 +351,12 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     }, [onTextChange, serializeEditor]);
 
     // Insert text at caret
-    const insertText = useCallback((textToInsert: string) => {
+    const insertText = useCallback((textToInsert: string, atEnd = false) => {
         if (!editorRef.current) return;
         editorRef.current.focus();
         const sel = window.getSelection();
         let range: Range | null = null;
-        if (sel && sel.rangeCount > 0 && editorRef.current.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        if (!atEnd && sel && sel.rangeCount > 0 && editorRef.current.contains(sel.getRangeAt(0).commonAncestorContainer)) {
             range = sel.getRangeAt(0);
         } else {
             range = document.createRange();
@@ -670,6 +671,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 contentEditable={!disabled}
                 role="textbox"
                 aria-multiline="true"
+                dir="auto"
                 tabIndex={0}
                 onInput={() => {
                     checkEmpty();
