@@ -75,10 +75,10 @@ export function ChatHistorySettings() {
     };
 
     const clearMemory = async () => {
-        if (!memory || memory.chats.length === 0) return;
+        if (!memory || memory.sessions.length === 0) return;
         setConfirmModal({
             title: 'Clear Saved Model Memory',
-            message: `Delete the saved model memory of ${memory.chats.length} chats (${formatBytes(memory.bytes)})? The chats themselves stay; their history is processed again when continued.`,
+            message: `Delete the saved model memory of ${memory.sessions.length} chats (${formatBytes(memory.bytes)})? The chats themselves stay; their history is processed again when continued.`,
             confirmText: 'Clear Memory',
             isDestructive: true,
             onConfirm: async () => {
@@ -88,8 +88,8 @@ export function ChatHistorySettings() {
         });
     };
 
-    const deleteSingleCache = (chatId: string, model: string, bytes: number) => {
-        const title = sessions[chatId]?.title || chatId;
+    const deleteSingleCache = (sessionId: string, model: string, bytes: number) => {
+        const title = sessions[sessionId]?.title || sessionId;
         setConfirmModal({
             title: 'Delete Saved Chat KV Cache',
             message: `Remove the saved disk KV cache (${formatBytes(bytes)}, model ${model}) for "${title}"? Conversation messages, notes, and models loaded in RAM/VRAM are not deleted.`,
@@ -97,7 +97,7 @@ export function ChatHistorySettings() {
             isDestructive: true,
             onConfirm: async () => {
                 setConfirmModal(null);
-                await modelMemory.deleteChat(chatId);
+                await modelMemory.deleteSessionCache(sessionId);
             }
         });
     };
@@ -187,7 +187,7 @@ export function ChatHistorySettings() {
                     icon={BrainCircuit}
                     label="Keep model memory on disk"
                     description="The Engine can save processed context for compatible models and settings. Reusing that cache can reduce the history it needs to process when a chat continues."
-                    dynamicDescription={memoryError ?? (memory ? `${formatBytes(memory.bytes)} used by ${memory.chats.length} chats · ${memory.directory}` : 'Loading…')}
+                    dynamicDescription={memoryError ?? (memory ? `${formatBytes(memory.bytes)} used by ${memory.sessions.length} chats · ${memory.directory}` : 'Loading…')}
                     toggle
                     active={Boolean(memory?.settings.enabled)}
                     loading={memoryBusy}
@@ -219,7 +219,7 @@ export function ChatHistorySettings() {
                     label="Clear model memory"
                     description="Deletes every saved chat memory now. No chat or message is deleted."
                     action="Clear"
-                    disabled={!memory || memory.chats.length === 0 || memoryBusy || Boolean(memoryError)}
+                    disabled={!memory || memory.sessions.length === 0 || memoryBusy || Boolean(memoryError)}
                     onClick={clearMemory}
                 />
                 <SettingItem
@@ -234,26 +234,26 @@ export function ChatHistorySettings() {
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-foreground">Saved KV Caches by Chat</span>
                         <span className="text-px-11 text-muted-foreground">
-                            {memory ? `${memory.chats.length} saved record${memory.chats.length === 1 ? '' : 's'}` : 'Unavailable'}
+                            {memory ? `${memory.sessions.length} saved record${memory.sessions.length === 1 ? '' : 's'}` : 'Unavailable'}
                         </span>
                     </div>
                     <p className="text-px-11 text-muted-foreground leading-relaxed">
                         Saved disk KV caches are separate from chat transcripts, durable notes, and models currently loaded in RAM/VRAM. Not every ONNX model supports disk KV caching.
                     </p>
-                    {memory && memory.chats.length > 0 ? (
+                    {memory && memory.sessions.length > 0 ? (
                         <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1" data-testid="saved-kv-record-list">
-                            {memory.chats.map(record => {
-                                const title = sessions[record.chat_id]?.title;
+                            {memory.sessions.map(record => {
+                                const title = sessions[record.session_id]?.title;
                                 const lastUsedDate = new Date(record.last_used * 1000).toLocaleString();
                                 return (
                                     <div
-                                        key={record.chat_id}
-                                        data-testid={`saved-kv-row-${record.chat_id}`}
+                                        key={record.session_id}
+                                        data-testid={`saved-kv-row-${record.session_id}`}
                                         className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-background/80 px-3 py-2 text-xs"
                                     >
                                         <div className="min-w-0 flex-1 space-y-0.5">
                                             <div className="flex items-center gap-2 truncate font-medium text-foreground">
-                                                <span className="truncate">{title ? `${title} (${record.chat_id})` : record.chat_id}</span>
+                                                <span className="truncate">{title ? `${title} (${record.session_id})` : record.session_id}</span>
                                                 <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-px-10 font-mono text-muted-foreground">
                                                     {record.model}
                                                 </span>
@@ -264,9 +264,9 @@ export function ChatHistorySettings() {
                                         </div>
                                         <button
                                             type="button"
-                                            data-testid={`saved-kv-delete-${record.chat_id}`}
+                                            data-testid={`saved-kv-delete-${record.session_id}`}
                                             disabled={memoryBusy || Boolean(memoryError)}
-                                            onClick={() => deleteSingleCache(record.chat_id, record.model, record.bytes)}
+                                            onClick={() => deleteSingleCache(record.session_id, record.model, record.bytes)}
                                             className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-px-11 font-medium text-destructive hover:bg-destructive/20 disabled:opacity-50"
                                         >
                                             Remove Cache

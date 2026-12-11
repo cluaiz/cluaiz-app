@@ -45,7 +45,7 @@ test('a chosen provider model is sent only while it is still listed',async()=>{
   const localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
   const store=load('src/store/cloud/useProvidersStore.ts',{zustand:require('zustand'),'zustand/middleware':require('zustand/middleware'),
     '../../api/engine/providers':providers,'../../api/client/errors':load('src/api/client/errors.ts',{}),
-    '../../api/catalogue/providers':{providerCatalogue:{list:async()=>({data:[]})}},
+    '../../api/catalogue/providers':{documentedProviderModel:()=>undefined,providerCatalogue:{list:async()=>({data:[]})}},
     '../../features/extensions/toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){},onToolkitHistory(){}}},{localStorage,window:{localStorage}});
   store.useProvidersStore.getState().setChatModel('mock/mock-chat');
   assert.equal(store.chatRequestModel('local-model'),'local-model','not listed until providers are read');
@@ -59,4 +59,27 @@ test('a chosen provider model is sent only while it is still listed',async()=>{
   const catalogue = [{ id: 'mock', api: saved.base_url, models: [{ id: 'legacy-chat', kind: 'chat' }, { id: 'legacy-speech', kind: 'tts' }] }];
   assert.deepEqual(plain(store.providerChatModels([saved], catalogue)).map(model => model.id), ['legacy-chat']);
   assert.equal(store.providerChatModels([{ ...saved, base_url: 'https://example.com/v1' }], catalogue).length, 0);
+});
+
+test('the exact Google model profile fills gaps without overwriting saved capabilities',()=>{
+  const catalogue=load('src/api/catalogue/providers.ts',{
+    './supportedProviders.json':require('../src/api/catalogue/supportedProviders.json'),
+    './public':{readPublicCatalogue:async()=>({data:[]})},
+  });
+  const store=load('src/store/cloud/useProvidersStore.ts',{zustand:require('zustand'),'zustand/middleware':require('zustand/middleware'),
+    '../../api/engine/providers':{},'../../api/client/errors':load('src/api/client/errors.ts',{}),
+    '../../api/catalogue/providers':catalogue,
+    '../../features/extensions/toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){},onToolkitHistory(){}}});
+  const base_url='https://generativelanguage.googleapis.com/v1beta/openai';
+  const model={id:'gemini-3.1-flash-lite',model:'google/gemini-3.1-flash-lite',context:1048576};
+  const google=provider({name:'google',base_url,models:[model]});
+  const [resolved]=store.providerChatModels([google],[]);
+  assert.deepEqual(plain(resolved.metadata.inputs),['text','image','audio','video','pdf']);
+  assert.deepEqual(plain(resolved.metadata.outputs),['text']);
+  assert.equal(resolved.metadata.pdfLimitBytes,50000000);
+  assert.match(resolved.metadata.docs,/models\/gemini-3\.1-flash-lite$/);
+  assert.equal(store.providerChatModels([{...google,base_url:'https://example.com'}],[]).length,0);
+  const [saved]=store.providerChatModels([{...google,models:[{...model,metadata:{inputs:[],docs:''}}]}],[]);
+  assert.deepEqual(plain(saved.metadata.inputs),[]);
+  assert.equal(saved.metadata.docs,'');
 });

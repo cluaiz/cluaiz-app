@@ -5,6 +5,7 @@ export interface SessionIndexItem {
     extensionId?: string;
     projectId?: string;
     engineProjectId?: string;
+    orgId?: string;
     projectFileIds?: string[];
     title: string;
     createdAt: number;
@@ -37,6 +38,7 @@ export interface SessionMetadata {
     extensionId?: string;
     projectId?: string;
     engineProjectId?: string;
+    orgId?: string;
     projectFileIds?: string[];
     title: string;
     createdAt: number;

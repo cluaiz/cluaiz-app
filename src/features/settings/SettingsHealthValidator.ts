@@ -67,7 +67,7 @@ export function validateSettings(
     }
 
     // Think Mode TPS / TTFT Warning
-    if (booster.think_mode === 'On') {
+    if (booster.think_mode === 'on') {
         alerts.push({
             level: 'yellow',
             message: 'Think Mode is ON. Time-To-First-Token (TTFT) will increase and overall visible TPS will drop as the AI generates hidden internal reasoning first.'
@@ -75,7 +75,7 @@ export function validateSettings(
     }
 
     // Extreme context shifting — heavy CPU usage
-    if (booster.context_shifting === 'Extreme') {
+    if (booster.context_shifting === 'extreme') {
         alerts.push({
             level: 'yellow',
             message: 'Extreme context shifting causes heavy recalculations. TPS will drop significantly during long conversations.'
@@ -83,7 +83,7 @@ export function validateSettings(
     }
 
     // KV4 quantization — quality loss vs RAM
-    if (booster.kv_cache_quantization === 'Kv4') {
+    if (booster.kv_cache_quantization === 'kv4') {
         alerts.push({
             level: 'yellow',
             message: 'KV-Cache at 4-bit saves massive RAM for 100k+ contexts, but causes degradation in reasoning for smaller models.'
@@ -91,7 +91,7 @@ export function validateSettings(
     }
 
     // Flash Attention OFF — missing optimization
-    if (booster.flash_attention === 'Off') {
+    if (booster.flash_attention === 'off') {
         alerts.push({
             level: 'yellow',
             message: 'Flash Attention is disabled. TPS will degrade exponentially as the conversation context grows.'

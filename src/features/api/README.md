@@ -33,6 +33,10 @@ Markdown file links. `public/data/api-catalog.json` is generated and ignored; do
 not edit it. The runtime loads that one file rather than the old static group
 files. The unused group JSON and copied API Markdown have been removed. Old
 unrelated App API clients are outside this Explorer migration.
+CEP examples are checked as JSON. HTTP responses keep their documented
+format, including Prometheus text from `GET /metrics`. The six
+`embeddings.*` methods, `usage.get` and `system.backup` come from the
+Engine's registry.
 
 ## Owners and identity
 

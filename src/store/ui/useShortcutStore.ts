@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+export const DICTATION_SHORTCUT = 'cluaiz:dictation-shortcut';
+
 export interface ShortcutBinding {
     key: string;
     ctrlKey: boolean;
@@ -9,7 +11,8 @@ export interface ShortcutBinding {
     metaKey: boolean;
 }
 
-export type ActionId = 'newChat' | 'privateChat' | 'toggleSidebar' | 'hideSidebar' | 'openLauncher' | 'settingsMenu' | 'closeOverlay';
+export type ActionId = 'newChat' | 'privateChat' | 'toggleSidebar' | 'hideSidebar' | 'openLauncher' | 'settingsMenu' | 'closeOverlay'
+    | 'pushToTalk' | 'openWork' | 'openLibrary' | 'openModelsTools';
 
 export interface ShortcutItem {
     id: ActionId;
@@ -20,6 +23,7 @@ export interface ShortcutItem {
 }
 
 export const formatBinding = (binding: ShortcutBinding): string => {
+    if (!binding.key) return 'Unassigned';
     const parts = [];
     if (binding.ctrlKey) parts.push('Ctrl');
     if (binding.metaKey && !binding.ctrlKey) parts.push('Win/Cmd');
@@ -50,6 +54,14 @@ export const bindingsMatch = (b1: ShortcutBinding, b2: ShortcutBinding): boolean
            b1.shiftKey === b2.shiftKey &&
            b1.metaKey === b2.metaKey;
 };
+
+function shortcut(id: ActionId, label: string, description: string, key: string, ctrlKey = false): ShortcutItem {
+    const binding = { key, ctrlKey, altKey: !ctrlKey, shiftKey: !ctrlKey, metaKey: false };
+    return { id, label, description, binding, defaultBinding: binding };
+}
+
+const pushToTalk = shortcut('pushToTalk', 'Dictate', 'Start or stop the chat microphone.', 'd', true);
+const unassigned = { key: '', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false };
 
 const defaultShortcuts: ShortcutItem[] = [
     {
@@ -100,8 +112,48 @@ const defaultShortcuts: ShortcutItem[] = [
         description: 'Close modals, settings, or go back.',
         defaultBinding: { key: 'escape', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false },
         binding: { key: 'escape', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false }
-    }
+    },
+    pushToTalk,
+    shortcut('openWork', 'Open Work', 'Open your projects.', 'w'),
+    shortcut('openLibrary', 'Open Library', 'Open your files and media.', 'l'),
+    shortcut('openModelsTools', 'Open Models & Tools', 'Open models and tools.', 'm'),
 ];
+
+function updateBinding(shortcuts: ShortcutItem[], id: ActionId, binding: ShortcutBinding): ShortcutItem[] {
+    const previous = shortcuts.find(item => item.id === id)?.binding ?? unassigned;
+    return shortcuts.map(item => {
+        if (item.id === id) return { ...item, binding };
+        if (binding.key && bindingsMatch(item.binding, binding)) {
+            const canHold = previous.ctrlKey || previous.altKey || previous.metaKey;
+            return { ...item, binding: item.id === 'pushToTalk' && !canHold ? unassigned : previous };
+        }
+        return item;
+    });
+}
+
+function restoreBindings(saved: unknown): ShortcutItem[] {
+    const stored = (saved as Partial<ShortcutStore> | undefined)?.shortcuts;
+    if (!Array.isArray(stored)) return defaultShortcuts;
+    const migrating = !stored.some(item => item.id === 'pushToTalk');
+    const available = defaultShortcuts.map(item => {
+        const previous = stored.find(candidate => candidate.id === item.id)?.binding;
+        if (!previous || (migrating && bindingsMatch(previous, pushToTalk.binding))) return item;
+        return { ...item, binding: previous };
+    });
+    // Existing custom bindings take precedence over newly introduced defaults, except the requested mic key.
+    const priority = [...available].sort((a, b) => Number(stored.some(item => item.id === b.id)) - Number(stored.some(item => item.id === a.id)));
+    if (migrating) {
+        priority.splice(priority.indexOf(pushToTalk), 1);
+        priority.unshift(pushToTalk);
+    }
+    const occupied: ShortcutBinding[] = [];
+    const restored = new Map(priority.map(item => {
+        const binding = occupied.some(previous => bindingsMatch(previous, item.binding)) ? unassigned : item.binding;
+        if (binding.key) occupied.push(binding);
+        return [item.id, { ...item, binding }];
+    }));
+    return available.map(item => restored.get(item.id) ?? item);
+}
 
 interface ShortcutStore {
     shortcuts: ShortcutItem[];
@@ -117,15 +169,11 @@ export const useShortcutStore = create<ShortcutStore>()(
             shortcuts: defaultShortcuts,
             
             updateShortcut: (id, newBinding) => set((state) => ({
-                shortcuts: state.shortcuts.map(s => 
-                    s.id === id ? { ...s, binding: newBinding } : s
-                )
+                shortcuts: updateBinding(state.shortcuts, id, newBinding)
             })),
             
             resetShortcut: (id) => set((state) => ({
-                shortcuts: state.shortcuts.map(s => 
-                    s.id === id ? { ...s, binding: s.defaultBinding } : s
-                )
+                shortcuts: updateBinding(state.shortcuts, id, state.shortcuts.find(item => item.id === id)?.defaultBinding ?? unassigned)
             })),
             
             resetAllShortcuts: () => set(() => ({
@@ -140,6 +188,7 @@ export const useShortcutStore = create<ShortcutStore>()(
         {
             name: 'cluaiz-shortcuts-v2',
             version: 1,
+            merge: (saved, current) => ({ ...current, shortcuts: restoreBindings(saved) }),
         }
     )
 );

@@ -12,7 +12,7 @@ test('installed load/remove/inspect use CEP and retain actual header/timing data
         if(body.method==='tasks.get'){return reply(body,{task_id:'load-task',method:'models.load',status:'completed',progress:{done:100,total:100,unit:'percent',message:'reading weights 100%'},events:[{kind:'loaded',model:'owned',ms:0,message:'loaded in 0 ms'}],next:1});}
         if(body.method==='tasks.result'){return reply(body,{model:'owned',loaded_ms:0});}
         assert.equal(body.params.model,'owned');
-        return reply(body,body.method==='models.remove'?{model:'owned',dir:'/owned'}:header());
+        return reply(body,body.method==='models.delete'?{model:'owned',dir:'/owned'}:header());
     });
     assert.equal((await h.modelsApi.loadModel('owned',signal,t=>seen.push(t))).loaded_ms,0);
     assert.equal(seen[1].progress.done,100);assert.equal(seen[1].latestEvent.kind,'loaded');

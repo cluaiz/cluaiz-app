@@ -8,7 +8,7 @@ interface Job { scope: string; controller: AbortController; }
 type Operation =
     | { kind: 'refresh' | 'clear' }
     | { kind: 'update'; patch: Partial<ChatMemorySettings> }
-    | { kind: 'delete'; chatId: string };
+    | { kind: 'delete'; sessionId: string };
 
 /** Saved KV settings/usage for the selected Engine; local chat retention is a separate owner. */
 export function useSavedChatMemory() {
@@ -35,11 +35,11 @@ export function useSavedChatMemory() {
                 acknowledgment = 'Settings saved';
                 setView(previous => ({ ...previous, memory: previous.memory ? { ...previous.memory, settings: saved.settings } : null }));
             } else if (operation.kind === 'delete') {
-                const result = await chatMemoryApi.deleteChat(operation.chatId, signal);
+                const result = await chatMemoryApi.deleteSessionCache(operation.sessionId, signal);
                 if (!alive()) return false;
                 acknowledgment = result.deleted
-                    ? `Saved cache deleted for ${result.chat_id}`
-                    : `No saved cache remained for ${result.chat_id}`;
+                    ? `Saved cache deleted for ${result.session_id}`
+                    : `No saved cache remained for ${result.session_id}`;
                 setView(previous => ({ ...previous, memory: null }));
             } else if (kind === 'clear') {
                 const result = await chatMemoryApi.clear(signal);
@@ -75,6 +75,6 @@ export function useSavedChatMemory() {
 
     return { ...(view.scope === scope ? view : { scope, memory: null, busy: true, error: null }),
         refresh: () => operate({ kind: 'refresh' }), update: (patch: Partial<ChatMemorySettings>) => operate({ kind: 'update', patch }),
-        deleteChat: (chatId: string) => operate({ kind: 'delete', chatId }),
+        deleteSessionCache: (sessionId: string) => operate({ kind: 'delete', sessionId }),
         clear: () => operate({ kind: 'clear' }) };
 }

@@ -79,7 +79,7 @@ test('revoking the active key switches only after matching acknowledgment; refus
 
 test('creation preserves an existing session and serializes local token mutations',async()=>{
     const hold=deferred();const h=harness(async(url,body)=>{await hold.promise;return reply(body,{token:'new-key',tokens:['new-key'],api_auth_required:false});});
-    const {store,http}=storeFor(h);const pending=store.getState().generateAuthToken();
+    const {store,http}=storeFor(h,'session-secret',true);const pending=store.getState().generateAuthToken();
     await assert.rejects(store.getState().revokeAuthToken('key-a'),e=>e.statusText==='TOKEN_ACTION_PENDING');
     assert.equal(h.requests.length,1);hold.resolve();assert.equal(await pending,'new-key');
     assert.equal(http.getToken(),'session-secret');assert.equal(store.getState().permissions.api_auth.required,false);
@@ -164,4 +164,44 @@ test('settings token actions reuse permission store and propagate errors rather 
     assert.equal(await engine.getState().generateApiKey(),'created');
     await assert.rejects(engine.getState().revokeApiKey('key-a'),/Not saved/);
     assert.deepEqual(calls,['create','refresh','revoke']);assert.equal(engine.getState().pendingKeys.generate_token,false);
+});
+
+test('legacy authentication toggle never creates keys and preserves the existing inventory', async () => {
+    const calls = [];
+    const connection = { protocol: 'http', host: '127.0.0.1', port: 8011 };
+    let auth = { required: false, tokens: [] };
+    const { useEngineStore: store } = load('src/store/engine/useEngineStore.ts', {
+        zustand: require('zustand'), '../../core/tauri-api': { isTauri: () => false }, '@tauri-apps/api/event': {},
+        './useConnectionStore': { useConnectionStore: { getState: () => connection } },
+        '../../api': {
+            systemApi: {
+                getPermission: async () => ({ permission: { api_auth: auth } }),
+                generateAuthToken: async () => assert.fail('Toggle must never create a key'),
+                updatePermission: async ({ api_auth }) => {
+                    assert.deepEqual(api_auth.tokens, auth.tokens);
+                    calls.push(api_auth.required ? 'enable' : 'disable');
+                    auth = api_auth;
+                    return { permission: { api_auth: auth } };
+                },
+            },
+        },
+        '../../components/ui/toast': { toast: { promise: fn => fn() } },
+    });
+    store.setState({ permissions: { api_auth: auth }, initEngineSettings: async () => {
+        calls.push('refresh');
+        store.setState({ permissions: { api_auth: auth } });
+    } });
+    await store.getState().toggleApiAuth();
+    await store.getState().toggleApiAuth();
+    auth = { ...auth, tokens: ['test-api-key'] };
+    await store.getState().toggleApiAuth();
+    await store.getState().toggleApiAuth();
+    assert.deepEqual(calls, ['enable', 'refresh', 'disable', 'refresh', 'enable', 'refresh', 'disable', 'refresh']);
+});
+
+test('manual API key generation saves the acknowledged key for the browser', async () => {
+    const h = harness((url, body) => reply(body, { token: 'new-key', tokens: ['new-key'], api_auth_required: false }));
+    const { store, http } = storeFor(h);
+    await store.getState().generateAuthToken();
+    assert.equal(http.getToken(), 'new-key');
 });

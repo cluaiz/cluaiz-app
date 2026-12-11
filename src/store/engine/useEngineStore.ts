@@ -234,11 +234,11 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 const cpu_cores = rawHw?.cpu_cores ?? 0;
 
                 const booster: OptimizationControl = {
-                    flash_attention: rawOpt.flash_attention || 'Auto',
-                    kv_cache_quantization: rawOpt.kv_cache_quantization || 'Auto',
-                    context_shifting: rawOpt.context_shifting || 'Auto',
+                    flash_attention: rawOpt.flash_attention || 'auto',
+                    kv_cache_quantization: rawOpt.kv_cache_quantization || 'auto',
+                    context_shifting: rawOpt.context_shifting || 'auto',
                     n_gpu_layers: rawOpt.n_gpu_layers ?? -1,
-                    think_mode: rawOpt.think_mode || 'Auto',
+                    think_mode: rawOpt.think_mode || 'auto',
                     custom_vram_buffer_gb: rawOpt.custom_vram_buffer_gb ?? null,
                     custom_ram_buffer_gb: rawOpt.custom_ram_buffer_gb ?? null,
                     batch_size: rawOpt.batch_size ?? null,
@@ -317,10 +317,7 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 });
             } catch (error: any) {
                 console.error("[useEngineStore] Failed to fetch engine settings:", error);
-                const isAuthError =
-                    error?.status === 401 ||
-                    String(error?.message || '').includes('401') ||
-                    String(error?.message || '').toLowerCase().includes('unauthorized');
+                const isAuthError = error?.status === 401;
                 if (isAuthError) {
                     set({ fetchStatus: 'auth_required' });
                     usePermissionStore.getState().setAuthModalOpen(true);
@@ -393,7 +390,28 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
         try {
             await toast.promise(
                 async () => {
-                    await systemApi.updatePermission({ api_auth: { required: !isCurrent } });
+                    const { protocol, host, port } = useConnectionStore.getState();
+                    const assertConnection = () => {
+                        const current = useConnectionStore.getState();
+                        if (current.protocol !== protocol || current.host !== host || current.port !== port) {
+                            throw new Error('Engine connection changed. Reload settings before trying again.');
+                        }
+                    };
+                    const required = !isCurrent;
+                    const { tokens } = await systemApi.getPermission().then(response => {
+                        const auth = response.permission?.api_auth;
+                        if (!auth || !Array.isArray(auth.tokens) || !auth.tokens.every(token => typeof token === 'string')) {
+                            throw new Error('The Engine did not return a compatible API key inventory.');
+                        }
+                        return auth;
+                    });
+                    assertConnection();
+                    const { permission } = await systemApi.updatePermission({ api_auth: { required, tokens } });
+                    assertConnection();
+                    const saved = permission?.api_auth;
+                    if (saved?.required !== required || !Array.isArray(saved.tokens)) {
+                        throw new Error('The Engine did not save the requested authentication settings.');
+                    }
                     await get().initEngineSettings();
                 },
                 {
@@ -637,11 +655,11 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
 
         // The engine's own defaults (n_gpu_layers null = the planner decides)
         const safeDefaults: Record<string, any> = {
-            flash_attention: 'Auto',
-            kv_cache_quantization: 'Auto',
-            context_shifting: 'Auto',
+            flash_attention: 'auto',
+            kv_cache_quantization: 'auto',
+            context_shifting: 'auto',
             n_gpu_layers: null,
-            think_mode: 'Auto',
+            think_mode: 'auto',
             custom_vram_buffer_gb: null,
             custom_ram_buffer_gb: null,
             reasoning_effort: 'auto',

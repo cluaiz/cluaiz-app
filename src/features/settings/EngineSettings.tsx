@@ -10,20 +10,21 @@ import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/Cus
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
+import { EngineContractSettings } from './EngineContractSettings';
 const { Loader2 } = AnimatedIcons;
 
 const DESC_CONTEXT: Record<string, string> = {
-    'Auto': 'When a chat outgrows the context, the oldest turns are left out automatically: only as much as needed.',
-    'Off': 'Nothing is left out. A chat longer than the context shows an error, like llama.cpp.',
-    'Minimal': 'Leaves out the oldest turns, at least 5% of the context at a time (remembers the most).',
-    'Standard': 'Leaves out the oldest turns, at least 10% of the context at a time.',
-    'Aggressive': 'Leaves out the oldest turns, at least 25% of the context at a time (fewer reprocessing pauses).',
-    'Extreme': 'Leaves out the oldest turns, half the context at a time (fastest, forgets the most).'
+    'auto': 'When a chat outgrows the context, the oldest turns are left out automatically: only as much as needed.',
+    'off': 'Nothing is left out. A chat longer than the context shows an error, like llama.cpp.',
+    'minimal': 'Leaves out the oldest turns, at least 5% of the context at a time (remembers the most).',
+    'standard': 'Leaves out the oldest turns, at least 10% of the context at a time.',
+    'aggressive': 'Leaves out the oldest turns, at least 25% of the context at a time (fewer reprocessing pauses).',
+    'extreme': 'Leaves out the oldest turns, half the context at a time (fastest, forgets the most).'
 };
 
 const DESC_LAZY_LOAD = (active: boolean) => active ? 'Enabled: Model loads only on first message. Saves RAM while idle.' : 'Disabled: Model loads instantly on startup.';
-const DESC_FLASH_ATTN: Record<string, string> = { 'Auto': 'System uses Flash Attention if supported by your hardware.', 'On': 'Forces Flash Attention. Very fast for long contexts.', 'Off': 'Disables Flash Attention. Useful if the model hallucinates.' };
-const DESC_KV_QUANT: Record<string, string> = { 'Auto': 'System decides the best quantization level.', 'Kv16': 'Highest quality, uses more RAM.', 'Kv8': 'Good balance of quality and RAM usage.', 'Kv4': 'Maximum compression. Saves massive RAM but may reduce long-context quality slightly.' };
+const DESC_FLASH_ATTN: Record<string, string> = { 'auto': 'System uses Flash Attention if supported by your hardware.', 'on': 'Forces Flash Attention. Very fast for long contexts.', 'off': 'Disables Flash Attention. Useful if the model hallucinates.' };
+const DESC_KV_QUANT: Record<string, string> = { 'auto': 'System decides the best quantization level.', 'kv16': 'Highest quality, uses more RAM.', 'kv8': 'Good balance of quality and RAM usage.', 'kv4': 'Maximum compression. Saves massive RAM but may reduce long-context quality slightly.' };
 
 export function EngineSettings() {
     const [activeSubTab, setActiveSubTab] = useState<'models' | 'optimization'>('models');
@@ -413,6 +414,8 @@ export function EngineSettings() {
                         </div>
                     </SettingSection>
                     <TasksSection />
+                    <EngineContractSettings section="serving" />
+                    <EngineContractSettings section="ops" />
                     <LoadHistorySection />
                     <UpdateCheckSection />
                 </div>
@@ -555,7 +558,7 @@ export function EngineSettings() {
                         <SettingItem
                             label="Flash Attention (flash_attn)"
                             description="Enables hardware-optimized attention kernels. Delivers higher throughput for long context."
-                            select={['Auto', 'On', 'Off']}
+                            select={[{ value: 'auto', label: 'Auto' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]}
                             value={booster.flash_attention}
                             loading={Boolean(pendingKeys['flash_attention'])}
                             disabled={Boolean(pendingKeys['flash_attention'])}
@@ -567,7 +570,7 @@ export function EngineSettings() {
                         <SettingItem
                             label="Smart Memory Management (Context Shifting)"
                             description="System dynamically balances memory consumption and chat history retention."
-                            select={['Auto', 'Minimal', 'Standard', 'Aggressive', 'Extreme', 'Off']}
+                            select={[{ value: 'auto', label: 'Auto' }, { value: 'minimal', label: 'Minimal' }, { value: 'standard', label: 'Standard' }, { value: 'aggressive', label: 'Aggressive' }, { value: 'extreme', label: 'Extreme' }, { value: 'off', label: 'Off' }]}
                             value={booster.context_shifting}
                             loading={Boolean(pendingKeys['context_shifting'])}
                             disabled={Boolean(pendingKeys['context_shifting'])}
@@ -579,7 +582,7 @@ export function EngineSettings() {
                         <SettingItem
                             label="KV Cache Quantization (type_k / type_v)"
                             description="Compresses key-value cache in memory to unlock higher context limits."
-                            select={['Auto', 'Kv16', 'Kv8', 'Kv4']}
+                            select={[{ value: 'auto', label: 'Auto' }, { value: 'kv16', label: 'Kv16' }, { value: 'kv8', label: 'Kv8' }, { value: 'kv4', label: 'Kv4' }]}
                             value={booster.kv_cache_quantization}
                             loading={Boolean(pendingKeys['kv_cache_quantization'])}
                             disabled={Boolean(pendingKeys['kv_cache_quantization'])}

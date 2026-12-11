@@ -8,6 +8,7 @@ session writes to the stores configured in Settings → Storage.
   previous connection are rejected, and writes to a deleted session are refused.
 - `EngineChatStorageDriver.ts` translates session headers into the sidebar
   catalog. It saves changed header fields and preserves unrelated App metadata.
+  An empty local title is omitted from header writes so the Engine can set it.
   There is no second browser or filesystem copy to reconcile.
 - The chat opens with up to 50 messages. Earlier pages come from
   `sessions.messages`. Editing updates a message by ID. Deleting a message

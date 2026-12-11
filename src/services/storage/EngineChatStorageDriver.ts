@@ -14,10 +14,12 @@ function metadata(header: SessionHeader): SessionMetadata {
     return {
         ...header.app,
         id: header.id,
-        title: header.title ?? 'New Chat',
+        title: header.title ?? '',
+        ...(header.last_seq === 0 ? { messageCount: 0 } : {}),
         createdAt: Date.parse(header.created ?? '') || 0,
         updatedAt: Date.parse(header.updated ?? '') || 0,
         engineProjectId: header.project_id ?? undefined,
+        orgId: header.org_id ?? undefined,
     };
 }
 
@@ -35,7 +37,7 @@ export class EngineChatStorageDriver implements IChatStorageDriver {
         for (const session of sessions) {
             const before = this.indexBaseline.get(session.id);
             const appChanges = indexFields.filter((field) => JSON.stringify(before?.[field]) !== JSON.stringify(session[field]));
-            const title = before?.title === session.title ? undefined : session.title;
+            const title = session.title && before?.title !== session.title ? session.title : undefined;
             const project = before?.engineProjectId === session.engineProjectId ? undefined : session.engineProjectId;
             if (title === undefined && project === undefined && appChanges.length === 0) continue;
             const existing = await this.headerOrNull(session.id);
@@ -69,7 +71,7 @@ export class EngineChatStorageDriver implements IChatStorageDriver {
         for (const field of ['extensionId', 'projectId', 'projectFileIds', 'model', 'systemPrompt'] as const) {
             if (session[field] !== undefined) app[field] = session[field];
         }
-        await chatRecordsApi.saveHeader(id, session.title, session.engineProjectId, app);
+        await chatRecordsApi.saveHeader(id, session.title && session.title !== header?.title ? session.title : undefined, session.engineProjectId, app);
     }
 
     async loadSessionMessages(id: string, limit?: number, offset?: number): Promise<ChatMessage[]> {

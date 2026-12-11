@@ -51,14 +51,14 @@ test('all three install facades wait for the final package and remove through on
             assert.equal(url,'/v1/cep');
             if(body.method==='tools.install')return result(body,{task:task()});
             if(body.method==='tasks.result'){await completed;return result(body,{id:'owned',category:kind,enabled:true});}
-            assert.equal(body.method,'tools.remove');return result(body,{kind,name:'owned'});
+            assert.equal(body.method,'tools.uninstall');return result(body,{kind,name:'owned'});
         });
         const signal=new AbortController().signal;
         const pending=h[api][install]('owned',signal).then(value=>{settled=true;return value;});
         await new Promise(resolve=>setImmediate(resolve));assert.equal(settled,false,'task handle is not success');
         release();assert.equal((await pending).status,'success');
         assert.equal((await h[api][remove]('owned',signal)).status,'success');
-        assert.deepEqual(h.requests.map(r=>r.body.method),['tools.install','tasks.result','tools.remove']);
+        assert.deepEqual(h.requests.map(r=>r.body.method),['tools.install','tasks.result','tools.uninstall']);
         assert.deepEqual(JSON.parse(JSON.stringify(h.requests[0].body.params)),{kind,name:'owned'});
         assert.equal(h.requests[1].body.params.task_id,'owned-task');
         assert.equal(h.requests[1].body.params.wait_ms,30000);assert.equal(h.requests[1].options.timeoutMs,35000);

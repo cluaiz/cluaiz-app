@@ -1,190 +1,207 @@
-import { useEffect, useState } from 'react';
-import { chatStorageApi, storeKinds, type StorageConfig, type StorageLevel, type StorageRule, type StoreSpec } from '../../api/engine/chat/chatStorage.api';
+import { useState } from 'react';
+import { chatStorageApi, type StorageConfig } from '../../api/engine/chat/chatStorage.api';
+import { isEngineOwner } from '../../api/engine/profile/profile.api';
+import { ApiError } from '../../api/client/errors';
 import { Button } from '../../components/ui/Button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/Dialog';
-import { Input } from '../../components/ui/Input';
+import { Badge } from '../../components/ui/Badge';
+import { Checkbox } from '../../components/ui/Checkbox';
+import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { CustomDropdown } from '../../components/ui/dropdown/CustomDropdown';
+import { formatBytes } from '../../utils/formatBytes';
+import { useProfileAccess } from '../profile/ProfileAccessState';
+import { useProfileQuery } from '../profile/useProfileQuery';
+import { AddStorageDatabase } from './AddStorageDatabase';
 import { SettingSection } from './SharedComponents';
 
-const control = 'rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 text-sm';
-const choices = (config: StorageConfig) => ['files', ...Object.keys(config.stores).filter((name) => name !== 'files')];
-
-function StorePicker({ names, value, onChange, empty }: {
-    names: string[]; value?: string; onChange: (value?: string) => void; empty: string;
-}) {
-    return <select className={control} value={value ?? ''} onChange={(event) => onChange(event.target.value || undefined)}>
-        <option value="">{empty}</option>
-        {names.map((name) => <option key={name}>{name}</option>)}
-    </select>;
-}
-
-function StorageRuleForm({ config, level, id, updated }: {
-    config: StorageConfig; level: StorageLevel; id?: string; updated: () => Promise<void>;
-}) {
-    const stored = level === 'default' ? config.default : id ? config[level === 'project' ? 'projects' : 'sessions'][id] : undefined;
-    const [rule, setRule] = useState<StorageRule>(stored ?? {});
-    const [busy, setBusy] = useState(false);
-    const [message, setMessage] = useState('');
-    const names = choices(config);
-    const primary = names.filter((name) => config.stores[name]?.kind !== 'objects');
-    const save = async (next: StorageRule | null) => {
-        setBusy(true);
-        setMessage('');
-        try {
-            if (level === 'default' && next?.primary && next.primary !== (stored?.primary ?? 'files')) {
-                setMessage('Copying chats and checking event counts…');
-                await chatStorageApi.switchPrimary(next.primary, (task) => {
-                    const progress = task.progress;
-                    if (progress) setMessage(`Checking chats: ${progress.done} / ${progress.total ?? '?'}`);
-                });
-            }
-            await chatStorageApi.setRule(level, id, next);
-            await updated();
-            setRule(next ?? {});
-            setMessage('Storage rule saved.');
-        } catch { setMessage('Unable to save the storage rule. Check that the selected stores are available.'); }
-        finally { setBusy(false); }
-    };
-    return <fieldset disabled={busy} className="space-y-3 text-sm">
-        <label className="flex items-center justify-between gap-3">Primary store
-            <StorePicker names={primary} value={rule.primary} empty={level === 'default' ? 'Files (default)' : 'Inherit'}
-                onChange={(name) => setRule({ ...rule, primary: level === 'default' ? name ?? 'files' : name })} />
-        </label>
-        <label className="flex items-center justify-between gap-3">Attachment store
-            <StorePicker names={names} value={rule.assets} empty="Inherit" onChange={(assets) => setRule({ ...rule, assets })} />
-        </label>
-        <div className="space-y-1">
-            <p className="font-medium">Replicas</p>
-            {primary.filter((name) => name !== rule.primary).map((name) => <label key={name} className="flex gap-2">
-                <input type="checkbox" checked={rule.replicas?.includes(name) ?? false} onChange={(event) => setRule({
-                    ...rule, replicas: event.target.checked ? [...(rule.replicas ?? []), name] : rule.replicas?.filter((item) => item !== name),
-                })} />{name}
-            </label>)}
-        </div>
-        <label className="flex gap-2"><input type="checkbox" checked={rule.never_remote ?? false}
-            onChange={(event) => setRule({ ...rule, never_remote: event.target.checked })} />Keep chats on this device</label>
-        <div className="flex gap-2">
-            <Button size="sm" onClick={() => void save(rule)}>Save rule</Button>
-            {level !== 'default' && <Button size="sm" variant="ghost" onClick={() => void save(null)}>Use inherited rule</Button>}
-        </div>
-        {message && <p role="status">{message}</p>}
-    </fieldset>;
-}
+const computer = 'files';
+const storeLabel = (name: string) => name === computer ? 'This computer' : name;
+const names = (config: StorageConfig) => [computer, ...Object.keys(config.stores).filter(name => name !== computer)];
+const sessionStores = (config: StorageConfig) => names(config).filter(name => config.stores[name]?.kind !== 'objects');
+const options = (stores: string[]) => stores.map(value => ({ value, label: storeLabel(value) }));
+const isLocal = (config: StorageConfig, name: string) => name === computer || config.stores[name]?.kind === 'files' ||
+    (config.stores[name]?.kind === 'sql' && config.stores[name]?.url?.toLowerCase().startsWith('sqlite:'));
+const hasLocalOnly = (config: StorageConfig) =>
+    [config.default, ...Object.values(config.projects), ...Object.values(config.sessions)].some(rule => rule.never_remote);
+const localOnlyMessage = 'Bulk copies to remote stores are blocked while a local-only rule exists.';
 
 export function StorageRulePanel({ level, id }: { level: 'project' | 'session'; id: string }) {
-    const [config, setConfig] = useState<StorageConfig>();
-    const [error, setError] = useState(false);
-    const reload = async () => setConfig(await chatStorageApi.config());
-    useEffect(() => { void reload().catch(() => setError(true)); }, [id]);
-    if (error) return <p role="alert">Unable to load chat storage rules.</p>;
-    if (!config) return <p role="status">Loading chat storage rules…</p>;
-    return <StorageRuleForm config={config} level={level} id={id} updated={reload} />;
+    const owner = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
+    return owner ? <StorageRuleControl key={`${level}:${id}`} level={level} id={id} /> : null;
 }
 
-function StoreEditor({ editing, onClose, saved }: { editing: { name: string; spec: StoreSpec }; onClose: () => void; saved: () => Promise<void> }) {
-    const [name, setName] = useState(editing.name);
-    const [spec, setSpec] = useState(editing.spec);
-    const [options, setOptions] = useState(JSON.stringify(editing.spec.options ?? {}, null, 2));
+function StorageRuleControl({ level, id }: { level: 'project' | 'session'; id: string }) {
+    const [revision, setRevision] = useState(0);
     const [busy, setBusy] = useState(false);
-    const [error, setError] = useState('');
-    return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-        <DialogContent>
-            <DialogHeader><DialogTitle>{editing.name ? 'Edit store' : 'Add store'}</DialogTitle></DialogHeader>
-            <form className="space-y-3" onSubmit={async (event) => {
-                event.preventDefault();
-                setError('');
-                setBusy(true);
-                try {
-                    const parsed: unknown = JSON.parse(options);
-                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.values(parsed).some((value) => typeof value !== 'string')) {
-                        setError('Options must be a JSON object with text values.');
-                        return;
-                    }
-                    await chatStorageApi.saveStore(name.trim(), { ...spec, options: parsed as Record<string, string> });
-                    await saved();
-                    onClose();
-                } catch { setError('Unable to connect to the store or save its settings. Check the connection details.'); }
-                finally { setBusy(false); }
-            }}>
-                <Input aria-label="Store name" placeholder="Store name" required value={name} disabled={Boolean(editing.name)}
-                    onChange={(event) => setName(event.target.value)} />
-                <label className="flex items-center justify-between gap-3 text-sm">Store type
-                    <select className={control} value={spec.kind} onChange={(event) => setSpec({ ...spec, kind: event.target.value as StoreSpec['kind'] })}>
-                        {storeKinds.map((kind) => <option key={kind}>{kind}</option>)}
-                    </select>
-                </label>
-                {spec.kind !== 'files' && <Input type="password" aria-label="Connection URL" placeholder="Connection URL"
-                    value={spec.url ?? ''} onChange={(event) => setSpec({ ...spec, url: event.target.value || undefined })} />}
-                {spec.kind === 'document' && <Input aria-label="Database" placeholder="Database"
-                    value={spec.database ?? ''} onChange={(event) => setSpec({ ...spec, database: event.target.value || undefined })} />}
-                {spec.kind === 'plugin' && <Input type="password" aria-label="Token" placeholder="Token" autoComplete="new-password"
-                    value={spec.token ?? ''} onChange={(event) => setSpec({ ...spec, token: event.target.value || undefined })} />}
-                {spec.kind === 'objects' && <label className="block text-sm">Store options (JSON)
-                    <textarea className={`${control} block w-full`} rows={4} value={options} onChange={(event) => setOptions(event.target.value)} />
-                </label>}
-                {error && <p role="alert" className="text-sm">{error}</p>}
-                <Button type="submit" disabled={busy}>Save store</Button>
-            </form>
-        </DialogContent>
-    </Dialog>;
-}
-
-export function ChatStorageSettings() {
-    const [config, setConfig] = useState<StorageConfig>();
-    const [status, setStatus] = useState<Awaited<ReturnType<typeof chatStorageApi.status>>>();
-    const [editing, setEditing] = useState<{ name: string; spec: StoreSpec }>();
     const [message, setMessage] = useState('');
-    const [busy, setBusy] = useState(false);
-    const reload = async () => {
-        setConfig(await chatStorageApi.config());
-        try { setStatus(await chatStorageApi.status()); }
-        catch { setStatus(undefined); }
-    };
-    useEffect(() => { void reload().catch(() => setMessage('Unable to load storage settings.')); }, []);
-    const run = async (operation: () => Promise<unknown>, success: string) => {
+    const { data: config, error } = useProfileQuery(chatStorageApi.config, revision);
+    if (error) return <p role="alert">Could not load storage rules.</p>;
+    if (!config) return <p role="status">Loading storage rule…</p>;
+    const saved = config[level === 'project' ? 'projects' : 'sessions'][id] ?? {};
+    const update = async (patch: typeof saved) => {
+        if (busy) return;
         setBusy(true);
         setMessage('');
-        try { await operation(); await reload(); setMessage(success); }
-        catch { setMessage('Storage operation failed. Check the connection and whether a rule still uses this store.'); }
+        const next = { ...saved, ...patch };
+        try {
+            await chatStorageApi.setRule(level, id, Object.values(next).some(value => value !== undefined) ? next : null);
+            setRevision(value => value + 1);
+            setMessage('Storage preference saved.');
+        } catch { setMessage('Could not save the storage preference.'); }
         finally { setBusy(false); }
     };
-    return <div className="space-y-8 pb-8">
+
+    return <div className="space-y-2">
+        {level === 'project' ? <>
+            <p className="text-sm font-medium">Save this project's data in</p>
+            <CustomDropdown options={[{ value: 'inherit', label: 'Use default storage' }, ...options(sessionStores(config))]}
+                value={saved.primary ?? 'inherit'} disabled={busy} floating
+                onChange={value => void update({ primary: value === 'inherit' ? undefined : value })} />
+        </> : <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={Boolean(saved.never_remote)} disabled={busy}
+                onChange={event => void update({ never_remote: event.target.checked || undefined })} />
+            Keep this chat on this computer only
+        </label>}
+        {level === 'session' && <p className="text-xs text-[var(--text-secondary)]">This changes the storage rule. Copies already made elsewhere stay there.</p>}
         {message && <p role="status" className="text-sm">{message}</p>}
-        {!config ? <Button size="sm" onClick={() => void run(reload, '')}>Reload storage settings</Button> : <>
-            <SettingSection title="Chat stores">
-                <div className="space-y-2 px-3 py-2">
-                    {choices(config).map((name) => <div key={name} className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="flex-1">{name} · {config.stores[name]?.kind ?? 'Built-in files'}</span>
-                        <Button variant="ghost" size="sm" disabled={busy} onClick={() => void run(async () => {
-                            if (!(await chatStorageApi.testStore(name)).ok) throw new Error('Store unavailable');
-                        }, 'Store is responding.')}>Test</Button>
-                        {name !== 'files' && <>
-                            <Button variant="ghost" size="sm" onClick={() => setEditing({ name, spec: config.stores[name] })}>Edit</Button>
-                            <Button variant="ghost" size="sm" disabled={busy} onClick={() => {
-                                if (window.confirm(`Remove the store “${name}” from the configuration?`)) {
-                                    void run(() => chatStorageApi.removeStore(name), 'Store removed.');
-                                }
-                            }}>Remove</Button>
+    </div>;
+}
+
+type Confirmation = { title: string; text: string; label: string; destructive?: boolean; action: () => Promise<void> };
+
+export function ChatStorageSettings() {
+    const pending = useProfileAccess(state => state.identityPending);
+    const owner = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
+    if (pending) return <p role="status">Checking storage access…</p>;
+    return owner ? <OwnerStorageSettings /> : <p className="p-4 text-sm text-[var(--text-secondary)]">The Engine owner manages storage.</p>;
+}
+
+function OwnerStorageSettings() {
+    const [revision, setRevision] = useState(0);
+    const [busy, setBusy] = useState(false);
+    const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
+    const [confirmation, setConfirmation] = useState<Confirmation>();
+    const [from, setFrom] = useState('');
+    const [to, setTo] = useState('');
+    const config = useProfileQuery(chatStorageApi.config, revision);
+    const state = useProfileQuery(chatStorageApi.status, revision);
+    const media = useProfileQuery(chatStorageApi.mediaStatus, revision);
+    const reload = () => setRevision(value => value + 1);
+    const run = async (action: () => Promise<void>, failure = 'The storage operation failed. Check the connection and storage rules.') => {
+        if (busy) return;
+        setBusy(true); setNotice(undefined);
+        try { await action(); reload(); }
+        catch (error) {
+            const needsChange = error instanceof ApiError && (error.details as { data?: { type?: string } })?.data?.type === 'store_in_use';
+            setNotice({ text: needsChange ? 'A storage rule still uses this store. Change that rule before removing it.' : failure, error: true });
+        } finally { setBusy(false); }
+    };
+    if (config.error) return <div className="p-4 space-y-3"><p role="alert">Could not load storage settings.</p><Button onClick={reload}>Retry</Button></div>;
+    if (!config.data) return <p role="status">Loading storage settings…</p>;
+    const storage = config.data;
+    const configuredPrimary = storage.default.primary ?? computer;
+    const primary = storage.default.never_remote && !isLocal(storage, configuredPrimary) ? computer : configuredPrimary;
+    const replicas = storage.default.replicas ?? [];
+    const stores = sessionStores(storage);
+    const remoteBlocked = (name: string) => hasLocalOnly(storage) && !isLocal(storage, name);
+    const guardBulkDestination = async (destination: string) => {
+        const latest = await chatStorageApi.config();
+        return isLocal(latest, destination) || !hasLocalOnly(latest);
+    };
+    return <div className="space-y-4">
+        <SettingSection title="Storage and sync">
+            <div className="space-y-2 p-3 text-sm">
+                <p>Chats are saved by default in <strong>{storeLabel(primary)}</strong>.</p>
+                {storage.default.assets && <p>Files are saved in {storeLabel(storage.default.assets)}.</p>}
+                {media.data && <p>Temporary media on this computer · {media.data.file_count} files · {formatBytes(media.data.total_size_bytes)}</p>}
+                {state.error ? <p role="alert">Could not load sync status.</p> : !state.data ? <p role="status">Loading sync status…</p> : <>
+                    {!state.data.replicas.length && !Object.keys(state.data.outboxes).length && <p>No chat copies waiting to sync.</p>}
+                    {state.data.replicas.map(replica => <p key={replica.name}>{storeLabel(replica.name)} · {replica.sessions_behind} chats and {replica.events_behind} events behind
+                        {replica.last_error ? ' · Last sync failed' : replica.last_synced ? ` · ${new Date(replica.last_synced).toLocaleString()}` : ''}</p>)}
+                    {Object.entries(state.data.outboxes).map(([name, queue]) =>
+                        <p key={name}>{storeLabel(name)} · {queue.queued_events} queued events in {queue.queued_sessions} chats</p>)}
+                    {state.data.records?.map(record => <p key={record.store}>{storeLabel(record.store)} · {record.sent} records sent{record.last_error ? ' · Last sync failed' : ''}</p>)}
+                </>}
+                <Button size="sm" disabled={busy} onClick={() => void run(async () => {
+                    const status = await chatStorageApi.sync();
+                    const failed = status.replicas.some(row => row.last_error) || status.records?.some(row => row.last_error);
+                    setNotice({ text: failed ? 'Sync finished with store errors. See sync status.' : 'Sync finished.', error: Boolean(failed) });
+                })}>Sync now</Button>
+            </div>
+        </SettingSection>
+        {notice && <p className="px-3 text-sm" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
+        <SettingSection title="Stores">
+            <div className="space-y-3 p-3">
+                {hasLocalOnly(storage) && stores.some(name => remoteBlocked(name)) &&
+                    <p className="text-sm text-[var(--text-secondary)]">{localOnlyMessage}</p>}
+                {names(storage).map(name => {
+                    const objectStore = storage.stores[name]?.kind === 'objects';
+                    const role = name === primary ? 'Main' : objectStore && storage.default.assets === name ? 'Files'
+                        : replicas.includes(name) ? 'Backup copy' : 'Available';
+                    return <div key={name} className="flex flex-wrap items-center gap-2 py-1 text-sm">
+                        <span className="mr-auto break-all font-medium">{storeLabel(name)}</span>
+                        <Badge variant="outline">{role}</Badge>
+                        {name !== computer && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
+                            const result = await chatStorageApi.testStore(name);
+                            setNotice({ text: result.ok ? 'Connection passed.' : 'Connection failed.', error: !result.ok });
+                        }, 'Connection failed.')}>Test connection</Button>}
+                        {!objectStore && name !== configuredPrimary && <>
+                            <Button size="sm" variant="outline" disabled={busy || remoteBlocked(name)} onClick={() => setConfirmation({
+                                title: 'Change main store', text: `Copy and verify existing chats before making ${storeLabel(name)} the main store?`,
+                                label: 'Make main', action: async () => {
+                                    if (!(await guardBulkDestination(name))) {
+                                        setNotice({ text: localOnlyMessage, error: true });
+                                        return;
+                                    }
+                                    await chatStorageApi.switchPrimary(name);
+                                    setNotice({ text: `${storeLabel(name)} is now the main store.` });
+                                },
+                            })}>Make main</Button>
+                            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
+                                await chatStorageApi.setRule('default', undefined, { ...storage.default,
+                                    replicas: replicas.includes(name) ? replicas.filter(item => item !== name) : [...replicas, name],
+                                });
+                            })}>{replicas.includes(name) ? 'Stop backup copy' : 'Use as backup copy'}</Button>
                         </>}
-                    </div>)}
-                    <Button size="sm" onClick={() => setEditing({ name: '', spec: { kind: 'sql' } })}>Add store</Button>
-                </div>
-            </SettingSection>
-            <SettingSection title="Default storage rule">
-                <div className="p-3"><StorageRuleForm config={config} level="default" updated={reload} /></div>
-            </SettingSection>
-            <SettingSection title="Sync status">
-                <div className="space-y-2 p-3 text-sm">
-                    {status ? <>
-                        {status.replicas.map((replica) => <p key={replica.name}>{replica.name} · {replica.sessions_behind} chats and {replica.events_behind} events behind
-                            {' · '}{replica.last_synced ? new Date(replica.last_synced).toLocaleString() : 'No sync recorded'}
-                            {replica.last_error ? ' · Last sync failed' : ''}</p>)}
-                        {Object.entries(status.outboxes).map(([name, queue]) => <p key={name}>{name} · {queue.queued_events} queued events in {queue.queued_sessions} chats</p>)}
-                        {!status.replicas.length && !Object.keys(status.outboxes).length && <p>No replica or outbox activity.</p>}
-                    </> : <p>Unable to load sync status.</p>}
-                    <Button size="sm" disabled={busy} onClick={() => void run(chatStorageApi.sync, 'Sync finished.')}>Sync now</Button>
-                </div>
-            </SettingSection>
-        </>}
-        {editing && <StoreEditor editing={editing} onClose={() => setEditing(undefined)} saved={reload} />}
+                        {objectStore && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async () => {
+                            await chatStorageApi.setRule('default', undefined, { ...storage.default,
+                                assets: storage.default.assets === name ? undefined : name });
+                        })}>{storage.default.assets === name ? 'Use default for files' : 'Use for files'}</Button>}
+                        {name !== computer && <Button size="sm" variant="ghost" disabled={busy || name === configuredPrimary || replicas.includes(name) || storage.default.assets === name}
+                            onClick={() => setConfirmation({ title: 'Remove store', text: `Remove ${name} from Settings? Its saved data stays in the store.`, label: 'Remove store',
+                                destructive: true, action: async () => { await chatStorageApi.removeStore(name); setNotice({ text: 'Store removed.' }); },
+                            })}>Remove</Button>}
+                    </div>;
+                })}
+                <AddStorageDatabase existing={Object.keys(storage.stores)} onSaved={() => { reload(); setNotice({ text: 'Connection passed. Store saved.' }); }} />
+            </div>
+        </SettingSection>
+        {stores.length > 1 && <SettingSection title="Copy chats between stores">
+            <div className="flex flex-wrap gap-2 p-3">
+                <CustomDropdown options={options(stores)} value={from} placeholder="From store" onChange={setFrom} disabled={busy} />
+                <CustomDropdown options={options(stores.filter(name => name !== from))} value={to} placeholder="To store" onChange={setTo} disabled={busy} />
+                <Button size="sm" disabled={busy || !stores.includes(from) || !stores.includes(to) || from === to || remoteBlocked(to)}
+                    onClick={() => setConfirmation({ title: 'Copy chats', text: `Copy chats from ${storeLabel(from)} to ${storeLabel(to)}?`, label: 'Copy chats',
+                        action: async () => {
+                            if (!(await guardBulkDestination(to))) {
+                                setNotice({ text: localOnlyMessage, error: true });
+                                return;
+                            }
+                            const result = await chatStorageApi.copy(from, to);
+                            setNotice({ text: result.failed.length ? `${result.checked} chats verified, ${result.failed.length} failed.` : `${result.checked} chats copied and verified.`,
+                                error: Boolean(result.failed.length) });
+                        },
+                    })}>Copy chats</Button>
+            </div>
+        </SettingSection>}
+        {Boolean(media.data?.file_count) && <Button variant="ghost" disabled={busy} onClick={() => setConfirmation({
+            title: 'Clear temporary media', text: 'Remove the temporary media cache from this computer?', label: 'Clear cache', destructive: true,
+            action: async () => {
+                const result = await chatStorageApi.clean();
+                setNotice({ text: `Removed ${result.removed_files} temporary files.` });
+            },
+        })}>Clear temporary media</Button>}
+        {confirmation && <ConfirmationModal open title={confirmation.title} message={confirmation.text} confirmText={confirmation.label}
+            isDestructive={confirmation.destructive} onCancel={() => setConfirmation(undefined)}
+            onConfirm={() => { setConfirmation(undefined); void run(confirmation.action); }} />}
     </div>;
 }

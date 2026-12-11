@@ -18,7 +18,9 @@ export function ShortcutsSettings() {
         if (['Control', 'Alt', 'Shift', 'Meta'].includes(event.key)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (event.key !== 'Escape') updateShortcut(id, parseKeyboardEvent(event));
+        const binding = parseKeyboardEvent(event);
+        if (id === 'pushToTalk' && event.key !== 'Escape' && !(binding.ctrlKey || binding.altKey || binding.metaKey)) return;
+        if (event.key !== 'Escape') updateShortcut(id, binding);
         setListeningId(null);
     };
 
@@ -86,7 +88,7 @@ export function ShortcutsSettings() {
                                                 : 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--text-muted)]'
                                         }`}
                                     >
-                                        {isListening ? 'Listening...' : formatBinding(item.binding)}
+                                        {isListening ? (item.id === 'pushToTalk' ? 'Press a modified shortcut…' : 'Listening...') : formatBinding(item.binding)}
                                     </button>
                                 </div>
                             </div>

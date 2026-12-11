@@ -1,4 +1,5 @@
 import { EmbeddingRoomSection } from './EngineMaintenance';
+import { EngineContractSettings } from './EngineContractSettings';
 
 // The embedding model's GPU layers and batch size are the shared GGUF settings on the Inference page;
 // ONNX settings are on the Inference page too. "Vectorize User Input" and "Vectorize AI Responses" are
@@ -8,6 +9,7 @@ export function VectorSettings() {
     return (
         <div className="space-y-8 select-none">
             <EmbeddingRoomSection />
+            <EngineContractSettings section="embeddings" />
         </div>
     );
 }

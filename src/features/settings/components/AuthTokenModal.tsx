@@ -99,9 +99,20 @@ export function AuthTokenModal() {
             </div>
 
             <p className="text-[var(--text-muted)] text-px-11 leading-relaxed">
-              For a local Engine, open <code>session.token</code> in the Cluaiz home folder
-              and paste its current value below. The Engine replaces it on restart.
-              If you connect to a remote Engine, use the API key its owner provided.
+              If you already generated an API key, paste it below. Otherwise, on the
+              computer running the Engine, use this command to show its session token.
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <code className="select-all text-xs">cluaiz token session</code>
+              <button type="button" className="text-xs underline" onClick={() => {
+                void navigator.clipboard.writeText('cluaiz token session').then(
+                  () => toast.success('Command copied'),
+                  () => toast.error('Could not copy the command'),
+                );
+              }}>Copy command</button>
+            </div>
+            <p className="text-[var(--text-muted)] text-px-11 leading-relaxed">
+              On older Engine builds, open the <code>session.token</code> file in the Cluaiz home folder.
             </p>
           </div>
 

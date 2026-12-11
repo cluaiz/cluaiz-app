@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { providersApi, type ModelProvider } from '../../api/engine/providers';
-import { providerCatalogue, type CloudProvider } from '../../api/catalogue/providers';
+import { documentedProviderModel, providerCatalogue, type CloudProvider } from '../../api/catalogue/providers';
 import { errorMessage } from '../../api/client/errors';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from '../../features/extensions/toolkitNavigation';
 
@@ -43,7 +43,7 @@ export const useProvidersStore = create<ProvidersState>()(persist((set) => ({
             const providers = await providersApi.list();
             if (read !== reads) return;
             set({ providers, loading: false });
-            if (providers.some(provider => provider.models.some(model => !model.kind))) {
+            if (providers.some(provider => provider.models.some(model => !model.kind || model.metadata?.inputs === undefined || model.metadata?.docs === undefined))) {
                 void providerCatalogue.list().then(result => {
                     if (read === reads) set({ catalogue: result.data });
                 }).catch(() => { /* Untyped entries stay out of the chat picker. */ });
@@ -69,9 +69,14 @@ export const isProviderModel = (id: string | null | undefined, providers: ModelP
  */
 export const providerModelsOfKind = (providers: ModelProvider[], catalogue: CloudProvider[], kind: string) =>
     providers.flatMap(provider => {
-        const known = catalogue.find(entry => entry.id === provider.name && entry.api === provider.base_url);
-        return provider.models.filter(model => (model.kind ?? known?.models.find(entry => entry.id === model.id)?.kind) === kind)
-            .map(model => ({ ...model, provider: provider.name }));
+        const endpoint = provider.base_url.replace(/\/+$/, '');
+        const known = catalogue.find(entry => entry.id === provider.name && entry.api === endpoint);
+        return provider.models.flatMap(model => {
+            const published = known?.models.find(entry => entry.id === model.id);
+            const official = documentedProviderModel(provider.name, endpoint, model.id);
+            if ((model.kind ?? official?.kind ?? published?.kind) !== kind) return [];
+            return [{ ...model, provider: provider.name, metadata: { ...published, ...official, ...model.metadata } }];
+        });
     });
 
 export const providerChatModels = (providers: ModelProvider[], catalogue: CloudProvider[]) =>

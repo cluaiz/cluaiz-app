@@ -16,6 +16,7 @@ interface SystemEventsState {
   activeLoad: ActiveEngineLoad | null;
   loadEvents: readonly SystemEventRecord[];
   lastSeq: number;
+  securityAlert: SystemEventRecord | null;
   running: boolean;
   dismissLoad: () => void;
   applyEvents: (events: SystemEventRecord[]) => void;
@@ -90,6 +91,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
     activeLoad: null,
     loadEvents: [],
     lastSeq: 0,
+    securityAlert: null,
     running: false,
 
     dismissLoad: () => {
@@ -101,10 +103,12 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       if (!events.length) return;
       let nextLoad = get().activeLoad;
       let nextSeq = get().lastSeq;
+      let securityAlert = get().securityAlert;
       const loadEvents: SystemEventRecord[] = [];
       for (const event of events) {
         if (event.seq <= nextSeq) continue;
         nextSeq = event.seq;
+        if (event.name === 'security.alert') securityAlert = event;
         if (isLoadEvent(event)) {
           nextLoad = reduceLoadEvent(nextLoad, event);
           loadEvents.push(event);
@@ -116,7 +120,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       } else if (nextLoad?.status === 'loaded') {
         scheduleClear();
       }
-      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents });
+      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents, securityAlert });
     },
 
     startWatching: () => {
@@ -124,7 +128,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       const controller = new AbortController();
       activeController = controller;
       if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
-      set({ running: true, activeLoad: null, lastSeq: 0, loadEvents: [] });
+      set({ running: true, activeLoad: null, lastSeq: 0, loadEvents: [], securityAlert: null });
 
       void (async () => {
         let cursor = 0;
