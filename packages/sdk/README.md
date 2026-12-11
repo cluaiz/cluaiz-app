@@ -47,6 +47,12 @@ spacing, control sizes, borders, shadows, icons, layers, motion, focus; see [DES
 `src/styles/tokens.css` and `src/config/themes.ts` only re-import/re-export these files, so App code
 is unchanged; those old paths are removed in a later step.
 
+## Boundary check
+
+Run `npm run check:sdk` at the App root. It reports SDK imports from the App's `src/`, raw controls,
+hex colours, inline styles and arbitrary Tailwind values in features, and App imports in `components/ui`,
+each with `file:line` and a summary table. It exits 0; `-- --strict` makes it exit 1 on any finding.
+
 ## Author command
 
 The same SDK tarball includes `cluaiz-extension` and `@cluaiz/sdk/preview`.

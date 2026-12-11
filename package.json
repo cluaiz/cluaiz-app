@@ -15,6 +15,7 @@
   "scripts": {
     "sync:api": "node scripts/sync-api-docs.mjs",
     "check:api": "node scripts/sync-api-docs.mjs --check",
+    "check:sdk": "node packages/sdk/scripts/check-boundaries.mjs",
     "test:api-docs": "node --test test/api_docs.test.mjs test/api_explorer.test.cjs",
     "build:extensions": "node scripts/build-extension-packages.mjs",
     "test:extensions": "node --test test/extension_devkit.test.mjs",
