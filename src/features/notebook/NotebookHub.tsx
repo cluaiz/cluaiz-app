@@ -11,7 +11,7 @@ import {
     NotebookSortOption,
     COVER_THEMES
 } from '../../store/notebook/useNotebookStore';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 import { NotebookCard } from './components/NotebookCard';
 import { BookWorkspace } from './components/BookWorkspace';
@@ -23,15 +23,17 @@ import { AddProjectMenu } from './disk/AddProjectMenu';
 import { errorText } from './disk/diskApi';
 import { toast } from '../../components/ui/toast';
 import { projectsApi } from '../../api/engine/projects/projects.api';
-import { loadWorkProjects, rememberWorkProject } from '../../store/notebook/workProjects';
+import { loadWorkProjects, rememberWorkProject, updateWorkProject } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
+import { openWorkRoute, useWorkRoute } from './workNavigation';
+import { modeForWorkView, PROJECT_MODES } from './projectModes';
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
 export const NotebookHub: React.FC = () => {
     const {
         notebooks,
-        currentFolderId,
+        currentFolderId: localFolderId,
         activePageId,
         setCurrentFolderId,
         setActivePageId,
@@ -55,13 +57,30 @@ export const NotebookHub: React.FC = () => {
         finally { setLoading(false); }
     }, []);
     useEffect(() => { void reload(); }, [reload]);
-    const workspaceId = useWorkspaceStore((s) => s.activeId);
-    const isWorkGroup = !['all', 'recent', 'favorites'].includes(workspaceId);
+    const route = useWorkRoute();
+    const workspaceId = route.viewId;
+    const mode = modeForWorkView(workspaceId);
+    const workspace = useWorkspaceStore((store) => store.workspaces.find((item) => item.id === workspaceId));
+    const modeLabel = PROJECT_MODES.find(({ id }) => id === mode)?.label;
     const sortTriggerRef = useRef<HTMLButtonElement>(null);
 
     // Active item pointers
-    const activePage = getItem(activePageId);
-    const currentBook = getItem(currentFolderId);
+    const activePage = route.area === 'chats' ? undefined : getItem(activePageId);
+    const localFolder = getItem(localFolderId);
+    const currentFolderId = route.projectId ?? null;
+    const project = getItem(currentFolderId);
+    const currentBook = route.area !== 'chats' && project && !project.path && localFolder?.parentId ? localFolder : project;
+
+    useEffect(() => {
+        if (currentFolderId && (route.area !== 'chats' || route.chatId !== undefined)) showPage();
+    }, [currentFolderId]); // The project sidebar owns pane changes between chat rows.
+
+    useEffect(() => {
+        if (loading || loadError || !currentFolderId || !useNotebookStore.getState().getItem(currentFolderId)) return;
+        void projectsApi.open(currentFolderId).then((project) => {
+            if (useNotebookStore.getState().getItem(project.id)) rememberWorkProject(project);
+        }).catch((error) => toast.error(errorText(error)));
+    }, [currentFolderId, loading, loadError]);
 
     // Breadcrumbs list
     const breadcrumbTargetId = activePageId || currentFolderId;
@@ -74,9 +93,9 @@ export const NotebookHub: React.FC = () => {
         let items = Object.values(notebooks).filter((n) => n.parentId === null);
 
         // Workspace: "all" shows every project, a workspace shows only its own
-        const isView = workspaceId === 'all' || workspaceId === 'recent' || workspaceId === 'favorites';
         if (workspaceId === 'favorites') items = items.filter((n) => n.favorite);
-        if (!isView) items = items.filter((n) => n.workspaceId === workspaceId);
+        if (mode) items = items.filter((n) => n.modes?.includes(mode));
+        else if (workspace) items = items.filter((n) => n.workspaceId === workspace.id);
         // Recently opened: the last 12 touched, newest first, whatever sort is picked
         if (workspaceId === 'recent') items = items.filter((item) => item.openedAt).sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0)).slice(0, 12);
 
@@ -102,7 +121,7 @@ export const NotebookHub: React.FC = () => {
             }
             return 0;
         });
-    }, [notebooks, workspaceId, searchQuery, sortOption]);
+    }, [notebooks, workspaceId, workspace, mode, searchQuery, sortOption]);
 
     // Navigation back handler
     const handleBack = () => {
@@ -120,6 +139,7 @@ export const NotebookHub: React.FC = () => {
                 setCurrentFolderId(currentBook.parentId);
             } else {
                 setCurrentFolderId(null);
+                openWorkRoute({ viewId: workspaceId });
             }
         } else {
             // On root shelf, return to chat
@@ -130,10 +150,9 @@ export const NotebookHub: React.FC = () => {
 
     const handleOpenItem = (item: Notebook) => {
         if (item.itemType === 'book') {
-            void projectsApi.open(item.id).then((project) => {
-                rememberWorkProject(project);
-                setCurrentFolderId(project.id);
-            }).catch((error) => toast.error(errorText(error)));
+            setCurrentFolderId(null);
+            setActivePageId(null);
+            openWorkRoute({ viewId: workspaceId, projectId: item.id, area: mode === 'study' ? 'study' : undefined });
         } else {
             setActivePageId(item.id);
         }
@@ -193,7 +212,7 @@ export const NotebookHub: React.FC = () => {
                             )}
                         >
                             <Icons.FolderOpen className="text-[var(--accent-color)]" />
-                            <span className="hidden sm:inline">Projects</span>
+                            <span className="hidden sm:inline">{modeLabel ?? workspace?.name ?? 'Projects'}</span>
                         </button>
 
                         {/* How many projects the cards show right now, small at the bottom right of the title */}
@@ -305,10 +324,13 @@ export const NotebookHub: React.FC = () => {
                     {/* New project: from the workspace, from any folder, or a new folder in the workspace */}
                     {!activePageId && (
                         <AddProjectMenu onNew={() => setIsCreatingInline(true)} onAdd={async (path) => {
-                            const app = isWorkGroup ? { workspaceId } : undefined;
+                            const app = mode ? { modes: [mode] } : workspace ? { workspaceId: workspace.id } : undefined;
                             const { project } = await projectsApi.link(path, app);
-                            rememberWorkProject(project);
-                            handleOpenItem(useNotebookStore.getState().notebooks[project.id]);
+                            const item = rememberWorkProject(project);
+                            const modes = item.modes ?? [];
+                            const opened = mode && !modes.includes(mode)
+                                ? await updateWorkProject(item.id, { modes: [...modes, mode] }) : item;
+                            handleOpenItem(opened);
                         }} />
                     )}
                 </div>
@@ -323,7 +345,12 @@ export const NotebookHub: React.FC = () => {
                     activePage.file ? <FilePreview page={activePage} onBack={handleBack} /> : <PageEditorWorkspace page={activePage} onBack={handleBack} />
                 ) : currentBook ? (
                     // 2. INSIDE BOOK WORKSPACE VIEW
-                    <BookWorkspace key={currentBook.id} book={currentBook} />
+                    <BookWorkspace key={currentBook.id} book={currentBook} route={route} />
+                ) : currentFolderId && !loading && !loadError ? (
+                    <div role="status" className="space-y-3 p-4 text-sm">
+                        <p>This project is no longer in Work.</p>
+                        <Button size="sm" onClick={() => openWorkRoute({ viewId: workspaceId })}>Back to projects</Button>
+                    </div>
                 ) : (
                     // 3. ROOT SHELF VIEW (Notion-Style Shelf Hub)
                     <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full pb-28">
@@ -340,12 +367,12 @@ export const NotebookHub: React.FC = () => {
                                     <Icons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
                                 <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
-                                    {searchQuery ? 'No matching projects' : 'No projects here yet'}
+                                    {searchQuery ? 'No matching projects' : modeLabel ? `No ${modeLabel} projects yet` : 'No projects here yet'}
                                 </h3>
                                 <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto mb-5 leading-relaxed">
                                     {searchQuery
-                                        ? `No notebooks match "${searchQuery}". Try a different keyword.`
-                                        : 'Create your first project notebook to organize documents, nested sub-books, and contextual AI chats.'}
+                                        ? `No projects match "${searchQuery}". Try a different keyword.`
+                                        : modeLabel ? 'Create a project here, or add this mode to an existing project.' : 'Create a project or link an existing folder.'}
                                 </p>
                                 <Button
                                     onClick={() => setIsCreatingInline(true)}
@@ -362,7 +389,8 @@ export const NotebookHub: React.FC = () => {
                                     <NotebookCard
                                         initialEditing={true}
                                         defaultItemType="book"
-                                        defaultWorkspaceId={['all', 'recent', 'favorites'].includes(workspaceId) ? undefined : workspaceId}
+                                        defaultWorkspaceId={workspace?.id}
+                                        defaultMode={mode}
                                         parentId={null}
                                         onSaveNew={async ({ title, itemType, ...app }) => {
                                             rememberWorkProject(await projectsApi.create(title, app));
@@ -372,7 +400,8 @@ export const NotebookHub: React.FC = () => {
                                     />
                                 )}
                                 {rootItems.map((item) => (
-                                    <NotebookCard key={item.id} item={item} onOpen={handleOpenItem} />
+                                    <NotebookCard key={item.id} item={item} onOpen={handleOpenItem}
+                                        onOpenChats={(project) => openWorkRoute({ viewId: workspaceId, projectId: project.id, area: 'chats' })} />
                                 ))}
                             </div>
                         )}

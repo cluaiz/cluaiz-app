@@ -87,7 +87,6 @@ export function downloadAsset(asset: LibraryAsset) {
 
 /** One All / Media / Files tab button with its count. */
 export const CategoryTabButton: React.FC<{
-    id: LibraryCategory;
     label: string;
     count: number;
     icon: React.ComponentType<any>;
@@ -99,6 +98,7 @@ export const CategoryTabButton: React.FC<{
         <button
             type="button"
             onClick={onClick}
+            aria-pressed={isActive}
             {...triggerProps}
             className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
                 isActive
@@ -136,7 +136,6 @@ export const LibraryCategoryTabs: React.FC<{
         ).map((tab) => (
             <CategoryTabButton
                 key={tab.id}
-                id={tab.id}
                 label={tab.label}
                 count={counts[tab.id]}
                 icon={tab.icon}
@@ -167,9 +166,9 @@ export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mo
     </div>
 );
 
-export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (sort: LibrarySortOption) => void; className?: string }> = ({ value, onChange, className = '' }) => {
+export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (sort: LibrarySortOption) => void; className?: string; options?: typeof SORT_OPTIONS }> = ({ value, onChange, className = '', options = SORT_OPTIONS }) => {
     const [open, setOpen] = useState(false);
-    const current = SORT_OPTIONS.find((o) => o.id === value) ?? SORT_OPTIONS[0];
+    const current = options.find((o) => o.id === value) ?? SORT_OPTIONS[0];
     const label = current.label;
     const CurrentIcon = current.icon;
     return (
@@ -187,7 +186,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
                 <Icons.ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
             </button>
             <ActionDropdown isOpen={open} onClose={() => setOpen(false)} align="right" className="w-44">
-                {SORT_OPTIONS.map((opt) => (
+                {options.map((opt) => (
                     <ActionDropdownItem key={opt.id} active={value === opt.id} icon={<opt.icon className="w-3.5 h-3.5" size={14} />} onClick={() => { onChange(opt.id); setOpen(false); }}>
                         {opt.label}
                     </ActionDropdownItem>
@@ -462,7 +461,7 @@ export const AssetGrid: React.FC<{ assets: LibraryAsset[]; actions: AssetActions
 };
 
 /** Table of assets (list view): name, category, size, chats, date and the "..." menu. */
-export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetActions }> = ({ assets, actions }) => {
+export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetActions; showChatUsage?: boolean }> = ({ assets, actions, showChatUsage = true }) => {
     const [openChatId, setOpenChatId] = useState<string | null>(null);
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     return (
@@ -473,7 +472,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                         <th className="py-3 px-4">Name</th>
                         <th className="py-3 px-4 hidden sm:table-cell">Category</th>
                         <th className="py-3 px-4 hidden md:table-cell">Size</th>
-                        <th className="py-3 px-4 hidden lg:table-cell">Used in Chat(s)</th>
+                        {showChatUsage && <th className="py-3 px-4 hidden lg:table-cell">Used in Chat(s)</th>}
                         <th className="py-3 px-4 hidden md:table-cell">Date</th>
                         <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
@@ -544,7 +543,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 </td>
 
                                 {/* 4. Chat Link (hidden on <1024px; accessible via 3-dots on smaller screens) */}
-                                <td className="py-3 px-4 hidden lg:table-cell">
+                                {showChatUsage && <td className="py-3 px-4 hidden lg:table-cell">
                                     <div className="relative">
                                         {hasMultipleUsages ? (
                                             <>
@@ -599,7 +598,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                             </div>
                                         )}
                                     </div>
-                                </td>
+                                </td>}
 
                                 {/* 5. Date (hidden on <768px) */}
                                 <td className="py-3 px-4 font-mono text-px-11 text-[var(--text-muted)] hidden md:table-cell">

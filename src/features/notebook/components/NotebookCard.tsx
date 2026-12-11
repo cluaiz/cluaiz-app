@@ -9,13 +9,13 @@ import {
     NotebookItemType,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
-import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
+import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { WorkspacePicker } from './WorkspaceParts';
 import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
 import { Button } from '../../../components/ui/Button';
-import { PAGE_DESCRIPTION_LIMIT } from '../description';
+import { PAGE_DESCRIPTION_LIMIT, PROJECT_DESCRIPTION_LIMIT } from '../description';
 const { Star, BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -32,15 +32,15 @@ function formatDate(timestamp: number): string {
 }
 
 import { updateWorkProject, removeWorkProject } from '../../../store/notebook/workProjects';
-import { useProjectStore } from '../../../store/workspace/useProjectStore';
-import { showPage, useLayoutStore } from '../../../store/ui/useLayoutStore';
-import { useChatProjectsStore } from '../../../store/chat/useChatProjectsStore';
+import { openProjectIde } from '../openProjectIde';
+import type { ProjectMode } from '../projectModes';
 import { toast } from '../../../components/ui/toast';
 import { errorText } from '../disk/diskApi';
 
 interface NotebookCardProps {
     item?: Notebook;
     onOpen?: (item: Notebook) => void;
+    onOpenChats?: (item: Notebook) => void;
     initialEditing?: boolean;
     defaultItemType?: NotebookItemType;
     parentId?: string | null;
@@ -52,21 +52,25 @@ interface NotebookCardProps {
         coverImage?: string;
         itemType: NotebookItemType;
         workspaceId?: string;
+        modes?: ProjectMode[];
     }) => Promise<void>;
     /** The workspace a new project starts in (the open tab) */
     defaultWorkspaceId?: string;
+    defaultMode?: ProjectMode;
     onCancelNew?: () => void;
 }
 
 export const NotebookCard: React.FC<NotebookCardProps> = ({
     item,
     onOpen,
+    onOpenChats,
     initialEditing = false,
     defaultItemType = 'book',
     parentId = null,
     onSaveNew,
     onCancelNew,
     defaultWorkspaceId,
+    defaultMode,
 }) => {
     const isNew = !item;
     const { createItem } = useNotebookStore();
@@ -74,6 +78,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
     const [saving, setSaving] = useState(false);
     const savePending = useRef(false);
     const [isEditing, setIsEditing] = useState(initialEditing || isNew);
+    const [editDescriptionFirst, setEditDescriptionFirst] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -81,6 +86,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
     const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
     const pointRef = useRef<HTMLSpanElement>(null);
     const [editWorkspace, setEditWorkspace] = useState<string | undefined>(item ? item.workspaceId : defaultWorkspaceId);
+    const [editModes, setEditModes] = useState<ProjectMode[]>(item?.modes ?? (defaultMode ? [defaultMode] : []));
     const [pickerAnchor, setPickerAnchor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
     // Pick a default theme on initial mount
@@ -101,6 +107,8 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
     const currentTheme = COVER_THEMES[isEditing ? editThemeKey : (item?.coverTheme || 'aurora')] || COVER_THEMES.aurora;
     const isBook = (isEditing ? editItemType : item?.itemType) === 'book';
+    const descriptionLimit = isBook ? PROJECT_DESCRIPTION_LIMIT : PAGE_DESCRIPTION_LIMIT;
+    const invalidDescription = editDescription.length > descriptionLimit && editDescription !== item?.description;
 
     // Cycle through available cover themes
     const handleCycleTheme = () => {
@@ -125,7 +133,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
     const handleSave = async (e?: React.MouseEvent | React.FormEvent) => {
         if (e) e.stopPropagation();
         if (!editTitle.trim() || savePending.current) return;
-        if (!isBook && editDescription.length > PAGE_DESCRIPTION_LIMIT && editDescription !== item?.description) return;
+        if (invalidDescription) return;
 
         savePending.current = true;
         setSaving(true);
@@ -134,22 +142,24 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                 if (onSaveNew) {
                     await onSaveNew({
                         title: editTitle.trim(),
-                        description: isBook ? '' : editDescription.trim(),
+                        description: editDescription.trim(),
                         icon: editIcon,
                         coverTheme: editThemeKey,
                         coverImage: editCoverImage || undefined,
                         itemType: editItemType,
                         workspaceId: editWorkspace,
+                        ...(isBook && { modes: editModes }),
                     });
                 }
             } else if (item) {
                 await updateWorkProject(item.id, {
                     title: editTitle.trim(),
-                    ...(!isBook && { description: editDescription.trim() }),
+                    description: editDescription === item.description ? item.description : editDescription.trim(),
                     icon: editIcon,
                     coverTheme: editThemeKey,
                     coverImage: editCoverImage || undefined,
                     workspaceId: editWorkspace,
+                    ...(isBook && { modes: editModes }),
                 });
                 setIsEditing(false);
             }
@@ -157,20 +167,23 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
         finally { savePending.current = false; setSaving(false); }
     };
 
+    const startEditing = (focusDescription = false) => {
+        if (!item) return;
+        setEditTitle(item.title);
+        setEditDescription(item.description);
+        setEditIcon(item.icon);
+        setEditThemeKey(item.coverTheme);
+        setEditCoverImage(item.coverImage || null);
+        setEditWorkspace(item.workspaceId);
+        setEditModes(item.modes ?? []);
+        setEditDescriptionFirst(focusDescription);
+        setIsEditing(true);
+    };
+
     const handleCancel = (e?: React.MouseEvent) => {
-        if (e) e.stopPropagation();
-        if (isNew) {
-            if (onCancelNew) onCancelNew();
-        } else if (item) {
-            // Revert changes
-            setEditTitle(item.title);
-            setEditDescription(item.description);
-            setEditIcon(item.icon);
-            setEditThemeKey(item.coverTheme);
-            setEditCoverImage(item.coverImage || null);
-            setEditWorkspace(item.workspaceId);
-            setIsEditing(false);
-        }
+        e?.stopPropagation();
+        if (isNew) onCancelNew?.();
+        else setIsEditing(false);
     };
 
     const handleDelete = (e: React.MouseEvent) => {
@@ -300,68 +313,51 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             floating={true}
                             className="w-56 p-1.5 [&_span]:whitespace-nowrap"
                         >
-                            <button
-                                type="button"
+                            <ActionDropdownItem icon={<ArrowUpRight size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
                                     if (item && onOpen) onOpen(item);
                                 }}
-                                className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center gap-2 cursor-pointer"
                             >
-                                <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                                <span>Open</span>
-                            </button>
+                                Open
+                            </ActionDropdownItem>
 
-                            {item?.path && <button type="button" className="w-full px-3 py-1.5 text-left text-xs rounded-lg hover:bg-[var(--bg-tertiary)]"
-                                onClick={(event) => {
-                                    event.stopPropagation();
+                            {item?.path && (item.modes?.includes('code') ? (
+                                <ActionDropdownItem icon={<AnimatedIcons.Code size={14} />} onClick={() => {
                                     setIsMenuOpen(false);
-                                    void useProjectStore.getState().openEngineProject(item.id).then(() => {
-                                        const layout = useLayoutStore.getState();
-                                        useChatProjectsStore.getState().setProjectPaneOpen(false);
-                                        if (layout.splitPaneWidth === 100) layout.setSplitPaneWidth(50);
-                                        layout.setActiveView('chat');
-                                        showPage();
-                                    }).catch((error) => toast.error(errorText(error)));
-                                }}>Open in IDE</button>}
-                            <button
-                                type="button"
+                                    void openProjectIde(item.id, { reuseProjectChat: true }).catch((error) => toast.error(errorText(error)));
+                                }}>Open with IDE</ActionDropdownItem>
+                            ) : (
+                                <ActionDropdownItem icon={<AnimatedIcons.MessageSquare size={14} />}
+                                    onClick={() => { setIsMenuOpen(false); onOpenChats?.(item); }}>Open chat</ActionDropdownItem>
+                            ))}
+                            <ActionDropdownItem icon={<Edit3 size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
-                                    setIsEditing(true);
+                                    startEditing();
                                 }}
-                                className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center gap-2 cursor-pointer"
                             >
-                                <Edit3 className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                                <span>Edit</span>
-                            </button>
+                                Edit
+                            </ActionDropdownItem>
 
-                            <button
-                                type="button"
+                            <ActionDropdownItem icon={<Star size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
                                     if (item) void updateWorkProject(item.id, { favorite: !item.favorite }).catch((error) => toast.error(errorText(error)));
                                 }}
-                                className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center gap-2 cursor-pointer"
                             >
-                                <Star className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                                <span>{item?.favorite ? 'Remove from favorites' : 'Add to favorites'}</span>
-                            </button>
+                                {item?.favorite ? 'Remove from favorites' : 'Add to favorites'}
+                            </ActionDropdownItem>
 
 
                             <div className="h-[1px] bg-[var(--border-color)] my-1" />
 
-                            <button
-                                type="button"
-                                onClick={handleDelete}
-                                className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
-                            >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>Remove from Work</span>
-                            </button>
+                            <ActionDropdownItem danger icon={<Trash2 size={14} />} onClick={handleDelete}>
+                                Remove from Work
+                            </ActionDropdownItem>
                         </ActionDropdown>
                     </div>
                     </>
@@ -393,7 +389,9 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 <div className="flex items-center gap-1.5">
                     <WorkspacePicker value={isEditing ? editWorkspace : item?.workspaceId} onChange={setEditWorkspace} editing={isEditing}
-                        fallback={isBook ? 'Notebook' : 'Page'} />
+                        modes={isBook ? (isEditing ? editModes : item?.modes) : undefined}
+                        onModesChange={isBook ? setEditModes : undefined} disabled={saving}
+                        fallback={isBook ? 'Project' : 'Page'} />
                 </div>
             </div>
 
@@ -403,7 +401,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     <div>
                         <div className="mb-1">
                             <input
-                                autoFocus
+                                autoFocus={!editDescriptionFirst}
                                 type="text"
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
@@ -411,33 +409,41 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                     if (e.key === 'Enter') handleSave(e);
                                     if (e.key === 'Escape') handleCancel(e as any);
                                 }}
-                                placeholder={isBook ? 'Notebook name...' : 'Page title...'}
+                                placeholder={isBook ? 'Project name...' : 'Page title...'}
                                 className="w-full text-sm font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-transparent border-none outline-none p-0 focus:ring-0 truncate"
                             />
                         </div>
-                        {!isBook && <div>
+                        <div>
                             <textarea
+                                autoFocus={editDescriptionFirst}
                                 value={editDescription}
                                 onChange={(e) => setEditDescription(e.target.value)}
                                 aria-label="Description"
-                                maxLength={PAGE_DESCRIPTION_LIMIT}
+                                maxLength={descriptionLimit}
                                 rows={2}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Escape') handleCancel(e as any);
                                 }}
-                                placeholder="Document notes and technical spec."
+                                placeholder={isBook ? 'Add a description…' : 'Document notes and technical spec.'}
                                 className="w-full text-xs text-[var(--text-muted)] placeholder:text-[var(--text-muted)]/60 bg-transparent border-none outline-none p-0 focus:ring-0 leading-relaxed"
                             />
-                        </div>}
+                        </div>
                     </div>
                 ) : (
                     <div>
                         <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate mb-1">
                             {item?.title}
                         </h3>
-                        <p className="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed">
-                            {isBook ? 'Organized notebook container.' : item?.description || 'Document notes and technical spec.'}
-                        </p>
+                        {isBook && !item?.description.trim() ? (
+                            <button type="button" className="cursor-pointer rounded text-left text-xs leading-relaxed text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-[var(--accent-color)]"
+                                onClick={(event) => { event.stopPropagation(); startEditing(true); }}>
+                                Add a description…
+                            </button>
+                        ) : (
+                            <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                                {item?.description || 'Document notes and technical spec.'}
+                            </p>
+                        )}
                     </div>
                 )}
 
@@ -456,7 +462,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             <button
                                 type="button"
                                 onClick={handleSave}
-                                disabled={saving || !editTitle.trim()}
+                                disabled={saving || !editTitle.trim() || invalidDescription}
                                 className="px-2.5 py-0.5 rounded-md text-px-11 font-bold bg-[var(--accent-color)] text-white hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-1 shadow-sm"
                             >
                                 <Check className="w-3 h-3" />

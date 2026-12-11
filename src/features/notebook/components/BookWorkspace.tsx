@@ -4,6 +4,8 @@ import { Notebook, COVER_THEMES, useNotebookStore } from '../../../store/noteboo
 import { saveWorkFile } from '../../../store/notebook/workFiles';
 import { Button } from '../../../components/ui/Button';
 import { NotebookIcon } from './NotebookIcon';
+import { WorkspacePicker } from './WorkspaceParts';
+import { openWorkRoute, type WorkRoute } from '../workNavigation';
 import { FolderGrid, ItemDialog } from './FolderGrid';
 import { DiskFolder } from '../disk/DiskFolder';
 import { PROJECT_DESCRIPTION_LIMIT } from '../description';
@@ -11,8 +13,14 @@ import { updateWorkProject } from '../../../store/notebook/workProjects';
 import { toast } from '../../../components/ui/toast';
 import { errorText } from '../disk/diskApi';
 import { ProjectAgentPage } from './ProjectAgentPage';
-import { WorkProjectChats } from './WorkProjectChats';
-const { Bot, Edit3 } = AnimatedIcons;
+import { WorkProjectChatContent } from './WorkProjectChats';
+import { useSidebarPanel } from '../../../components/layout/useSidebarPanel';
+import { useLayoutStore } from '../../../store/ui/useLayoutStore';
+import { StorageRulePanel } from '../../settings/ChatStorageSettings';
+import { useProfileAccess } from '../../profile/ProfileAccessState';
+import { isEngineOwner } from '../../../api/engine/profile/profile.api';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
+const { Bot, Edit3, MessageSquare } = AnimatedIcons;
 
 function ProjectDescription({ description, onSave }: { description: string; onSave: (description: string) => Promise<unknown> }) {
     const [isEditingDesc, setIsEditingDesc] = useState(false);
@@ -65,13 +73,14 @@ function ProjectDescription({ description, onSave }: { description: string; onSa
  * like a folder on disk. There are only folders and pages; a page is either written in the editor or an
  * uploaded document (PDF, Word, text, image), whose bytes are kept in IndexedDB (workFiles.ts).
  */
-export const BookWorkspace: React.FC<{ book: Notebook }> = ({ book }) => {
+export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ book, route }) => {
+    const { viewport, setCollapsed } = useSidebarPanel();
     const { getChildren, setCurrentFolderId, setActivePageId, updateItem, createItem } = useNotebookStore();
     const children = getChildren(book.id);
     const theme = COVER_THEMES[book.coverTheme] || COVER_THEMES.aurora;
-    const [agentOpen, setAgentOpen] = useState(false);
-    const [chatsOpen, setChatsOpen] = useState(false);
     const [dialog, setDialog] = useState<{ kind: 'folder' | 'page'; item?: Notebook } | null>(null);
+    const [storageOpen, setStorageOpen] = useState(false);
+    const canManageStorage = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
     const [uploading, setUploading] = useState(0);
     const fileInput = useRef<HTMLInputElement>(null);
 
@@ -98,8 +107,20 @@ export const BookWorkspace: React.FC<{ book: Notebook }> = ({ book }) => {
         if (fileInput.current) fileInput.current.value = '';
     };
 
-    if (agentOpen) {
-        return <ProjectAgentPage projectId={book.id} key={book.agentFolder} path={book.agentFolder} title={book.title} onBack={() => setAgentOpen(false)} />;
+    const goToProject = () => openWorkRoute({ viewId: route.viewId, projectId: book.id });
+    if (route.invalidPath) {
+        return <div role="status" className="space-y-3 p-4 text-sm">
+            <p>This Work link contains an invalid path.</p>
+            <Button size="sm" onClick={goToProject}>Back to project</Button>
+        </div>;
+    }
+    if (route.area === 'agent') {
+        return <ProjectAgentPage key={book.agentFolder} path={book.agentFolder} title={book.title}
+            route={route} onBack={goToProject} />;
+    }
+    if (route.area === 'chats' && route.chatId !== undefined) {
+        return <WorkProjectChatContent key={book.id} projectId={book.id} chatId={route.chatId}
+            root={book.path} projectName={book.title} route={route} />;
     }
 
     const projectHeader = (
@@ -111,18 +132,18 @@ export const BookWorkspace: React.FC<{ book: Notebook }> = ({ book }) => {
                 <h1 className="min-w-0 truncate text-2xl font-bold leading-8 text-[var(--text-primary)] sm:text-3xl">
                     {book.title}
                 </h1>
-                <span className="shrink-0 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-0.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                    {book.parentId === null ? 'Project' : 'Folder'}
-                </span>
+                <WorkspacePicker value={book.parentId === null ? book.workspaceId : undefined}
+                    fallback={book.parentId === null ? 'Project' : 'Folder'} />
             </div>
         </div>
     );
 
     const description = <ProjectDescription description={book.description ?? ''}
         onSave={(value) => updateWorkProject(book.id, { description: value })} />;
+    const studying = route.area === 'study' && Boolean(book.modes?.includes('study'));
 
     return (
-        <div data-work-scroll data-work-project className="flex min-h-0 flex-1 flex-col overflow-clip">
+        <div data-work-scroll data-work-project data-work-file-open={route.file ? '' : undefined} className="flex min-h-0 flex-1 flex-col overflow-clip">
             <div data-work-cover
                 style={!book.coverImage ? theme.coverStyle : undefined}
                 className="relative h-[clamp(6rem,12vw,9.5rem)] w-full shrink-0 overflow-hidden"
@@ -141,15 +162,24 @@ export const BookWorkspace: React.FC<{ book: Notebook }> = ({ book }) => {
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-primary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-primary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-primary)_75%,transparent)_80%,var(--bg-primary)_100%)]" />
                 {book.parentId === null && (
                     <div className="absolute right-3 top-3 z-10 flex gap-2">
-                        <Button size="sm" variant="secondary" onClick={() => setChatsOpen(true)}>Chats</Button>
-                        <Button size="sm" variant="secondary" onClick={() => setAgentOpen(true)} className="gap-1.5">
+                        {book.modes?.includes('study') && <Button size="sm" variant="secondary"
+                            onClick={() => openWorkRoute({ ...route, area: studying ? undefined : 'study' })}>
+                            {studying ? 'All files' : 'Study'}
+                        </Button>}
+                        <Button size="sm" variant="secondary" className="gap-1.5" aria-pressed={route.area === 'chats'} onClick={() => {
+                            openWorkRoute({ ...route, area: 'chats' });
+                            setCollapsed(false);
+                            if (viewport === 'phone') useLayoutStore.getState().setMobilePane('list');
+                        }}><MessageSquare size="sm" aria-hidden="true" /> Chats</Button>
+                        <Button size="sm" variant="secondary" onClick={() => openWorkRoute({ viewId: route.viewId, projectId: book.id, area: 'agent' })} className="gap-1.5">
                             <Bot size="sm" /> Agent
                         </Button>
+                        {canManageStorage && <Button size="sm" variant="secondary" onClick={() => setStorageOpen(true)}>Storage</Button>}
                     </div>
                 )}
             </div>
             <div className="mx-auto w-full px-3 flex min-h-0 flex-1 flex-col">
-                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
             </div>
@@ -157,7 +187,12 @@ export const BookWorkspace: React.FC<{ book: Notebook }> = ({ book }) => {
                     <input ref={fileInput} type="file" multiple hidden onChange={(e) => void upload(e.target.files)}
                         accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,image/*" />
             <ItemDialog value={dialog} onClose={() => setDialog(null)} onSave={save} />
-            {chatsOpen && <WorkProjectChats projectId={book.id} onClose={() => setChatsOpen(false)} />}
+            {canManageStorage && storageOpen && <Dialog open onOpenChange={setStorageOpen}>
+                <DialogContent className="space-y-4 p-5">
+                    <DialogHeader><DialogTitle>Project storage</DialogTitle></DialogHeader>
+                    <StorageRulePanel level="project" id={book.id} />
+                </DialogContent>
+            </Dialog>}
         </div>
     );
 };

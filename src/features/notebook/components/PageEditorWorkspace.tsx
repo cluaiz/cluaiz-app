@@ -12,7 +12,8 @@ import {
     COVER_THEMES,
     DEFAULT_ICONS
 } from '../../../store/notebook/useNotebookStore';
-const { ArrowLeft, Save, Loader2, PanelRightClose, PanelRight, Download, Sparkles, Trash2, Calendar, X, FolderGit2, FileText } = AnimatedIcons;
+import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
+const { ArrowLeft, Save, Loader2, Download, Sparkles, Trash2, Calendar, X, FolderGit2, FileText } = AnimatedIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -234,7 +235,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                     sidebarOpen ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)]' : 'text-[var(--text-muted)]'
                                 )}
                             >
-                                {sidebarOpen ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRight className="w-3.5 h-3.5" />}
+                                <SidebarToggleIcon side="right" open={sidebarOpen} size={14} />
                             </Button>
                         </Tooltip>
                     </div>

@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Icons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
-import { StorageRulePanel } from '../../settings/ChatStorageSettings';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { DiskFolder } from '../disk/DiskFolder';
 import { errorText, listFolder } from '../disk/diskApi';
+import type { WorkRoute } from '../workNavigation';
 
 type FolderState =
     | { status: 'loading' }
     | { status: 'ready'; path: string; name: string }
     | { status: 'unavailable'; message: string };
 
-export function ProjectAgentPage({ path, title, projectId, onBack }: { path?: string; title: string; projectId: string; onBack: () => void }) {
-    const [storageOpen, setStorageOpen] = useState(false);
+export function ProjectAgentPage({ path, title, onBack, route }: { path?: string; title: string; onBack: () => void; route: WorkRoute }) {
     const [folder, setFolder] = useState<FolderState>({ status: 'loading' });
 
     useEffect(() => {
@@ -47,20 +45,13 @@ export function ProjectAgentPage({ path, title, projectId, onBack }: { path?: st
                         <h1 className="text-lg font-bold">Agent</h1>
                         <p className="truncate text-xs text-[var(--text-muted)]">{title}</p>
                     </div>
-                    <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setStorageOpen(true)}>Storage rule</Button>
                 </header>
                 {folder.status === 'ready'
-                    ? <DiskFolder root={folder.path} rootName={folder.name} />
+                    ? <DiskFolder root={folder.path} rootName={folder.name} route={route} />
                     : <p role="status" className="text-sm text-[var(--text-muted)]">
                         {folder.status === 'loading' ? 'Looking for agent files…' : folder.message}
                     </p>}
             </div>
-            {storageOpen && <Dialog open onOpenChange={setStorageOpen}>
-                <DialogContent>
-                    <DialogHeader><DialogTitle>Project storage rule</DialogTitle></DialogHeader>
-                    <StorageRulePanel level="project" id={projectId} />
-                </DialogContent>
-            </Dialog>}
         </section>
     );
 }

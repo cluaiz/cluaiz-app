@@ -122,6 +122,8 @@ export function resolveMediaUrlSync(
     filePath: string = '',
     content: string = ''
 ): string {
+    if (content.startsWith('blob:')) return content;
+    if (content.startsWith('data:')) return fixDataUriMime(content, filePath.split('.').pop()?.toLowerCase());
     const fullPath = resolveDiskPath(rootPath, filePath);
     if (fullPath && mediaUrlCache.has(fullPath)) {
         return mediaUrlCache.get(fullPath)!;
@@ -149,9 +151,6 @@ export function resolveMediaUrlSync(
     }
 
     const ext = filePath.split('.').pop()?.toLowerCase() || '';
-    if (content?.startsWith('data:')) {
-        return fixDataUriMime(content, ext);
-    }
     if (content && (content.startsWith('__BASE64__:') || content.length > 50)) {
         const url = base64ToBlobUrl(content, ext);
         if (fullPath && url) mediaUrlCache.set(fullPath, url);
@@ -172,6 +171,8 @@ export async function resolveMediaUrl(
     filePath: string = '',
     content: string = ''
 ): Promise<string> {
+    if (content.startsWith('blob:')) return content;
+    if (content.startsWith('data:')) return fixDataUriMime(content, filePath.split('.').pop()?.toLowerCase());
     const fullPath = resolveDiskPath(rootPath, filePath);
     const ext = filePath.split('.').pop()?.toLowerCase() || '';
 
@@ -199,13 +200,6 @@ export async function resolveMediaUrl(
             } catch {}
             console.warn('[mediaResolver] convertFileSrc async error:', err);
         }
-    }
-
-    // 3. Existing Data URI: Heal MIME mismatch if any
-    if (content?.startsWith('data:')) {
-        const healed = fixDataUriMime(content, ext);
-        if (fullPath) mediaUrlCache.set(fullPath, healed);
-        return healed;
     }
 
     // 4. Raw Base64 string from memory

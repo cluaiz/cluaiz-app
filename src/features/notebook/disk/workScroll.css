@@ -6,6 +6,10 @@
     margin-block-end: calc(-1 * var(--work-cover-overlap));
 }
 
+[data-work-project][data-work-file-open] > [data-work-cover] {
+    margin-block-end: 0;
+}
+
 [data-work-project] [data-work-details] {
     margin-block-start: var(--work-cover-overlap);
 }

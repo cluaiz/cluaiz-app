@@ -12,6 +12,9 @@ import { updateWorkProject, removeWorkProject } from '../../../store/notebook/wo
 import { toast } from '../../../components/ui/toast';
 import { errorText } from '../disk/diskApi';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
+import { openWorkRoute, readWorkRoute } from '../workNavigation';
+import { ProjectModeBadges, ProjectModeChoices } from './ProjectModes';
+import type { ProjectMode } from '../projectModes';
 
 /**
  * Which workspace dialog is open. It lives here, not in the card or menu that asked for it, so the dialog is drawn
@@ -68,10 +71,10 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
     </div>;
 }
 
-/** A menu of every workspace, with an optional "No workspace" row on top and "New workspace" at the bottom */
-function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNone, onCreated }: {
+/** A menu of every workspace, with an optional "No collection" row on top and "New collection" at the bottom */
+function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNone, onCreated, children }: {
     open: boolean; onClose: () => void; triggerRef: React.RefObject<HTMLButtonElement | null>; list: Workspace[];
-    value?: string; onPick: (id: string | undefined) => void; withNone?: boolean; onCreated?: (id: string) => void;
+    value?: string; onPick: (id: string | undefined) => void; withNone?: boolean; onCreated?: (id: string) => void; children?: React.ReactNode;
 }) {
     const { edit } = useWorkspaceUi();
     const total = useWorkspaceStore((s) => s.workspaces.length);
@@ -79,15 +82,16 @@ function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNon
     return <ActionDropdown isOpen={open} onClose={onClose} triggerRef={triggerRef as React.RefObject<HTMLButtonElement>} floating align="left" className="w-60 max-h-80 overflow-y-auto p-1.5">
         {withNone && <button type="button" onClick={() => { onClose(); onPick(undefined); }}
             className={`${plain} ${value ? 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]' : 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]'}`}>
-            <Icons.LayoutGrid className="h-3.5 w-3.5" /><span className="flex-1">No workspace</span>{!value && <Icons.Check className="h-3.5 w-3.5" />}
+            <Icons.LayoutGrid className="h-3.5 w-3.5" /><span className="flex-1">No collection</span>{!value && <Icons.Check className="h-3.5 w-3.5" />}
         </button>}
         {list.map((ws) => <WorkspaceRow key={ws.id} ws={ws} chosen={ws.id === value} onPick={() => { onClose(); onPick(ws.id); }} onDone={onClose} />)}
         {onCreated && total < MAX_WORKSPACES && <>
             <div className="my-1 h-px bg-[var(--border-color)]/60" />
             <button type="button" onClick={() => { onClose(); edit('new', onCreated); }} className={`${plain} text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]`}>
-                <Icons.Plus className="h-3.5 w-3.5" />New workspace
+                <Icons.Plus className="h-3.5 w-3.5" />New collection
             </button>
         </>}
+        {children}
     </ActionDropdown>;
 }
 
@@ -128,13 +132,13 @@ function EditDialog({ value, onClose, onCreated, onDelete }: {
         <DialogContent className="p-6 max-w-sm bg-[var(--bg-secondary)]">
             <form onSubmit={submit} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
                 <DialogHeader>
-                    <DialogTitle className="text-sm font-bold">{existing ? 'Edit workspace' : 'New workspace'}</DialogTitle>
-                    <p className="text-xs text-[var(--text-muted)]">A short name such as Office or Research. Each workspace holds its own projects.</p>
+                    <DialogTitle className="text-sm font-bold">{existing ? 'Edit collection' : 'New collection'}</DialogTitle>
+                    <p className="text-xs text-[var(--text-muted)]">A short name such as Office or Research. Collections organize related projects.</p>
                 </DialogHeader>
                 <div className="flex items-center gap-3">
                     <ProjectIconPicker value={icon} onChange={setIcon} size="md" />
-                    <Input autoFocus required aria-label="Workspace name" value={name} maxLength={WORKSPACE_NAME_MAX}
-                        onChange={(e) => setName(e.target.value)} placeholder="Workspace name" />
+                    <Input autoFocus required aria-label="Collection name" value={name} maxLength={WORKSPACE_NAME_MAX}
+                        onChange={(e) => setName(e.target.value)} placeholder="Collection name" />
                 </div>
                 <p className="mt-1.5 text-right text-px-11 tabular-nums text-[var(--text-muted)]">{name.length}/{WORKSPACE_NAME_MAX}</p>
                 <DialogFooter className="mt-4 flex items-center gap-2">
@@ -168,6 +172,7 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
                 else await updateWorkProject(project.id, { workspaceId: target === 'none' ? undefined : target });
             }
             await removeWorkspace(ws.id);
+            if (readWorkRoute(window.location.search).viewId === ws.id) openWorkRoute({ viewId: 'all' });
             onClose();
         } catch (error) { toast.error(errorText(error)); }
     };
@@ -185,19 +190,19 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
             <DialogHeader>
                 <DialogTitle className="text-sm font-bold">Delete “{ws.name}”?</DialogTitle>
                 <p className="text-xs text-[var(--text-muted)]">
-                    {projects.length === 0 ? 'This workspace is empty.' : `This workspace has ${projects.length} project${projects.length > 1 ? 's' : ''}. Choose what happens to ${projects.length > 1 ? 'them' : 'it'}.`}
+                    {projects.length === 0 ? 'This collection is empty.' : `This collection has ${projects.length} project${projects.length > 1 ? 's' : ''}. Choose what happens to ${projects.length > 1 ? 'them' : 'it'}.`}
                 </p>
             </DialogHeader>
             {projects.length > 0 && <div className="space-y-2">
-                {option('move', 'Move the projects', 'They stay, in the workspace you choose.')}
+                {option('move', 'Move the projects', 'They stay, in the collection you choose.')}
                 {mode === 'move' && <CustomDropdown className="w-full" value={target} onChange={setTarget}
-                    options={[{ value: 'none', label: 'No workspace' }, ...others.map((item) => ({ value: item.id, label: item.name }))]} />}
+                    options={[{ value: 'none', label: 'No collection' }, ...others.map((item) => ({ value: item.id, label: item.name }))]} />}
                 {option('delete', 'Remove the projects from Work', projects.length > 1 ? `All ${projects.length} projects are removed from Work. Files stay on disk.` : 'The project is removed from Work. Files stay on disk.')}
             </div>}
             <DialogFooter className="mt-5 flex items-center justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
                 <Button type="button" variant={mode === 'delete' && projects.length > 0 ? 'destructive' : 'default'} onClick={confirm}>
-                    {projects.length === 0 ? 'Delete' : mode === 'delete' ? `Delete workspace and ${projects.length}` : 'Move and delete'}
+                    {projects.length === 0 ? 'Delete' : mode === 'delete' ? `Delete collection and ${projects.length}` : 'Move and delete'}
                 </Button>
             </DialogFooter>
         </DialogContent>
@@ -206,24 +211,34 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
 
 /**
  * The workspace a project belongs to, shown on its card. While editing it opens the workspace menu: every
- * workspace, "No workspace", and "New workspace", which makes one and files the project in it.
+ * workspace, "No collection", and "New collection", which makes one and files the project in it.
  */
-export function WorkspacePicker({ value, onChange, editing, fallback }: {
-    value?: string; onChange: (id: string | undefined) => void; editing: boolean; fallback: string;
+export function WorkspacePicker({ value, onChange, editing = false, fallback, modes, onModesChange, disabled }: {
+    value?: string; onChange?: (id: string | undefined) => void; editing?: boolean; fallback: string;
+    modes?: readonly ProjectMode[]; onModesChange?: (modes: ProjectMode[]) => void; disabled?: boolean;
 }) {
     const workspaces = useWorkspaceStore((s) => s.workspaces);
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
     const current = workspaces.find((ws) => ws.id === value);
-    const badge = `inline-flex items-center gap-1 text-px-10 font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]`;
-    const label = <>{current && <ProjectIcon name={current.icon} className="h-3 w-3" size={12} />}<span className="max-w-[120px] truncate">{current?.name ?? fallback}</span></>;
-    if (!editing) return <span className={badge}>{label}</span>;
-    return <>
-        <button ref={trigger} type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
-            className={`${badge} cursor-pointer hover:text-[var(--text-primary)]`} title="Choose a workspace">
+    const badge = `inline-flex shrink-0 items-center gap-1 text-px-10 font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]`;
+    const label = <>{current && <ProjectIcon name={current.icon} className="h-3 w-3 shrink-0" size={12} />}<span className="max-w-[120px] truncate">{current?.name ?? fallback}</span></>;
+    const staticBadge = <span className={badge}>{label}</span>;
+    if (!editing || !onChange) return modes?.length
+        ? <ProjectModeBadges modes={modes} leading={current ? staticBadge : undefined} badgeClass={badge} />
+        : staticBadge;
+    const picker = <>
+        <button ref={trigger} type="button" aria-expanded={open} disabled={disabled} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
+            className={`${badge} cursor-pointer hover:text-[var(--text-primary)]`} title={onModesChange ? 'Choose collection and modes' : 'Choose a collection'}>
             {label}<Icons.ChevronDown className="h-3 w-3" />
         </button>
         <WorkspaceMenu open={open} onClose={() => setOpen(false)} triggerRef={trigger} list={workspaces} value={value}
-            onPick={onChange} withNone onCreated={(id) => onChange(id)} />
+            onPick={onChange} withNone onCreated={(id) => onChange(id)}>
+            {modes && onModesChange && <fieldset className="mt-1 border-t border-[var(--border-color)]/60 pt-1" aria-label="Modes">
+                <div className="px-2 pb-1 pt-1 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Modes</div>
+                <ProjectModeChoices modes={modes} onChange={onModesChange} disabled={disabled} />
+            </fieldset>}
+        </WorkspaceMenu>
     </>;
+    return modes?.length ? <ProjectModeBadges modes={modes} leading={picker} badgeClass={badge} /> : picker;
 }

@@ -1,0 +1,66 @@
+import { useSyncExternalStore } from 'react';
+import { WORK_PATH, WORK_QUERY_PARAMS, WORK_URL_EVENT } from '../../core/router';
+
+const [VIEW, PROJECT, AREA, FOLDER, FILE] = WORK_QUERY_PARAMS;
+
+export interface WorkRoute {
+    viewId: string;
+    projectId?: string;
+    area?: 'agent' | 'chats' | 'study';
+    trail: string[];
+    file?: string;
+    chatId?: string | null;
+    invalidPath?: boolean;
+}
+
+function validSegment(segment: string): boolean {
+    return Boolean(segment && segment !== '.' && segment !== '..' && !/[\\/\u0000]/.test(segment) &&
+        !/^[a-z]:/i.test(segment));
+}
+
+export function readWorkRoute(search: string): WorkRoute {
+    const params = new URLSearchParams(search);
+    const viewId = params.get(VIEW) || 'all';
+    const projectId = params.get(PROJECT) || undefined;
+    if (!projectId) return { viewId, trail: [] };
+    const area = params.get(AREA);
+    const trail = params.getAll(FOLDER);
+    const file = params.get(FILE) ?? undefined;
+    return {
+        viewId, projectId, trail, file,
+        ...(area === 'chats' && params.has('c') ? { chatId: params.get('c') || null } : {}),
+        area: area === 'agent' || area === 'chats' || area === 'study' ? area : undefined,
+        invalidPath: trail.some((segment) => !validSegment(segment)) || (file !== undefined && !validSegment(file)),
+    };
+}
+
+export function openWorkRoute(route: Partial<WorkRoute> & Pick<WorkRoute, 'viewId'>): void {
+    const params = new URLSearchParams();
+    if (route.viewId !== 'all') params.set(VIEW, route.viewId);
+    if (route.projectId) {
+        params.set(PROJECT, route.projectId);
+        if (route.area) params.set(AREA, route.area);
+        if (route.area === 'chats' && route.chatId !== undefined) params.set('c', route.chatId ?? '');
+        for (const folder of route.trail ?? []) params.append(FOLDER, folder);
+        if (route.file) params.set(FILE, route.file);
+    }
+    const url = params.size ? `${WORK_PATH}?${params}` : WORK_PATH;
+    if (url === window.location.pathname + window.location.search + window.location.hash) return;
+    window.history.pushState({ view: 'notebook' }, '', url);
+    window.dispatchEvent(new Event(WORK_URL_EVENT));
+}
+
+function subscribe(sync: () => void): () => void {
+    window.addEventListener('popstate', sync);
+    window.addEventListener(WORK_URL_EVENT, sync);
+    return () => {
+        window.removeEventListener('popstate', sync);
+        window.removeEventListener(WORK_URL_EVENT, sync);
+    };
+}
+
+const currentSearch = () => window.location.search;
+
+export function useWorkRoute(): WorkRoute {
+    return readWorkRoute(useSyncExternalStore(subscribe, currentSearch, () => ''));
+}

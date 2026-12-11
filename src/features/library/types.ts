@@ -22,4 +22,5 @@ export interface LibraryAsset {
     latestTimestamp: number;
     /** Still in the chat input, not sent yet: only then may the preview offer a Code view */
     staged?: boolean;
+    reference?: { path: string; isFolder: boolean };
 }

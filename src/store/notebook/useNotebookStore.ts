@@ -121,6 +121,7 @@ export interface Notebook {
     chatSessionIds: string[];
     /** The Work workspace this root item belongs to; none means it shows only under All */
     workspaceId?: string;
+    modes?: import('../../features/notebook/projectModes').ProjectMode[];
     /** A project that is a real folder on disk: its absolute path (read and written through the Engine's fs.*) */
     path?: string;
     agentFolder?: string;
@@ -505,11 +506,8 @@ export const useNotebookStore = create<NotebookStore>()(
             },
 
             createItemChat: async (itemId: string) => {
-                const item = get().notebooks[itemId];
-                const title = item ? `${item.icon || '📘'} ${item.title}` : 'Notebook Chat';
-
                 // 1. Create new chat session in useChatStore
-                const sessionId = useChatStore.getState().createNewSession(title);
+                const sessionId = await useChatStore.getState().createNewSession();
 
                 // 2. Bind chat to item
                 get().bindChatSessionToItem(itemId, sessionId);

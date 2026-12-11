@@ -3,10 +3,50 @@
 Work reads project records and groups from the connected Engine. New creates
 a dedicated folder. Workspace links a selected folder, and Open in IDE uses
 the same project ID. Chats lists the Engine sessions for the open project.
+Starting a chat from Work opens a draft under that project until the first send.
+The Engine owner can open Storage from the project header and select its
+primary chat store. Choosing the default clears the project override.
+The project header's Chats button opens the shared Chats sidebar with a project
+filter. The same chat cards, search, filters and actions work in that scope.
+Selecting a chat updates the Work URL and opens its conversation beside the
+list. Back restores the project and Work navigation.
+Chats in a folder-backed project show Project files beside the conversation
+when there is room. Use the divider to resize or swap sides. The files button
+opens the pane on a narrow screen. Open a file to read or edit it, or drag a
+file or folder into chat to add its path. The file menu also offers Add to chat.
+Chat tool results refresh the mounted file list and clean file previews.
+The text editor keeps unsaved edits when the file still exists after a refresh.
 Browser storage holds presentation preferences such as layout and sort order.
+In the folder preview, a closed folder's arrow nudges right on hover. Opening
+the folder turns the arrow down to show that its contents are expanded.
 
-Open Details and clear the item selection to read or edit the project
-description. The inline editor grows with the text and accepts up to 180
+Work URLs use `/work` and restore the selected view, Engine project, open
+folder or file, and Agent, Chats, or Study when present. Old `/notebook`
+links open the same destination under `/work`. Folder and file names are relative to the
+project or Agent root. Opening a link requires access to that project on the
+connected Engine. Browser Back and Forward replay Work navigation.
+
+In card Edit and Create, the collection dropdown also lets users choose Code,
+Tasks, Artifacts, and Study in any combination. Modes and collection are saved
+together by the card's Save or Create button in the Engine project metadata.
+Cards show up to two badges at the top. With more labels, the second slot
+shows the remaining count. Hover or activate that badge to see the hidden modes.
+The built-in Modes sidebar entries filter projects independently of Collections.
+Creating or linking a project in a mode selects that mode by default.
+The card menu offers Open with IDE for projects with Code enabled and Open
+chat for other projects. Work sidebar icons and emoji animate once when the
+pointer enters their row, subject to the App's Reduce motion setting.
+Study shows folders, notes, PDFs, and images. New note writes a Markdown file to
+the current folder. Notes open in Markdown preview and can be edited and saved
+through the existing file API. All files returns to the full folder browser.
+When Code is enabled, Project chats can open an existing chat or start a new
+one alongside the IDE for the same project. Opening a regular chat hides the
+IDE. Tasks and Artifacts can be assigned to projects for organization.
+
+An empty project card shows Add a description beneath the name. Clicking it
+opens the card editor and focuses the description. Read or edit saved
+descriptions on the card or in the Details pane
+with the item selection cleared. The project description accepts up to 180
 characters. Existing longer descriptions stay intact until the user saves
 an edit.
 
@@ -28,7 +68,9 @@ enabled, click selects an item. Clicking outside the items and Details clears
 the selection and restores the folder overview. Clicking the selected item again, double-click,
 or Enter opens it. On desktop, the panel stays at the top of the scrolling
 file area. Its top edge meets the bottom of the full-width project cover.
-The badge follows the project name. Details has its own
+The badge follows the project name and uses the same Engine group name and
+icon as the project card. Projects without a group show the Project badge.
+Details has its own
 scroll area with a hidden scrollbar, and its file tree uses the IDE type icons.
 With Details open, the project frame clips overflow and the file scrollbar
 uses the height left under the cover and heading.
@@ -69,3 +111,4 @@ in the browser. The View button uses the icon for the selected layout.
 | Pending | Dependency |
 | --- | --- |
 | Rich Markdown editing and DOCX preview for disk files | Work editor and preview integration |
+| Tasks and Artifacts work surfaces | Task records and artifact editing and publishing |
