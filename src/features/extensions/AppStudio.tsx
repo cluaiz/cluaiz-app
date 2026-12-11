@@ -8,24 +8,7 @@ import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
 
 const DeveloperPreview = lazy(() => import('./DeveloperExtensionWorkspace'));
-const Showcase = lazy(async () => {
-    const [stage, directory] = await Promise.all([
-        import('../../components/ComponentShowcase'),
-        import('../../components/showcase/ShowcaseDirectory'),
-    ]);
-    return { default: function StudioShowcase() {
-        return <div className="flex h-full min-h-0 flex-col lg:flex-row">
-            <details className="shrink-0 border-b border-[var(--border-color)] lg:hidden">
-                <summary className="cursor-pointer px-4 py-2 text-sm">Components</summary>
-                <div className="h-64"><directory.ShowcaseDirectory /></div>
-            </details>
-            <div className="hidden w-64 shrink-0 border-r border-[var(--border-color)] lg:block">
-                <directory.ShowcaseDirectory />
-            </div>
-            <div className="min-w-0 flex-1"><stage.ComponentShowcase /></div>
-        </div>;
-    } };
-});
+const Showcase = lazy(() => import('../../components/ComponentShowcase').then((m) => ({ default: m.ComponentShowcase })));
 const panels = [
     { id: 'build', label: 'Build' },
     { id: 'sdk', label: 'UI SDK' },
