@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { toCssPx, useAppZoom } from '../../core/appZoom';
+import { toCssPx } from '../../../packages/sdk/src/utils/toCssPx';
+import { useZoom } from '../../../packages/sdk/src/hooks/useZoom';
 
 export interface TooltipProps {
     children: React.ReactNode;
@@ -21,7 +22,7 @@ interface CoordsState {
 
 export function Tooltip({ children, title, subtitle, disabled = false, position = 'top', className = '' }: TooltipProps) {
     const [isVisible, setIsVisible] = useState(false);
-    const { changeCount } = useAppZoom();
+    const zoom = useZoom();
     const triggerRef = useRef<HTMLElement>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
     const [coords, setCoords] = useState<CoordsState>({
@@ -112,7 +113,7 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
                 window.removeEventListener('resize', updateCoords);
             };
         }
-    }, [isVisible, updateCoords, changeCount]);
+    }, [isVisible, updateCoords, zoom]);
 
     return (
         <span
