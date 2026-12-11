@@ -126,6 +126,12 @@
   --bubble-max-w-md: 85%;
   --bubble-max-w-lg: 75%;
   --chat-error-color: var(--color-red-400, oklch(70.4% 0.191 22.216));
+
+  /* Chat message column. Source: max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl on the message column in
+     src/features/chat/components/ChatWorkspace.tsx (Tailwind 42rem, 48rem, 56rem). */
+  --chat-column-w-sm: 42rem;
+  --chat-column-w-md: 48rem;
+  --chat-column-w-lg: 56rem;
 }
 
 /* Settings > Theme > Reduce motion: ThemeProvider toggles this class on <html>. */
@@ -784,6 +790,70 @@
 }
 .ui-bubble-system .ui-bubble-content { font-size: inherit; text-align: center; }
 .ui-bubble-system .ui-bubble-waiting { padding: 0; }
+
+/* Chat MessageList (packages/sdk/src/patterns/chat/MessageList.tsx). Copied from the App's chat viewport in
+   src/features/chat/components/ChatWorkspace.tsx: page colour, p-4 (px-14 from a 56rem wide chat), a
+   centred column with gap-4, pb-6 plus the h-6 bottom spacer, and a short top fade. The root is the "chat"
+   container that the message and column widths query, like the App's @container/chat. The jump button copies ChatScrollToBottomButton
+   (src/features/chat/components/ChatPrivateBanner.tsx): round, bg-tertiary, border, popup shadow. */
+.ui-msglist {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  container: chat / inline-size;
+  background-color: var(--bg-primary);
+}
+.ui-msglist::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: var(--space-6);
+  background: linear-gradient(to bottom, var(--bg-primary), transparent);
+  pointer-events: none;
+}
+
+.ui-msglist-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  font-family: var(--font-family, inherit);
+  line-height: 1.625;
+  outline: none;
+}
+.ui-msglist-viewport:focus-visible { box-shadow: inset 0 0 0 var(--focus-ring-w) var(--focus-ring-color); }
+@container chat (min-width: 56rem) { .ui-msglist-viewport { padding-inline: calc(var(--space-unit) * 14); } }
+
+.ui-msglist-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--chat-column-w-sm);
+  margin: 0 auto;
+  padding-bottom: calc(var(--space-6) * 2);
+}
+@container chat (min-width: 56rem) { .ui-msglist-column { max-width: var(--chat-column-w-md); } }
+@container chat (min-width: 80rem) { .ui-msglist-column { max-width: var(--chat-column-w-lg); } }
+.ui-msglist-column-empty { min-height: 100%; justify-content: center; padding-bottom: 0; }
+
+.ui-icon-btn.ui-msglist-jump {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-3);
+  z-index: var(--z-dropdown);
+  border: var(--border-w-1) var(--border-style, solid) var(--border-color);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-overlay);
+}
+.ui-icon-btn.ui-msglist-jump:hover { background-color: var(--bg-secondary); color: var(--text-primary); }
 
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);

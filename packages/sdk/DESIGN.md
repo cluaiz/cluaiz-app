@@ -56,6 +56,7 @@ component onto tokens does not change how it looks.
 | Divider | `--divider-line-w` | 1.5px | fixed | Line of the ResizableDivider between split panes |
 | App frame | `--right-panel-w` | 20rem | fixed | Width of the AppFrame right panel (the App's right panel) |
 | Chat message | `--bubble-max-w-sm`, `--bubble-max-w-md`, `--bubble-max-w-lg`, `--chat-error-color` | 92%, 85%, 75%, Tailwind red-400 | fixed | Widest user message in a narrow, medium (32rem) and wide (42rem) chat; colour of the chat error mark and of a failed user message's border |
+| Chat column | `--chat-column-w-sm`, `--chat-column-w-md`, `--chat-column-w-lg` | 42rem, 48rem, 56rem | fixed | Widest message column of the MessageList in a narrow, wide (56rem) and very wide (80rem) chat |
 
 ## Using the tokens
 
