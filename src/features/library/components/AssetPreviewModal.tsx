@@ -11,6 +11,7 @@ import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/pr
 import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { toast } from '../../../components/ui/toast';
+import { Button } from '../../../../packages/sdk/src/ui';
 import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
 import { X, ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '../../../../packages/sdk/src/icons/animated/named';
 
@@ -215,19 +216,19 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                         {resolvedContent && (
                             <Tooltip title="Copy Code" position="bottom">
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={handleCopy}
                                     className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                                 >
                                     {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                                </button>
+                                </Button>
                             </Tooltip>
                         )}
 
                         {CODE_WORKSPACE_ENABLED && !asset.reference && (
                         <Tooltip title="Open in Workspace Editor" position="bottom">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => {
                                     onOpenInWorkspace({
@@ -240,30 +241,30 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             >
                                 <ExternalLink className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Workspace</span>
-                            </button>
+                            </Button>
                         </Tooltip>
                         )}
 
                         {/* No download button: the file is already on this computer (owner, 2026-11-27) */}
 
                         <Tooltip title={expanded ? 'Restore preview size' : 'Expand preview'} position="bottom">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 aria-label={expanded ? 'Restore preview size' : 'Expand preview'}
                                 onClick={() => setExpanded(isExpanded => !isExpanded)}
                                 className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                             >
                                 {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-                            </button>
+                            </Button>
                         </Tooltip>
-                        <button
+                        <Button variant="bare"
                             type="button"
                             aria-label="Close preview"
                             onClick={onClose}
                             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer ml-1"
                         >
                             <X className="w-4 h-4" />
-                        </button>
+                        </Button>
                     </div>
                 </header>
 
@@ -314,7 +315,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                 <span>Referenced in:</span>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {asset.usages.map((u, uIdx) => (
-                                        <button
+                                        <Button variant="bare"
                                             key={`${u.sessionId}_${uIdx}`}
                                             type="button"
                                             onClick={() => {
@@ -327,7 +328,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                             <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
                                             <span className="truncate max-w-[140px]">{u.sessionTitle}</span>
                                             <ArrowUpRight className="w-3 h-3 opacity-50" />
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             </>
