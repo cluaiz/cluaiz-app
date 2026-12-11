@@ -1,0 +1,96 @@
+import { useCallback, useState } from 'react';
+import { chatRecordsApi, type SessionHeader, type SessionSharing } from '../../api/engine/chat/chatHistory.api';
+import { Icons } from '../../components/animate-ui/icons';
+import { Button } from '../../components/ui/Button';
+import { Badge } from '../../components/ui/Badge';
+import { Card } from '../../components/ui/Card';
+import { useIconHover } from '@animateicons/react';
+import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { navigateTo, pushChatRoute } from '../../core/router';
+import { useChatStore } from '../../store/chat/useChatStore';
+import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
+import { useProfileQuery } from './useProfileQuery';
+
+const pageSize = 25;
+const accessLabels: Record<SessionSharing, string> = { org: 'Organization', members: 'Selected members', owner: 'Owner and admins' };
+
+export function ProfileChats({ orgId, orgName, userId, isPersonal, canManage, readOnly, busy, run, onNewChat }: {
+    orgId: string;
+    orgName: string;
+    userId: string;
+    isPersonal: boolean;
+    canManage: boolean;
+    readOnly: boolean;
+    busy: boolean;
+    run: (action: () => Promise<void>) => void;
+    onNewChat: (orgId: string) => void;
+}) {
+    const [visible, setVisible] = useState(pageSize);
+    const [revision, setRevision] = useState(0);
+    const [share, setShare] = useState<{ session: SessionHeader; next: 'org' | 'owner' }>();
+    const { ref: newChatIcon, triggerProps } = useIconHover();
+    const read = useCallback((signal: AbortSignal) => chatRecordsApi.list(undefined, orgId, signal), [orgId]);
+    const { data, error } = useProfileQuery(read, revision);
+    const chats = data?.sessions.filter(session => (!session.kind || session.kind === 'chat') && session.last_seq > 0);
+    const refresh = () => setRevision(current => current + 1);
+
+    return (
+        <section className="space-y-4" aria-label="Organization chats">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 className="text-xl font-bold">Chats</h2>
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">Saved AI conversations in {orgName}.</p>
+                </div>
+                <div className="flex gap-2">
+                    <Button variant="outline" onClick={refresh} disabled={busy}>Refresh</Button>
+                    {!readOnly && <Button onClick={() => onNewChat(orgId)} disabled={busy} {...triggerProps}>
+                        <Icons.MessageSquarePlus ref={newChatIcon} size={16} /> New chat
+                    </Button>}
+                </div>
+            </div>
+            {error ? <p role="alert">Could not load chats. {error}</p> : !data ? (
+                <p role="status">Loading chats…</p>
+            ) : (
+                <>
+                    <Card className="divide-y divide-[var(--border-color)]">
+                        {!chats?.length && <p className="p-5 text-sm text-[var(--text-secondary)]">No saved chats yet.</p>}
+                        {chats?.slice(0, visible).map(session => (
+                            <div key={session.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
+                                <Button variant="ghost" className="min-w-0 flex-1" disabled={busy} onClick={() => run(async () => {
+                                    await useChatStore.getState().openSavedSession(session.id);
+                                    if (useLayoutStore.getState().activeView !== 'profile' || useChatStore.getState().activeSessionId !== session.id) return;
+                                    navigateTo({ view: 'chat' });
+                                    pushChatRoute(session.id, true);
+                                    showPage();
+                                })}>
+                                    <span className="mr-auto truncate" dir="auto">{session.title || 'Untitled chat'}</span>
+                                </Button>
+                                {!isPersonal && <Badge variant="outline">{accessLabels[session.share ?? 'owner']}</Badge>}
+                                {!readOnly && !isPersonal && (session.owner === userId || canManage) && (
+                                    <Button variant="outline" size="sm" disabled={busy}
+                                        onClick={() => setShare({ session, next: session.share === 'org' ? 'owner' : 'org' })}>
+                                        {session.share === 'org' ? 'Restrict access' : 'Share with organization'}
+                                    </Button>
+                                )}
+                            </div>
+                        ))}
+                    </Card>
+                    {chats && visible < chats.length && <div className="flex justify-end">
+                        <Button variant="outline" disabled={busy} onClick={() => setVisible(value => value + pageSize)}>Show more chats</Button>
+                    </div>}
+                </>
+            )}
+            {share && (
+                <ConfirmationModal open title={share.next === 'org' ? 'Share chat with organization' : 'Restrict chat access'}
+                    message={share.next === 'org'
+                        ? `Everyone in ${orgName} will be able to open this conversation, including its messages and attachments.`
+                        : 'Only the chat owner and organization admins will be able to open this conversation.'}
+                    confirmText={share.next === 'org' ? 'Share chat' : 'Restrict access'} onCancel={() => setShare(undefined)}
+                    onConfirm={() => {
+                        setShare(undefined);
+                        run(async () => { await chatRecordsApi.setSharing(share.session.id, share.next); refresh(); });
+                    }} />
+            )}
+        </section>
+    );
+}
