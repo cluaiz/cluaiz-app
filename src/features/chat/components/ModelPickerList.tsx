@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button, Input } from '../../../../packages/sdk/src/ui';
 
 export interface PickerLocalModel { id: string; label: string; entry?: ModelRegistryEntry }
 export interface PickerCloudModel { model: string; id: string; provider: string }
@@ -76,8 +76,8 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
                 {tabButton('cloud', 'Cloud', cloud.length, Cloud)}
             </div>
             {(tab === 'local' ? local.length : cloud.length) > 6 && (
-                <input autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
-                    className="mx-1 mb-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />
+                <Input variant="bare" wrapperClassName="!w-auto mx-1 mb-1" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
+                    className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />
             )}
             {tab === 'local' ? <>
                 {localNotice}

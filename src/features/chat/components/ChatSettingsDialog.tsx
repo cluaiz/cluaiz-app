@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Brain, RotateCcw, Settings2, SlidersHorizontal, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
+import { Input, TextArea } from '../../../../packages/sdk/src/ui';
 import { Slider } from '../../../components/ui/Slider';
 import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
 import { AccordionGroup } from '../../../components/ui/Accordion';
@@ -81,7 +82,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                 <p className="text-xs text-[var(--text-muted)]">{chatId ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.</p>
                 <label className="block space-y-1">
                     <span className="text-sm font-semibold text-[var(--text-primary)]">Instructions</span>
-                    <textarea value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
+                    <TextArea variant="bare" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
                         onChange={event => update(chatId, { systemPrompt: event.target.value })}
                         className="ui-input w-full resize-y py-2 text-sm" />
                 </label>
@@ -100,7 +101,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                         onChange={next => thinking.chooseEffort(Math.round(next))} />
                     <label className="block space-y-1">
                         <span className="text-xs font-semibold text-[var(--text-primary)]">When thinking runs out, write</span>
-                        <input value={thinking.budgetMessage} placeholder="For example: I have to answer now."
+                        <Input variant="bare" value={thinking.budgetMessage} placeholder="For example: I have to answer now."
                             onChange={event => thinking.setBudgetMessage(event.target.value)} onBlur={thinking.saveBudgetMessage}
                             className="ui-input h-9 w-full text-sm" />
                     </label>

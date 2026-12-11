@@ -5,7 +5,7 @@ import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropd
 import { CalendarDropdown, type DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
 import type { ChatMessage } from '../../../store/chat/types';
 import { messageKinds, type MessageKind } from '../utils/chatExport';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button, Input } from '../../../../packages/sdk/src/ui';
 
 const KINDS: { id: MessageKind; label: string; icon: typeof ImageIcon }[] = [
     { id: 'image', label: 'Images', icon: ImageIcon }, { id: 'document', label: 'Documents', icon: FileText },
@@ -85,7 +85,7 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
         <div className="relative flex w-48 items-center gap-2 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 themed-border transition-all duration-200 focus-within:border-[var(--accent-color)] @lg/chat:w-72"
             style={{ borderStyle: 'var(--border-style)' }}>
             <Icons.Search className="w-4 h-4 shrink-0 text-[var(--text-muted)]" size={16} />
-            <input autoFocus type="text" value={words} onChange={event => setWords(event.target.value)} placeholder="Search this chat..."
+            <Input variant="bare" wrapperClassName="min-w-0" autoFocus type="text" value={words} onChange={event => setWords(event.target.value)} placeholder="Search this chat..."
                 onKeyDown={event => { if (event.key === 'Escape') { clear(); onClose(); } }}
                 className="w-full min-w-0 border-0 bg-transparent text-xs font-medium text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
             {active && <span className="shrink-0 text-px-10 text-[var(--text-muted)]">{shown.length}</span>}

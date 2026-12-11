@@ -3,6 +3,7 @@ import { Brain, Pin, RefreshCw, X } from '../../../../packages/sdk/src/icons/ani
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { TextArea } from '../../../../packages/sdk/src/ui';
 import { Badge } from '../../../components/ui/Badge';
 import { AlertBanner } from '../../../components/ui/AlertBanner';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '../../../components/ui/dropdown/CustomDropdown';
@@ -71,7 +72,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                             if (writable && bytes > 0 && bytes <= NOTE_TEXT_MAX_BYTES && await memory.create({ text: draft, scope })) setDraft('');
                         }}>
                             <label className="block text-xs font-semibold" htmlFor={titleId + '-text'}>Add a fact or preference</label>
-                            <textarea id={titleId + '-text'} aria-label="Memory note text" value={draft} onChange={event => setDraft(event.target.value)} disabled={!writable}
+                            <TextArea variant="bare" id={titleId + '-text'} aria-label="Memory note text" value={draft} onChange={event => setDraft(event.target.value)} disabled={!writable}
                                 rows={3} className="ui-input !h-24 min-h-24 w-full resize-y" placeholder="What should be remembered?" />
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div role="group" aria-label="New memory scope"><CustomDropdown floating value={scope} onChange={value => setScope(value as NoteScope)} disabled={!writable}

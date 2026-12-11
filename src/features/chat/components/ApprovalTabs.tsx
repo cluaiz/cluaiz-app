@@ -4,7 +4,7 @@ import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
 import { AttachedTab } from '../../../components/ui/AttachedTab';
 import { decideChatApproval, messageApprovals, type ChatApproval } from '../approvals';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button, Input } from '../../../../packages/sdk/src/ui';
 // CheckIcon is the Lucide-drawn check (the Lottie Check starts empty and only draws on hover)
 
 /** The calls of the open chat that wait for the user's yes or no. */
@@ -57,7 +57,8 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
                                 </pre>
                             )}
                             {showReason && (
-                                <input
+                                <Input
+                                    variant="bare"
                                     type="text"
                                     value={reason}
                                     onChange={e => setReason(e.target.value)}
