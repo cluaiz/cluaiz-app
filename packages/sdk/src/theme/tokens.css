@@ -1042,6 +1042,37 @@
   }
 }
 
+/* Input and TextArea variant="bare" (packages/sdk/src/ui/input/Input.tsx, textarea/TextArea.tsx). No
+   .ui-input class, so none of its border, background, padding or height apply; callers style the field
+   with plain classes. Only the focus ring and the disabled look stay. Kept in @layer components so
+   Tailwind utilities (@layer utilities) on the same field win. */
+@layer components {
+  .ui-input-bare,
+  .ui-textarea-bare {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    box-shadow: none;
+  }
+  .ui-textarea-bare { display: block; resize: vertical; }
+  .ui-textarea-bare.ui-textarea-auto { resize: none; }
+  .ui-input-bare:focus-visible,
+  .ui-textarea-bare:focus-visible {
+    outline: var(--focus-ring-w) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-w);
+  }
+  .ui-input-bare:disabled,
+  .ui-textarea-bare:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
 /* SegmentedControl (packages/sdk/src/ui/segmented-control/SegmentedControl.tsx). Copied from the App's
    GGUF / ONNX switch in src/features/settings/InferenceSettings.tsx: track `flex gap-2 p-1 rounded-xl
    border bg-[var(--bg-secondary)]/80`, item `px-4 py-1.5 rounded-lg text-xs font-bold`, active item

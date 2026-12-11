@@ -6,6 +6,11 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
     rightElement?: React.ReactNode;
     sizeVariant?: 'sm' | 'default' | 'lg';
     wrapperClassName?: string;
+    /**
+     * `default` uses the shared `ui-input` look. `bare` drops it (no border, background, padding or height;
+     * `sizeVariant` is ignored) and keeps only the focus ring and the disabled look, so the caller styles it.
+     */
+    variant?: 'default' | 'bare';
 }
 
 const sizeClasses: Record<NonNullable<InputProps['sizeVariant']>, string> = {
@@ -15,7 +20,7 @@ const sizeClasses: Record<NonNullable<InputProps['sizeVariant']>, string> = {
 };
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-    ({ className = '', wrapperClassName = '', error, leftIcon, rightElement, sizeVariant = 'default', ...props }, ref) => {
+    ({ className = '', wrapperClassName = '', error, leftIcon, rightElement, sizeVariant = 'default', variant = 'default', ...props }, ref) => {
         return (
             <div className={`w-full relative flex items-center ${wrapperClassName}`}>
                 {leftIcon && (
@@ -25,7 +30,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 )}
                 <input
                     ref={ref}
-                    className={`ui-input ${sizeClasses[sizeVariant]} ${leftIcon ? '!pl-9' : ''} ${rightElement ? '!pr-9' : ''} ${error ? 'ui-input-error' : ''} ${className}`}
+                    className={`${variant === 'bare' ? 'ui-input-bare' : `ui-input ${sizeClasses[sizeVariant]}`} ${leftIcon ? '!pl-9' : ''} ${rightElement ? '!pr-9' : ''} ${error ? 'ui-input-error' : ''} ${className}`}
                     {...props}
                 />
                 {rightElement && (

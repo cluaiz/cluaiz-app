@@ -14,6 +14,11 @@ export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextArea
     minRows?: number;
     /** Largest height in rows while `autoResize` is on; past it the text scrolls. Default: no limit. */
     maxRows?: number;
+    /**
+     * `default` uses the shared `ui-input` look. `bare` drops it (no border, background, padding or
+     * min-height; `sizeVariant` is ignored) and keeps the focus ring, the disabled look and `autoResize`.
+     */
+    variant?: 'default' | 'bare';
 }
 
 const sizeClasses: Record<NonNullable<TextAreaProps['sizeVariant']>, string> = {
@@ -40,7 +45,7 @@ function fitToContent(el: HTMLTextAreaElement, minRows: number, maxRows?: number
 }
 
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
-    ({ className = '', wrapperClassName = '', error, sizeVariant = 'default', autoResize = false, minRows, maxRows, rows, onInput, ...props }, ref) => {
+    ({ className = '', wrapperClassName = '', error, sizeVariant = 'default', variant = 'default', autoResize = false, minRows, maxRows, rows, onInput, ...props }, ref) => {
         const innerRef = React.useRef<HTMLTextAreaElement | null>(null);
         const setRefs = React.useCallback((node: HTMLTextAreaElement | null) => {
             innerRef.current = node;
@@ -77,7 +82,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
                     ref={setRefs}
                     rows={autoResize ? effectiveMinRows : rows}
                     aria-invalid={error ? true : props['aria-invalid']}
-                    className={`ui-input ui-textarea ${sizeClasses[sizeVariant]} ${autoResize ? 'ui-textarea-auto' : ''} ${error ? 'ui-input-error' : ''} ${className}`}
+                    className={`${variant === 'bare' ? 'ui-textarea-bare' : `ui-input ui-textarea ${sizeClasses[sizeVariant]}`} ${autoResize ? 'ui-textarea-auto' : ''} ${error ? 'ui-input-error' : ''} ${className}`}
                     onInput={handleInput}
                 />
                 {error && <span className="absolute -bottom-5 left-0 text-px-10 text-red-500 font-medium">{error}</span>}

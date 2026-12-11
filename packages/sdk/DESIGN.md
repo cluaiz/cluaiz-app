@@ -275,6 +275,13 @@ whose colour rules use `!important` (so callers needed `!` classes to change the
 Note: `.ui-btn:focus-visible` there sets `ring:`, which is not a CSS property, so the old variants show no
 focus ring of their own beyond the browser default.
 
+## Input and TextArea variant="bare"
+
+`<Input variant="bare">` and `<TextArea variant="bare">` render `ui-input-bare` / `ui-textarea-bare`
+(tokens.css) instead of `ui-input`: no border, background, padding or height, only the focus ring and the
+disabled look. `sizeVariant` is ignored; TextArea `autoResize` still works. The rule sits in
+`@layer components`, so the caller's Tailwind classes win. Default variant look is unchanged.
+
 ## IconButton iconSize
 
 The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--icon-sm|md|lg))`.
