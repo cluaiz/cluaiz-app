@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
@@ -61,14 +61,14 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-color)]/60 pb-2">
             <div className="flex min-w-0 items-center gap-3">
                 <Tooltip title="Back" position="bottom">
-                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl"><Icons.ArrowLeft size="sm" /></Button>
+                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl"><NotebookIcons.ArrowLeft size="sm" /></Button>
                 </Tooltip>
-                <Icons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                <NotebookIcons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <span className="truncate text-sm font-semibold text-[var(--text-primary)]" title={entry.path}>{entry.name}</span>
             </div>
             {(text !== null || onAddToChat) && <div className="flex shrink-0 items-center gap-2">
                 {onAddToChat && <Button size="sm" variant="secondary" onClick={onAddToChat}
-                    aria-label="Add file to chat" title="Add file to chat"><Icons.MessageSquare size={15} aria-hidden="true" /></Button>}
+                    aria-label="Add file to chat" title="Add file to chat"><NotebookIcons.MessageSquare size={15} aria-hidden="true" /></Button>}
                 {readingNote && <Button size="sm" variant="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Preview' : 'Edit note'}</Button>}
                 {text !== null && <Button onClick={() => void save()} disabled={!dirty || saving}>{saving ? 'Saving…' : dirty ? 'Save' : 'Saved'}</Button>}
             </div>}

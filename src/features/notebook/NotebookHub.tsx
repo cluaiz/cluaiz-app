@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Icons } from '../../components/animate-ui/icons';
+import * as NotebookIcons from './icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -159,11 +159,11 @@ export const NotebookHub: React.FC = () => {
     };
 
     const sortIcons: Record<NotebookSortOption, React.ComponentType<{ className?: string; size?: string }>> = {
-        updated: Icons.Clock,
-        created: Icons.Sparkles,
-        oldest: Icons.History,
-        name: Icons.ArrowDownAZ,
-        items: Icons.Layers,
+        updated: NotebookIcons.Clock,
+        created: NotebookIcons.Sparkles,
+        oldest: NotebookIcons.History,
+        name: NotebookIcons.ArrowDownAZ,
+        items: NotebookIcons.Layers,
     };
 
     const sortLabels: Record<NotebookSortOption, string> = {
@@ -189,7 +189,7 @@ export const NotebookHub: React.FC = () => {
                             onClick={handleBack}
                             className="h-8 w-8 rounded-xl transition-all active:scale-95 text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
                         >
-                            <Icons.ArrowLeft />
+                            <NotebookIcons.ArrowLeft />
                         </Button>
                     </Tooltip></span>
 
@@ -211,7 +211,7 @@ export const NotebookHub: React.FC = () => {
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             )}
                         >
-                            <Icons.FolderOpen className="text-[var(--accent-color)]" />
+                            <NotebookIcons.FolderOpen className="text-[var(--accent-color)]" />
                             <span className="hidden sm:inline">{modeLabel ?? workspace?.name ?? 'Projects'}</span>
                         </button>
 
@@ -227,7 +227,7 @@ export const NotebookHub: React.FC = () => {
                             const isLast = idx === breadcrumbs.length - 1;
                             return (
                                 <React.Fragment key={crumb.id}>
-                                    <Icons.ChevronRight size="sm" className="text-[var(--text-muted)]/60 shrink-0" />
+                                    <NotebookIcons.ChevronRight size="sm" className="text-[var(--text-muted)]/60 shrink-0" />
                                     <button
                                         onClick={() => {
                                             if (crumb.itemType === 'book') {
@@ -262,7 +262,7 @@ export const NotebookHub: React.FC = () => {
                                 placeholder="Search projects..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                leftIcon={<Icons.Search size="sm" />}
+                                leftIcon={<NotebookIcons.Search size="sm" />}
                                 rightElement={searchQuery ? (
                                     <button
                                         type="button"
@@ -270,7 +270,7 @@ export const NotebookHub: React.FC = () => {
                                         className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                         title="Clear search"
                                     >
-                                        <Icons.X size="xs" />
+                                        <NotebookIcons.X size="xs" />
                                     </button>
                                 ) : undefined}
                             />
@@ -314,7 +314,7 @@ export const NotebookHub: React.FC = () => {
                                         )}
                                     >
                                         <span className="flex items-center gap-2 whitespace-nowrap">{React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' })}{sortLabels[opt]}</span>
-                                        {sortOption === opt && <Icons.Check size="sm" />}
+                                        {sortOption === opt && <NotebookIcons.Check size="sm" />}
                                     </button>
                                 ))}
                             </ActionDropdown>
@@ -364,7 +364,7 @@ export const NotebookHub: React.FC = () => {
                         ) : rootItems.length === 0 && !isCreatingInline ? (
                             <div className="text-center py-20 px-4 rounded-3xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
                                 <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
-                                    <Icons.BookOpen size={28} className="text-[var(--accent-color)]" />
+                                    <NotebookIcons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
                                 <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
                                     {searchQuery ? 'No matching projects' : modeLabel ? `No ${modeLabel} projects yet` : 'No projects here yet'}
@@ -379,7 +379,7 @@ export const NotebookHub: React.FC = () => {
                                     variant="default"
                                     size="sm"
                                 >
-                                    <Icons.Plus size="sm" className="mr-1.5" />
+                                    <NotebookIcons.Plus size="sm" className="mr-1.5" />
                                     New project
                                 </Button>
                             </div>

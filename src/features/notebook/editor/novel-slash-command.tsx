@@ -1,8 +1,8 @@
 import { createSuggestionItems, Command, renderItems } from "novel";
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 
 import React from "react";
-const { Heading1, Heading2, Heading3, List, ListOrdered, Quote, Code, CheckSquare, Type, Image, Minus, Table, Smile } = AnimatedIcons;
+const { Heading1, Heading2, Heading3, List, ListOrdered, Quote, Code, CheckSquare, Type, Image, Minus, Table, Smile } = NotebookIcons;
 
 export const suggestionItems = [
     {

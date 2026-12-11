@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Lucide } from '../../../../packages/sdk/src/icons';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
@@ -12,9 +12,9 @@ import type { DiskView } from '../folderPreferences';
 import './workScroll.css';
 
 const views = [
-    { id: 'large', label: 'Extra large', icon: Icons.Maximize },
-    { id: 'medium', label: 'Medium', icon: Icons.LayoutGrid },
-    { id: 'list', label: 'List', icon: Icons.List },
+    { id: 'large', label: 'Extra large', icon: NotebookIcons.Maximize },
+    { id: 'medium', label: 'Medium', icon: NotebookIcons.LayoutGrid },
+    { id: 'list', label: 'List', icon: NotebookIcons.List },
 ] as const;
 export const folderLayout = {
     list: 'grid gap-0.5 overflow-x-auto',
@@ -161,7 +161,7 @@ export function DiskViewMenu({ view, details, onView, onDetails }: {
 }) {
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
-    const ViewIcon = views.find((option) => option.id === view)?.icon ?? Icons.LayoutGrid;
+    const ViewIcon = views.find((option) => option.id === view)?.icon ?? NotebookIcons.LayoutGrid;
     const row = 'flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[var(--bg-tertiary)]';
     const iconSize = '!size-[1em] shrink-0 [&>span]:!size-full [&_svg]:!size-full';
     return <>
@@ -174,7 +174,7 @@ export function DiskViewMenu({ view, details, onView, onDetails }: {
                     <button key={id} type="button" aria-pressed={view === id} className={row}
                         onClick={() => { onView(id); setOpen(false); }}>
                         <Icon className={iconSize} /> {label}
-                        {view === id && <Icons.Check className={`ml-auto ${iconSize}`} />}
+                        {view === id && <NotebookIcons.Check className={`ml-auto ${iconSize}`} />}
                     </button>
                 ))}
             </div>

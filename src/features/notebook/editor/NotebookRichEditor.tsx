@@ -18,7 +18,7 @@ import { handleCommandNavigation } from "novel";
 import { TextSelection } from "prosemirror-state";
 import { defaultExtensions } from "./novel-extensions";
 import { slashCommand, suggestionItems } from "./novel-slash-command";
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 
 import {
   Dialog,
@@ -32,7 +32,7 @@ import { Button } from "../../../components/ui/Button";
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useThemeStore } from "../../../store/ui/useThemeStore";
 import { AiFillYoutube } from "react-icons/ai";
-const { Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3, Link: LinkIcon, Underline: UnderlineIcon, Palette, ExternalLink, Type, List, ListOrdered, CheckSquare, Quote, ChevronDown, Smile, Plus, Trash2, Rows3, Columns3 } = AnimatedIcons;
+const { Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3, Link: LinkIcon, Underline: UnderlineIcon, Palette, ExternalLink, Type, List, ListOrdered, CheckSquare, Quote, ChevronDown, Smile, Plus, Trash2, Rows3, Columns3 } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" ");
 

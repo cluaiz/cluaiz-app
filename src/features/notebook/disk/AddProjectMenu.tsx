@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
@@ -34,16 +34,16 @@ export function AddProjectMenu({ onAdd, onNew }: {
     return <>
         <Tooltip title="New project" position="bottom">
             <Button ref={trigger} size="icon" aria-label="New project" aria-expanded={open} onClick={() => setOpen(!open)} className="shrink-0 rounded-xl">
-                <Icons.Plus size="sm" />
+                <NotebookIcons.Plus size="sm" />
             </Button>
         </Tooltip>
         <ActionDropdown isOpen={open} onClose={() => setOpen(false)} triggerRef={trigger} floating align="right" className="w-72 p-1.5">
             <button type="button" className={row} disabled={picking} onClick={() => void pick()}>
-                <Icons.FolderOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                <NotebookIcons.FolderOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <span><span className="block">Workspace</span><span className="block text-px-11 font-normal text-[var(--text-muted)]">Open a folder from this computer</span></span>
             </button>
             <button type="button" className={row} onClick={() => { setOpen(false); onNew(); }}>
-                <Icons.FolderPlus className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                <NotebookIcons.FolderPlus className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <span><span className="block">New</span><span className="block text-px-11 font-normal text-[var(--text-muted)]">Made as a new folder in your default workspace</span></span>
             </button>
         </ActionDropdown>

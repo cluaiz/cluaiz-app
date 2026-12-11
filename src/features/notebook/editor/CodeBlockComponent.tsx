@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { NodeViewWrapper, NodeViewContent } from '@tiptap/react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import hljs from 'highlight.js';
 // Highlight colours come from ThemeProvider (Settings > Theme > Code blocks); a second global highlight.js
 // stylesheet here used to override the chosen one.
 import { Button } from '../../../components/ui/Button';
-const { Check, Copy } = AnimatedIcons;
+const { Check, Copy } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" ");
 
