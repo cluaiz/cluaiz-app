@@ -142,7 +142,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-1.5">
                     {CATEGORIES.map(cat => (
-                        <button
+                        <Button variant="bare"
                             key={cat}
                             type="button"
                             onClick={() => setCategory(cat)}
@@ -153,7 +153,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                             }`}
                         >
                             {cat}
-                        </button>
+                        </Button>
                     ))}
                 </div>
                 <div className="w-full sm:w-64">
@@ -173,7 +173,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                     <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{demo.description}</p>
                                 </div>
                                 <div className="flex shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-0.5 text-xs">
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         onClick={() => setModeById(prev => ({ ...prev, [demo.id]: 'preview' }))}
                                         className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
@@ -181,8 +181,8 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                         }`}
                                     >
                                         Preview
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button variant="bare"
                                         type="button"
                                         onClick={() => setModeById(prev => ({ ...prev, [demo.id]: 'code' }))}
                                         className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
@@ -190,7 +190,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                         }`}
                                     >
                                         Code
-                                    </button>
+                                    </Button>
                                 </div>
                             </CardHeader>
 
@@ -206,7 +206,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                                     <div className="flex items-center gap-1.5">
                                                         <span>Variant:</span>
                                                         {(['default', 'outline', 'ghost'] as const).map(v => (
-                                                            <button
+                                                            <Button variant="bare"
                                                                 key={v}
                                                                 type="button"
                                                                 onClick={() => setVariant(v)}
@@ -215,7 +215,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                                                 }`}
                                                             >
                                                                 {v}
-                                                            </button>
+                                                            </Button>
                                                         ))}
                                                     </div>
                                                 )}

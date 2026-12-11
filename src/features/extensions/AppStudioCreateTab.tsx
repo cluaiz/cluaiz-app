@@ -205,7 +205,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                     {TEMPLATES.map(item => {
                         const active = item.id === templateId;
                         return (
-                            <button
+                            <Button variant="bare"
                                 key={item.id}
                                 type="button"
                                 onClick={() => pickTemplate(item)}
@@ -220,7 +220,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                                 </span>
                                 <span className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</span>
                                 <span className="text-xs text-[var(--text-secondary)]">{item.summary}</span>
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>

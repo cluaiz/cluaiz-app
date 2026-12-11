@@ -135,7 +135,7 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                     Developer Guide
                 </p>
                 {GUIDE_SECTIONS.map(sec => (
-                    <button
+                    <Button variant="bare"
                         key={sec.id}
                         type="button"
                         onClick={() => { setActiveId(sec.id); setCopied(false); }}
@@ -146,7 +146,7 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                         }`}
                     >
                         <span className="truncate">{sec.title}</span>
-                    </button>
+                    </Button>
                 ))}
                 <div className="space-y-1.5 pt-4">
                     <Button variant="outline" size="sm" className="w-full justify-start" onClick={onOpenUiSdk}>

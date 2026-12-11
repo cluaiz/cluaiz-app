@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
 
 interface AppApiItem {
     id: string;
@@ -244,7 +245,7 @@ export function AppStudioAppTab() {
                     </div>
                     <div className="relative">
                         <Icons.Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-                        <input
+                        <Input variant="bare"
                             type="text"
                             value={search}
                             onChange={e => setSearch(e.target.value)}
@@ -258,7 +259,7 @@ export function AppStudioAppTab() {
                         <div key={group} className="space-y-1">
                             <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{group}</p>
                             {items.map(item => (
-                                <button
+                                <Button variant="bare"
                                     key={item.id}
                                     type="button"
                                     onClick={() => setSelectedId(item.id)}
@@ -272,7 +273,7 @@ export function AppStudioAppTab() {
                                     {item.tag && (
                                         <span className="rounded bg-[var(--accent-color)]/15 px-1.5 py-0.5 text-[10px] text-[var(--accent-color)]">{item.tag}</span>
                                     )}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     ))}
