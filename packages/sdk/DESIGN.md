@@ -51,6 +51,7 @@ component onto tokens does not change how it looks.
 | Motion | `--motion-fast`, `--motion-normal`, `--motion-slow` | 150ms, 200ms, 300ms | reduce motion (0ms) | fast: hover and press; normal: open and close; slow: large panels |
 | Easing | `--ease-standard` | cubic-bezier(0, 0, 0.2, 1) | none | every transition |
 | Focus | `--focus-ring-w`, `--focus-ring-color` | 1px, `--accent-color` | theme, accent | keyboard focus outline of every control |
+| Sidebar | `--sidebar-w`, `--sidebar-w-collapsed`, `--sidebar-mark-w` | 352px, 52px, 3px | fixed | Sidebar width open and collapsed (the App's default sidebar width and icon rail); width of the active edge mark |
 
 ## Using the tokens
 
@@ -99,6 +100,37 @@ import { Icon, Lucide } from '.../packages/sdk/src/icons';
   through `src/components/animate-ui/icons`, which re-exports that folder.
 - `npm run check:sdk` rule 7 counts direct `lucide-react` imports in `src/features` and
   `src/components`, so the move to `Icon` can be measured.
+
+## Sidebar
+
+`Sidebar` (`src/layout/sidebar/Sidebar.tsx`) is a navigation column drawn only from props. The caller
+passes the data and keeps the state; the component reads no store.
+
+```tsx
+import { Sidebar } from '.../packages/sdk/src/layout';
+import { Lucide } from '.../packages/sdk/src/icons';
+
+<Sidebar
+  sections={[{ id: 'main', title: 'Pages', items: [{ id: 'home', label: 'Home', icon: Lucide.Star, badge: 3 }] }]}
+  activeId={active}
+  onSelect={setActive}
+  collapsed={collapsed}
+  onCollapsedChange={setCollapsed}
+  header={<Logo />}
+  footer={<SettingsButton />}
+/>
+```
+
+- Items are data: `{ id, label, icon?, badge?, children? }`. Expanded, sections show their title and
+  children are indented under their parent. Collapsed, it is a rail of square icon buttons with the label
+  in a tooltip; sections are split by a line and only top-level items show.
+- Every item is a button. Arrow Up and Arrow Down move focus between items, Home and End go to the first
+  and last. The active item has `aria-current="page"`.
+- `onCollapsedChange` shows the collapse button; leave it out to hide it. `side="right"` moves the border,
+  the active mark and the toggle icon to the right side.
+- The look is the `ui-sidebar` rules in `src/theme/tokens.css`, copied from the App's sidebar
+  (`src/components/layout/SidebarIconRail.tsx`, `SidebarButtons.tsx`, `SwipeableChatCard.tsx`,
+  `SidebarContent.tsx`). The App's own sidebar does not use this component yet.
 
 ## Adding or changing a token
 
