@@ -22,7 +22,14 @@ function groupRank(group: string): number {
     return index < 0 ? GROUP_ORDER.length : index;
 }
 
-function buildSections(docs: ComponentDoc[]): SidebarSection[] {
+/** Components whose title or description contains `query` (case ignored); all when it is empty. */
+export function filterDocs(query: string): ComponentDoc[] {
+    const q = query.trim().toLowerCase();
+    return q ? COMPONENT_DOCS.filter(doc => doc.title.toLowerCase().includes(q) || doc.description.toLowerCase().includes(q)) : COMPONENT_DOCS;
+}
+
+/** The sidebar groups (in GROUP_ORDER) with one item per component, for a host that draws its own list. */
+export function buildSections(docs: ComponentDoc[] = COMPONENT_DOCS): SidebarSection[] {
     const groups = [...new Set(docs.map(doc => doc.group))]
         .sort((a, b) => groupRank(a) - groupRank(b) || a.localeCompare(b));
     return groups.map(group => ({
@@ -174,26 +181,31 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
 export interface ShowcaseProps {
     /** Id of the page to open first. Default: the first component. */
     initialId?: string;
+    /** Open page, when the host controls navigation. */
+    activeId?: string;
+    /** Called when the built-in sidebar picks a page. */
+    onSelect?: (id: string) => void;
+    /** Leave out the built-in sidebar; the host draws the list (see buildSections / filterDocs). */
+    hideSidebar?: boolean;
 }
 
 /** The SDK component docs: a sidebar with one entry per component and the component's page beside it. */
-export function Showcase({ initialId }: ShowcaseProps) {
+export function Showcase({ initialId, activeId: controlledId, onSelect, hideSidebar = false }: ShowcaseProps) {
     const [query, setQuery] = useState('');
     const [collapsed, setCollapsed] = useState(false);
-    const [activeId, setActiveId] = useState(initialId ?? COMPONENT_DOCS[0]?.id ?? '');
-    const docs = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        return q ? COMPONENT_DOCS.filter(doc => doc.title.toLowerCase().includes(q) || doc.description.toLowerCase().includes(q)) : COMPONENT_DOCS;
-    }, [query]);
+    const [ownId, setOwnId] = useState(initialId ?? COMPONENT_DOCS[0]?.id ?? '');
+    const activeId = controlledId || ownId;
+    const select = (id: string) => { setOwnId(id); onSelect?.(id); };
+    const docs = useMemo(() => filterDocs(query), [query]);
     const sections = useMemo(() => buildSections(docs), [docs]);
     const active = COMPONENT_DOCS.find(doc => doc.id === activeId);
 
     return (
         <div className="flex h-full min-h-0 w-full bg-[var(--bg-primary)] text-[var(--text-primary)] font-[family-name:var(--font-family)]">
-            <Sidebar
+            {!hideSidebar && <Sidebar
                 sections={sections}
                 activeId={activeId}
-                onSelect={setActiveId}
+                onSelect={select}
                 collapsed={collapsed}
                 onCollapsedChange={setCollapsed}
                 aria-label="SDK components"
@@ -203,7 +215,7 @@ export function Showcase({ initialId }: ShowcaseProps) {
                         <Input sizeVariant="sm" placeholder="Search components" value={query} onChange={event => setQuery(event.target.value)} leftIcon={<Lucide.Sparkles size={12} />} />
                     </div>
                 )}
-            />
+            />}
             <main className="min-w-0 flex-1 overflow-y-auto">
                 {active ? <ComponentPage key={active.id} doc={active} /> : (
                     <p className="p-8 text-sm text-[var(--text-muted)]">No component matches.</p>

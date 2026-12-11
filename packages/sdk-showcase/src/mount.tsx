@@ -29,6 +29,7 @@ export function mountShowcase(element: HTMLElement, options: MountShowcaseOption
     return () => root.unmount();
 }
 
-export { Showcase };
+export { Showcase, buildSections, filterDocs } from './Showcase';
+export { COMPONENT_DOCS, GROUP_ORDER } from './registry';
 export type { ShowcaseProps } from './Showcase';
 export type { ComponentDoc, ExampleDoc, PropDoc } from './types';
