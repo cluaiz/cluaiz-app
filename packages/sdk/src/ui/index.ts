@@ -7,3 +7,5 @@ export * from './choice/ToggleSwitch';
 export * from './feedback/AlertBanner';
 export * from './display/Tooltip';
 export * from './select';
+export * from './overlay/Dialog';
+export * from './overlay/ConfirmationModal';

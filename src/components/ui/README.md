@@ -13,8 +13,8 @@ selectable day.
 `VoiceInputControl` sends the shortcut to the existing VoicePill button. Both
 entry points use the current microphone mode and the same error handling.
 
-`Dialog.tsx` registers each open dialog's dismissal callback. The App's
-Close Overlay shortcut calls the top dialog's callback.
+`Dialog.tsx` re-exports `packages/sdk/src/ui/overlay/Dialog.tsx`, which registers each open dialog's
+dismissal callback. The App's Close Overlay shortcut calls the top dialog's callback through `closeTopDialog`.
 
 `Checkbox.tsx` keeps native input semantics with an App-themed indicator.
 Wrap it in a label or provide an accessible name for keyboard and screen

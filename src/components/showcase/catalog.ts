@@ -39,7 +39,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
     {
         group: 'Modals & Overlays',
         items: [
-            { id: 'confirmationmodal', label: 'ConfirmationModal', path: 'src/components/ui/modal/ConfirmationModal.tsx', description: 'Destructive action prompt with animated backdrop.' },
+            { id: 'confirmationmodal', label: 'ConfirmationModal', path: 'packages/sdk/src/ui/overlay/ConfirmationModal.tsx', description: 'Destructive action prompt with animated backdrop.' },
             { id: 'portmodal', label: 'PortConfirmModal', path: 'src/components/ui/modal/PortConfirmModal.tsx', description: 'Engine gateway port reconfiguration dialog.' },
             { id: 'labelmodal', label: 'LabelModal', path: 'src/components/ui/LabelModal.tsx', description: 'Color ribbon manager and tag pool creator.' }
         ]
