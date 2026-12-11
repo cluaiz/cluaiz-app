@@ -6,6 +6,10 @@
 - **Platform support:** shared TypeScript state. ChatStorageManager uses the Engine session API on desktop and browser.
 - **Reuse:** UI and trusted bundled extension adapters call the same actions. This directory creates no second database or Engine protocol.
 
+A draft opened from Profile carries an organization ID until the first send.
+The Engine creates the corresponding session. Opening an existing chat from
+Profile reads its saved metadata and uses the standard message loader.
+
 ## Architectural flow
 
 ```mermaid
@@ -33,6 +37,12 @@ flowchart TD
 - **Existing preference/voice/highlight stores:** keep their existing responsibilities; this session slice does not redesign them or add a new audio player.
 
 ## Ownership and lifecycle
+
+Opening a project draft keeps the project ID in memory until the first send.
+The draft has no session record or chat URL. The first send calls
+`sessions.create` with that project ID and uses the returned ID for history,
+the URL and inference. Private chats use an in-memory key.
+An untitled session displays the Engine title when its header supplies one.
 
 The global `activeSessionId` is the user's current selection. Creating a extension
 chat does not change it. The existing single `streamingSessionId` continues to

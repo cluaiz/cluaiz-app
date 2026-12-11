@@ -2,6 +2,34 @@
 
 ## Technical specification
 
+The Chats sidebar lists Engine conversations and filters them by Work project
+ID. Project names below chat rows open the corresponding project in Work.
+The selected project's **New chat** action opens a draft, even when its chat
+list is empty. Sending the first message saves the chat under that project ID.
+The App displays the session title returned by the Engine.
+Profile opens the same workspace with an organization-scoped draft.
+The first send passes that organization ID to the Engine.
+Chat generation uses regular chat attachments and the Engine project ID.
+Cloud model inputs and documentation come from saved provider metadata and exact
+catalogue matches. The upload menu shows the connected Engine's per-file source
+limit. Provider file limits are shown as reference for their own API.
+Work project chat can mount the project file browser in the existing split.
+Project file references reuse the workspace composer chips and are sent with
+the project's Engine ID.
+Sent file and folder chips keep their type icon and open the shared preview.
+A click on a sent file chip opens the preview without selecting its label.
+The preview can fill the window and restore its normal size without reopening the file.
+The chat header places the project files toggle at the right edge, after the chat menu.
+Chat paragraphs and the composer use browser text direction from their content.
+Ctrl+D activates the existing Dictate button. VoicePill and the selected
+microphone mode control the recording, and a transcription error stops the mic.
+Chrome exercised both shortcut and button activation with a fake microphone and
+a simulated HTTP 404 for a missing speech model. Both cleared the recording
+indicator and stopped the audio track.
+Completed tool results recheck the open project file browser. Process results
+with an exit code and output streams are rendered as a terminal transcript.
+The Send icon animates on activation, including keyboard activation.
+
 - **Purpose:** existing chat conversations, streaming and workspace split view;
   the AI Memory dialog manages durable Engine facts/preferences (`notes.*`),
   the Conversation Memory dialog inspects per-chat recall, event log, tool grants,
@@ -206,6 +234,12 @@ The top bar's right side has the chat menu (`ChatTopBar`, three dots, only in a 
 Search, Select messages (the existing selection mode), Export as Markdown or JSON (`utils/chatExport.ts`,
 downloaded with the workspace `downloadFile`), Archive or Unarchive, and Delete chat (asks first).
 
+Ctrl+F toggles search in an open chat with messages. Elsewhere the browser handles the shortcut.
+The focused composer reserves Ctrl+D for holding the microphone open. Releasing
+the key stops recording and sends the transcript to the draft.
+For an organization viewer, the shared chat remains searchable and exportable.
+The App hides the composer, Edit and Retry actions based on the saved session's
+organization role. The Engine enforces read-only access.
 Search opens in the top bar (`ChatSearchBar`), styled like the sidebar's "Search chats" field, with the filter
 button inside it. Typing marks every match in the shown messages at once with the CSS Custom Highlight API
 (`::highlight(chat-search)`), so message rendering is not changed. The filter menu (shared `ActionDropdown`,

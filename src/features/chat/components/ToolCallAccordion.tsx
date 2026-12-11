@@ -19,8 +19,27 @@ interface ToolCallAccordionProps {
     toolCall: ToolCallData;
 }
 
+function terminalResult(result?: string) {
+    if (!result) return null;
+    try {
+        const output = JSON.parse(result);
+        if (!output || !Number.isInteger(output.exit_code) ||
+            (typeof output.stdout !== 'string' && typeof output.stderr !== 'string')) return null;
+        return {
+            command: typeof output.command === 'string' ? output.command : undefined,
+            exitCode: output.exit_code as number,
+            stdout: typeof output.stdout === 'string' ? output.stdout : '',
+            stderr: typeof output.stderr === 'string' ? output.stderr : '',
+        };
+    } catch {
+        return null;
+    }
+}
+
 export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }) => {
     const isRunning = toolCall.status === 'running';
+    const terminal = React.useMemo(() => terminalResult(toolCall.result), [toolCall.result]);
+    const hasTerminalOutput = terminal !== null;
     const [isOpen, setIsOpen] = useState(isRunning);
     const userInteractedRef = React.useRef(false);
 
@@ -29,12 +48,12 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
         if (toolCall.status === 'running') {
             setIsOpen(true);
             userInteractedRef.current = false;
-        } else if (toolCall.status === 'completed') {
+        } else if (toolCall.status === 'completed' && !hasTerminalOutput) {
             if (!userInteractedRef.current) {
                 setIsOpen(false);
             }
         }
-    }, [toolCall.status]);
+    }, [toolCall.status, hasTerminalOutput]);
 
     // Tool icons use the text colour only: light on dark themes, dark on light ones (owner, 2026-11-29: no
     // per-category colours, which ignored the theme)
@@ -61,6 +80,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
         <div className="w-full my-1 select-none font-mono text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.88)' }}>
             <button
                 type="button"
+                aria-expanded={isOpen}
                 onClick={() => {
                     userInteractedRef.current = true;
                     setIsOpen(prev => !prev);
@@ -101,6 +121,20 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
 
             {isOpen && (
                 <div className="border-l-2 border-[var(--border-color)] pl-3.5 my-2 flex flex-col gap-2 font-mono select-text" style={{ fontSize: 'inherit' }}>
+                    {terminal && (
+                        <section aria-label="Terminal output" dir="ltr" className="overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]">
+                            <header className="flex items-center justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2">
+                                <span className="inline-flex items-center gap-2"><Terminal className="h-4 w-4" /> Terminal</span>
+                                <span className={terminal.exitCode === 0 ? 'text-[var(--text-muted)]' : 'text-rose-500'}>Exit {terminal.exitCode}</span>
+                            </header>
+                            <div className="max-h-64 overflow-auto p-3">
+                                {terminal.command && <pre className="mb-2 whitespace-pre-wrap break-words text-[var(--accent-color)]">{terminal.command}</pre>}
+                                {terminal.stdout && <pre aria-label="Standard output" className="whitespace-pre text-[var(--text-primary)]">{terminal.stdout}</pre>}
+                                {terminal.stderr && <pre aria-label="Standard error" className="whitespace-pre text-rose-500">{terminal.stderr}</pre>}
+                                {!terminal.stdout && !terminal.stderr && <p className="text-[var(--text-muted)]">No output</p>}
+                            </div>
+                        </section>
+                    )}
                     {/* Request Arguments */}
                     {toolCall.arguments && (
                         <div>
@@ -128,7 +162,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     )}
 
                     {/* Output Result */}
-                    {toolCall.result && (
+                    {toolCall.result && !terminal && (
                         <div>
                             <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1" style={{ fontSize: '0.8em' }}>
                                 Result

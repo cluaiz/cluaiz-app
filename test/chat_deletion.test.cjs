@@ -149,7 +149,7 @@ test('actual store preserves selected chat and shows an error when deletion fail
  const h=deletionHarness({storage:async()=>{throw Error('disk full');}}),notices=[],routes=[];
  const {useChatStore}=load('src/store/chat/useChatStore.ts',{
   zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
-  '../../services/storage/ChatStorageManager':{chatStorageManager:{}},'../../utils/topicProber':{inferChatTopicAndEmoji:()=>({})},
+  '../../services/storage/ChatStorageManager':{chatStorageManager:{}},'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
   '../../core/router':{pushChatRoute:id=>routes.push(id)},'./deletion':h,
   '../../components/ui/toast':{toast:{error:message=>notices.push(message)}},'../../api/client/errors':{errorMessage:error=>error.message},
  });

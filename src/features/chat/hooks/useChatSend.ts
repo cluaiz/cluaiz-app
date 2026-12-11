@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { toast } from '../../../components/ui/toast';
 import type { Dispatch, SetStateAction } from 'react';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
-import { buildProjectContextParts, useChatProjectsStore, PROJECTS_ENABLED } from '../../../store/chat/useChatProjectsStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
-import { inferChatTopicAndEmoji } from '../../../utils/topicProber';
 import { errorMessage } from '../../../api/client/errors';
 import { buildChatHistory, chatHistoryOptions, finalizeChatModelLoad, processingLabel, reduceChatModelLoading, selectChatContext } from '../utils/chatRequest';
 import type { useChatTelemetry } from './useChatTelemetry';
@@ -15,6 +14,7 @@ import { receiveChatApproval } from '../approvals';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { appendChatLoadActivity } from '../utils/chatLoadActivity';
+import { notifyWorkToolFinished } from '../../../core/workFileChanges';
 
 type Reply = { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
 interface SendState {
@@ -27,14 +27,16 @@ interface SendState {
     telemetry: ReturnType<typeof useChatTelemetry>;
 }
 
+let creatingChat = false;
+
 /** Owns one chat request's progress, error recovery and conversation updates. */
 export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, messages, telemetry }: SendState) {
     const { startStreaming, endStreaming, recordToken, recordToolExecution, setBreakdown, syncSessionTokens } = telemetry;
     const [processing, setProcessing] = useState<{ sessionId: string; label: string; loadingModel?: string } | null>(null);
-    const handleSendMessage = async (customText?: string, options?: import('../../../core/engine').SendChatOptions) => {
+    const handleSendMessage = async (customText?: string, options?: import('../../../core/engine').SendChatOptions, onAccepted?: () => void) => {
         const textToSend = typeof customText === 'string' ? customText : inputValue;
         const hasAttachments = Boolean((options?.attachments && options.attachments.length > 0) || (options?.parts && options.parts.length > 0));
-        if (!textToSend.trim() && !replyingTo && !hasAttachments) return;
+        if (creatingChat || (!textToSend.trim() && !replyingTo && !hasAttachments)) return;
         const messageText = textToSend || (replyingTo ? 'Replying to context...' : '');
 
         const now = new Date();
@@ -42,6 +44,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
         const store = useChatStore.getState();
         let sessionId = store.activeSessionId;
+        if (isProfileViewer(useProfileAccess.getState().identity, (sessionId ? store.sessions[sessionId]?.orgId : undefined) ?? store.draftOrgId)) return;
 
         // The engine answers one chat at a time: another chat's answer must finish (or be stopped) first
         const busy = store.streamingSessionId;
@@ -52,16 +55,22 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         }
 
         if (!sessionId) {
-            const activeProjectId = isIncognito || !PROJECTS_ENABLED ? undefined : (useChatProjectsStore.getState().activeProjectId || undefined);
             const ide = useProjectStore.getState();
-            const engineProjectId = !isIncognito && !activeProjectId && ide.isWorkspaceOpen
-                ? ide.getActiveProject()?.engineProjectId : undefined;
-            sessionId = store.createNewSession(isIncognito ? 'Temporary Chat' : undefined, {
-                incognito: isIncognito,
-                projectId: activeProjectId,
-                engineProjectId,
-                projectFileIds: activeProjectId ? useChatProjectsStore.getState().draftFileIds : undefined,
-            });
+            const orgId = isIncognito ? undefined : store.draftOrgId;
+            const engineProjectId = isIncognito || orgId ? undefined : store.draftProjectId
+                ?? (ide.isWorkspaceOpen ? ide.getActiveProject()?.engineProjectId : undefined);
+            creatingChat = true;
+            try {
+                sessionId = await store.createNewSession(undefined, { incognito: isIncognito, engineProjectId, orgId });
+            } catch (error) {
+                toast.error(`Could not start the chat. ${errorMessage(error)}`);
+                return;
+            } finally {
+                creatingChat = false;
+            }
+            // The user may have opened another chat while sessions.create was pending.
+            // Keep that chat's composer and do not send an invisible request.
+            if (useChatStore.getState().activeSessionId !== sessionId) return;
         } else if (isIncognito) {
             store.updateSession(sessionId, s => ({ ...s, isIncognito: true }));
         }
@@ -138,6 +147,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
         setInputValue('');
         setReplyingTo(null);
+        onAccepted?.();
         soundManager.playSend();
 
         const unsubscribeLoad = modelProvider === 'local' && currentModelName
@@ -161,33 +171,13 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             // Build conversation history from the active session for context memory
             const currentSession = useChatStore.getState().sessions[sessionId];
             const contextMessages = selectChatContext(currentSession?.messages || []);
-            const baseMessages = buildChatHistory(contextMessages);
-            const activeProject = PROJECTS_ENABLED && currentSession?.projectId
-                ? useChatProjectsStore.getState().projects[currentSession.projectId]
-                : undefined;
-            const projectContext = buildProjectContextParts(activeProject, currentSession?.projectFileIds);
-            const conversationMessages: Array<{ role: string; content: any }> = projectContext.systemPrefix
-                ? [{ role: 'system', content: projectContext.systemPrefix }, ...baseMessages]
-                : baseMessages;
-            if (projectContext.attachmentParts.length > 0 && conversationMessages.length > 0) {
-                const lastIdx = conversationMessages.length - 1;
-                const last = conversationMessages[lastIdx];
-                if (last.role === 'user') {
-                    const existingParts = Array.isArray(last.content)
-                        ? last.content
-                        : [{ type: 'text', text: String(last.content || '') }];
-                    conversationMessages[lastIdx] = {
-                        ...last,
-                        content: [...projectContext.attachmentParts, ...existingParts],
-                    };
-                }
-            }
+            const conversationMessages = buildChatHistory(contextMessages);
 
             const isPrivateSession = Boolean(currentSession?.isIncognito);
             const chatOptions = {
                 ...options,
                 model: currentModelName,
-                session_id: sessionId,
+                session_id: isPrivateSession ? undefined : sessionId,
                 project_id: isPrivateSession ? undefined : currentSession?.engineProjectId,
                 ...chatHistoryOptions(options, isPrivateSession),
                 messages: conversationMessages
@@ -223,20 +213,6 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                             ...(thinkingDurationSec ? { thinkingDuration: thinkingDurationSec } : {})
                         }));
                         syncSessionTokens(activeSess.messages);
-
-                        // If title or avatar is still provisional/default, refine topic dynamically using full exchange
-                        if (activeSess.messages.length <= 2 && (!activeSess.title || activeSess.title === 'New Chat' || activeSess.avatar === '🤖' || activeSess.avatar === '💬')) {
-                            const firstUserMsg = activeSess.messages.find(m => m.sender === 'user')?.text || '';
-                            const assistantReply = lastMsg?.text || '';
-                            if (firstUserMsg) {
-                                const refined = inferChatTopicAndEmoji(firstUserMsg, assistantReply);
-                                liveStore.updateSession(sessionId, s => ({
-                                    ...s,
-                                    title: refined.title,
-                                    avatar: refined.emoji
-                                }));
-                            }
-                        }
                     }
                     liveStore.finalizeAssistantMessage(sessionId);
                     soundManager.playComplete();
@@ -317,6 +293,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                 // If chunk has toolResult
                 if (typeof chunk === 'object' && chunk.toolResult) {
                     liveStore.updateToolResultOnLastMessage(sessionId, chunk.toolResult);
+                    notifyWorkToolFinished(chatOptions.project_id);
                     recordToolExecution(chunk.toolResult.name || 'tool', chunk.toolResult.latency_ms, chunk.toolResult.status, chunk.toolResult.category);
                     return;
                 }
@@ -400,6 +377,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         if (!sessionId) return;
         const session = store.sessions[sessionId];
         if (!session || !session.messages) return;
+        if (isProfileViewer(useProfileAccess.getState().identity, session.orgId)) return;
 
         const targetAssistantMsg = session.messages[assistantMsgIndex];
         if (!targetAssistantMsg) return;

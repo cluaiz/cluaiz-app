@@ -163,7 +163,7 @@ const ControlledLottie: React.FC<{ path: string; alt: string }> = ({ path, alt }
             if (lottieRef.current) {
                 lottieRef.current.stop?.();
                 lottieRef.current.play?.();
-                lottieRef.current.goToAndPlay?.(0, true);
+                lottieRef.current.stop?.(); lottieRef.current.play?.();
             }
         }, randomDelay);
 
@@ -174,7 +174,7 @@ const ControlledLottie: React.FC<{ path: string; alt: string }> = ({ path, alt }
         if (lottieRef.current) {
             lottieRef.current.stop?.();
             lottieRef.current.play?.();
-            lottieRef.current.goToAndPlay?.(0, true);
+            lottieRef.current.stop?.(); lottieRef.current.play?.();
         }
     };
 

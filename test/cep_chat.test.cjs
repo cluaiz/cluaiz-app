@@ -5,6 +5,69 @@ const result=(body,value)=>({jsonrpc:'2.0',id:body.id,result:value});
 const wire=value=>JSON.parse(JSON.stringify(value));
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 
+test('busy chat displays Retry-After and never resends the request', async () => {
+    for (const header of ['7', null]) {
+        let sends = 0;
+        let configReads = 0;
+        const errorResponses = [];
+        const { streamSse } = load('src/api/client/sse.ts', {
+            './errors': load('src/api/client/errors.ts', {}),
+            './http': { http: { getBaseUrl: () => 'http://localhost', getToken: () => null } },
+            './cep': { callCep: async (method, params) => {
+                assert.equal(method, 'config.get');
+                assert.equal(params.section, 'serving');
+                configReads++;
+                return { serving: { queue_timeout_seconds: 90 } };
+            } },
+            './transport': { engineFetch: async () => {
+                sends++;
+                return new Response(JSON.stringify({ error: { code: 'busy' } }), {
+                    status: 429,
+                    headers: header === null ? {} : { 'Retry-After': header },
+                });
+            } },
+        });
+        await assert.rejects(streamSse('/v1/chat/completions', {}, { onError: error => errorResponses.push(error) }),
+            { message: `Busy, retry in ${header ?? 60} s` });
+        assert.equal(sends, 1);
+        assert.equal(configReads, header === null ? 1 : 0);
+        assert.equal(errorResponses.length, 1);
+    }
+});
+
+test('interactive chat retries a rejected admission once and respects cancellation', async () => {
+    for (const cancel of [false, true]) {
+        let sends = 0;
+        let done = 0;
+        const notices = [];
+        const controller = new AbortController();
+        const { streamSse } = load('src/api/client/sse.ts', {
+            './errors': load('src/api/client/errors.ts', {}),
+            './http': { http: { getBaseUrl: () => 'http://localhost', getToken: () => null } },
+            './cep': { callCep: () => assert.fail('Explicit retry delay was supplied') },
+            './transport': { engineFetch: async () => {
+                sends++;
+                return new Response(JSON.stringify({ error: { code: 'busy' } }), {
+                    status: 429, headers: { 'Retry-After': '0' },
+                });
+            } },
+        });
+        const request = streamSse('/v1/chat/completions', {}, {
+            signal: controller.signal,
+            onDone: () => { done++; },
+            onBusyRetry: message => {
+                notices.push(message);
+                if (cancel) controller.abort();
+            },
+        });
+        if (cancel) await request;
+        else await assert.rejects(request, { message: 'Busy, retry in 0 s' });
+        assert.deepEqual(notices, ['Busy, retry in 0 s']);
+        assert.equal(sends, cancel ? 1 : 2);
+        assert.equal(done, cancel ? 1 : 0);
+    }
+});
+
 function chatHarness(handler,streamSse=()=>assert.fail('Unexpected stream')){
     const h=harness(handler);
     const endpoints=load('src/api/engine/chat/chat.endpoints.ts',{});

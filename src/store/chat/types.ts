@@ -2,7 +2,7 @@ import type { ModelLoadEvent } from '../../api/engine/models/models.types';
 import type { EngineLoadReport } from '../../core/engine';
 
 export interface CreateChatSessionOptions { incognito?: boolean; activate?: boolean; extensionId?: string; projectId?: string; engineProjectId?: string;
-    projectFileIds?: string[]; }
+    projectFileIds?: string[]; orgId?: string; }
 
 /** A tool call that asked for the user's yes or no, and how it was answered */
 export interface ChatPermissionRequest {
@@ -86,6 +86,7 @@ export interface ChatSession {
     /** Chat Project folder ID when this chat belongs to a Project */
     projectId?: string;
     engineProjectId?: string;
+    orgId?: string;
     projectFileIds?: string[];
     title: string;
     avatar?: string;
@@ -114,6 +115,8 @@ export interface ChatSession {
 export interface ChatStore {
     sessions: Record<string, ChatSession>;
     activeSessionId: string | null;
+    draftProjectId: string | undefined;
+    draftOrgId: string | undefined;
     isHydrated: boolean;
     /** Why the Engine chat history could not be read; null when it loaded. */
     historyError: string | null;
@@ -125,8 +128,9 @@ export interface ChatStore {
     // Actions
     hydrateFromStorage: () => Promise<void>;
     /** `incognito` = a private chat that is never written to storage */
-    createNewSession: (initialTitle?: string, options?: CreateChatSessionOptions) => string;
-    switchSession: (sessionId: string | null, syncUrl?: boolean) => Promise<void>;
+    createNewSession: (initialTitle?: string, options?: CreateChatSessionOptions) => Promise<string>;
+    switchSession: (sessionId: string | null, syncUrl?: boolean, draftProjectId?: string, draftOrgId?: string) => Promise<void>;
+    openSavedSession: (sessionId: string) => Promise<void>;
     loadMessages: (sessionId: string) => Promise<void>;
     loadOlderMessages: (sessionId: string) => Promise<void>;
     /** True only after acknowledged Engine and App storage cleanup; errors stay visible. */

@@ -1,7 +1,7 @@
 import { useLegacyChatEvents } from '../hooks/useLegacyChatEvents';
 import { useExtensionChat } from '../hooks/useExtensionChat';
 import type { ExtensionChatBinding } from '../../extensions/ExtensionChatWorkspace';
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
 import { currentChatPrefs } from '../../../store/chat/useChatPrefsStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../../store/ui/useThemeStore';
@@ -12,12 +12,16 @@ import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { TypingDots } from '../../../components/ui/TypingDots';
 import * as Icons from '../../../components/animate-ui/icons';
 import { useIconHover } from '../../../components/animate-ui/icons';
-const { ChevronDown, Copy, Trash2, X, WifiOff, ArrowLeftRight, Reply } = AnimatedIcons;
+import { Button } from '../../../components/ui/Button';
+import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
+const { ChevronDown, WifiOff, ArrowLeftRight } = AnimatedIcons;
 import { toast } from '../../../components/ui/toast';
-import { MessageContextMenu } from '../../../components/ui/context-menu/MessageContextMenu';
-import { GlobalChatContextMenu } from '../../../components/ui/context-menu/GlobalChatContextMenu';
 import { DynamicGreeting } from './DynamicGreeting';
 import { ChatInput } from './ChatInput';
+import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
+import { ChatContextMenus, ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionAndMenus';
+import { ChatSplitSidePane } from './ChatSplitSidePane';
+import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { MessageBubble } from './MessageBubble';
 import { ChatScrollbarMinimap } from './ChatScrollbarMinimap';
 import { DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
@@ -42,73 +46,24 @@ import { ContextDetailsPanel } from './ContextDetailsPanel';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
-import { useChatProjectsStore, PROJECTS_ENABLED } from '../../../store/chat/useChatProjectsStore';
-import { ProjectWorkspacePane } from '../../projects/ProjectWorkspacePane';
-import { ProjectChatFiles } from '../../projects/ProjectChatFiles';
-import { CreateProjectDialog } from '../../projects/CreateProjectDialog';
 import { ChatTopBar } from './ChatTopBar';
-
-/**
- * Empty-chat heading in private mode, in place of the normal greeting, so the mode is clear before the first
- * message (Claude, Gemini and Qwen show a "temporary chat" heading the same way). It only states what the App
- * does: a private chat is not written to the chat list or history.
- */
-const PrivateGreeting: React.FC = () => (
-    <div className="flex flex-col items-center text-center gap-2 mb-6 @lg/chat:mb-8 px-4 select-none">
-        <div className="w-11 h-11 rounded-full border border-dashed border-[var(--text-muted)] flex items-center justify-center text-[var(--text-primary)]">
-            <AnimatedIcons.Ghost className="w-5 h-5" size={20} />
-        </div>
-        <h2 className="text-xl @lg/chat:text-2xl font-semibold text-[var(--text-primary)]">Private chat</h2>
-        <p className="max-w-md text-xs @lg/chat:text-sm text-[var(--text-muted)]">
-            This chat is not saved to disk and does not appear in your chat list or history.
-        </p>
-    </div>
-);
-
-const PrivateModeToggleButton: React.FC<{
-    isIncognito: boolean;
-    onClick: () => void;
-}> = ({ isIncognito, onClick }) => {
-    const { ref: iconRef, triggerProps } = useIconHover();
-    return (
-        <Tooltip
-            title={isIncognito ? 'Disable Private Mode' : 'Enable Private Mode'}
-            position="bottom-end"
-        >
-            <button
-                type="button"
-                aria-label={isIncognito ? 'Disable Private Mode' : 'Enable Private Mode'}
-                onClick={onClick}
-                onMouseEnter={triggerProps.onMouseEnter}
-                onMouseLeave={triggerProps.onMouseLeave}
-                className={`flex items-center justify-center w-8 h-8 rounded-full border transition-colors shadow-sm cursor-pointer ${
-                    isIncognito
-                        ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]'
-                        : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)]'
-                }`}
-            >
-                {/* Ghost = private chat (not saved), the usual sign for it; animated on hover */}
-                <AnimatedIcons.Ghost ref={iconRef} className="w-4 h-4" size={16} />
-            </button>
-        </Tooltip>
-    );
-};
 
 /** The chat side of a split never gets narrower than this; its contents switch to their compact form below 384px */
 const CHAT_MIN_PX = 300;
 /** The other side (editor, flow builder) keeps at least this much */
 const WORKSPACE_MIN_PX = 320;
+const SPLIT_DIVIDER_PX = 8;
 const EMPTY_MESSAGES: ChatMessage[] = [];
 
-export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.ReactNode; chatBinding?: ExtensionChatBinding | null } = {}) {
+export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFiles, projectRoot }: {
+    workspace?: React.ReactNode;
+    chatBinding?: ExtensionChatBinding | null;
+    projectChat?: boolean;
+    projectFiles?: React.ReactNode;
+    projectRoot?: string;
+} = {}) {
     const isBoundChat = chatBinding !== undefined;
-    const { splitPaneWidth, setSplitPaneWidth, splitReversed, toggleSplitReversed, activeChatData } = useLayoutStore();
-    const {
-        projects: chatProjectsMap,
-        activeProjectId: activeChatProjectId,
-        projectHomeOpen, projectPaneOpen,
-        setProjectPaneOpen,
-    } = useChatProjectsStore();
+    const { splitPaneWidth, setSplitPaneWidth, splitReversed: defaultSplitReversed, toggleSplitReversed, activeChatData } = useLayoutStore();
     const activeAudioDeck = useSpeechHighlightStore((s) => s.activeDeck);
     const closeAudioDeck = useSpeechHighlightStore((s) => s.closeDeck);
     const [isDragging, setIsDragging] = useState(false);
@@ -123,7 +78,8 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     const [conversationMemoryOpen, setConversationMemoryOpen] = useState(false);
     const [contextDetailsOpen, setContextDetailsOpen] = useState(false);
     const previewOptionsRef = useRef<(() => import('../../../core/engine').SendChatOptions) | null>(null);
-    const memoryWorkspace = useProjectStore(state => state.projects[state.activeProjectId || '']?.rootPath);
+    const ideRoot = useProjectStore(state => state.projects[state.activeProjectId || '']?.rootPath);
+    const memoryWorkspace = projectChat ? projectRoot : ideRoot;
 
     const {
         activeSessionId: mainSessionId,
@@ -142,31 +98,43 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     /** Private chat on (new chat toggle) or the open chat was started private: drives the private look */
     const activeSessionId = isBoundChat ? activeSession?.id ?? null : mainSessionId;
     const messages = activeSession?.messages ?? EMPTY_MESSAGES;
+    const draftOrg = useChatStore(state => state.draftOrgId);
+    const accessPending = useProfileAccess(state => state.identityPending);
+    const readOnly = useProfileAccess(state => state.identityPending || isProfileViewer(state.identity, activeSession?.orgId ?? draftOrg));
+    const accessLabel = accessPending ? 'Checking chat access…' : 'Viewer access · Read only';
 
     // Chat Project Workspace resolution (Left Chat + Right Project Workspace, or Full-Screen on Create / Empty Project)
-    const activeChatProject = PROJECTS_ENABLED && !isBoundChat
-        ? ((activeSession?.projectId && chatProjectsMap[activeSession.projectId])
-            || (!activeSessionId && activeChatProjectId && chatProjectsMap[activeChatProjectId])
-            || undefined)
-        : undefined;
-    const privateNow = activeSession ? Boolean(activeSession.isIncognito) : !activeChatProject && isIncognito;
-    const projectFileControl = activeChatProject && workspace === undefined
-        ? <ProjectChatFiles project={activeChatProject} session={activeSession} />
-        : null;
-    const projectRightPane = !isBoundChat && workspace === undefined && activeChatProject && projectPaneOpen
-        ? <ProjectWorkspacePane key={activeChatProject.id} mode="split" project={activeChatProject} />
-        : undefined;
-    const resolvedWorkspace = workspace ?? projectRightPane;
-    // A view that brings its own pane (Automation) keeps its own split, so dragging there never opens the code
-    // workspace in the plain chat later; the chat's code workspace and project pane use the shared split
-    const [ownSplit, setOwnSplit] = useState(50);
-    const ownsSplit = workspace !== undefined;
-    const visibleSplitPaneWidth = ownsSplit ? ownSplit : resolvedWorkspace !== undefined
-        ? (splitPaneWidth === 100 ? 50 : splitPaneWidth)
-        : CODE_WORKSPACE_ENABLED ? splitPaneWidth : 100;
+    const privateNow = activeSession ? Boolean(activeSession.isIncognito) : isIncognito;
+    const hasProjectFiles = projectFiles !== undefined;
+    const resolvedWorkspace = projectFiles ?? workspace;
+    const [availableWidth, setAvailableWidth] = useState(0);
+    const [showProjectFiles, setShowProjectFiles] = useState<boolean | null>(null);
+    const [projectFilesOnLeft, setProjectFilesOnLeft] = useState(false);
+    useLayoutEffect(() => {
+        const container = containerRef.current;
+        if (!hasProjectFiles || !container) return;
+        const measure = () => setAvailableWidth(container.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, [hasProjectFiles]);
+    const projectSplitWidth = availableWidth - SPLIT_DIVIDER_PX;
+    const canSplitProject = projectSplitWidth >= CHAT_MIN_PX + WORKSPACE_MIN_PX;
+    const projectFilesOpen = hasProjectFiles && (showProjectFiles ?? canSplitProject);
+    const overlayProjectFiles = projectFilesOpen && !canSplitProject;
+    const splitReversed = hasProjectFiles ? projectFilesOnLeft : defaultSplitReversed;
+    const [ownSplit, setOwnSplit] = useState(hasProjectFiles ? 60 : 50);
+    const ownsSplit = hasProjectFiles || workspace !== undefined;
+    const visibleSplitPaneWidth = hasProjectFiles
+        ? projectFilesOpen && canSplitProject
+            ? Math.min(100 - WORKSPACE_MIN_PX / projectSplitWidth * 100, Math.max(CHAT_MIN_PX / projectSplitWidth * 100, ownSplit))
+            : 100
+        : ownsSplit ? ownSplit : CODE_WORKSPACE_ENABLED && !projectChat ? splitPaneWidth : 100;
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
 
     const [inputValue, setInputValue] = useState('');
+    const [composerVersion, setComposerVersion] = useState(0);
     const permissions = useEngineStore((state) => state.permissions);
     // The model the chat really runs on: a chosen provider (cloud) model, else the Engine's chat model. Before,
     // the Engine's local model was asked for even when a cloud model answered, so a Gemini chat showed the local
@@ -229,15 +197,18 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
                 cluaizEngine.stop().catch(console.warn);
             }
         };
-        const handleNewChat = () => {
+        const handleNewChat = (event: Event) => {
             stopIfPrivate();
-            useChatProjectsStore.getState().closeProject();
-            switchSession(null);
+            const detail = (event as CustomEvent<{ projectId?: string | null; orgId?: string }>).detail;
+            void switchSession(null, true, detail?.projectId ?? undefined, detail?.orgId);
+            setInputValue('');
+            setReplyingTo(null);
+            setEditing(null);
+            setComposerVersion(version => version + 1);
             setIsIncognito(false);
         };
         const handleNewPrivateChat = () => {
             stopIfPrivate();
-            useChatProjectsStore.getState().closeProject();
             switchSession(null);
             setIsIncognito(true);
         };
@@ -322,6 +293,7 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     }, []);
 
     const handleMessageAction = (action: string, index: number) => {
+        if (readOnly && action !== 'copy' && action !== 'select') return;
         if (!activeSessionId) return;
 
         if (action === 'delete') {
@@ -351,7 +323,7 @@ export function ChatWorkspace({ workspace, chatBinding }: { workspace?: React.Re
     };
 
     const handleMessageReact = (emoji: string, index: number) => {
-        if (!activeSessionId) return;
+        if (!activeSessionId || readOnly) return;
         updateMessage(activeSessionId, index, (m) => {
             const currentReactions = m.reactions || [];
             // Single reaction rule: Clicking same emoji toggles off, clicking different emoji replaces it
@@ -562,28 +534,15 @@ main().catch(console.error);`);
         };
     }, [isDragging, splitReversed, setSplit]);
 
-    // The "New project" modal opens over whatever the main chat shows (store: isCreatingProject)
-    const createProjectDialog = PROJECTS_ENABLED && !isBoundChat && workspace === undefined ? <CreateProjectDialog /> : null;
-
-    if (!isBoundChat && workspace === undefined && activeChatProject && !activeSessionId && projectHomeOpen) {
-        return (
-            <>
-            {createProjectDialog}
-            <ProjectWorkspacePane key={activeChatProject.id} mode="full" project={activeChatProject} />
-            </>
-        );
-    }
-
     return (
         <>
-        {createProjectDialog}
         <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'}`}>
 
             <div
                 style={{ width: `${visibleSplitPaneWidth}%`, minWidth: visibleSplitPaneWidth < 100 ? CHAT_MIN_PX : undefined }}
                 className="@container/chat h-full flex flex-col bg-[var(--bg-primary)] overflow-hidden relative"
             >
-                {!isBoundChat && !activeChatProject && messages.length === 0 && (
+                {!isBoundChat && !projectChat && messages.length === 0 && (
                     <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
                         <PrivateModeToggleButton
                             isIncognito={isIncognito}
@@ -599,7 +558,12 @@ main().catch(console.error);`);
                         />
                     </div>
                 )}
-                {!isBoundChat && <ChatTopBar projectPane={activeChatProject && workspace === undefined ? { open: projectPaneOpen, toggle: () => setProjectPaneOpen(!projectPaneOpen) } : undefined} onSelectMessages={() => setIsSelectionMode(true)} />}
+                {!isBoundChat && <ChatTopBar readOnly={readOnly} projectChat={projectChat} onSelectMessages={() => setIsSelectionMode(true)}
+                    projectPane={hasProjectFiles ? {
+                        open: projectFilesOpen,
+                        side: splitReversed ? 'left' : 'right',
+                        toggle: () => setShowProjectFiles(!projectFilesOpen),
+                    } : undefined} />}
                 {!isBoundChat && <AiMemoryPanel open={memoryOpen} onClose={() => setMemoryOpen(false)} chatId={activeSessionId}
                     workspacePath={memoryWorkspace} privateChat={privateNow} />}
                 {!isBoundChat && <ConversationMemoryPanel open={conversationMemoryOpen} onClose={() => setConversationMemoryOpen(false)}
@@ -613,7 +577,7 @@ main().catch(console.error);`);
                 {isBoundChat && !activeSession ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div> : messages.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center p-2 @lg/chat:p-4 @2xl/chat:p-8 z-20 relative">
 
-                        {activeChatProject ? <h1 className="mb-5 text-2xl font-semibold">{activeChatProject.name}</h1> : privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
+                        {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
 
                         {/* Background offline watermark when engine is not connected */}
                         {!isEngineOnline && (
@@ -622,10 +586,9 @@ main().catch(console.error);`);
                             </div>
                         )}
                         <motion.div layout layoutId="chat-input-wrapper" className="w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
-                            {projectFileControl}
-                            <ChatInput
+                            {readOnly ? <p role="status" className="text-sm text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
                                 previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
-                                key={isBoundChat ? activeSessionId : undefined}
+                                key={isBoundChat ? activeSessionId : composerVersion}
                                 textOnly={isBoundChat}
                                 inputValue={inputValue}
                                 setInputValue={setInputValue}
@@ -638,7 +601,7 @@ main().catch(console.error);`);
                                 isStreaming={streamingHere}
                                 onStopStreaming={handleStopStreaming}
                                 isPrivate={privateNow}
-                            />
+                            />}
                         </motion.div>
                     </div>
                 ) : (
@@ -705,6 +668,7 @@ main().catch(console.error);`);
                                                             <motion.div key={msg.id || currentIndex} {...messageReveal}>
                                                                 {msg.compaction ? <CompactionCard compaction={msg.compaction} /> : <MessageBubble
                                                                     sessionId={activeSessionId ?? undefined}
+                                                                    referenceRoot={memoryWorkspace}
                                                                     autoSpeech={!isBoundChat}
                                                                     msg={msg}
                                                                     index={currentIndex}
@@ -717,7 +681,7 @@ main().catch(console.error);`);
                                                                     onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
                                                                     isStreaming={streamingHere && msg.id === messages[messages.length - 1]?.id}
                                                                     processingLabel={activeProcessingLabel}
-                                                                    onRetry={isBoundChat || !isLatestMessage ? undefined : handleRetryMessage}
+                                                                    onRetry={readOnly || isBoundChat || !isLatestMessage ? undefined : handleRetryMessage}
                                                                 />}
                                                             </motion.div>
                                                         );
@@ -735,80 +699,25 @@ main().catch(console.error);`);
                         <div className="relative">
                             {/* Full-width bottom fade-out shadow */}
                             <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-10" />
-                            <AnimatePresence>
-                                {showScrollButton && (
-                                    <motion.button
-                                        initial={{ opacity: 0, y: 10, scale: 0.8 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: 10, scale: 0.8 }}
-                                        onClick={() => scrollToBottom()}
-                                        title={streamingHere ? 'The answer is still being written below' : 'Go to the latest message'}
-                                        // Fixed 36px circle: with only padding, the animated icon's own box made it an oval
-                                        className="group absolute right-6 -top-12 z-50 w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--popup-shadow)] border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
-                                        style={{ borderStyle: 'var(--border-style)' }}
-                                    >
-                                        {/* While the answer is written below, the chat's bouncing dots say so; pointing at it shows the arrow */}
-                                        {streamingHere && <span className="flex h-5 w-5 items-center justify-center group-hover:hidden"><TypingDots size="w-1 h-1" className="gap-0.5" /></span>}
-                                        <ChevronDown size={18} className={streamingHere ? 'hidden group-hover:block' : undefined} />
-                                        {unreadCount > 0 && (
-                                            <span
-                                                className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-white text-px-10 font-bold min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full shadow-md pointer-events-none select-none"
-                                                style={{ color: 'var(--accent-contrast, #ffffff)' }}
-                                            >
-                                                {unreadCount > 99 ? '99+' : unreadCount}
-                                            </span>
-                                        )}
-                                    </motion.button>
-                                )}
-                            </AnimatePresence>
+                            <ChatScrollToBottomButton
+                                show={showScrollButton}
+                                streamingHere={streamingHere}
+                                unreadCount={unreadCount}
+                                onClick={() => scrollToBottom()}
+                            />
                             {isSelectionMode ? (
-                                <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-3 mx-2 mb-2 rounded-2xl flex items-center justify-between shadow-lg">
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            onClick={() => { setIsSelectionMode(false); setSelectedMessageIndices([]); }}
-                                            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1.5 rounded-md hover:bg-[var(--bg-secondary)]"
-                                        >
-                                            <X size={20} />
-                                        </button>
-                                        <span className="text-[var(--text-primary)] font-bold text-sm">{selectedMessageIndices.length} Selected</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => {
-                                                if (selectedMessageIndices.length === 0) return;
-                                                const textToCopy = selectedMessageIndices.sort((a, b) => a - b).map(i => messages[i].text).join('\n\n');
-                                                navigator.clipboard.writeText(textToCopy);
-                                                setIsSelectionMode(false);
-                                                setSelectedMessageIndices([]);
-                                            }}
-                                            disabled={selectedMessageIndices.length === 0}
-                                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors font-medium text-sm disabled:opacity-50"
-                                        >
-                                            <Copy size={16} /> Copy
-                                        </button>
-                                        <button
-                                            onClick={() => {
-                                                if (selectedMessageIndices.length === 0) return;
-                                                if (activeSessionId) {
-                                                    // Delete them from highest index to lowest so indices don't shift
-                                                    [...selectedMessageIndices].sort((a, b) => b - a).forEach(i => {
-                                                        deleteMessage(activeSessionId, i);
-                                                    });
-                                                }
-                                                setIsSelectionMode(false);
-                                                setSelectedMessageIndices([]);
-                                            }}
-                                            disabled={selectedMessageIndices.length === 0}
-                                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors font-medium text-sm disabled:opacity-50"
-                                        >
-                                            <Trash2 size={16} /> Delete
-                                        </button>
-                                    </div>
-                                </div>
+                                <ChatMessageSelectionBar
+                                    selectedIndices={selectedMessageIndices}
+                                    messages={messages}
+                                    readOnly={readOnly}
+                                    onClear={() => { setIsSelectionMode(false); setSelectedMessageIndices([]); }}
+                                    onDeleteIndices={(indices) => {
+                                        if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i));
+                                    }}
+                                />
                             ) : (
                                 <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
-                                    {projectFileControl}
-                                    <ChatInput
+                                    {readOnly ? <p role="status" className="pb-3 text-center text-sm text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
                                         previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                         key={isBoundChat ? activeSessionId : undefined}
                                         textOnly={isBoundChat}
@@ -822,11 +731,11 @@ main().catch(console.error);`);
                                         isStreaming={streamingHere}
                                         onStopStreaming={handleStopStreaming}
                                         isPrivate={privateNow}
-                                    />
+                                    />}
                                     <LiveTelemetryBar
                                         breakdown={breakdown}
                                         liveStats={liveStats}
-                                        onCompact={!isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined}
+                                        onCompact={!readOnly && !isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined}
                                         onInspectContext={!isBoundChat ? () => setContextDetailsOpen(true) : undefined}
                                         model={contextModelInfo}
                                         compact={{
@@ -840,87 +749,46 @@ main().catch(console.error);`);
                     </>
                 )}
 
-                {/* Menu for selected answer text. Same look as the message menu (MessageContextMenu): panel colour,
-                    blur, rounded corners, and animated icons that play on hover. */}
                 {selectionMenu && (
-                    <div
-                        className="fixed z-[100] flex items-center gap-0.5 p-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
-                        style={{ left: selectionMenu.x, top: selectionMenu.y - 10, borderStyle: 'var(--border-style)' }}
-                        onMouseDown={(e) => e.stopPropagation()} // Prevent closing immediately when clicking inside
-                    >
-                        {[
-                            { label: 'Copy', icon: Copy, run: () => navigator.clipboard.writeText(selectionMenu.text) },
-                            { label: 'Reply', icon: Reply, run: () => setReplyingTo({ text: selectionMenu.text, messageIndex: selectionMenu.messageIndex, type: 'selection' }) },
-                        ].map(({ label, icon: Icon, run }) => (
-                            <button
-                                key={label}
-                                type="button"
-                                className="group flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
-                                onMouseDown={(e) => {
-                                    e.preventDefault();
-                                    run();
-                                    setSelectionMenu(null);
-                                    // The action is done, so the selection goes away (owner, 2026-11-29)
-                                    window.getSelection()?.removeAllRanges();
-                                }}
-                            >
-                                <Icon size={15} className="opacity-70 group-hover:opacity-100 transition-opacity" />
-                                {label}
-                            </button>
-                        ))}
-                    </div>
+                    <TextSelectionPopover
+                        selectionMenu={selectionMenu}
+                        readOnly={readOnly}
+                        onReply={setReplyingTo}
+                        onClose={() => setSelectionMenu(null)}
+                    />
                 )}
             </div>
 
-            {visibleSplitPaneWidth < 100 && (
-                <>
-                    <ResizableDivider
-                        onMouseDown={(e) => {
-                            e.preventDefault();
-                            setIsDragging(true);
-                        }}
-                        centerAction={{
-                            icon: <ArrowLeftRight className="w-3.5 h-3.5" />,
-                            tooltip: splitReversed ? "Swap Layout (Chat on Left)" : "Swap Layout (Chat on Right)",
-                            onClick: () => toggleSplitReversed()
-                        }}
-                    />
+            <ChatSplitSidePane
+                visibleSplitPaneWidth={visibleSplitPaneWidth}
+                hasProjectFiles={hasProjectFiles}
+                projectFilesOpen={projectFilesOpen}
+                overlayProjectFiles={overlayProjectFiles}
+                projectFiles={projectFiles}
+                resolvedWorkspace={resolvedWorkspace}
+                splitReversed={splitReversed}
+                onStartDrag={() => setIsDragging(true)}
+                onToggleSwap={() => hasProjectFiles ? setProjectFilesOnLeft(left => !left) : toggleSplitReversed()}
+                onHideProjectFiles={() => setShowProjectFiles(false)}
+            />
 
-                    <div
-                        style={{ width: `${100 - visibleSplitPaneWidth}%`, minWidth: WORKSPACE_MIN_PX }}
-                        className="h-full flex flex-col bg-[var(--bg-secondary)] overflow-hidden"
-                    >
-                        {resolvedWorkspace ?? <WorkspaceEditorPane />}
-                    </div>
-                </>
-            )}
-
-            {msgMenu?.isOpen && (
-                <MessageContextMenu
-                    x={msgMenu.x}
-                    y={msgMenu.y}
-                    isOpen={msgMenu.isOpen}
-                    isPinned={msgMenu.isPinned}
-                    isStarred={msgMenu.isStarred}
-                    canEdit={!streamingHere && messages[msgMenu.messageIndex]?.sender === 'user'
-                        && !messages.slice(msgMenu.messageIndex + 1).some(message => message.sender === 'user')}
-                    onClose={() => setMsgMenu(null)}
-                    onAction={(act) => handleMessageAction(act, msgMenu.messageIndex)}
-                    onReact={(emoji) => handleMessageReact(emoji, msgMenu.messageIndex)}
-                />
-            )}
-
-            {!isBoundChat && activeSessionId && messages.length > 0 && globalMenu?.isOpen && (
-                <GlobalChatContextMenu
-                    x={globalMenu.x}
-                    y={globalMenu.y}
-                    isOpen={globalMenu.isOpen}
-                    onClose={() => setGlobalMenu(null)}
-                    onAction={handleGlobalAction}
-                    isArchived={Boolean(activeSession?.archived)}
-                    isPrivateChat={privateNow}
-                />
-            )}
+            <ChatContextMenus
+                msgMenu={msgMenu}
+                globalMenu={globalMenu}
+                readOnly={readOnly}
+                streamingHere={streamingHere}
+                messages={messages}
+                isBoundChat={isBoundChat}
+                activeSessionId={activeSessionId}
+                isArchived={Boolean(activeSession?.archived)}
+                privateNow={privateNow}
+                projectChat={projectChat}
+                onCloseMsgMenu={() => setMsgMenu(null)}
+                onMessageAction={handleMessageAction}
+                onMessageReact={handleMessageReact}
+                onCloseGlobalMenu={() => setGlobalMenu(null)}
+                onGlobalAction={handleGlobalAction}
+            />
         </div>
         </>
     );

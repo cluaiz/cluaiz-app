@@ -20,7 +20,6 @@ export interface AttachmentOpenTarget {
  * - Closing the tab removes it cleanly with zero disk corruption or permanent history pollution.
  */
 export async function openAttachmentInWorkspace(item: AttachmentOpenTarget): Promise<void> {
-    // The code workspace is hidden for now (CODE_WORKSPACE_ENABLED): nothing opens it
     if (!CODE_WORKSPACE_ENABLED || !item || !item.name) return;
 
     const { splitPaneWidth, setSplitPaneWidth, setWorkspaceSidebarOpen } = useLayoutStore.getState();

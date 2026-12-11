@@ -1,5 +1,8 @@
 import type { StagedAttachment } from '../components/AttachmentStagingDeck';
 import type { ChatMessagePart } from '../../../api/engine/chat/chat.types';
+import { cloudAttachmentKind } from './cloudAttachments';
+import { getFileExtension } from '../../../utils/filePath';
+import { getMimeFromExt } from '../../../utils/mimeSniffer';
 
 /**
  * Converts a File or Blob into a Base64 Data URI (e.g. data:image/png;base64,...).
@@ -61,8 +64,15 @@ export async function serializeStagedAttachments(
         // File object available
         if (att.file instanceof File || att.file instanceof Blob) {
             try {
-                const dataUri = await fileToDataUri(att.file);
-                const mime = att.type?.toLowerCase() || att.file.type?.toLowerCase() || '';
+                const originalType = att.type?.toLowerCase() || att.file.type?.toLowerCase() || '';
+                const kind = cloudAttachmentKind(att.name, originalType);
+                const generic = !originalType || originalType === 'application/octet-stream';
+                const extension = getFileExtension(att.name);
+                const mime = generic && kind !== 'text'
+                    ? extension === 'avi' ? 'video/x-msvideo' : getMimeFromExt(extension)
+                    : originalType;
+                const file = mime && mime !== att.file.type ? att.file.slice(0, att.file.size, mime) : att.file;
+                const dataUri = await fileToDataUri(file);
 
                 if (mime.startsWith('image/')) {
                     hasMultimodal = true;

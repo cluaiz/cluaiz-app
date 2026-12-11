@@ -1,83 +1,21 @@
 import { create } from 'zustand';
 import { currentChatPrefs } from './useChatPrefsStore';
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
-import { SessionIndexItem, SessionsIndex } from '../../services/storage/types';
-import { inferChatTopicAndEmoji } from '../../utils/topicProber';
 import { parseCurrentRoute, pushChatRoute } from '../../core/router';
 import { createSessionDeleter } from './deletion';
 import { toast } from '../../components/ui/toast';
 import { errorMessage } from '../../api/client/errors';
+import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
+import { sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta } from './sessionStorageSync';
 
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
-
-export const generateChatId = () => {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-    const randPart = Math.random().toString(36).substring(2, 6);
-    return `chat_${datePart}_${randPart}`;
-};
 
 const generateMessageId = () => crypto.randomUUID();
 const MESSAGE_PAGE_SIZE = 50;
 
 // Monotonic generation counter to prevent race conditions during rapid session switching
 let sessionSwitchGeneration = 0;
-
-const syncIndexToStorage = (sessions: Record<string, ChatSession>, activeId: string | null) => {
-    const sessionList: SessionIndexItem[] = Object.values(sessions)
-        .filter(s => !s.isIncognito)
-        .map(s => {
-        const lastMsg = s.messages && s.messages.length > 0 ? s.messages[s.messages.length - 1] : undefined;
-        let preview = s.lastMessagePreview || '';
-        if (lastMsg) {
-            preview = lastMsg.text ? lastMsg.text.slice(0, 60) : (lastMsg.thinking ? lastMsg.thinking.slice(0, 40) : '');
-        }
-        return {
-            id: s.id,
-            extensionId: s.extensionId,
-            projectId: s.projectId,
-            engineProjectId: s.engineProjectId,
-            projectFileIds: s.projectFileIds,
-            title: s.title || 'New Chat',
-            createdAt: s.createdAt,
-            updatedAt: s.updatedAt,
-            messageCount: s.hasOlderMessages || !s.messages.length ? s.messageCount ?? s.messages.length : s.messages.length,
-            lastMessagePreview: preview || undefined,
-            tags: s.tags || [],
-            pinned: Boolean(s.pinned),
-            pinnedAt: s.pinnedAt,
-            favourite: Boolean(s.favourite),
-            archived: Boolean(s.archived),
-            archivedAt: s.archivedAt,
-            muted: Boolean(s.muted)
-        };
-    });
-
-    const indexData: SessionsIndex = {
-        version: 1,
-        lastActiveSessionId: activeId,
-        sessions: sessionList
-    };
-
-    chatStorageManager.saveSessionsIndex(indexData).catch(err => console.warn("[ChatStore] Failed to save session index:", err));
-};
-
-const syncSessionMeta = (session: ChatSession) => {
-    // Private chats are never written to storage
-    if (session.isIncognito) return;
-    chatStorageManager.saveSessionMetadata(session.id, {
-        id: session.id,
-        extensionId: session.extensionId,
-        projectId: session.projectId,
-        engineProjectId: session.engineProjectId,
-        projectFileIds: session.projectFileIds,
-        title: session.title || 'New Chat',
-        createdAt: session.createdAt,
-        updatedAt: session.updatedAt
-    }).catch(err => console.warn("[ChatStore] Failed to save session metadata:", err));
-};
 
 const loadingOlder = new Set<string>();
 const reportMessageSaveError = (error: unknown) => toast.error(errorMessage(error));
@@ -86,6 +24,8 @@ export const useChatStore = create<ChatStore>()(
     (set, get) => ({
         sessions: {},
         activeSessionId: typeof window !== 'undefined' ? (parseCurrentRoute().activeChatId ?? null) : null,
+        draftProjectId: undefined,
+        draftOrgId: undefined,
         isHydrated: false,
         historyError: null,
         isLoadingMessages: false,
@@ -108,27 +48,7 @@ export const useChatStore = create<ChatStore>()(
                 const sessionsMap: Record<string, ChatSession> = {};
                 if (index && index.sessions && index.sessions.length > 0) {
                     for (const s of index.sessions) {
-                        sessionsMap[s.id] = {
-                            id: s.id,
-                            extensionId: s.extensionId,
-                            projectId: s.projectId,
-                            engineProjectId: s.engineProjectId,
-                            projectFileIds: s.projectFileIds,
-                            title: s.title || 'New Chat',
-                            tags: Array.isArray(s.tags) ? s.tags : [],
-                            unread: 0,
-                            pinned: Boolean(s.pinned),
-                            pinnedAt: s.pinnedAt,
-                            favourite: Boolean(s.favourite),
-                            archived: Boolean(s.archived),
-                            archivedAt: s.archivedAt,
-                            muted: Boolean(s.muted),
-                            createdAt: s.createdAt || Date.now(),
-                            updatedAt: s.updatedAt || Date.now(),
-                            lastMessagePreview: s.lastMessagePreview,
-                            messageCount: s.messageCount || 0,
-                            messages: [] // Loaded lazily on switchSession
-                        };
+                        sessionsMap[s.id] = sessionFromIndexItem(s);
                     }
                 }
 
@@ -145,25 +65,7 @@ export const useChatStore = create<ChatStore>()(
                         ]);
                         const msgs = page.messages;
                         if (meta || msgs.length > 0) {
-                            sessionsMap[routeChatId] = {
-                                id: routeChatId,
-                                extensionId: meta?.extensionId,
-                                projectId: meta?.projectId,
-                                engineProjectId: meta?.engineProjectId,
-                                projectFileIds: meta?.projectFileIds,
-                                title: meta?.title || 'New Chat',
-                                tags: [],
-                                unread: 0,
-                                pinned: false,
-                                favourite: false,
-                                archived: false,
-                                muted: false,
-                                createdAt: meta?.createdAt || Date.now(),
-                                updatedAt: meta?.updatedAt || Date.now(),
-                                messageCount: page.total,
-                                messages: msgs,
-                                hasOlderMessages: page.total > msgs.length,
-                            };
+                            sessionsMap[routeChatId] = sessionFromRecoveredPage(routeChatId, meta, msgs, page.total);
                         }
                     } catch {}
                 }
@@ -195,35 +97,47 @@ export const useChatStore = create<ChatStore>()(
             }
         },
 
-        createNewSession: (initialTitle?: string, options?: CreateChatSessionOptions) => {
-            const id = generateChatId();
+        createNewSession: async (initialTitle?: string, options?: CreateChatSessionOptions) => {
+            const selection = sessionSwitchGeneration;
+            const driver = chatStorageManager.getDriver();
+            const header = options?.incognito ? null : await chatRecordsApi.create(options?.engineProjectId, initialTitle, options?.orgId);
+            if (driver !== chatStorageManager.getDriver()) throw new Error('The Engine connection changed while creating the chat.');
+            if (!options?.incognito && (typeof header?.id !== 'string' || !header.id)) {
+                throw new Error('The Engine did not return a chat session ID.');
+            }
+            // A private conversation uses a temporary in-memory React key only.
+            const id = header ? header.id : crypto.randomUUID();
             const newSession: ChatSession = {
                 id,
                 extensionId: options?.extensionId,
                 projectId: options?.projectId,
-                engineProjectId: options?.engineProjectId,
+                engineProjectId: header?.project_id ?? undefined,
+                orgId: header?.org_id ?? undefined,
                 projectFileIds: options?.projectFileIds,
-                title: initialTitle || 'New Chat',
+                title: header?.title ?? (options?.incognito ? initialTitle ?? '' : ''),
                 tags: [],
                 unread: 0,
                 pinned: false,
                 favourite: false,
                 archived: false,
                 muted: false,
-                createdAt: Date.now(),
-                updatedAt: Date.now(),
+                createdAt: Date.parse(header?.created ?? '') || Date.now(),
+                updatedAt: Date.parse(header?.updated ?? '') || Date.now(),
+                messageCount: 0,
                 messages: [],
                 isIncognito: options?.incognito || undefined,
             };
 
             const updatedSessions = { ...get().sessions, [id]: newSession };
+            const activate = options?.activate !== false && selection === sessionSwitchGeneration;
+            if (activate) ++sessionSwitchGeneration;
             set({
                 sessions: updatedSessions,
-                activeSessionId: options?.activate === false ? get().activeSessionId : id,
+                ...(activate ? { activeSessionId: id, draftProjectId: undefined, draftOrgId: undefined, isLoadingMessages: false } : {}),
             });
 
             if (!newSession.isIncognito) {
-                if (options?.activate !== false) pushChatRoute(id);
+                if (activate) pushChatRoute(id);
                 syncSessionMeta(newSession);
                 syncIndexToStorage(updatedSessions, get().activeSessionId);
             }
@@ -264,7 +178,24 @@ export const useChatStore = create<ChatStore>()(
             } finally { loadingOlder.delete(sessionId); }
         },
 
-        switchSession: async (sessionId: string | null, syncUrl: boolean = true) => {
+        openSavedSession: async (sessionId) => {
+            const selection = sessionSwitchGeneration;
+            const driver = chatStorageManager.getDriver();
+            const metadata = await chatStorageManager.loadSessionMetadata(sessionId);
+            if (!metadata || driver !== chatStorageManager.getDriver()) {
+                throw new Error('This chat is no longer available on the connected Engine.');
+            }
+            if (selection !== sessionSwitchGeneration) return;
+            set(state => state.sessions[sessionId] ? state : {
+                sessions: { ...state.sessions, [sessionId]: {
+                    ...metadata, id: sessionId, title: metadata.title ?? '', tags: [], unread: 0,
+                    pinned: false, favourite: false, archived: false, muted: false, messages: [],
+                } },
+            });
+            await get().switchSession(sessionId, false);
+        },
+
+        switchSession: async (sessionId: string | null, syncUrl: boolean = true, draftProjectId?: string, draftOrgId?: string) => {
             const currentGen = ++sessionSwitchGeneration;
             // A normal chat keeps answering in the background; leaving a private chat stops its answer
             const streaming = get().streamingSessionId;
@@ -275,7 +206,13 @@ export const useChatStore = create<ChatStore>()(
                     await cluaizEngine.stop();
                 } catch { }
             }
-            set({ activeSessionId: sessionId });
+            if (currentGen !== sessionSwitchGeneration) return;
+            set({
+                activeSessionId: sessionId,
+                draftProjectId: sessionId ? undefined : draftProjectId,
+                draftOrgId: sessionId ? undefined : draftOrgId,
+                isLoadingMessages: false,
+            });
             if (syncUrl) {
                 pushChatRoute(sessionId);
             }
@@ -331,14 +268,7 @@ export const useChatStore = create<ChatStore>()(
                 const session = state.sessions[sessionId];
                 if (!session) return state;
 
-                // Auto-generate smart title from first user message
-                let title = session.title;
                 let metaChanged = false;
-                if (session.messages.length === 0 && message.sender === 'user' && message.text) {
-                    const inference = inferChatTopicAndEmoji(message.text);
-                    title = inference.title || 'New Chat';
-                    metaChanged = true;
-                }
 
                 // A new message in an archived chat follows the history preference
                 let archived = session.archived;
@@ -357,7 +287,6 @@ export const useChatStore = create<ChatStore>()(
 
                 const updatedSession: ChatSession = {
                     ...session,
-                    title,
                     archived,
                     archivedAt,
                     updatedAt: Date.now(),
@@ -407,6 +336,15 @@ export const useChatStore = create<ChatStore>()(
             try {
                 // Atomic append of completed assistant turn
                 await chatStorageManager.appendMessage(sessionId, lastMsg);
+                if (!session.title) {
+                    const metadata = await chatStorageManager.loadSessionMetadata(sessionId).catch(() => null);
+                    const title = metadata?.title;
+                    if (title) set(state => {
+                        const current = state.sessions[sessionId];
+                        if (!current || current.title) return state;
+                        return { sessions: { ...state.sessions, [sessionId]: { ...current, title } } };
+                    });
+                }
                 syncIndexToStorage(get().sessions, get().activeSessionId);
             } catch (err) {
                 console.error(`[ChatStore] Failed finalizing assistant message for ${sessionId}:`, err);

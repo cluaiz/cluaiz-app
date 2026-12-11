@@ -6,170 +6,15 @@ import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { LottieEmoji } from '../../../components/ui/context-menu/LottieEmoji';
 import { EmojiMeta } from '../../../assets/EmojiMeta';
 import { ContextChip } from '../../../components/ui/ContextChip';
-import { extractBaseName } from '../../../utils/filePath';
+import { extractBaseName, getFileExtension } from '../../../utils/filePath';
+import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
 import { ChatErrorCard } from './ChatErrorCard';
 import { ModelLoadCard } from './ModelLoadCard';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
-
-function formatBytes(bytes?: number | null): string {
-    if (!bytes || bytes === 0) return '';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
-}
-
-const getEmojiCodepoint = (emoji: string) => {
-    return [...emoji]
-        .map(char => char.codePointAt(0)?.toString(16))
-        .filter(Boolean)
-        .join('_');
-};
-
-const formatDisplayTime = (time?: string): string => {
-    if (!time) return '';
-    // If it's an ISO timestamp or date string containing 'T'
-    if (time.includes('T')) {
-        const d = new Date(time);
-        if (!isNaN(d.getTime())) {
-            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        }
-    }
-    // Strictly format to HH:mm (Hours and Minutes only), dropping the 3rd component (:59 / milliseconds)
-    const clean = time.split('.')[0].split('+')[0].trim();
-    const parts = clean.split(':');
-    if (parts.length >= 2) {
-        return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}`;
-    }
-    return clean;
-};
-
-const formatSecondsOnly = (val?: string | number): string => {
-    if (val === undefined || val === null || val === '') return '';
-    const num = typeof val === 'number' ? val : parseFloat(String(val));
-    if (isNaN(num) || num < 0) return '';
-    if (num === 0) return '0';
-    if (num < 1) {
-        const formatted = num.toFixed(2);
-        return formatted.endsWith('0') ? num.toFixed(1) : formatted;
-    }
-    return (num % 1 === 0 || num >= 10) ? String(Math.round(num)) : num.toFixed(1);
-};
-
-interface ThoughtProcessCardProps {
-    thinking: string;
-    isStreaming?: boolean;
-    duration?: string | number;
-    onSkipThinking?: () => void;
-}
-
-const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking, isStreaming = false, duration, onSkipThinking }) => {
-    const [isOpen, setIsOpen] = React.useState(isStreaming);
-    const scrollRef = React.useRef<HTMLDivElement>(null);
-    const userInteractedRef = React.useRef(false);
-    const prevStreamingRef = React.useRef(isStreaming);
-
-    // Lifecycle: auto-open while streaming, auto-close when done unless user scrolled/interacted
-    React.useEffect(() => {
-        if (isStreaming) {
-            setIsOpen(true);
-            userInteractedRef.current = false;
-        } else if (prevStreamingRef.current && !isStreaming) {
-            if (!userInteractedRef.current) {
-                setIsOpen(false);
-            }
-        }
-        prevStreamingRef.current = isStreaming;
-    }, [isStreaming]);
-
-    // Auto-scroll to bottom of thinking stream unless user manually scrolled up
-    React.useEffect(() => {
-        if (thinking && scrollRef.current && isOpen && !userInteractedRef.current) {
-            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-        }
-    }, [thinking, isOpen]);
-
-    // Detect if user scrolled up to read earlier thoughts
-    const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-        const el = e.currentTarget;
-        const isAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 25;
-        if (!isAtBottom) {
-            userInteractedRef.current = true;
-        } else {
-            userInteractedRef.current = false;
-        }
-    };
-
-    if (!thinking) return null;
-
-    const sec = formatSecondsOnly(duration);
-    const displayDuration = sec ? `${sec}s` : '';
-
-    return (
-        <div className="w-full my-1 select-none text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.92)' }}>
-            <div className="inline-flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={() => {
-                        userInteractedRef.current = true;
-                        setIsOpen(prev => !prev);
-                    }}
-                    className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1 cursor-pointer group/thought"
-                    style={{ fontSize: 'inherit' }}
-                >
-                    {isStreaming ? (
-                        <span className="font-normal flex items-center text-[var(--text-secondary)] group-hover/thought:text-[var(--text-primary)]" style={{ fontSize: 'inherit' }}>
-                            <span>Thinking</span>
-                            <span className="inline-flex items-baseline font-[family-name:var(--font-family)] tracking-wider ml-0.5 text-[var(--text-secondary)]" style={{ fontSize: 'inherit', fontFamily: 'var(--font-family)' }}>
-                                <span className="inline-block animate-bounce leading-none" style={{ animationDelay: '0ms' }}>.</span>
-                                <span className="inline-block animate-bounce leading-none" style={{ animationDelay: '150ms' }}>.</span>
-                                <span className="inline-block animate-bounce leading-none" style={{ animationDelay: '300ms' }}>.</span>
-                            </span>
-                        </span>
-                    ) : (
-                        <span className="font-normal text-[var(--text-secondary)] group-hover/thought:text-[var(--text-primary)]" style={{ fontSize: 'inherit' }}>
-                            Thought{displayDuration ? ` for ${displayDuration}` : ''}
-                        </span>
-                    )}
-                    <ChevronDown
-                        className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/thought:text-[var(--text-primary)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                    />
-                </button>
-
-                {isStreaming && onSkipThinking && (
-                    <button
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setIsOpen(false);
-                            onSkipThinking();
-                        }}
-                        title="Skip reasoning and generate response directly"
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-px-11 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer select-none"
-                    >
-                        <span>Skip</span>
-                    </button>
-                )}
-            </div>
-            {isOpen && (
-                <div
-                    ref={scrollRef}
-                    onScroll={handleScroll}
-                    className="border-l-2 border-[var(--border-color)] pl-3.5 my-2 py-0.5 text-[var(--text-secondary)] font-[family-name:var(--font-family)] max-h-60 overflow-y-auto select-text custom-scrollbar"
-                    style={{ fontSize: 'inherit', fontFamily: 'var(--font-family)' }}
-                >
-                    <MarkdownRenderer
-                        content={thinking}
-                        allowWorkspaceOpen={false}
-                        className="text-[var(--text-secondary)] text-xs @lg/chat:text-px-13 leading-relaxed [&_p]:text-[var(--text-secondary)] [&_p]:mb-2 [&_p]:text-xs [&_p]:@lg/chat:text-px-13 [&_p]:leading-relaxed [&_li]:text-[var(--text-secondary)] [&_li]:text-xs [&_li]:@lg/chat:text-px-13 [&_li]:leading-relaxed [&_strong]:text-[var(--text-primary)] [&_strong]:font-semibold [&_h1]:text-sm [&_h2]:text-xs [&_h3]:text-xs [&_h4]:text-xs [&_ul]:mb-2 [&_ol]:mb-2 [&_code]:text-[var(--text-primary)]"
-                    />
-                </div>
-            )}
-        </div>
-    );
-};
+import { formatBytes, formatDisplayTime, formatSecondsOnly, getEmojiCodepoint } from './messageFormatters';
+import { ThoughtProcessCard } from './ThoughtProcessCard';
 
 import { ChatMessage, useChatStore } from '../../../store/chat/useChatStore';
 import { ToolCallAccordion } from './ToolCallAccordion';
@@ -218,6 +63,7 @@ const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
         <div className="relative w-full min-w-0 max-w-full overflow-hidden">
             <div
                 ref={contentRef}
+                dir="auto"
                 className={`font-medium select-text break-words [overflow-wrap:anywhere] leading-relaxed font-[family-name:var(--font-family)] transition-all duration-200 ${isOverflowing && !isExpanded ? 'max-h-[170px] overflow-hidden' : ''
                     }`}
                 style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
@@ -265,6 +111,7 @@ const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
 
 interface MessageBubbleProps {
     sessionId?: string;
+    referenceRoot?: string;
     autoSpeech?: boolean;
     msg: ChatMessage;
     index: number;
@@ -282,6 +129,7 @@ interface MessageBubbleProps {
 
 const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     sessionId,
+    referenceRoot,
     autoSpeech = true,
     msg,
     index,
@@ -391,6 +239,23 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         });
     };
 
+    const previewReference = React.useCallback((path: string, isFolder: boolean) => {
+        const name = extractBaseName(path);
+        const absolute = /^(?:[a-z]:[\\/]|[\\/])/i.test(path);
+        const diskPath = !absolute && referenceRoot ? `${referenceRoot.replace(/[\\/]+$/, '')}/${path}` : path;
+        useLayoutStore.getState().setPreviewModalAsset({
+            id: diskPath,
+            name,
+            extension: isFolder ? '' : getFileExtension(name) ?? '',
+            category: 'files',
+            size: 0,
+            type: '',
+            usages: [],
+            latestTimestamp: 0,
+            reference: { path: diskPath, isFolder },
+        });
+    }, [referenceRoot]);
+
     const renderUserMessageContent = (text: string, highlights?: string[]) => {
         if (!text) return null;
 
@@ -408,6 +273,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     const rawPath = lineMatch ? inner.slice(0, -lineMatch[0].length) : inner;
                     const lineRange = lineMatch ? lineMatch[1] : undefined;
                     const fileName = extractBaseName(rawPath);
+                    const isFolder = /[\\/]$/.test(rawPath);
 
                     return (
                         <ContextChip
@@ -415,6 +281,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                             id={rawPath}
                             rawPath={rawPath}
                             name={fileName}
+                            type={isFolder ? 'folder' : 'file'}
+                            onPreview={() => previewReference(rawPath, isFolder)}
                             lineRange={lineRange}
                             className="inline-flex align-middle mx-0.5 my-0.5 shadow-xs"
                         />
@@ -434,6 +302,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             <MarkdownRenderer
                 content={text}
                 allowWorkspaceOpen={true}
+                onPreviewReference={previewReference}
                 className="user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:text-inherit [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-1 [&_blockquote]:pl-2 [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-2 [&_pre]:rounded-md"
             />
         );
@@ -848,6 +717,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 export const MessageBubble = React.memo(MessageBubbleComponent, (prev, next) => {
     return (
         prev.msg === next.msg &&
+        prev.referenceRoot === next.referenceRoot &&
         prev.index === next.index &&
         prev.isSelectionMode === next.isSelectionMode &&
         prev.isSelected === next.isSelected &&

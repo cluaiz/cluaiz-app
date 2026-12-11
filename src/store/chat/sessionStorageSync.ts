@@ -1,0 +1,110 @@
+import { chatStorageManager } from '../../services/storage/ChatStorageManager';
+import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
+import type { ChatMessage, ChatSession } from './types';
+
+/** Serializes non-incognito chat sessions and saves the index to storage. */
+export const syncIndexToStorage = (sessions: Record<string, ChatSession>, activeId: string | null) => {
+    const sessionList: SessionIndexItem[] = Object.values(sessions)
+        .filter(s => !s.isIncognito)
+        .map(s => {
+            const lastMsg = s.messages && s.messages.length > 0 ? s.messages[s.messages.length - 1] : undefined;
+            let preview = s.lastMessagePreview || '';
+            if (lastMsg) {
+                preview = lastMsg.text ? lastMsg.text.slice(0, 60) : (lastMsg.thinking ? lastMsg.thinking.slice(0, 40) : '');
+            }
+            return {
+                id: s.id,
+                extensionId: s.extensionId,
+                projectId: s.projectId,
+                engineProjectId: s.engineProjectId,
+                projectFileIds: s.projectFileIds,
+                title: s.title,
+                createdAt: s.createdAt,
+                updatedAt: s.updatedAt,
+                messageCount: s.hasOlderMessages || !s.messages.length ? s.messageCount ?? s.messages.length : s.messages.length,
+                lastMessagePreview: preview || undefined,
+                tags: s.tags || [],
+                pinned: Boolean(s.pinned),
+                pinnedAt: s.pinnedAt,
+                favourite: Boolean(s.favourite),
+                archived: Boolean(s.archived),
+                archivedAt: s.archivedAt,
+                muted: Boolean(s.muted)
+            };
+        });
+
+    const indexData: SessionsIndex = {
+        version: 1,
+        lastActiveSessionId: activeId,
+        sessions: sessionList
+    };
+
+    chatStorageManager.saveSessionsIndex(indexData).catch(err => console.warn("[ChatStore] Failed to save session index:", err));
+};
+
+/** Persists metadata for a single non-incognito chat session. */
+export const syncSessionMeta = (session: ChatSession) => {
+    // Private chats are never written to storage
+    if (session.isIncognito) return;
+    chatStorageManager.saveSessionMetadata(session.id, {
+        id: session.id,
+        extensionId: session.extensionId,
+        projectId: session.projectId,
+        engineProjectId: session.engineProjectId,
+        projectFileIds: session.projectFileIds,
+        title: session.title,
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt
+    }).catch(err => console.warn("[ChatStore] Failed to save session metadata:", err));
+};
+
+/** Maps a stored index entry into an unhydrated ChatSession shell. */
+export const sessionFromIndexItem = (s: SessionIndexItem): ChatSession => ({
+    id: s.id,
+    extensionId: s.extensionId,
+    projectId: s.projectId,
+    engineProjectId: s.engineProjectId,
+    orgId: s.orgId,
+    projectFileIds: s.projectFileIds,
+    title: s.title,
+    tags: Array.isArray(s.tags) ? s.tags : [],
+    unread: 0,
+    pinned: Boolean(s.pinned),
+    pinnedAt: s.pinnedAt,
+    favourite: Boolean(s.favourite),
+    archived: Boolean(s.archived),
+    archivedAt: s.archivedAt,
+    muted: Boolean(s.muted),
+    createdAt: s.createdAt || Date.now(),
+    updatedAt: s.updatedAt || Date.now(),
+    lastMessagePreview: s.lastMessagePreview,
+    messageCount: s.messageCount,
+    messages: [] // Loaded lazily on switchSession
+});
+
+/** Reconstructs a ChatSession from per-session metadata and an initial message page. */
+export const sessionFromRecoveredPage = (
+    id: string,
+    meta: SessionMetadata | null,
+    messages: ChatMessage[],
+    total: number
+): ChatSession => ({
+    id,
+    extensionId: meta?.extensionId,
+    projectId: meta?.projectId,
+    engineProjectId: meta?.engineProjectId,
+    orgId: meta?.orgId,
+    projectFileIds: meta?.projectFileIds,
+    title: meta?.title ?? '',
+    tags: [],
+    unread: 0,
+    pinned: false,
+    favourite: false,
+    archived: false,
+    muted: false,
+    createdAt: meta?.createdAt || Date.now(),
+    updatedAt: meta?.updatedAt || Date.now(),
+    messageCount: total,
+    messages,
+    hasOlderMessages: total > messages.length,
+});

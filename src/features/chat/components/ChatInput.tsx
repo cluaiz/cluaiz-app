@@ -6,30 +6,11 @@ import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
 import BorderGlow from '../../../components/ui/BorderGlow';
-import { Backlight } from '../../../components/ui/Backlight';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
-import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-import { navigateTo } from '../../../core/router';
-import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
-import { useToolkitNavStore } from '../../extensions/toolkitStore';
-import * as AnimateLucide from '@animateicons/react/lucide';
-import { createAnimateIconsIcon } from '../../../components/animate-ui/icons';
 import { useToolPackages, type ToolPackage } from '../../extensions/toolPackages';
 import { ThemedLogo } from '../../extensions/ProviderLogo';
 import { catalogueImage } from '../../extensions/catalogueView';
-
-/**
- * Opens a Toolkit section with its own sidebar (Plugins list for 'plugins', and so on): the URL first, then the
- * sidebar's section in its store. The store is set here because the Toolkit sidebar is not mounted yet when the
- * App is on another view, so it would miss the 'toolkit-section-change' event and keep its last section.
- */
-function openToolkitSection(section: ToolkitSectionId) {
-    window.history.pushState(window.history.state, '', toolkitSectionUrl(section, window.location.href));
-    useToolkitNavStore.getState().setActiveSection(section);
-    navigateTo({ view: 'toolkit' });
-    window.dispatchEvent(new CustomEvent('toolkit-section-change', { detail: { section } }));
-}
 import { componentsApi } from '../../../api/engine/tools/components/components.api';
 import type { ToolKind } from '../../../api/engine/tools/catalog';
 import { useChatModels } from '../hooks/useChatModels';
@@ -42,115 +23,26 @@ import { VoiceInputControl, VoiceInputHandle, VoiceMode } from '../../../compone
 import { extractBaseName } from '../../../utils/filePath';
 import { AttachmentStagingDeck, StagedAttachment } from './AttachmentStagingDeck';
 import { EngineReconnectNotice } from './EngineReconnectNotice';
-import { ApprovalTabs, usePendingApprovals } from './ApprovalTabs';
+import { usePendingApprovals } from './ApprovalTabs';
 import { findTextRange, flashTextRange } from '../utils/textRange';
 import { serializeStagedAttachments } from '../utils/attachmentSerializer';
 import { chatComposerOptions } from '../utils/chatRequest';
 import { activeChatControls } from '../../../store/chat/activeChatControls';
-import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
 import { useModelLogos } from './ChatModelLogo';
-import { ModelPickerList } from './ModelPickerList';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from '../hooks/useChatPreviewOptions';
-const { Send, Square, FileCode, FileText, Plus, ChevronDown, Mic, Zap, Sparkles, Globe, Brain, Image: ImageIcon, Video, X, Clock, ChevronRight, UploadCloud, Link: LinkIcon, Layers, FolderUp, Database, BookOpen, ZapOff, Telescope, CornerDownRight, Check, AlignLeft, AlignJustify, Box, Server, Info, SlidersHorizontal, Trash2, Pencil, Flame, Wand2, Cloud } = AnimatedIcons;
+import { attachmentByteLimit, cloudAccepts, cloudAttachmentKind, cloudInputs } from '../utils/cloudAttachments';
+import { checkModelVisionSupport, DynamicToolIcon, formatBytes, formatModelName, getEffortConfig, getSkillIcon, jumpToReplyTarget, openToolkitSection } from './chatInputHelpers';
+import { useEffortSparkCanvas } from './useEffortSparkCanvas';
+import { useChatAttachments } from '../hooks/useChatAttachments';
+import { ChatAttachMenu } from './ChatAttachMenu';
+import { ChatEffortPopover } from './ChatEffortPopover';
+import { ChatModelSelector } from './ChatModelSelector';
+import { ChatComposerTabs } from './ChatComposerTabs';
+import { ChatInputContent } from './ChatInputContent';
 
-const DynamicToolIcon: React.FC<{ iconSvg?: string | null; fallback: React.ReactNode; className?: string }> = ({ iconSvg, fallback, className = "w-3.5 h-3.5" }) => {
-    if (iconSvg) {
-        return (
-            <span
-                className={`inline-flex items-center justify-center shrink-0 ${className} [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full`}
-                dangerouslySetInnerHTML={{ __html: iconSvg }}
-            />
-        );
-    }
-    return <>{fallback}</>;
-};
-
-/**
- * Icons of the "+" menu rows: all from the one animated Lucide set, so they share one size (16px, next to 12px
- * text), one colour and the row-hover animation (the old mix of Lottie and Lucide icons differed in all three).
- */
-const menuIcon = (Icon: React.ComponentType<any>) => {
-    const Wrapped = createAnimateIconsIcon(Icon);
-    const MenuRowIcon = () => <Wrapped size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />;
-    return MenuRowIcon;
-};
-const MenuIcon = {
-    Upload: menuIcon(AnimateLucide.CloudUploadIcon),
-    Skills: menuIcon(AnimateLucide.LayersIcon),
-    Plugins: menuIcon(AnimateLucide.BoxIcon),
-    Connectors: menuIcon(AnimateLucide.PlugIcon),
-    Thinking: menuIcon(AnimateLucide.BrainIcon),
-    Settings: menuIcon(AnimateLucide.SlidersHorizontalIcon),
-};
-
-function formatBytes(bytes?: number | null) {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
-}
-
-
-const formatModelName = (rawFilename: string) => {
-    if (!rawFilename) return { fullName: 'Unknown Model', shortName: 'Unknown' };
-
-    // Split by colon (Format: name:parameters:architecture:quantization)
-    const parts = rawFilename.split(':');
-
-    const formatString = (str: string) => {
-        let name = str.replace(/[-_]/g, ' ');
-        return name.split(' ').map(word => {
-            if (!word) return '';
-            if (word.toLowerCase() === 'r1') return 'R1';
-            if (word.match(/^[e]?\d+(\.\d+)?b$/i)) return word.toUpperCase();
-            if (word.match(/^v\d+$/i)) return word.toUpperCase(); // V2, V3
-            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-        }).join(' ');
-    };
-
-    const shortName = formatString(parts[0] || 'Unknown');
-    let fullName = shortName;
-
-    if (parts.length > 1) {
-        const paramStr = parts[1].toLowerCase();
-        if (paramStr !== 'unknown' && paramStr !== 'gguf' && paramStr !== 'onnx' && !paramStr.match(/^[qf]\d+/)) {
-            fullName = `${shortName} ${formatString(parts[1])}`;
-        }
-    }
-
-    return { fullName, shortName: fullName }; // Return fullName for both as requested
-};
-
-const getSkillIcon = (skill: string) => {
-    switch (skill) {
-        case 'Think Deep': return <Brain className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Think Lite': return <Zap className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Long Answer': return <AlignJustify className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Short Answer': return <AlignLeft className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Web Search': return <Globe className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Deep Research': return <Telescope className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        default: return <Sparkles className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-    }
-};
-
-const checkModelVisionSupport = (modelId: string, map?: Record<string, any>): boolean => {
-    if (!modelId) return false;
-    if (map && map[modelId]) {
-        const detail = map[modelId];
-        if (detail.metadata?.capabilities?.vision === true) return true;
-        if (detail.extra_files?.some((f: string) => f.toLowerCase().includes('mmproj'))) return true;
-        if (detail.supported_tasks?.includes('vision')) return true;
-        if (detail.metadata?.inputs?.some((i: any) => (i.type === 'image' || i.type === 'vision') && i.available === true)) return true;
-    }
-    const lower = modelId.toLowerCase();
-    if (lower.includes('-vl') || lower.includes('-vision') || lower.includes('llava') || lower.includes('qwen2-vl') || lower.includes('minicpm-v')) {
-        return true;
-    }
-    return false;
-};
+const { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft, AlignJustify, Box, Server, Layers } = AnimatedIcons;
 
 interface ChatInputProps {
     previewOptionsRef?: ChatPreviewOptionsRef;
@@ -158,7 +50,7 @@ interface ChatInputProps {
     textOnly?: boolean;
     inputValue: string;
     setInputValue: (val: string) => void;
-    handleSendMessage: (customText?: string, options?: import('../../../core/engine').SendChatOptions) => void | boolean | Promise<void>;
+    handleSendMessage: (customText?: string, options?: import('../../../core/engine').SendChatOptions, onAccepted?: () => void) => void | boolean | Promise<void>;
     replyingTo?: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
     setReplyingTo?: (val: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null) => void;
     /** Your last message being edited: its text fills the input, and an Edit tab sits above it */
@@ -247,16 +139,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
     const [modelTextWidth, setModelTextWidth] = useState(200);
     const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-    const [isEffortMenuOpen, setIsEffortMenuOpen] = useState(false);
-    const [isThinkModeMenuOpen, setIsThinkModeMenuOpen] = useState(false);
     const [thinkMode, setThinkMode] = useState<'auto' | 'on' | 'off'>('auto');
     const [effort, setEffort] = useState<string | number>('auto');
     const [budgetMessage, setBudgetMessage] = useState('');
-    const [isSkillsMenuOpen, setIsSkillsMenuOpen] = useState(false);
-    const [isPluginsMenuOpen, setIsPluginsMenuOpen] = useState(false);
-    const [isMcpMenuOpen, setIsMcpMenuOpen] = useState(false);
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [wrapThreshold, setWrapThreshold] = useState<number>(Number.MAX_SAFE_INTEGER);
     const [isPromptBarEffortOpen, setIsPromptBarEffortOpen] = useState(false);
     const effortRef = useRef<HTMLDivElement>(null);
     const sparkCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -266,16 +151,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         sparkBurstUntilRef.current = performance.now() + durationMs;
     };
 
-    // Inline Prompt Input Ref (Text + Embedded Context Chips)
     const inlineInputRef = useRef<InlinePromptInputHandle>(null);
-
-    // Real Staged File Attachments & Pasted Snippets State (Above Input Deck)
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [stagedAttachments, setStagedAttachments] = useState<StagedAttachment[]>([]);
-
-    // Dynamic Local Path Chips (Folder / File drag-and-drop & context pills)
     const [pathChips, setPathChips] = useState<{ id: string; rawPath: string; isFolder: boolean; name: string; lineRange?: string }[]>([]);
-    const [isDraggingOver, setIsDraggingOver] = useState(false);
 
     // Installed tools come through the shared components API facade.
     const toolConnection = useConnectionStore(state => `${state.protocol}:${state.getBaseUrl()}`);
@@ -406,126 +284,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         return getSkillIcon(name);
     };
 
-    // Strict format whitelists: zero archives (.zip, .tar), zero executables (.exe)
-    const BASE_DOC_AND_CODE_ACCEPT = ".pdf,.docx,.doc,.txt,.md,.csv,.json,.toml,.yaml,.yml,.rs,.ts,.tsx,.js,.jsx,.py,.c,.cpp,.h,.go,.html,.css,.sql,.sh,.log";
-    const VISION_MEDIA_ACCEPT = ".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*";
-    const BANNED_ARCHIVE_OR_BINARY_REGEX = /\.(zip|tar|gz|tgz|rar|7z|bz2|xz|exe|msi|bin|dll|iso|dmg|apk|sys)$/i;
-
-    const handleStageFiles = (files: FileList | any[] | any) => {
-        if (textOnly) { toast.info('Extension shared chat currently accepts text only.'); return; }
-        if (!files || files.length === 0) return;
-        const rawFiles = Array.from(files);
-
-        const rejectedBanned: string[] = [];
-        const rejectedVisuals: string[] = [];
-        const acceptedFiles: any[] = [];
-
-        for (const file of rawFiles as any[]) {
-            const name = (file?.name as string) || 'attachment';
-            const type = (file?.type as string) || '';
-
-            // Reject archives (.zip, .tar) and executable binaries (.exe)
-            if (BANNED_ARCHIVE_OR_BINARY_REGEX.test(name)) {
-                rejectedBanned.push(name);
-                continue;
-            }
-
-            const isImg = type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(name);
-            const isVid = type.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/i.test(name);
-
-            if ((isImg || isVid) && !isVisionSupported) {
-                rejectedVisuals.push(name);
-            } else {
-                acceptedFiles.push(file);
-            }
-        }
-
-        if (rejectedBanned.length > 0) {
-            toast.error(
-                `Archive and executable files (.zip, .exe, etc.) are not supported. Only documents and supported model media can be attached.`,
-                { duration: 4500 }
-            );
-        }
-
-        if (rejectedVisuals.length > 0) {
-            toast.error(
-                `"${currentModel?.shortName || 'Selected model'}" does not support visual attachments. Select a vision model (e.g. Gemma with mmproj) to process images.`,
-                { duration: 4500 }
-            );
-        }
-
-        if (acceptedFiles.length === 0) return;
-
-        const newAttachments: StagedAttachment[] = acceptedFiles.map((file: any) => {
-            const name = file.name || 'attachment';
-            const size = typeof file.size === 'number' ? file.size : 0;
-            const type = file.type || '';
-            const isImg = type.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp|ico)$/i.test(name);
-            const isVid = type.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/i.test(name);
-            let previewUrl: string | undefined = undefined;
-            if ((isImg || isVid) && typeof URL !== 'undefined' && URL.createObjectURL) {
-                try {
-                    previewUrl = URL.createObjectURL(file as Blob);
-                } catch { }
-            }
-            return {
-                id: `${name}-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-                name,
-                size,
-                type: type || 'application/octet-stream',
-                file: typeof file === 'object' ? file : undefined,
-                previewUrl
-            };
-        });
-        setStagedAttachments(prev => [...newAttachments, ...prev]);
-    };
-
-    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
-        handleStageFiles(files);
-        e.target.value = '';
-        setIsAttachOpen(false);
-    };
-
-    const handleRemoveAttachment = (id: string) => {
-        setStagedAttachments(prev => {
-            const target = prev.find(a => a.id === id);
-            if (target?.previewUrl) {
-                try { URL.revokeObjectURL(target.previewUrl); } catch { }
-            }
-            return prev.filter(a => a.id !== id);
-        });
-    };
-
-    /** A text staged as an attachment: pasted text, or context another screen hands the chat (`name` titles it) */
-    const handlePasteLargeText = (text: string, name?: string) => {
-        if (textOnly) return false; // Keep pasted text in the editor; do not convert it to an attachment.
-        const lines = text.split('\n').length;
-        const snippetId = `snippet-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
-        const firstLine = text.trim().split('\n')[0].slice(0, 24);
-        const snippetName = name || (firstLine ? `Pasted: "${firstLine}..."` : `Pasted Document (${lines} lines)`);
-
-        const newSnippet: StagedAttachment = {
-            id: snippetId,
-            name: snippetName,
-            size: new Blob([text]).size,
-            type: 'text/plain',
-            isPastedText: true,
-            pastedContent: text,
-            lineCount: lines
-        };
-        setStagedAttachments(prev => [newSnippet, ...prev]);
-        return true;
-    };
-
-    const handleExpandPastedText = (item: StagedAttachment) => {
-        if (item.pastedContent) {
-            inlineInputRef.current?.insertText(item.pastedContent);
-            setStagedAttachments(prev => prev.filter(a => a.id !== item.id));
-        }
-    };
-
     // Engine State for Think Mode
     const booster = useEngineStore(s => s.booster);
     const updateBooster = useEngineStore(s => s.updateBooster);
@@ -562,97 +320,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         if (updateBooster) updateBooster('reasoning_budget_message', text === '' ? null : ` ${text}`);
     };
 
-    const addPathChip = (rawPath: string, isFolder: boolean, name?: string, lineRange?: string) => {
-        if (!rawPath || rawPath.startsWith('http://') || rawPath.startsWith('https://')) return;
-        const cleanPath = rawPath.trim();
-        inlineInputRef.current?.insertChip({
-            type: isFolder ? 'folder' : 'file',
-            name: name || extractBaseName(cleanPath),
-            rawPath: cleanPath,
-            lineRange
-        });
-    };
-
-    const handleDragOver = (e: React.DragEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setIsDraggingOver(true);
-    };
-
-    const handleDragLeave = (e: React.DragEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setIsDraggingOver(false);
-    };
-
-    const handleDrop = (e: React.DragEvent) => {
-        e.preventDefault();
-        if (textOnly) { setIsDraggingOver(false); return; }
-        e.stopPropagation();
-        setIsDraggingOver(false);
-
-        // 0. Dragged pasted-text snippet from staging deck back into input
-        const pastedSnippet = e.dataTransfer.getData('application/cluaiz-pasted-text');
-        const snippetId = e.dataTransfer.getData('application/cluaiz-snippet-id');
-        if (pastedSnippet) {
-            inlineInputRef.current?.insertText(pastedSnippet);
-            if (snippetId) {
-                handleRemoveAttachment(snippetId);
-            }
-            return;
-        }
-
-        // 1. Check custom application/cluaiz-path from workspace tree
-        const customData = e.dataTransfer.getData('application/cluaiz-path');
-        if (customData) {
-            try {
-                const parsed = JSON.parse(customData);
-                if (parsed.path) {
-                    addPathChip(parsed.path, Boolean(parsed.isFolder), parsed.name);
-                    return;
-                }
-            } catch (err) { }
-        }
-
-        // 2. Check dropped files from OS -> Stage in AttachmentStagingDeck
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-            handleStageFiles(e.dataTransfer.files);
-            return;
-        }
-
-        // 3. Check plain text
-        const text = e.dataTransfer.getData('text/plain');
-        if (text) {
-            const trimmed = text.trim();
-            if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') &&
-                (trimmed.match(/^[a-zA-Z]:[\\/]/) || trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('.\\'))) {
-                addPathChip(trimmed, false);
-            } else {
-                inlineInputRef.current?.insertText(trimmed);
-                if (snippetId) {
-                    handleRemoveAttachment(snippetId);
-                }
-            }
-        }
-    };
-
-    // Global listener for code selection "Ask AI" context injection
-    useEffect(() => {
-        if (textOnly) return;
-        const handleInsertContext = (e: any) => {
-            const detail = e.detail;
-            if (!detail) return;
-            if (typeof detail.text === 'string') {
-                handlePasteLargeText(detail.text, detail.name);
-            } else if (detail.path) {
-                addPathChip(detail.path, Boolean(detail.isFolder), detail.name, detail.lineRange);
-            }
-            inlineInputRef.current?.focus();
-        };
-        document.addEventListener('insert-chat-context', handleInsertContext);
-        return () => document.removeEventListener('insert-chat-context', handleInsertContext);
-    }, [textOnly]);
-
     const handlePromptSubmit = async (
         serializedText: string,
         contextData: {
@@ -675,6 +342,18 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         let attachmentsMeta: Array<{ name: string; size?: number; type?: string; previewUrl?: string }> | undefined = undefined;
 
         if (stagedAttachments.length > 0) {
+            const oversized = maxAttachmentBytes && stagedAttachments.find(file => file.size > maxAttachmentBytes);
+            if (oversized && maxAttachmentBytes) {
+                toast.error(`${oversized.name} exceeds the Engine’s ${formatBytes(maxAttachmentBytes)} file limit.`);
+                return;
+            }
+            if (cloudMetadata) {
+                const incompatible = stagedAttachments.find(file => !cloudAccepts(activeCloudInputs, cloudAttachmentKind(file.name, file.type)));
+                if (incompatible) {
+                    toast.error(`${incompatible.name} is incompatible with ${currentModel.shortName}.`);
+                    return;
+                }
+            }
             try {
                 const serializedResult = await serializeStagedAttachments(stagedAttachments, promptText);
                 finalParts = serializedResult.parts;
@@ -714,10 +393,16 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         }
 
         triggerSparkBurst(2200);
-        if (handleSendMessage(promptText, options) === false) return;
-        setInputValue('');
-        setStagedAttachments([]);
-        inlineInputRef.current?.clear();
+        const clearPrompt = () => {
+            setInputValue('');
+            setStagedAttachments([]);
+            inlineInputRef.current?.clear();
+        };
+        if (textOnly) {
+            if (handleSendMessage(promptText, options) !== false) clearPrompt();
+        } else {
+            void handleSendMessage(promptText, options, clearPrompt);
+        }
     };
 
     const handleSendWithAttachments = () => {
@@ -771,6 +456,9 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const cloudModels = providerChatModels(cloudProviders, cloudCatalogue);
     const chosenCloudModel = useProvidersStore(state => state.chatModel);
     const activeCloudModel = cloudModels.find(m => m.model === chosenCloudModel);
+    const cloudMetadata = activeCloudModel?.metadata;
+    const activeCloudInputs = cloudMetadata && cloudInputs(cloudMetadata);
+    const maxAttachmentBytes = attachmentByteLimit(permissions?.max_attachment_bytes);
     const connectionKey = useConnectionStore(state => state.getBaseUrl());
     useEffect(() => { void useProvidersStore.getState().refresh(); }, [connectionKey]);
     // Opening the dropdown reads both lists again, so a model installed or a provider added a moment ago is there
@@ -796,7 +484,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         ? {
             id: activeCloudModel.model,
             fullName: activeCloudModel.model,
-            shortName: activeCloudModel.id,
+            shortName: cloudMetadata?.name || activeCloudModel.id,
             isCloud: true,
           }
         : {
@@ -815,7 +503,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     useEffect(() => {
         let isMounted = true;
         const modelId = currentModel?.id;
-        if (!modelId || modelId === 'default' || modelId === 'Unknown Model') return;
+        if (currentModel.isCloud || !modelId || modelId === 'default' || modelId === 'Unknown Model') return;
 
         const fastCheck = checkModelVisionSupport(modelId, installedModelsMap);
         setIsVisionSupported(fastCheck);
@@ -831,25 +519,45 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             .catch(() => { });
 
         return () => { isMounted = false; };
-    }, [currentModel?.id, installedModelsMap]);
+    }, [currentModel.id, currentModel.isCloud, installedModelsMap]);
+
+    const {
+        stagedAttachments,
+        setStagedAttachments,
+        isDraggingOver,
+        handleStageFiles,
+        handleFileSelect,
+        handleRemoveAttachment,
+        handlePasteLargeText,
+        handleExpandPastedText,
+        handleDragOver,
+        handleDragLeave,
+        handleDrop,
+    } = useChatAttachments({
+        textOnly,
+        inlineInputRef,
+        maxAttachmentBytes,
+        cloudMetadata,
+        activeCloudInputs,
+        isVisionSupported,
+        currentModelShortName: currentModel.shortName,
+        onCloseAttachMenu: () => setIsAttachOpen(false),
+    });
 
     // Automatically remove visual attachments if user switches to a text-only model
     useEffect(() => {
-        if (!isVisionSupported && stagedAttachments.length > 0) {
+        if (!currentModel.isCloud && !isVisionSupported && stagedAttachments.length > 0) {
             const hasVisual = stagedAttachments.some(a => a.type.startsWith('image/') || a.type.startsWith('video/') || /\.(png|jpe?g|webp|gif|svg|bmp|ico|mp4|mov|avi|mkv|webm)$/i.test(a.name));
             if (hasVisual) {
                 setStagedAttachments(prev => prev.filter(a => !a.type.startsWith('image/') && !a.type.startsWith('video/') && !/\.(png|jpe?g|webp|gif|svg|bmp|ico|mp4|mov|avi|mkv|webm)$/i.test(a.name)));
                 toast.info(`Removed visual attachments: "${currentModel.shortName}" is a text-only model.`);
             }
         }
-    }, [isVisionSupported, currentModel.shortName]);
+    }, [isVisionSupported, currentModel.shortName, currentModel.isCloud]);
 
     const attachMenuRef = useRef<HTMLDivElement>(null);
     const attachButtonRef = useRef<HTMLButtonElement>(null);
     const modelRef = useRef<HTMLDivElement>(null);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const thinkingRef = useRef<HTMLDivElement>(null);
-    const recentRef = useRef<HTMLDivElement>(null);
 
     // Close attachment, model, and thinking dropdowns on click outside
     useEffect(() => {
@@ -863,11 +571,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 !attachButtonRef.current.contains(target)
             ) {
                 setIsAttachOpen(false);
-                setIsEffortMenuOpen(false);
-                setIsThinkModeMenuOpen(false);
-                setIsSkillsMenuOpen(false);
-                setIsPluginsMenuOpen(false);
-                setIsMcpMenuOpen(false);
             }
             if (modelRef.current && !modelRef.current.contains(target)) {
                 setIsModelOpen(false);
@@ -883,30 +586,6 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [isAttachOpen, isModelOpen, isPromptBarEffortOpen]);
-
-    // Auto-expand exactly when the scrollbar triggers (scrollHeight > clientHeight)
-    useEffect(() => {
-        if (!textareaRef.current || isExpanded) return;
-
-        const checkScrollbar = () => {
-            const el = textareaRef.current;
-            if (el && el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
-                setIsExpanded(true);
-            }
-        };
-
-        // Check immediately
-        checkScrollbar();
-
-        // Observe for dimensions change (e.g. window resize causing squish)
-        const observer = new ResizeObserver(() => {
-            checkScrollbar();
-        });
-
-        observer.observe(textareaRef.current);
-
-        return () => observer.disconnect();
-    }, [isExpanded]);
 
     const toggleSkill = (skill: string) => {
         inlineInputRef.current?.insertChip({
@@ -926,1198 +605,174 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         setSelectedSkills(prev => prev.filter(s => s !== skill));
     };
 
-    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const openSubmenu = (menu: 'skills' | 'plugins' | 'mcp' | 'effort' | 'think_mode') => {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(() => {
-            setIsSkillsMenuOpen(menu === 'skills');
-            setIsPluginsMenuOpen(menu === 'plugins');
-            setIsMcpMenuOpen(menu === 'mcp');
-            setIsEffortMenuOpen(menu === 'effort');
-            setIsThinkModeMenuOpen(menu === 'think_mode');
-        }, 120);
-    };
-
-    const closeAllSubmenus = () => {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(() => {
-            setIsSkillsMenuOpen(false);
-            setIsPluginsMenuOpen(false);
-            setIsMcpMenuOpen(false);
-            setIsEffortMenuOpen(false);
-            setIsThinkModeMenuOpen(false);
-        }, 120);
-    };
-
-    const closeAllSubmenusImmediate = () => {
-        if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        setIsSkillsMenuOpen(false);
-        setIsPluginsMenuOpen(false);
-        setIsMcpMenuOpen(false);
-        setIsEffortMenuOpen(false);
-        setIsThinkModeMenuOpen(false);
-    };
-
     const attachmentMenu = (
-        <div
-            ref={attachMenuRef}
-            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 z-50 flex flex-col gap-0.5"
-            onMouseLeave={closeAllSubmenus}
-        >
-            {/* Real File Upload */}
-            <button
-                onClick={() => {
-                    fileInputRef.current?.click();
-                    setIsAttachOpen(false);
-                }}
-                onMouseEnter={closeAllSubmenusImmediate}
-                className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-            >
-                <div className="flex items-center gap-2.5">
-                    <MenuIcon.Upload />
-                    <span>Upload File</span>
-                </div>
-                {!isVisionSupported && (
-                    <span className="text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] font-mono">
-                        Docs only
-                    </span>
-                )}
-            </button>
-
-            <div className="h-px bg-[var(--border-color)] my-1 mx-2" onMouseEnter={closeAllSubmenusImmediate} />
-
-            {/* Real Dynamic Skills Submenu */}
-            <div className={`relative ${isSkillsMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('skills')}>
-                <button
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                >
-                    <div className="flex items-center gap-2.5">
-                        <MenuIcon.Skills />
-                        Skills
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                </button>
-
-                {isSkillsMenuOpen && (
-                    <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
-                            {backendTools.skills.length === 0 ? (
-                                <div className="p-2.5 text-px-11 text-[var(--text-muted)] text-center italic">No skills installed</div>
-                            ) : (
-                                backendTools.skills.map(sk => (
-                                    <button
-                                        key={sk.id}
-                                        onClick={() => toggleSkill(sk.name)}
-                                        className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                                    >
-                                        <div className="flex items-center gap-2.5 truncate">
-                                            {toolLogo(sk.id, sk.icon_svg, <Layers className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
-                                            <span className="truncate">{sk.name}</span>
-                                        </div>
-                                        {selectedSkills.includes(sk.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
-                                    </button>
-                                ))
-                            )}
-
-                            <div className="h-px bg-[var(--border-color)] my-1 mx-1" />
-                            <button
-                                onClick={() => {
-                                    setIsAttachOpen(false);
-                                    openToolkitSection('skills');
-                                }}
-                                className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--bg-secondary)] transition-colors rounded-md text-left cursor-pointer"
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                    <span>Browse Skills</span>
-                                </div>
-                                <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Real Dynamic Plugins Submenu */}
-            <div className={`relative ${isPluginsMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('plugins')}>
-                <button
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                >
-                    <div className="flex items-center gap-2.5">
-                        <MenuIcon.Plugins />
-                        Plugins
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                </button>
-
-                {isPluginsMenuOpen && (
-                    <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
-                            {/* Web Search */}
-                            {isWebSearchInstalled ? (
-                                <button
-                                    onClick={() => toggleSkill('Web Search')}
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                                >
-                                    <div className="flex items-center gap-2.5 truncate">
-                                        <Globe className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
-                                        <span>Web Search</span>
-                                    </div>
-                                    {selectedSkills.includes('Web Search') && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
-                                </button>
-                            ) : (
-                                <button
-                                    disabled
-                                    title="Plugin not installed in engine"
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] opacity-40 cursor-not-allowed text-left rounded-md select-none"
-                                >
-                                    <div className="flex items-center gap-2.5 truncate">
-                                        <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                                        <span>Web Search</span>
-                                    </div>
-                                    <span className="text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
-                                </button>
-                            )}
-
-                            {/* Deep Research */}
-                            {isDeepResearchInstalled ? (
-                                <button
-                                    onClick={() => toggleSkill('Deep Research')}
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                                >
-                                    <div className="flex items-center gap-2.5 truncate">
-                                        <Telescope className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
-                                        <span>Deep Research</span>
-                                    </div>
-                                    {selectedSkills.includes('Deep Research') && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
-                                </button>
-                            ) : (
-                                <button
-                                    disabled
-                                    title="Plugin not installed in engine"
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] opacity-40 cursor-not-allowed text-left rounded-md select-none"
-                                >
-                                    <div className="flex items-center gap-2.5 truncate">
-                                        <Telescope className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                                        <span>Deep Research</span>
-                                    </div>
-                                    <span className="text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
-                                </button>
-                            )}
-
-                            {/* Dynamic Installed Plugins */}
-                            {backendTools.plugins.filter(pl => pl.id !== 'web-search' && pl.id !== 'deep-research').map(pl => (
-                                <button
-                                    key={pl.id}
-                                    onClick={() => toggleSkill(pl.name)}
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                                >
-                                    <div className="flex items-center gap-2.5 truncate">
-                                        {toolLogo(pl.id, pl.icon_svg, <Box className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
-                                        <span className="truncate">{pl.name}</span>
-                                    </div>
-                                    {selectedSkills.includes(pl.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
-                                </button>
-                            ))}
-
-                            <div className="h-px bg-[var(--border-color)] my-1 mx-1" />
-                            <button
-                                onClick={() => {
-                                    setIsAttachOpen(false);
-                                    openToolkitSection('plugins');
-                                }}
-                                className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--bg-secondary)] transition-colors rounded-md text-left cursor-pointer"
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                    <span>Browse Plugins</span>
-                                </div>
-                                <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Real Dynamic MCP Submenu */}
-            <div className={`relative ${isMcpMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('mcp')}>
-                <button
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                >
-                    <div className="flex items-center gap-2.5">
-                        <MenuIcon.Connectors />
-                        Connectors
-                    </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                </button>
-
-                {isMcpMenuOpen && (
-                    <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
-                            {backendTools.mcp.length === 0 ? (
-                                <div className="p-2.5 text-px-11 text-[var(--text-muted)] text-center italic">No connectors (MCP servers) installed</div>
-                            ) : (
-                                backendTools.mcp.map(mc => (
-                                    <button
-                                        key={mc.id}
-                                        onClick={() => toggleSkill(mc.name)}
-                                        className="w-full flex items-center justify-between px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                                    >
-                                        <div className="flex items-center gap-2.5 truncate">
-                                            {toolLogo(mc.id, mc.icon_svg, <Server className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
-                                            <span className="truncate">{mc.name}</span>
-                                        </div>
-                                        {selectedSkills.includes(mc.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
-                                    </button>
-                                ))
-                            )}
-
-                            <div className="h-px bg-[var(--border-color)] my-1 mx-1" />
-                            <button
-                                onClick={() => {
-                                    setIsAttachOpen(false);
-                                    openToolkitSection('mcp');
-                                }}
-                                className="w-full flex items-center justify-between px-2 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--bg-secondary)] transition-colors rounded-md text-left cursor-pointer"
-                            >
-                                <div className="flex items-center gap-2">
-                                    <Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                    <span>Browse Connectors</span>
-                                </div>
-                                <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Thinking Mode Submenu (Auto / On / Off) */}
-            <div className={`relative ${isThinkModeMenuOpen ? 'z-50' : ''}`} onMouseEnter={() => openSubmenu('think_mode')}>
-                <button
-                    type="button"
-                    title="Saved as the default for all chats (same as Settings > Inference > Think Mode)"
-                    className="w-full flex items-center justify-between px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
-                >
-                    <div className="flex items-center gap-2.5">
-                        <MenuIcon.Thinking />
-                        <span>Thinking Mode</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <span className="text-px-10 text-[var(--accent-color)] uppercase font-mono font-bold">
-                            {thinkMode}
-                        </span>
-                        <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                    </div>
-                </button>
-
-                {isThinkModeMenuOpen && (
-                    <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 flex flex-col gap-0.5">
-                            <div className="px-2 pt-1 pb-1.5 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
-                            <div className="flex flex-col gap-0.5">
-                                {[
-                                    { id: 'auto', label: 'Auto', badge: 'Default' },
-                                    { id: 'on', label: 'On' },
-                                    { id: 'off', label: 'Off' },
-                                ].map(item => (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        onClick={() => {
-                                            setThinkMode(item.id as any);
-                                            if (updateBooster) updateBooster('think_mode', item.id);
-                                        }}
-                                        className={`group w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${thinkMode === item.id
-                                            ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)] font-semibold shadow-sm'
-                                            : 'text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--accent-color)]'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <span className="capitalize">{item.label}</span>
-                                            {item.badge && (
-                                                <span className="text-px-8 px-1 py-0.2 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 font-mono">
-                                                    {item.badge}
-                                                </span>
-                                            )}
-                                        </div>
-                                        {thinkMode === item.id && (
-                                            <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                        )}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Every setting of this chat (instructions, creativity, length, advanced) in one window */}
-            <div className="my-1 h-px bg-[var(--border-color)]/60" />
-            <button type="button" onClick={() => { setIsAttachOpen(false); useChatControlsStore.getState().setPanelOpen(true); }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 text-px-11 @lg/chat:text-xs font-medium hover:bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer">
-                <MenuIcon.Settings />
-                <span>Chat settings</span>
-            </button>
-        </div>
+        <ChatAttachMenu
+            attachMenuRef={attachMenuRef}
+            fileInputRef={fileInputRef}
+            onClose={() => setIsAttachOpen(false)}
+            currentModelIsCloud={currentModel.isCloud}
+            isVisionSupported={isVisionSupported}
+            cloudMetadata={cloudMetadata}
+            activeCloudInputs={activeCloudInputs}
+            maxAttachmentBytes={maxAttachmentBytes}
+            backendTools={backendTools}
+            toolLogo={toolLogo}
+            selectedSkills={selectedSkills}
+            onToggleSkill={toggleSkill}
+            isWebSearchInstalled={isWebSearchInstalled}
+            isDeepResearchInstalled={isDeepResearchInstalled}
+            thinkMode={thinkMode}
+            onChangeThinkMode={(mode) => {
+                setThinkMode(mode);
+                if (updateBooster) updateBooster('think_mode', mode);
+            }}
+        />
     );
 
     const effortNorm = String(effort).toLowerCase();
-    const isMaxEffort = effortNorm === 'max';
-
-    // Dynamic visual styling & particle calibration per effort level (Low -> Medium -> High -> Max)
-    const effortConfig = useMemo<{
-        label: string;
-        Icon: any;
-        iconColor: string;
-        levelColor: string;
-        starOpacity: number;
-        particleLimit: number;
-        particleSpeed: number;
-    }>(() => {
-        switch (effortNorm) {
-            case 'low':
-                return {
-                    label: 'Low',
-                    Icon: Zap,
-                    iconColor: 'text-[var(--text-muted)]',
-                    levelColor: 'color-mix(in srgb, var(--text-muted) 85%, transparent)',
-                    starOpacity: 0.45,
-                    particleLimit: 6,
-                    particleSpeed: 0.7
-                };
-            case 'high':
-                return {
-                    label: 'High',
-                    Icon: Sparkles,
-                    iconColor: 'text-[var(--accent-color)]',
-                    levelColor: 'color-mix(in srgb, var(--accent-color) 85%, white 15%)',
-                    starOpacity: 0.95,
-                    particleLimit: 22,
-                    particleSpeed: 1.3
-                };
-            case 'max':
-                return {
-                    label: 'Max',
-                    Icon: Flame,
-                    iconColor: 'text-[var(--accent-color)]',
-                    levelColor: 'var(--accent-color)',
-                    starOpacity: 1.0,
-                    particleLimit: 32,
-                    particleSpeed: 1.6
-                };
-            case 'auto':
-                return {
-                    label: 'Auto',
-                    Icon: Wand2,
-                    iconColor: 'text-[var(--accent-color)]',
-                    levelColor: 'var(--accent-color)',
-                    starOpacity: 0.65,
-                    particleLimit: 10,
-                    particleSpeed: 0.85
-                };
-            case 'medium':
-            default:
-                return {
-                    label: 'Medium',
-                    Icon: Brain,
-                    iconColor: 'text-[var(--text-primary)]',
-                    levelColor: 'color-mix(in srgb, var(--accent-color) 55%, var(--text-primary) 45%)',
-                    starOpacity: 0.75,
-                    particleLimit: 14,
-                    particleSpeed: 1.0
-                };
-        }
-    }, [effortNorm]);
-
-    const getEffortColor = (eff: string) => {
-        const norm = eff.toLowerCase();
-        if (norm === 'low') return 'color-mix(in srgb, var(--text-muted) 85%, transparent)';
-        if (norm === 'medium') return 'color-mix(in srgb, var(--accent-color) 55%, var(--text-primary) 45%)';
-        if (norm === 'high') return 'color-mix(in srgb, var(--accent-color) 85%, white 15%)';
-        return 'var(--accent-color)';
-    };
-
-    useEffect(() => {
-        const canvas = sparkCanvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let raf = 0;
-        let last = performance.now();
-        let w = 0;
-        let h = 0;
-        let due = 0;
-        let speed = 1;
-        let pulse = 0;
-
-        type Spark = {
-            x: number;
-            y: number;
-            r: number;
-            vy: number;
-            sway: number;
-            phase: number;
-            life: number;
-            span: number;
-        };
-        const parts: Spark[] = [];
-
-        const resize = () => {
-            const rect = canvas.getBoundingClientRect();
-            const dpr = Math.min(2, window.devicePixelRatio || 1);
-            w = rect.width;
-            h = rect.height;
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-
-        const spawn = (burst: boolean) => {
-            parts.push({
-                x: Math.random() * w,
-                y: burst ? h * (0.2 + Math.random() * 0.8) : h + 3,
-                r: 0.8 + Math.random() * 1.2,
-                vy: -(6 + Math.random() * 8) * effortConfig.particleSpeed,
-                sway: (Math.random() - 0.5) * 10,
-                phase: Math.random() * Math.PI * 2,
-                life: burst ? Math.random() * 1.2 : 0,
-                span: 2.2 + Math.random() * 2.2
-            });
-        };
-
-        const initialCount = effortNorm === 'low' ? 3 : effortNorm === 'medium' ? 8 : effortNorm === 'high' ? 16 : 24;
-
-        const tick = (now: number) => {
-            const dt = Math.min(0.05, (now - last) / 1000);
-            last = now;
-
-            const timeLeft = sparkBurstUntilRef.current - now;
-
-            // When idle (burst finished), clear canvas and stop rendering until triggered again
-            if (timeLeft <= 0) {
-                if (parts.length > 0) {
-                    parts.length = 0;
-                    ctx.clearRect(0, 0, w, h);
-                }
-                raf = requestAnimationFrame(tick);
-                return;
-            }
-
-            // If burst was triggered and parts are empty, spawn initial burst
-            if (parts.length === 0) {
-                for (let i = 0; i < initialCount; i += 1) spawn(true);
-            }
-
-            // Smooth fade-out in the last 700ms of the burst duration
-            const fadeProgress = Math.min(1, Math.max(0, timeLeft / 700));
-
-            const typed = typingEnergyRef.current;
-            typed.energy *= Math.exp(-dt / 0.8);
-            pulse *= Math.exp(-dt / 0.16);
-            if (typed.strokes > 0) {
-                typed.strokes = 0;
-                pulse = 1;
-            }
-            const energy = typed.energy;
-            speed += (effortConfig.particleSpeed + energy * 5 - speed) * (1 - Math.exp(-dt / 0.15));
-            due += dt;
-            const interval = effortNorm === 'low' ? 0.35 : effortNorm === 'medium' ? 0.22 : 0.14;
-            while (due > interval && timeLeft > 300) {
-                due -= interval;
-                if (parts.length < effortConfig.particleLimit) spawn(false);
-            }
-            ctx.clearRect(0, 0, w, h);
-            const sparkColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-color').trim() || '#b39dff';
-            ctx.fillStyle = sparkColor;
-            ctx.shadowColor = sparkColor;
-            ctx.shadowBlur = 4 + energy * 8 + pulse * 5;
-
-            for (let i = parts.length - 1; i >= 0; i -= 1) {
-                const p = parts[i];
-                p.life += dt;
-                if (p.life > p.span) {
-                    parts.splice(i, 1);
-                    continue;
-                }
-                const k = p.life / p.span;
-                const twinkle = 0.7 + 0.3 * Math.sin((now / 160) * (1 + energy) + p.phase);
-                p.y += p.vy * dt * speed;
-                if (p.y < -4) {
-                    p.y = h + 3;
-                    p.x = Math.random() * w;
-                }
-                const edge = Math.min(1, Math.max(0, p.y / 14), Math.max(0, (h - p.y) / 14));
-                ctx.globalAlpha = Math.min(1, Math.sin(k * Math.PI) * (0.8 + energy * 0.25) * twinkle * effortConfig.starOpacity * fadeProgress) * edge;
-                ctx.beginPath();
-                ctx.arc(
-                    p.x + Math.sin((now / 900) * (1 + energy * 0.8) + p.phase) * p.sway,
-                    p.y,
-                    p.r * twinkle * (1 + energy * 0.35),
-                    0,
-                    Math.PI * 2
-                );
-                ctx.fill();
-            }
-            raf = requestAnimationFrame(tick);
-        };
-
-        resize();
-        const ro = new ResizeObserver(resize);
-        ro.observe(canvas);
-        raf = requestAnimationFrame(tick);
-        return () => {
-            cancelAnimationFrame(raf);
-            ro.disconnect();
-            ctx.clearRect(0, 0, w, h);
-        };
-    }, [effortConfig, effortNorm]);
-
-    const PROMPT_EFFORTS = ['Low', 'Medium', 'High', 'Max'] as const;
-    const activeEffortIdx = PROMPT_EFFORTS.findIndex(e => e.toLowerCase() === String(effort).toLowerCase());
-    const sliderIdx = activeEffortIdx >= 0 ? activeEffortIdx : 1;
-    const displayEffortLabel = typeof effort === 'number' ? `${effort} tok` : String(effort);
-    const ActiveEffortIcon = effortConfig.Icon;
-
-    // Flush end-to-end travel calculation (P17)
-    // Track height: 28px, Thumb: 22px circle, Inset: 3px margin
-    const thumbLeft = (i: number, total: number) => `calc(3px + (100% - 28px) * ${i / Math.max(1, total - 1)})`;
-    const dotLeft = (i: number, total: number) => `calc(14px + (100% - 28px) * ${i / Math.max(1, total - 1)})`;
-
-    const handleEffortPointer = (e: React.PointerEvent<HTMLDivElement>) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const innerX = e.clientX - rect.left - 14;
-        const availableWidth = Math.max(1, rect.width - 28);
-        const k = Math.max(0, Math.min(1, innerX / availableWidth));
-        const clamped = Math.round(k * (PROMPT_EFFORTS.length - 1));
-        chooseEffort(PROMPT_EFFORTS[clamped].toLowerCase());
-    };
-
-    const handleEffortKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-        const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
-        if (step) {
-            e.preventDefault();
-            const next = Math.max(0, Math.min(PROMPT_EFFORTS.length - 1, sliderIdx + step));
-            chooseEffort(PROMPT_EFFORTS[next].toLowerCase());
-        } else if (e.key === 'Escape') {
-            setIsPromptBarEffortOpen(false);
-        }
-    };
+    const effortConfig = useMemo(() => getEffortConfig(effortNorm), [effortNorm]);
+    useEffortSparkCanvas(sparkCanvasRef, sparkBurstUntilRef, typingEnergyRef, effortConfig, effortNorm);
 
     const renderEffortControl = () => (
-        <div ref={effortRef}>
-            <button
-                type="button"
-                onClick={() => {
-                    setIsPromptBarEffortOpen(!isPromptBarEffortOpen);
-                    setIsModelOpen(false);
-                    setIsAttachOpen(false);
-                }}
-                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium border border-transparent cursor-pointer select-none ${
-                    isPromptBarEffortOpen
-                        ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
-                        : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                } ${isMaxEffort ? 'font-semibold' : ''}`}
-                title={`Reasoning Effort: ${displayEffortLabel} (default for all chats)`}
-                aria-label="Reasoning Effort"
-                aria-expanded={isPromptBarEffortOpen}
-            >
-                <ActiveEffortIcon
-                    className="w-3.5 h-3.5 flex-shrink-0 transition-colors duration-200 text-current"
-                />
-                <span className="hidden @sm/chat:inline capitalize">{displayEffortLabel}</span>
-            </button>
-
-            {isPromptBarEffortOpen && (
-                <div
-                    className="absolute bottom-full left-0 mb-2 w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-3 z-50 flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-150"
-                    role="dialog"
-                    aria-label="Reasoning Effort Control"
-                >
-                    {/* Header: 'Effort' label + Level + Info + Auto (P21, P26) */}
-                    <div className="flex items-center gap-1.5 text-xs">
-                        <span className="text-[var(--text-muted)]" title="Saved as the default for all chats">Effort</span>
-                        <span
-                            className="font-semibold capitalize"
-                            style={{ color: effortConfig.levelColor }}
-                        >
-                            {displayEffortLabel}
-                        </span>
-                        <button type="button" aria-label="Thinking and chat settings" title="Custom thinking budget and more settings"
-                            onClick={() => { setIsPromptBarEffortOpen(false); useChatControlsStore.getState().setPanelOpen(true); }}
-                            className="inline-flex text-[var(--text-muted)] hover:text-[var(--accent-color)] cursor-pointer">
-                            <SlidersHorizontal className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => chooseEffort(effort === 'auto' ? 'medium' : 'auto')}
-                            className={`ml-auto px-2 py-0.5 text-px-10 font-medium rounded-full transition-colors cursor-pointer border ${
-                                effort === 'auto'
-                                    ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border-[var(--accent-color)]/40 font-semibold'
-                                    : 'text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
-                            }`}
-                        >
-                            Auto
-                        </button>
-                    </div>
-
-                    <div className="mt-1 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
-
-                    {/* Subtitle Faster <---> Smarter */}
-                    <div className="mt-2.5 flex justify-between text-px-11 leading-4 text-[var(--text-muted)]">
-                        <span>Faster</span>
-                        <span>Smarter</span>
-                    </div>
-
-                    {/* Theme-Bound Dynamic Gradient Slider Track (P22) */}
-                    <div
-                        className="relative mt-1.5 h-[28px] cursor-pointer touch-none rounded-full outline-none select-none overflow-hidden shadow-[0_0_15px_rgba(var(--accent-color-rgb,120,119,198),0.35),inset_0_1px_2px_rgba(255,255,255,0.15)]"
-                        style={{
-                            background: 'linear-gradient(90deg, color-mix(in srgb, var(--text-muted) 20%, transparent) 0%, color-mix(in srgb, var(--accent-color) 45%, transparent) 45%, var(--accent-color) 100%)'
-                        }}
-                        role="slider"
-                        tabIndex={0}
-                        aria-label="Effort Slider"
-                        aria-valuemin={0}
-                        aria-valuemax={PROMPT_EFFORTS.length - 1}
-                        aria-valuenow={sliderIdx}
-                        aria-valuetext={PROMPT_EFFORTS[sliderIdx]}
-                        onPointerDown={e => {
-                            if (e.button !== 0) return;
-                            try {
-                                e.currentTarget.setPointerCapture(e.pointerId);
-                            } catch { }
-                            e.currentTarget.focus({ preventScroll: true });
-                            handleEffortPointer(e);
-                        }}
-                        onPointerMove={e => {
-                            if (e.buttons & 1) handleEffortPointer(e);
-                        }}
-                        onKeyDown={handleEffortKeyDown}
-                    >
-                        {/* Embedded Celestial Micro-Stars Layer */}
-                        <div className="absolute inset-0 pointer-events-none">
-                            {[
-                                { left: '10%', top: '35%', size: 2, op: 0.85 },
-                                { left: '22%', top: '65%', size: 1.5, op: 0.7 },
-                                { left: '38%', top: '28%', size: 2.5, op: 0.95 },
-                                { left: '52%', top: '70%', size: 1.5, op: 0.75 },
-                                { left: '68%', top: '32%', size: 2, op: 0.9 },
-                                { left: '82%', top: '62%', size: 1.5, op: 0.7 },
-                                { left: '92%', top: '38%', size: 2, op: 0.85 }
-                            ].map((star, idx) => (
-                                <i
-                                    key={idx}
-                                    className="absolute rounded-full bg-white"
-                                    style={{
-                                        left: star.left,
-                                        top: star.top,
-                                        width: `${star.size}px`,
-                                        height: `${star.size}px`,
-                                        opacity: star.op,
-                                        boxShadow: `0 0 4px rgba(255, 255, 255, ${star.op})`
-                                    }}
-                                />
-                            ))}
-                        </div>
-
-                        {/* Discrete Step Dots with Glow (P18) */}
-                        {PROMPT_EFFORTS.map((label, i) => (
-                            <i
-                                key={label}
-                                className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-200 ${
-                                    sliderIdx >= i
-                                        ? 'w-2 h-2 bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] opacity-100 ring-1 ring-white/50'
-                                        : 'w-1.5 h-1.5 bg-white/40 opacity-70'
-                                }`}
-                                style={{ left: dotLeft(i, PROMPT_EFFORTS.length) }}
-                            />
-                        ))}
-
-                        {/* End-to-End Circular White Thumb (P17) */}
-                        <span
-                            className="absolute top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.8)] transition-all duration-150 pointer-events-none ring-2 ring-white/80 active:scale-95"
-                            style={{
-                                left: thumbLeft(sliderIdx, PROMPT_EFFORTS.length)
-                            }}
-                        />
-                    </div>
-
-                    {/* Quick Step Labels with gradient-synchronized colors (P26) */}
-                    <div className="mt-2 flex justify-between px-1 text-px-10 font-mono">
-                        {PROMPT_EFFORTS.map((label, i) => {
-                            const isCurrent = sliderIdx === i && effort !== 'auto';
-                            return (
-                                <button
-                                    key={label}
-                                    type="button"
-                                    onClick={() => chooseEffort(label.toLowerCase())}
-                                    style={isCurrent ? { color: getEffortColor(label) } : undefined}
-                                    className={`transition-colors cursor-pointer ${
-                                        isCurrent
-                                            ? 'font-bold'
-                                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                                    }`}
-                                >
-                                    {label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-        </div>
+        <ChatEffortPopover
+            effortRef={effortRef}
+            effort={effort}
+            effortConfig={effortConfig}
+            isOpen={isPromptBarEffortOpen}
+            onToggle={() => {
+                setIsPromptBarEffortOpen(!isPromptBarEffortOpen);
+                setIsModelOpen(false);
+                setIsAttachOpen(false);
+            }}
+            onClose={() => setIsPromptBarEffortOpen(false)}
+            onChooseEffort={chooseEffort}
+        />
     );
 
-    // The model picker lives in the chat's top bar when there is one (not in extension chats)
     const [modelSlot, setModelSlot] = useState<HTMLElement | null>(null);
     useEffect(() => { setModelSlot(textOnly ? null : document.getElementById(CHAT_MODEL_SLOT)); }, [textOnly]);
     const renderModelSelector = () => (
-        <div className="relative" ref={modelRef}>
-            <button
-                type="button"
-                onClick={() => {
-                    setIsModelOpen(!isModelOpen);
-                    setIsPromptBarEffortOpen(false);
-                    setIsAttachOpen(false);
-                }}
-                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
-                title={currentModel.fullName}
-            >
-                {currentModel.isCloud
-                    ? modelLogos.cloud(currentModel.id, cloudModels.find(item => item.model === currentModel.id)?.provider ?? '')
-                    : modelLogos.local(chatModels.models.find(item => item.id === currentModel.id))}
-                <span className="truncate min-w-0 block">{currentModel.shortName}</span>
-                <ChevronDown className="w-3.5 h-3.5 ml-0.5 flex-shrink-0 opacity-70" />
-            </button>
-
-            {isModelOpen && (
-                <div className={`absolute left-0 w-72 max-w-[calc(100cqw-1rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden z-50 flex flex-col max-h-[min(30rem,70vh)] ${modelSlot ? 'top-full mt-2' : 'bottom-full mb-2'}`}>
-                  <ModelPickerList
-                    listRef={modelListRef}
-                    rowText="text-px-11 @lg/chat:text-xs"
-                    disabled={chatModels.selecting}
-                    local={chatModels.models.map(entry => ({ id: entry.id, label: formatModelName(entry.id).fullName, entry }))}
-                    cloud={cloudModels.map(model => ({ model: model.model, id: model.id, provider: model.provider }))}
-                    selected={currentModel.id || null}
-                    onPick={async (id, place) => {
-                        if (place === 'cloud') { selectCloudModel(id); return; }
-                        try {
-                            useProvidersStore.getState().setChatModel(null);
-                            if (await chatModels.select(id)) setIsModelOpen(false);
-                        } catch (e) {
-                            toast.error(e instanceof Error ? e.message : 'Failed to select model');
-                        }
-                    }}
-                    localNotice={<>
-                        {chatModels.error && (
-                            <button type="button" onClick={chatModels.retry}
-                                className="px-2 py-1 text-xs text-[var(--text-muted)] text-left" title={chatModels.error}>
-                                Model list failed. Retry
-                            </button>
-                        )}
-                        {!chatModels.loading && !chatModels.error && chatModels.models.length === 0 && (
-                            <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No local models installed.</p>
-                        )}
-                    </>}
-                    cloudNotice={cloudModels.length === 0 && (
-                        <button type="button" onClick={() => openModelsPage('cloud')}
-                            className="w-full px-2 py-1 text-xs text-left text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">
-                            Add a provider in Toolkit → AI Models → Cloud
-                        </button>
-                    )}
-                  />
-                    {/* Always in reach below the list: get more models */}
-                    <div className="flex shrink-0 gap-1 border-t border-[var(--border-color)]/60 p-1.5">
-                        <button type="button" onClick={() => openModelsPage('local')}
-                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer">
-                            <Plus className="w-3.5 h-3.5" /> Install models
-                        </button>
-                        <button type="button" onClick={() => openModelsPage('cloud')}
-                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer">
-                            <Cloud className="w-3.5 h-3.5 shrink-0" /> Add provider
-                        </button>
-                    </div>
-                </div>
-            )}
-        </div>
+        <ChatModelSelector
+            modelRef={modelRef}
+            modelListRef={modelListRef}
+            isModelOpen={isModelOpen}
+            onToggleOpen={() => {
+                setIsModelOpen(!isModelOpen);
+                setIsPromptBarEffortOpen(false);
+                setIsAttachOpen(false);
+            }}
+            onClose={() => setIsModelOpen(false)}
+            modelSlot={modelSlot}
+            currentModel={currentModel}
+            modelLogos={modelLogos}
+            chatModels={chatModels}
+            cloudModels={cloudModels}
+            onSelectCloudModel={selectCloudModel}
+            onOpenModelsPage={openModelsPage}
+        />
     );
 
     const renderInputContent = () => (
-        <>
-            <div className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden">
-                <canvas
-                    ref={sparkCanvasRef}
-                    className="h-full w-full"
-                    aria-hidden="true"
-                />
-            </div>
-
-            <input
-                type="file"
-                ref={fileInputRef}
-                multiple
-                accept={`${BASE_DOC_AND_CODE_ACCEPT},audio/*${isVisionSupported ? `,${VISION_MEDIA_ACCEPT},video/*` : ''}`}
-                onChange={handleFileSelect}
-                className="hidden"
-            />
-
-            {/* Dedicated Attachment Staging Deck (Inside Chat Input Container) */}
-            <AttachmentStagingDeck
-                attachments={stagedAttachments}
-                onRemove={handleRemoveAttachment}
-                onExpandPastedText={handleExpandPastedText}
-            />
-
-            {/* ---------------- ROW 1: INLINE PROMPT INPUT (Text + Embedded Context Chips) ---------------- */}
-            {/* Typing, deleting or pasting by hand stops the microphone (text set by the
-                microphone itself fires no input event) */}
-            <div
-                className="contents"
-                onInput={() => voiceInputRef.current?.cancel()}
-                onPaste={() => voiceInputRef.current?.cancel()}
-            >
-                {!isEngineOnline && <EngineReconnectNotice />}
-                <InlinePromptInput
-                    ref={inlineInputRef}
-                    mentionItems={mentionItems}
-                    onMentionPick={item => toggleSkill(item.name)}
-                    placeholder={isEngineOnline ? (textOnly ? "Ask AI (text only)..." : "Ask AI...") : ""}
-                    onTextChange={(val) => {
-                        setInputValue(val);
-                        typingEnergyRef.current.energy = Math.min(1.6, typingEnergyRef.current.energy + 0.25);
-                        typingEnergyRef.current.strokes = Math.min(4, typingEnergyRef.current.strokes + 1);
-                    }}
-                    onSubmit={handlePromptSubmit}
-                    onDropFiles={handleStageFiles}
-                    onPasteLargeText={handlePasteLargeText}
-                    onDropSnippet={(snippetId) => handleRemoveAttachment(snippetId)}
-                    disabled={!isEngineOnline}
-                    minHeight={isEngineOnline ? '22px' : '0px'}
-                    maxHeight="160px"
-                />
-            </div>
-
-            {/* ---------------- ROW 2: CLEAN BOTTOM TOOLBAR ---------------- */}
-            {/* Unified container styling without inner divider border */}
-            <div className="flex items-center justify-between pt-1">
-                {/* Left Cluster: [+] Attach Button -> Model Selector -> Effort Pill Control */}
-                <div className="flex items-center gap-1 @lg/chat:gap-1.5 min-w-0">
-                    <div className="relative">
-                        {!textOnly && isAttachOpen && attachmentMenu}
-                        <button
-                            ref={attachButtonRef}
-                            disabled={textOnly}
-                            type="button"
-                            onClick={() => {
-                                setIsAttachOpen(!isAttachOpen);
-                                setIsModelOpen(false);
-                                setIsPromptBarEffortOpen(false);
-                            }}
-                            className={`transition-colors p-1.5 rounded-full cursor-pointer ${isAttachOpen ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent-color)]'}`}
-                            title={textOnly ? 'Files and tools are not connected to extension chat yet' : 'Add context, files, or skills'}
-                        >
-                            <Plus className={`w-5 h-5 transition-transform duration-300 ${isAttachOpen ? 'rotate-45' : 'rotate-0'}`} />
-                        </button>
-                    </div>
-
-                    {!textOnly && <ChatSettingsDialog thinking={{
-                        effort, chooseEffort, budgetMessage, setBudgetMessage, saveBudgetMessage,
-                    }} />}
-                    {modelSlot ? <>
-                        {createPortal(renderModelSelector(), modelSlot)}
-                        <ChatApprovalPicker />
-                    </> : renderModelSelector()}
-
-                    {!textOnly && renderEffortControl()}
-                </div>
-
-                {/* Right Cluster: Voice Mic + Send / Stop Button */}
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                    {!textOnly && <VoiceInputControl
-                        ref={voiceInputRef}
-                        isAnswering={isStreaming}
-                        onText={(heard) => replaceInputText(withBase(heard))}
-                        onTurnEnd={handleVoiceTurn}
-                        onInterrupt={() => isStreaming && onStopStreaming?.()}
-                        onError={(message) => toast.error(message)}
-                        onVoiceStateChange={(active, currentMode) => {
-                            if (active && !isVoiceActive) {
-                                dictationBaseRef.current = inlineInputRef.current?.getSerializedContent().text || '';
-                            }
-                            setIsVoiceActive(active);
-                            setVoiceMode(currentMode);
-                        }}
-                        onVoiceFrequencyChange={(freq) => setVoiceFrequency(freq)}
-                    />}
-
-                    <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                        {isStreaming ? (
-                            <button
-                                type="button"
-                                onClick={onStopStreaming}
-                                className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-sm transition-transform active:scale-95 cursor-pointer"
-                                title="Stop generating"
-                            >
-                                <Square className="w-2.5 h-2.5 fill-current" />
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleSendWithAttachments}
-                                disabled={!isEngineOnline || !(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
-                                className={`w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center transition-all duration-150 active:scale-95 ${
-                                    (inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) && isEngineOnline
-                                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 cursor-pointer shadow-sm'
-                                        : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] opacity-35 border border-[var(--border-color)]/30 cursor-not-allowed'
-                                }`}
-                                title={(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) ? "Send message" : "Type a message to send"}
-                            >
-                                <Send className="w-3 h-3 -ml-0.5" />
-                            </button>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </>
+        <ChatInputContent
+            sparkCanvasRef={sparkCanvasRef}
+            fileInputRef={fileInputRef}
+            inlineInputRef={inlineInputRef}
+            voiceInputRef={voiceInputRef}
+            attachButtonRef={attachButtonRef}
+            typingEnergyRef={typingEnergyRef}
+            dictationBaseRef={dictationBaseRef}
+            cloudMetadata={cloudMetadata}
+            activeCloudInputs={activeCloudInputs}
+            isVisionSupported={isVisionSupported}
+            stagedAttachments={stagedAttachments}
+            onFileSelect={handleFileSelect}
+            onRemoveAttachment={handleRemoveAttachment}
+            onExpandPastedText={handleExpandPastedText}
+            onStageFiles={handleStageFiles}
+            onPasteLargeText={handlePasteLargeText}
+            textOnly={textOnly}
+            isEngineOnline={isEngineOnline}
+            mentionItems={mentionItems}
+            onToggleSkill={toggleSkill}
+            onInputChange={setInputValue}
+            onPromptSubmit={handlePromptSubmit}
+            isAttachOpen={isAttachOpen}
+            attachmentMenu={attachmentMenu}
+            onToggleAttach={() => {
+                setIsAttachOpen(!isAttachOpen);
+                setIsModelOpen(false);
+                setIsPromptBarEffortOpen(false);
+            }}
+            effort={effort}
+            chooseEffort={chooseEffort}
+            budgetMessage={budgetMessage}
+            setBudgetMessage={setBudgetMessage}
+            saveBudgetMessage={saveBudgetMessage}
+            modelSlot={modelSlot}
+            renderModelSelector={renderModelSelector}
+            renderEffortControl={renderEffortControl}
+            isStreaming={isStreaming}
+            onStopStreaming={onStopStreaming}
+            replaceInputText={replaceInputText}
+            withBase={withBase}
+            onVoiceTurn={handleVoiceTurn}
+            isVoiceActive={isVoiceActive}
+            setIsVoiceActive={setIsVoiceActive}
+            setVoiceMode={setVoiceMode}
+            setVoiceFrequency={setVoiceFrequency}
+            inputValue={inputValue}
+            onSendWithAttachments={handleSendWithAttachments}
+        />
     );
-
-    // Auto-resize textarea and handle layout toggle intelligently 
-    const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const val = e.target.value;
-        setInputValue(val);
-
-        if (textareaRef.current) {
-            textareaRef.current.style.height = 'auto';
-            const scrollHeight = textareaRef.current.scrollHeight;
-            textareaRef.current.style.height = `${Math.min(scrollHeight, 144)}px`;
-
-            const hasNewline = val.includes('\n');
-
-            // Dynamic Layout Toggle Logic based on actual space constraints
-            if (!isExpanded) {
-                if (scrollHeight > 24 || hasNewline) {
-                    setIsExpanded(true);
-                    if (hasNewline) {
-                        setWrapThreshold(Number.MAX_SAFE_INTEGER);
-                    } else {
-                        // Record the exact length that caused it to wrap, minus a small buffer
-                        setWrapThreshold(val.length - 2);
-                    }
-                }
-            } else {
-                // Shrink back if no newlines and we've deleted past the threshold that caused the wrap
-                if (!hasNewline && val.length < wrapThreshold && wrapThreshold !== Number.MAX_SAFE_INTEGER) {
-                    setIsExpanded(false);
-                    setWrapThreshold(Number.MAX_SAFE_INTEGER);
-                }
-            }
-        }
-    };
-
-    // Reset textarea state when cleared
-    useEffect(() => {
-        if (!inputValue && textareaRef.current) {
-            textareaRef.current.style.height = 'auto';
-
-            // Only shrink back if the right side isn't taking too much space
-            const chipsWidth = selectedSkills.length * 110;
-            const modelWidth = currentModel.shortName.length * 7.5;
-            const totalRightWidth = chipsWidth + modelWidth;
-
-            if (totalRightWidth <= 180) {
-                setIsExpanded(false);
-            }
-
-            setWrapThreshold(Number.MAX_SAFE_INTEGER);
-        }
-    }, [inputValue, selectedSkills.length, currentModel.shortName]);
-
-    // Jump to the message a Reply quotes and mark the quoted text as one piece (utils/textRange.ts)
-    const handleJumpToReplyTarget = (msgIndex: number, textSnippet?: string) => {
-        const container = (document.querySelector(`[data-message-index="${msgIndex}"]`) as HTMLElement | null) ||
-            document.getElementById(`msg-turn-${msgIndex}`);
-        if (!container) return;
-
-        const range = textSnippet ? findTextRange(container, textSnippet) : null;
-        if (range && flashTextRange(range)) {
-            (range.startContainer.parentElement ?? container).scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        // Pulse the message border as well for context
-        container.classList.remove('chat-turn-focused');
-        void container.offsetWidth;
-        container.classList.add('chat-turn-focused');
-        setTimeout(() => container.classList.remove('chat-turn-focused'), 2200);
-    };
 
     return (
         <div className={`group/composer w-full min-w-0 max-w-full @max-[300px]/chat:p-0.5 p-1 pb-0 flex-shrink-0 z-10 relative ${isFloating ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
             {/* Top Fade-Out Shadow Effect */}
 
 
-            {/* Attached Tabs Stack: Approvals, Replying & Pending Queue (Flush Inset within Input Shoulders) */}
-            {(replyingTo || editing || pendingQueue.length > 0 || pendingApprovals.length > 0) && (
-                <div className="mx-5 -mb-[1px] z-20 relative flex flex-col gap-1">
-                    <ApprovalTabs approvals={pendingApprovals} />
-                    {/* Editing your last message: the same tab as Reply, with Edit and a cancel that empties the input */}
-                    {editing && (
-                        <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none">
-                            <div className="flex items-center gap-2 min-w-0 flex-1 mr-3">
-                                <Pencil className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
-                                <span className="text-px-10 uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Edit</span>
-                                <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
-                                <span className="truncate text-px-12 font-medium text-[var(--text-primary)]">{editing.text}</span>
-                            </div>
-                            <button type="button" onClick={() => { onCancelEdit?.(); replaceInputText(''); }}
-                                className="shrink-0 border-l border-[var(--border-color)] pl-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent flex items-center"
-                                title="Cancel edit">
-                                <X className="w-3.5 h-3.5" />
-                            </button>
-                        </div>
-                    )}
-                    {/* [P1, P2, P4, P5, P6, P7] Attached Replying Tab */}
-                    {replyingTo && (
-                        <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none">
-                            <div
-                                onClick={() => handleJumpToReplyTarget(replyingTo.messageIndex, replyingTo.text)}
-                                className="flex items-center gap-2 min-w-0 flex-1 mr-3 cursor-pointer group/reply hover:opacity-90 transition-opacity"
-                                title="Click to view referenced text in chat"
-                            >
-                                <CornerDownRight className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0 transition-transform group-hover/reply:translate-x-0.5" />
-                                <span className="text-px-10 uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">
-                                    Reply
-                                </span>
-                                <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
-                                <span className="truncate text-px-12 font-medium text-[var(--text-primary)] group-hover/reply:underline underline-offset-2">
-                                    {replyingTo.text}
-                                </span>
-                            </div>
-                            <div className="flex items-center shrink-0 border-l border-[var(--border-color)] pl-3">
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        setReplyingTo?.(null);
-                                    }}
-                                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0 flex items-center justify-center"
-                                    title="Cancel reply"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
-                        </div>
-                    )}
+            <ChatComposerTabs
+                pendingApprovals={pendingApprovals}
+                editing={editing ?? null}
+                replyingTo={replyingTo ?? null}
+                pendingQueue={pendingQueue}
+                onCancelEdit={() => { onCancelEdit?.(); replaceInputText(''); }}
+                onCancelReply={() => setReplyingTo?.(null)}
+                onJumpToReplyTarget={jumpToReplyTarget}
+                onSteer={handleSteer}
+                onEditQueued={handleEditQueued}
+                onRemoveQueued={handleRemoveQueued}
+            />
 
-                    {/* [P35 & P3] Attached Queued Prompts (Steer Tab) */}
-                    {pendingQueue.map((item) => (
-                        <div
-                            key={item.id}
-                            className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none"
-                        >
-                            <div className="flex items-center gap-2 min-w-0 flex-1 mr-3">
-                                <CornerDownRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                                <span className="truncate text-px-12 font-medium text-[var(--text-primary)]">
-                                    {item.text || 'Attached prompt'}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-3 shrink-0 border-l border-[var(--border-color)] pl-3">
-                                <button
-                                    type="button"
-                                    onClick={() => handleSteer(item)}
-                                    className="flex items-center gap-1 text-px-11 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                                    title="Steer"
-                                >
-                                    <span>↳ Steer</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleEditQueued(item)}
-                                    className="text-[var(--text-muted)] hover:text-[var(--accent-color)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                                    title="Edit prompt"
-                                >
-                                    <Pencil className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleRemoveQueued(item.id)}
-                                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                                    title="Cancel"
-                                >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
-                        </div>
-                    ))}
+            <BorderGlow
+                className="w-full min-w-0 max-w-full z-10"
+                edgeSensitivity={0}
+                glowColor="var(--accent-color-rgb)"
+                backgroundColor="var(--bg-secondary)"
+                borderRadius={20}
+                glowRadius={isFloating ? 80 : 60}
+                glowIntensity={1}
+                coneSpread={20}
+                animated={isFloating}
+                colors={['#c084fc', '#f472b6', '#38bdf8']}
+                active={isVoiceActive}
+                frequency={voiceFrequency}
+            >
+                <div
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`relative z-10 flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[20px] border p-2.5 @lg/chat:p-3 @max-[300px]/chat:p-1.5 transition-all duration-200 ${isDraggingOver
+                        ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
+                        : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
+                    }`}
+                    style={{
+                        borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',
+                        ...(isPrivate && !isDraggingOver ? { borderColor: 'var(--text-muted)' } : {}),
+                    }}
+                >
+                    {renderInputContent()}
                 </div>
-            )}
-
-            {/* Input Container Wrapper */}
-            {isFloating ? (
-                <BorderGlow
-                    className="w-full min-w-0 max-w-full z-10"
-                    edgeSensitivity={0}
-                    glowColor="var(--accent-color-rgb)"
-                    backgroundColor="var(--bg-secondary)"
-                    borderRadius={20}
-                    glowRadius={80}
-                    glowIntensity={1}
-                    coneSpread={20}
-                    animated={true}
-                    colors={['#c084fc', '#f472b6', '#38bdf8']}
-                    active={isVoiceActive}
-                    frequency={voiceFrequency}
-                >
-                    <div
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                        className={`relative z-10 flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[20px] border p-2.5 @lg/chat:p-3 @max-[300px]/chat:p-1.5 transition-all duration-200 ${isDraggingOver
-                            ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
-                            : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
-                            }`}
-                        style={{
-                            borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',
-                            ...(isPrivate && !isDraggingOver ? { borderColor: 'var(--text-muted)' } : {}),
-                        }}
-                    >
-                        {renderInputContent()}
-                    </div>
-                </BorderGlow>
-            ) : (
-                <BorderGlow
-                    className="w-full min-w-0 max-w-full z-10"
-                    edgeSensitivity={0}
-                    glowColor="var(--accent-color-rgb)"
-                    backgroundColor="var(--bg-secondary)"
-                    borderRadius={20}
-                    glowRadius={60}
-                    glowIntensity={1}
-                    coneSpread={20}
-                    animated={false}
-                    colors={['#c084fc', '#f472b6', '#38bdf8']}
-                    active={isVoiceActive}
-                    frequency={voiceFrequency}
-                >
-                    <div
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                        className={`relative z-10 flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[20px] border p-2.5 @lg/chat:p-3 @max-[300px]/chat:p-1.5 transition-all duration-200 ${isDraggingOver
-                            ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
-                            : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
-                            }`}
-                        style={{
-                            borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',
-                            ...(isPrivate && !isDraggingOver ? { borderColor: 'var(--text-muted)' } : {}),
-                        }}
-                    >
-                        {renderInputContent()}
-                    </div>
-                </BorderGlow>
-            )}
+            </BorderGlow>
         </div>
     );
 };

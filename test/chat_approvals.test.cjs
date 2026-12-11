@@ -48,7 +48,7 @@ function chatStore(){
     const {useChatStore}=load('src/store/chat/useChatStore.ts',{
         zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
         '../../services/storage/ChatStorageManager':{chatStorageManager:{saveSessionMetadata:()=>{},saveMessages:()=>{},saveIndex:()=>{}}},
-        '../../utils/topicProber':{inferChatTopicAndEmoji:()=>({})},'../../core/router':{pushChatRoute:()=>{}},
+        '../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},'../../core/router':{pushChatRoute:()=>{}},
         './deletion':{createSessionDeleter:()=>async()=>true},'../../components/ui/toast':{toast:{error:()=>{}}},'../../api/client/errors':{errorMessage:e=>e.message},
     });
     useChatStore.setState({sessions:{s1:{id:'s1',title:'t',tags:[],unread:0,messages:[{sender:'assistant',text:'',time:'',date:0}]}},activeSessionId:'s1'});
