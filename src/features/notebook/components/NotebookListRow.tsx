@@ -8,6 +8,7 @@ import {
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
 import { NotebookIcon } from './NotebookIcon';
+import { Button } from '../../../components/ui/Button';
 const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -79,7 +80,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
 
             {/* Right: Actions Menu */}
             <div className="flex items-center gap-1 shrink-0">
-                <button
+                <Button variant="bare"
                     ref={menuTriggerRef}
                     type="button"
                     onClick={(e) => {
@@ -89,7 +90,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                     className="p-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                     <MoreVertical className="w-4 h-4" />
-                </button>
+                </Button>
 
                 <ActionDropdown
                     isOpen={isMenuOpen}
@@ -99,7 +100,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                     floating={true}
                     className="w-44 p-1.5"
                 >
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -110,19 +111,19 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                     >
                         <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                         <span>Open</span>
-                    </button>
+                    </Button>
 
 
                     <div className="h-[1px] bg-[var(--border-color)] my-1" />
 
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={handleDelete}
                         className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
                     >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete</span>
-                    </button>
+                    </Button>
                 </ActionDropdown>
             </div>
 

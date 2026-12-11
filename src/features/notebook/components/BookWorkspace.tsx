@@ -53,7 +53,7 @@ function ProjectDescription({ description, onSave }: { description: string; onSa
                     </div>
                 </form>
             ) : (
-                <button type="button"
+                <Button variant="bare" type="button"
                     aria-label="Edit project description"
                     onClick={() => { setDescInput(description); setIsEditingDesc(true); }}
                     className="group flex w-full items-start gap-2 text-left cursor-pointer text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
@@ -62,7 +62,7 @@ function ProjectDescription({ description, onSave }: { description: string; onSa
                         {description || 'Add a description…'}
                     </span>
                     <Edit3 className="w-3.5 h-3.5 opacity-70 text-[var(--accent-color)] shrink-0" />
-                </button>
+                </Button>
             )}
         </div>
     );

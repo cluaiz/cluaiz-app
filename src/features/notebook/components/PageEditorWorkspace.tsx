@@ -152,18 +152,18 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                         </Tooltip>
                         {/* Page Icon Picker Trigger */}
                         <div className="relative">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => setIsIconPickerOpen(!isIconPickerOpen)}
                                 className="w-8 h-8 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-base cursor-pointer transition-all"
                             >
                                 <NotebookIcon icon={page.icon || '📑'} />
-                            </button>
+                            </Button>
 
                             {isIconPickerOpen && (
                                 <div className="absolute top-10 left-0 z-50 p-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-wrap gap-1.5 w-52">
                                     {DEFAULT_ICONS.map((emoji) => (
-                                        <button
+                                        <Button variant="bare"
                                             key={emoji}
                                             type="button"
                                             onClick={() => {
@@ -173,7 +173,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                             className="w-7 h-7 rounded-lg text-sm hover:bg-[var(--bg-tertiary)] flex items-center justify-center cursor-pointer"
                                         >
                                             {emoji}
-                                        </button>
+                                        </Button>
                                     ))}
                                 </div>
                             )}
@@ -350,9 +350,9 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-px-10 font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
                                         >
                                             #{tag}
-                                            <button onClick={() => handleRemoveTag(tag)} className="hover:text-rose-400 cursor-pointer">
+                                            <Button variant="bare" onClick={() => handleRemoveTag(tag)} className="hover:text-rose-400 cursor-pointer">
                                                 <X className="w-2.5 h-2.5" />
-                                            </button>
+                                            </Button>
                                         </span>
                                     ))}
                                 </div>

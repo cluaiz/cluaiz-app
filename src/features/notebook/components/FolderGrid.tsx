@@ -97,16 +97,16 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
         </div>
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
         <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} triggerRef={point} floating align="left" className="w-44 p-1.5">
-            <button type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onOpen(); }}>
+            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onOpen(); }}>
                 <NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open
-            </button>
-            <button type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onRename(); }}>
+            </Button>
+            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onRename(); }}>
                 <NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename
-            </button>
+            </Button>
             <div className="my-1 h-px bg-[var(--border-color)]" />
-            <button type="button" className={`${item_} text-rose-400 hover:bg-rose-500/10`} onClick={() => { setMenu(false); setConfirm(true); }}>
+            <Button variant="bare" type="button" className={`${item_} text-rose-400 hover:bg-rose-500/10`} onClick={() => { setMenu(false); setConfirm(true); }}>
                 <NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete
-            </button>
+            </Button>
         </ActionDropdown>
         <ConfirmationModal open={confirm} isDestructive title={`Delete ${kindOf(item) === 'Folder' ? 'folder' : 'page'}?`}
             message={item.itemType === 'book' ? `"${item.title}" and everything inside it will be deleted.` : `"${item.title}" will be deleted.`}
@@ -234,9 +234,9 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
                     {uploading > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>
                 <ActionDropdown isOpen={addOpen} onClose={() => setAddOpen(false)} triggerRef={addRef} floating align="right" className="w-44 p-1.5">
-                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onNewPage(); }}><NotebookIcons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page</button>
-                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onNewFolder(); }}><NotebookIcons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder</button>
-                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onUpload(); }}><NotebookIcons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload</button>
+                    <Button variant="bare" type="button" className={addItem} onClick={() => { setAddOpen(false); onNewPage(); }}><NotebookIcons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page</Button>
+                    <Button variant="bare" type="button" className={addItem} onClick={() => { setAddOpen(false); onNewFolder(); }}><NotebookIcons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder</Button>
+                    <Button variant="bare" type="button" className={addItem} onClick={() => { setAddOpen(false); onUpload(); }}><NotebookIcons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload</Button>
                 </ActionDropdown>
             </div>
         </div>

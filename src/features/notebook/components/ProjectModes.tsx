@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PROJECT_MODES, type ProjectMode } from '../projectModes';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { Checkbox } from '../../../components/ui/Checkbox';
+import { Button } from '../../../components/ui/Button';
 
 export function ProjectModeBadges({ modes, leading, badgeClass }: {
     modes: readonly ProjectMode[]; leading?: ReactNode; badgeClass: string;
@@ -24,10 +25,10 @@ export function ProjectModeBadges({ modes, leading, badgeClass }: {
         {leading}
         {labels.slice(0, visibleCount).map((label) => <span key={label} className={badgeClass}>{label}</span>)}
         {remaining.length > 0 && <>
-            <button ref={trigger} type="button" className={`${badgeClass} cursor-pointer hover:text-[var(--text-primary)]`}
+            <Button variant="bare" ref={trigger} type="button" className={`${badgeClass} cursor-pointer hover:text-[var(--text-primary)]`}
                 aria-label="Show more project modes" aria-expanded={expanded}
                 onMouseEnter={() => { cancelClose(); setExpanded(true); }} onMouseLeave={closeSoon}
-                onClick={(event) => { event.stopPropagation(); cancelClose(); setExpanded(event.detail > 0 || !expanded); }}>+{remaining.length}</button>
+                onClick={(event) => { event.stopPropagation(); cancelClose(); setExpanded(event.detail > 0 || !expanded); }}>+{remaining.length}</Button>
             <ActionDropdown triggerRef={trigger} isOpen={expanded} onClose={() => setExpanded(false)} floating align="right" className="p-1">
                 <ul aria-label="More project modes" onMouseEnter={cancelClose} onMouseLeave={closeSoon} className="space-y-1 px-2 py-1 text-xs">
                     {remaining.map((label) => <li key={label}>{label}</li>)}

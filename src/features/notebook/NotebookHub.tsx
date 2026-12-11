@@ -197,7 +197,7 @@ export const NotebookHub: React.FC = () => {
 
                     {/* Breadcrumbs Navigation */}
                     <nav className="flex items-center gap-1.5 min-w-0 text-sm font-semibold overflow-hidden">
-                        <button
+                        <Button variant="bare"
                             onClick={() => {
                                 setCurrentFolderId(null);
                                 setActivePageId(null);
@@ -213,7 +213,7 @@ export const NotebookHub: React.FC = () => {
                         >
                             <NotebookIcons.FolderOpen className="text-[var(--accent-color)]" />
                             <span className="hidden sm:inline">{modeLabel ?? workspace?.name ?? 'Projects'}</span>
-                        </button>
+                        </Button>
 
                         {/* How many projects the cards show right now, small at the bottom right of the title */}
                         {!currentFolderId && !activePageId && (
@@ -228,7 +228,7 @@ export const NotebookHub: React.FC = () => {
                             return (
                                 <React.Fragment key={crumb.id}>
                                     <NotebookIcons.ChevronRight size="sm" className="text-[var(--text-muted)]/60 shrink-0" />
-                                    <button
+                                    <Button variant="bare"
                                         onClick={() => {
                                             if (crumb.itemType === 'book') {
                                                 setCurrentFolderId(crumb.id);
@@ -246,7 +246,7 @@ export const NotebookHub: React.FC = () => {
                                     >
                                         <span className="text-xs"><NotebookIcon icon={crumb.icon} /></span>
                                         <span className="truncate">{crumb.title}</span>
-                                    </button>
+                                    </Button>
                                 </React.Fragment>
                             );
                         })}
@@ -264,14 +264,14 @@ export const NotebookHub: React.FC = () => {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 leftIcon={<NotebookIcons.Search size="sm" />}
                                 rightElement={searchQuery ? (
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         onClick={() => setSearchQuery('')}
                                         className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                         title="Clear search"
                                     >
                                         <NotebookIcons.X size="xs" />
-                                    </button>
+                                    </Button>
                                 ) : undefined}
                             />
                         </div>
@@ -300,7 +300,7 @@ export const NotebookHub: React.FC = () => {
                                 className="w-52 p-1.5"
                             >
                                 {(Object.keys(sortLabels) as NotebookSortOption[]).map((opt) => (
-                                    <button
+                                    <Button variant="bare"
                                         key={opt}
                                         onClick={() => {
                                             setSortOption(opt);
@@ -315,7 +315,7 @@ export const NotebookHub: React.FC = () => {
                                     >
                                         <span className="flex items-center gap-2 whitespace-nowrap">{React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' })}{sortLabels[opt]}</span>
                                         {sortOption === opt && <NotebookIcons.Check size="sm" />}
-                                    </button>
+                                    </Button>
                                 ))}
                             </ActionDropdown>
                         </div>

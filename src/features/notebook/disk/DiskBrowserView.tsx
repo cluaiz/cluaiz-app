@@ -171,11 +171,11 @@ export function DiskViewMenu({ view, details, onView, onDetails }: {
         <ActionDropdown triggerRef={trigger} isOpen={open} onClose={() => setOpen(false)} align="right" floating className="w-52 p-1.5">
             <div role="group" aria-label="Layout">
                 {views.map(({ id, label, icon: Icon }) => (
-                    <button key={id} type="button" aria-pressed={view === id} className={row}
+                    <Button variant="bare" key={id} type="button" aria-pressed={view === id} className={row}
                         onClick={() => { onView(id); setOpen(false); }}>
                         <Icon className={iconSize} /> {label}
                         {view === id && <NotebookIcons.Check className={`ml-auto ${iconSize}`} />}
-                    </button>
+                    </Button>
                 ))}
             </div>
             {onDetails && <>
@@ -218,12 +218,12 @@ function TreeEntry({ entry, read }: { entry: DiskEntry; read: ListContents }) {
     </>;
     if (!entry.isFolder) return <div className="flex min-w-0 items-center gap-2 py-1">{name}</div>;
     return <>
-        <button type="button" aria-expanded={expanded} className="group/folder flex max-w-full cursor-pointer items-center gap-2 py-1 hover:text-[var(--text-primary)]"
+        <Button variant="bare" type="button" aria-expanded={expanded} className="group/folder flex max-w-full cursor-pointer items-center gap-2 py-1 hover:text-[var(--text-primary)]"
             onClick={() => setExpanded(!expanded)}>
             {name}
             <Lucide.ChevronRight aria-hidden="true" size={12}
                 className="shrink-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out group-aria-expanded/folder:rotate-90 motion-safe:group-aria-[expanded=false]/folder:group-hover/folder:translate-x-0.5" />
-        </button>
+        </Button>
         {expanded && <div className="ml-2 border-l border-[var(--border-color)] pl-3"><FolderContents path={entry.path} read={read} /></div>}
     </>;
 }
