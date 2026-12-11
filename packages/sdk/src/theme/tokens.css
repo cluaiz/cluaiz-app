@@ -133,6 +133,44 @@
   resize: none;
 }
 
+/* IconButton (packages/sdk/src/ui/icon-button/IconButton.tsx). It shares .ui-icon-btn (colours, radius,
+   hover, active look) from src/styles/components.css; these rules make it square at a control height and
+   size the icon from the icon tokens. The doubled class outranks .ui-icon-btn, which loads after this file. */
+.ui-icon-btn.ui-icon-btn-sm,
+.ui-icon-btn.ui-icon-btn-md,
+.ui-icon-btn.ui-icon-btn-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+}
+
+.ui-icon-btn.ui-icon-btn-sm { width: var(--control-h-sm); height: var(--control-h-sm); }
+.ui-icon-btn.ui-icon-btn-md { width: var(--control-h-md); height: var(--control-h-md); }
+.ui-icon-btn.ui-icon-btn-lg { width: var(--control-h-lg); height: var(--control-h-lg); }
+
+.ui-icon-btn.ui-icon-btn-sm > svg { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-icon-btn.ui-icon-btn-md > svg { width: var(--icon-md); height: var(--icon-md); }
+.ui-icon-btn.ui-icon-btn-lg > svg { width: var(--icon-lg); height: var(--icon-lg); }
+
+.ui-icon-btn.ui-icon-btn-sm:focus-visible,
+.ui-icon-btn.ui-icon-btn-md:focus-visible,
+.ui-icon-btn.ui-icon-btn-lg:focus-visible {
+  outline: var(--focus-ring-w) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-w);
+}
+
+.ui-icon-btn.ui-icon-btn-sm:disabled,
+.ui-icon-btn.ui-icon-btn-md:disabled,
+.ui-icon-btn.ui-icon-btn-lg:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  background-color: transparent;
+  color: var(--text-muted);
+}
+
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
