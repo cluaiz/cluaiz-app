@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { fsApi } from '../../../api/engine/fs';
 import type { DiskItemDto } from '../../../api/engine/fs/fs.types';
@@ -13,7 +12,7 @@ import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore
 import { Tooltip } from '../../../components/ui/tooltip';
 import { toast } from '../../../components/ui/toast';
 import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
-const { X, ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } = AnimatedIcons;
+import { X, ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 interface AssetPreviewModalProps {
     asset: LibraryAsset | null;

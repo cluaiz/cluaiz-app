@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Icons, useIconHover } from '../../../components/animate-ui/icons';
+import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
+import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { pushChatRoute, pushViewRoute } from '../../../core/router';

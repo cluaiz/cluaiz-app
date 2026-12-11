@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Icons, useIconHover } from '../../../components/animate-ui/icons';
+import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
+import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
 import { FileIcon } from 'react-material-icon-theme';
 import { CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
