@@ -11,6 +11,7 @@ import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
 import { EngineContractSettings } from './EngineContractSettings';
+import { Button } from '../../../packages/sdk/src/ui';
 const { Loader2 } = AnimatedIcons;
 
 const DESC_CONTEXT: Record<string, string> = {
@@ -82,9 +83,9 @@ export function EngineSettings() {
                     <p className="text-sm opacity-80">
                         Could not load engine settings. Ensure the cluaiz Engine background daemon is running or click retry.
                     </p>
-                    <button onClick={initEngineSettings} className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-sm font-medium transition-colors cursor-pointer">
+                    <Button variant="bare" onClick={initEngineSettings} className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-sm font-medium transition-colors cursor-pointer">
                         Retry Connection
-                    </button>
+                    </Button>
                 </div>
             </div>
         );
@@ -214,7 +215,7 @@ export function EngineSettings() {
         <div className="space-y-6 select-none pb-12 font-sans">
             {/* ── Sub-tabs Header: Models & Paths vs LLM Optimization ── */}
             <div className="flex gap-2 p-1 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-fit">
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('models')}
                     className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -224,8 +225,8 @@ export function EngineSettings() {
                     }`}
                 >
                     Models & Paths
-                </button>
-                <button
+                </Button>
+                <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('optimization')}
                     className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -235,7 +236,7 @@ export function EngineSettings() {
                     }`}
                 >
                     LLM Optimization
-                </button>
+                </Button>
             </div>
 
             {/* ═══════════════════════════════════════════════════════════════════════ */}
@@ -445,14 +446,14 @@ export function EngineSettings() {
                                         <span>{alert.message}</span>
                                     </div>
                                 ))}
-                                <button
+                                <Button variant="bare"
                                     onClick={resetBooster}
                                     disabled={Boolean(pendingKeys['reset_optimization'])}
                                     className="mt-2 px-3 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 rounded-lg text-xs font-semibold text-emerald-400 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {Boolean(pendingKeys['reset_optimization']) && <Loader2 size={12} className="animate-spin" />}
                                     Reset to Defaults
-                                </button>
+                                </Button>
                             </div>
                         ) : (
                             <p className="text-xs text-emerald-400/70">Your settings are optimally tuned for your hardware configuration.</p>
@@ -478,7 +479,7 @@ export function EngineSettings() {
                                             ? `${booster.custom_vram_buffer_gb.toFixed(1)} GB`
                                             : 'Auto (% Dynamic)'}
                                     </span>
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         disabled={Boolean(pendingKeys['custom_vram_buffer_gb'])}
                                         onClick={() =>
@@ -490,7 +491,7 @@ export function EngineSettings() {
                                         className="text-xs px-2.5 py-1 rounded border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                                     >
                                         Auto
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
                             <div className="flex items-center gap-4 pt-1">
@@ -525,7 +526,7 @@ export function EngineSettings() {
                                             ? `${booster.custom_ram_buffer_gb.toFixed(1)} GB`
                                             : 'Auto (% Dynamic)'}
                                     </span>
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         disabled={Boolean(pendingKeys['custom_ram_buffer_gb'])}
                                         onClick={() =>
@@ -537,7 +538,7 @@ export function EngineSettings() {
                                         className="text-xs px-2.5 py-1 rounded border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                                     >
                                         Auto
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
                             <div className="flex items-center gap-4 pt-1">

@@ -187,6 +187,7 @@ test('the existing Engine settings screen marks unsupported Brain Mode disabled'
         './EngineContractSettings':{EngineContractSettings:empty},
         '../../components/animate-ui/icons':{Icons:require('lucide-react')},
         '../../components/ui/dropdown/CustomDropdown':{CustomDropdown:empty},'lucide-react':require('lucide-react'),
+        '../../../packages/sdk/src/ui':{Button:({variant,...props})=>React.createElement('button',props)},
     });
     require('react-dom/server').renderToStaticMarkup(React.createElement(screen.EngineSettings));
     const control=captured.find(props=>props.label==='Pure Brain Mode (LLM OFF)');
