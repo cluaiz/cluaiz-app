@@ -6,6 +6,7 @@ import { CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { toast } from '../../../components/ui/toast';
+import { Button } from '../../../../packages/sdk/src/ui';
 import type { LibraryAsset, LibraryCategory, LibrarySortOption } from '../types';
 
 // Shared pieces of the Library page: category tabs, sort, view toggle, asset grid and table. The Library page
@@ -96,7 +97,7 @@ export const CategoryTabButton: React.FC<{
 }> = ({ label, count, icon: IconComponent, isActive, onClick }) => {
     const { ref: iconRef, triggerProps } = useIconHover();
     return (
-        <button
+        <Button variant="bare"
             type="button"
             onClick={onClick}
             aria-pressed={isActive}
@@ -118,7 +119,7 @@ export const CategoryTabButton: React.FC<{
             >
                 {count}
             </span>
-        </button>
+        </Button>
     );
 };
 
@@ -151,7 +152,7 @@ export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mo
     <div className={`flex items-center p-0.5 rounded-[var(--radius-btn)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
         {([['grid', 'Grid View', Icons.LayoutGrid], ['list', 'List View', Icons.List]] as const).map(([mode, title, ModeIcon]) => (
             <Tooltip key={mode} title={title} position="bottom">
-                <button
+                <Button variant="bare"
                     type="button"
                     onClick={() => onChange(mode)}
                     className={`p-1.5 rounded-[var(--radius-btn)] transition-all cursor-pointer ${
@@ -161,7 +162,7 @@ export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mo
                     }`}
                 >
                     <ModeIcon className="w-4 h-4" size={16} />
-                </button>
+                </Button>
             </Tooltip>
         ))}
     </div>
@@ -174,7 +175,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
     const CurrentIcon = current.icon;
     return (
         <div className={`relative ${className}`}>
-            <button
+            <Button variant="bare"
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
                 className="h-9 px-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-xs text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
@@ -185,7 +186,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
                 <span className="text-[var(--text-muted)] hidden md:inline">Sort:</span>
                 <span className="font-semibold">{label}</span>
                 <Icons.ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-            </button>
+            </Button>
             <ActionDropdown isOpen={open} onClose={() => setOpen(false)} align="right" className="w-44">
                 {options.map((opt) => (
                     <ActionDropdownItem key={opt.id} active={value === opt.id} icon={<opt.icon className="w-3.5 h-3.5" size={14} />} onClick={() => { onChange(opt.id); setOpen(false); }}>
@@ -236,7 +237,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
 
     return (
         <div className="relative inline-block text-left" onClick={(e) => e.stopPropagation()}>
-            <button
+            <Button variant="bare"
                 ref={triggerRef}
                 type="button"
                 onClick={(e) => {
@@ -247,7 +248,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                 title="More options"
             >
                 <Icons.MoreVertical className="w-3.5 h-3.5" />
-            </button>
+            </Button>
 
             <ActionDropdown
                 isOpen={isOpen}
@@ -548,7 +549,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                     <div className="relative">
                                         {hasMultipleUsages ? (
                                             <>
-                                                <button
+                                                <Button variant="bare"
                                                     type="button"
                                                     onClick={() =>
                                                         setOpenChatId(
@@ -560,7 +561,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                     <Icons.Layers className="w-3.5 h-3.5 shrink-0" />
                                                     <span>{usages.length} chats</span>
                                                     <Icons.ChevronDown className="w-3 h-3 opacity-60" />
-                                                </button>
+                                                </Button>
 
                                                 <ActionDropdown
                                                     isOpen={isChatDropdownOpen}
@@ -581,7 +582,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                 </ActionDropdown>
                                             </>
                                         ) : hasSingleUsage && primaryUsage ? (
-                                            <button
+                                            <Button variant="bare"
                                                 type="button"
                                                 onClick={() => actions.onJumpToChat(primaryUsage.sessionId)}
                                                 className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer truncate max-w-[200px]"
@@ -591,7 +592,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                 <span className="truncate">
                                                     {primaryUsage.sessionTitle}
                                                 </span>
-                                            </button>
+                                            </Button>
                                         ) : (
                                             <div className="flex items-center gap-1 text-px-11 text-[var(--text-muted)] opacity-60">
                                                 <Icons.MessageSquare className="w-3 h-3 shrink-0 opacity-40" />
