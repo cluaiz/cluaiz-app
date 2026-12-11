@@ -14,3 +14,4 @@ export * from './feedback/toast';
 export * from './feedback/toast/SwipeToast';
 export { default as SwipeToast } from './feedback/toast/SwipeToast';
 export * from './content/Accordion';
+export * from './form/SchemaForm';
