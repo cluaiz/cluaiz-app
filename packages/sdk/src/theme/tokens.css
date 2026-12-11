@@ -1018,25 +1018,28 @@
 
 /* Button variant="bare" (packages/sdk/src/ui/button/Button.tsx). No .ui-btn class, so none of its colour,
    height, padding, font or tracking rules (several use !important) apply; callers style it with plain
-   classes. Only the focus ring, the disabled look and the native button reset stay. */
-.ui-btn-bare {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  text-align: inherit;
-  cursor: pointer;
-}
-.ui-btn-bare:focus-visible {
-  outline: var(--focus-ring-w) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-w);
-}
-.ui-btn-bare:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+   classes. Only the focus ring, the disabled look and the native button reset stay. Kept in
+   @layer components so Tailwind utilities (@layer utilities) on the same button win. */
+@layer components {
+  .ui-btn-bare {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+  .ui-btn-bare:focus-visible {
+    outline: var(--focus-ring-w) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-w);
+  }
+  .ui-btn-bare:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
 
 /* SegmentedControl (packages/sdk/src/ui/segmented-control/SegmentedControl.tsx). Copied from the App's

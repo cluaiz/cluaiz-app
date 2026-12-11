@@ -268,7 +268,8 @@ change in the same commit.
 ## Button variant="bare"
 
 `<Button variant="bare">` renders only the class `ui-btn-bare` (tokens.css): a native button reset plus the
-focus ring (`--focus-ring-w`, `--focus-ring-color`) and the disabled look. `size` is ignored. Use it when a
+focus ring (`--focus-ring-w`, `--focus-ring-color`) and the disabled look. The rule sits in
+`@layer components`, so the caller's Tailwind classes (padding, background, border, text) win over it. `size` is ignored. Use it when a
 caller styles a custom button itself; the other variants sit on `.ui-btn` in `src/styles/components.css`,
 whose colour rules use `!important` (so callers needed `!` classes to change them). Their look is unchanged.
 Note: `.ui-btn:focus-visible` there sets `ring:`, which is not a CSS property, so the old variants show no
