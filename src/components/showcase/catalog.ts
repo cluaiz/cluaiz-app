@@ -51,7 +51,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
             { id: 'clickspark', label: 'ClickSpark', path: 'src/components/ui/ClickSpark.tsx', description: 'Canvas hardware particle explosion on click interaction.', tag: 'Cyber' },
             { id: 'richhovercard', label: 'RichHoverCard', path: 'src/components/ui/RichHoverCard.tsx', description: 'Hover inspect card displaying code ranges & AI prompts.' },
             { id: 'backlight', label: 'Backlight', path: 'src/components/ui/Backlight.tsx', description: 'SVG Gaussian filter creating ambient diffused illumination.' },
-            { id: 'tooltip', label: 'Tooltip', path: 'src/components/ui/tooltip.tsx', description: 'Viewport-aware floating hint tooltip with arrow alignment.' }
+            { id: 'tooltip', label: 'Tooltip', path: 'packages/sdk/src/ui/display/Tooltip.tsx', description: 'Viewport-aware floating hint tooltip with arrow alignment.' }
         ]
     },
     {
