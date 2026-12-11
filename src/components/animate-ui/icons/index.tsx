@@ -3,7 +3,7 @@ import UseAnimations from 'react-useanimations';
 import * as LucideIcons from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../../lib/utils';
-import { useThemeStore } from '../../../store/ui/useThemeStore';
+import { useReducedMotion } from '../../../../packages/sdk/src/motion/useReducedMotion';
 import {
   resolveIconSize,
   ICON_SIZE_MAP,
@@ -261,7 +261,7 @@ export function createAnimateIconsIcon(Component: React.ComponentType<any>): Rea
     ({ size, className = '', duration = 1, isAnimated: isAnimatedProp = true, color = 'currentColor', ...props }, ref) => {
       const resolvedSize = resolveIconSize(size, className);
       // Reduce motion (Settings > Theme) also stops the icon's own hover animation
-      const isAnimated = isAnimatedProp && !useThemeStore(state => state.reduceMotion);
+      const isAnimated = isAnimatedProp && !useReducedMotion();
       const iconRef = React.useRef<any>(null);
       const anchorRef = React.useRef<HTMLSpanElement>(null);
       React.useImperativeHandle(ref, () => ({
