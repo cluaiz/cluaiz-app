@@ -232,19 +232,19 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 {model.format_type?.toUpperCase()}
                             </span>
                         </div>
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={onClose}
                             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                         >
                             <X size={18} />
-                        </button>
+                        </Button>
                     </div>
 
                     {/* Top Tab Bar */}
                     <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/30 gap-4 flex-nowrap min-w-0">
                         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap shrink min-w-0">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('probe')}
                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
@@ -255,9 +255,9 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             >
                                 <Zap size={13} />
                                 <span>Installed Metadata</span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('raw_header')}
                                 disabled={!canInspectHeader}
@@ -270,10 +270,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             >
                                 <FileCode size={13} />
                                 <span>Inspect Raw Header</span>
-                            </button>
+                            </Button>
 
                             {hasChatTemplate && (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => handleTabSwitch('template')}
                                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
@@ -284,10 +284,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 >
                                     <MessageSquare size={13} />
                                     <span>Chat Template</span>
-                                </button>
+                                </Button>
                             )}
 
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('manifest')}
                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
@@ -298,9 +298,9 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             >
                                 <FileText size={13} />
                                 <span>Model Manifest</span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('dna')}
                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
@@ -311,9 +311,9 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             >
                                 <Dna size={13} />
                                 <span>Structural DNA</span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('load_history')}
                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
@@ -324,7 +324,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             >
                                 <History size={13} />
                                 <span>Load History</span>
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Right Actions: Reload, Copy, Export */}
@@ -396,14 +396,14 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 sizeVariant="sm"
                                 leftIcon={<Search size={12} />}
                                 rightElement={searchQuery ? (
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         onClick={() => setSearchQuery('')}
                                         className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                         title="Clear search"
                                     >
                                         <X size={12} />
-                                    </button>
+                                    </Button>
                                 ) : undefined}
                             />
                         </div>
