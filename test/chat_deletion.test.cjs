@@ -147,9 +147,12 @@ test('cleanup eligibility is rechecked after waiting for the Engine',async()=>{
 });
 test('actual store preserves selected chat and shows an error when deletion fails',async()=>{
  const h=deletionHarness({storage:async()=>{throw Error('disk full');}}),notices=[],routes=[];
+ const storage={chatStorageManager:{}};
  const {useChatStore}=load('src/store/chat/useChatStore.ts',{
   zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
-  '../../services/storage/ChatStorageManager':{chatStorageManager:{}},'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
+  '../../services/storage/ChatStorageManager':storage,
+  // The store's storage sync moved into its own module; load it with the same storage stub.
+  './sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
   '../../core/router':{pushChatRoute:id=>routes.push(id)},'./deletion':h,
   '../../components/ui/toast':{toast:{error:message=>notices.push(message)}},'../../api/client/errors':{errorMessage:error=>error.message},
  });

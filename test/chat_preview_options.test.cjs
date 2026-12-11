@@ -1,7 +1,17 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./cepHarness.cjs');
-const request = load('src/features/chat/utils/chatRequest.ts', {});
+const { animatedIcons } = require('./helpers/animated_icons_stub.cjs');
+// chatRequest reads SAMPLING_KEYS through the chat controls store; load the real store and its sampling list.
+const controls = load('src/store/chat/useChatControlsStore.ts', {
+  zustand: require('zustand'), '../../api/engine/chat/sampling': load('src/api/engine/chat/sampling.ts', {}),
+});
+const request = load('src/features/chat/utils/chatRequest.ts', { '../../../store/chat/useChatControlsStore': controls });
+// The hook reads the open chat's run settings; the real reader gets the real controls store and a chat store with no open chat.
+const activeControls = load('src/store/chat/activeChatControls.ts', {
+  './useChatStore': { useChatStore: { getState: () => ({ activeSessionId: null }) } },
+  './useChatControlsStore': controls,
+});
 
 test('explicit preview reads live composer tools/settings and releases its reader on unmount', () => {
   const effects = [], target = { current: null };
@@ -10,6 +20,7 @@ test('explicit preview reads live composer tools/settings and releases its reade
   const { useChatPreviewOptions } = load('src/features/chat/hooks/useChatPreviewOptions.ts', {
     react: { useEffect: effect => effects.push(effect) },
     '../utils/chatRequest': request,
+    '../../../store/chat/activeChatControls': activeControls,
   });
   useChatPreviewOptions(target, input, 'selected-model', 'off', 512);
   const cleanup = effects.pop()();
@@ -28,10 +39,12 @@ function previewPanel(privateChat = false) {
     useState: value => [value === 'reports' ? 'preview' : value, () => {}],
     useEffect: () => {}, useId: () => 'preview-test', useRef: () => ({ current: null }),
   };
+  const lucide = { Activity: 'Activity', Cpu: 'Cpu', Play: 'Play', RefreshCw: 'RefreshCw', X: 'X' };
   const imports = {
     react,
     'react/jsx-runtime': { jsx, jsxs: jsx },
-    'lucide-react': { Activity: 'Activity', Cpu: 'Cpu', Play: 'Play', RefreshCw: 'RefreshCw', X: 'X' },
+    'lucide-react': lucide,
+    '../../../components/animate-ui/icons': animatedIcons(lucide),
     '../../../components/ui/Dialog': { Dialog: 'Dialog', DialogContent: 'DialogContent', DialogHeader: 'DialogHeader', DialogTitle: 'DialogTitle' },
     '../../../components/ui/Button': { Button: 'Button' },
     '../../../components/ui/Input': { Input: 'Input' },

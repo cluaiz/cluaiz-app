@@ -45,9 +45,12 @@ test('a notification with Approve and Reject only when the App is out of sight',
 });
 
 function chatStore(){
+    const storage={chatStorageManager:{saveSessionMetadata:()=>{},saveMessages:()=>{},saveIndex:()=>{}}};
     const {useChatStore}=load('src/store/chat/useChatStore.ts',{
         zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
-        '../../services/storage/ChatStorageManager':{chatStorageManager:{saveSessionMetadata:()=>{},saveMessages:()=>{},saveIndex:()=>{}}},
+        '../../services/storage/ChatStorageManager':storage,
+        // The store's storage sync moved into its own module; load it with the same storage stub.
+        './sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage}),
         '../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},'../../core/router':{pushChatRoute:()=>{}},
         './deletion':{createSessionDeleter:()=>async()=>true},'../../components/ui/toast':{toast:{error:()=>{}}},'../../api/client/errors':{errorMessage:e=>e.message},
     });

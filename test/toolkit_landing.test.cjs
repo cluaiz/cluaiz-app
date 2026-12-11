@@ -4,7 +4,9 @@ const { load } = require('./cepHarness.cjs');
 
 const { toolkitSection, TOOLKIT_SECTIONS, toolkitSectionUrl } = load(
   'src/features/extensions/toolkitNavigation.ts',
-  {},
+  // The real router imports the layout store, which imports the router back, so it cannot load here;
+  // supply only the Toolkit path constant it exports (src/core/router.ts MODELS_TOOLS_PATH).
+  { '../../core/router': { MODELS_TOOLS_PATH: '/models-and-tools' } },
   { URLSearchParams, URL },
 );
 
