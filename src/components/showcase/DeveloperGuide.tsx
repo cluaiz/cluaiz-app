@@ -24,7 +24,7 @@ export function DeveloperGuide({ onCopy, copiedText }: { onCopy(text: string): v
             <p>Inside that new project: <code>npm install</code> → <code>npm run dev</code> → <code>npm run check</code> → <code>npm run build</code> → <code>npm run pack</code>.
                 Dependencies belong to that project. The build embeds compiled UI/CSS; users do not install the author node_modules.</p>
             <p>The standalone preview is UI-only. A connected developer run receives the App theme and only its approved SDK services.
-                In a development App, open Toolkit → Extensions → Developer preview and select your built <code>dist/index.html</code>.
+                In a development App, open Apps → App Studio → Preview and select your built <code>dist/index.html</code>.
                 Web and Windows consume that same document. Signing, general package installation and background/native execution are separate capabilities.</p>
             <h3 className="font-semibold text-[var(--text-primary)]">Theme, CSS and components</h3>
             <p>Import <code>ui.css</code> once. Use the component imports in this page and semantic variables for surfaces,

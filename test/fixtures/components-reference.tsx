@@ -63,13 +63,16 @@ async function run() {
     const alternate = Object.entries(THEMES).find(([id]) => id !== current)!;
     button(THEMES[current].name).click(); await pause(); button(alternate[1].name).click(); await pause();
     assert(useThemeStore.getState().theme === alternate[0] && !document.querySelector('select'), 'preview uses shared dropdown and existing theme store');
-    const { ToolkitWorkspace } = await import('../../src/features/extensions/ToolkitWorkspace');
-    history.replaceState(null, '', '/toolkit?section=extensions');
-    root.render(<ThemeProvider><ToolkitWorkspace /></ThemeProvider>); await pause();
-    assert(document.querySelector('h1')?.textContent === 'Toolkit' && document.body.textContent?.includes('Notebook'), 'Toolkit displays actual bundled registry');
-    button('UI components & SDK').click(); await pause();
-    assert(location.search.includes('section=components') && Boolean(document.querySelector('[aria-label="Component reference"]')), 'Toolkit reuses the same gallery and retains its section URL');
-    root.render(<main><h1>Toolkit / component reference: passed</h1><p>30 gallery entries, SDK references, dropdown, preview theme, copy failure and Toolkit checked.</p></main>);
+    const { AppStore } = await import('../../src/features/extensions/AppStore');
+    const { AppStudio } = await import('../../src/features/extensions/AppStudio');
+    history.replaceState(null, '', '/app-store');
+    root.render(<ThemeProvider><AppStore /></ThemeProvider>); await pause();
+    assert(document.body.textContent?.includes('App Store') && document.body.textContent.includes('Notebook'), 'App Store displays actual bundled registry');
+    history.replaceState(null, '', '/app-studio');
+    root.render(<ThemeProvider><AppStudio /></ThemeProvider>); await pause();
+    button('UI SDK').click(); await pause();
+    assert(location.search.includes('panel=sdk') && Boolean(document.querySelector('[aria-label="Component reference"]')), 'App Studio reuses the gallery and retains its panel URL');
+    root.render(<main><h1>App Studio component reference passed</h1><p>SDK reference and App Store checked.</p></main>);
     await actualFetch(report + '/result', { method: 'POST', body: JSON.stringify({ passed: true, checks, blockedExternalRequests: blocked,
         scope: 'Actual browser UI; clipboard provider controlled; no inference, downloaded installer or native OS acceptance claimed.' }) });
 }

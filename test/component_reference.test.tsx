@@ -41,7 +41,7 @@ test('direct, refreshed and hash reference routes ignore unrelated API query par
             'http://localhost:1420/#/components', 'http://localhost:1420/#/components?endpoint=%2Fv1%2Fnotes', 'http://localhost:1420/toolkit?section=components']) {
             const location = new URL(address);
             Object.assign(globalThis, { window: { location } });
-            assert.equal(parseCurrentRoute().view, location.pathname === '/toolkit' ? 'toolkit' : 'components');
+            assert.equal(parseCurrentRoute().view, 'app-studio');
         }
     } finally { Object.assign(globalThis, { window: original }); }
 });
