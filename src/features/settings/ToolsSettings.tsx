@@ -242,7 +242,7 @@ export function ToolsSettings({
                     {/* Left: Category Filter Tabs */}
                     <div className="flex items-center gap-1 p-1 bg-[var(--bg-secondary)]/90 border border-[var(--border-color)]/50 rounded-xl overflow-x-auto custom-scrollbar shrink-0">
                         {(['all', 'skill', 'plugin', 'mcp'] as const).map((tab) => (
-                            <button
+                            <Button variant="bare"
                                 key={tab}
                                 type="button"
                                 onClick={() => setInternalFilter(tab)}
@@ -253,7 +253,7 @@ export function ToolsSettings({
                                 }`}
                             >
                                 {tab === 'all' ? 'All' : tab === 'mcp' ? 'MCP' : `${tab}s`}
-                            </button>
+                            </Button>
                         ))}
                         <div className="h-4 w-px bg-[var(--border-color)]/60 my-auto mx-1 shrink-0" />
                         <span className="text-px-10 text-[var(--text-muted)] font-mono font-bold px-2 py-0.5 rounded bg-[var(--bg-tertiary)]/70 whitespace-nowrap shrink-0">
@@ -272,14 +272,14 @@ export function ToolsSettings({
                                 placeholder="Search tools, skills, or triggers..."
                                 leftIcon={<Search size={14} />}
                                 rightElement={internalSearchQuery ? (
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         onClick={() => setInternalSearchQuery('')}
                                         className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                                         title="Clear search"
                                     >
                                         <X size={13} />
-                                    </button>
+                                    </Button>
                                 ) : undefined}
                             />
                         </div>
@@ -316,13 +316,13 @@ export function ToolsSettings({
                             : 'No installed tools found in workspace.'}
                     </span>
                     {onBrowseClick ? (
-                        <button
+                        <Button variant="bare"
                             type="button"
                             onClick={onBrowseClick}
                             className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-xl text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
                         >
                             <ExternalLink size={13} /> Browse Packages
-                        </button>
+                        </Button>
                     ) : (
                         <a
                             href="https://github.com"
@@ -439,7 +439,7 @@ export function ToolsSettings({
                                             className="flex items-center p-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-xl"
                                             title="Auto: AI executes autonomously on trigger. Manual: Requires explicit command."
                                         >
-                                            <button
+                                            <Button variant="bare"
                                                 type="button"
                                                 disabled={isExecPending}
                                                 onClick={(e) => handleUpdateToolExecutionMode(tool, 'auto', e)}
@@ -454,8 +454,8 @@ export function ToolsSettings({
                                                 ) : (
                                                     <Bot size={11} />
                                                 )} Auto
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button variant="bare"
                                                 type="button"
                                                 disabled={isExecPending}
                                                 onClick={(e) => handleUpdateToolExecutionMode(tool, 'manual', e)}
@@ -470,7 +470,7 @@ export function ToolsSettings({
                                                 ) : (
                                                     <UserCheck size={11} />
                                                 )} Manual
-                                            </button>
+                                            </Button>
                                         </div>
 
                                         {/* Security Policy Override (Market Standard CustomDropdown) */}
@@ -505,13 +505,13 @@ export function ToolsSettings({
                     {/* 20-by-20 Progressive Loading Button */}
                     {visibleCount < filteredTools.length && (
                         <div className="flex justify-center pt-3">
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={() => setVisibleCount(prev => prev + PAGE_SIZE)}
                                 className="px-5 py-2 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer flex items-center gap-2 shadow-sm"
                             >
                                 Load 20 More ({filteredTools.length - visibleCount} remaining)
-                            </button>
+                            </Button>
                         </div>
                     )}
                 </div>
