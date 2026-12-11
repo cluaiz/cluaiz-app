@@ -132,6 +132,11 @@
   --chat-column-w-sm: 42rem;
   --chat-column-w-md: 48rem;
   --chat-column-w-lg: 56rem;
+
+  /* Chat composer. Source: rounded-[20px] on the input box in src/features/chat/components/ChatInput.tsx and
+     w-7 h-7 on the send and stop buttons in src/features/chat/components/ChatInputContent.tsx. */
+  --composer-radius: 1.25rem;
+  --composer-send-size: 1.75rem;
 }
 
 /* Settings > Theme > Reduce motion: ThemeProvider toggles this class on <html>. */
@@ -854,6 +859,65 @@
   box-shadow: var(--shadow-overlay);
 }
 .ui-icon-btn.ui-msglist-jump:hover { background-color: var(--bg-secondary); color: var(--text-primary); }
+
+/* Chat Composer (packages/sdk/src/patterns/chat/Composer.tsx). Copied from the App's chat input: the box from
+   src/features/chat/components/ChatInput.tsx (bg-secondary, 20px radius, border at 60% that turns full on
+   hover and faint accent on focus, p-2.5 / p-3 from a 32rem chat, gap-1.5), the borderless text-sm medium
+   text from src/components/ui/InlinePromptInput.tsx, and the bottom row with the round accent send/stop
+   button from src/features/chat/components/ChatInputContent.tsx. */
+.ui-composer {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-unit) * 1.5);
+  width: 100%;
+  min-width: 0;
+  padding: calc(var(--space-unit) * 2.5);
+  background-color: var(--bg-secondary);
+  border: var(--border-w-1) var(--border-style, solid) color-mix(in srgb, var(--border-color) 60%, transparent);
+  border-radius: var(--composer-radius);
+  transition: border-color var(--motion-normal) var(--ease-standard), box-shadow var(--motion-normal) var(--ease-standard);
+}
+.ui-composer:hover { border-color: var(--border-color); }
+.ui-composer:focus-within {
+  border-color: color-mix(in srgb, var(--accent-color) 40%, transparent);
+  box-shadow: 0 0 0 var(--focus-ring-w) color-mix(in srgb, var(--accent-color) 15%, transparent);
+}
+@container chat (min-width: 32rem) { .ui-composer { padding: var(--space-3); } }
+
+.ui-composer .ui-input.ui-textarea {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.ui-composer .ui-input.ui-textarea:focus-visible { border: 0; box-shadow: none; outline: none; }
+
+.ui-composer-row { display: flex; align-items: center; justify-content: space-between; padding-top: var(--space-1); }
+.ui-composer-actions { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.ui-composer-actions:last-child { flex-shrink: 0; gap: calc(var(--space-unit) * 1.5); }
+
+.ui-icon-btn.ui-composer-send {
+  width: var(--composer-send-size);
+  height: var(--composer-send-size);
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-color);
+  color: var(--accent-contrast, var(--bg-primary));
+  box-shadow: var(--shadow-sm);
+}
+.ui-icon-btn.ui-composer-send:hover { background-color: var(--accent-color); color: var(--accent-contrast, var(--bg-primary)); opacity: 0.9; }
+.ui-icon-btn.ui-composer-send:active:not(:disabled) { transform: scale(0.95); }
+.ui-icon-btn.ui-composer-send:disabled {
+  opacity: 0.35;
+  border: var(--border-w-1) solid color-mix(in srgb, var(--border-color) 30%, transparent);
+  background-color: var(--bg-secondary);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.ui-composer-send:not(.ui-composer-stop) > svg { margin-left: calc(var(--space-unit) * -0.5); }
+.ui-composer-stop > svg { fill: currentColor; }
 
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
