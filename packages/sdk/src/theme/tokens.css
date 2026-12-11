@@ -12,6 +12,98 @@
   --radius-pill: 9999px;  /* Pills, Toggle capsules */
 }
 
+/* --------------------------------------------------------------------------
+   Design foundation tokens (packages/sdk/DESIGN.md). Each default copies the value the App already
+   uses most often, so the App looks the same until components move onto these tokens.
+   Compact mode needs no rule here: ThemeProvider sets the root font size to 93.75%, so every rem
+   value below shrinks with it. Text size reaches the tokens through --text-scale.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Spacing: one base unit times a step. 0.25rem is Tailwind's spacing unit (gap-1, px-1), which
+     every component in src/components/ui uses today. */
+  --space-unit: 0.25rem;
+  --space-0: 0;
+  --space-1: calc(var(--space-unit) * 1);
+  --space-2: calc(var(--space-unit) * 2);
+  --space-3: calc(var(--space-unit) * 3);
+  --space-4: calc(var(--space-unit) * 4);
+  --space-5: calc(var(--space-unit) * 5);
+  --space-6: calc(var(--space-unit) * 6);
+  --space-7: calc(var(--space-unit) * 7);
+  --space-8: calc(var(--space-unit) * 8);
+  --space-9: calc(var(--space-unit) * 9);
+  --space-10: calc(var(--space-unit) * 10);
+  --space-11: calc(var(--space-unit) * 11);
+  --space-12: calc(var(--space-unit) * 12);
+
+  /* Control heights (buttons, inputs, selects, tabs). Source: .ui-btn-sm/md/lg in
+     src/styles/components.css (2rem / 2.25rem / 2.5rem) and Input.tsx sizes (h-8 / h-9 / h-10).
+     They grow with Text size so larger text still fits; at the default scale (1) they are unchanged. */
+  --control-h-sm: calc(2rem * var(--text-scale, 1));
+  --control-h-md: calc(2.25rem * var(--text-scale, 1));
+  --control-h-lg: calc(2.5rem * var(--text-scale, 1));
+
+  /* Control padding and gap. Source: .ui-btn-sm/md/lg padding (0.75rem / 1rem / 1.5rem) and .ui-btn gap
+     (0.5rem) in src/styles/components.css. */
+  --control-px-sm: 0.75rem;
+  --control-px-md: 1rem;
+  --control-px-lg: 1.5rem;
+  --control-gap: 0.5rem;
+
+  /* Border widths. Source: Tailwind `border` (1px, 526 uses in src/components/ui) and `border-2`.
+     The hair width is new: a half-pixel line for dense tables and dividers. Border strength changes
+     --border-color, not these widths. */
+  --border-w-hair: 0.5px;
+  --border-w-1: 1px;
+  --border-w-2: 2px;
+
+  /* Shadow scale. sm / md / lg / inset copy Tailwind's shadow-sm / shadow-md / shadow-lg / shadow-inner,
+     the shadow utilities used in src/components/ui. overlay is the menu and popup shadow ThemeProvider
+     already sets per theme (--popup-shadow). */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-inset: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+  --shadow-overlay: var(--popup-shadow, 0 12px 40px rgba(0, 0, 0, 0.5));
+
+  /* Icon sizes. Source: lucide size={12/14/16/20}, the most used icon sizes in src/components/ui
+     (14 and 16 lead). They grow with Text size. */
+  --icon-xs: calc(12px * var(--text-scale, 1));
+  --icon-sm: calc(14px * var(--text-scale, 1));
+  --icon-md: calc(16px * var(--text-scale, 1));
+  --icon-lg: calc(20px * var(--text-scale, 1));
+
+  /* Layers (fixed, not changed by any setting). Source: z-50 on in-page dropdowns (ActionDropdown,
+     FilterDropdown, CalendarDropdown), z-[100] and z-[200] already used in the App for overlays,
+     z-[9999] in toast/ToastContainer.tsx and z-[99999] in RichHoverCard.tsx. Dialog.tsx uses z-50
+     today; it moves to --z-overlay / --z-modal when it moves onto tokens. */
+  --z-base: 0;
+  --z-dropdown: 50;
+  --z-overlay: 100;
+  --z-modal: 200;
+  --z-toast: 9999;
+  --z-tooltip: 99999;
+
+  /* Motion. Source: duration-150 and .ui-btn's 0.15s (fast), duration-200, the most used (normal),
+     duration-300 (slow); ease-out is the most used easing in src/components/ui (Tailwind's ease-out curve). */
+  --motion-fast: 150ms;
+  --motion-normal: 200ms;
+  --motion-slow: 300ms;
+  --ease-standard: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Focus ring. Source: .ui-btn:focus-visible and .ui-input:focus-visible (1px accent colour). */
+  --focus-ring-w: 1px;
+  --focus-ring-color: var(--accent-color);
+}
+
+/* Settings > Theme > Reduce motion: ThemeProvider toggles this class on <html>. */
+.reduce-motion {
+  --motion-fast: 0ms;
+  --motion-normal: 0ms;
+  --motion-slow: 0ms;
+}
+
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
