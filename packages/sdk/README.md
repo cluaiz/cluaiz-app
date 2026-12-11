@@ -47,6 +47,14 @@ spacing, control sizes, borders, shadows, icons, layers, motion, focus; see [DES
 `src/styles/tokens.css` and `src/config/themes.ts` only re-import/re-export these files, so App code
 is unchanged; those old paths are removed in a later step.
 
+## Peer dependencies
+
+`package.json` lists in `peerDependencies` every runtime library that `src/` imports: React, react-dom,
+framer-motion, zustand, yaml, lottie-react, lucide-react, react-useanimations, @animateicons/react and the
+two @hugeicons packages. The host that renders SDK components supplies them, so the App and an extension
+share one copy of React and one zustand store per module. The ranges are copied from the App's root
+`package.json`; change them there first. When an SDK file starts importing a new library, add it here too.
+
 ## Boundary check
 
 Run `npm run check:sdk` at the App root. It reports SDK imports from the App's `src/`, raw controls,
