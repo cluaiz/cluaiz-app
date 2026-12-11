@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SDK boundary check (plan 2026-12-11-sdk-first-ui-plan.md, sections 1-2).
+// SDK boundary check (plan 2026-12-11-sdk-first-ui-plan.md, sections 1-2; rule 7 for step 5).
 // Report mode by default: prints findings and always exits 0.
 // With --strict it exits 1 when any rule has a finding.
 // Plain Node, no dependencies. Run from anywhere: paths resolve from the repo root.
@@ -144,6 +144,18 @@ rules.push({ id: 4, name: 'style={{ in features', hits: scan(featTsx, /style=\{\
   rules.push({ id: 6, name: 'components/ui imports App store/features/services/api', hits });
 }
 
+// 7. Direct lucide-react imports in features and components (plan step 5: icons come from packages/sdk/src/icons).
+// Counted so the icon migration can be measured; report only, like every rule here.
+{
+  const hits = scan([...featTs, ...compTs], IMPORT_RE).filter((h) => {
+    const spec = h.text.match(/['"]([^'"]+)['"]/)[1];
+    return spec === 'lucide-react' || spec.startsWith('lucide-react/');
+  });
+  const inFeatures = hits.filter((h) => h.file.startsWith('src/features/'));
+  const inComponents = hits.filter((h) => h.file.startsWith('src/components/'));
+  rules.push({ id: 7, name: 'direct lucide-react imports in features + components', hits, inFeatures, inComponents });
+}
+
 // Output.
 const fileCount = (hits) => new Set(hits.map((h) => h.file)).size;
 
@@ -165,6 +177,9 @@ for (const tag of ['button', 'input', 'textarea', 'select']) {
   const t = r2.byTag[tag];
   console.log(`| 2.${tag} | <${tag}> | ${t ? t.uses : 0} | ${t ? t.files.size : 0} |`);
 }
+const r7 = rules.find((r) => r.id === 7);
+console.log(`| 7.features | src/features | ${r7.inFeatures.length} | ${fileCount(r7.inFeatures)} |`);
+console.log(`| 7.components | src/components | ${r7.inComponents.length} | ${fileCount(r7.inComponents)} |`);
 
 const total = rules.reduce((n, r) => n + r.hits.length, 0);
 console.log(`\nTotal findings: ${total}. Mode: ${strict ? 'strict' : 'report (exit 0)'}.`);

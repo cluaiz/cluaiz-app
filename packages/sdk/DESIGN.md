@@ -97,6 +97,8 @@ import { Icon, Lucide } from '.../packages/sdk/src/icons';
   add a name to use another one.
 - Animated icons (hover and tap animations) live in `src/icons/animated`. The App reaches them
   through `src/components/animate-ui/icons`, which re-exports that folder.
+- `npm run check:sdk` rule 7 counts direct `lucide-react` imports in `src/features` and
+  `src/components`, so the move to `Icon` can be measured.
 
 ## Adding or changing a token
 
