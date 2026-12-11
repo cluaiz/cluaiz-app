@@ -1,13 +1,13 @@
 import { createElement as h } from 'react';
-import { SpacingPage } from '../foundations/TokenPages';
+import { SpacingPage } from '../foundations/SpacingPage';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
     id: 'foundations-spacing',
-    title: 'Spacing',
+    title: 'Spacing and sizes',
     group: 'Foundations',
-    order: 3,
-    description: 'Spacing, control and icon size tokens.',
+    order: 4,
+    description: 'The space scale, control heights and compact mode.',
     importLine: '',
     props: [],
     examples: [],
