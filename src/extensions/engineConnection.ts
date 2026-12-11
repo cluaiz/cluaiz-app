@@ -7,7 +7,21 @@ import type { JsonValue } from './storage';
 import type { RequestOptions } from '../api/client/types';
 
 interface Credential { keyName: string; token: string; policyHash: string; }
-async function requireAuthentication() {
+interface DiscoveredMethod { name?: string; params?: { name?: string }[]; 'x-cep'?: { owner_only?: boolean }; }
+async function requireEngineAccess() {
+    const unsupported = () => Error('This Engine connection does not support scoped extension keys. Use an Engine and account with named keys, groups, scopes and request limits.');
+    let discovered: { methods?: DiscoveredMethod[] };
+    try { discovered = await callCep('rpc.discover', { group: 'tokens' }); }
+    catch (error) {
+        if (error instanceof CepError && error.code === -32601) throw unsupported();
+        throw error;
+    }
+    const methods = Array.isArray(discovered?.methods) ? discovered.methods : [];
+    const create = methods.filter(method => method?.name === 'tokens.create');
+    const fields = new Set(Array.isArray(create[0]?.params) ? create[0].params.map(param => param?.name) : []);
+    if (create.length !== 1 || create[0]['x-cep']?.owner_only !== true
+        || !['name', 'groups', 'scopes', 'sources', 'rate_limits'].every(field => fields.has(field))
+        || !['tokens.list', 'tokens.revoke'].every(name => methods.some(method => method?.name === name))) throw unsupported();
     const saved = await callCep<{ engine: { api_auth?: { required?: boolean } } }>('config.get', { section: 'engine' });
     if (saved.engine?.api_auth?.required !== true) throw Error('Enable Engine API authentication in Security before using extension Engine access.');
 }
@@ -29,9 +43,9 @@ export async function connectExtensionEngine(contract: ExtensionContract) {
     const connection = await identity();
     const owner = client.getToken();
     const policyHash = await policy(contract);
-    await requireAuthentication();
     const prior = await read(contract.id, connection);
     if (prior) throw Error('Revoke the current Engine access before creating a replacement key.');
+    await requireEngineAccess();
     const name = 'ext_' + (await sha256(documentBytes(contract.id))).slice(0, 32);
     const sources = client.getProtocol() === 'ffi'
         || ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(client.getBaseUrl()).hostname) ? 'loopback' : 'any';
@@ -84,7 +98,7 @@ export function extensionEngineScope(contract: ExtensionContract) {
         if (bound !== connection || client.getToken() !== owner || signal.aborted) throw new DOMException('Extension connection changed.', 'AbortError');
         const saved = await read(contract.id, connection);
         if (!saved || saved.policyHash !== await policy(contract)) throw Error('Approve Engine access in this extension’s permissions.');
-        await requireAuthentication();
+        await requireEngineAccess();
         if (signal.aborted || await identity() !== connection || client.getToken() !== owner) throw new DOMException('Extension request cancelled.', 'AbortError');
         const result = await action({ signal, authToken: saved.token });
         if (signal.aborted || await identity() !== connection || client.getToken() !== owner) throw new DOMException('Extension request cancelled.', 'AbortError');

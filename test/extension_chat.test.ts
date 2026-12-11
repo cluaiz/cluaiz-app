@@ -51,6 +51,11 @@ async function setup(t: TestContext) {
         const input = call.params;
         const id = input.session_id;
         const result = (value: unknown) => ({ jsonrpc: '2.0', id: call.id, result: value }) as never;
+        if (call.method === 'sessions.create') {
+            const header = { id: crypto.randomUUID(), title: input.title, last_seq: 0 };
+            headers.set(header.id, header);
+            return result(header);
+        }
         if (call.method === 'sessions.list') return result({ sessions: [...headers.values()], total: headers.size });
         if (call.method === 'sessions.header') {
             const value = headers.get(id);
@@ -83,7 +88,7 @@ async function setup(t: TestContext) {
     });
     useChatStore.setState({ sessions: {}, activeSessionId: null, streamingSessionId: null, isHydrated: true });
     await chatStorageManager.loadSessionsIndex();
-    const main = useChatStore.getState().createNewSession('Main chat');
+    const main = await useChatStore.getState().createNewSession('Main chat');
     urls.length = 0;
     t.after(async () => {
         await tick(); await tick();
@@ -113,7 +118,7 @@ test('extension creates a normal saved chat without changing main selection or U
 
 test('ordinary new-chat defaults still select the new chat and update its route', async t => {
     const storage = await setup(t);
-    const id = useChatStore.getState().createNewSession('Another chat');
+    const id = await useChatStore.getState().createNewSession('Another chat');
     await tick();
     assert.equal(useChatStore.getState().activeSessionId, id);
     assert.equal(storage.urls.length, 1);
@@ -237,7 +242,7 @@ test('switching main chats does not send global stop for a private extension run
         const handle = await current.sdk.chat.create({ incognito: true }).result;
         const job = current.sdk.chat.send(handle, request, () => {});
         await started.promise;
-        const other = useChatStore.getState().createNewSession('Other main chat', { activate: false });
+        const other = await useChatStore.getState().createNewSession('Other main chat', { activate: false });
         await useChatStore.getState().switchSession(other, false);
         assert.equal(stop.mock.callCount(), 0);
         assert.equal(useChatStore.getState().streamingSessionId, handle.id);
@@ -274,8 +279,8 @@ test('leaving the active ordinary private chat retains its existing stop behavio
     await setup(t);
     const stop = t.mock.method(cluaizEngine, 'stop', async () => {});
     const store = useChatStore.getState();
-    const privateId = store.createNewSession('Private', { incognito: true });
-    const other = store.createNewSession('Other', { activate: false });
+    const privateId = await store.createNewSession('Private', { incognito: true });
+    const other = await store.createNewSession('Other', { activate: false });
     store.setStreamingSession(privateId);
     await store.switchSession(other, false);
     assert.equal(stop.mock.callCount(), 1);
@@ -340,8 +345,8 @@ test('history loading cannot resurrect a deleted session or overwrite newer in-m
     const pending = deferred<ChatMessage[]>();
     t.mock.method(chatStorageManager, 'loadSessionMessages', () => pending.promise);
     const store = useChatStore.getState();
-    const first = store.createNewSession('First', { activate: false });
-    const second = store.createNewSession('Second', { activate: false });
+    const first = await store.createNewSession('First', { activate: false });
+    const second = await store.createNewSession('Second', { activate: false });
     const a = store.loadMessages(first), b = store.loadMessages(second);
     useChatStore.setState(state => {
         const { [first]: _deleted, ...sessions } = state.sessions;

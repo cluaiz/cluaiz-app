@@ -23,6 +23,17 @@ workspaceExtensions.registerBundled({
     },
 });
 
+workspaceExtensions.registerBundled({
+    manifest: { hub_type: 'extension', id: 'cluaiz.website-widget', name: 'Website Chat Widget', version: '0.1.0',
+        host_api: 1, capabilities: ['storage.read', 'storage.write'],
+        contributes: { views: [{ id: 'main', title: 'Website Chat Widget', slot: 'workspace' }] } },
+    grants: ['storage.read', 'storage.write'],
+    load: async () => {
+        const { WebsiteWidgetWorkspace } = await import('../features/website-widget/WebsiteWidgetWorkspace');
+        return { views: { main: WebsiteWidgetWorkspace } };
+    },
+});
+
 /** Legacy route aliases remain stable while mounting uses the same contribution host. */
 export const bundledWorkspaceRoutes = {
     notebook: { extensionId: 'cluaiz.notebook', viewId: 'main' },

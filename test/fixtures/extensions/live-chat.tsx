@@ -94,7 +94,7 @@ async function run() {
     const { cluaizEngine } = await import('../../../src/core/engine');
     await cluaizEngine.boot();
     await until(() => useChatStore.getState().isHydrated, 'existing startup chat hydration');
-    const main = previous?.main ?? useChatStore.getState().createNewSession('Acceptance main chat', { activate: false });
+    const main = previous?.main ?? await useChatStore.getState().createNewSession('Acceptance main chat', { activate: false });
     useChatStore.setState({ activeSessionId: main });
     assert(Boolean(useChatStore.getState().sessions[main]), 'existing main chat available');
     const grants = document.requested as readonly ExtensionCapability[];

@@ -9,6 +9,17 @@ code/data retain their Engine meaning. `engineConnection.ts` uses only the
 extension's approved key, never a missing-key fallback to owner credentials.
 The user explicitly creates access in App permissions. Native credentials are
 stored through the main-only OS store and bound to the original Engine connection.
+Before key creation and each guest Engine request, App reads the existing
+`rpc.discover` token group. It requires named key creation with groups, scopes,
+sources, limits and owner-only key creation, then checks that API authentication
+is enabled. Missing support stops extension Engine access without creating a key;
+ordinary App key management and local extension storage keep their own paths.
+Discovery transport/permission errors remain errors. The check is not cached by
+version because different builds can report the same version. It adds one
+discovery request to the existing authentication preflight.
+App cannot make an invalid/revoked bearer stay unprivileged when Engine itself
+accepts that bearer as owner with authentication off. That Engine boundary must
+be enforced server-side; the App preflight alone cannot close a concurrent toggle.
 Revocation precedes disable, CEP permission removal, update and uninstall.
 If explicit revocation reports that a key is already absent, App confirms absence
 with the same Engine's key list before deleting its local credential. Network,
@@ -45,6 +56,9 @@ from these controlled checks. See [native credentials](../../app/src-tauri/src/f
 - **Runtime:** reviewed bundled modules, plus explicitly approved local UI packages through the separate isolated document host. The bundled registry never imports downloaded JavaScript, raw TypeScript, remote modules or native binaries. [Local package lifecycle](packages/README.md) owns installed UI documents.
 - **Compatibility:** private `host_api: 1` contract. This is not a published stable third-party SDK. Browser, Tauri and mobile use the same TS source; executed platform evidence is recorded separately.
 - **Existing screens:** Notebook and Library mount through this owner and keep their current routes, design and existing data stores. They have not been turned into separately downloadable packages.
+- **Website Chat Widget:** the bundled App Store workspace uses SDK storage for
+  appearance settings and connects to existing Work and Profile views.
+  [Widget workspace](../features/website-widget/README.md)
 
 ```mermaid
 flowchart LR
@@ -341,6 +355,9 @@ Routes `/notebook` and `/library` remain supported. `/extensions/<publisher.app-
 | `services.ts` | Existing model/chat/audio adapter delegation |
 | `requests.ts` | Shared text payload policy and existing chat-stream callback mapping |
 | `chat.ts` | Instance handles, saved package ownership, existing chat store/history access |
+
+Creating a saved extension chat uses the ID returned by the Engine. Private
+extension chats use an in-memory handle and send no saved session ID.
 | `bundled.ts` | App-shipped Notebook/Library registrations |
 | `routes.ts`, `navigation.ts` | Identity-based routes and internal navigation |
 | `activities.ts` | Bounded App-root floating presentation requests, Stop and error state |

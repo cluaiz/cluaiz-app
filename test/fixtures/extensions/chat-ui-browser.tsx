@@ -7,6 +7,7 @@ import { useChatStore } from '../../../src/store/chat/useChatStore';
 import { useEngineStore } from '../../../src/store/engine/useEngineStore';
 import { chatStorageManager } from '../../../src/services/storage/ChatStorageManager';
 import { chatApi } from '../../../src/api/engine/chat/chat.api';
+import { chatRecordsApi } from '../../../src/api/engine/chat/chatHistory.api';
 import { modelsApi } from '../../../src/api/engine/models/models.api';
 import { cluaizEngine } from '../../../src/core/engine';
 import { ToastContainer } from '../../../src/components/ui/toast';
@@ -17,9 +18,12 @@ const stats = { subscriptions: 0, globalStops: 0, sends: 0, aborts: 0 };
 for (const key of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
     (chatStorageManager[key] as unknown) = async () => {};
 }
+chatStorageManager.loadSessionPage = async () => ({ messages: [], total: 0 });
+chatStorageManager.loadSessionMetadata = async () => null;
 useChatStore.setState({ sessions: {}, activeSessionId: null, streamingSessionId: null, isHydrated: true,
     hydrateFromStorage: async () => {} });
-const main = useChatStore.getState().createNewSession('Main selection', { activate: false });
+chatRecordsApi.create = async (_projectId, title) => ({ id: crypto.randomUUID(), title, last_seq: 0 });
+const main = await useChatStore.getState().createNewSession('Main selection', { activate: false });
 useChatStore.setState({ activeSessionId: main });
 useChatStore.getState().addMessage(main, { sender: 'user', text: 'MAIN CHAT SECRET', date: Date.now(), time: 'now' });
 useEngineStore.setState({ permissions: { chat_models: { text: 'fixture-model' } } as any,

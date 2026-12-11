@@ -6,12 +6,14 @@ const {load}=require('./cepHarness.cjs');
 function fixture(revokeFailure, listedKeys=[]) {
   class CepError extends Error { constructor(code){super('fixture CEP error');this.code=code;} }
   let token='owner-fixture', endpoint='http://127.0.0.1:8011', required=true;
+  let discovery={methods:[{name:'tokens.create',params:['name','groups','scopes','sources','rate_limits'].map(name=>({name})),'x-cep':{owner_only:true}},{name:'tokens.list'},{name:'tokens.revoke'}]};
   const saved=new Map(), calls=[];
   const api=load('src/extensions/engineConnection.ts',{
     '../api/client/client':{client:{getProtocol:()=> 'http',getBaseUrl:()=>endpoint,getToken:()=>token}},
     '../api/client/cep':{CepError,callCep:async(method,params,options)=>{
       calls.push({method,params,options});
       if(method==='config.get')return {engine:{api_auth:{required}}};
+      if(method==='rpc.discover'){if(discovery instanceof Error)throw discovery;return discovery;}
       if(method==='tokens.create')return {name:params.name,token:'extension-fixture'};
       if(method==='tokens.revoke'){if(revokeFailure)throw typeof revokeFailure==='number'?new CepError(revokeFailure):revokeFailure;return {};}
       if(method==='tokens.list')return {tokens:listedKeys};
@@ -29,8 +31,40 @@ function fixture(revokeFailure, listedKeys=[]) {
     './packages/admission':{documentBytes:value=>Buffer.from(value),sha256:async bytes=>createHash('sha256').update(bytes).digest('hex')},
   },{URL,DOMException});
   const contract={id:'fixture.notes',engine:{groups:['tools'],scopes:['read'],rate_limits:[{max_requests:30,window_seconds:60}]}};
-  return {api,calls,saved,contract,owner:value=>{token=value;},endpoint:value=>{endpoint=value;},auth:value=>{required=value;}};
+  return {api,calls,saved,contract,owner:value=>{token=value;},endpoint:value=>{endpoint=value;},auth:value=>{required=value;},discovery:value=>{discovery=value;},CepError};
 }
+
+test('unsupported or malformed discovery never creates a key or executes a guest call',async()=>{
+ const valid={name:'tokens.create',params:['name','groups','scopes','sources','rate_limits'].map(name=>({name})),'x-cep':{owner_only:true}};
+ for(const discovery of [null,{}, {methods:[]}, {methods:[{name:'tokens.create',params:[]}]},
+  {methods:[{...valid,'x-cep':{}},{name:'tokens.list'},{name:'tokens.revoke'}]},
+  {methods:[valid,valid,{name:'tokens.list'},{name:'tokens.revoke'}]},
+  ...['name','groups','scopes','sources','rate_limits'].map(missing=>({methods:[{...valid,params:valid.params.filter(p=>p.name!==missing)},{name:'tokens.list'},{name:'tokens.revoke'}]}))]){
+  const f=fixture();f.discovery(discovery);
+  await assert.rejects(f.api.connectExtensionEngine(f.contract),/does not support scoped extension keys/);
+  assert.equal(f.saved.size,0);assert.equal(f.calls.some(c=>c.method==='tokens.create'),false);
+ }
+ const f=fixture();await f.api.connectExtensionEngine(f.contract);f.discovery({methods:[]});
+ await assert.rejects(f.api.extensionEngineCaller(f.contract)('tools.list',{},new AbortController().signal),/does not support/);
+ assert.equal(f.calls.some(c=>c.method==='tools.list'),false);
+});
+
+test('discovery method absence is explained; transport and permission errors remain failures',async()=>{
+ const f=fixture();f.discovery(new f.CepError(-32601));
+ await assert.rejects(f.api.connectExtensionEngine(f.contract),/does not support/);
+ for(const error of [Error('offline'),new f.CepError(-32003)]){
+  const g=fixture();g.discovery(error);await assert.rejects(g.api.connectExtensionEngine(g.contract),e=>e===error);
+  assert.equal(g.calls.some(c=>c.method==='tokens.create'),false);
+ }
+});
+
+test('turning authentication off after approval stops guest execution without changing Engine settings',async()=>{
+ const f=fixture();await f.api.connectExtensionEngine(f.contract);f.auth(false);
+ let executed=false;
+ await assert.rejects(f.api.extensionEngineScope(f.contract)(async()=>{executed=true;},new AbortController().signal),/Enable Engine API authentication/);
+ assert.equal(executed,false);assert.equal(f.saved.size,1);
+ assert.equal(f.calls.some(c=>c.method==='config.set'),false);
+});
 
 test('explicit revoke forgets a deleted key only after the Engine confirms absence',async()=>{
  const f=fixture(-32004);await f.api.connectExtensionEngine(f.contract);

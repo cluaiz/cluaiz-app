@@ -62,6 +62,9 @@ An installed route re-reads bytes, verifies the digest/metadata/grants and requi
 an enabled receipt. Changes remove the old SDK session and remount only an admitted
 replacement. Uninstall removes receipt/content and preserves the existing saved
 preferences and chats. Browser storage can still be cleared/evicted by the browser.
+The Apps sidebar reads the same installed records and change notifications as
+the App Store. Clicking a row calls `openInstalledExtensionWorkspace`, which
+re-reads the receipt before opening the first contributed view.
 
 No publisher signatures, automatic catalogue download/update, native binaries,
 background/Wasm runtime profiles or direct Engine extension principals are supplied

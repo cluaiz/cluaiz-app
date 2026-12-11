@@ -21,7 +21,7 @@ Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine 
 - **Core owner:** [manifest, SDK and lifetime contract](../../extensions/README.md).
 - **Design:** existing Button, theme variables, App shell and ChatWorkspace. No separate theme/chat implementation.
 
-## Toolkit navigation
+## Models & Tools navigation
 
 Phone and tablet (src/core/README.md, Screen sizes): a Toolkit section, a family or an installed model
 row calls `showPage()`, so a phone shows that page with Back and a tablet closes the sidebar drawer.
@@ -34,17 +34,17 @@ are shown before dispatch. `ModelCatalogue` reuses `useCatalogueTask` and `Catal
 progress, errors, rechecks and explicit forgetting; it never automatically discards failed tracking.
 An unavailable installed-model inventory is visible with a connection retry action.
 
-ToolkitWorkspace.tsx is the App's /toolkit home. It composes the existing
-ToolsWorkspace for plugins/MCP/skills, the actual bundled workspace registry for
-Extensions, and ComponentShowcase for UI components & SDK. Sections are recorded
-in the URL and restored on browser history navigation. It does not maintain a
-second installed-package list or call a new installer API. Opening Notebook or
-Library uses the existing openExtensionWorkspace owner.
+`ToolkitWorkspace.tsx` loads Models & Tools at `/models-and-tools`. It
+composes the model catalogue and the Connectors, Agent Skills, and Plugins &
+Tools listings. These sections restore from the URL. Existing `/toolkit` links
+continue to work.
 
-In DEV builds only, the Extensions tab can open the existing
-DeveloperExtensionWorkspace built-HTML/grant/run flow. Production downloaded
-extension registration stays disabled. The UI reference remains /components,
-including direct/hash routes with unrelated API query parameters.
+The Apps popup opens App Store (`/app-store`) or App Studio (`/app-studio`).
+App Store opens bundled contributions and uses the existing package importer,
+permission review, and installed app list. App Studio links the devkit build
+flow, the component SDK reference, and package import. In developer builds,
+its Preview tab opens the existing built-HTML and grant flow. Links to the old
+extensions and SDK sections open the corresponding Apps pages.
 
 ```mermaid
 flowchart LR
@@ -101,10 +101,10 @@ Only full workspace/on-demand WebView documents are accepted; external with-chat
 background/floating/native-worker surfaces and publisher authentication remain separate.
 See ../../extensions/surfaces/README.md for exact resource and trust boundaries.
 
-## Installed UI packages in Toolkit
+## Installed UI packages in App Store
 
-`ToolkitWorkspace` composes the existing bundled cards, `InstalledExtensions`,
-ToolsWorkspace and the same component/SDK gallery. `ExtensionPackageImport` reads
+`AppStore` composes the bundled apps and `InstalledExtensions`.
+`ExtensionPackageImport` reads
 a local devkit `.tgz` while inert and shows explicit approval with shared
 `ExtensionPermissions`; developer preview reuses that permission control too.
 Installed cards expose Open, Enable/Disable, Permissions and confirmed Uninstall.
@@ -323,3 +323,5 @@ prevent duplicate starts within this JS context; they are not a cross-tab lock,
 server admission policy or publisher authentication. Missing receipts cannot
 recover tasks started by other clients. Engine TTL/crash recovery remains its own
 boundary; no background scheduler or worker is added to the App.
+Cloud model details show published inputs, outputs and file limits. Exact
+provider/model documentation fills gaps in older provider records.

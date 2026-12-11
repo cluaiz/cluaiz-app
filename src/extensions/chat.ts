@@ -51,9 +51,11 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
             const store = ready(signal);
             if (options && ((options.title !== undefined && (typeof options.title !== 'string' || !options.title.trim()))
                 || (options.incognito !== undefined && typeof options.incognito !== 'boolean'))) throw new Error('Invalid chat session options.');
-            return issue(store.createNewSession(options?.title, {
+            const id = await store.createNewSession(options?.title, {
                 activate: false, extensionId: identity.id, incognito: options?.incognito,
-            }));
+            });
+            own(id, signal);
+            return issue(id);
         },
         open: async (id: string, signal: AbortSignal) => {
             if (typeof id !== 'string') throw new Error('A saved chat session ID is required.');
@@ -80,10 +82,10 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
             try {
                 store.addMessage(handle.id, { sender: 'user', text: request.input, date: stamp, time });
                 store.addMessage(handle.id, { sender: 'assistant', text: '', date: stamp, time });
-                const messages = owned(handle, signal).messages;
+                const { messages, isIncognito } = owned(handle, signal);
                 turnIds = messages.slice(-2).map(message => message.id);
                 // The placeholder is excluded by the same history selector used by the chat UI.
-                await streamExtensionChat({ ...payload, session_id: handle.id,
+                await streamExtensionChat({ ...payload, session_id: isIncognito ? undefined : handle.id,
                     messages: buildChatHistory(messages) as ChatCompletionRequest['messages'] }, event => {
                     if (settled || closed || signal.aborted) return;
                     const current = owned(handle, signal).messages;

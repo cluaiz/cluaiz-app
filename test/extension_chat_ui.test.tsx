@@ -10,6 +10,7 @@ import { useChatStore } from '../src/store/chat/useChatStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatApi } from '../src/api/engine/chat/chat.api';
 import { cluaizEngine } from '../src/core/engine';
+import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
 
 const tick = () => new Promise<void>(resolve => setImmediate(resolve));
 async function setup(t: TestContext) {
@@ -22,10 +23,14 @@ async function setup(t: TestContext) {
     for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
         t.mock.method(chatStorageManager, name, async () => {});
     }
-    t.mock.method(chatStorageManager, 'loadSessionMessages', async () => []);
+    t.mock.method(chatStorageManager, 'loadSessionPage', async () => ({ messages: [], total: 0 }));
+    t.mock.method(chatStorageManager, 'loadSessionMetadata', async () => null);
+    t.mock.method(chatRecordsApi, 'create', async (_projectId?: string, title?: string) => ({
+        id: crypto.randomUUID(), title, last_seq: 0,
+    }));
     t.mock.method(console, 'log', () => {});
     useChatStore.setState({ sessions: {}, activeSessionId: null, streamingSessionId: null, isHydrated: true });
-    const main = useChatStore.getState().createNewSession('Main chat');
+    const main = await useChatStore.getState().createNewSession('Main chat');
     const session = createExtensionSession({ hub_type: 'extension', id: 'test.chat-ui', name: 'Chat UI',
         version: '1.0.0', host_api: 1, capabilities: EXTENSION_CAPABILITIES,
         contributes: { views: [{ id: 'main', title: 'Main', slot: 'workspace', layout: 'with-chat' }] } },

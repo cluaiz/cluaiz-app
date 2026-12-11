@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
-import type { CloudModel, CloudModelKind, CloudProvider } from '../../api/catalogue/providers';
+import { documentedProviderModel, type CloudModel, type CloudModelKind, type CloudProvider } from '../../api/catalogue/providers';
 import { providersApi, type ModelProvider, type ProviderModelRecord } from '../../api/engine/providers';
 import { errorMessage } from '../../api/client/errors';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
@@ -104,6 +104,7 @@ function ModelSpecs({ model, fullName, baseUrl, engine, busy, listed, incomplete
                     ['Default voice', model.defaultVoice || 'Not listed'],
                     ['Inputs', model.inputs.join(', ') || 'Not listed'],
                     ['Outputs', Array.isArray(model.outputs) ? model.outputs.join(', ') || 'Not listed' : 'Not listed'],
+                    ...(model.pdfLimitBytes ? [['Provider PDF limit', `${model.pdfLimitBytes / 1_000_000} MB`] as [string, string]] : []),
                     ['Tools', yesNo(model.tools)],
                     ['Reasoning', yesNo(model.reasoning)],
                     ['Open weights', yesNo(model.openWeights)],
@@ -114,7 +115,7 @@ function ModelSpecs({ model, fullName, baseUrl, engine, busy, listed, incomplete
                 ]} />
                 <div className="mt-3 flex flex-wrap gap-3 text-xs">
                     {([
-                        ['Model catalogue', model.source], ['Provider docs', model.docs], ['Pricing', model.pricingDocs],
+                        ['Model catalogue', model.source], ['Model documentation', model.docs], ['File limits', model.fileInputDocs], ['Pricing', model.pricingDocs],
                         ['OpenAI Realtime guide', model.realtimeDocs], ['OpenAI Realtime release notes', model.realtimeRelease],
                     ] as const).map(([label, url]) => typeof url === 'string' && /^https:\/\//i.test(url)
                         ? <a key={label} href={url} target="_blank" rel="noreferrer noopener" className="underline">{label}</a> : null)}
@@ -146,13 +147,14 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
         const catalogue = new Map((preset?.models ?? []).map(model => [model.id, model]));
         for (const model of engine?.models ?? []) {
             const known = catalogue.get(model.id);
-            const fallback = bareModel(model.id, model.context, model.kind);
-            catalogue.set(model.id, { ...(known ?? fallback), ...model.metadata, id: model.id,
+            const official = documentedProviderModel(providerId, engine!.base_url, model.id);
+            const fallback = bareModel(model.id, model.context, model.kind ?? official?.kind);
+            catalogue.set(model.id, { ...(known ?? fallback), ...official, ...model.metadata, id: model.id,
                 ...(model.api && { apiFormat: model.api.format, endpoint: model.api.endpoint }),
-                context: model.context ?? known?.context, kind: known?.kind === 'realtime' ? 'realtime' : model.kind ? fallback.kind : known?.kind ?? fallback.kind });
+                context: model.context ?? known?.context, kind: known?.kind === 'realtime' ? 'realtime' : model.kind || official?.kind ? fallback.kind : known?.kind ?? fallback.kind });
         }
         return [...catalogue.values()];
-    }, [preset, engine]);
+    }, [preset, engine, providerId]);
     const text = query.trim().toLowerCase();
     const filter = useCloudFilter(engine ? listedIds : undefined, models);
     const shown = models.filter(model => filter.matches(model)

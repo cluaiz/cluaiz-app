@@ -100,7 +100,7 @@ async function run() {
         assert(Boolean(useChatStore.getState().sessions[state.owned]), 'saved owner restored from real disk catalog');
         useChatStore.setState({ activeSessionId: state.main });
     } else {
-        state.main = useChatStore.getState().createNewSession('Acceptance main chat', { activate: false });
+        state.main = await useChatStore.getState().createNewSession('Acceptance main chat', { activate: false });
         useChatStore.setState({ activeSessionId: state.main });
         const session = createExtensionSession(registry.get('test.native-chat')!.manifest, caps,
             extensionServices, { getItem: () => null, setItem: () => {}, removeItem: () => {} });

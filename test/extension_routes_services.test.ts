@@ -13,6 +13,7 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: s
 Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: storage } });
 const { useLayoutStore } = await import('../src/store/ui/useLayoutStore');
 const { parseCurrentRoute, pushViewRoute, pushChatRoute, pushSettingsRoute } = await import('../src/core/router');
+const { openWorkRoute, readWorkRoute } = await import('../src/features/notebook/workNavigation');
 const { extensionServices } = await import('../src/extensions/services');
 const { modelsApi } = await import('../src/api/engine/models/models.api');
 const { chatApi } = await import('../src/api/engine/chat/chat.api');
@@ -30,6 +31,7 @@ function browser(path: string) {
         localStorage: storage,
         get location() { return url; },
         history: { pushState: write('push'), replaceState: write('replace') },
+        dispatchEvent: () => true,
     } });
     return { calls, get url() { return url; }, restore: () => {
         if (previous) Object.defineProperty(globalThis, 'window', previous);
@@ -69,9 +71,10 @@ test('actual router restores extensions without routing invalid extension paths 
 test('legacy notebook, library, settings and chat deep links retain their public behavior', () => {
     const cases = [
         ['/notebook', 'notebook', false, 'general', null],
+        ['/work', 'notebook', false, 'general', null],
         ['/#/library', 'library', false, 'general', null],
         ['/settings?tab=security', 'chat', true, 'security', null],
-        ['/settings/tools', 'tools', false, 'general', undefined],
+        ['/settings/tools', 'toolkit', false, 'general', undefined],
         ['/settings/voice?c=conversation', 'chat', true, 'engine', 'conversation'],
         ['/?c=conversation', 'chat', false, 'general', 'conversation'],
     ] as const;
@@ -104,16 +107,94 @@ test('actual history uses selected Zustand extension and preserves legacy naviga
         assert.equal(page.url.pathname, '/extensions');
         assert.equal(page.calls.at(-1)?.method, 'replace');
         pushViewRoute('notebook');
-        assert.equal(page.url.pathname, '/notebook');
+        assert.equal(page.url.pathname, '/work');
         pushViewRoute('library');
         assert.equal(page.url.pathname, '/library');
         pushSettingsRoute('security');
         assert.equal(page.url.pathname + page.url.search, '/settings?tab=security');
+        useLayoutStore.getState().setActiveView('chat');
         pushChatRoute('restored', true);
         assert.equal(page.url.pathname + page.url.search, '/?c=restored');
         assert.equal(page.calls.at(-1)?.method, 'replace');
         assert.equal(page.calls.at(-1)?.state && (page.calls.at(-1)!.state as any).view, 'chat');
     } finally { useLayoutStore.setState(previous); page.restore(); }
+});
+
+test('Models & Tools, App Store and Studio restore their routes and accept old links', () => {
+    for (const [path, view, destination] of [
+        ['/toolkit?section=skills', 'toolkit', '/models-and-tools?section=skills'],
+        ['/toolkit?section=extensions', 'app-store', '/app-store'],
+        ['/app-store', 'app-store', '/app-store'],
+        ['/toolkit?section=components', 'app-studio', '/app-studio?panel=sdk'],
+        ['/#/components?endpoint=old', 'app-studio', '/app-studio?panel=sdk'],
+        ['/app-studio?panel=preview', 'app-studio', '/app-studio?panel=preview'],
+    ] as const) {
+        const page = browser(path);
+        try {
+            assert.equal(parseCurrentRoute().view, view);
+            pushViewRoute(view, true);
+            assert.equal(page.url.pathname + page.url.search + page.url.hash, destination);
+        } finally { page.restore(); }
+    }
+});
+
+test('project chat selection and drafts stay inside the Work URL', () => {
+    const page = browser('/work?workProject=learn&workArea=chats&workFolder=Notes');
+    const previous = useLayoutStore.getState();
+    try {
+        useLayoutStore.getState().setActiveView('notebook');
+        pushChatRoute('saved-chat');
+        assert.equal(page.url.pathname, '/work');
+        assert.equal(readWorkRoute(page.url.search).chatId, 'saved-chat');
+        assert.deepEqual(readWorkRoute(page.url.search).trail, ['Notes']);
+        assert.equal(parseCurrentRoute().activeChatId, null);
+        pushViewRoute('notebook', true);
+        assert.equal(readWorkRoute(page.url.search).chatId, 'saved-chat');
+        pushChatRoute(null);
+        assert.equal(readWorkRoute(page.url.search).chatId, null);
+        openWorkRoute({ ...readWorkRoute(page.url.search), area: undefined });
+        assert.equal(readWorkRoute(page.url.search).chatId, undefined);
+        assert.deepEqual(readWorkRoute(page.url.search).trail, ['Notes']);
+    } finally { useLayoutStore.setState(previous); page.restore(); }
+});
+
+test('Work links keep relative file names on refresh and clear them when leaving Work', () => {
+    const page = browser('/work');
+    const route = {
+        viewId: 'mode:study', projectId: 'office-1', area: 'study' as const,
+        trail: ['Reports + 2026', 'नई फ़ाइलें'], file: 'Notes #1.md',
+    };
+    try {
+        openWorkRoute(route);
+        pushViewRoute('notebook', true);
+        assert.equal(page.calls.length, 1);
+        assert.equal(parseCurrentRoute().view, 'notebook');
+        assert.deepEqual(readWorkRoute(page.url.search), { ...route, invalidPath: false });
+        pushViewRoute('library');
+        assert.equal(page.url.pathname + page.url.search, '/library');
+    } finally { page.restore(); }
+});
+
+test('old Work URLs canonicalize without losing the requested project or folder', () => {
+    for (const path of ['/notebook?workProject=learn&workFolder=Notes', '/#/notebook?workProject=learn&workFolder=Notes']) {
+        const page = browser(path);
+        try {
+            assert.equal(parseCurrentRoute().view, 'notebook');
+            pushViewRoute('notebook', true);
+            assert.equal(page.url.pathname + page.url.search + page.url.hash, '/work?workProject=learn&workFolder=Notes');
+            assert.equal(page.calls[0]?.method, 'replace');
+        } finally { page.restore(); }
+    }
+});
+
+test('Work links reject absolute and parent-relative folder or file values', () => {
+    for (const segment of ['..', '.', '../other', '/outside', 'C:outside', 'C:\\outside', 'before\0after', '']) {
+        const params = new URLSearchParams({ workProject: 'office-1', workFolder: segment });
+        assert.equal(readWorkRoute(params.toString()).invalidPath, true, segment);
+        params.delete('workFolder');
+        params.set('workFile', segment);
+        assert.equal(readWorkRoute(params.toString()).invalidPath, true, segment);
+    }
 });
 
 test('services delegate models and isolated generation to existing adapters with the same signal', async t => {

@@ -3,8 +3,6 @@ import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CloudModelsTab } from './CloudModelsTab';
 import { InstalledFamilies } from './InstalledFamilies';
 import { ToolSidebarDirectory } from './ToolSidebarDirectory';
-import { ExtensionsSidebarDirectory } from './ExtensionsSidebarDirectory';
-import { ShowcaseDirectory } from '../../components/showcase/ShowcaseDirectory';
 import { isToolSection } from './toolPackages';
 import { ActivityPill, DirectoryRow } from './DirectoryRow';
 import { modelsApi } from '../../api/engine/models/models.api';
@@ -17,7 +15,7 @@ import { useToolkitSummary } from './useToolkitSummary';
 import { toolkitSection, type ToolkitSectionId } from './toolkitNavigation';
 import { useToolkitNavStore } from './toolkitStore';
 import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
-import { pushViewRoute } from '../../core/router';
+import { MODELS_TOOLS_PATH, pushViewRoute } from '../../core/router';
 import { useCatalogue } from './useCatalogue';
 import { modelCatalogue, type PublicModel } from '../../api/catalogue/models';
 import { catalogueImage, catalogueModelFor } from './catalogueView';
@@ -408,7 +406,7 @@ export const ToolkitSidebar: React.FC = () => {
     };
     // On mount too: a link or reload that opens /toolkit?section=plugins shows the Plugins sidebar, not the
     // section this store last held (the change event fired before this sidebar was mounted).
-    if (window.location.pathname === '/toolkit' && new URLSearchParams(window.location.search).has('section')) sync();
+    sync();
     window.addEventListener('popstate', sync);
     window.addEventListener('toolkit-section-change', sync);
     return () => {
@@ -429,7 +427,7 @@ export const ToolkitSidebar: React.FC = () => {
 
     // 2. Update search parameter
     const url = new URL(window.location.href);
-    url.pathname = '/toolkit';
+    url.pathname = MODELS_TOOLS_PATH;
     url.hash = '';
     url.searchParams.set('section', sectionId);
     for (const param of ['package', 'list']) url.searchParams.delete(param);
@@ -444,8 +442,6 @@ export const ToolkitSidebar: React.FC = () => {
     return <ModelsSidebarDirectory onBack={() => setShowSectionPicker(true)} />;
   }
   if (isToolSection(activeSection) && !showSectionPicker) return <ToolSidebarDirectory section={activeSection} />;
-  if (activeSection === 'components' && !showSectionPicker) return <ShowcaseDirectory className="flex-1 bg-[var(--bg-secondary)]" />;
-  if (activeSection === 'extensions' && !showSectionPicker) return <ExtensionsSidebarDirectory />;
 
   const query = search.trim().toLowerCase();
   const filteredItems = NAV_ITEMS.filter(

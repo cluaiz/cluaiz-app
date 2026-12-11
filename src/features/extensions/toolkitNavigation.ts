@@ -1,10 +1,10 @@
+import { MODELS_TOOLS_PATH } from '../../core/router';
+
 export const TOOLKIT_SECTIONS = [
     { id: 'models', label: 'AI Models' },
     { id: 'mcp', label: 'Connectors' },
     { id: 'skills', label: 'Agent Skills' },
     { id: 'plugins', label: 'Plugins & Tools' },
-    { id: 'extensions', label: 'App Extensions' },
-    { id: 'components', label: 'UI SDK & Showroom' },
 ] as const;
 
 export type ToolkitSectionId = typeof TOOLKIT_SECTIONS[number]['id'];
@@ -14,9 +14,9 @@ export function toolkitSection(search: string): ToolkitSectionId {
     return TOOLKIT_SECTIONS.find(item => item.id === value)?.id ?? 'models';
 }
 
-export function toolkitSectionUrl(section: ToolkitSectionId, baseHref: string = 'http://localhost/toolkit'): string {
+export function toolkitSectionUrl(section: ToolkitSectionId, baseHref: string = 'http://localhost' + MODELS_TOOLS_PATH): string {
     const url = new URL(baseHref);
-    url.pathname = '/toolkit';
+    url.pathname = MODELS_TOOLS_PATH;
     url.hash = '';
     url.searchParams.set('section', section);
     return url.pathname + (url.search ? url.search : '');
