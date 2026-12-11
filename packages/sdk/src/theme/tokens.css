@@ -39,9 +39,9 @@
   /* Control heights (buttons, inputs, selects, tabs). Source: .ui-btn-sm/md/lg in
      src/styles/components.css (2rem / 2.25rem / 2.5rem) and Input.tsx sizes (h-8 / h-9 / h-10).
      They grow with Text size so larger text still fits; at the default scale (1) they are unchanged. */
-  --control-h-sm: calc(2rem * var(--text-scale, 1));
-  --control-h-md: calc(2.25rem * var(--text-scale, 1));
-  --control-h-lg: calc(2.5rem * var(--text-scale, 1));
+  --control-h-sm: 2rem;
+  --control-h-md: 2.25rem;
+  --control-h-lg: 2.5rem;
 
   /* Control padding and gap. Source: .ui-btn-sm/md/lg padding (0.75rem / 1rem / 1.5rem) and .ui-btn gap
      (0.5rem) in src/styles/components.css. */
@@ -69,10 +69,10 @@
 
   /* Icon sizes. Source: lucide size={12/14/16/20}, the most used icon sizes in src/components/ui
      (14 and 16 lead). They grow with Text size. */
-  --icon-xs: calc(12px * var(--text-scale, 1));
-  --icon-sm: calc(14px * var(--text-scale, 1));
-  --icon-md: calc(16px * var(--text-scale, 1));
-  --icon-lg: calc(20px * var(--text-scale, 1));
+  --icon-xs: 12px;
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
 
   /* Layers (fixed, not changed by any setting). Source: z-50 on in-page dropdowns (ActionDropdown,
      FilterDropdown, CalendarDropdown), z-[100] and z-[200] already used in the App for overlays,
@@ -125,7 +125,7 @@
   --text-xl: calc(1.25rem * var(--text-scale, 1));
   --text-2xl: calc(1.5rem * var(--text-scale, 1));
   --text-3xl: calc(1.875rem * var(--text-scale, 1));
-  --text-4xl: calc(2.25rem * var(--text-scale, 1));
+  --text-4xl: 2.25rem;
   --text-5xl: calc(3rem * var(--text-scale, 1));
   --text-6xl: calc(3.75rem * var(--text-scale, 1));
   --text-px-7: calc(7px * var(--text-scale, 1));
@@ -137,10 +137,10 @@
   --text-px-10\.5: calc(10.5px * var(--text-scale, 1));
   --text-px-11: calc(11px * var(--text-scale, 1));
   --text-px-11\.5: calc(11.5px * var(--text-scale, 1));
-  --text-px-12: calc(12px * var(--text-scale, 1));
+  --text-px-12: 12px;
   --text-px-13: calc(13px * var(--text-scale, 1));
-  --text-px-14: calc(14px * var(--text-scale, 1));
+  --text-px-14: 14px;
   --text-px-15: calc(15px * var(--text-scale, 1));
-  --text-px-16: calc(16px * var(--text-scale, 1));
+  --text-px-16: 16px;
   --text-px-17: calc(17px * var(--text-scale, 1));
 }

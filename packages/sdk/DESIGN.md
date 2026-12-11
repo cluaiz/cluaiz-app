@@ -21,7 +21,7 @@ change applies everywhere at once. Outside apps import the same tokens and look 
 
 | Setting (Settings > Theme) | What it sets | Tokens that follow |
 |---|---|---|
-| Text size | `--text-scale` (1 at the default 14px) | `--text-*`, `--control-h-*`, `--icon-*` |
+| Text size | `--text-scale` (1 at the default 14px) | `--text-*` (control heights and icons stay fixed; only the text inside scales) |
 | Compact mode | root font size 93.75% | every rem token: `--space-*`, `--control-h-*`, `--control-px-*`, `--control-gap`, `--text-*` |
 | Radius (from the theme) | `--radius-*` | radius group |
 | Border strength | `--border-color`, `--text-secondary`, `--text-muted` | colour of every border, secondary and muted text |
@@ -39,14 +39,14 @@ component onto tokens does not change how it looks.
 | Colour | `--bg-*`, `--text-*`, `--border-color`, `--accent-*` | from the theme | theme, accent, border strength | every colour |
 | Typography | `--text-xs ... --text-6xl`, `--text-px-7 ... --text-px-17`, `--font-sans` | Tailwind sizes times `--text-scale` | text size, font, compact | all text |
 | Spacing | `--space-unit`, `--space-0 ... --space-12` | unit 0.25rem; step N = N times the unit | compact | padding, margin, gap |
-| Control height | `--control-h-sm`, `--control-h-md`, `--control-h-lg` | 2rem, 2.25rem, 2.5rem (times `--text-scale`) | text size, compact | buttons, inputs, selects, tabs |
+| Control height | `--control-h-sm`, `--control-h-md`, `--control-h-lg` | 2rem, 2.25rem, 2.5rem | compact | buttons, inputs, selects, tabs |
 | Control padding | `--control-px-sm`, `--control-px-md`, `--control-px-lg` | 0.75rem, 1rem, 1.5rem | compact | side padding of a control of that size |
 | Control gap | `--control-gap` | 0.5rem | compact | space between icon and label in a control |
 | Radius | `--radius-badge`, `--radius-btn`, `--radius-card`, `--radius-modal`, `--radius-pill` | 6px, 8px, 12px, 16px, 9999px | theme radius | badges; controls; cards and panels; dialogs; pills |
 | Border width | `--border-w-hair`, `--border-w-1`, `--border-w-2` | 0.5px, 1px, 2px | none | hair: dense tables; 1: default border; 2: selected or strong edge |
 | Shadow | `--shadow-none`, `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-inset` | Tailwind shadow-sm, -md, -lg, -inner | none | sm: small raised items; md: cards; lg: floating cards; inset: pressed wells |
 | Shadow overlay | `--shadow-overlay` | `--popup-shadow` (strong on dark themes, soft on light) | theme | menus, popups, dropdowns, dialogs |
-| Icon size | `--icon-xs`, `--icon-sm`, `--icon-md`, `--icon-lg` | 12px, 14px, 16px, 20px (times `--text-scale`) | text size | xs: inside badges; sm: in sm controls and lists; md: default; lg: headers |
+| Icon size | `--icon-xs`, `--icon-sm`, `--icon-md`, `--icon-lg` | 12px, 14px, 16px, 20px | fixed | xs: inside badges; sm: in sm controls and lists; md: default; lg: headers |
 | Layers | `--z-base`, `--z-dropdown`, `--z-overlay`, `--z-modal`, `--z-toast`, `--z-tooltip` | 0, 50, 100, 200, 9999, 99999 | fixed | stacking order; never write a raw z-index |
 | Motion | `--motion-fast`, `--motion-normal`, `--motion-slow` | 150ms, 200ms, 300ms | reduce motion (0ms) | fast: hover and press; normal: open and close; slow: large panels |
 | Easing | `--ease-standard` | cubic-bezier(0, 0, 0.2, 1) | none | every transition |
