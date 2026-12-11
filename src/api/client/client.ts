@@ -13,7 +13,9 @@ export class ApiClient implements IApiClient {
   }
 
   public setToken(token: string | null): void {
+    const previous = http.getToken();
     http.setToken(token);
+    if (typeof window !== 'undefined' && previous !== http.getToken()) window.dispatchEvent(new Event('engine-credential-changed'));
   }
 
   public getBaseUrl(): string {

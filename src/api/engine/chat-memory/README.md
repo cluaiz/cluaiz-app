@@ -34,17 +34,18 @@ is passed to that client; it is not server-side cancellation or rollback.
 
 | Method | Engine calls | Returned data |
 |---|---|---|
-| `getStatus(signal?)` | `config.get {section:"kv"}` and `kv.status {}` | Saved settings, directory, total bytes and actual saved records |
+| `getStatus(signal?)` | `config.get {section:"kv"}` and `kv.status {}` | Saved settings, directory, total bytes and `sessions[]` keyed by `session_id` |
 | `updateSettings(patch, signal?)` | `config.set {section:"kv",patch}` | `{settings}` from the write acknowledgment; no hidden usage read |
-| `deleteChat(chatId, signal?)` | `kv.delete {chat_id}` | Matching chat_id and actual deleted boolean; false is valid |
+| `deleteSessionCache(sessionId, signal?)` | `kv.delete {session_id}` | Matching session_id and actual deleted boolean; false is valid |
 | `clear(signal?)` | `kv.clear {}` | Actual deleted count, including zero |
 
-Settings contain enabled, max_disk_gb and max_age_days. Input patches accept only
+The Engine stores these settings under `session_kv` and exposes them through
+the `kv` config section. Settings contain enabled, max_disk_gb and max_age_days. Input patches accept only
 those fields with valid boolean/finite nonnegative numeric values; age uses the
 Engine's u32 range. The adapter applies the returned values rather than assuming
 the Engine saved the submitted values unchanged.
 
-Usage validates directory, safe nonnegative integer counts, unique chat ids and
+Usage validates directory, safe nonnegative integer counts, unique session IDs and
 record fields. A record retains model/key, tokens/positions/bytes and Unix-second
 saved_at/last_used values. Malformed responses throw; they are not empty success.
 Usage and settings are separate read snapshots, not an atomic transaction.
@@ -59,9 +60,9 @@ the existing screen also closes its confirmation when the connection changes.
 A write acknowledgment and a subsequent usage refresh have different outcomes.
 Acknowledged settings remain applied if the read fails, and the UI says that the
 settings were saved but usage could not be refreshed. After an acknowledged clear
-or per-chat `deleteChat(chatId)` (`kv.delete`), usage is unavailable until a real
+or per-chat `deleteSessionCache(sessionId)` (`kv.delete`), usage is unavailable until a real
 read returns; the App does not invent a zero-byte snapshot. `ChatHistorySettings`
-displays the per-chat `sessions.list` records (model, tokens, positions, bytes,
+displays the per-session `kv.status` records (model, tokens, positions, bytes,
 last_used) with per-record confirmation and explains that disk KV caches are
 separate from conversation deletion, durable notes, and RAM/VRAM loaded models.
 Clear or per-chat delete failure retains previous data and displays the actual error

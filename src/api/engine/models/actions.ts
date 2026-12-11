@@ -50,8 +50,8 @@ export async function unloadLoadedModel(model: string, signal?: AbortSignal): Pr
 }
 
 export async function removeInstalledModel(model: string, signal?: AbortSignal) {
-  const value = await callCep<unknown>('models.remove', modelTarget(model), {signal, timeoutMs: 0});
-  if (!object(value) || value.model !== model || !text(value.dir)) throw invalid('models.remove');
+  const value = await callCep<unknown>('models.delete', modelTarget(model), {signal, timeoutMs: 0});
+  if (!object(value) || value.model !== model || !text(value.dir)) throw invalid('models.delete');
   return {status: 'success', model, dir: value.dir};
 }
 

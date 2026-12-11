@@ -11,7 +11,7 @@ current CEP operations. Model inventory's hardware alias shares this owner.
 | getProcesses | system.ps |
 | planExecution / compareLatency | system.plan |
 | getEvents | system.events |
-| getHealth | direct GET /health |
+| getHealth | direct GET /health, including the current chat queue |
 | executeCommand / executeProgram | system.exec |
 
 ```mermaid

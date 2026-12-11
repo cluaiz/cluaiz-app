@@ -23,8 +23,8 @@ export const systemApi = {
   /**
    * Pings the Cluaiz engine heartbeat endpoint to verify operational status.
    */
-  getHealth: async (): Promise<HealthResponse> => {
-    return client.get<HealthResponse>(SYSTEM_ENDPOINTS.HEALTH, { skipAuth: true });
+  getHealth: async (signal?: AbortSignal): Promise<HealthResponse> => {
+    return client.get<HealthResponse>(SYSTEM_ENDPOINTS.HEALTH, { skipAuth: true, signal });
   },
 
   /**

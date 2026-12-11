@@ -31,9 +31,9 @@ function installResult(value: unknown, kind: ToolKind, name: string) {
 }
 
 export async function removeTool(kind: ToolKind, name: string, signal?: AbortSignal) {
-  const value = await callCep<unknown>('tools.remove', toolTarget(kind, name), { signal });
+  const value = await callCep<unknown>('tools.uninstall', toolTarget(kind, name), { signal });
   if (!object(value) || value.name !== name || value.kind !== kind) {
-    throw new ApiError('Engine returned an invalid removed-tool result', 200, 'INVALID_TOOL_RESULT', 'tools.remove');
+    throw new ApiError('Engine returned an invalid removed-tool result', 200, 'INVALID_TOOL_RESULT', 'tools.uninstall');
   }
   return { status: 'success', message: `Removed ${kind} ${name}` };
 }

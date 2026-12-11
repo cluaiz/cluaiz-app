@@ -16,14 +16,14 @@ function settings(value: unknown): ChatMemorySettings {
   return value as unknown as ChatMemorySettings;
 }
 function record(value: unknown): value is ChatMemoryRecord {
-  return object(value) && text(value.chat_id) && typeof value.model === 'string' && typeof value.key === 'string'
+  return object(value) && text(value.session_id) && typeof value.model === 'string' && typeof value.key === 'string'
     && count(value.tokens) && count(value.positions) && count(value.bytes) && count(value.saved_at) && count(value.last_used);
 }
 
 async function usage(signal?: AbortSignal): Promise<Omit<ChatMemoryStatus, 'settings'>> {
   const value = await callCep<Omit<ChatMemoryStatus, 'settings'>>('kv.status', {}, { signal });
-  if (!value || !text(value.directory) || !count(value.bytes) || !Array.isArray(value.chats)
-    || !value.chats.every(record) || new Set(value.chats.map(chat => chat.chat_id)).size !== value.chats.length) invalid('kv.status');
+  if (!value || !text(value.directory) || !count(value.bytes) || !Array.isArray(value.sessions)
+    || !value.sessions.every(record) || new Set(value.sessions.map(session => session.session_id)).size !== value.sessions.length) invalid('kv.status');
   return value;
 }
 
@@ -49,10 +49,10 @@ export const chatMemoryApi = {
   },
 
   /** Forgets one chat's saved memory (e.g. when the chat is deleted) */
-  deleteChat: async (chatId: string, signal?: AbortSignal): Promise<{ chat_id: string; deleted: boolean }> => {
-    if (!text(chatId)) throw new ApiError('A chat id is required', 400, 'INVALID_KV_CHAT', 'kv.delete');
-    const result = await callCep<{ chat_id: string; deleted: boolean }>('kv.delete', { chat_id: chatId }, { signal });
-    if (!result || result.chat_id !== chatId || typeof result.deleted !== 'boolean') invalid('kv.delete');
+  deleteSessionCache: async (sessionId: string, signal?: AbortSignal): Promise<{ session_id: string; deleted: boolean }> => {
+    if (!text(sessionId)) throw new ApiError('A session id is required', 400, 'INVALID_KV_SESSION', 'kv.delete');
+    const result = await callCep<{ session_id: string; deleted: boolean }>('kv.delete', { session_id: sessionId }, { signal });
+    if (!result || result.session_id !== sessionId || typeof result.deleted !== 'boolean') invalid('kv.delete');
     return result;
   },
 

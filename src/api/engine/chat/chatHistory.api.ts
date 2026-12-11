@@ -1,10 +1,16 @@
 import { callCep } from '../../client/cep';
 import type { ChatMessage } from '../../../store/chat/types';
 
+export type SessionSharing = 'owner' | 'members' | 'org';
+
 export interface SessionHeader {
     id: string;
     title?: string | null;
     project_id?: string | null;
+    org_id?: string | null;
+    owner?: string | null;
+    kind?: string | null;
+    share?: SessionSharing | null;
     created?: string;
     updated?: string;
     last_seq: number;
@@ -12,11 +18,15 @@ export interface SessionHeader {
 }
 
 export const chatRecordsApi = {
-    list: (project_id?: string) =>
-        callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, limit: 5000 }),
+    create: (project_id?: string, title?: string, org_id?: string) =>
+        callCep<SessionHeader>('sessions.create', { project_id, title, org_id }),
+    list: (project_id?: string, org_id?: string, signal?: AbortSignal) =>
+        callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, org_id, limit: 5000 }, { signal }),
     header: (session_id: string) => callCep<SessionHeader>('sessions.header', { session_id }),
     saveHeader: (session_id: string, title?: string, project_id?: string, app?: Record<string, unknown>) =>
         callCep<SessionHeader>('sessions.set_header', { session_id, title, project_id, app }),
+    setSharing: (session_id: string, share: SessionSharing) =>
+        callCep<SessionHeader>('sessions.set_header', { session_id, share }),
     messages: (session_id: string, limit?: number, offset?: number) =>
         callCep<{ messages: ChatMessage[]; total: number }>('sessions.messages', { session_id, limit, offset }),
     write: (session_id: string, messages: ChatMessage[], replace: boolean, write_id: string) =>

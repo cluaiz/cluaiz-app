@@ -24,6 +24,17 @@
     "speechDocs": "https://aistudio.google.com/docs/speech-generation",
     "speechFormat": "Gemini speech API",
     "models": {
+      "gemini-3.1-flash-lite": {
+        "kind": "chat",
+        "name": "Gemini 3.1 Flash-Lite",
+        "inputs": ["text", "image", "audio", "video", "pdf"],
+        "outputs": ["text"],
+        "inputLimit": 1048576,
+        "output": 65536,
+        "docs": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite",
+        "pdfLimitBytes": 50000000,
+        "fileInputDocs": "https://aistudio.google.com/docs/file-input-methods"
+      },
       "gemini-2.5-flash-preview-tts": { "kind": "tts", "price": { "input": 0.5, "output": 10, "unit": "1M tokens" }, "freeTier": true, "defaultVoice": "Kore" },
       "gemini-2.5-pro-preview-tts": { "kind": "tts" },
       "gemini-3.1-flash-tts-preview": { "kind": "tts" },

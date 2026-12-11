@@ -3,17 +3,17 @@
  * Matched 1:1 to the Rust struct cluaiz/engine/core/src/settings.rs (OptimizationControl)
  */
 
-export type FeatureState = 'On' | 'Off' | 'Auto';
+export type FeatureState = 'on' | 'off' | 'auto';
 
-export type KvCacheQuantization = 'Auto' | 'Kv16' | 'Kv8' | 'Kv4';
+export type KvCacheQuantization = 'auto' | 'kv16' | 'kv8' | 'kv4';
 
 export type ContextShiftingMode =
-  | 'Auto'
-  | 'Off'
-  | 'Minimal'
-  | 'Standard'
-  | 'Aggressive'
-  | 'Extreme';
+  | 'auto'
+  | 'off'
+  | 'minimal'
+  | 'standard'
+  | 'aggressive'
+  | 'extreme';
 
 export interface ThinkingShare {
   share: number;

@@ -26,7 +26,7 @@ export const skillsApi = {
 
   /**
    * Removes an installed WASM skill.
-   * CEP tools.remove, preserving refusal and package identity.
+   * CEP tools.uninstall, preserving refusal and package identity.
    */
   removeSkill: (skillName: string, signal?: AbortSignal): Promise<SkillActionResponse> =>
     removeTool('skill', skillName, signal),

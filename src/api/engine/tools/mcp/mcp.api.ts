@@ -26,7 +26,7 @@ export const mcpApi = {
 
   /**
    * Removes an installed MCP server.
-   * CEP tools.remove, preserving refusal and package identity.
+   * CEP tools.uninstall, preserving refusal and package identity.
    */
   removeMcp: (mcpName: string, signal?: AbortSignal): Promise<McpActionResponse> =>
     removeTool('mcp', mcpName, signal),

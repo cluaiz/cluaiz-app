@@ -46,7 +46,7 @@ flowchart LR
 | mcpApi.listMcp | Existing status/mcp_servers container with actual entries |
 | useToolsStore.refreshAll | One catalog request; category counts and toolsCount from that reply |
 | skillsApi.installSkill / pluginsApi.installPlugin / mcpApi.installMcp | Shared lifecycle.ts → tools.install once → cepTask.ts waits for tasks.result |
-| Category remove methods | Shared tools.remove; validate returned kind/name before App success |
+| Category remove methods | Shared tools.uninstall; validate returned kind/name before App success |
 | componentsApi.getSettings / updateSettings | tools.get_settings/set_settings, explicit kind/id and strict patch |
 | Category listCache / clearCache | tools.cache/clear_cache, all installed packages of that kind unless MCP name provided |
 | componentsApi.getCache / clearCache | One explicit package; validated real usage/counts and explicit all-cache intent |

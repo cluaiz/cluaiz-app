@@ -26,7 +26,7 @@ export const pluginsApi = {
 
   /**
    * Removes an installed plugin.
-   * CEP tools.remove, preserving refusal and package identity.
+   * CEP tools.uninstall, preserving refusal and package identity.
    */
   removePlugin: (pluginName: string, signal?: AbortSignal): Promise<PluginActionResponse> =>
     removeTool('plugin', pluginName, signal),

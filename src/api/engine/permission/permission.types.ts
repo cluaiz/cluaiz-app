@@ -26,6 +26,8 @@ export interface SecurityModeInfo {
 }
 
 export interface PermissionSchema {
+  /** Maximum source bytes per attachment, reported by the connected Engine. */
+  max_attachment_bytes?: number;
   active_slots?: Record<string, SlotConfig>;
   vector_models?: ModelSelection;
   chat_models?: ModelSelection;

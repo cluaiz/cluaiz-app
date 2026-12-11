@@ -70,6 +70,12 @@ This is the trusted desktop host transport. Per-extension Engine principals, sco
 
 ## Logical request, auth retry and cancellation
 
+An interactive chat rejected before admission reports the Engine's Retry-After
+seconds and tries once after that delay. When a browser cannot read the
+header, it reads the serving timeout that the Engine uses. Cancelling or
+changing the connection or credential during the delay ends the retry.
+Streaming errors after admission never resend the message.
+
 For calls through `HttpClient`, one logical request owns its target, serialized JSON
 payload, request options and observation lifetime. An HTTP 401 may retry once on that
 same connection. The retry does not reserialize a caller object that changed while

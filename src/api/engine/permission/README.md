@@ -1,6 +1,8 @@
 # Engine permissions, approvals and API keys
 
 This folder owns the App's Engine settings, pending approvals and configurable API keys. It uses the existing authenticated client and selected HTTP/native transport. It does not implement an authorization policy or create a second approval registry.
+Chat reads the optional `max_attachment_bytes` field from the engine section
+of `config.get` for its per-file size display and upload check.
 
 ## Request flow
 
@@ -53,7 +55,12 @@ Decision calls also accept the existing `{request_id, feedback?}` facade argumen
 
 ## API keys and the desktop session secret
 
-Configurable API keys and the native desktop session secret are different credentials. The session secret is not a member of `tokens.list`. Removing an unrelated key must therefore preserve that secret. If the active credential is the exact revoked key, the store selects the first remaining configurable key, or clears it when none remain. Creation preserves an already-active credential.
+Configurable API keys and the native desktop session secret are different credentials. The session secret is not a member of `tokens.list`. Removing an unrelated key must therefore preserve that secret. If the active credential is the exact revoked key, the store selects the first remaining configurable key, or clears it when none remain. Desktop creation preserves an already-active session credential.
+
+On the legacy API authentication screen, the toggle sends the existing key
+inventory because Engine v0.2.0 replaces the whole `api_auth` object.
+Only Generate New Key calls `tokens.create`. The browser saves the acknowledged
+key after manual generation. The desktop preserves its session credential.
 
 The App applies the returned `api_auth_required` flag. In the current Engine, revoking the last configurable key turns API authentication off. Creating a key does not turn authentication on; that remains an Engine setting. The store must not guess either flag from list length. The Engine enforces its key limit; a refusal stays an error rather than returning an empty token and a success toast.
 

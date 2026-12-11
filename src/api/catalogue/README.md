@@ -6,6 +6,7 @@
 - **Platform:** browser fetch in web/desktop WebView. Public sources must support cross-origin reads; packaged-desktop acceptance remains separate.
 - **Authority:** only this API owner makes public metadata GET requests. It never imports the authenticated Engine client, sends Engine Bearer credentials, performs auth refresh or issues a website mutation. Production uses approved HTTPS origins; local development can explicitly select the loopback website registry.
 - **Sources:** official Cluaiz website model-family endpoint and the official cluaiz/cluaiz-tools raw GitHub root/family/package pointers. Remote repository pointers remain untrusted metadata.
+- **Cloud models:** `providers.ts` reads the public provider catalogue and applies linked official documentation profiles for exact provider endpoints and model IDs. Connected-provider metadata still takes precedence where it was saved.
 
 ## Architectural flow
 

@@ -1,5 +1,5 @@
 /** Engine wire DTOs. Measurements absent from CEP are not fabricated here. */
-export interface HealthResponse { status: string; engine?: string; version?: string; message?: string; }
+export interface HealthResponse { status: string; engine?: string; version?: string; message?: string; chat_queued?: number; }
 export interface SystemCpu {
   brand: string; physical_cores: number; logical_threads: number; frequency_mhz: number;
   gflops_fp32?: number; [key: string]: unknown;

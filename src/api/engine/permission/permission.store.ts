@@ -138,7 +138,7 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
       } catch (err) {
         if (started !== epoch || version !== permissionVersion) return;
         const msg = errorMessage(err);
-        const isUnauthorized = msg.includes('401') || msg.toLowerCase().includes('unauthorized');
+        const isUnauthorized = err instanceof ApiError && err.status === 401;
         // Prompt the user with AuthTokenModal if authorization failed
         set({
           status: 'error',
@@ -172,7 +172,7 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
 
     generateAuthToken: async () => {
       const saved = await tokenAction(permissionApi.generateAuthToken, result => {
-        if (!http.getToken()) http.setToken(result.token);
+        if (!nativeApi.isDesktop() || !http.getToken()) http.setToken(result.token);
       });
       return saved.token;
     },

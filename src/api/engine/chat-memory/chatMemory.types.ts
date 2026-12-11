@@ -1,4 +1,4 @@
-/** Engine setting `chat_memory`: each chat's KV cache saved to disk so it resumes without reprocessing. */
+/** Engine setting `session_kv`: each chat's KV cache saved to disk so it resumes without reprocessing. */
 export interface ChatMemorySettings {
   enabled: boolean;
   /** Disk the saved chats may use; least recently used ones are deleted first */
@@ -9,7 +9,7 @@ export interface ChatMemorySettings {
 
 /** One chat saved by the engine. */
 export interface ChatMemoryRecord {
-  chat_id: string;
+  session_id: string;
   model: string;
   key: string;
   tokens: number;
@@ -24,5 +24,5 @@ export interface ChatMemoryStatus {
   settings: ChatMemorySettings;
   directory: string;
   bytes: number;
-  chats: ChatMemoryRecord[];
+  sessions: ChatMemoryRecord[];
 }

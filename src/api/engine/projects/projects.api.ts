@@ -24,7 +24,7 @@ export const projectsApi = {
     update: (id: string, revision: number, name: string | undefined, app: Record<string, unknown>) =>
         callCep<EngineProject>('projects.update', { id, revision, name, app }),
     open: (id: string) => callCep<EngineProject>('projects.open', { id }),
-    remove: (id: string) => callCep<{ removed: boolean; files_kept: boolean }>('projects.remove', { id }),
+    remove: (id: string) => callCep<{ removed: boolean; files_kept: boolean }>('projects.unlink', { id }),
     groups: <T>() => callCep<{ groups: T[] }>('projects.groups'),
     saveGroups: <T>(groups: T[]) => callCep<{ saved: boolean }>('projects.set_groups', { groups }),
     async pickFolder(): Promise<string | null> {

@@ -43,8 +43,8 @@ export const providersApi = {
         return saved;
     },
     remove: async (name: string, signal?: AbortSignal): Promise<void> => {
-        const result = await callCep<unknown>('providers.remove', { name }, { signal });
-        if (!object(result) || result.removed !== name) throw invalid('providers.remove');
+        const result = await callCep<unknown>('providers.delete', { name }, { signal });
+        if (!object(result) || result.removed !== name) throw invalid('providers.delete');
     },
     /** One short real request: the URL, the key and the model work. */
     test: async (name: string, model?: string, signal?: AbortSignal, details?: { kind?: string; voice?: string }): Promise<ProviderTest> => {

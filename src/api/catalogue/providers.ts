@@ -16,6 +16,7 @@ export interface CloudModel {
     inputLimit?: number; source?: string; docs?: string; pricingDocs?: string; realtimeDocs?: string; realtimeRelease?: string;
     apiFormat?: string; endpoint?: string; freeTier?: boolean; defaultVoice?: string; catalogueRead?: string;
     voices?: string[]; languages?: string[];
+    pdfLimitBytes?: number; fileInputDocs?: string;
 }
 export interface CloudProvider {
     id: string; name: string; api: string; env: string[]; doc: string;
@@ -26,7 +27,8 @@ export interface CloudProvider {
 interface SupportedProvider {
     base_url?: string; tested?: boolean; pricingDocs?: string; realtimeDocs?: string; realtimeRelease?: string;
     speechDocs?: string; speechFormat?: string; speechEndpoint?: string;
-    models?: Record<string, Partial<Pick<CloudModel, 'price' | 'freeTier' | 'defaultVoice' | 'pricingDocs' | 'voices' | 'languages'>> & { kind?: string }>;
+    models?: Record<string, Partial<Pick<CloudModel, 'price' | 'freeTier' | 'defaultVoice' | 'pricingDocs' | 'voices' | 'languages'
+        | 'name' | 'inputs' | 'outputs' | 'docs' | 'inputLimit' | 'output' | 'pdfLimitBytes' | 'fileInputDocs'>> & { kind?: string }>;
     realtimeModels?: Omit<CloudModel, 'kind' | 'catalogueRead'>[];
 }
 
@@ -38,6 +40,12 @@ const SOURCE = 'https://models.dev/api.json';
  */
 const SUPPORTED: Record<string, SupportedProvider> = supported;
 const isSupported = (id: string) => Object.prototype.hasOwnProperty.call(SUPPORTED, id);
+/** Bundled provider documentation for exact models, including saved records that only have a context window. */
+export function documentedProviderModel(provider: string, endpoint: string, id: string) {
+    const config = isSupported(provider) ? SUPPORTED[provider] : undefined;
+    if (!config?.base_url || config.base_url !== endpoint.replace(/\/+$/, '')) return undefined;
+    return Object.prototype.hasOwnProperty.call(config.models ?? {}, id) ? config.models?.[id] : undefined;
+}
 const KINDS = new Map<string, CloudModelKind>([
     ['chat', 'chat'], ['embedding', 'embedding'], ['speech', 'tts'], ['tts', 'tts'], ['transcription', 'stt'], ['stt', 'stt'],
 ]);
@@ -71,9 +79,11 @@ function model(id: string, value: unknown, provider: SupportedProvider, docs: st
     const speech = kind === 'tts' ? provider : undefined;
     const price = profile?.price ?? (Object.values(rates).some(rate => rate !== undefined) ? { ...rates, unit: '1M tokens' } : undefined);
     return {
-        id, name: text(value.name) || id, description: text(value.description), family: text(value.family), kind,
-        context: number(limit.context, 1), inputLimit: number(limit.input, 1), output: number(limit.output, 1),
-        price, inputs, outputs, source: SOURCE, catalogueRead, docs: speech?.speechDocs || docs || undefined,
+        id, name: profile?.name ?? (text(value.name) || id), description: text(value.description), family: text(value.family), kind,
+        context: number(limit.context, 1), inputLimit: profile?.inputLimit ?? number(limit.input, 1), output: profile?.output ?? number(limit.output, 1),
+        price, inputs: profile?.inputs ?? inputs, outputs: profile?.outputs ?? outputs, source: SOURCE, catalogueRead,
+        docs: profile?.docs || speech?.speechDocs || docs || undefined,
+        pdfLimitBytes: profile?.pdfLimitBytes, fileInputDocs: profile?.fileInputDocs,
         pricingDocs: profile?.pricingDocs ?? provider.pricingDocs,
         realtimeDocs: provider.realtimeDocs, realtimeRelease: provider.realtimeRelease,
         apiFormat: speech?.speechFormat, endpoint: speech?.speechEndpoint,

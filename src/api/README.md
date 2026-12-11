@@ -130,7 +130,7 @@ One owner per action; the skills, plugins, MCP and components facades delegate t
 | File | CEP methods |
 |---|---|
 | [`catalog.ts`](engine/tools/catalog.ts) | `tools.list` |
-| [`lifecycle.ts`](engine/tools/lifecycle.ts) | `tools.install`, `tools.remove` (as tasks) |
+| [`lifecycle.ts`](engine/tools/lifecycle.ts) | `tools.install`, `tools.uninstall` (as tasks) |
 | [`settings.ts`](engine/tools/settings.ts) | `tools.get_settings`, `tools.set_settings` |
 | [`cache.ts`](engine/tools/cache.ts) | `tools.cache`, `tools.clear_cache` |
 | [`files.ts`](engine/tools/files.ts) | `tools.files`, `tools.read_file`, `tools.write_file`, `tools.open_file` |
