@@ -12,6 +12,7 @@ import { getFileExtension } from '../workspace/components/WorkspaceFileTree';
 import { detectLanguageFromPath } from '../../store/workspace/useProjectStore';
 import { BINARY_FILE } from '../../utils/binaryFiles';
 import { BinaryFileNotice } from './BinaryFileNotice';
+import { Button } from '../../../packages/sdk/src/ui';
 const { Zap, Blocks, Cpu, Trash2, X, Folder, FileText, FileCode, Eye, Code, Copy, Check, ChevronRight, Loader2, AlertTriangle, ExternalLink } = AnimatedIcons;
 
 export interface ToolComponent {
@@ -381,7 +382,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
         if (node.is_dir) {
             return (
                 <div key={node.path} className="space-y-0.5">
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={() => toggleFolder(node.path)}
                         style={{ paddingLeft: `${depth * 14 + 10}px` }}
@@ -393,7 +394,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                         />
                         <FolderIcon folderName={node.name} isOpen={isExpanded} size={15} />
                         <span className="truncate">{node.name}</span>
-                    </button>
+                    </Button>
                     {isExpanded && node.children && (
                         <div className="space-y-0.5">
                             {node.children.map(child => renderTreeNode(child, depth + 1))}
@@ -404,7 +405,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
         }
 
         return (
-            <button
+            <Button variant="bare"
                 key={node.path}
                 type="button"
                 onClick={() => loadFileContent(node)}
@@ -422,7 +423,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                         DOC
                     </span>
                 )}
-            </button>
+            </Button>
         );
     };
 
@@ -463,7 +464,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                     <div className="flex items-center gap-2">
                         {(isCurrentFileMarkdown || isCurrentFileSvg || isCurrentFileImage) && (
                             <div className="flex items-center bg-[var(--bg-tertiary)]/70 p-0.5 rounded-lg border border-[var(--border-color)]">
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => setViewMode('preview')}
                                     className={`px-2.5 py-1 rounded-md text-px-10 font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
@@ -473,8 +474,8 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                     }`}
                                 >
                                     <Eye size={12} /> Preview
-                                </button>
-                                <button
+                                </Button>
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => setViewMode('raw')}
                                     className={`px-2.5 py-1 rounded-md text-px-10 font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
@@ -484,25 +485,25 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                     }`}
                                 >
                                     <Code size={12} /> Source
-                                </button>
+                                </Button>
                             </div>
                         )}
-                        {toolId && toolCategory && !source && <button
+                        {toolId && toolCategory && !source && <Button variant="bare"
                             type="button"
                             title="Open this file in the editor of the Engine's computer"
                             onClick={() => openToolFile(toolCategory, toolId, selectedFile.path).catch(reason => toast.error(errorMessage(reason)))}
                             className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                         >
                             <ExternalLink size={12} /> Open
-                        </button>}
-                        {!isBinary && <button
+                        </Button>}
+                        {!isBinary && <Button variant="bare"
                             type="button"
                             onClick={handleCopyContent}
                             className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                         >
                             {hasCopied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                             {hasCopied ? 'Copied' : 'Copy'}
-                        </button>}
+                        </Button>}
                     </div>
                 )}
             </div>
@@ -680,18 +681,18 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
 
                         <div className="flex items-center gap-2.5">
                             {cacheInfo.all_bytes > 0 && (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     disabled={isClearingCache}
                                     onClick={handleClearCache}
                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-xs font-semibold transition-all cursor-pointer"
                                 >
                                     <Trash2 size={13} /> Clear Cache ({formatBytes(cacheInfo.all_bytes)})
-                                </button>
+                                </Button>
                             )}
 
                             {onDeleteTool && (
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     disabled={isDeleting}
                                     onClick={() => setShowDeleteConfirm(true)}
@@ -700,16 +701,16 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 >
                                     {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                                     Uninstall
-                                </button>
+                                </Button>
                             )}
 
-                            <button
+                            <Button variant="bare"
                                 type="button"
                                 onClick={onClose}
                                 className="p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all cursor-pointer"
                             >
                                 <X size={18} />
-                            </button>
+                            </Button>
                         </div>
                     </div>
 
@@ -729,14 +730,14 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
-                                    <button
+                                    <Button variant="bare"
                                         type="button"
                                         onClick={() => setShowDeleteConfirm(false)}
                                         className="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)] transition-all cursor-pointer"
                                     >
                                         Cancel
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button variant="bare"
                                         type="button"
                                         disabled={isDeleting}
                                         onClick={handleConfirmDelete}
@@ -744,7 +745,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                     >
                                         {isDeleting && <Loader2 size={12} className="animate-spin" />}
                                         Confirm Uninstall
-                                    </button>
+                                    </Button>
                                 </div>
                             </motion.div>
                         )}
