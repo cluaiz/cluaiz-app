@@ -1,5 +1,33 @@
 # Chat attachment regression tests
 
+## SDK consumer and platform checks
+
+Run `npm run build:extensions`, then `npm run test:sdk-consumer`. The consumer is
+created outside the checkout, installs SDK/UI tarballs without changing generated
+dependencies, and runs the installed CLI, strict declarations, check/build/pack
+and standalone-endpoint refusal. No private Cluaiz package dependency is installed.
+Add `-- --browser` after installing Python Playwright 1.58.0 and its Chromium.
+`SDK_TEST_PYTHON` selects the Python executable; `SDK_BROWSER_CHANNEL=chrome` uses
+an existing Chrome install instead of Playwright Chromium.
+
+The browser checks real preview theme changes and App package review/install/open
+with working controls. It allows HTTP only to its two ephemeral loopback servers;
+Engine tests are separate. This is web App acceptance, not a native credential-store
+or Tauri certification. It does not claim universal network isolation.
+
+`sdk_test_process.mjs` owns command deadlines and failure logs. Its regression
+suite, `node --test test/sdk_test_process.test.mjs`, checks error output, a live-root
+timeout, a parent that exits before its piped child and bounded output failure. Test cleanup validates the
+owned temporary root. Results, logs and screenshots are under
+`node_modules/.cache/cluaiz-tests/sdk-consumer/<run>/`; temporary dependencies are
+removed. Re-run from npm so the actual npm CLI path is available.
+
+`.github/workflows/sdk-check.yml` defines macOS Node 20.19.0/24 checks on reviewed
+`sdk-check/**` branch pushes, pull requests or manual dispatch. It uploads only
+JSON/log/screenshot proof and has no publish/release step. Linux uses the same
+commands on the approved Google CPU VM. A workflow file is not evidence that its
+remote jobs passed; record each actual run before claiming platform acceptance.
+
 ## Toolkit / component reference
 
 Build private packages with npm run build:extensions, then run
@@ -50,7 +78,7 @@ loads and missing-history refusal. A minimal browser DB boundary also exercises
 IndexedDB catalog/metadata owner recovery. No real user files, browser DB or model
 are accessed. Bundling uses the same React externals as the chat-hook command above.
 
-`extension_foundation.test.ts` runs the actual manifest, registry, owned state, granted SDK and request-job modules. It covers invalid/incompatible/duplicate registrations, downloaded-code refusal, cross-owner data separation, denied service calls, real quota failures, bounded state and immediate cancellation with late provider results. `extension_routes_services.test.ts` covers actual router and shared domain adapter delegation. Bundle these with the existing esbuild/Node workflow below; no new package is required.
+`extension_foundation.test.ts` runs the actual manifest, registry, owned state, granted SDK and request-job modules. It covers invalid/incompatible/duplicate registrations, downloaded-code refusal, cross-owner data separation, denied service calls, real quota failures, bounded state and immediate cancellation with late provider results. `extension_routes_services.test.ts` covers the router, including Work links with relative names, and shared domain adapter delegation. Bundle these with the existing esbuild/Node workflow below; no new package is required.
 
 These checks do not certify third-party sandboxing, native inference cancellation or downloadable package install/update. Existing Notebook/Library browser acceptance and build results are recorded in the foundation plan.
 
@@ -444,3 +472,5 @@ acknowledgement/refusal, wrong identities/results, expired tasks, stale Engine
 switches (including A→B→A), missing accepted ids, receipt reload/corruption and
 storage failure. Test receipt stores and Engine responses are controlled; actual
 isolated Engine and browser checks are recorded in the existing integration proof.
+`node --test test/cep_providers.test.cjs` checks provider response contracts and
+the exact cloud model metadata fallback, including saved blank values.

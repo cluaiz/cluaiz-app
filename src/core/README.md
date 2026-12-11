@@ -29,7 +29,7 @@ flowchart TD
 
 | Module | Responsibility |
 | --- | --- |
-| router.ts | Existing route mapping/navigation; no new background route |
+| router.ts | Top-level route mapping and view-specific URL cleanup, including Work deep links and the Profile page |
 | ThemeProvider.tsx | Existing App variables/theme owner; not duplicated by tray |
 | engine.ts, tauri-api.ts | Existing connection/window helpers; title-bar close reaches native CloseRequested |
 | desktopLifecycle.ts | Four native operation adapters, observable effective state, existing preference synchronization, native acknowledgement and persistence rollback |
@@ -73,7 +73,7 @@ screenshots pixel-identical to before; `node test/e2e/theme_settings.e2e.mjs` 35
 | Pending | Why |
 | --- | --- |
 | No automated responsive test in test/e2e yet | The checks above were scratch scripts |
-| Automation and Notebook not checked on a phone | Automation is behind a release flag; Notebook is hidden |
+| Automation and Notebook on a physical phone | Check navigation from the rail to the page |
 | Not run in a real Android or iOS build | No mobile build in this session |
 
 General Settings uses DesktopBackgroundSetting, the existing SettingItem,
@@ -90,6 +90,17 @@ flip effective state on a rejected operation. On native failure after preference
 write the controller restores the previous raw preference; rollback failures are
 also surfaced. Retry re-reads native status; tray setup failure may require restart.
 
+The desktop App allows a single instance per App identifier. A second launch
+restores the existing main window. The tray probes the selected HTTP Engine
+with the existing bounded health check. In native mode it checks the owned
+process and the configured local HTTP port. Before starting, it checks health
+again. Stop is available for the owned process and leaves extension windows open.
+
+Stop and Quit ask for App confirmation. If the App does not acknowledge Quit
+within three seconds, the native confirmation takes over. Polling updates menu
+items in place. The background apps submenu counts floating extension windows
+and focuses the selected window.
+
 Native Show/Quit actions are shared by tray callbacks and commands. Hiding main
 retains its broker and SDK sessions. Closing a floating window remains its own
 activity Close. Explicit Quit does not prevent exit; it reaches existing owned
@@ -100,3 +111,5 @@ Hidden windows/processes still consume resources; no power/RAM benchmark is clai
 Tests: node test/extension_packages.mjs --desktop; App Rust library tests; actual
 Windows two-phase test/extension_runtime_acceptance.mjs --background. See test
 README for fixture isolation and the distinction from physical tray mouse review.
+Work file panels subscribe to chat tool completion notifications through
+`workFileChanges.ts`. The event carries the project ID when chat has one.

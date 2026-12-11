@@ -42,7 +42,18 @@ export const VALID_SETTINGS_TABS: SettingsTabId[] = [
 
 import { releaseFeatures } from './releaseFeatures';
 
-export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'toolkit' | 'library' | 'extensions';
+export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'toolkit' | 'library' | 'extensions' | 'app-store' | 'app-studio' | 'profile';
+
+export const WORK_PATH = '/work';
+export const MODELS_TOOLS_PATH = '/models-and-tools';
+
+function isLegacySdkPath(path: string, hash: string): boolean {
+    return path === '/components' || hash.replace(/^#/, '').split('?')[0] === '/components';
+}
+
+export function isWorkPath(path: string): boolean {
+    return path === WORK_PATH || path === '/notebook' || path === '/work/' || path === '/notebook/';
+}
 
 export interface RouteState {
     view: MainViewId;
@@ -120,21 +131,28 @@ export function parseCurrentRoute(): RouteState {
 
     // Determine base active view
     let view: MainViewId = 'chat';
-    if (pathname === '/extensions' || pathname.startsWith('/extensions/')) {
+    if (pathname === '/profile' || pathname === '/profile/') {
+        view = 'profile';
+    } else if (pathname === '/extensions' || pathname.startsWith('/extensions/')) {
         view = 'extensions';
-    } else if (pathname.includes('/notebook') || hash.includes('/notebook')) {
+    } else if (isWorkPath(pathname) || isWorkPath(hash.replace(/^#/, '').split('?')[0])) {
         view = 'notebook';
     } else if (pathname === '/automation' || pathname.startsWith('/automation/')) {
         view = releaseFeatures.automation ? 'automation' : 'chat';
     } else if (pathname.includes('/apis')) {
         view = 'apis';
-    } else if (pathname.includes('/toolkit')) {
-        view = 'toolkit';
+    } else if (pathname === '/app-store' || pathname === '/app-store/') {
+        view = 'app-store';
+    } else if (pathname === '/app-studio' || pathname === '/app-studio/' || isLegacySdkPath(pathname, hash)) {
+        view = 'app-studio';
+    } else if (pathname === MODELS_TOOLS_PATH || pathname === '/toolkit' || pathname === '/toolkit/' || pathname === MODELS_TOOLS_PATH + '/') {
+        const section = searchParams.get('section');
+        view = section === 'extensions' ? 'app-store' : section === 'components' ? 'app-studio' : 'toolkit';
     } else if (pathname.includes('/library') || hash.includes('/library')) {
         view = 'library';
     }
 
-    const activeChatId = searchParams.get('c') || null;
+    const activeChatId = view === 'notebook' ? null : searchParams.get('c') || null;
 
     return {
         view,
@@ -151,23 +169,37 @@ const TOOLKIT_QUERY_PARAMS = [
 ];
 /** Automation's place: `s` the section, `flow` the open workflow (`scope:name`, or `new`) */
 export const AUTOMATION_QUERY_PARAMS = ['s', 'flow'];
+export const WORK_QUERY_PARAMS = ['workView', 'workProject', 'workArea', 'workFolder', 'workFile'] as const;
+export const WORK_URL_EVENT = 'cluaiz:work-url';
 
 /**
- * Updates URL to reflect active chat ID (?c=chat_YYYYMMDD_...) without reloading.
+ * Updates the URL with the selected Engine session ID without reloading.
  */
 export function pushChatRoute(chatId: string | null, replace: boolean = false): void {
     if (typeof window === 'undefined') return;
-    // A chat beside another view (Automation, the code workspace) does not own the address: that view does
-    if (useLayoutStore.getState().activeView !== 'chat' && window.location.pathname !== '/') return;
+    const url = new URL(window.location.href);
+    const workChat = useLayoutStore.getState().activeView === 'notebook' && isWorkPath(url.pathname) &&
+        url.searchParams.get('workArea') === 'chats' && url.searchParams.has('workProject');
+    if (!workChat && useLayoutStore.getState().activeView !== 'chat' && url.pathname !== '/') return;
     try {
-        const url = new URL(window.location.href);
+        if (workChat) {
+            url.searchParams.set('c', chatId ?? '');
+            if (url.href === window.location.href) return;
+            const target = url.pathname + url.search + url.hash;
+            if (replace) window.history.replaceState({ view: 'notebook' }, '', target);
+            else window.history.pushState({ view: 'notebook' }, '', target);
+            window.dispatchEvent(new Event(WORK_URL_EVENT));
+            return;
+        }
         // Explicitly set pathname to root for chat and clear any settings, API Explorer, or Toolkit query params
         url.pathname = '/';
         url.searchParams.delete('tab');
         url.searchParams.delete('endpoint');
         url.searchParams.delete('method');
+        url.searchParams.delete('panel');
         for (const p of TOOLKIT_QUERY_PARAMS) url.searchParams.delete(p);
         for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);
+        for (const p of WORK_QUERY_PARAMS) url.searchParams.delete(p);
         if (chatId) {
             url.searchParams.set('c', chatId);
         } else {
@@ -214,10 +246,27 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
     try {
         const url = new URL(window.location.href);
         const selectedExtension = useLayoutStore.getState().activeExtension;
-        const targetPath = view === 'chat' ? '/' : view === 'extensions' && selectedExtension
+        const targetPath = view === 'chat' ? '/' : view === 'notebook' ? WORK_PATH : view === 'toolkit' ? MODELS_TOOLS_PATH : view === 'extensions' && selectedExtension
             ? extensionPath(selectedExtension) : `/${view}`;
+        const wasSdkPath = isLegacySdkPath(url.pathname, url.hash);
+        if (view === 'app-studio' && (wasSdkPath || url.searchParams.get('section') === 'components')) {
+            url.searchParams.set('panel', 'sdk');
+            if (wasSdkPath) url.hash = '';
+        }
+        if (view !== 'app-studio') url.searchParams.delete('panel');
         const wasSettings = url.pathname === '/settings' || url.pathname === '/setting' || url.pathname.startsWith('/settings/') || url.pathname.startsWith('/setting/');
         url.pathname = targetPath;
+        const [hashPath, hashQuery] = url.hash.slice(1).split('?');
+        if (isWorkPath(hashPath)) {
+            if (view === 'notebook') {
+                for (const key of WORK_QUERY_PARAMS) {
+                    if (!url.searchParams.has(key)) {
+                        for (const value of new URLSearchParams(hashQuery).getAll(key)) url.searchParams.append(key, value);
+                    }
+                }
+            }
+            url.hash = '';
+        }
         if (view !== 'apis' || wasSettings) {
             url.searchParams.delete('tab');
         }
@@ -225,7 +274,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             url.searchParams.delete('endpoint');
             url.searchParams.delete('method');
         }
-        if (view !== 'chat') {
+        if (view !== 'chat' && !(view === 'notebook' && url.searchParams.get('workArea') === 'chats')) {
             url.searchParams.delete('c');
         }
         if (view !== 'toolkit') {
@@ -233,6 +282,9 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
         }
         if (view !== 'automation') {
             for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);
+        }
+        if (view !== 'notebook') {
+            for (const p of WORK_QUERY_PARAMS) url.searchParams.delete(p);
         }
         const targetUrl = url.pathname + (url.search ? url.search : '') + url.hash;
         const currentUrl = window.location.pathname + window.location.search + window.location.hash;

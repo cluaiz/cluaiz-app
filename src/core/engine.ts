@@ -5,6 +5,7 @@ import { useConnectionStore } from '../store/engine/useConnectionStore';
 import { client, chatApi } from '../api';
 import type { ProcessingEvent } from '../api/engine/chat/chat.types';
 import { isTauri } from '../api/client/ipc';
+import { toast } from '../components/ui/toast';
 
 export interface EngineStatus {
     status: 'offline' | 'booting' | 'online' | 'error';
@@ -263,6 +264,7 @@ ${first.content}` }, ...rest]
 
             await chatApi.streamCompletion(payload, {
                 signal: controller.signal,
+                onBusyRetry: message => { if (this.activeAbortController === controller) toast.info(message); },
                 onStreamId: id => {
                     if (this.activeAbortController === controller) this.activeStreamId = id;
                 },

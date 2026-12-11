@@ -39,8 +39,9 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  height: 100vh;
-  width: 100vw;
+  /* --app-zoom is the CSS zoom on <html> (src/core/appZoom.ts); dividing keeps the App the size of the window */
+  height: calc(100vh / var(--app-zoom, 1));
+  width: calc(100vw / var(--app-zoom, 1));
   transition: background-color 0.3s ease, color 0.3s ease, font-family 0.3s ease;
 }
 

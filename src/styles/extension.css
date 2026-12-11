@@ -10,5 +10,13 @@
 @source "../components/ui/dropdown/CustomDropdown.tsx";
 @source "../components/ui/tooltip.tsx";
 @source "../core/ThemeProvider.tsx";
+@source "../features/website-widget/**/*.tsx";
 @import "./tokens.css";
 @import "./components.css";
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family, sans-serif);
+}

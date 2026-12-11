@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { ThemeProvider } from './core/ThemeProvider';
 import { AppShell } from './components/layout/AppShell';
@@ -20,6 +20,11 @@ import { ApiWorkspace } from './features/api/ApiWorkspace';
 import { AutomationWorkspace } from './features/automation';
 import { AssetPreviewModal } from './features/library';
 import { ToolkitWorkspace } from './features/extensions/ToolkitWorkspace';
+import { AppStore } from './features/extensions/AppStore';
+import { AppStudio } from './features/extensions/AppStudio';
+import { ProfilePage } from './features/profile/ProfilePage';
+import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
+import { isProfileViewer, useProfileAccess } from './features/profile/ProfileAccessState';
 import { openAttachmentInWorkspace } from './features/chat/utils/workspaceAttachmentOpener';
 import { ElasticSlider } from './components/ui/cursor/ElasticSlider';
 import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId, VALID_SETTINGS_TABS } from './core/router';
@@ -27,7 +32,7 @@ import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
 import { startApprovalExpiry } from './features/chat/approvals';
-import { ToastContainer } from './components/ui/toast';
+import { ToastContainer, toast } from './components/ui/toast';
 import { ZoomPopup } from './components/ui/ZoomControl';
 import { LaunchSplash } from './components/ui/LaunchSplash';
 import { closeTopDialog } from './components/ui/Dialog';
@@ -36,11 +41,39 @@ function MainAppContent() {
     useEffect(() => { startChatHistory(); }, []);
     const engineEndpoint = useConnectionStore(state => state.getBaseUrl());
     const engineProtocol = useConnectionStore(state => state.protocol);
+    useLayoutEffect(() => {
+        let request: AbortController | undefined;
+        const refreshIdentity = () => {
+            request?.abort();
+            const current = new AbortController();
+            request = current;
+            useProfileAccess.setState(state => ({
+                identity: undefined, identityPending: true, showTeam: false, credentialEpoch: state.credentialEpoch + 1,
+            }));
+            void profileApi.identity(current.signal).then(identity => {
+                if (!current.signal.aborted) useProfileAccess.setState({ identity, identityPending: false });
+            }, () => {
+                if (!current.signal.aborted) useProfileAccess.setState({ identityPending: false });
+            });
+        };
+        refreshIdentity();
+        window.addEventListener('engine-credential-changed', refreshIdentity);
+        return () => { request?.abort(); window.removeEventListener('engine-credential-changed', refreshIdentity); };
+    }, [engineEndpoint, engineProtocol]);
     // Settings sync can fail independently of Chat and system.events on the same Engine.
     useEffect(() => useSystemEventsStore.getState().startWatching(), [engineEndpoint, engineProtocol]);
+    useEffect(() => useSystemEventsStore.subscribe((state, previous) => {
+        const alert = state.securityAlert;
+        const identity = useProfileAccess.getState().identity;
+        if (alert && alert !== previous.securityAlert && isEngineOwner(identity?.user.id)
+            && !isProfileViewer(identity) && typeof alert.data.message === 'string') {
+            toast.warning(alert.data.message, { title: 'Engine security alert' });
+        }
+    }), []);
 
     const initialRoute = parseCurrentRoute();
     const [isLauncherOpen, setIsLauncherOpen] = useState(false);
+    const [launcherMode, setLauncherMode] = useState<'commands' | 'apps'>('commands');
     const [launcherCoords, setLauncherCoords] = useState<{x: number, y: number} | null>(null);
     const [settingsState, setSettingsState] = useState<{isOpen: boolean, tab: SettingsTabId}>({
         isOpen: initialRoute.isSettingsOpen,
@@ -78,7 +111,7 @@ function MainAppContent() {
         pushSettingsRoute(newTab);
     };
 
-    const startChatFromShortcut = (privateChat: boolean) => {
+    const startChatFromShortcut = (privateChat: boolean, orgId?: string) => {
         if (activeView !== 'chat') {
             // Mount the chat composer before dispatching its new-draft event.
             flushSync(() => useLayoutStore.getState().setActiveView('chat'));
@@ -86,7 +119,7 @@ function MainAppContent() {
         if (settingsState.isOpen) setSettingsState(previous => ({ ...previous, isOpen: false }));
         setIsLauncherOpen(false);
         showPage();
-        document.dispatchEvent(new CustomEvent(privateChat ? 'start-new-private-chat' : 'start-new-chat'));
+        document.dispatchEvent(new CustomEvent(privateChat ? 'start-new-private-chat' : 'start-new-chat', { detail: { orgId } }));
     };
 
     const closeShortcutOverlay = () => {
@@ -113,6 +146,7 @@ function MainAppContent() {
             prev.isSettingsOpen === settingsState.isOpen
         )) {
             const currentRoute = parseCurrentRoute();
+            if (!currentRoute.isSettingsOpen && (currentRoute.view === 'app-store' || currentRoute.view === 'app-studio' || currentRoute.view === 'profile')) showPage();
             if (!currentRoute.isSettingsOpen && currentRoute.view === 'extensions') {
                 useLayoutStore.getState().setActiveExtension(currentRoute.extension || null);
             }
@@ -142,6 +176,7 @@ function MainAppContent() {
     useEffect(() => {
 
         const handleOpenLauncher = (e: any) => {
+            setLauncherMode(e.detail?.mode === 'apps' ? 'apps' : 'commands');
             if (e.detail && typeof e.detail.x === 'number') {
                 setLauncherCoords({ x: e.detail.x, y: e.detail.y });
             } else {
@@ -165,7 +200,7 @@ function MainAppContent() {
                 if (route.view === 'extensions') useLayoutStore.getState().setActiveExtension(route.extension || null);
                 else useLayoutStore.getState().setActiveView(route.view);
             }
-            if (route.activeChatId !== undefined) {
+            if (route.view !== 'notebook' && route.activeChatId !== undefined) {
                 const currentActive = useChatStore.getState().activeSessionId;
                 if (currentActive !== route.activeChatId) {
                     useChatStore.getState().switchSession(route.activeChatId, false);
@@ -224,6 +259,7 @@ function MainAppContent() {
                         automationSidebarRef={setAutomationSidebar}
                         automationFlyoutRef={setAutomationFlyout}
                         onOpenLauncher={(e) => {
+                            setLauncherMode('commands');
                             if (e) {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 setLauncherCoords({ x: rect.left, y: rect.bottom + 8 });
@@ -237,6 +273,12 @@ function MainAppContent() {
                 mainContent={
                     activeView === 'toolkit' ? (
                         <ToolkitWorkspace />
+                    ) : activeView === 'app-store' ? (
+                        <AppStore />
+                    ) : activeView === 'app-studio' ? (
+                        <AppStudio />
+                    ) : activeView === 'profile' ? (
+                        <ProfilePage onNewChat={orgId => startChatFromShortcut(false, orgId)} />
                     ) : activeView === 'notebook' ? (
                         <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.notebook} />
                     ) : activeView === 'apis' ? (
@@ -256,6 +298,7 @@ function MainAppContent() {
             {/* Launcher overlay containing the staggered bubbles and aesthetic controls */}
             <BubbleLauncher 
                 isOpen={isLauncherOpen} 
+                mode={launcherMode}
                 coords={launcherCoords}
                 onClose={() => setIsLauncherOpen(false)} 
                 onOpenSettings={handleOpenSettings}
