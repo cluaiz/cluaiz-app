@@ -73,6 +73,31 @@ In CSS:
 In Tailwind classes, wrap the token: `h-[var(--control-h-md)]`, `gap-[var(--space-2)]`,
 `shadow-[var(--shadow-overlay)]`, `z-[var(--z-modal)]`.
 
+## Icons
+
+Static icons go through one component, `Icon`, from `src/icons` (`src/icons/Icon.tsx`):
+
+```tsx
+import { Icon, Lucide } from '.../packages/sdk/src/icons';
+
+<Icon icon={Lucide.Sun} />                         // decorative, md size
+<Icon icon={Lucide.Star} size="sm" label="Starred" /> // has a meaning of its own
+```
+
+- `icon` takes the icon component itself. Any component that draws one SVG and accepts `className`
+  and `style` works: a lucide icon or a local SVG component.
+- `size` is `xs`, `sm`, `md` (default) or `lg` and maps to `--icon-xs` ... `--icon-lg`. There is no
+  number size; a Tailwind `w-4 h-4` in `className` does not change the size.
+- Colour is the parent's text colour (`currentColor`). Set the colour on the parent or with a text
+  colour class.
+- Without `label` the icon is decorative (`aria-hidden="true"`). With `label` it gets `role="img"`
+  and `aria-label`. Give a label only when no text next to the icon already says the same thing.
+- Lucide icons come from the SDK under the `Lucide` namespace (`src/icons/lucide.ts`), not from
+  `lucide-react` directly. The list there is named one by one so the build keeps only those icons;
+  add a name to use another one.
+- Animated icons (hover and tap animations) live in `src/icons/animated`. The App reaches them
+  through `src/components/animate-ui/icons`, which re-exports that folder.
+
 ## Adding or changing a token
 
 A new token goes into `src/theme/tokens.css` with a comment that says where its default comes from,
