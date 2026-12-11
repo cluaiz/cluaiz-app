@@ -14,6 +14,7 @@ export * from './overlay/ConfirmationModal';
 export * from './display/TypingDots';
 export * from './spinner/Spinner';
 export * from './icon-button/IconButton';
+export * from './field/Field';
 export * from './feedback/toast';
 export * from './feedback/toast/SwipeToast';
 export { default as SwipeToast } from './feedback/toast/SwipeToast';
