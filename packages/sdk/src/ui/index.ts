@@ -30,3 +30,4 @@ export * from './slider/WakeSlider';
 export { default as WakeSlider } from './slider/WakeSlider';
 export * from './slider/ElasticSlider';
 export * from './markdown';
+export * from './hover-card';
