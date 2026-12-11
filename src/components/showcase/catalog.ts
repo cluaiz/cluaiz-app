@@ -29,10 +29,10 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
     {
         group: 'Dropdowns & Portals',
         items: [
-            { id: 'actiondropdown', label: 'ActionDropdown', path: 'src/components/ui/dropdown/ActionDropdown.tsx', description: 'Floating portal menu anchored to a button.' },
-            { id: 'customdropdown', label: 'CustomDropdown', path: 'src/components/ui/dropdown/CustomDropdown.tsx', description: 'Searchable dropdown supporting custom values & icons.' },
-            { id: 'calendardropdown', label: 'CalendarDropdown', path: 'src/components/ui/dropdown/CalendarDropdown.tsx', description: 'Drag-to-select date range picker with booked chats count.' },
-            { id: 'filterdropdown', label: 'FilterDropdown', path: 'src/components/ui/dropdown/FilterDropdown.tsx', description: 'Status and category filtering checklist.' },
+            { id: 'actiondropdown', label: 'ActionDropdown', path: 'packages/sdk/src/ui/select/ActionDropdown.tsx', description: 'Floating portal menu anchored to a button.' },
+            { id: 'customdropdown', label: 'CustomDropdown', path: 'packages/sdk/src/ui/select/CustomDropdown.tsx', description: 'Searchable dropdown supporting custom values & icons.' },
+            { id: 'calendardropdown', label: 'CalendarDropdown', path: 'packages/sdk/src/ui/select/CalendarDropdown.tsx', description: 'Drag-to-select date range picker with booked chats count.' },
+            { id: 'filterdropdown', label: 'FilterDropdown', path: 'packages/sdk/src/ui/select/FilterDropdown.tsx', description: 'Status and category filtering checklist.' },
             { id: 'emojipicker', label: 'EmojiPicker', path: 'src/components/ui/context-menu/EmojiPicker.tsx', description: 'Floating reaction emoji picker grid.' }
         ]
     },

@@ -6,3 +6,4 @@ export * from './choice/Checkbox';
 export * from './choice/ToggleSwitch';
 export * from './feedback/AlertBanner';
 export * from './display/Tooltip';
+export * from './select';
