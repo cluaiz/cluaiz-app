@@ -160,7 +160,10 @@ test('real Explorer components render native model selection and the payload-typ
     const common = {react:React, 'react/jsx-runtime':require('react/jsx-runtime'),
         'lucide-react':require('lucide-react'), '../../animate-ui/icons':{Icons:require('lucide-react')},
         '../../../components/animate-ui/icons':{Icons:require('lucide-react')}};
-    const input = load('src/components/ui/Input.tsx', common);
+    // The App path re-exports the SDK Input; load both so the dropdown gets the real component through the App path.
+    const input = load('src/components/ui/Input.tsx', {
+        '../../../packages/sdk/src/ui/input/Input':load('packages/sdk/src/ui/input/Input.tsx', common),
+    });
     const {CustomDropdown} = load('src/components/ui/dropdown/CustomDropdown.tsx', {
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
         '../Input':input,
