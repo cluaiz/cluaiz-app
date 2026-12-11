@@ -52,6 +52,7 @@ component onto tokens does not change how it looks.
 | Easing | `--ease-standard` | cubic-bezier(0, 0, 0.2, 1) | none | every transition |
 | Focus | `--focus-ring-w`, `--focus-ring-color` | 1px, `--accent-color` | theme, accent | keyboard focus outline of every control |
 | Sidebar | `--sidebar-w`, `--sidebar-w-collapsed`, `--sidebar-mark-w` | 352px, 52px, 3px | fixed | Sidebar width open and collapsed (the App's default sidebar width and icon rail); width of the active edge mark |
+| Title bar | `--titlebar-h`, `--window-close-bg`, `--window-close-text` | 2rem, Tailwind red-500, white | fixed | TitleBar height; hover colours of the window Close button |
 
 ## Using the tokens
 
@@ -131,6 +132,34 @@ import { Lucide } from '.../packages/sdk/src/icons';
 - The look is the `ui-sidebar` rules in `src/theme/tokens.css`, copied from the App's sidebar
   (`src/components/layout/SidebarIconRail.tsx`, `SidebarButtons.tsx`, `SwipeableChatCard.tsx`,
   `SidebarContent.tsx`). The App's own sidebar does not use this component yet.
+
+## TitleBar
+
+`TitleBar` (`src/layout/title-bar/TitleBar.tsx`) is the window title bar drawn only from props.
+
+```tsx
+import { TitleBar } from '.../packages/sdk/src/layout';
+
+<TitleBar
+  icon={<Logo />}
+  title="Cluaiz"
+  left={<MenuButton />}
+  onMinimize={minimize}
+  onMaximize={toggleMaximize}
+  onClose={close}
+  maximized={isMaximized}
+  controlsSide={isMac ? 'left' : 'right'}
+/>
+```
+
+- Each window button shows only when its callback is given; leave all three out in a browser. The caller
+  decides the side (`controlsSide`) and whether the bar shows at all; the component does not detect the
+  platform.
+- The title group and the empty center area carry `data-tauri-drag-region`, the attribute the App uses, so
+  pressing there moves a Tauri window. Buttons inside the slots stay clickable. `dragRegion={false}` drops it.
+- `bordered={false}` removes the line under the bar (the App does this in the floating panel style).
+- The look is the `ui-titlebar` rules in `src/theme/tokens.css`, copied from the App's title bar
+  (`src/components/layout/TitleBar.tsx`). The App's own title bar does not use this component yet.
 
 ## Adding or changing a token
 

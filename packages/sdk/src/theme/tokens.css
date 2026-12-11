@@ -103,6 +103,13 @@
   --sidebar-w: 352px;
   --sidebar-w-collapsed: 52px;
   --sidebar-mark-w: 3px;
+
+  /* Title bar (fixed, like the App's own title bar). Source: h-8 on the bar and hover:bg-red-500 with
+     text-white on the Close button in src/components/layout/TitleBar.tsx. The Close colour reads the
+     Tailwind red-500 variable and falls back to its Tailwind v4 value when Tailwind is not loaded. */
+  --titlebar-h: 2rem;
+  --window-close-bg: var(--color-red-500, oklch(63.7% 0.237 25.331));
+  --window-close-text: white;
 }
 
 /* Settings > Theme > Reduce motion: ThemeProvider toggles this class on <html>. */
@@ -438,6 +445,109 @@
   margin: calc(var(--space-unit) * 0.5) auto;
   background-color: var(--border-color);
   opacity: 0.6;
+}
+
+/* TitleBar (packages/sdk/src/layout/title-bar/TitleBar.tsx). The look copies the App's title bar
+   (src/components/layout/TitleBar.tsx): 2rem high, frame colour, line under it, muted window buttons that
+   fill the bar height, a red Close on hover, the bold wide-spaced product name and a short line before the
+   left slot. Tailwind px-3 is --control-px-sm (0.75rem), pl-2 and gap-1 are --space-2 and --space-1. */
+.ui-titlebar {
+  position: relative;
+  z-index: var(--z-toast); /* the App's z-[9999]: menus that open from the bar stay above the page */
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--titlebar-h);
+  background-color: var(--frame-bg, var(--bg-secondary));
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  user-select: none;
+  transition: background-color var(--motion-slow) var(--ease-standard), color var(--motion-slow) var(--ease-standard);
+}
+
+.ui-titlebar-bordered { border-bottom: var(--border-w-1) var(--border-style, solid) var(--border-color); }
+
+.ui-titlebar-controls { display: flex; height: 100%; flex-shrink: 0; }
+/* The App leaves 1rem (mx-2 on an empty spacer) between the left window buttons and the title. */
+.ui-titlebar[data-controls='left'] .ui-titlebar-controls { margin-right: var(--space-4); }
+
+.ui-titlebar-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 var(--control-px-sm);
+  border: 0;
+  background-color: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+
+.ui-titlebar-control:hover { background-color: var(--bg-tertiary); color: var(--text-primary); }
+.ui-titlebar-close:hover { background-color: var(--window-close-bg); color: var(--window-close-text); }
+
+.ui-titlebar-control:focus-visible {
+  outline: var(--focus-ring-w) solid var(--focus-ring-color);
+  outline-offset: calc(var(--focus-ring-w) * -1);
+}
+
+/* Maximize grows a little on hover (the App's group-hover:scale-125); Restore is the Copy icon turned over. */
+.ui-titlebar-maximize-icon { display: flex; transition: transform var(--motion-normal) var(--ease-standard); }
+.ui-titlebar-maximize:hover .ui-titlebar-maximize-icon { transform: scale(1.25); }
+.ui-titlebar-restore-icon { transform: rotate(180deg); }
+
+.ui-titlebar-start {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  padding: 0 var(--control-px-sm);
+}
+
+.ui-titlebar-brand {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-right: var(--control-px-sm);
+  cursor: default;
+}
+
+.ui-titlebar-icon { display: flex; margin-right: var(--space-2); pointer-events: none; }
+
+/* pointer-events none: a press on the text reaches the drag region under it, as in the App. */
+.ui-titlebar-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.ui-titlebar-left,
+.ui-titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--space-4);
+}
+
+.ui-titlebar-brand + .ui-titlebar-left {
+  padding-left: var(--space-2);
+  border-left: var(--border-w-1) var(--border-style, solid) var(--border-color);
+}
+
+.ui-titlebar-right { padding: 0 var(--space-2); }
+
+.ui-titlebar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
 }
 
 @theme inline {
