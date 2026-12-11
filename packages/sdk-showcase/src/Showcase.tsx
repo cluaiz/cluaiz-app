@@ -37,7 +37,8 @@ export function buildSections(docs: ComponentDoc[] = COMPONENT_DOCS): SidebarSec
     return groups.map(group => ({
         id: group,
         title: group,
-        items: docs.filter(doc => doc.group === group).map(doc => ({ id: doc.id, label: doc.title })),
+        items: docs.filter(doc => doc.group === group)
+            .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title)).map(doc => ({ id: doc.id, label: doc.title })),
     }));
 }
 
@@ -76,7 +77,7 @@ function Code({ code, language = 'tsx' }: { code: string; language?: string }) {
 }
 
 function PillTabs<T extends string>({ label, value, onChange, options }: {
-    label: string; value: T; onChange: (value: T) => void; options: { value: T; label: string; icon?: React.ReactNode }[];
+    label: string; value: T; onChange: (value: NoInfer<T>) => void; options: { value: NoInfer<T>; label: string; icon?: React.ReactNode }[];
 }) {
     return <SegmentedControl className="sc-tabs" aria-label={label} value={value} onChange={next => onChange(next as T)} options={options} />;
 }
@@ -266,6 +267,7 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
                 </div>
                 <p className="sc-muted max-w-2xl">{doc.description}</p>
             </header>
+            {doc.page ? doc.page() : <>
             <MainPreview doc={doc} />
             <InstallBlock doc={doc} />
             {rest.length > 0 && <ExamplesBlock doc={doc} examples={rest} />}
@@ -273,6 +275,7 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
                 <h2 className="sc-h2">Props</h2>
                 <PropsTable doc={doc} />
             </section>
+            </>}
         </article>
     );
 }

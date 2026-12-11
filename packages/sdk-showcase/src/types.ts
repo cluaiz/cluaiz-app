@@ -30,6 +30,10 @@ export interface ComponentDoc {
     examples: ExampleDoc[];
     /** Optional Customize panel for this page. */
     controls?: ControlsDoc;
+    /** Place in its sidebar group (lower first); pages without it follow in title order. */
+    order?: number;
+    /** A free-form page (the Foundations pages): drawn under the title instead of preview, install and props. */
+    page?: () => React.ReactNode;
 }
 
 /** One editable prop in the Customize panel. */
