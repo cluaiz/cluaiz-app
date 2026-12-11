@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { ComponentDoc } from './types';
 
 // Every docs/<Name>.docs.ts file is picked up here, so adding a file adds a page.

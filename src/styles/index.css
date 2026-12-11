@@ -2,6 +2,7 @@
 @plugin "@tailwindcss/typography";
 @source "..";
 @source "../../packages/sdk/src";
+@source "../../packages/sdk-showcase/src";
 
 /* ==========================================================================
    CLUAIZ UNIFIED DESIGN SYSTEM
