@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { toCssPx } from '../../../core/appZoom';
-import { Star as SolidStar } from 'lucide-react';
+import { Lucide } from '../../../../packages/sdk/src/icons';
 import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
 import {
     Notebook,
@@ -289,7 +289,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     {menuAt && createPortal(<span ref={pointRef} aria-hidden style={{ position: 'fixed', left: toCssPx(menuAt.x), top: toCssPx(menuAt.y), width: 0, height: 0 }} />, document.body)}
                     {item?.favorite && <span title="Favorite" className="absolute top-3.5 left-3.5 z-10 flex items-center justify-center drop-shadow">
                         {/* One filled star in the fixed rating-star gold, as a hex so no theme recolours it */}
-                        <SolidStar className="h-4 w-4" color="#FFC107" fill="#FFC107" strokeWidth={1.5} />
+                        <Lucide.Star className="h-4 w-4" color="#FFC107" fill="#FFC107" strokeWidth={1.5} />
                     </span>}
                     <div className="absolute top-2.5 right-2.5 z-10">
                         <button

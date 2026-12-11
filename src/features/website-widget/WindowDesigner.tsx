@@ -1,11 +1,11 @@
-import { Sun, Moon, Sparkles, Palette } from 'lucide-react';
+import { Lucide } from '../../../packages/sdk/src/icons';
 import { useWidgetDesign } from './designContext';
 import type { WidgetConfig } from './design';
 
 const THEME_OPTIONS = [
-    { value: 'auto', label: 'Auto', icon: Sparkles, desc: 'Follows system' },
-    { value: 'light', label: 'Light', icon: Sun, desc: 'Always light' },
-    { value: 'dark', label: 'Dark', icon: Moon, desc: 'Always dark' }
+    { value: 'auto', label: 'Auto', icon: Lucide.Sparkles, desc: 'Follows system' },
+    { value: 'light', label: 'Light', icon: Lucide.Sun, desc: 'Always light' },
+    { value: 'dark', label: 'Dark', icon: Lucide.Moon, desc: 'Always dark' }
 ] as const;
 
 const COLOR_PRESETS = [
@@ -89,7 +89,7 @@ export function WindowDesigner() {
                                         } ${!isEditing ? 'cursor-not-allowed opacity-50' : ''}`}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <Sparkles className={`w-5 h-5 ${windowConfig.colorMode === 'auto' ? 'text-purple-400' : 'text-slate-400'}`} />
+                                        <Lucide.Sparkles className={`w-5 h-5 ${windowConfig.colorMode === 'auto' ? 'text-purple-400' : 'text-slate-400'}`} />
                                         <div className="text-left">
                                             <div className="font-semibold text-white text-sm">Auto</div>
                                             <div className="text-xs text-slate-500">Matches launcher icon</div>
@@ -105,7 +105,7 @@ export function WindowDesigner() {
                                         } ${!isEditing ? 'cursor-not-allowed opacity-50' : ''}`}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <Palette className={`w-5 h-5 ${windowConfig.colorMode === 'custom' ? 'text-blue-400' : 'text-slate-400'}`} />
+                                        <Lucide.Palette className={`w-5 h-5 ${windowConfig.colorMode === 'custom' ? 'text-blue-400' : 'text-slate-400'}`} />
                                         <div className="text-left">
                                             <div className="font-semibold text-white text-sm">Custom</div>
                                             <div className="text-xs text-slate-500">Choose your own color</div>

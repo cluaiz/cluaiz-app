@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Lucide } from '../../../../packages/sdk/src/icons';
 import { Icons } from '../../../components/animate-ui/icons';
 import { Button } from '../../../components/ui/Button';
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
@@ -221,7 +221,7 @@ function TreeEntry({ entry, read }: { entry: DiskEntry; read: ListContents }) {
         <button type="button" aria-expanded={expanded} className="group/folder flex max-w-full cursor-pointer items-center gap-2 py-1 hover:text-[var(--text-primary)]"
             onClick={() => setExpanded(!expanded)}>
             {name}
-            <ChevronRight aria-hidden="true" size={12}
+            <Lucide.ChevronRight aria-hidden="true" size={12}
                 className="shrink-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out group-aria-expanded/folder:rotate-90 motion-safe:group-aria-[expanded=false]/folder:group-hover/folder:translate-x-0.5" />
         </button>
         {expanded && <div className="ml-2 border-l border-[var(--border-color)] pl-3"><FolderContents path={entry.path} read={read} /></div>}
