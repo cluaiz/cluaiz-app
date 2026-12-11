@@ -11,6 +11,7 @@ export * from './display/Tooltip';
 export * from './select';
 export * from './overlay/Dialog';
 export * from './overlay/ConfirmationModal';
+export * from './drawer/Drawer';
 export * from './display/TypingDots';
 export * from './spinner/Spinner';
 export * from './icon-button/IconButton';

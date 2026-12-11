@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 const closeDialogs = new Set<() => void>();
@@ -10,15 +10,30 @@ export function closeTopDialog(): boolean {
     return true;
 }
 
-export const Dialog = ({ open, onOpenChange, children }: { open?: boolean; onOpenChange?: (open: boolean) => void; children: React.ReactNode }) => {
-    const onChange = useRef(onOpenChange);
-    useEffect(() => { onChange.current = onOpenChange; }, [onOpenChange]);
+/**
+ * Puts an open overlay on the shared close stack, so closeTopDialog (the App's Escape shortcut) closes the
+ * newest one first. Returns a function that says whether this overlay is the newest open one. Used by
+ * Dialog and Drawer.
+ */
+export function useDialogStack(open: boolean | undefined, onClose: (() => void) | undefined): () => boolean {
+    const onCloseRef = useRef(onClose);
+    useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+    const entry = useRef<(() => void) | null>(null);
     useEffect(() => {
         if (!open) return;
-        const close = () => onChange.current?.(false);
+        const close = () => onCloseRef.current?.();
+        entry.current = close;
         closeDialogs.add(close);
-        return () => { closeDialogs.delete(close); };
+        return () => {
+            closeDialogs.delete(close);
+            entry.current = null;
+        };
     }, [open]);
+    return useCallback(() => entry.current !== null && [...closeDialogs].pop() === entry.current, []);
+}
+
+export const Dialog = ({ open, onOpenChange, children }: { open?: boolean; onOpenChange?: (open: boolean) => void; children: React.ReactNode }) => {
+    useDialogStack(open, () => onOpenChange?.(false));
     if (!open) return null;
     // Portalled to <body> so a card or panel with its own stacking context cannot draw over the overlay, and clicks
     // stop here so they do not reach the component that opened the dialog (React bubbles through portals)

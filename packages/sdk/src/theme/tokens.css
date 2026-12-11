@@ -178,6 +178,48 @@
 .ui-select.ui-select-md { height: var(--control-h-md); padding: 0 var(--control-px-md); font-size: var(--text-xs); }
 .ui-select.ui-select-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); font-size: var(--text-sm); }
 
+/* Drawer (packages/sdk/src/ui/drawer/Drawer.tsx). The overlay is the shared .ui-modal-overlay; the panel
+   uses the modal colours, the overlay shadow and the slow motion token (0ms with Reduce motion). Side
+   panels are 24rem wide (space-12 times 8), capped at the window width. */
+.ui-drawer {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+  border: 0 var(--border-style, solid) var(--border-color);
+  box-shadow: var(--shadow-overlay);
+  outline: none;
+}
+
+.ui-drawer-left,
+.ui-drawer-right {
+  top: 0;
+  bottom: 0;
+  width: min(100vw, calc(var(--space-12) * 8));
+}
+
+.ui-drawer-left { left: 0; border-right-width: var(--border-w-1); }
+.ui-drawer-right { right: 0; border-left-width: var(--border-w-1); }
+
+.ui-drawer-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85vh;
+  border-top-width: var(--border-w-1);
+  border-top-left-radius: var(--radius-modal);
+  border-top-right-radius: var(--radius-modal);
+}
+
+.ui-drawer-animate { animation: var(--motion-slow) var(--ease-standard) both; }
+.ui-drawer-animate.ui-drawer-left { animation-name: ui-drawer-in-left; }
+.ui-drawer-animate.ui-drawer-right { animation-name: ui-drawer-in-right; }
+.ui-drawer-animate.ui-drawer-bottom { animation-name: ui-drawer-in-bottom; }
+
+@keyframes ui-drawer-in-left { from { transform: translateX(-100%); } }
+@keyframes ui-drawer-in-right { from { transform: translateX(100%); } }
+@keyframes ui-drawer-in-bottom { from { transform: translateY(100%); } }
+
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
