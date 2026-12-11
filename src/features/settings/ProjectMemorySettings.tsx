@@ -3,6 +3,7 @@ import { SettingSection } from './SharedComponents';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
+import { TextArea } from '../../../packages/sdk/src/ui';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
 import { toast } from '../../components/ui/toast';
@@ -79,7 +80,7 @@ function Facts({ facts, onChanged }: { facts: ProjectFact[]; onChanged: () => vo
         <div className="p-4 space-y-2">
             <p className="text-xs font-semibold text-[var(--text-primary)]">{replaces ? `Change ${replaces}` : 'Remember a fact'}</p>
             <Input placeholder="Short name, e.g. deploy-port" value={name} disabled={Boolean(replaces) || busy} onChange={event => setName(event.target.value)} />
-            <textarea value={fact} maxLength={FACT_MAX_CHARS} disabled={busy} onChange={event => setFact(event.target.value)} rows={3}
+            <TextArea variant="bare" value={fact} maxLength={FACT_MAX_CHARS} disabled={busy} onChange={event => setFact(event.target.value)} rows={3}
                 placeholder="The fact, in one or two sentences"
                 className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-2 text-sm text-[var(--text-primary)]" />
             {similar.length > 0 && <p className={muted}>Facts that may be about the same thing: {similar.join(', ')}. Edit one of them to replace it.</p>}

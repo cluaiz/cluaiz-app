@@ -11,7 +11,7 @@ import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
 import { EngineContractSettings } from './EngineContractSettings';
-import { Button } from '../../../packages/sdk/src/ui';
+import { Button, RangeSlider } from '../../../packages/sdk/src/ui';
 
 const DESC_CONTEXT: Record<string, string> = {
     'auto': 'When a chat outgrows the context, the oldest turns are left out automatically: only as much as needed.',
@@ -494,15 +494,15 @@ export function EngineSettings() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-4 pt-1">
-                                <input
-                                    type="range"
+                                <RangeSlider
+                                    accentColor="oklch(62.3% 0.214 259.815)"
                                     min="0"
                                     max="16"
                                     step="0.1"
                                     disabled={Boolean(pendingKeys['custom_vram_buffer_gb'])}
                                     value={booster.custom_vram_buffer_gb ?? 0}
                                     onChange={(e) => updateBoosterBuffer('vram', parseFloat(e.target.value))}
-                                    className="w-full accent-blue-500 cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none disabled:opacity-50"
+                                    className="w-full cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none disabled:opacity-50"
                                 />
                             </div>
                         </div>
@@ -541,15 +541,15 @@ export function EngineSettings() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-4 pt-1">
-                                <input
-                                    type="range"
+                                <RangeSlider
+                                    accentColor="oklch(62.7% 0.265 303.9)"
                                     min="0"
                                     max="32"
                                     step="0.5"
                                     disabled={Boolean(pendingKeys['custom_ram_buffer_gb'])}
                                     value={booster.custom_ram_buffer_gb ?? 0}
                                     onChange={(e) => updateBoosterBuffer('ram', parseFloat(e.target.value))}
-                                    className="w-full accent-purple-500 cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none disabled:opacity-50"
+                                    className="w-full cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none disabled:opacity-50"
                                 />
                             </div>
                         </div>
