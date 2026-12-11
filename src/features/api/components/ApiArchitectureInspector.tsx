@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { BookOpen, Code } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import type { ApiEndpoint, InstalledModel } from '../types';
 import type { ArchitectureItem } from '../utils/architectureGraph';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { ApiDiagram, documentationParts } from './ApiDocumentation';
-const { BookOpen, Code } = AnimatedIcons;
 
 interface Props { item: ArchitectureItem; model?: InstalledModel; selectedModel: string; connection: string;
     onOpen: (endpoint: ApiEndpoint, docs: boolean) => void }

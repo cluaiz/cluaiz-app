@@ -3,10 +3,9 @@ import { showPage } from '../../../store/ui/useLayoutStore';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiEndpoint, HttpMethod } from '../types';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Search, X, ChevronsDownUp, ChevronsUpDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { Input } from '../../../components/ui/Input';
 import { AccordionGroup, AccordionItem } from '../../../components/ui/Accordion';
-const { Search, X, ChevronsDownUp, ChevronsUpDown } = AnimatedIcons;
 
 // Storage keys for persistent state across page reloads
 const LS_PILLARS_COLLAPSED = 'cluaiz_api_collapsed_pillars';

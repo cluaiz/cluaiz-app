@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import { ApiArchitectureInspector } from './ApiArchitectureInspector';
 import { architectureEdgePath, architectureLayout } from '../utils/architectureLayout';
 import { architectureTransport, type ArchitectureView } from '../utils/architectureGraph';
 import { useArchitectureViewport } from '../hooks/useArchitectureViewport';
 import type { ApiEndpoint, InstalledModel } from '../types';
-const { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } = AnimatedIcons;
 
 interface Props {
     view: ArchitectureView; highlighted: string[]; modelLabel: string; toolbar: React.ReactNode; ready: boolean;

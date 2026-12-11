@@ -159,7 +159,8 @@ test('real Explorer components render native model selection and the payload-typ
     const {renderToStaticMarkup} = require('react-dom/server');
     const common = {react:React, 'react/jsx-runtime':require('react/jsx-runtime'),
         'lucide-react':require('lucide-react'), '../../animate-ui/icons':{Icons:require('lucide-react')},
-        '../../../components/animate-ui/icons':{Icons:require('lucide-react')}};
+        '../../../components/animate-ui/icons':{Icons:require('lucide-react')},
+        '../../../../packages/sdk/src/icons/animated/named':require('lucide-react')};
     // The App path re-exports the SDK CustomDropdown; load both so the Explorer gets the real component through the App path.
     const sdkDropdown = load('packages/sdk/src/ui/select/CustomDropdown.tsx', {
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
@@ -277,7 +278,7 @@ test('Explorer loads the generated catalog once and both views project every doc
     });
     await store.getState().loadApiData();
     assert.deepEqual(fetched,['/data/api-catalog.json']);
-    const {catalogPillars} = load('src/features/api/utils/catalogGroups.ts', {'../../../components/animate-ui/icons':{Icons:require('lucide-react')}});
+    const {catalogPillars} = load('src/features/api/utils/catalogGroups.ts', {'../../../../packages/sdk/src/icons/animated/named':require('lucide-react')});
     const original = JSON.stringify(store.getState().apiData);
     const pillars = catalogPillars(store.getState().apiData);
     assert.equal(pillars.length,new Set(catalog.map(group => group.category)).size);

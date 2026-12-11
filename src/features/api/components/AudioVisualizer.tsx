@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Volume2, Activity } from '../../../../packages/sdk/src/icons/animated/named';
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
-const { Volume2, Activity } = AnimatedIcons;
 
 interface AudioVisualizerProps {
     audioBase64: string;

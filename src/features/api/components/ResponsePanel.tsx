@@ -3,8 +3,7 @@ import { useApiStore } from '../../../store/api/useApiStore';
 import { AudioVisualizer } from './AudioVisualizer';
 import { ResponsePreview } from './ResponsePreview';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-const { Check, Copy, Terminal, Volume2, Clock, HardDrive, Eye, Columns2, Rows2 } = AnimatedIcons;
+import { Check, Copy, Terminal, Volume2, Clock, HardDrive, Eye, Columns2, Rows2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 /** JSON when the whole reply parses, else plain text (a half-streamed reply, SSE lines, an HTML error page) */
 const responseLanguage = (body: string) => {

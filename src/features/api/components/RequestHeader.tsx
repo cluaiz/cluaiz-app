@@ -5,12 +5,11 @@ import { ApiProtocol } from '../types';
 import { executeApiRequest } from '../services/apiTransport';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } from '../utils/modelFilter';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Play, RotateCcw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { isSpeechRequest, methodPath } from '../utils/requestPayload';
 import { providerModelsOfKind, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { ApiModelPicker } from './ApiModelPicker';
-const { Play, RotateCcw, Loader2 } = AnimatedIcons;
 
 export const RequestHeader: React.FC = () => {
     const {

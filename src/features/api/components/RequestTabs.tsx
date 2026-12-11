@@ -3,8 +3,7 @@ import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiDocumentation } from './ApiDocumentation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-const { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } = AnimatedIcons;
+import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '../../../../packages/sdk/src/icons/animated/named';
 
 export const RequestTabs: React.FC = () => {
     const {

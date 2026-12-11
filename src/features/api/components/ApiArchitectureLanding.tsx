@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { Button } from '../../../components/ui/Button';
@@ -8,7 +8,6 @@ import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { ApiArchitectureCanvas } from './ApiArchitectureCanvas';
 import { appendArchitectureReveal, architecturePathContains, architectureView, availableArchitectureScenarios, buildArchitectureGraph, type ArchitectureReveal } from '../utils/architectureGraph';
 import type { ApiEndpoint } from '../types';
-const { ArrowLeft, ArrowRight, ChevronRight, Search, X } = AnimatedIcons;
 
 /** Selection, retained expansions and viewport are independent. Only the existing editor executes requests. */
 export const ApiArchitectureLanding: React.FC = () => {

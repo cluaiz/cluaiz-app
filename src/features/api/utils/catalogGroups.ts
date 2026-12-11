@@ -1,6 +1,5 @@
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Activity, Bot, Boxes, Brain, FolderGit2, Folder, Mic, Layers, Sliders, ShieldCheck, MessageSquare, Wrench, Workflow } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ApiGroup } from '../types';
-const { Activity, Bot, Boxes, Brain, FolderGit2, Folder, Mic, Layers, Sliders, ShieldCheck, MessageSquare, Wrench, Workflow } = AnimatedIcons;
 
 // Shared presentation metadata; method membership comes from the Engine docs.
 const categories = [

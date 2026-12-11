@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { ModelPickerList, type PickerCloudModel, type PickerExtra, type PickerLocalModel } from '../../chat/components/ModelPickerList';
 import { useModelLogos } from '../../chat/components/ChatModelLogo';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
-const { ChevronDown } = AnimatedIcons;
 
 interface Props {
     value: string;
