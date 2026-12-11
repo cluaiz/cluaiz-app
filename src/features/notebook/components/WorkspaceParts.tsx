@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
@@ -55,18 +55,18 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
             <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{ws.name}</span>
             <button type="button" onClick={() => { onDone(); edit(ws); }} className="rounded-md px-2 py-1 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Edit</button>
             <button type="button" onClick={() => { onDone(); remove(ws); }} className="rounded-md px-2 py-1 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] cursor-pointer">Delete</button>
-            <button type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><Icons.X className="h-3.5 w-3.5" /></button>
+            <button type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><NotebookIcons.X className="h-3.5 w-3.5" /></button>
         </div>;
     }
     return <div className={`group/ws ${row} ${chosen ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]' : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'}`}>
         <button type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer">
             <ProjectIcon name={ws.icon} className="h-3.5 w-3.5 shrink-0" size={14} />
             <span className="min-w-0 flex-1 truncate">{ws.name}</span>
-            {chosen && <Icons.Check className="h-3.5 w-3.5 shrink-0" />}
+            {chosen && <NotebookIcons.Check className="h-3.5 w-3.5 shrink-0" />}
         </button>
         <button type="button" aria-label={`More for ${ws.name}`} onClick={() => setActions(true)}
             className="rounded-md p-1 text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] group-hover/ws:opacity-100 focus:opacity-100 cursor-pointer">
-            <Icons.MoreHorizontal className="h-3.5 w-3.5" />
+            <NotebookIcons.MoreHorizontal className="h-3.5 w-3.5" />
         </button>
     </div>;
 }
@@ -82,13 +82,13 @@ function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNon
     return <ActionDropdown isOpen={open} onClose={onClose} triggerRef={triggerRef as React.RefObject<HTMLButtonElement>} floating align="left" className="w-60 max-h-80 overflow-y-auto p-1.5">
         {withNone && <button type="button" onClick={() => { onClose(); onPick(undefined); }}
             className={`${plain} ${value ? 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]' : 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]'}`}>
-            <Icons.LayoutGrid className="h-3.5 w-3.5" /><span className="flex-1">No collection</span>{!value && <Icons.Check className="h-3.5 w-3.5" />}
+            <NotebookIcons.LayoutGrid className="h-3.5 w-3.5" /><span className="flex-1">No collection</span>{!value && <NotebookIcons.Check className="h-3.5 w-3.5" />}
         </button>}
         {list.map((ws) => <WorkspaceRow key={ws.id} ws={ws} chosen={ws.id === value} onPick={() => { onClose(); onPick(ws.id); }} onDone={onClose} />)}
         {onCreated && total < MAX_WORKSPACES && <>
             <div className="my-1 h-px bg-[var(--border-color)]/60" />
             <button type="button" onClick={() => { onClose(); edit('new', onCreated); }} className={`${plain} text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]`}>
-                <Icons.Plus className="h-3.5 w-3.5" />New collection
+                <NotebookIcons.Plus className="h-3.5 w-3.5" />New collection
             </button>
         </>}
         {children}
@@ -230,7 +230,7 @@ export function WorkspacePicker({ value, onChange, editing = false, fallback, mo
     const picker = <>
         <button ref={trigger} type="button" aria-expanded={open} disabled={disabled} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
             className={`${badge} cursor-pointer hover:text-[var(--text-primary)]`} title={onModesChange ? 'Choose collection and modes' : 'Choose a collection'}>
-            {label}<Icons.ChevronDown className="h-3 w-3" />
+            {label}<NotebookIcons.ChevronDown className="h-3 w-3" />
         </button>
         <WorkspaceMenu open={open} onClose={() => setOpen(false)} triggerRef={trigger} list={workspaces} value={value}
             onPick={onChange} withNone onCreated={(id) => onChange(id)}>

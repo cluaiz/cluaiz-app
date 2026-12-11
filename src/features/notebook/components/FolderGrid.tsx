@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
@@ -98,14 +98,14 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
         <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} triggerRef={point} floating align="left" className="w-44 p-1.5">
             <button type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onOpen(); }}>
-                <Icons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open
+                <NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open
             </button>
             <button type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onRename(); }}>
-                <Icons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename
+                <NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename
             </button>
             <div className="my-1 h-px bg-[var(--border-color)]" />
             <button type="button" className={`${item_} text-rose-400 hover:bg-rose-500/10`} onClick={() => { setMenu(false); setConfirm(true); }}>
-                <Icons.Trash2 className="h-3.5 w-3.5" />Delete
+                <NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete
             </button>
         </ActionDropdown>
         <ConfirmationModal open={confirm} isDestructive title={`Delete ${kindOf(item) === 'Folder' ? 'folder' : 'page'}?`}
@@ -207,11 +207,11 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
     const selected = shown.find((item) => item.id === selection);
     // The same filter menu as the Toolkit: one icon button, a category list, each category opening its options
     const categories: MultiLevelCategory[] = [
-        { id: 'kind', label: 'Kind', icon: Icons.Layers, isMultiSelect: true, selectedValue: kinds,
+        { id: 'kind', label: 'Kind', icon: NotebookIcons.Layers, isMultiSelect: true, selectedValue: kinds,
             options: present.map((k) => ({ value: k, label: k })), onSelect: (value) => toggleFilter('kinds', value) },
-        { id: 'size', label: 'File size', icon: Icons.HardDrive, isMultiSelect: true, selectedValue: sizes,
+        { id: 'size', label: 'File size', icon: NotebookIcons.HardDrive, isMultiSelect: true, selectedValue: sizes,
             options: SIZES.map((s) => ({ value: s.id, label: s.label })), onSelect: (value) => toggleFilter('sizes', value) },
-        { id: 'sort', label: 'Sort by', icon: Icons.ArrowDownWideNarrow, selectedValue: sort,
+        { id: 'sort', label: 'Sort by', icon: NotebookIcons.ArrowDownWideNarrow, selectedValue: sort,
             options: SORTS.map((s) => ({ value: s.id, label: s.label })), onSelect: setSort },
     ];
 
@@ -221,7 +221,7 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
         {header}
         <div className="mb-4 flex items-center gap-2">
             <div className="min-w-0 flex-1 max-w-md">
-                <Input sizeVariant="sm" className="!h-8" placeholder="Search in this folder..." value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<Icons.Search size="sm" />} wrapperClassName="w-full" />
+                <Input sizeVariant="sm" className="!h-8" placeholder="Search in this folder..." value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
             </div>
             <DiskViewMenu view={view} details={showDetails} onView={setView} onDetails={detailsAvailable ? () => {
                 toggleDetails();
@@ -231,12 +231,12 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
                 <MultiLevelDropdown categories={categories} activeCount={active} onClearAll={clearFilters} iconOnly />
                 {/* One "+" for everything that adds: a page, a folder, or uploaded files */}
                 <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label="Add" aria-expanded={addOpen} disabled={uploading > 0} onClick={() => setAddOpen(!addOpen)}>
-                    {uploading > 0 ? <Icons.Loader2 size="sm" className="animate-spin" /> : <Icons.Plus size="sm" />}
+                    {uploading > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>
                 <ActionDropdown isOpen={addOpen} onClose={() => setAddOpen(false)} triggerRef={addRef} floating align="right" className="w-44 p-1.5">
-                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onNewPage(); }}><Icons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page</button>
-                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onNewFolder(); }}><Icons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder</button>
-                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onUpload(); }}><Icons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload</button>
+                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onNewPage(); }}><NotebookIcons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page</button>
+                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onNewFolder(); }}><NotebookIcons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder</button>
+                    <button type="button" className={addItem} onClick={() => { setAddOpen(false); onUpload(); }}><NotebookIcons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload</button>
                 </ActionDropdown>
             </div>
         </div>

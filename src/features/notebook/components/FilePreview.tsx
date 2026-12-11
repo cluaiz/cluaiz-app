@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Tooltip } from '../../../components/ui/tooltip';
 import type { Notebook } from '../../../store/notebook/useNotebookStore';
@@ -37,12 +37,12 @@ export const FilePreview: React.FC<{ page: Notebook; onBack: () => void }> = ({ 
         <div className="flex items-center justify-between gap-3 border-b border-[var(--border-color)]/60 px-6 py-2">
             <div className="flex min-w-0 items-center gap-3">
                 <Tooltip title="Back" position="bottom">
-                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl"><Icons.ArrowLeft size="sm" /></Button>
+                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl"><NotebookIcons.ArrowLeft size="sm" /></Button>
                 </Tooltip>
-                <Icons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                <NotebookIcons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <span className="truncate text-sm font-semibold text-[var(--text-primary)]">{file.name}</span>
             </div>
-            {url && <a href={url} download={file.name}><Button variant="outline"><Icons.Download size="sm" className="mr-1.5" />Download</Button></a>}
+            {url && <a href={url} download={file.name}><Button variant="outline"><NotebookIcons.Download size="sm" className="mr-1.5" />Download</Button></a>}
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
             {missing ? <p className="p-10 text-center text-sm text-[var(--text-muted)]">This file is not stored on this device.</p>

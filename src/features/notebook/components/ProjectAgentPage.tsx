@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { DiskFolder } from '../disk/DiskFolder';
 import { errorText, listFolder } from '../disk/diskApi';
@@ -39,7 +39,7 @@ export function ProjectAgentPage({ path, title, onBack, route }: { path?: string
             <div className="mx-auto w-full px-3 pt-6 flex min-h-0 flex-1 flex-col">
                 <header className="mb-6 flex shrink-0 items-center gap-3">
                     <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back to project">
-                        <Icons.ArrowLeft size="sm" />
+                        <NotebookIcons.ArrowLeft size="sm" />
                     </Button>
                     <div className="min-w-0">
                         <h1 className="text-lg font-bold">Agent</h1>

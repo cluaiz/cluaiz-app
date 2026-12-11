@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { createAnimateIconsIcon, Icons } from '../../../components/animate-ui/icons';
+import { createAnimateIconsIcon } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWorkspaceStore';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
@@ -11,7 +12,7 @@ import { ClockIcon, LayoutGridIcon, ListChecksIcon } from '@animateicons/react/l
 
 const AllProjectsIcon = createAnimateIconsIcon(LayoutGridIcon);
 const RecentlyOpenedIcon = createAnimateIconsIcon(ClockIcon);
-const modeIcons = { code: Icons.Code, tasks: createAnimateIconsIcon(ListChecksIcon), artifacts: Icons.Layers, study: Icons.BookOpen };
+const modeIcons = { code: NotebookIcons.Code, tasks: createAnimateIconsIcon(ListChecksIcon), artifacts: NotebookIcons.Layers, study: NotebookIcons.BookOpen };
 
 const navClass = (active: boolean) => `flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${active
     ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/60 hover:text-[var(--text-primary)]'}`;
@@ -45,7 +46,7 @@ export function WorkSidebar() {
             <RecentlyOpenedIcon className="h-4 w-4 shrink-0" /><span className="flex-1">Recently opened</span>
         </button>
         <button type="button" onClick={() => go('favorites')} className={navClass(activeId === 'favorites')}>
-            <Icons.Star className="h-4 w-4 shrink-0" /><span className="flex-1">Favorites</span>
+            <NotebookIcons.Star className="h-4 w-4 shrink-0" /><span className="flex-1">Favorites</span>
             <span className="tabular-nums text-[var(--text-muted)]">{roots.filter((n) => n.favorite).length}</span>
         </button>
 
@@ -68,13 +69,13 @@ export function WorkSidebar() {
             {workspaces.length < MAX_WORKSPACES && <Tooltip title="New collection" position="bottom">
                 <button type="button" aria-label="New collection" onClick={() => edit('new', go)}
                     className="mt-3 flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors cursor-pointer hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]">
-                    <Icons.Plus className="h-3.5 w-3.5" />
+                    <NotebookIcons.Plus className="h-3.5 w-3.5" />
                 </button>
             </Tooltip>}
         </div>
         {ordered.length === 0
             ? <button type="button" onClick={() => edit('new', go)} className={navClass(false)}>
-                <Icons.Plus className="h-4 w-4 shrink-0" /><span>New collection</span>
+                <NotebookIcons.Plus className="h-4 w-4 shrink-0" /><span>New collection</span>
             </button>
             : ordered.map((ws) => <WorkspaceRow key={ws.id} ws={ws} chosen={ws.id === activeId} onPick={() => go(ws.id)} onDone={() => undefined} />)}
     </nav>;

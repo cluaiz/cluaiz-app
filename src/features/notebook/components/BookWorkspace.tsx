@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Notebook, COVER_THEMES, useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { saveWorkFile } from '../../../store/notebook/workFiles';
 import { Button } from '../../../components/ui/Button';
@@ -20,7 +20,7 @@ import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { useProfileAccess } from '../../profile/ProfileAccessState';
 import { isEngineOwner } from '../../../api/engine/profile/profile.api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
-const { Bot, Edit3, MessageSquare } = AnimatedIcons;
+const { Bot, Edit3, MessageSquare } = NotebookIcons;
 
 function ProjectDescription({ description, onSave }: { description: string; onSave: (description: string) => Promise<unknown> }) {
     const [isEditingDesc, setIsEditingDesc] = useState(false);

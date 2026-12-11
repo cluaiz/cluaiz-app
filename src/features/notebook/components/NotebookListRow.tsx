@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import {
     Notebook,
     COVER_THEMES,
@@ -8,7 +8,7 @@ import {
 import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
 import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
 import { NotebookIcon } from './NotebookIcon';
-const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = AnimatedIcons;
+const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 

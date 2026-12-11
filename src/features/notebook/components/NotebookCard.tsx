@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { toCssPx } from '../../../core/appZoom';
 import { Lucide } from '../../../../packages/sdk/src/icons';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import {
     Notebook,
     COVER_THEMES,
@@ -16,7 +16,7 @@ import { WorkspacePicker } from './WorkspaceParts';
 import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
 import { Button } from '../../../components/ui/Button';
 import { PAGE_DESCRIPTION_LIMIT, PROJECT_DESCRIPTION_LIMIT } from '../description';
-const { Star, BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = AnimatedIcons;
+const { Star, BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -324,12 +324,12 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             </ActionDropdownItem>
 
                             {item?.path && (item.modes?.includes('code') ? (
-                                <ActionDropdownItem icon={<AnimatedIcons.Code size={14} />} onClick={() => {
+                                <ActionDropdownItem icon={<NotebookIcons.Code size={14} />} onClick={() => {
                                     setIsMenuOpen(false);
                                     void openProjectIde(item.id, { reuseProjectChat: true }).catch((error) => toast.error(errorText(error)));
                                 }}>Open with IDE</ActionDropdownItem>
                             ) : (
-                                <ActionDropdownItem icon={<AnimatedIcons.MessageSquare size={14} />}
+                                <ActionDropdownItem icon={<NotebookIcons.MessageSquare size={14} />}
                                     onClick={() => { setIsMenuOpen(false); onOpenChats?.(item); }}>Open chat</ActionDropdownItem>
                             ))}
                             <ActionDropdownItem icon={<Edit3 size={14} />}

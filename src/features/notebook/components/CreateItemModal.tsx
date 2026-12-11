@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/Dialog';
@@ -10,7 +10,7 @@ import {
     COVER_THEMES,
     CoverTheme
 } from '../../../store/notebook/useNotebookStore';
-const { Plus, Check, Image: ImageIcon, X, Upload } = AnimatedIcons;
+const { Plus, Check, Image: ImageIcon, X, Upload } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 

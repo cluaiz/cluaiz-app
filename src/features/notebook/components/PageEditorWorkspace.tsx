@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import * as NotebookIcons from '../icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -13,7 +13,7 @@ import {
     DEFAULT_ICONS
 } from '../../../store/notebook/useNotebookStore';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
-const { ArrowLeft, Save, Loader2, Download, Sparkles, Trash2, Calendar, X, FolderGit2, FileText } = AnimatedIcons;
+const { ArrowLeft, Save, Loader2, Download, Sparkles, Trash2, Calendar, X, FolderGit2, FileText } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
