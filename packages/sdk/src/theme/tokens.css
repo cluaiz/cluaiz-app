@@ -114,6 +114,9 @@
   /* Split and divider line. Source: w-[1.5px] on the line in packages/sdk/src/layout/panel/ResizableDivider.tsx
      (the divider the App's chat and library splits use). */
   --divider-line-w: 1.5px;
+
+  /* App frame right panel. Source: w-80 (20rem) on the right panel aside in src/components/layout/AppShell.tsx. */
+  --right-panel-w: 20rem;
 }
 
 /* Settings > Theme > Reduce motion: ThemeProvider toggles this class on <html>. */
@@ -588,6 +591,59 @@
 
 .ui-split-primary { background-color: var(--bg-primary); }
 .ui-split-secondary { background-color: var(--bg-secondary); }
+
+/* AppFrame (packages/sdk/src/layout/app-frame/AppFrame.tsx). The look copies the App's shell
+   (src/components/layout/AppShell.tsx): a full-window column on the page colour with the safe-area padding,
+   the title bar on top, then a row with the sidebar, the main content (page colour, takes the free width)
+   and the right panel (sidebar colour, --right-panel-w wide, a line on the side facing the main content). */
+.ui-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh / var(--app-zoom, 1));
+  overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  user-select: none;
+}
+
+.ui-frame-row {
+  position: relative;
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.ui-frame-sidebar { display: flex; flex-shrink: 0; height: 100%; min-height: 0; }
+
+.ui-frame-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+}
+
+.ui-frame-panel {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--right-panel-w);
+  min-height: 0;
+  overflow-y: auto;
+  background-color: var(--bg-secondary);
+  border: 0 var(--border-style, solid) var(--border-color);
+  transition: width var(--motion-slow) var(--ease-standard);
+}
+
+.ui-frame[data-sidebar-side='left'] .ui-frame-panel { border-left-width: var(--border-w-1); }
+.ui-frame[data-sidebar-side='right'] .ui-frame-panel { border-right-width: var(--border-w-1); }
 
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);

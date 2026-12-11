@@ -54,6 +54,7 @@ component onto tokens does not change how it looks.
 | Sidebar | `--sidebar-w`, `--sidebar-w-collapsed`, `--sidebar-mark-w` | 352px, 52px, 3px | fixed | Sidebar width open and collapsed (the App's default sidebar width and icon rail); width of the active edge mark |
 | Title bar | `--titlebar-h`, `--window-close-bg`, `--window-close-text` | 2rem, Tailwind red-500, white | fixed | TitleBar height; hover colours of the window Close button |
 | Divider | `--divider-line-w` | 1.5px | fixed | Line of the ResizableDivider between split panes |
+| App frame | `--right-panel-w` | 20rem | fixed | Width of the AppFrame right panel (the App's right panel) |
 
 ## Using the tokens
 
@@ -192,6 +193,29 @@ import { SplitView } from '.../packages/sdk/src/layout';
 - The look is the `ui-split` rules in `src/theme/tokens.css`, copied from the App's chat split
   (`src/features/chat/components/ChatWorkspace.tsx`, `ChatSplitSidePane.tsx`). The App's splits do not use
   this component yet.
+
+## AppFrame
+
+`AppFrame` (`src/layout/app-frame/AppFrame.tsx`) is the window layout made of slots only: the title bar on
+top, then one row with the sidebar, the main content and an optional right panel.
+
+```tsx
+import { AppFrame, TitleBar, Sidebar, SplitView } from '.../packages/sdk/src/layout';
+
+<AppFrame
+  titleBar={<TitleBar title="Cluaiz" />}
+  sidebar={<Sidebar sections={sections} onSelect={open} collapsed={collapsed} />}
+  main={<SplitView primary={<Chat />} secondary={<Editor />} />}
+  rightPanel={showInfo ? <Info /> : undefined}
+/>
+```
+
+- Every slot except `main` can be left out. The main content is a `<main>` element; the right panel is an
+  `<aside>` named by `rightPanelLabel`.
+- `sidebarSide="right"` mirrors the row like the App: sidebar on the right edge, right panel on the left.
+- `overlay` is drawn over the whole frame, for a window-wide tint or a modal host.
+- The look is the `ui-frame` rules in `src/theme/tokens.css`, copied from the App's shell
+  (`src/components/layout/AppShell.tsx`). The App's shell does not use this component yet.
 
 ## Adding or changing a token
 
