@@ -6,6 +6,7 @@ import { permissionApi } from '../../../api/engine/permission/permission.api';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '../../../components/ui/toast';
+import { Button, IconButton, Input } from '../../../../packages/sdk/src/ui';
 const { Key, Shield, Eye, EyeOff, Loader2, Terminal, X } = AnimatedIcons;
 
 export function AuthTokenModal() {
@@ -72,13 +73,15 @@ export function AuthTokenModal() {
           className="relative w-full max-w-md p-6 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl text-[var(--text-primary)]"
         >
           {/* Close button */}
-          <button
+          <IconButton
+            size="sm"
             onClick={handleClose}
-            className="absolute top-4 right-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+            className="absolute top-4 right-4"
             title="Dismiss"
+            aria-label="Dismiss"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconButton>
 
           {/* Header */}
           <div className="flex items-center gap-3 mb-4">
@@ -104,12 +107,12 @@ export function AuthTokenModal() {
             </p>
             <div className="flex items-center justify-between gap-2">
               <code className="select-all text-xs">cluaiz token session</code>
-              <button type="button" className="text-xs underline" onClick={() => {
+              <Button type="button" variant="link" size="sm" className="!text-xs !font-normal !tracking-normal underline !text-[var(--text-primary)]" onClick={() => {
                 void navigator.clipboard.writeText('cluaiz token session').then(
                   () => toast.success('Command copied'),
                   () => toast.error('Could not copy the command'),
                 );
-              }}>Copy command</button>
+              }}>Copy command</Button>
             </div>
             <p className="text-[var(--text-muted)] text-px-11 leading-relaxed">
               On older Engine builds, open the <code>session.token</code> file in the Cluaiz home folder.
@@ -123,23 +126,24 @@ export function AuthTokenModal() {
                 <span>API Token</span>
                 <span className="text-px-11 text-[var(--text-muted)] font-mono">e.g. sk-cluaiz-758cfa11...</span>
               </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={tokenInput}
-                  onChange={(e) => setTokenInput(e.target.value)}
-                  placeholder="Paste token here..."
-                  className="w-full px-3 py-2 pr-10 text-sm bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-color)] transition-colors font-mono"
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+              <Input
+                type={showPassword ? 'text' : 'password'}
+                value={tokenInput}
+                onChange={(e) => setTokenInput(e.target.value)}
+                placeholder="Paste token here..."
+                sizeVariant="lg"
+                className="!h-auto !py-2 !px-3 !text-sm !bg-[var(--bg-primary)] !rounded-xl font-mono"
+                autoFocus
+                rightElement={
+                  <IconButton
+                    size="sm"
+                    aria-label={showPassword ? 'Hide token' : 'Show token'}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </IconButton>
+                }
+              />
             </div>
 
             {errorMsg && (
@@ -150,17 +154,18 @@ export function AuthTokenModal() {
 
             {/* Actions */}
             <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={handleClose}
-                className="px-4 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                className="!h-auto !py-2 !font-medium !tracking-normal !text-[var(--text-muted)] !rounded-lg"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
                 disabled={isVerifying || !tokenInput.trim()}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--accent-contrast,#ffffff)] bg-[var(--accent-color)] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-md transition-all cursor-pointer"
+                className="!h-auto !py-2 !font-semibold !tracking-normal !rounded-lg shadow-md"
               >
                 {isVerifying ? (
                   <>
@@ -173,7 +178,7 @@ export function AuthTokenModal() {
                     <span>Connect</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </form>
         </motion.div>

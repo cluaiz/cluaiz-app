@@ -5,6 +5,7 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
 import { toast } from '../../../components/ui/toast';
+import { Button, IconButton, Input } from '../../../../packages/sdk/src/ui';
 const { Network, Server, Check, X, Loader2, RefreshCw } = AnimatedIcons;
 
 interface ConfigurePortModalProps {
@@ -133,13 +134,14 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                                 </p>
                             </div>
                         </div>
-                        <button
-                            type="button"
+                        <IconButton
+                            size="sm"
                             onClick={onClose}
-                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-all cursor-pointer"
+                            aria-label="Close"
+                            className="!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
                         >
                             <X className="w-4 h-4" />
-                        </button>
+                        </IconButton>
                     </div>
 
                     {/* Presets */}
@@ -183,20 +185,21 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                         <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
                             Target Port (1024 - 65535)
                         </label>
-                        <div className="relative">
-                            <input
-                                type="text"
-                                inputMode="numeric"
-                                value={customPortInput}
-                                onChange={handleCustomChange}
-                                placeholder="8000"
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-sm font-mono text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-color)] transition-all"
-                            />
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                                <Server className="w-3.5 h-3.5" />
-                                <span>{`http://${host === '0.0.0.0' || !host ? '127.0.0.1' : host}:${customPortInput || '...'}`}</span>
-                            </div>
-                        </div>
+                        <Input
+                            type="text"
+                            inputMode="numeric"
+                            value={customPortInput}
+                            onChange={handleCustomChange}
+                            placeholder="8000"
+                            sizeVariant="lg"
+                            className="!text-sm !h-auto !py-2.5 !px-3.5 !rounded-xl !bg-[var(--bg-tertiary)] font-mono"
+                            rightElement={
+                                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] pointer-events-none">
+                                    <Server className="w-3.5 h-3.5" />
+                                    <span>{`http://${host === '0.0.0.0' || !host ? '127.0.0.1' : host}:${customPortInput || '...'}`}</span>
+                                </div>
+                            }
+                        />
 
                         {/* Status message */}
                         {statusMessage && (
@@ -223,27 +226,29 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                         {/* Buttons */}
                         <div className="flex items-center justify-end gap-2.5 mt-5">
                             {testStatus === 'failed' && (
-                                <button
+                                <Button
                                     type="button"
+                                    variant="secondary"
                                     onClick={handleSaveAnyway}
-                                    className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
+                                    className="!h-auto !py-2 !px-3.5 !rounded-xl !font-medium !tracking-normal"
                                 >
                                     Save Anyway
-                                </button>
+                                </Button>
                             )}
 
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
                                 onClick={onClose}
-                                className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                                className="!h-auto !py-2 !px-3.5 !rounded-xl !font-medium !tracking-normal hover:!bg-transparent"
                             >
                                 Cancel
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
                                 type="submit"
                                 disabled={isTesting}
-                                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold ui-btn-primary shadow-md cursor-pointer"
+                                className="!h-auto !py-2 !rounded-xl !font-semibold !tracking-normal shadow-md"
                             >
                                 {isTesting ? (
                                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -251,7 +256,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                                     <Check className="w-3.5 h-3.5" />
                                 )}
                                 Connect & Save
-                            </button>
+                            </Button>
                         </div>
                     </form>
                 </motion.div>
