@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FlowRun, FlowSummary } from '../../../api/engine/automation';
 import { flowKey } from '../useFlows';
 import { Health, Panel, RecentRuns } from './HomeSide';
 import { Bars } from './Bars';
 import { errorsOf, perDay, summary } from './homeText';
-const { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } = AnimatedIcons;
 
 export type Section = 'home' | 'workflows' | 'agents' | 'runs' | 'approvals';
 

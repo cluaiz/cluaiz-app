@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
 import { AccordionGroup, AccordionItem } from '../../../components/ui/Accordion';
 import { Input } from '../../../components/ui/Input';
 import type { FlowNodeRef } from '../../../api/engine/automation';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { DRAG_TYPE } from '../canvas/FlowCanvas';
-const { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } = AnimatedIcons;
 
 /** What the palette hands over: a trigger, a step kind, or an installed tool / CEP method for a step */
 export type PaletteItem = { type: 'trigger'; kind: string } | { type: 'step'; kind: string } | { type: 'node'; node: FlowNodeRef };

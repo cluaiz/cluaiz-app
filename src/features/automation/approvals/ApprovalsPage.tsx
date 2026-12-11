@@ -1,8 +1,7 @@
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Clock3, ShieldCheck } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FlowRun } from '../../../api/engine/automation';
 import { RunList } from '../RunList';
 import { ago } from '../home/homeText';
-const { Clock3, ShieldCheck } = AnimatedIcons;
 
 /** Runs that wait for the person (an `approve` step, a wait, or a tool call that needs a yes), newest first */
 export function ApprovalsPage({ runs, busy, onRerun }: { runs: FlowRun[]; busy: string | null; onRerun: (record: FlowRun, step: string) => void }) {

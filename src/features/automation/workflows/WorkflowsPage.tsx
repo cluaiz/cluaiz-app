@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import type { FlowSummary } from '../../../api/engine/automation';
@@ -10,7 +10,6 @@ import { matchesStatus, runsToday, sortFlows, type SortBy, type StatusFilter } f
 import { FolderTree, type FolderPick } from '../folders/FolderTree';
 import { folderTree } from '../folders/flowFolders';
 import type { FlowRun } from '../../../api/engine/automation';
-const { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } = AnimatedIcons;
 
 const STATUS = [{ value: 'all', label: 'All statuses' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }, { value: 'problems', label: 'Needs attention' }];
 const SORT = [{ value: 'updated', label: 'Recently updated' }, { value: 'last_run', label: 'Last run' }, { value: 'name', label: 'Name' }];

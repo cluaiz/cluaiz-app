@@ -1,7 +1,6 @@
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check, Sparkles, Undo2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import type { Review } from '../model/flowGraph';
-const { Check, Sparkles, Undo2 } = AnimatedIcons;
 
 /** A change applied from the chat: what it added, changed and removed, kept or undone with one click */
 export function ReviewBanner({ review, onKeep, onUndo }: { review: Review; onKeep: () => void; onUndo: () => void }) {

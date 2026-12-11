@@ -2,18 +2,28 @@
 // Each export draws exactly what `Icons.<Name>` returns: the same component, size rule and hover animation.
 // Add a name here when a feature needs one; keep it in the same group the Proxy would pick for that name.
 import {
-    ArrowLeftRightIcon, ArrowUpAZIcon, ArrowUpRightIcon, BlocksIcon, BoldIcon, CalendarDaysIcon, CameraIcon,
-    CircleAlertIcon, CircleCheckIcon, CirclePauseIcon, ClockArrowDownIcon, ClockArrowUpIcon, ClockIcon, CloudIcon,
-    CpuIcon, ExternalLinkIcon, EyeOffIcon, FilePlusIcon, FolderOpenIcon, FolderPlusIcon, GlobeIcon, HardDriveIcon,
-    Heading1Icon, Heading2Icon, HistoryIcon, ItalicIcon, KeyIcon, KeyRoundIcon, ListChecksIcon, ListOrderedIcon,
-    MapPinIcon, MinusIcon, MonitorIcon, PaletteIcon, PauseIcon, PlayIcon, PlugIcon, QuoteIcon, RefreshCwIcon,
-    SaveIcon, ScrollTextIcon, SettingsIcon, ShieldAlertIcon, ShieldCheckIcon, SparklesIcon, SquareCheckIcon,
-    StrikethroughIcon, TableIcon, TerminalIcon, TypeIcon, UnderlineIcon, UploadIcon, UserCheckIcon, ZapIcon,
+    AlignJustifyIcon, AlignLeftIcon, ArrowLeftRightIcon, ArrowUpAZIcon, ArrowUpRightIcon, BlocksIcon, BoldIcon,
+    BrainIcon, CalendarClockIcon, CalendarDaysIcon, CameraIcon, CheckIcon as AnimatedCheckIcon, CircleAlertIcon,
+    CircleCheckIcon, CirclePauseIcon, CircleXIcon, ClapperboardIcon, ClockArrowDownIcon, ClockArrowUpIcon,
+    ClockIcon, CloudIcon, CodeXmlIcon, CornerDownLeftIcon, CornerDownRightIcon, CpuIcon, ExternalLinkIcon,
+    EyeOffIcon, FileCodeIcon, FilePlusIcon, FlameIcon, FolderIcon, FolderOpenIcon, FolderPlusIcon, GhostIcon,
+    GlobeIcon, HandIcon, HardDriveIcon, Heading1Icon, Heading2Icon, HistoryIcon, HourglassIcon, InboxIcon,
+    ItalicIcon, KeyIcon, KeyRoundIcon, LayoutDashboardIcon, ListChecksIcon, ListOrderedIcon, MapIcon, MapPinIcon,
+    MicIcon, MinusIcon, MonitorIcon, MusicIcon, PaletteIcon, PauseIcon, PinIcon, PlayIcon, PlugIcon, PowerIcon,
+    QuoteIcon, RadarIcon, RadioIcon, RedoIcon, RefreshCwIcon, RepeatIcon, ReplyIcon, SaveIcon, ScrollTextIcon,
+    ServerIcon, SettingsIcon, ShieldAlertIcon, ShieldCheckIcon, ShieldIcon, SkipForwardIcon, SparklesIcon,
+    SquareCheckIcon, StrikethroughIcon, TableIcon, TelescopeIcon, TerminalIcon, TimerIcon, TriangleAlertIcon,
+    TypeIcon, UnderlineIcon, UndoIcon, UploadIcon, UserCheckIcon, VideoIcon, WandSparklesIcon, WebhookIcon,
+    WifiOffIcon, WorkflowIcon, ZapIcon,
 } from '@animateicons/react/lucide';
 import {
-    ArrowDownAZ as ArrowDownAZGlyph, ArrowDownWideNarrow as ArrowDownWideNarrowGlyph, Circle as CircleGlyph,
-    Columns3 as Columns3Glyph, FileBox as FileBoxGlyph, Heading3 as Heading3Glyph, Loader2 as Loader2Glyph,
-    Maximize2 as Maximize2Glyph, Minimize2 as Minimize2Glyph, Rows3 as Rows3Glyph, Smile as SmileGlyph,
+    ArchiveRestore as ArchiveRestoreGlyph, ArrowDownAZ as ArrowDownAZGlyph,
+    ArrowDownWideNarrow as ArrowDownWideNarrowGlyph, Braces as BracesGlyph, Circle as CircleGlyph,
+    CircleSlash as CircleSlashGlyph, Columns3 as Columns3Glyph, FileBox as FileBoxGlyph,
+    FolderInput as FolderInputGlyph, Heading3 as Heading3Glyph, Loader2 as Loader2Glyph,
+    Maximize2 as Maximize2Glyph, Minimize2 as Minimize2Glyph, OctagonX as OctagonXGlyph, PowerOff as PowerOffGlyph,
+    Rows3 as Rows3Glyph, Smile as SmileGlyph, Split as SplitGlyph, Square as SquareGlyph,
+    Variable as VariableGlyph, ZapOff as ZapOffGlyph,
 } from 'lucide-react';
 import {
     createAnimateIconsIcon, withSectionHover, wrapLucideIcon,
@@ -25,9 +35,11 @@ export { useIconHover } from '@animateicons/react';
 
 // Icons the SDK draws itself (useanimations or bespoke), exported as they are.
 export {
-    ArrowLeft, ArrowRight, ArrowUpDown, Bell, BookOpen, Box, Boxes, Calendar, Check, ChevronDown, ChevronRight,
-    ChevronUp, Clipboard, Code, Copy, Download, Edit3, Eye, FileText, FolderGit2, Image, Info, Layers, LayoutGrid,
-    Link, List, Maximize, MessageSquare, MoreHorizontal, MoreVertical, Package, Star, Trash2, Wrench,
+    Activity, Archive, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, Bell, BookOpen, Box, Boxes,
+    Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clipboard, Code, Code2, Copy, Download,
+    Edit3, Eye, FileCode, FileText, FolderGit2, GitBranch, Image, Info, Layers, LayoutGrid, Link, List, Lock,
+    Maximize, MessageSquare, MoreHorizontal, MoreVertical, Package, Pencil, RotateCcw, RotateCw, Send, Star,
+    Trash2, Wrench,
 } from './index';
 
 // Frame icons that start when the whole button or row is hovered.
@@ -39,69 +51,121 @@ export const X = withSectionHover(XFrames);
 
 // Icons from @animateicons (older Lucide names map to the animated name, as in the Proxy).
 export const AlertCircle = createAnimateIconsIcon(CircleAlertIcon);
+export const AlignJustify = createAnimateIconsIcon(AlignJustifyIcon);
+export const AlignLeft = createAnimateIconsIcon(AlignLeftIcon);
 export const ArrowLeftRight = createAnimateIconsIcon(ArrowLeftRightIcon);
 export const ArrowUpAZ = createAnimateIconsIcon(ArrowUpAZIcon);
 export const ArrowUpRight = createAnimateIconsIcon(ArrowUpRightIcon);
 export const Blocks = createAnimateIconsIcon(BlocksIcon);
 export const Bold = createAnimateIconsIcon(BoldIcon);
+export const Brain = createAnimateIconsIcon(BrainIcon);
+export const CalendarClock = createAnimateIconsIcon(CalendarClockIcon);
 export const CalendarDays = createAnimateIconsIcon(CalendarDaysIcon);
 export const Camera = createAnimateIconsIcon(CameraIcon);
 export const CheckCircle2 = createAnimateIconsIcon(CircleCheckIcon);
+export const CheckIcon = createAnimateIconsIcon(AnimatedCheckIcon);
 export const CheckSquare = createAnimateIconsIcon(SquareCheckIcon);
+export const CircleAlert = createAnimateIconsIcon(CircleAlertIcon);
 export const Clock = createAnimateIconsIcon(ClockIcon);
+export const Clock3 = createAnimateIconsIcon(ClockIcon);
 export const ClockArrowDown = createAnimateIconsIcon(ClockArrowDownIcon);
 export const ClockArrowUp = createAnimateIconsIcon(ClockArrowUpIcon);
 export const Cloud = createAnimateIconsIcon(CloudIcon);
+export const CodeXml = createAnimateIconsIcon(CodeXmlIcon);
+export const CornerDownLeft = createAnimateIconsIcon(CornerDownLeftIcon);
+export const CornerDownRight = createAnimateIconsIcon(CornerDownRightIcon);
 export const Cpu = createAnimateIconsIcon(CpuIcon);
 export const ExternalLink = createAnimateIconsIcon(ExternalLinkIcon);
 export const EyeOff = createAnimateIconsIcon(EyeOffIcon);
+export const FileCode2 = createAnimateIconsIcon(FileCodeIcon);
 export const FilePlus = createAnimateIconsIcon(FilePlusIcon);
+export const Film = createAnimateIconsIcon(ClapperboardIcon);
+export const Flame = createAnimateIconsIcon(FlameIcon);
+export const Folder = createAnimateIconsIcon(FolderIcon);
 export const FolderOpen = createAnimateIconsIcon(FolderOpenIcon);
 export const FolderPlus = createAnimateIconsIcon(FolderPlusIcon);
+export const Ghost = createAnimateIconsIcon(GhostIcon);
 export const Globe = createAnimateIconsIcon(GlobeIcon);
+export const Hand = createAnimateIconsIcon(HandIcon);
 export const HardDrive = createAnimateIconsIcon(HardDriveIcon);
 export const Heading1 = createAnimateIconsIcon(Heading1Icon);
 export const Heading2 = createAnimateIconsIcon(Heading2Icon);
 export const History = createAnimateIconsIcon(HistoryIcon);
+export const Hourglass = createAnimateIconsIcon(HourglassIcon);
+export const Inbox = createAnimateIconsIcon(InboxIcon);
 export const Italic = createAnimateIconsIcon(ItalicIcon);
 export const Key = createAnimateIconsIcon(KeyIcon);
 export const KeyRound = createAnimateIconsIcon(KeyRoundIcon);
+export const LayoutDashboard = createAnimateIconsIcon(LayoutDashboardIcon);
 export const ListChecks = createAnimateIconsIcon(ListChecksIcon);
 export const ListOrdered = createAnimateIconsIcon(ListOrderedIcon);
+export const Map = createAnimateIconsIcon(MapIcon);
 export const MapPin = createAnimateIconsIcon(MapPinIcon);
+export const Mic = createAnimateIconsIcon(MicIcon);
 export const Minus = createAnimateIconsIcon(MinusIcon);
 export const Monitor = createAnimateIconsIcon(MonitorIcon);
+export const Music = createAnimateIconsIcon(MusicIcon);
 export const Palette = createAnimateIconsIcon(PaletteIcon);
 export const Pause = createAnimateIconsIcon(PauseIcon);
 export const PauseCircle = createAnimateIconsIcon(CirclePauseIcon);
+export const Pin = createAnimateIconsIcon(PinIcon);
 export const Play = createAnimateIconsIcon(PlayIcon);
 export const Plug = createAnimateIconsIcon(PlugIcon);
+export const Power = createAnimateIconsIcon(PowerIcon);
 export const Quote = createAnimateIconsIcon(QuoteIcon);
+export const Radar = createAnimateIconsIcon(RadarIcon);
+export const Radio = createAnimateIconsIcon(RadioIcon);
+export const Redo2 = createAnimateIconsIcon(RedoIcon);
 export const RefreshCw = createAnimateIconsIcon(RefreshCwIcon);
+export const Repeat = createAnimateIconsIcon(RepeatIcon);
+export const Reply = createAnimateIconsIcon(ReplyIcon);
 export const Save = createAnimateIconsIcon(SaveIcon);
 export const ScrollText = createAnimateIconsIcon(ScrollTextIcon);
+export const Server = createAnimateIconsIcon(ServerIcon);
 export const Settings2 = createAnimateIconsIcon(SettingsIcon);
+export const Shield = createAnimateIconsIcon(ShieldIcon);
 export const ShieldAlert = createAnimateIconsIcon(ShieldAlertIcon);
 export const ShieldCheck = createAnimateIconsIcon(ShieldCheckIcon);
+export const SkipForward = createAnimateIconsIcon(SkipForwardIcon);
 export const Sparkles = createAnimateIconsIcon(SparklesIcon);
 export const Strikethrough = createAnimateIconsIcon(StrikethroughIcon);
 export const Table = createAnimateIconsIcon(TableIcon);
+export const Telescope = createAnimateIconsIcon(TelescopeIcon);
 export const Terminal = createAnimateIconsIcon(TerminalIcon);
+export const Timer = createAnimateIconsIcon(TimerIcon);
+export const TriangleAlert = createAnimateIconsIcon(TriangleAlertIcon);
 export const Type = createAnimateIconsIcon(TypeIcon);
 export const Underline = createAnimateIconsIcon(UnderlineIcon);
+export const Undo2 = createAnimateIconsIcon(UndoIcon);
 export const Upload = createAnimateIconsIcon(UploadIcon);
 export const UserCheck = createAnimateIconsIcon(UserCheckIcon);
+export const Video = createAnimateIconsIcon(VideoIcon);
+export const Wand2 = createAnimateIconsIcon(WandSparklesIcon);
+export const Webhook = createAnimateIconsIcon(WebhookIcon);
+export const WifiOff = createAnimateIconsIcon(WifiOffIcon);
+export const Workflow = createAnimateIconsIcon(WorkflowIcon);
+export const XCircle = createAnimateIconsIcon(CircleXIcon);
 export const Zap = createAnimateIconsIcon(ZapIcon);
 
 // Static Lucide icons (no animated version): size from the size token or the w-/h- class, stroke 2.
+export const ArchiveRestore = wrapLucideIcon(ArchiveRestoreGlyph);
 export const ArrowDownAZ = wrapLucideIcon(ArrowDownAZGlyph);
 export const ArrowDownWideNarrow = wrapLucideIcon(ArrowDownWideNarrowGlyph);
+export const Braces = wrapLucideIcon(BracesGlyph);
 export const Circle = wrapLucideIcon(CircleGlyph);
+export const CircleSlash = wrapLucideIcon(CircleSlashGlyph);
 export const Columns3 = wrapLucideIcon(Columns3Glyph);
 export const FileBox = wrapLucideIcon(FileBoxGlyph);
+export const FolderInput = wrapLucideIcon(FolderInputGlyph);
 export const Heading3 = wrapLucideIcon(Heading3Glyph);
 export const Loader2 = wrapLucideIcon(Loader2Glyph);
 export const Maximize2 = wrapLucideIcon(Maximize2Glyph);
 export const Minimize2 = wrapLucideIcon(Minimize2Glyph);
+export const OctagonX = wrapLucideIcon(OctagonXGlyph);
+export const PowerOff = wrapLucideIcon(PowerOffGlyph);
 export const Rows3 = wrapLucideIcon(Rows3Glyph);
 export const Smile = wrapLucideIcon(SmileGlyph);
+export const Split = wrapLucideIcon(SplitGlyph);
+export const Square = wrapLucideIcon(SquareGlyph);
+export const Variable = wrapLucideIcon(VariableGlyph);
+export const ZapOff = wrapLucideIcon(ZapOffGlyph);

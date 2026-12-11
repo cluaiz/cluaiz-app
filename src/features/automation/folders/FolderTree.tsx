@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronRight, Folder, FolderOpen, Inbox, Layers } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FolderNode } from './flowFolders';
-const { ChevronRight, Folder, FolderOpen, Inbox, Layers } = AnimatedIcons;
 
 /** `null` shows every workflow; '' shows those without a folder; a path shows that folder and its subfolders */
 export type FolderPick = string | null;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Settings2, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { parse } from 'yaml';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
@@ -11,7 +11,6 @@ import { STEP_KINDS, TRIGGER_KINDS } from '../model/kinds';
 import type { GraphNode } from '../model/flowGraph';
 import type { FlowDocument } from './useFlowDocument';
 import { kindSchema, resolveRef } from './useFlowCatalog';
-const { Settings2, X } = AnimatedIcons;
 
 type Tab = 'settings' | 'options' | 'run' | 'yaml';
 /** Flow fields drawn on the canvas or kept for applications, not in the settings form */

@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { RotateCcw } from '../../../packages/sdk/src/icons/animated/named';
 import { Card, CardContent } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { flowsApi, type FlowRun, type RunDetail } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
 import { formatDuration } from '../chat/hooks/useChatTelemetry';
 import { RunStatusBadge, when } from './RunStatusBadge';
-const { RotateCcw } = AnimatedIcons;
 
 const finished = new Set(['succeeded', 'failed', 'cancelled']);
 

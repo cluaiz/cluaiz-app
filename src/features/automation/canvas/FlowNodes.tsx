@@ -1,13 +1,12 @@
 import { memo } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { CheckCircle2, CircleSlash, Loader2, PauseCircle, Play, Plus, SkipForward, TriangleAlert, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { NODE_SIZE } from '../model/layout';
 import type { StepData, TriggerData } from '../model/flowGraph';
 import type { InsertAt } from '../model/flowDoc';
 import { sameInsert, useCanvas, type StepStatus } from './canvasContext';
-const { CheckCircle2, CircleSlash, Loader2, PauseCircle, Play, Plus, SkipForward, TriangleAlert, XCircle } = AnimatedIcons;
 
 const STATUS: Record<StepStatus, { icon: typeof Play; className: string; ring: string; label: string }> = {
     succeeded: { icon: CheckCircle2, className: 'text-green-400', ring: 'border-green-500/60', label: 'Succeeded' },

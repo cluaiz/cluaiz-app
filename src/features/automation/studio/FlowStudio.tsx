@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ArrowDown, ArrowUp, Copy, Play, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FlowProblem, FlowSummary, RunStep } from '../../../api/engine/automation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { ActionListMenu } from '../../../components/ui/context-menu/ActionListMenu';
@@ -19,7 +19,6 @@ import { StudioToolbar } from './StudioToolbar';
 import { useFlowCatalog } from './useFlowCatalog';
 import { useFlowDocument } from './useFlowDocument';
 import { useFlowRuns } from './useFlowRuns';
-const { ArrowDown, ArrowUp, Copy, Play, Trash2 } = AnimatedIcons;
 
 const EMPTY_GRAPH = { nodes: [], edges: [], pointers: new Map<string, string>() };
 const RANK: Record<string, number> = { running: 5, failed: 4, waiting: 3, cancelled: 2, succeeded: 1, skipped: 0 };

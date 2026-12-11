@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map as MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FlowProblem } from '../../../api/engine/automation';
 import { Button } from '../../../components/ui/Button';
 import { Tabs } from '../../../components/ui/Tabs';
@@ -8,7 +8,6 @@ import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
 import { when } from '../RunStatusBadge';
 import type { FlowDocument } from './useFlowDocument';
 import type { useFlowRuns } from './useFlowRuns';
-const { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map: MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } = AnimatedIcons;
 
 interface StudioToolbarProps {
     doc: FlowDocument;

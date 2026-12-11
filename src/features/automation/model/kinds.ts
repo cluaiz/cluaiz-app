@@ -1,6 +1,5 @@
-import type { IconComponent as LucideIcon } from '../../../components/animate-ui/icons';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-const { Bot, Braces, CalendarClock, CodeXml, CornerDownLeft, Cpu, FolderOpen, GitBranch, Hand, Hourglass, MessageSquare, OctagonX, Plug, Power, Radar, Radio, RefreshCw, Repeat, ShieldCheck, Split, Timer, Variable, Webhook, Workflow, Wrench, Zap, Columns3 } = AnimatedIcons;
+import type { IconComponent as LucideIcon } from '../../../../packages/sdk/src/icons/animated/named';
+import { Bot, Braces, CalendarClock, CodeXml, CornerDownLeft, Cpu, FolderOpen, GitBranch, Hand, Hourglass, MessageSquare, OctagonX, Plug, Power, Radar, Radio, RefreshCw, Repeat, ShieldCheck, Split, Timer, Variable, Webhook, Workflow, Wrench, Zap, Columns3 } from '../../../../packages/sdk/src/icons/animated/named';
 
 /** How a step kind or trigger looks on the canvas, and what a new one holds */
 export interface KindView {

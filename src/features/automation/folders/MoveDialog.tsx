@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Folder } from '../../../../packages/sdk/src/icons/animated/named';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { cleanFolder } from './flowFolders';
-const { Folder } = AnimatedIcons;
 
 /** Pick or type a folder ("Clients/Acme" makes a subfolder); empty takes the workflows out of any folder */
 export function MoveDialog({ count, folders, start, busy, onMove, onClose }: {
