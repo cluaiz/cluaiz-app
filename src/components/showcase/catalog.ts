@@ -12,16 +12,16 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
     {
         group: 'Primitives & Actions',
         items: [
-            { id: 'button', label: 'Button', path: 'src/components/ui/Button.tsx', description: '8 visual variants, 4 sizing scales, icons and states.', tag: 'Core' },
-            { id: 'badge', label: 'Badge', path: 'src/components/ui/Badge.tsx', description: 'Semantic status pills, cyber, and 8-bit chip badges.', tag: 'Core' },
-            { id: 'tag', label: 'Tag', path: 'src/components/ui/Tag.tsx', description: 'Interactive toggle and trending filter tags.' },
-            { id: 'card', label: 'Card', path: 'src/components/ui/Card.tsx', description: 'Structured surfaces with headers, bodies, and glassmorphism.' }
+            { id: 'button', label: 'Button', path: 'packages/sdk/src/ui/button/Button.tsx', description: '8 visual variants, 4 sizing scales, icons and states.', tag: 'Core' },
+            { id: 'badge', label: 'Badge', path: 'packages/sdk/src/ui/display/Badge.tsx', description: 'Semantic status pills, cyber, and 8-bit chip badges.', tag: 'Core' },
+            { id: 'tag', label: 'Tag', path: 'packages/sdk/src/ui/display/Tag.tsx', description: 'Interactive toggle and trending filter tags.' },
+            { id: 'card', label: 'Card', path: 'packages/sdk/src/layout/page/Card.tsx', description: 'Structured surfaces with headers, bodies, and glassmorphism.' }
         ]
     },
     {
         group: 'Inputs & Controls',
         items: [
-            { id: 'input', label: 'Input', path: 'src/components/ui/Input.tsx', description: 'Text input with validation error states and disabled modes.' },
+            { id: 'input', label: 'Input', path: 'packages/sdk/src/ui/input/Input.tsx', description: 'Text input with validation error states and disabled modes.' },
             { id: 'toggleswitch', label: 'ToggleSwitch', path: 'src/components/ui/ToggleSwitch.tsx', description: 'Controlled boolean switch with loading and disabled states.' },
             { id: 'elasticslider', label: 'ElasticSlider', path: 'src/components/ui/cursor/ElasticSlider.tsx', description: 'Spring physics numeric slider with boundary sigmoid stretch.' }
         ]
