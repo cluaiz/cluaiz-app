@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { createAnimateIconsIcon } from '../../../components/animate-ui/icons';
+import { createAnimateIconsIcon } from '../../../../packages/sdk/src/icons/animated/named';
 import * as NotebookIcons from '../icons';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWorkspaceStore';

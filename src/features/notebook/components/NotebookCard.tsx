@@ -15,6 +15,7 @@ import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { WorkspacePicker } from './WorkspaceParts';
 import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
 import { Button } from '../../../components/ui/Button';
+import { Input, TextArea } from '../../../../packages/sdk/src/ui';
 import { PAGE_DESCRIPTION_LIMIT, PROJECT_DESCRIPTION_LIMIT } from '../description';
 const { Star, BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = NotebookIcons;
 
@@ -400,7 +401,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                 {isEditing ? (
                     <div>
                         <div className="mb-1">
-                            <input
+                            <Input variant="bare"
                                 autoFocus={!editDescriptionFirst}
                                 type="text"
                                 value={editTitle}
@@ -414,7 +415,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             />
                         </div>
                         <div>
-                            <textarea
+                            <TextArea variant="bare"
                                 autoFocus={editDescriptionFirst}
                                 value={editDescription}
                                 onChange={(e) => setEditDescription(e.target.value)}

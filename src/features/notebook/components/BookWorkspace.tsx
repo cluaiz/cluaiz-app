@@ -3,6 +3,7 @@ import * as NotebookIcons from '../icons';
 import { Notebook, COVER_THEMES, useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { saveWorkFile } from '../../../store/notebook/workFiles';
 import { Button } from '../../../components/ui/Button';
+import { TextArea } from '../../../../packages/sdk/src/ui';
 import { NotebookIcon } from './NotebookIcon';
 import { WorkspacePicker } from './WorkspaceParts';
 import { openWorkRoute, type WorkRoute } from '../workNavigation';
@@ -37,7 +38,7 @@ function ProjectDescription({ description, onSave }: { description: string; onSa
             {isEditingDesc ? (
                 <form onSubmit={(event) => { event.preventDefault(); handleSaveDescription(); }}
                     onKeyDown={(event) => { if (event.key === 'Escape') setIsEditingDesc(false); }}>
-                    <textarea
+                    <TextArea variant="bare"
                         value={descInput}
                         onChange={(e) => setDescInput(e.target.value)}
                         aria-label="Project description"

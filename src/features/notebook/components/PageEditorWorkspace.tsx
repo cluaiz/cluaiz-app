@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import * as NotebookIcons from '../icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/Button';
+import { TextArea } from '../../../../packages/sdk/src/ui';
 import { Input } from '../../../components/ui/Input';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { BrainEditor } from '../editor/NotebookRichEditor';
@@ -36,7 +37,7 @@ const AutoResizeTextarea: React.FC<{
     }, [value]);
 
     return (
-        <textarea
+        <TextArea variant="bare"
             ref={textareaRef}
             value={value}
             onChange={(e) => onChange(e.target.value)}

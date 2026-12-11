@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
+import { TextArea } from '../../../../packages/sdk/src/ui';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
 import { type DiskEntry, errorText, extOf, isPreviewable, isTextName, readBlob, readText, writeText } from './diskApi';
@@ -82,7 +83,7 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
                     ? <article className="h-full overflow-y-auto px-3 py-2" aria-label="Note preview">
                         <MarkdownRenderer content={text} allowWorkspaceOpen={false} />
                     </article>
-                    : <textarea aria-label={readingNote ? 'Note text' : undefined} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
+                    : <TextArea variant="bare" wrapperClassName="h-full" aria-label={readingNote ? 'Note text' : undefined} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
                     onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); void save(); } }}
                     className="h-full w-full resize-none rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 font-mono text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]" />
                 : !error && (isPreviewable(entry.name) || editable)
