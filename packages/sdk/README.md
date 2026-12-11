@@ -38,6 +38,14 @@ Their required Engine groups/scopes must be declared along with `cep.call`.
 Browser hosts without a credential adapter support local storage operations;
 they do not silently execute these helpers using the App owner's connection.
 
+## Theme
+
+The theme lives in `src/theme/`: `tokens.css` (radius and text-size CSS variables) and
+`themes.ts` (the `AppTheme` names, colour tables, Settings choices and accents), exported by
+`src/theme/index.ts`. These files import nothing from the App's `src/`. For now the old App paths
+`src/styles/tokens.css` and `src/config/themes.ts` only re-import/re-export these files, so App code
+is unchanged; those old paths are removed in a later step.
+
 ## Author command
 
 The same SDK tarball includes `cluaiz-extension` and `@cluaiz/sdk/preview`.

@@ -4,7 +4,8 @@ import { persist } from 'zustand/middleware';
 export type PanelStyle = 'flat' | 'floating' | 'islands' | 'bordered';
 export type PanelShadow = 'none' | 'outside' | 'inside';
 
-export type AppTheme = 'dark' | 'oled' | 'midnight' | 'graphite' | 'light' | 'classic' | 'mint' | 'rose' | 'cyberpunk' | 'matrix' | 'pixel';
+import type { AppTheme } from '../../../packages/sdk/src/theme/themes';
+export type { AppTheme };
 export type FontFamily = string;
 
 /** Themes with a light background; every other theme is dark */
