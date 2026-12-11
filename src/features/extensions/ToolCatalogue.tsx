@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { RegistryKind } from '../../api/catalogue/tools';
 import { installTool, resumeToolInstall } from '../../api/engine/tools/lifecycle';
 import type { ToolKind } from '../../api/engine/tools/catalog';
@@ -12,7 +11,7 @@ import { setToolkitParams } from './toolkitNavigation';
 import { installStep, searchPackages, useToolInventory, useToolPackages, useToolView, type ToolPackage } from './toolPackages';
 import { useCatalogueTask } from './useCatalogueTask';
 import { CatalogueTaskStatus } from './CatalogueTaskStatus';
-const { Boxes } = AnimatedIcons;
+import { Boxes } from '../../../packages/sdk/src/icons/animated/named';
 
 const resumeInstall: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeToolInstall>>>>[1] =
   (target, id, signal, observer) => {

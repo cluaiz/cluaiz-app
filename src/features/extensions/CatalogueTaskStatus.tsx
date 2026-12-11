@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
 import type { TaskView } from '../../api/client/cepTask';
 import type { TaskReceipt } from './catalogueTaskReceipt';
-const { AlertCircle, CheckCircle2, Loader2, PauseCircle } = AnimatedIcons;
+import { AlertCircle, CheckCircle2, Loader2, PauseCircle } from '../../../packages/sdk/src/icons/animated/named';
 
 interface Props {
   scope: string; receipt: TaskReceipt | null; task?: TaskView; result?: unknown;

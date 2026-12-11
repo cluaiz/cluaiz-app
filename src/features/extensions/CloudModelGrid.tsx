@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import { documentedProviderModel, type CloudModel, type CloudModelKind, type CloudProvider } from '../../api/catalogue/providers';
 import { providersApi, type ModelProvider, type ProviderModelRecord } from '../../api/engine/providers';
@@ -18,7 +17,7 @@ import { ModelCardFrame } from './ModelSliderCard';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { ProviderLogo } from './ProviderLogo';
 import { KIND_LABELS, SORTS, bareModel, capabilities, compareModels, dollars, tokens, useCloudFilter, type CloudSort } from './cloudModelView';
-const { CheckCircle2, Loader2, MessageSquare, Plug, Plus } = AnimatedIcons;
+import { CheckCircle2, Loader2, MessageSquare, Plug, Plus } from '../../../packages/sdk/src/icons/animated/named';
 
 export function modelRecord({ id: _id, context, kind, ...metadata }: CloudModel): ProviderModelRecord {
     return { context, kind: kind === 'unknown' || kind === 'realtime' ? undefined : kind, metadata };

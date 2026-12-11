@@ -1,5 +1,4 @@
 import { showPage } from '../../store/ui/useLayoutStore';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import type { PublicModel } from '../../api/catalogue/models';
 import { modelsApi } from '../../api/engine/models/models.api';
@@ -11,7 +10,7 @@ import { catalogueImage, groupInstalled } from './catalogueView';
 import { AccordionGroup, AccordionItem } from '../../components/ui/Accordion';
 import { useFolds } from './DirectoryRow';
 import { useModelCatalogueStore } from './modelCatalogueStore';
-const { MessageSquare, Sparkles } = AnimatedIcons;
+import { MessageSquare, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
 
 const OTHER = 'Other models';
 

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Input } from '../../components/ui/Input';
 import { MultiLevelDropdown } from '../../components/ui/dropdown';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
@@ -12,7 +11,7 @@ import { ProviderLogo } from './ProviderLogo';
 import { ListingTabs } from './ModelListingTabs';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { useCloudDirectory } from './useCloudDirectory';
-const { Loader2, Plus, Search } = AnimatedIcons;
+import { Loader2, Plus, Search } from '../../../packages/sdk/src/icons/animated/named';
 
 /**
  * Sidebar of Toolkit → AI Models → Cloud: Browse (supported providers) or Installed (connected ones),

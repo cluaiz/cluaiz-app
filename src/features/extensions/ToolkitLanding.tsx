@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { CatalogueCard, CatalogueLogo, CatalogueSearch } from './CatalogueUI';
 import { useToolkitSummary } from './useToolkitSummary';
 import { openExtensionWorkspace } from '../../extensions/navigation';
-const { ArrowRight, Boxes, Blocks, Cpu, RefreshCw, Sparkles, Zap, CheckCircle2, AlertCircle, LayoutGrid } = AnimatedIcons;
+import { ArrowRight, Boxes, Blocks, Cpu, RefreshCw, Sparkles, Zap, CheckCircle2, AlertCircle, LayoutGrid } from '../../../packages/sdk/src/icons/animated/named';
 
 export interface ToolkitLandingProps {
   onSelectSection(section: 'models' | 'tools' | 'extensions' | 'components', filterParams?: { kind?: string }): void;

@@ -1,13 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useTransform, type MotionValue, useMotionValue } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { PublicModel, PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { Badge } from '../../components/ui/Badge';
 import { CatalogueLogo, CatalogueTags } from './CatalogueUI';
 import { cleanModelDescription, extractFamilyCapabilities, isModelInstalled } from './catalogueView';
 import { ModelSliderCard } from './ModelSliderCard';
-const { Boxes } = AnimatedIcons;
+import { Boxes } from '../../../packages/sdk/src/icons/animated/named';
 
 // -----------------------------------------------------------------------------
 // EXACT 1:1 SCRUBBER CODE FROM cluaiz.com (RESPONSIVE DOT SCALING)

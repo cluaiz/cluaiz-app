@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import type { ToolCatalogEntry } from '../../api/engine/tools/catalog';
 import { clearToolCache, listToolCache } from '../../api/engine/tools/cache';
 import { removeTool } from '../../api/engine/tools/lifecycle';
@@ -15,7 +14,7 @@ import { toast } from '../../components/ui/toast';
 import { ToolPermissionsPanel } from '../settings/ToolPermissionsPanel';
 import { SECURITY_POLICY_OPTIONS } from '../settings/toolModes';
 import { formatBytes } from '../../utils/formatBytes';
-const { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck, X } = AnimatedIcons;
+import { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck, X } from '../../../packages/sdk/src/icons/animated/named';
 
 export type ManageTab = 'access' | 'keys' | 'advanced';
 

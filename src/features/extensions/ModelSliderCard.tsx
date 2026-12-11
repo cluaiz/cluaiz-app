@@ -1,12 +1,11 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { packagesUnknown, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { CatalogueLogo } from './CatalogueUI';
 import { cleanModelDescription, isModelInstalled } from './catalogueView';
 import { Card } from '../../components/ui/Card';
 import { useRepoDownload, useRepoPaused, type ModelDownload } from './modelDownloadStore';
-const { CheckCircle2, Circle, Download } = AnimatedIcons;
+import { CheckCircle2, Circle, Download } from '../../../packages/sdk/src/icons/animated/named';
 
 export interface ModelCardFrameProps {
   logo: React.ReactNode;

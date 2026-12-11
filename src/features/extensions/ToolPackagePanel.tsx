@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { IconComponent as LucideIcon } from '../../components/animate-ui/icons';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
 import { toolCatalogue, type RegistryKind } from '../../api/catalogue/tools';
 import { setToolSettings } from '../../api/engine/tools/settings';
 import { decideApproval } from '../../api/engine/permission/approvals';
@@ -23,7 +22,7 @@ import { DownloadingButton } from './ModelPackagePanel';
 import { HeroLogo } from './ProviderLogo';
 import { INSTALL_STEPS, useToolInventory, type ToolPackage } from './toolPackages';
 import { useCatalogue } from './useCatalogue';
-const { Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal } = AnimatedIcons;
+import { Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal } from '../../../packages/sdk/src/icons/animated/named';
 
 function PackageReadme({ item }: { item: ToolPackage }) {
     const tool = item.tool;

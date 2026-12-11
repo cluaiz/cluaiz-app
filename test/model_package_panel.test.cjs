@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./cepHarness.cjs');
-const { animatedIcons } = require('./helpers/animated_icons_stub.cjs');
+const { namedIcons } = require('./helpers/animated_icons_stub.cjs');
 const api = load('src/api/catalogue/models.ts', { './public': {} });
 const view = load('src/features/extensions/catalogueView.ts', { '../../api/catalogue/models': api }, { URL });
 const jsx = (type, props) => ({ type, props });
@@ -11,7 +11,7 @@ const shared = {
   react: { useState: initial => [initial, () => {}], useCallback: fn => fn },
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'lucide-react': lucide,
-  '../../components/animate-ui/icons': animatedIcons(lucide),
+  '../../../packages/sdk/src/icons/animated/named':namedIcons(lucide),
   '../../components/HoldButton/HoldButton': { HoldButton: 'HoldButton' },
   '../../components/HoldButton/dangerHold': { DANGER_HOLD: {} },
   './modelDownloadStore': { useModelDownloadStore: select => select({ download: running, paused }), useRepoDownload: () => null, useRepoPaused: repo => Object.keys(paused).some(key => key.startsWith(repo + ':')) ? Object.values(paused)[0] : undefined },

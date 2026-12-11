@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CloudModelsTab } from './CloudModelsTab';
 import { InstalledFamilies } from './InstalledFamilies';
 import { ToolSidebarDirectory } from './ToolSidebarDirectory';
@@ -22,7 +21,7 @@ import { catalogueImage, catalogueModelFor } from './catalogueView';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { ListingTabs, PlaceTab } from './ModelListingTabs';
 import { MultiLevelDropdown, type MultiLevelCategory } from '../../components/ui/dropdown';
-const { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive } = AnimatedIcons;
+import { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive } from '../../../packages/sdk/src/icons/animated/named';
 
 interface NavItem {
   id: ToolkitSectionId;

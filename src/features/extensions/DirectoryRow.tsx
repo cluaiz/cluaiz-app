@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-const { CheckCircle2, Download, Loader2 } = AnimatedIcons;
+import { CheckCircle2, Download, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 interface DirectoryRowProps {
     title: string;

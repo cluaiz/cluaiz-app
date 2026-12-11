@@ -1,12 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { IconComponent as LucideIcon } from '../../components/animate-ui/icons';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { catalogueImage, cleanModelDescription } from './catalogueView';
-const { ArrowUpDown, ArrowUpRight, Box, Check, Search, X } = AnimatedIcons;
+import { ArrowUpDown, ArrowUpRight, Box, Check, Search, X } from '../../../packages/sdk/src/icons/animated/named';
 
 export function LogoBox({ large = false, children }: { large?: boolean; children: ReactNode }) {
   return <div className={`shrink-0 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] ${large ? 'w-14 h-14' : 'w-10 h-10'}`}>

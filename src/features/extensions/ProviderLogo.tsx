@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 
 import { providerLogo } from '../../api/catalogue/providers';
 import { CatalogueHeroImage, LogoBox } from './CatalogueUI';
-const { Cloud } = AnimatedIcons;
+import { Cloud } from '../../../packages/sdk/src/icons/animated/named';
 
 /** Logo colour kind per logo URL, read once per session: one colour (drawn in the theme's text colour) or its own colours. */
 const kinds = new Map<string, Promise<boolean>>();

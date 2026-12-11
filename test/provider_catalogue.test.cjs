@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {load}=require('./cepHarness.cjs');
-const {animatedIcons}=require('./helpers/animated_icons_stub.cjs');
+const {namedIcons}=require('./helpers/animated_icons_stub.cjs');
 const supported=require('../src/api/catalogue/supportedProviders.json');
 const plain=value=>JSON.parse(JSON.stringify(value));
 const {keepProviders,parseProviders}=load('src/api/catalogue/providers.ts',{
@@ -64,7 +64,7 @@ test('a saved list from before the filter is refused, so it is read again',()=>{
 });
 
 test('the Cloud filters pick models by type, capability and status, and deprecated models sort last',()=>{
-  const view=load('src/features/extensions/cloudModelView.ts',{zustand:{create:()=>()=>({})},'lucide-react':{},'../../components/animate-ui/icons':animatedIcons(),'../../components/ui/dropdown':{},'./toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){}},'./useToolkitUrl':{useToolkitUrl(){}}});
+  const view=load('src/features/extensions/cloudModelView.ts',{zustand:{create:()=>()=>({})},'lucide-react':{},'../../../packages/sdk/src/icons/animated/named':namedIcons(),'../../components/ui/dropdown':{},'./toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){}},'./useToolkitUrl':{useToolkitUrl(){}}});
   const base={inputs:[],tools:false,reasoning:false,openWeights:false,status:'',released:''};
   const chatTools={...base,id:'a',kind:'chat',tools:true,inputs:['text','image'],released:'2026-01-01'};
   const old={...base,id:'b',kind:'chat',tools:true,status:'deprecated',released:'2026-09-01'};
@@ -80,7 +80,7 @@ test('the Cloud filters pick models by type, capability and status, and deprecat
 });
 
 test('a provider page offers only the types and capabilities its models have',()=>{
-  const view=load('src/features/extensions/cloudModelView.ts',{zustand:{create:()=>()=>({})},'lucide-react':{},'../../components/animate-ui/icons':animatedIcons(),'../../components/ui/dropdown':{},'./toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){}},'./useToolkitUrl':{useToolkitUrl(){}}});
+  const view=load('src/features/extensions/cloudModelView.ts',{zustand:{create:()=>()=>({})},'lucide-react':{},'../../../packages/sdk/src/icons/animated/named':namedIcons(),'../../components/ui/dropdown':{},'./toolkitNavigation':{toolkitParam:()=>'',setToolkitParams(){}},'./useToolkitUrl':{useToolkitUrl(){}}});
   const base={inputs:[],tools:false,reasoning:false,openWeights:false,status:'',released:''};
   const filter=view.useCloudFilter(undefined,[{...base,id:'a',kind:'chat',tools:true},{...base,id:'b',kind:'stt'}]);
   assert.deepEqual(plain(filter.categories.map(c=>[c.id,c.options.map(o=>o.value)])),[['kind',['','chat','stt']],['traits',['Tools']]]);

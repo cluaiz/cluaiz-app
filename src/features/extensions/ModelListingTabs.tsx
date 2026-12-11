@@ -1,8 +1,7 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Tabs } from '../../components/ui/Tabs';
 import type { ModelListing } from './modelCatalogueStore';
-const { Boxes, Sparkles } = AnimatedIcons;
+import { Boxes, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
 
 /** One of the two segments at the top of the models sidebar */
 export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; active: boolean; onClick: () => void }) {

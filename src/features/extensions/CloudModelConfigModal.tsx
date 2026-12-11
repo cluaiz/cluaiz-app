@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import {
   type CloudProviderId,
   CLOUD_PROVIDERS,
@@ -8,7 +7,7 @@ import {
 } from '../../store/cloud/useCloudProviderStore';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-const { X, Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } = AnimatedIcons;
+import { X, Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } from '../../../packages/sdk/src/icons/animated/named';
 
 interface CloudModelConfigModalProps {
   providerId: CloudProviderId | null;

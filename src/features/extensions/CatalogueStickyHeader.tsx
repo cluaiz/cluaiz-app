@@ -1,7 +1,6 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Input } from '../../components/ui/Input';
-const { Search, X } = AnimatedIcons;
+import { Search, X } from '../../../packages/sdk/src/icons/animated/named';
 
 export interface CatalogueStickyHeaderProps {
   title: string;

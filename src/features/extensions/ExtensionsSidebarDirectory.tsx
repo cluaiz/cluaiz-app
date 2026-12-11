@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { Input } from '../../components/ui/Input';
 import { workspaceExtensions } from '../../extensions/bundled';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { DirectoryRow } from './DirectoryRow';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
-const { Blocks, Search } = AnimatedIcons;
+import { Blocks, Search } from '../../../packages/sdk/src/icons/animated/named';
 
 /**
  * Sidebar of Toolkit → App Extensions, as the other sections' sidebars: search and the extensions

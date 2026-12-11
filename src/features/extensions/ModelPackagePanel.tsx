@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { IconComponent as LucideIcon } from '../../components/animate-ui/icons';
-import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
 import { isCompanion, modelInstallReference, modelReadme, packagesUnknown, variantTag, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { HoldButton } from '../../components/HoldButton/HoldButton';
@@ -14,7 +13,7 @@ import { chooseModelVariant, installedModelForVariant } from './catalogueView';
 import type { CachedHardwareProfile } from './hardwareRecommendation';
 import { useCatalogue } from './useCatalogue';
 import { useModelDownloadStore } from './modelDownloadStore';
-const { CalendarDays, Check, CheckCircle2, Copy, Download, FileText, Layers, Loader2, Pause, Play, ScrollText, Terminal, Trash2, X } = AnimatedIcons;
+import { CalendarDays, Check, CheckCircle2, Copy, Download, FileText, Layers, Loader2, Pause, Play, ScrollText, Terminal, Trash2, X } from '../../../packages/sdk/src/icons/animated/named';
 
 interface Props {
   model: PublicModel;
