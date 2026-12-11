@@ -1015,3 +1015,26 @@
   --text-px-16: 16px;
   --text-px-17: calc(17px * var(--text-scale, 1));
 }
+
+/* Button variant="bare" (packages/sdk/src/ui/button/Button.tsx). No .ui-btn class, so none of its colour,
+   height, padding, font or tracking rules (several use !important) apply; callers style it with plain
+   classes. Only the focus ring, the disabled look and the native button reset stay. */
+.ui-btn-bare {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.ui-btn-bare:focus-visible {
+  outline: var(--focus-ring-w) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-w);
+}
+.ui-btn-bare:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

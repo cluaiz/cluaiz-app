@@ -260,3 +260,12 @@ export function MyChat() {
 A new token goes into `src/theme/tokens.css` with a comment that says where its default comes from,
 and into the table above. A token is never renamed in one place only: every component and this file
 change in the same commit.
+
+## Button variant="bare"
+
+`<Button variant="bare">` renders only the class `ui-btn-bare` (tokens.css): a native button reset plus the
+focus ring (`--focus-ring-w`, `--focus-ring-color`) and the disabled look. `size` is ignored. Use it when a
+caller styles a custom button itself; the other variants sit on `.ui-btn` in `src/styles/components.css`,
+whose colour rules use `!important` (so callers needed `!` classes to change them). Their look is unchanged.
+Note: `.ui-btn:focus-visible` there sets `ring:`, which is not a CSS property, so the old variants show no
+focus ring of their own beyond the browser default.
