@@ -12,6 +12,7 @@ export * from './select';
 export * from './overlay/Dialog';
 export * from './overlay/ConfirmationModal';
 export * from './display/TypingDots';
+export * from './spinner/Spinner';
 export * from './feedback/toast';
 export * from './feedback/toast/SwipeToast';
 export { default as SwipeToast } from './feedback/toast/SwipeToast';
