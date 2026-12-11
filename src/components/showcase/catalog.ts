@@ -22,7 +22,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         group: 'Inputs & Controls',
         items: [
             { id: 'input', label: 'Input', path: 'packages/sdk/src/ui/input/Input.tsx', description: 'Text input with validation error states and disabled modes.' },
-            { id: 'toggleswitch', label: 'ToggleSwitch', path: 'src/components/ui/ToggleSwitch.tsx', description: 'Controlled boolean switch with loading and disabled states.' },
+            { id: 'toggleswitch', label: 'ToggleSwitch', path: 'packages/sdk/src/ui/choice/ToggleSwitch.tsx', description: 'Controlled boolean switch with loading and disabled states.' },
             { id: 'elasticslider', label: 'ElasticSlider', path: 'src/components/ui/cursor/ElasticSlider.tsx', description: 'Spring physics numeric slider with boundary sigmoid stretch.' }
         ]
     },
@@ -58,7 +58,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         group: 'Feedback & Timeline',
         items: [
             { id: 'toast', label: 'Toast Notifications', path: 'src/components/ui/toast/ToastContainer.tsx', description: 'Stackable notification toasts with timers and action buttons.' },
-            { id: 'alertbanner', label: 'AlertBanner', path: 'src/components/ui/AlertBanner.tsx', description: 'Info, warning, success, and error notification banners.' },
+            { id: 'alertbanner', label: 'AlertBanner', path: 'packages/sdk/src/ui/feedback/AlertBanner.tsx', description: 'Info, warning, success, and error notification banners.' },
             { id: 'contextchip', label: 'ContextChip', path: 'src/components/ui/ContextChip.tsx', description: 'Removable draggable file, folder, and skill context chip.' },
             { id: 'datedivider', label: 'DateDivider', path: 'src/components/ui/DateDivider.tsx', description: 'Chat stream calendar timeline divider.' }
         ]
