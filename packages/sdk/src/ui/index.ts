@@ -29,6 +29,7 @@ export * from './overlay/context-menu/LottieEmoji';
 export * from './slider/WakeSlider';
 export { default as WakeSlider } from './slider/WakeSlider';
 export * from './slider/ElasticSlider';
+export * from './slider/RangeSlider';
 export * from './markdown';
 export * from './hover-card';
 export * from './segmented-control/SegmentedControl';

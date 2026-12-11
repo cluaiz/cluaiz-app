@@ -1079,6 +1079,27 @@
   }
 }
 
+/* RangeSlider (packages/sdk/src/ui/slider/RangeSlider.tsx). A native range input; the browser draws the
+   thumb and track, coloured by accent-color from --ui-range-accent (the accentColor prop) or the theme
+   accent. Kept in @layer components so Tailwind utilities on the same input win. */
+@layer components {
+  .ui-range {
+    display: block;
+    width: 100%;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--ui-range-accent, var(--accent-color));
+  }
+  .ui-range:focus-visible {
+    outline: var(--focus-ring-w) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-w);
+  }
+  .ui-range:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
 /* SegmentedControl (packages/sdk/src/ui/segmented-control/SegmentedControl.tsx). Copied from the App's
    GGUF / ONNX switch in src/features/settings/InferenceSettings.tsx: track `flex gap-2 p-1 rounded-xl
    border bg-[var(--bg-secondary)]/80`, item `px-4 py-1.5 rounded-lg text-xs font-bold`, active item

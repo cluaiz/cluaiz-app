@@ -289,6 +289,14 @@ The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--ico
 icon size needs no `!` classes. Without `iconSize` the variable is unset and the look is unchanged.
 `size="xs"` is 28px (`--control-h-xs`, the old `w-7 h-7` close buttons) with the `--icon-sm` icon.
 
+## RangeSlider
+
+`<RangeSlider>` is a native `<input type="range">` with the class `ui-range` (tokens.css): full width,
+`accent-color` from `--ui-range-accent` or `--accent-color`, the focus ring and the disabled look. The
+`accentColor` prop sets `--ui-range-accent` (for example the blue and purple booster sliders in
+EngineSettings). Native, so keyboard steps and the slider role come from the browser. `ElasticSlider` and
+`WakeSlider` are unchanged.
+
 ## Select in forms
 
 `Select` takes `value` (controlled) or `defaultValue` (uncontrolled; it keeps its own state). With `name`
