@@ -15,3 +15,4 @@ export * from './feedback/toast/SwipeToast';
 export { default as SwipeToast } from './feedback/toast/SwipeToast';
 export * from './content/Accordion';
 export * from './form/SchemaForm';
+export * from './display/DateDivider';

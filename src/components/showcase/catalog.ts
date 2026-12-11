@@ -60,7 +60,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
             { id: 'toast', label: 'Toast Notifications', path: 'packages/sdk/src/ui/feedback/toast/ToastContainer.tsx', description: 'Stackable notification toasts with timers and action buttons.' },
             { id: 'alertbanner', label: 'AlertBanner', path: 'packages/sdk/src/ui/feedback/AlertBanner.tsx', description: 'Info, warning, success, and error notification banners.' },
             { id: 'contextchip', label: 'ContextChip', path: 'src/components/ui/ContextChip.tsx', description: 'Removable draggable file, folder, and skill context chip.' },
-            { id: 'datedivider', label: 'DateDivider', path: 'src/components/ui/DateDivider.tsx', description: 'Chat stream calendar timeline divider.' }
+            { id: 'datedivider', label: 'DateDivider', path: 'packages/sdk/src/ui/display/DateDivider.tsx', description: 'Chat stream calendar timeline divider.' }
         ]
     },
     {

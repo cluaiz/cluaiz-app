@@ -1,3 +1,4 @@
 export * from './page/Card';
 export * from './tabs/Tabs';
 export * from './panel/ResizableDivider';
+export * from './tabs/AttachedTab';
