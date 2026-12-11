@@ -6,6 +6,7 @@ import { systemApi, storageApi } from '../../api';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { PortConfirmModal } from '../../components/ui/modal/PortConfirmModal';
 import { toast } from '../../components/ui/toast';
+import { Button } from '../../../packages/sdk/src/ui';
 import { DesktopBackgroundSetting } from './DesktopBackgroundSetting';
 
 export function GeneralSettings() {
@@ -335,18 +336,19 @@ export function GeneralSettings() {
                             ↳ {storageUsage} used ({fileCount} files)
                         </span>
                     </div>
-                    <button
+                    <Button
                         type="button"
+                        variant="outline"
                         onClick={handleCleanStorage}
                         disabled={isCleaning}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                        className={`!h-auto !py-2 !rounded-xl !tracking-normal ${
                             cleanSuccess
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/20 hover:border-red-500/40'
-                        } disabled:opacity-50 cursor-pointer`}
+                                ? '!bg-emerald-500/20 !text-emerald-400 !border-emerald-500/30'
+                                : '!bg-red-500/15 hover:!bg-red-500/25 !text-red-400 !border-red-500/20 hover:!border-red-500/40'
+                        }`}
                     >
                         {isCleaning ? 'Cleaning...' : cleanSuccess ? 'Cleaned!' : 'Clean Now'}
-                    </button>
+                    </Button>
                 </div>
             </SettingSection>
 

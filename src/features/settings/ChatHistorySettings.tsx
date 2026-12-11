@@ -10,6 +10,7 @@ import type { ChatMemorySettings } from '../../api/engine/chat-memory';
 import { useSavedChatMemory } from './useSavedChatMemory';
 import { deleteSessionBatch } from '../../store/chat/deletion';
 import { toast } from '../../components/ui/toast';
+import { Button } from '../../../packages/sdk/src/ui';
 import { errorMessage } from '../../api/client/errors';
 const { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Pin, RotateCcw, Trash2, Layers } = AnimatedIcons;
 
@@ -262,15 +263,17 @@ export function ChatHistorySettings() {
                                                 {formatBytes(record.bytes)} · {record.tokens.toLocaleString()} tokens · {record.positions.toLocaleString()} positions · Last used {lastUsedDate}
                                             </div>
                                         </div>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="outline"
+                                            size="sm"
                                             data-testid={`saved-kv-delete-${record.session_id}`}
                                             disabled={memoryBusy || Boolean(memoryError)}
                                             onClick={() => deleteSingleCache(record.session_id, record.model, record.bytes)}
-                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-px-11 font-medium text-destructive hover:bg-destructive/20 disabled:opacity-50"
+                                            className="shrink-0 !h-auto !rounded-md !border-destructive/30 !bg-destructive/10 !px-2.5 !py-1 !text-px-11 !font-medium !tracking-normal !text-destructive hover:!bg-destructive/20"
                                         >
                                             Remove Cache
-                                        </button>
+                                        </Button>
                                     </div>
                                 );
                             })}

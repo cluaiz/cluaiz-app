@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
+import { Input } from '../../../packages/sdk/src/ui';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice, TtsCapabilities } from '../../api/engine/audio/audio.types';
 import { settingsForTtsModel } from '../../services/audio/ttsSettings';
@@ -241,9 +242,10 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
             {capabilities?.voice_mode === 'reference_source' && (
                 <label className="block text-xs text-[var(--text-secondary)]">
                     Reference audio file path or URL (clear speech from the speaker you want)
-                    <input aria-label="Speaker reference audio" value={referenceSource}
+                    <Input aria-label="Speaker reference audio" value={referenceSource}
                         placeholder="Optional: audio file path or https:// URL"
-                        className="mt-1 w-full rounded border border-[var(--border-color)] bg-[var(--bg-primary)] p-2"
+                        wrapperClassName="mt-1"
+                        className="!h-auto !rounded !bg-[var(--bg-primary)] !p-2"
                         onChange={event => {
                             const source = event.target.value;
                             setReferenceSource(source);
