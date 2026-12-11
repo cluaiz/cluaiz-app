@@ -3,6 +3,7 @@ import { SettingSection, SettingItem, SettingSlider } from './SharedComponents';
 import { useInferenceStore } from '../../api/engine/inference';
 import type { GgufSamplers } from '../../api/engine/inference';
 import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
+import { SegmentedControl } from '../../../packages/sdk/src/ui';
 const { Check, Loader2, AlertCircle } = AnimatedIcons;
 
 export function InferenceSettings() {
@@ -32,30 +33,12 @@ export function InferenceSettings() {
         <div className="space-y-8 select-none">
             {/* Sub-tabs header & Auto-save Status */}
             <div className="flex items-center justify-between">
-                <div className="flex gap-2 p-1 bg-[var(--bg-secondary)]/80 border border-[var(--border-color)] rounded-xl w-fit">
-                    <button
-                        type="button"
-                        onClick={() => setActiveSubTab('gguf')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                            activeSubTab === 'gguf'
-                                ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
-                    >
-                        GGUF Schemas
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setActiveSubTab('onnx')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                            activeSubTab === 'onnx'
-                                ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
-                    >
-                        ONNX Schemas
-                    </button>
-                </div>
+                <SegmentedControl
+                    aria-label="Model format"
+                    value={activeSubTab}
+                    onChange={(next) => setActiveSubTab(next as 'gguf' | 'onnx')}
+                    options={[{ value: 'gguf', label: 'GGUF Schemas' }, { value: 'onnx', label: 'ONNX Schemas' }]}
+                />
 
                 <div className="flex items-center gap-2 text-xs font-medium">
                     {isSaving && (
