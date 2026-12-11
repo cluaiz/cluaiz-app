@@ -22,6 +22,10 @@ interface CoordsState {
 
 export function Tooltip({ children, title, subtitle, disabled = false, position = 'top', className = '' }: TooltipProps) {
     const [isVisible, setIsVisible] = useState(false);
+    // The portal target (document.body) exists only in the browser. Server
+    // renders and the first client render skip the portal; it mounts after hydration.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => { setMounted(true); }, []);
     const zoom = useZoom();
     const triggerRef = useRef<HTMLElement>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
@@ -130,7 +134,7 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
             {children}
 
             {/* Tooltip Portal */}
-            {!disabled && createPortal(
+            {!disabled && mounted && createPortal(
                 <AnimatePresence>
                     {isVisible && (
                         <motion.div
