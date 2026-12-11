@@ -4,6 +4,7 @@ import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { modelsApi } from '../../api/engine/models/models.api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '../../components/ui/toast';
+import { Button } from '../../../packages/sdk/src/ui';
 const { Loader2, Play } = AnimatedIcons;
 
 interface ModelInfoCardProps {
@@ -107,7 +108,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
 
                 <div className="flex items-center gap-2 shrink-0">
                     {canLoad && (
-                        <button
+                        <Button variant="bare"
                             type="button"
                             disabled={loadingModel}
                             onClick={(e) => {
@@ -118,9 +119,9 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
                         >
                             {loadingModel ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />}
                             <span>{loadingModel ? (loadPercent !== undefined ? `Loading ${loadPercent}%` : 'Loading…') : 'Load Model'}</span>
-                        </button>
+                        </Button>
                     )}
-                    <button
+                    <Button variant="bare"
                         type="button"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -129,7 +130,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
                         className="flex items-center gap-1.5 px-3 py-1 bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 border border-[var(--accent-color)]/30 rounded-lg text-xs font-semibold text-[var(--accent-color)] transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
                     >
                         <span>🔍 Inspect Files & Header</span>
-                    </button>
+                    </Button>
                 </div>
             </div>
             {(loadingModel || loadMessage) && canLoad && (
