@@ -1,6 +1,5 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
-const { Loader2 } = AnimatedIcons;
+import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 interface EditorLoadingSkeletonProps {
     fileName?: string;

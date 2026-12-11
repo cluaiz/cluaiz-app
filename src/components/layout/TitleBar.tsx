@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isTauri } from '../../core/tauri-api';
 import { minimizeWindow, toggleMaximizeWindow, closeWindow } from '../../core/tauri-api';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Copy, Minus, MoreVertical, Square, X } from '../../../packages/sdk/src/icons/animated/named';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -9,7 +9,6 @@ import { CluaizLogo } from '../ui/CluaizLogo';
 import { isMobileDevice } from '../../core/viewport';
 import { usePanelStyle } from '../../core/panelStyle';
 import { SidebarToggleIcon } from './SidebarToggleIcon';
-const { Minus, Square, X, MoreVertical, Copy } = AnimatedIcons;
 
 export function TitleBar() {
     const [inTauri, setInTauri] = useState(false);

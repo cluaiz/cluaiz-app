@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Icons, useSectionHover } from '../animate-ui/icons';
+import { LayoutDashboard, Store as StoreIcon, useSectionHover } from '../../../packages/sdk/src/icons/animated/named';
 
 export const APP_DESTINATIONS = [
-    { view: 'app-store', label: 'App Store', icon: Icons.Store },
-    { view: 'app-studio', label: 'App Studio', icon: Icons.LayoutDashboard },
+    { view: 'app-store', label: 'App Store', icon: StoreIcon },
+    { view: 'app-studio', label: 'App Studio', icon: LayoutDashboard },
 ] as const;
 
 const dotCoordinates = [6, 12, 18];

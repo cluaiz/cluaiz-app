@@ -1,7 +1,6 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Code, Eye, FileImage, Loader2, RotateCcw, ZoomIn, ZoomOut } from '../../../packages/sdk/src/icons/animated/named';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
-const { ZoomIn, ZoomOut, RotateCcw, Code, Eye, FileImage, Loader2 } = AnimatedIcons;
 
 interface ImagePreviewProps {
     filePath: string;

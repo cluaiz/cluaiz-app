@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { ExternalLink, FileText, Loader2, Maximize2, Minimize2 } from '../../../packages/sdk/src/icons/animated/named';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
-const { ExternalLink, FileText, Maximize2, Minimize2, Loader2 } = AnimatedIcons;
 
 interface PdfPreviewProps {
     filePath: string;

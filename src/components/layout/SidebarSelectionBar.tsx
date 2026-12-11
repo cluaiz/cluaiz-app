@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icons } from '../animate-ui/icons';
+import { Archive, Trash2, X } from '../../../packages/sdk/src/icons/animated/named';
 import type { SidebarChatItem } from './sidebarChatGrouping';
 
 interface SidebarSelectionBarProps {
@@ -36,7 +36,7 @@ export const SidebarSelectionBar: React.FC<SidebarSelectionBarProps> = ({
                     onClick={onExit}
                     className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                    <Icons.X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" />
                 </button>
             </div>
         </div>
@@ -45,14 +45,14 @@ export const SidebarSelectionBar: React.FC<SidebarSelectionBarProps> = ({
                 onClick={onArchiveSelected}
                 className="flex items-center justify-center gap-2 py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-px-11 font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
             >
-                <Icons.Archive className="w-3.5 h-3.5" />
+                <Archive className="w-3.5 h-3.5" />
                 ARCHIVE
             </button>
             <button
                 onClick={onDeleteSelected}
                 className="flex items-center justify-center gap-2 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-px-11 font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
             >
-                <Icons.Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" />
                 DELETE
             </button>
         </div>

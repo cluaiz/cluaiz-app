@@ -20,6 +20,9 @@ import {
     SunMoonIcon, TableIcon, TabletIcon, TelescopeIcon, TerminalIcon, TimerIcon, TriangleAlertIcon, TypeIcon,
     UnderlineIcon, UndoIcon, UploadIcon, UserCheckIcon, UsersIcon, VideoIcon, Volume2Icon, VolumeXIcon,
     WandSparklesIcon, WebhookIcon, WifiOffIcon, WorkflowIcon, WrapTextIcon, ZapIcon, ZoomInIcon, ZoomOutIcon,
+    AudioLinesIcon, BellOffIcon, CatIcon, CheckCheckIcon, CoffeeIcon, FileImageIcon, FlagIcon, FolderXIcon,
+    HashIcon, LightbulbIcon, MicOffIcon, PanelLeftCloseIcon, PanelLeftOpenIcon, PhoneIcon, PlaneIcon, StarOffIcon,
+    StoreIcon, TagIcon, UserIcon,
 } from '@animateicons/react/lucide';
 import {
     ArchiveRestore as ArchiveRestoreGlyph, ArrowDownAZ as ArrowDownAZGlyph,
@@ -33,6 +36,7 @@ import {
     FolderUp as FolderUpGlyph, GripHorizontal as GripHorizontalGlyph, Link2 as Link2Glyph,
     PlayCircle as PlayCircleGlyph, Rows2 as Rows2Glyph, BrainCircuit as BrainCircuitGlyph,
     ServerOff as ServerOffGlyph, Dna as DnaGlyph, PanelRight as PanelRightGlyph, ALargeSmall as ALargeSmallGlyph,
+    Binary as BinaryGlyph, Edit2 as Edit2Glyph, MessageCircleWarning as MessageCircleWarningGlyph,
 } from 'lucide-react';
 import {
     createAnimateIconsIcon, withSectionHover, wrapLucideIcon,
@@ -42,6 +46,7 @@ import {
 export { createAnimateIconsIcon };
 export type { IconComponent } from './index';
 export { useIconHover } from '@animateicons/react';
+export { useSectionHover } from './index';
 
 // Icons the SDK draws itself (useanimations or bespoke), exported as they are.
 export {
@@ -50,6 +55,7 @@ export {
     Edit3, Eye, FileCode, FileText, FolderGit2, GitBranch, Image, Info, Layers, LayoutGrid, Link, List, Lock,
     Maximize, MessageSquare, MoreHorizontal, MoreVertical, Package, Pencil, RotateCcw, RotateCw, Send, Star,
     Trash2, Wrench, Moon, Settings, Heart,
+    Filter, Sun, Home, HelpCircle, Mail,
 } from './index';
 
 // Frame icons that start when the whole button or row is hovered.
@@ -194,6 +200,25 @@ export const PanelLeft = createAnimateIconsIcon(PanelLeftIcon);
 export const FoldVertical = createAnimateIconsIcon(FoldVerticalIcon);
 export const Contrast = createAnimateIconsIcon(ContrastIcon);
 export const SunDim = createAnimateIconsIcon(SunDimIcon);
+export const Store = createAnimateIconsIcon(StoreIcon);
+export const PanelLeftClose = createAnimateIconsIcon(PanelLeftCloseIcon);
+export const PanelLeftOpen = createAnimateIconsIcon(PanelLeftOpenIcon);
+export const CheckCheck = createAnimateIconsIcon(CheckCheckIcon);
+export const FileImage = createAnimateIconsIcon(FileImageIcon);
+export const AudioLines = createAnimateIconsIcon(AudioLinesIcon);
+export const BellOff = createAnimateIconsIcon(BellOffIcon);
+export const FolderX = createAnimateIconsIcon(FolderXIcon);
+export const Tag = createAnimateIconsIcon(TagIcon);
+export const Cat = createAnimateIconsIcon(CatIcon);
+export const Coffee = createAnimateIconsIcon(CoffeeIcon);
+export const Flag = createAnimateIconsIcon(FlagIcon);
+export const Hash = createAnimateIconsIcon(HashIcon);
+export const Lightbulb = createAnimateIconsIcon(LightbulbIcon);
+export const Plane = createAnimateIconsIcon(PlaneIcon);
+export const User = createAnimateIconsIcon(UserIcon);
+export const Phone = createAnimateIconsIcon(PhoneIcon);
+export const StarOff = createAnimateIconsIcon(StarOffIcon);
+export const MicOff = createAnimateIconsIcon(MicOffIcon);
 
 // Static Lucide icons (no animated version): size from the size token or the w-/h- class, stroke 2.
 export const ArchiveRestore = wrapLucideIcon(ArchiveRestoreGlyph);
@@ -231,3 +256,6 @@ export const ServerOff = wrapLucideIcon(ServerOffGlyph);
 export const Dna = wrapLucideIcon(DnaGlyph);
 export const PanelRight = wrapLucideIcon(PanelRightGlyph);
 export const ALargeSmall = wrapLucideIcon(ALargeSmallGlyph);
+export const Binary = wrapLucideIcon(BinaryGlyph);
+export const Edit2 = wrapLucideIcon(Edit2Glyph);
+export const MessageCircleWarning = wrapLucideIcon(MessageCircleWarningGlyph);

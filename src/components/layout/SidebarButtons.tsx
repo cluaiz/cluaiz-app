@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { Tooltip } from '../ui/tooltip';
-import { useIconHover } from '../animate-ui/icons';
+import { useIconHover } from '../../../packages/sdk/src/icons/animated/named';
 import { SidebarToggleIcon } from './SidebarToggleIcon';
 
 interface DockIconButtonProps {

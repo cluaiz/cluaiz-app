@@ -1,8 +1,7 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { ArrowLeft } from '../../../packages/sdk/src/icons/animated/named';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
-const { ArrowLeft } = AnimatedIcons;
 
 interface WorkspaceHeaderProps {
     icon: React.ComponentType<{ className?: string }>;

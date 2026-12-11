@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Icons as AnimatedIcons, Icons } from '../animate-ui/icons';
+import { ArrowLeft, Plus as LucidePlus } from '../../../packages/sdk/src/icons/animated/named';
 import { Tooltip } from '../ui/tooltip';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
 import { LabelModal } from '../ui/LabelModal';
@@ -8,7 +8,6 @@ import { CloseSidebarButton } from './SidebarButtons';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
 import type { SidebarChatItem } from './sidebarChatGrouping';
 
-const { Plus: LucidePlus } = AnimatedIcons;
 
 interface SidebarFlyoutPortalProps {
     contextMenu: { chatId: string; x: number; y: number } | null;
@@ -115,7 +114,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                                     className="flex items-center gap-1.5 text-sm font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
                                     title="Back to Models & Tools"
                                 >
-                                    <Icons.ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                                    <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
                                     <span>Models & Tools</span>
                                 </button>
                             ) : (

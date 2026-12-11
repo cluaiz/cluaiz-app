@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, PanInfo, useMotionValue, animate } from 'framer-motion';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
-import { Icons } from '../animate-ui/icons';
+import { Archive as ArchiveIcon, CheckCheck, Pin as PinIcon, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 import { HoldButton } from '../HoldButton/HoldButton';
 import { DANGER_HOLD } from '../HoldButton/dangerHold';
 import { ChatRibbon } from '../ui/ChatRibbon';
@@ -171,7 +171,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     title={chat.pinned ? 'Unpin chat' : 'Pin chat'}
                     aria-label={chat.pinned ? 'Unpin chat' : 'Pin chat'}
                 >
-                    <Icons.Pin className={`w-4 h-4 ${chat.pinned ? 'fill-current rotate-45' : ''}`} />
+                    <PinIcon className={`w-4 h-4 ${chat.pinned ? 'fill-current rotate-45' : ''}`} />
                 </button>
             </div>
 
@@ -193,7 +193,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     title={chat.archived ? 'Restore chat' : 'Archive chat'}
                     aria-label={chat.archived ? 'Restore chat' : 'Archive chat'}
                 >
-                    <Icons.Archive className="w-4 h-4" />
+                    <ArchiveIcon className="w-4 h-4" />
                 </button>
 
                 {/* Hold to Delete Button (Icon Only, 40px, NO TEXT, Liquid Wave Fill Animation Effect) */}
@@ -202,8 +202,8 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         {...DANGER_HOLD}
                         radius={0}
                         size="sm"
-                        icon={<Icons.Trash2 className="w-4 h-4" />}
-                        doneIcon={<Icons.Trash2 className="w-4 h-4" />}
+                        icon={<Trash2 className="w-4 h-4" />}
+                        doneIcon={<Trash2 className="w-4 h-4" />}
                         doneLabel={<></>}
                         onHold={() => {
                             onDeleteChat(chat.id);
@@ -253,7 +253,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         }`}
                     >
                         {selectedIds.has(chat.id) && (
-                            <Icons.CheckCheck className="w-3 h-3 text-[var(--accent-contrast)]" />
+                            <CheckCheck className="w-3 h-3 text-[var(--accent-contrast)]" />
                         )}
                     </div>
                 )}
@@ -307,7 +307,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     {/* Top Row: Pin indicator & Streaming animation */}
                     <div className="flex items-center gap-1.5 min-h-[14px]">
                         {chat.pinned && (
-                            <Icons.Pin className="w-3.5 h-3.5 text-[var(--accent-color)] fill-[var(--accent-color)] rotate-45" />
+                            <PinIcon className="w-3.5 h-3.5 text-[var(--accent-color)] fill-[var(--accent-color)] rotate-45" />
                         )}
                         {isStreaming && (
                             <span className="inline-flex items-center gap-0.5" title="Generating...">

@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { AlertCircle, Loader2, Music, Pause, Play, Repeat, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
-const { Play, Pause, Volume2, VolumeX, Music, Repeat, Loader2, AlertCircle } = AnimatedIcons;
 
 interface AudioPreviewProps {
     filePath: string;

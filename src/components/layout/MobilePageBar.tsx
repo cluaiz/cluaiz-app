@@ -1,7 +1,6 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { ArrowLeft } from '../../../packages/sdk/src/icons/animated/named';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useChatStore } from '../../store/chat/useChatStore';
-const { ArrowLeft } = AnimatedIcons;
 
 const VIEW_TITLES: Record<string, string> = {
     apis: 'APIs',

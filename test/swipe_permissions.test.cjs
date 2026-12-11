@@ -13,7 +13,7 @@ function card(readOnly) {
         'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'fragment' },
         'framer-motion': { motion: { div: 'motion' }, useMotionValue: () => ({ get: () => 0 }), animate: () => {} },
         '../../hooks/useScrollReveal': { useScrollReveal: () => ({}) },
-        '../animate-ui/icons': { Icons: new Proxy({}, { get: (_, key) => key }) },
+        '../../../packages/sdk/src/icons/animated/named': new Proxy({}, { get: (_, key) => key }),
         '../HoldButton/HoldButton': { HoldButton: 'hold' },
         '../HoldButton/dangerHold': { DANGER_HOLD: {} },
         '../ui/ChatRibbon': { ChatRibbon: 'ribbon' },

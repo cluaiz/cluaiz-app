@@ -4,7 +4,7 @@ import { navigateTo } from '../../core/router';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { showPage } from '../../store/ui/useLayoutStore';
-import { Icons } from '../animate-ui/icons';
+import { Package } from '../../../packages/sdk/src/icons/animated/named';
 import { APP_DESTINATIONS } from './appsIcons';
 
 export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
@@ -49,7 +49,7 @@ export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
             aria-current={activeExtensionId === record.id ? 'page' : undefined}
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--bg-tertiary)] aria-[current=page]:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-50 enabled:cursor-pointer"
             onClick={() => void openInstalled(record)}>
-            <Icons.Package size={14} aria-hidden="true" />
+            <Package size={14} aria-hidden="true" />
             <span className="min-w-0 truncate">{record.name}</span>
             {!record.enabled && <span className="ml-auto text-xs text-[var(--text-muted)]">Off</span>}
         </button>)}

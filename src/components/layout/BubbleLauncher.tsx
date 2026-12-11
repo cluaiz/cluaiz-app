@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Icons } from '../animate-ui/icons';
+import { Boxes, Code2, FolderGit2, MessageSquare, Settings as SettingsIcon } from '../../../packages/sdk/src/icons/animated/named';
 import { motion, AnimatePresence } from 'framer-motion';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
@@ -46,11 +46,11 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
     };
 
     const items = mode === 'apps' ? APP_DESTINATIONS.map(({ view, label, icon }) => ({ action: view, label, icon })) : [
-        { action: 'new_chat', label: 'New Chat', icon: Icons.MessageSquare },
-        ...(CODE_WORKSPACE_ENABLED ? [{ action: 'workspace', label: 'Workspace', icon: Icons.FolderGit2 }] : []),
-        { action: 'apis', label: 'APIs', icon: Icons.Code2 },
-        { action: 'toolkit', label: 'Models & Tools', icon: Icons.Boxes },
-        { action: 'settings', label: 'Settings', icon: Icons.Settings },
+        { action: 'new_chat', label: 'New Chat', icon: MessageSquare },
+        ...(CODE_WORKSPACE_ENABLED ? [{ action: 'workspace', label: 'Workspace', icon: FolderGit2 }] : []),
+        { action: 'apis', label: 'APIs', icon: Code2 },
+        { action: 'toolkit', label: 'Models & Tools', icon: Boxes },
+        { action: 'settings', label: 'Settings', icon: SettingsIcon },
     ];
     // Keep the grid even: up to 4 items is a 2 x 2 grid, more items use rows of 3 (6 = 3 x 2, 9 = 3 x 3).
     const columns = items.length <= 4 ? 2 : 3;

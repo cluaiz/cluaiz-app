@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { BookOpen, Code, Eye, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
 import { MarkdownRenderer } from '../ui/MarkdownRenderer';
 import { CodeEditor } from '../ui/CodeEditor/CodeEditor';
-const { Eye, Code, BookOpen, Sparkles } = AnimatedIcons;
 
 interface MarkdownPreviewProps {
     filePath?: string;

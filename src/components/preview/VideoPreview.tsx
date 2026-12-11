@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { AlertCircle, Loader2, Maximize, Pause, Play, Video as VideoIcon, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
-const { Play, Pause, Volume2, VolumeX, Maximize, Video: VideoIcon, Loader2, AlertCircle } = AnimatedIcons;
 
 interface VideoPreviewProps {
     filePath: string;

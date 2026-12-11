@@ -1,7 +1,6 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Archive, Binary, FileBox } from '../../../packages/sdk/src/icons/animated/named';
 import { isArchiveFile, isExecutableFile } from '../../utils/mediaResolver';
-const { Archive, Binary, FileBox } = AnimatedIcons;
 
 interface BinaryFileCardProps {
     filePath: string;

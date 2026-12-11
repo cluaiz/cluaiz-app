@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
 
 import { usePanelStyle } from '../../core/panelStyle';
 import { useSidebarPanel } from './useSidebarPanel';
@@ -15,7 +14,7 @@ import { modeForWorkView } from '../../features/notebook/projectModes';
 import { ProjectIcon } from '../../features/projects/ProjectIcons';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Tooltip } from '../ui/tooltip';
-import { Icons } from '../animate-ui/icons';
+import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon, X } from '../../../packages/sdk/src/icons/animated/named';
 import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
@@ -31,7 +30,6 @@ import { SidebarBodySwitch } from './SidebarBodySwitch';
 import { SidebarSelectionBar } from './SidebarSelectionBar';
 import { SidebarFlyoutPortal } from './SidebarFlyoutPortal';
 import { filterAndSortSidebarChats, groupSidebarChats, mapSessionsToSidebarChats, type SidebarChatItem } from './sidebarChatGrouping';
-const { Plus: LucidePlus } = AnimatedIcons;
 
 interface SidebarContentProps {
     onOpenLauncher: (e?: React.MouseEvent) => void;
@@ -507,7 +505,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     <div key={group.title} className="space-y-0.5">
         {/* Section Header */}
         <div className="px-2.5 pt-2 pb-1 text-px-11 font-semibold text-[var(--text-muted)] tracking-wide select-none flex items-center gap-1.5">
-            {group.title === 'Pinned' && <Icons.Pin className="w-3 h-3 text-[var(--accent-color)]" />}
+            {group.title === 'Pinned' && <PinIcon className="w-3 h-3 text-[var(--accent-color)]" />}
             <span>{group.title}</span>
         </div>
 
@@ -544,7 +542,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     className="flex items-center gap-2 px-3 py-2 bg-[var(--bg-primary)] themed-border rounded-lg focus-within:border-[var(--accent-color)] transition-all duration-200 relative"
                     style={{ borderStyle: 'var(--border-style)' }}
                 >
-                    <Icons.Search className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" size={16} />
+                    <SearchIcon className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" size={16} />
                     <input
                         type="text"
                         aria-label={projectChatsId ? 'Search project chats' : 'Search chats'}
@@ -561,7 +559,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                             className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
                             title="Clear search"
                         >
-                            <Icons.X className="w-3.5 h-3.5" />
+                            <X className="w-3.5 h-3.5" />
                         </button>
                     )}
                 </div>
@@ -614,13 +612,13 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         if (projectChatsId) openWorkRoute({ ...workRoute, area: modeForWorkView(workRoute.viewId) === 'study' && scopedProject?.modes?.includes('study') ? 'study' : undefined });
                         else { setProjectFilter(null); setSearchQuery(''); }
                     }}
-                        className="cursor-pointer rounded p-1 hover:bg-[var(--bg-tertiary)]"><Icons.ArrowLeft size={14} /></button>
+                        className="cursor-pointer rounded p-1 hover:bg-[var(--bg-tertiary)]"><ArrowLeft size={14} /></button>
                     {projectChatsId ? <span className="min-w-0 truncate">{scopedProject?.title ?? 'Work'}</span>
                         : projectFilter && <button type="button" onClick={() => openInWork(projectFilter)}
                             className="min-w-0 cursor-pointer truncate hover:text-[var(--accent-color)]">{workById.get(projectFilter)?.name ?? 'Open project in Work'}</button>}
                     <button type="button" onClick={startSidebarChat}
                         className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-medium text-[var(--accent-color)] transition-colors hover:bg-[var(--bg-tertiary)]">
-                        <Icons.Plus size={14} aria-hidden="true" />
+                        <LucidePlus size={14} aria-hidden="true" />
                         New chat
                     </button>
                 </div>}
@@ -628,7 +626,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         {renderGroups(groupedChats, inFlyout, 'sidebar')}
                         {filteredChats.length === 0 && !showProjectsSection && (
                             <div className={`py-8 flex flex-col items-center justify-center text-[var(--text-muted)] ${inFlyout ? 'px-2' : 'px-4'}`}>
-                                <Icons.MessageCircleWarning className="w-8 h-8 opacity-20 mb-3" />
+                                <MessageCircleWarning className="w-8 h-8 opacity-20 mb-3" />
                                 <span className="text-center text-px-11 font-medium uppercase tracking-wider opacity-60">
                                     {((projectChatsId && activeFilter === 'All') || (activeFilter === 'Project' && projectFilter)) && !searchQuery.trim()
                                         ? 'No chats in this project yet'
@@ -685,7 +683,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                 className="flex items-center gap-1.5 text-lg font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
                                 title="Back to Models & Tools"
                             >
-                                <Icons.ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
+                                <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
                                 <span>Models & Tools</span>
                             </button>
                         ) : (

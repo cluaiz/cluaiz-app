@@ -3,7 +3,7 @@ import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { Icons } from '../animate-ui/icons';
+import { Boxes, CircleUserRound, Code2, FolderGit2, Image, Layers, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '../../../packages/sdk/src/icons/animated/named';
 import { Tooltip } from '../ui/tooltip';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
@@ -72,12 +72,12 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
             </div>
             <div className="flex-1 flex flex-col justify-between items-center py-2 w-full min-h-0 select-none">
                 <div className="flex flex-col items-center gap-2 w-full">
-                    <DockIconButton tooltip="New Chat" icon={Icons.Plus} onClick={onNewChatClick} />
+                    <DockIconButton tooltip="New Chat" icon={Plus} onClick={onNewChatClick} />
 
                     <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
                         <DockIconButton
                             tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Models & Tools" : activeView === 'automation' ? "Automation navigation" : "Search & Chats"}
-                            icon={Icons.Search}
+                            icon={SearchIcon}
                             isActive={!settingsOpen && isFlyoutOpen}
                             onClick={() => setIsFlyoutOpen(prev => !prev)}
                         />
@@ -87,7 +87,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                         <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
                         <DockIconButton
                             tooltip="Open Workspace"
-                            icon={Icons.FolderGit2}
+                            icon={FolderGit2}
                             onClick={() => {
                                 useLayoutStore.getState().setActiveView('chat');
                                 useProjectStore.getState().openWorkspace();
@@ -100,7 +100,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 
                     <DockIconButton
                         tooltip="Work"
-                        icon={Icons.Layers}
+                        icon={Layers}
                         isActive={!settingsOpen && activeView === 'notebook'}
                         onClick={() => {
                             useLayoutStore.getState().setActiveView('notebook');
@@ -112,7 +112,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 
                     <DockIconButton
                         tooltip="Library"
-                        icon={Icons.Image}
+                        icon={Image}
                         isActive={!settingsOpen && activeView === 'library'}
                         onClick={() => {
                             useLayoutStore.getState().setActiveView('library');
@@ -124,7 +124,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 
                     {releaseFeatures.automation && <DockIconButton
                         tooltip="Automation"
-                        icon={Icons.Workflow}
+                        icon={Workflow}
                         isActive={!settingsOpen && activeView === 'automation'}
                         onClick={() => {
                             useLayoutStore.getState().setActiveView('automation');
@@ -140,7 +140,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     >
                         <DockIconButton
                             tooltip="APIs"
-                            icon={Icons.Code2}
+                            icon={Code2}
                             isActive={!settingsOpen && activeView === 'apis'}
                             onClick={() => {
                                 const isCurrent = activeView === 'apis';
@@ -158,7 +158,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     >
                         <DockIconButton
                             tooltip="Models & Tools"
-                            icon={Icons.Boxes}
+                            icon={Boxes}
                             isActive={!settingsOpen && activeView === 'toolkit'}
                             onClick={() => {
                                 const isCurrent = activeView === 'toolkit';
@@ -198,7 +198,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     <div data-rail-settings>
                         <DockIconButton
                             tooltip={settingsOpen ? 'Close settings' : 'Settings'}
-                            icon={Icons.Settings}
+                            icon={SettingsIcon}
                             isActive={settingsOpen}
                             onClick={() => {
                                 document.dispatchEvent(new CustomEvent(settingsOpen ? 'close-settings' : 'open-settings'));
@@ -208,7 +208,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     </div>
                     <DockIconButton
                         tooltip="Profile"
-                        icon={Icons.CircleUserRound}
+                        icon={CircleUserRound}
                         isActive={!settingsOpen && activeView === 'profile'}
                         onClick={() => {
                             navigateTo({ view: 'profile' });
