@@ -47,10 +47,10 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
     {
         group: 'Visual FX & Lighting',
         items: [
-            { id: 'borderglow', label: 'BorderGlow', path: 'src/components/ui/BorderGlow.tsx', description: 'Specular glowing neon edge responsive to cursor proximity.', tag: 'Cyber' },
-            { id: 'clickspark', label: 'ClickSpark', path: 'src/components/ui/ClickSpark.tsx', description: 'Canvas hardware particle explosion on click interaction.', tag: 'Cyber' },
+            { id: 'borderglow', label: 'BorderGlow', path: 'packages/sdk/src/motion/effects/BorderGlow.tsx', description: 'Specular glowing neon edge responsive to cursor proximity.', tag: 'Cyber' },
+            { id: 'clickspark', label: 'ClickSpark', path: 'packages/sdk/src/motion/effects/ClickSpark.tsx', description: 'Canvas hardware particle explosion on click interaction.', tag: 'Cyber' },
             { id: 'richhovercard', label: 'RichHoverCard', path: 'src/components/ui/RichHoverCard.tsx', description: 'Hover inspect card displaying code ranges & AI prompts.' },
-            { id: 'backlight', label: 'Backlight', path: 'src/components/ui/Backlight.tsx', description: 'SVG Gaussian filter creating ambient diffused illumination.' },
+            { id: 'backlight', label: 'Backlight', path: 'packages/sdk/src/motion/effects/Backlight.tsx', description: 'SVG Gaussian filter creating ambient diffused illumination.' },
             { id: 'tooltip', label: 'Tooltip', path: 'packages/sdk/src/ui/display/Tooltip.tsx', description: 'Viewport-aware floating hint tooltip with arrow alignment.' }
         ]
     },
