@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Activity, Cpu, Play, RefreshCw, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -11,7 +11,6 @@ import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { buildChatHistory, chatHistoryOptions } from '../utils/chatRequest';
 import type { SendChatOptions } from '../../../core/engine';
 import { useContextDetails } from '../hooks/useContextDetails';
-const { Activity, Cpu, Play, RefreshCw, X } = AnimatedIcons;
 
 interface Props {
   open: boolean;

@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./cepHarness.cjs');
-const { animatedIcons } = require('./helpers/animated_icons_stub.cjs');
+const { namedIcons } = require('./helpers/animated_icons_stub.cjs');
 // chatRequest reads SAMPLING_KEYS through the chat controls store; load the real store and its sampling list.
 const controls = load('src/store/chat/useChatControlsStore.ts', {
   zustand: require('zustand'), '../../api/engine/chat/sampling': load('src/api/engine/chat/sampling.ts', {}),
@@ -44,7 +44,7 @@ function previewPanel(privateChat = false) {
     react,
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'lucide-react': lucide,
-    '../../../components/animate-ui/icons': animatedIcons(lucide),
+    '../../../../packages/sdk/src/icons/animated/named': namedIcons(lucide),
     '../../../components/ui/Dialog': { Dialog: 'Dialog', DialogContent: 'DialogContent', DialogHeader: 'DialogHeader', DialogTitle: 'DialogTitle' },
     '../../../components/ui/Button': { Button: 'Button' },
     '../../../components/ui/Input': { Input: 'Input' },

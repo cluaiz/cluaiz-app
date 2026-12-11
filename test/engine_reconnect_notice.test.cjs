@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./cepHarness.cjs');
-const { animatedIcons } = require('./helpers/animated_icons_stub.cjs');
+const { namedIcons } = require('./helpers/animated_icons_stub.cjs');
 
 function setup(initialStatus = 'error') {
   let cursor = 0, calls = 0, finish;
@@ -27,7 +27,7 @@ function setup(initialStatus = 'error') {
   const { EngineReconnectNotice } = load('src/features/chat/components/EngineReconnectNotice.tsx', {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'lucide-react': { RotateCw: 'RotateCw' },
-    '../../../components/animate-ui/icons': animatedIcons({ RotateCw: 'RotateCw' }),
+    '../../../../packages/sdk/src/icons/animated/named': namedIcons({ RotateCw: 'RotateCw' }),
     '../../../components/ui/Button': { Button: 'Button' },
     '../../../store/engine/useEngineStore': { useEngineStore },
   });

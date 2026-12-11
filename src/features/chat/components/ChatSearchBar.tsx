@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-import { Icons } from '../../../components/animate-ui/icons';
+import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, SlidersHorizontal, Star, X } from '../../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import { CalendarDropdown, type DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
 import type { ChatMessage } from '../../../store/chat/types';
 import { messageKinds, type MessageKind } from '../utils/chatExport';
-const { CalendarDays, Code2, FileText, Film, Image: ImageIcon, SlidersHorizontal, Star, X } = AnimatedIcons;
 
 const KINDS: { id: MessageKind; label: string; icon: typeof ImageIcon }[] = [
     { id: 'image', label: 'Images', icon: ImageIcon }, { id: 'document', label: 'Documents', icon: FileText },

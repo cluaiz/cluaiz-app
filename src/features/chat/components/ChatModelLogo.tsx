@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Cloud } from '../../../../packages/sdk/src/icons/animated/named';
 import { modelCatalogue, type PublicModel } from '../../../api/catalogue/models';
 import { providerLogo } from '../../../api/catalogue/providers';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { ThemedLogo } from '../../extensions/ProviderLogo';
 import { catalogueImage } from '../../extensions/catalogueView';
 import { useCatalogue } from '../../extensions/useCatalogue';
-const { Cloud } = AnimatedIcons;
 
 const SIZE = 'w-4 h-4 shrink-0';
 

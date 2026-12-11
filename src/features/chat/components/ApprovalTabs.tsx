@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ShieldAlert, CheckIcon as Check, X, ChevronDown, ChevronUp, MessageSquare } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
 import { AttachedTab } from '../../../components/ui/AttachedTab';
 import { decideChatApproval, messageApprovals, type ChatApproval } from '../approvals';
 // CheckIcon is the Lucide-drawn check (the Lottie Check starts empty and only draws on hover)
-const { ShieldAlert, CheckIcon: Check, X, ChevronDown, ChevronUp, MessageSquare } = AnimatedIcons;
 
 /** The calls of the open chat that wait for the user's yes or no. */
 export function usePendingApprovals(): ChatApproval[] {

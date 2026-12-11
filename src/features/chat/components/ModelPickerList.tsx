@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check, Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
-const { Check, Cloud, HardDrive } = AnimatedIcons;
 
 export interface PickerLocalModel { id: string; label: string; entry?: ModelRegistryEntry }
 export interface PickerCloudModel { model: string; id: string; provider: string }

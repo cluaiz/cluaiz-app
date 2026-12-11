@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { RotateCw } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
-const { RotateCw } = AnimatedIcons;
 
 /** Reuse settings initialization: native boot for FFI, reconnect for HTTP. */
 export function EngineReconnectNotice() {

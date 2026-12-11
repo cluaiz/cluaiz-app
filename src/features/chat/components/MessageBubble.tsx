@@ -1,7 +1,7 @@
 import React from 'react';
 import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
 import { TypingDots } from '../../../components/ui/TypingDots';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronDown, ChevronUp, FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 import { LottieEmoji } from '../../../components/ui/context-menu/LottieEmoji';
 import { EmojiMeta } from '../../../assets/EmojiMeta';
@@ -23,7 +23,6 @@ import { extractToolSources } from '../utils/toolSources';
 import { PermissionApprovalCard } from './PermissionApprovalCard';
 import { messageApprovals } from '../approvals';
 import { AttachmentStagingDeck, AttachmentCard } from './AttachmentStagingDeck';
-const { ChevronDown, ChevronUp, FileText, FileCode, Image: ImageIcon, Film, Music, Loader2 } = AnimatedIcons;
 
 interface CollapsibleUserMessageProps {
     text: string;

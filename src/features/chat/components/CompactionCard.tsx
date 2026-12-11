@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ChatMessage } from '../../../store/chat/types';
-const { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } = AnimatedIcons;
 
 interface CompactionCardProps {
     compaction: NonNullable<ChatMessage['compaction']>;

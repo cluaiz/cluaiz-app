@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Terminal, Check, Loader2, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { formatDuration } from '../hooks/useChatTelemetry';
-const { Terminal, Check, Loader2, ChevronDown } = AnimatedIcons;
 
 export interface ToolCallData {
     id: string;

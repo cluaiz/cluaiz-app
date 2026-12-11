@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Cpu, Download, History, RefreshCw, Search, ShieldAlert, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -8,7 +8,6 @@ import { AlertBanner } from '../../../components/ui/AlertBanner';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '../../../components/ui/dropdown/CustomDropdown';
 import type { ConversationSearchScope } from '../../../api/engine/chat';
 import { useConversationMemory } from '../hooks/useConversationMemory';
-const { Cpu, Download, History, RefreshCw, Search, ShieldAlert, X } = AnimatedIcons;
 
 interface Props {
   open: boolean;

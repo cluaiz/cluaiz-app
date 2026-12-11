@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Brain, Pin, RefreshCw, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -8,7 +8,6 @@ import { AlertBanner } from '../../../components/ui/AlertBanner';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '../../../components/ui/dropdown/CustomDropdown';
 import { NOTE_TEXT_MAX_BYTES, isCurrentNote, noteTextBytes, type NoteScope } from '../../../api/engine/notes';
 import { useAiMemory } from '../hooks/useAiMemory';
-const { Brain, Pin, RefreshCw, X } = AnimatedIcons;
 
 interface Props { open: boolean; onClose: () => void; chatId?: string | null; workspacePath?: string; privateChat?: boolean }
 

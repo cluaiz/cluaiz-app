@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Globe, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ToolSource } from '../utils/toolSources';
-const { Globe, ChevronDown } = AnimatedIcons;
 
 /** First sources shown before "Show all" */
 const VISIBLE = 4;

@@ -1,11 +1,10 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronDown, Plus, Cloud } from '../../../../packages/sdk/src/icons/animated/named';
 import { toast } from '../../../components/ui/toast';
 import { useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { ModelPickerList } from './ModelPickerList';
 import { formatModelName } from './chatInputHelpers';
 
-const { ChevronDown, Plus, Cloud } = AnimatedIcons;
 
 interface ChatModelSelectorProps {
     modelRef: React.RefObject<HTMLDivElement | null>;

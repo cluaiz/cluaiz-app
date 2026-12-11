@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Brain, RotateCcw, Settings2, SlidersHorizontal, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { Button } from '../../../components/ui/Button';
 import { Slider } from '../../../components/ui/Slider';
@@ -8,7 +8,6 @@ import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
 import { AccordionGroup } from '../../../components/ui/Accordion';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { controlsFor, useChatControlsStore, type SamplingKey } from '../../../store/chat/useChatControlsStore';
-const { Brain, RotateCcw, Settings2, SlidersHorizontal, X } = AnimatedIcons;
 
 type SliderKey = Exclude<SamplingKey, 'seed'>;
 

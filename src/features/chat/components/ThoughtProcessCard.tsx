@@ -1,9 +1,8 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
 import { formatSecondsOnly } from './messageFormatters';
 
-const { ChevronDown } = AnimatedIcons;
 
 interface ThoughtProcessCardProps {
     thinking: string;

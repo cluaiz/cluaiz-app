@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronRight, Cloud, Cpu } from '../../../../packages/sdk/src/icons/animated/named';
 import { AUTO_COMPACT_PERCENT } from '../utils/compactChat';
 import { ContextBreakdown, formatTokensK, formatDuration, ComponentTelemetryItem } from '../hooks/useChatTelemetry';
-const { ChevronRight, Cloud, Cpu } = AnimatedIcons;
 
 /** The model the chat runs on, as the popover explains its context size */
 export interface ContextModelInfo {

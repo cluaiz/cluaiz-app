@@ -1,8 +1,7 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Pencil, X, CornerDownRight, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { ApprovalTabs } from './ApprovalTabs';
 
-const { Pencil, X, CornerDownRight, Trash2 } = AnimatedIcons;
 
 interface QueuedPromptItem {
     id: string;

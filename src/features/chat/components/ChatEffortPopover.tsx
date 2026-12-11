@@ -1,9 +1,8 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { getEffortColor, type EffortVisualConfig } from './chatInputHelpers';
 
-const { SlidersHorizontal } = AnimatedIcons;
 const PROMPT_EFFORTS = ['Low', 'Medium', 'High', 'Max'] as const;
 const CELESTIAL_STARS = [
     { left: '10%', top: '35%', size: 2, op: 0.85 },

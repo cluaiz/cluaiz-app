@@ -1,7 +1,6 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check, X, Clock, ShieldAlert } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ChatPermissionRequest } from '../../../store/chat/types';
-const { Check, X, Clock, ShieldAlert } = AnimatedIcons;
 
 interface PermissionApprovalCardProps {
     sessionId: string;

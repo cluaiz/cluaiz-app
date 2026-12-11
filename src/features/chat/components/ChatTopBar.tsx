@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
 import { useChatStore } from '../../../store/chat/useChatStore';
@@ -13,7 +14,6 @@ import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
 import { UnloadModelButton } from './UnloadModelButton';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
-const { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } = AnimatedIcons;
 
 /** The chat input puts its model picker here (a portal), so the input keeps only what is typed */
 export const CHAT_MODEL_SLOT = 'chat-model-slot';
@@ -77,7 +77,7 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
                     onClick={act(() => updateSession(chatId, chat => ({ ...chat, archived: !chat.archived, archivedAt: chat.archived ? undefined : Date.now() })))}>
                     {session.archived ? 'Unarchive' : 'Archive'}
                 </ActionDropdownItem>}
-                {canManageStorage && !readOnly && !session.isIncognito && <ActionDropdownItem icon={<AnimatedIcons.HardDrive size={14} />}
+                {canManageStorage && !readOnly && !session.isIncognito && <ActionDropdownItem icon={<Icons.HardDrive size={14} />}
                     onClick={act(() => setStorageChatId(chatId))}>Keep this chat on this computer only</ActionDropdownItem>}
                 {!readOnly && !projectChat && <ActionDropdownItem danger icon={<Trash2 size={14} />} onClick={act(async () => {
                     if (!window.confirm(`Delete "${session.title || 'this chat'}"? This cannot be undone.`)) return;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Send, Square, Plus } from '../../../../packages/sdk/src/icons/animated/named';
 import { toast } from '../../../components/ui/toast';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, type VoiceMode } from '../../../components/ui/VoiceInputControl';
@@ -11,7 +11,6 @@ import { ChatApprovalPicker } from './ChatApprovalPicker';
 import { cloudAccepts } from '../utils/cloudAttachments';
 import { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from './chatInputHelpers';
 
-const { Send, Square, Plus } = AnimatedIcons;
 
 interface ChatInputContentProps {
     sparkCanvasRef: React.RefObject<HTMLCanvasElement | null>;

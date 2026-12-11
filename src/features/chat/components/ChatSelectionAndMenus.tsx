@@ -1,10 +1,9 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Copy, Trash2, X, Reply } from '../../../../packages/sdk/src/icons/animated/named';
 import { MessageContextMenu } from '../../../components/ui/context-menu/MessageContextMenu';
 import { GlobalChatContextMenu } from '../../../components/ui/context-menu/GlobalChatContextMenu';
 import type { ChatMessage } from '../../../store/chat/types';
 
-const { Copy, Trash2, X, Reply } = AnimatedIcons;
 
 interface ChatMessageSelectionBarProps {
     selectedIndices: number[];

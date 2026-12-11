@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Check, Lock, ShieldCheck, ShieldAlert, Shield } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { controlsFor, useChatControlsStore, type ApprovalMode } from '../../../store/chat/useChatControlsStore';
-const { Check, Lock, ShieldCheck, ShieldAlert, Shield } = AnimatedIcons;
 
 /** The modes the Engine takes as `approval_mode` (its `chat_security_mode`), in plain words */
 const MODES: { id: ApprovalMode | ''; label: string; help: string; icon: typeof Lock }[] = [

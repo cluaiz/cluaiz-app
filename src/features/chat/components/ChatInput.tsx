@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { CHAT_MODEL_SLOT } from './ChatTopBar';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft, AlignJustify, Box, Server, Layers } from '../../../../packages/sdk/src/icons/animated/named';
 
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
@@ -42,7 +42,6 @@ import { ChatModelSelector } from './ChatModelSelector';
 import { ChatComposerTabs } from './ChatComposerTabs';
 import { ChatInputContent } from './ChatInputContent';
 
-const { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft, AlignJustify, Box, Server, Layers } = AnimatedIcons;
 
 interface ChatInputProps {
     previewOptionsRef?: ChatPreviewOptionsRef;

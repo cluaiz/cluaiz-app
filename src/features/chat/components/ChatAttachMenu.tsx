@@ -1,9 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Plus, ChevronRight, Layers, Globe, Telescope, Box, Server, Check } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { formatBytes, MenuIcon, openToolkitSection } from './chatInputHelpers';
 
-const { Plus, ChevronRight, Layers, Globe, Telescope, Box, Server, Check } = AnimatedIcons;
 
 interface ToolItem {
     id: string;

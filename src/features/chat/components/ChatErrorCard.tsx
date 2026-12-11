@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-const { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } = AnimatedIcons;
+import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../../../../packages/sdk/src/icons/animated/named';
 
 interface ChatErrorCardProps {
     errorText: string;

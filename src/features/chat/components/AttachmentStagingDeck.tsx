@@ -1,10 +1,9 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '../../../../packages/sdk/src/icons/animated/named';
 import { FileIcon } from 'react-material-icon-theme';
 import { openAttachmentInWorkspace } from '../utils/workspaceAttachmentOpener';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import type { LibraryAsset } from '../../library/types';
-const { ChevronLeft, ChevronRight, X, FileCode, Video, Image: ImageIcon, Music, CornerDownRight } = AnimatedIcons;
 
 export interface StagedAttachment {
     id: string;

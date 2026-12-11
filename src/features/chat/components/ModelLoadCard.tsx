@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { AlertCircle, CheckCircle2, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 
 import type { ChatModelLoadState } from '../../../store/chat/types';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
-const { AlertCircle, CheckCircle2, ChevronDown } = AnimatedIcons;
 
 interface ModelLoadCardProps {
     modelLoad?: ChatModelLoadState;

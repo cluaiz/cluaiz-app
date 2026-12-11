@@ -1,11 +1,10 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ArrowLeftRight } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../components/ui/Button';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 import { ResizableDivider } from '../../../components/ui/ResizableDivider';
 import { WorkspaceEditorPane } from '../../workspace';
 
-const { ArrowLeftRight } = AnimatedIcons;
 const WORKSPACE_MIN_PX = 320;
 
 interface ChatSplitSidePaneProps {

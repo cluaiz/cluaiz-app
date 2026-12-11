@@ -1,12 +1,12 @@
 import React from 'react';
 import * as AnimateLucide from '@animateicons/react/lucide';
-import { Icons as AnimatedIcons, createAnimateIconsIcon } from '../../../components/animate-ui/icons';
+import { Brain, Globe, Telescope, Zap, Sparkles, Flame, Wand2, AlignLeft, AlignJustify } from '../../../../packages/sdk/src/icons/animated/named';
+import { createAnimateIconsIcon } from '../../../../packages/sdk/src/icons/animated';
 import { navigateTo } from '../../../core/router';
 import { findTextRange, flashTextRange } from '../utils/textRange';
 import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
 import { useToolkitNavStore } from '../../extensions/toolkitStore';
 
-const { Brain, Globe, Telescope, Zap, Sparkles, Flame, Wand2, AlignLeft, AlignJustify } = AnimatedIcons;
 
 export const BASE_DOC_AND_CODE_ACCEPT = ".pdf,.docx,.doc,.txt,.md,.csv,.json,.toml,.yaml,.yml,.rs,.ts,.tsx,.js,.jsx,.py,.c,.cpp,.h,.go,.html,.css,.sql,.sh,.log";
 export const VISION_MEDIA_ACCEPT = ".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*";

@@ -1,16 +1,17 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons, useIconHover } from '../../../components/animate-ui/icons';
+import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
+import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
 import { Tooltip } from '../../../components/ui/tooltip';
 import { TypingDots } from '../../../components/ui/TypingDots';
 
-const { ChevronDown } = AnimatedIcons;
 
 /** Empty-chat heading shown in private mode instead of the normal greeting. */
 export const PrivateGreeting: React.FC = () => (
     <div className="flex flex-col items-center text-center gap-2 mb-6 @lg/chat:mb-8 px-4 select-none">
         <div className="w-11 h-11 rounded-full border border-dashed border-[var(--text-muted)] flex items-center justify-center text-[var(--text-primary)]">
-            <AnimatedIcons.Ghost className="w-5 h-5" size={20} />
+            <Icons.Ghost className="w-5 h-5" size={20} />
         </div>
         <h2 className="text-xl @lg/chat:text-2xl font-semibold text-[var(--text-primary)]">Private chat</h2>
         <p className="max-w-md text-xs @lg/chat:text-sm text-[var(--text-muted)]">
@@ -42,7 +43,7 @@ export const PrivateModeToggleButton: React.FC<{
                         : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)]'
                 }`}
             >
-                <AnimatedIcons.Ghost ref={iconRef} className="w-4 h-4" size={16} />
+                <Icons.Ghost ref={iconRef} className="w-4 h-4" size={16} />
             </button>
         </Tooltip>
     );
