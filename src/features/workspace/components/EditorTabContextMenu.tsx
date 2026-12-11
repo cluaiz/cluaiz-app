@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-const { X, XCircle, Pin, PinOff, Link2, Copy, FileCode } = AnimatedIcons;
+import { X, XCircle, Pin, PinOff, Link2, Copy, FileCode } from '../../../../packages/sdk/src/icons/animated/named';
 
 interface EditorTabContextMenuProps {
     x: number;

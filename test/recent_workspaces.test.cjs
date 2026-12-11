@@ -14,8 +14,8 @@ vm.runInNewContext(source, {
     exports: exportsObject,
     require(name) {
         if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
-        assert.equal(name, '../../../components/animate-ui/icons');
-        return { Icons: { Loader2: 'spinner' } };
+        assert.equal(name, '../../../../packages/sdk/src/icons/animated/named');
+        return { Loader2: 'spinner' };
     },
 });
 

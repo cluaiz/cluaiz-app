@@ -1,6 +1,6 @@
 import { RecentWorkspaces } from './RecentWorkspaces';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight } from '../../../../packages/sdk/src/icons/animated/named';
 import { useProjectStore, pickFolderFromOS, syncFileToDisk } from '../../../store/workspace/useProjectStore';
 import { WorkspaceFileTree, getFileExtension } from './WorkspaceFileTree';
 import { WorkspaceTerminal } from './WorkspaceTerminal';
@@ -16,7 +16,6 @@ import { EditorLoadingSkeleton } from '../../../components/preview/EditorLoading
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { CluaizLogo } from '../../../components/ui/CluaizLogo';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
-const { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight } = AnimatedIcons;
 
 export const WorkspaceEditorPane: React.FC = () => {
     const {

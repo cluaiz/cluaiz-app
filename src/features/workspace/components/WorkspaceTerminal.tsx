@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Terminal as TerminalIcon, X, Maximize2, Minimize2, Plus, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
@@ -12,7 +12,6 @@ import { Button } from '../../../components/ui/Button';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
-const { Terminal: TerminalIcon, X, Maximize2, Minimize2, Plus, Loader2 } = AnimatedIcons;
 
 export interface TerminalTarget {
     path: string;

@@ -1,6 +1,5 @@
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 
-const { Loader2 } = AnimatedIcons;
 
 interface RecentWorkspacesProps {
     workspaces: { id: string; path: string; name: string }[];

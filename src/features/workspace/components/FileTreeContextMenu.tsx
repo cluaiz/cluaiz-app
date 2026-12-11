@@ -1,8 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
-const { FilePlus, FolderPlus, Pencil, Trash2, Copy, Folder, FileCode, Terminal, X, Scissors, Clipboard, Link2 } = AnimatedIcons;
+import { FilePlus, FolderPlus, Pencil, Trash2, Copy, Folder, FileCode, Terminal, X, Scissors, Clipboard, Link2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 export interface FileTreeContextTarget {
     type: 'file' | 'folder' | 'root';

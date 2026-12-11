@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { FolderGit2, ArrowUpRight, CheckCircle2, FileCode, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-const { FolderGit2, ArrowUpRight, CheckCircle2, FileCode, Loader2 } = AnimatedIcons;
 
 interface ProjectCardProps {
     id: string;

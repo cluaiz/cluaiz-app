@@ -1,12 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Icons as AnimatedIcons } from '../../../components/animate-ui/icons';
+import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, X, CaseSensitive, RefreshCw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { FileTreeNode, ProjectFile } from '../types';
 import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMenu';
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { Input } from '../../../components/ui/Input';
-const { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, X, CaseSensitive, RefreshCw, Loader2 } = AnimatedIcons;
 
 interface WorkspaceFileTreeProps {
     files: Record<string, ProjectFile>;
