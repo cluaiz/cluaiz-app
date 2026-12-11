@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Icons as AnimatedIcons } from '../../icons/animated';
 const { AlertCircle, ChevronUp, ChevronDown, X, CheckCircle2 } = AnimatedIcons;
 
 export interface ErrorMarker {

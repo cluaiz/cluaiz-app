@@ -1,8 +1,7 @@
 // Monaco setup: CEL Tokenizer & Dynamic Cluaiz Custom Themes
 // Synchronized 1:1 with app themes (dark, light, oled, cyberpunk, matrix, pixel)
 
-import { THEMES } from '../../../config/themes';
-import { LIGHT_THEMES, type AppTheme } from '../../../store/ui/useThemeStore';
+import { THEMES } from '../../theme/themes';
 
 export const getMonacoThemeName = (themeKey?: string): string => {
     if (!themeKey || !THEMES[themeKey]) return 'cluaiz-theme-cyberpunk';
@@ -69,7 +68,8 @@ function blendAccentWithDark(accentHex: string, baseDarkHex: string = '#020306',
     return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
 }
 
-export const defineCluaizThemes = (monaco: any, accentColor?: string) => {
+/** `lightThemes` lists the theme keys with a light background; every other key gets a dark editor. */
+export const defineCluaizThemes = (monaco: any, accentColor?: string, lightThemes: readonly string[] = []) => {
     if (!monaco?.editor) return;
 
     // Register a specialized Monaco theme for every theme in THEMES config
@@ -80,7 +80,7 @@ export const defineCluaizThemes = (monaco: any, accentColor?: string) => {
         const border = props['--border-color'] || '#1f1f1f';
         const cardBg = props['--bg-secondary'] || '#030303';
         const muted = props['--text-muted'] || '#888888';
-        const isLightTheme = LIGHT_THEMES.includes(key as AppTheme);
+        const isLightTheme = lightThemes.includes(key);
 
         // Deep dark theme calculation: keep it very dark for code contrast, but tinted with active theme accent
         let bg = props['--bg-primary'] || '#000000';
@@ -186,7 +186,7 @@ export const defineCluaizThemes = (monaco: any, accentColor?: string) => {
     });
 };
 
-export const setupMonacoEnvironment = (monaco: any, accentColor?: string) => {
+export const setupMonacoEnvironment = (monaco: any, accentColor?: string, lightThemes: readonly string[] = []) => {
     registerCelLanguage(monaco);
-    defineCluaizThemes(monaco, accentColor);
+    defineCluaizThemes(monaco, accentColor, lightThemes);
 };

@@ -22,6 +22,7 @@
     "@animateicons/react": "^0.12.1",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",
+    "@monaco-editor/react": "^4.7.0",
     "framer-motion": "^12.40.0",
     "highlight.js": "^11.11.1",
     "lottie-react": "^3.1.2",

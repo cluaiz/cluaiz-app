@@ -28,6 +28,12 @@ export interface CodeEditorProps {
     onContextMenu?: (e: { x: number; y: number; editor: any; monaco: any }) => void;
     filePath?: string;
     fileName?: string;
+    /** Theme key from the SDK THEMES map (default: cyberpunk). */
+    theme?: string;
+    /** Accent used for cursor, selection and line highlight. */
+    accentColor?: string;
+    /** Theme keys that have a light background. */
+    lightThemes?: readonly string[];
 }
 
 export interface DiffStats {
@@ -55,5 +61,11 @@ export interface DiffEditorProps {
     onLanguageChange?: (language: CodeEditorLanguage) => void;
     onMount?: (diffEditor: any, monaco: any) => void;
     extraToolbarActions?: ReactNode;
+    /** Theme key from the SDK THEMES map (default: cyberpunk). */
+    theme?: string;
+    /** Accent used for cursor, selection and line highlight. */
+    accentColor?: string;
+    /** Theme keys that have a light background. */
+    lightThemes?: readonly string[];
 }
 

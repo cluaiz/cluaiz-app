@@ -34,3 +34,4 @@ export * from './hover-card';
 export * from './segmented-control/SegmentedControl';
 export * from './selectable-card/SelectableCard';
 export * from './context-chip';
+export * from './code-editor';

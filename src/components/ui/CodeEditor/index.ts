@@ -1,6 +1,2 @@
-export { CodeEditor } from './CodeEditor';
-export { DiffEditor } from './DiffEditor';
-export type { CodeEditorProps, CodeEditorLanguage, DiffEditorProps, DiffStats } from './types';
-export type { ErrorMarker } from './ErrorDiagnosticsPopover';
-export type { LanguageItem } from './languages';
-
+export { CodeEditor, DiffEditor } from '../../connected/CodeEditor';
+export type { CodeEditorProps, CodeEditorLanguage, DiffEditorProps, DiffStats, ErrorMarker, LanguageItem } from '../../../../packages/sdk/src/ui/code-editor';
