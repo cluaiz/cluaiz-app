@@ -94,7 +94,8 @@
 }
 
 .ui-btn:focus-visible {
-  ring: 1px solid var(--accent-color);
+  outline: var(--focus-ring-w, 1px) solid var(--focus-ring-color, var(--accent-color));
+  outline-offset: var(--focus-ring-w, 1px);
 }
 
 .ui-btn-primary {
