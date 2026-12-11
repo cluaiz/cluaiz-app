@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Activity, Bell, Database, HelpCircle, Home, Info, Keyboard, LayoutDashboard, Mail, MessageSquare, Palette, Server, Settings, Shield, Terminal, X, Zap } from '../../../../packages/sdk/src/icons/animated/named';
 import { Item } from "./Item";
 import { AiFillGithub, AiFillSound } from 'react-icons/ai';
-const { Activity, LayoutDashboard, Zap, Database, Terminal, Server, Shield, Palette, Bell, Keyboard, Home, Info, HelpCircle, Mail, MessageSquare, X, Settings } = AnimatedIcons;
 
 // Real Apps list ported 100% from old codebase
 const appsList = [

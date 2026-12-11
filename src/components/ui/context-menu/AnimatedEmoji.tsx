@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { EmojiMeta } from '../../../assets/EmojiMeta';
 import { LottieEmoji } from './LottieEmoji';
-import { useSectionHover } from '../../animate-ui/icons';
+import { useSectionHover } from '../../../../packages/sdk/src/icons/animated/named';
 
 /** EmojiMeta keys are the code points in lowercase hex joined by "_" ("263a_fe0f"); some are stored without fe0f */
 function lottiePath(emoji: string): string | undefined {

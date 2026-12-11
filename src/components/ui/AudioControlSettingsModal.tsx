@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { AudioLines, Mic, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
 import { CustomDropdown, FLOATING_MENU_ATTR } from './dropdown/CustomDropdown';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice } from '../../api/engine/audio/audio.types';
 import { getStoredTtsSettings, saveStoredTtsSettings, type TtsSettings } from '../../services/audio/ttsSettings';
-const { Mic, Volume2, AudioLines } = AnimatedIcons;
 export { getStoredTtsSettings, saveStoredTtsSettings, DEFAULT_TTS_SETTINGS, TTS_SETTINGS_KEY, type TtsSettings } from '../../services/audio/ttsSettings';
 
 export interface MicSettings {

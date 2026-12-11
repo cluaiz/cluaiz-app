@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Icons } from '../animate-ui/icons';
+import { Minus, Plus } from '../../../packages/sdk/src/icons/animated/named';
 import { MAX_ZOOM, MIN_ZOOM, resetZoom, useAppZoom, zoomIn, zoomOut } from '../../core/appZoom';
 
 /** "80%  -  +  Reset": shared by the zoom popup and Settings > Theme. */
@@ -11,10 +11,10 @@ export const ZoomControl: React.FC<{ className?: string }> = ({ className = '' }
             {/* pl-2 gives the number the same space from the edge as Reset has (its px-2) */}
             <span className="w-12 pl-2 text-xs font-bold tabular-nums text-[var(--text-primary)]">{Math.round(zoom * 100)}%</span>
             <button type="button" className={button} onClick={zoomOut} disabled={zoom <= MIN_ZOOM} title="Zoom out (Ctrl -)">
-                <Icons.Minus className="w-3.5 h-3.5" size={14} />
+                <Minus className="w-3.5 h-3.5" size={14} />
             </button>
             <button type="button" className={button} onClick={zoomIn} disabled={zoom >= MAX_ZOOM} title="Zoom in (Ctrl +)">
-                <Icons.Plus className="w-3.5 h-3.5" size={14} />
+                <Plus className="w-3.5 h-3.5" size={14} />
             </button>
             <span className="w-px h-4 bg-[var(--border-color)] mx-1" />
             <button

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Loader2, X } from '../../../packages/sdk/src/icons/animated/named';
 import { motion } from 'framer-motion';
 import { PlayIcon, PauseIcon } from '@animateicons/react/lucide';
 import { audioApi } from '../../api/engine/audio/audio.api';
@@ -13,7 +13,6 @@ import {
     saveStoredTtsSettings,
     TtsSettings
 } from './AudioControlSettingsModal';
-const { Loader2, X } = AnimatedIcons;
 
 const SPEED_STEPS = [0.75, 1.0, 1.25, 1.5];
 

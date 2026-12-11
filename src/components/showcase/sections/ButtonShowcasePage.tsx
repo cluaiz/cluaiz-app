@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { ArrowRight, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
 import { Input } from '../../ui/Input';
@@ -9,7 +9,6 @@ import { VariableControlsBar } from '../variables/VariableControlsBar';
 import { PreviewCodeSection } from './PreviewCodeSection';
 import { ShowcaseLiveStage } from './ShowcaseLiveStage';
 
-const { Sparkles, ArrowRight } = AnimatedIcons;
 
 function renderButtonExample(kind: ButtonExampleKind) {
     switch (kind) {

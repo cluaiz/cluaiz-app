@@ -1,11 +1,10 @@
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Box, Maximize2, Palette, Type, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
 import { COMPONENT_GROUPS } from '../catalog';
 import { filterGroups, useShowcaseSelection } from '../selection';
 
-const { Box, Maximize2, Palette, Type, X } = AnimatedIcons;
 
 /** Clean, logo-free showcase sidebar built strictly with Cluaiz UI components. */
 export function ShowcaseSidebar({ className = '' }: { className?: string }) {

@@ -1,8 +1,7 @@
 import React from 'react';
 import { Dialog, DialogContent } from '../Dialog';
 import { Button } from '../Button';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
-const { AlertTriangle, Loader2 } = AnimatedIcons;
+import { AlertTriangle, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 interface PortConfirmModalProps {
     open: boolean;

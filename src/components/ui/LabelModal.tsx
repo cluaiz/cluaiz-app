@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Check, Plus, Tag as TagIcon, X } from '../../../packages/sdk/src/icons/animated/named';
 import { TAG_COLORS } from './ChatRibbon';
-const { X, Tag: TagIcon, Check, Plus } = AnimatedIcons;
 
 interface LabelModalProps {
     isOpen: boolean;

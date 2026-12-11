@@ -1,4 +1,4 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Smile } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../ui/Button';
 import { ConfirmationModal } from '../ui/modal/ConfirmationModal';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
@@ -7,7 +7,6 @@ import { LabelModal } from '../ui/LabelModal';
 import { EmojiPicker } from '../ui/context-menu/EmojiPicker';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
-const { Smile } = AnimatedIcons;
 export function OverlayDemos(state: ShowcaseDemoState){
 const {selectedId, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, emojiTriggerRef}=state;
 return <>

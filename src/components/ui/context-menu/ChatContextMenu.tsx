@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Archive, ArchiveRestore, Bell, BellOff, Check, CheckSquare, ChevronRight, Edit2, FolderInput, FolderX, Pin, PinOff, Smile, Tag, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { ProjectIcon } from '../../../features/projects/ProjectIcons';
 import type { ChatProject } from '../../../store/chat/useChatProjectsStore';
-const { Pin, PinOff, Tag, Archive, ArchiveRestore, BellOff, Bell, CheckSquare, ChevronRight, Check, Edit2, FolderInput, FolderX, Smile, Trash2 } = AnimatedIcons;
 
 interface ChatContextMenuProps {
     x: number;

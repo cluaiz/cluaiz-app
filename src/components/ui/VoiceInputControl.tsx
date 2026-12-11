@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { ChevronDown, Mic, MicOff } from '../../../packages/sdk/src/icons/animated/named';
 import { motion } from 'framer-motion';
 import { VoicePill } from '../VoicePill/VoicePill';
 import {
@@ -11,7 +11,6 @@ import { useDictation } from '../../features/chat/hooks/useDictation';
 import { speechTurns } from '../../services/audio/speechTurns';
 import { useVoiceSessionStore } from '../../store/chat/useVoiceSessionStore';
 import { DICTATION_SHORTCUT } from '../../store/ui/useShortcutStore';
-const { Mic, MicOff, ChevronDown } = AnimatedIcons;
 
 export type VoiceMode = 'record_send' | 'live_interaction';
 

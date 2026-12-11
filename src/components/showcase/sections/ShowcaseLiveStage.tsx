@@ -1,4 +1,4 @@
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../ui/Button';
 import { Badge } from '../../ui/Badge';
 import { Tag } from '../../ui/Tag';
@@ -9,7 +9,6 @@ import { AlertBanner, type AlertBannerVariant } from '../../ui/AlertBanner';
 import type { ComponentId } from '../types';
 import type { VariableValues } from '../variables/variableSchema';
 
-const { Sparkles } = AnimatedIcons;
 
 /** Renders the live interactive component controlled by VariableControlsBar. */
 export function ShowcaseLiveStage({

@@ -1,4 +1,4 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Code, Flame, Sparkles, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Badge } from '../ui/Badge';
@@ -10,7 +10,6 @@ import { ContextChip } from '../ui/ContextChip';
 import { DateDivider } from '../ui/DateDivider';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
-const { Sparkles, Flame, Zap, Code } = AnimatedIcons;
 export function PrimitiveDemos(state: ShowcaseDemoState){
 const {selectedId, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal}=state;
 return <>

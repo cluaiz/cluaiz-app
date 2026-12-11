@@ -1,8 +1,7 @@
 import React from 'react';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Archive, Brain, Cpu, History, Home, Moon, Sun, Volume2, VolumeX } from '../../../../packages/sdk/src/icons/animated/named';
 import { X as AnimatedX } from '../../animate-ui/icons/x';
 import { ActionListMenu } from './ActionListMenu';
-const { Archive, Brain, Cpu, History, Volume2, VolumeX, Sun, Moon, Home } = AnimatedIcons;
 
 interface GlobalChatContextMenuProps {
     x: number;

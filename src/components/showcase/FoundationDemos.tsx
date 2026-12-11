@@ -1,8 +1,7 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Check, CheckCircle2, Copy, X } from '../../../packages/sdk/src/icons/animated/named';
 
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
-const { Check, Copy, CheckCircle2, X } = AnimatedIcons;
 export function FoundationDemos(state: ShowcaseDemoState){
 const {theme, setTheme, darkAccent, setDarkAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, copyToClipboard, accentOptions, themeModes}=state;
 return <>

@@ -1,10 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Contrast, Moon, Sun } from '../../../packages/sdk/src/icons/animated/named';
 import { DateRange } from '../ui/dropdown/CalendarDropdown';
 import { useThemeStore, AppTheme } from '../../store/ui/useThemeStore';
 import { COMPONENT_GROUPS } from './catalog';
 import { filterGroups, useShowcaseSelection } from './selection';
-const { Sun, Moon, Contrast } = AnimatedIcons;
 export function useShowcaseState(){
 const {
         theme,

@@ -1,10 +1,9 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Code, Sparkles, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import BorderGlow from '../ui/BorderGlow';
 import ClickSpark from '../ui/ClickSpark';
 import { Backlight } from '../ui/Backlight';
 import { RichHoverCard } from '../ui/RichHoverCard';
 import type { ShowcaseDemoState } from './state';
-const { Sparkles, Zap, Code } = AnimatedIcons;
 export function EffectDemos(state: ShowcaseDemoState){
 const {borderRadius, selectedId}=state;
 return <>

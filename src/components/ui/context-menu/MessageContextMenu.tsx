@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Star, StarOff, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { EmojiMeta } from '../../../assets/EmojiMeta';
 import { LottieEmoji } from './LottieEmoji';
 import { EmojiPicker } from './EmojiPicker';
 import { Plus } from '../../animate-ui/icons/plus';
 import { AnimateIcon } from '../../animate-ui/icons/icon';
-const { Star, Phone, CheckSquare, Trash2, Copy, Reply, Pin, PinOff, StarOff, Pencil } = AnimatedIcons;
 
 interface MessageContextMenuProps {
     x: number;

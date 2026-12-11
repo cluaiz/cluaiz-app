@@ -1,4 +1,4 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { Calendar, Copy, Filter, Settings, Sparkles, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../ui/Button';
 import { ActionDropdown, ActionDropdownItem } from '../ui/dropdown/ActionDropdown';
 import { CustomDropdown } from '../ui/dropdown/CustomDropdown';
@@ -6,7 +6,6 @@ import { CalendarDropdown } from '../ui/dropdown/CalendarDropdown';
 import { FilterDropdown } from '../ui/dropdown/FilterDropdown';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
-const { Sparkles, Trash2, Settings, Copy, Calendar, Filter } = AnimatedIcons;
 export function DropdownDemos(state: ShowcaseDemoState){
 const {selectedId, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isActionDropdownOpen, setIsActionDropdownOpen, isCalendarDropdownOpen, setIsCalendarDropdownOpen, isFilterDropdownOpen, setIsFilterDropdownOpen, actionDropdownRef, calendarDropdownRef, filterDropdownRef}=state;
 return <>

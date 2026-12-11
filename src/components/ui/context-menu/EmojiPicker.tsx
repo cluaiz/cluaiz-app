@@ -1,11 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../animate-ui/icons';
+import { Activity, Cat, Clock, Coffee, Flag, Hash, Lightbulb, Plane, Smile, User, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { SearchIcon } from '../../animate-ui/icons/search';
 import { EmojiMeta, type EmojiMetadata } from '../../../assets/EmojiMeta';
 import { LottieEmoji } from './LottieEmoji';
 import { Input } from '../Input';
-const { Clock, Smile, User, Cat, Coffee, Plane, Activity, Lightbulb, Hash, Flag, X } = AnimatedIcons;
 
 interface EmojiPickerProps {
     onSelect: (emoji: string) => void;

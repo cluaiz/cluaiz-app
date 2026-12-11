@@ -1,10 +1,9 @@
-import { Icons as AnimatedIcons } from '../animate-ui/icons';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../ui/Button';
 import { AlertBanner } from '../ui/AlertBanner';
 import { Tooltip } from '../ui/tooltip';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
-const { AlertCircle, Info, CheckCircle2, AlertTriangle } = AnimatedIcons;
 export function FeedbackDemos(state: ShowcaseDemoState){
 const {selectedId}=state;
 return <>
