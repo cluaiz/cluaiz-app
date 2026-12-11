@@ -7,6 +7,7 @@ import { Icons as AnimatedIcons } from '../../components/animate-ui/icons';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { toast } from '../../components/ui/toast';
 import { AuditLogSection } from './EngineMaintenance';
+import { Button } from '../../../packages/sdk/src/ui';
 const { Key, Copy, Check, Trash2, Shield, Eye, EyeOff, Loader2, LockOpen, Box, Lock } = AnimatedIcons;
 
 /** One icon per agent security mode: open lock = full access, box = sandbox, closed lock = strict */
@@ -191,7 +192,7 @@ export function SecuritySettings() {
                         const isAnyModePending = pendingMode !== null || Boolean(pendingKeys['agent_security_mode']);
                         const ModeIcon = MODE_ICONS[item.id] ?? Shield;
                         return (
-                            <button
+                            <Button variant="bare"
                                 key={item.id}
                                 type="button"
                                 disabled={isAnyModePending || !isEngineOnline}
@@ -221,7 +222,7 @@ export function SecuritySettings() {
                                 <p className="text-px-11 text-[var(--text-muted)] leading-relaxed line-clamp-3" title={item.summary}>
                                     {item.summary}
                                 </p>
-                            </button>
+                            </Button>
                         );
                     })}
                 </div>
@@ -281,7 +282,7 @@ export function SecuritySettings() {
                                         : 'Generate a Bearer Token to securely access the engine via HTTP REST.'
                                 }
                             >
-                                <button
+                                <Button variant="bare"
                                     onClick={handleGenerateKey}
                                     disabled={isMaxKeysReached || Boolean(pendingKeys['generate_token']) || !isEngineOnline}
                                     className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2 transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -293,7 +294,7 @@ export function SecuritySettings() {
                                         <Key size={14} className="text-[var(--accent-color)]" />
                                     )}
                                     <span>{isMaxKeysReached ? `Max Keys Reached (${MAX_API_KEYS})` : 'Generate New Key'}</span>
-                                </button>
+                                </Button>
                             </SettingItem>
 
                             {/* Token List / Empty State */}
@@ -318,14 +319,14 @@ export function SecuritySettings() {
                                                         {isVisible ? token : masked}
                                                     </span>
                                                     <div className="flex items-center gap-1.5">
-                                                        <button
+                                                        <Button variant="bare"
                                                             onClick={() => toggleTokenVisibility(token)}
                                                             className="p-1.5 rounded-lg hover:bg-[var(--text-primary)]/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                                             title={isVisible ? "Hide Token" : "Show Token"}
                                                         >
                                                             {isVisible ? <EyeOff size={14} /> : <Eye size={14} />}
-                                                        </button>
-                                                        <button
+                                                        </Button>
+                                                        <Button variant="bare"
                                                             onClick={() => handleCopyToken(token)}
                                                             className="p-1.5 rounded-lg hover:bg-[var(--text-primary)]/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                                             title="Copy Token"
@@ -335,8 +336,8 @@ export function SecuritySettings() {
                                                             ) : (
                                                                 <Copy size={14} />
                                                             )}
-                                                        </button>
-                                                        <button
+                                                        </Button>
+                                                        <Button variant="bare"
                                                             onClick={() => handleRevokeKey(token)}
                                                             disabled={Boolean(pendingKeys[`revoke_token_${token}`]) || !isEngineOnline}
                                                             className="p-1.5 rounded-lg hover:bg-rose-500/10 text-[var(--text-muted)] hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-50"
@@ -347,7 +348,7 @@ export function SecuritySettings() {
                                                             ) : (
                                                                 <Trash2 size={14} />
                                                             )}
-                                                        </button>
+                                                        </Button>
                                                     </div>
                                                 </div>
                                             );
@@ -429,14 +430,14 @@ export function SecuritySettings() {
                                 {modalConfig.message}
                             </p>
                             <div className="flex justify-end gap-3 pt-2">
-                                <button
+                                <Button variant="bare"
                                     type="button"
                                     onClick={() => setModalConfig(null)}
                                     className="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer"
                                 >
                                     Cancel
-                                </button>
-                                <button
+                                </Button>
+                                <Button variant="bare"
                                     type="button"
                                     onClick={modalConfig.onConfirm}
                                     className={`px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer ${
@@ -446,7 +447,7 @@ export function SecuritySettings() {
                                     }`}
                                 >
                                     {modalConfig.confirmText}
-                                </button>
+                                </Button>
                             </div>
                         </motion.div>
                     </div>
