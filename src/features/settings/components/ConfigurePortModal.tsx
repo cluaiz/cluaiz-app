@@ -116,7 +116,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="relative w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl overflow-hidden p-6 text-left"
+                    className="relative w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden p-6 text-left"
                 >
                     {/* Header */}
                     <div className="flex items-center justify-between pb-4 border-b border-[var(--border-color)] mb-5">

@@ -288,7 +288,7 @@ export const FamilyRow: React.FC<{ borderless?: boolean; header?: FamilyRowHeade
   header,
   children,
 }) => (
-  <div className={`w-full ${borderless ? 'p-0 space-y-4' : 'rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-3 sm:p-5 space-y-3 sm:space-y-4'} text-left`}>
+  <div className={`w-full ${borderless ? 'p-0 space-y-4' : 'rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-3 sm:p-5 space-y-3 sm:space-y-4'} text-left`}>
     {header && <FamilyRowHeader {...header} />}
     {children}
   </div>

@@ -102,7 +102,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 }}
                 className={cn(
                     "flex flex-col select-none",
-                    showPicker ? "bg-transparent shadow-none border-none animate-fade-in" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] px-1 py-1 w-64"
+                    showPicker ? "bg-transparent shadow-none border-none animate-fade-in" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-[var(--popup-shadow)] px-1 py-1 w-64"
                 )}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -110,7 +110,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                     <>
                         {/* reactions row */}
                         {!readOnly && !isDeleted && (
-                            <div className="flex items-center gap-2 px-2.5 py-2 bg-transparent rounded-t-2xl">
+                            <div className="flex items-center gap-2 px-2.5 py-2 bg-transparent rounded-t-xl">
                                 <div className="flex items-center gap-0.5">
                                     {reactions.map((r) => {
                                         const codepoint = [...r.emoji].map(c => c.codePointAt(0)?.toString(16)).filter(Boolean).join('_');

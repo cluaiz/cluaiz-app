@@ -8,7 +8,7 @@ export function EffectDemos(state: ShowcaseDemoState){
 const {borderRadius, selectedId}=state;
 return <>
 {selectedId === 'borderglow' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">BorderGlow Interactive Edge</h4>
                                 <p className="text-px-11 text-[var(--text-muted)]">Hover your cursor along the perimeter to see specular dynamic glow.</p>
@@ -31,13 +31,13 @@ return <>
                         </div>
                     )}
 {selectedId === 'clickspark' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">ClickSpark Canvas Physics</h4>
                                 <p className="text-px-11 text-[var(--text-muted)]">Click anywhere in the target below to spawn hardware accelerated particles.</p>
                             </div>
                             <ClickSpark sparkColor="var(--accent-color)" sparkCount={14} sparkRadius={25} duration={450}>
-                                <div className="p-12 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center cursor-pointer select-none">
+                                <div className="p-12 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-center cursor-pointer select-none">
                                     <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-2" />
                                     <p className="text-sm font-bold text-[var(--text-primary)]">Click to ignite particle sparks</p>
                                     <p className="text-xs text-[var(--text-muted)] mt-1">Canvas overlay emits multi-angle spark lines.</p>
@@ -46,7 +46,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'richhovercard' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">RichHoverCard Inspect Portal</h4>
                                 <p className="text-px-11 text-[var(--text-muted)]">Hover over the token chip below to preview source code context.</p>
@@ -69,12 +69,12 @@ return <>
                         </div>
                     )}
 {selectedId === 'backlight' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Backlight Ambient Blur</h4>
                                 <p className="text-px-11 text-[var(--text-muted)]">SVG Gaussian blur creating ambient diffused halo.</p>
                             </div>
-                            <div className="relative p-8 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] overflow-hidden text-center">
+                            <div className="relative p-8 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] overflow-hidden text-center">
                                 <Backlight blur={28} className="absolute inset-0 opacity-40">
                                     <div className="w-24 h-24 rounded-full bg-[var(--accent-color)] mx-auto" />
                                 </Backlight>

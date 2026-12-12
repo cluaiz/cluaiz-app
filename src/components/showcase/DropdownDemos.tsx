@@ -10,7 +10,7 @@ export function DropdownDemos(state: ShowcaseDemoState){
 const {selectedId, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isActionDropdownOpen, setIsActionDropdownOpen, isCalendarDropdownOpen, setIsCalendarDropdownOpen, isFilterDropdownOpen, setIsFilterDropdownOpen, actionDropdownRef, calendarDropdownRef, filterDropdownRef}=state;
 return <>
 {selectedId === 'customdropdown' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">CustomDropdown (Searchable Floating Portal)</h4>
                                 <p className="text-px-11 text-[var(--text-muted)] mt-1">Searchable options list with custom input support.</p>
@@ -31,7 +31,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'calendardropdown' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">CalendarDropdown</h4>
@@ -61,7 +61,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'filterdropdown' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">FilterDropdown</h4>
@@ -92,7 +92,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'actiondropdown' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">ActionDropdown</h4>

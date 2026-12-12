@@ -406,7 +406,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {/* 1. Ready / Empty State Placeholder */}
                 {detectedFormat === 'ready' && (
                     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                        <div className="w-14 h-14 rounded-2xl bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 flex items-center justify-center mb-4 text-[var(--accent-color)] shadow-inner">
+                        <div className="w-14 h-14 rounded-xl bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 flex items-center justify-center mb-4 text-[var(--accent-color)] shadow-inner">
                             <Sparkles className="w-7 h-7" />
                         </div>
                         <h4 className="text-sm font-semibold text-[var(--text-primary)] mb-1">

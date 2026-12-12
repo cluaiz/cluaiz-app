@@ -245,7 +245,7 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             onContextMenu={(e) => e.stopPropagation()}
             className={`absolute right-0 ${
                 placement === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-            } w-64 p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
+            } w-64 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
             <div className="flex items-center gap-1.5 pb-1.5 border-b border-[var(--border-color)]/30 text-px-10.5 font-semibold uppercase tracking-wider text-[var(--text-muted)]">

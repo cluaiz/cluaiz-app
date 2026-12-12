@@ -21,7 +21,7 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
         </div>
 
         {agents.length === 0
-            ? <section className="rounded-2xl border border-dashed border-[var(--border-color)] p-10 text-center">
+            ? <section className="rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center">
                 <Bot className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
                 <h2 className="mt-3 text-base font-semibold text-[var(--text-primary)]">No agents yet</h2>
                 <p className="mx-auto mt-1 max-w-md text-sm text-[var(--text-secondary)]">Give it a name, say what it does and which tools it may use. It becomes a tool in your chats.</p>
@@ -31,7 +31,7 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
                 {agents.map(agent => {
                     const key = flowKey(agent);
                     const errors = errorsOf(agent);
-                    return <article key={key} className="flex flex-col gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
+                    return <article key={key} className="flex flex-col gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
                         <div className="flex items-start gap-3">
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Bot className="h-5 w-5" /></span>
                             <button type="button" onClick={() => onOpen(agent)} className="min-w-0 flex-1 text-left cursor-pointer">

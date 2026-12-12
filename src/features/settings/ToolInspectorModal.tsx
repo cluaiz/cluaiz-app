@@ -589,7 +589,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             })()}
                         </div>
                     ) : isCurrentFileSvg && viewMode === 'preview' ? (
-                        <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-2xl border border-[var(--border-color)] text-center">
+                        <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-xl border border-[var(--border-color)] text-center">
                             <img 
                                 src={`data:image/svg+xml;utf8,${encodeURIComponent(fileContent)}`}
                                 alt={selectedFile.name}
@@ -602,7 +602,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             <span className="text-px-10 font-mono text-[var(--text-muted)] mt-1">{selectedFile.path}</span>
                         </div>
                     ) : isCurrentFileImage && viewMode === 'preview' ? (
-                        <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-2xl border border-[var(--border-color)] text-center">
+                        <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-xl border border-[var(--border-color)] text-center">
                             <img 
                                 src={fileContent.startsWith('data:') ? fileContent : `data:image/png;base64,${fileContent}`} 
                                 alt={selectedFile.name} 
@@ -626,7 +626,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
     </div>
     );
 
-    if (embedded) return <div className="h-[70vh] min-h-[420px] flex flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">{body}</div>;
+    if (embedded) return <div className="h-[70vh] min-h-[420px] flex flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">{body}</div>;
 
     return (
         <AnimatePresence>
@@ -644,7 +644,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.95, opacity: 0, y: 15 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl w-full max-w-5xl h-[82vh] flex flex-col overflow-hidden z-10 shadow-2xl"
+                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-5xl h-[82vh] flex flex-col overflow-hidden z-10 shadow-2xl"
                 >
                     {/* Header */}
                     <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-tertiary)]/40 shrink-0">

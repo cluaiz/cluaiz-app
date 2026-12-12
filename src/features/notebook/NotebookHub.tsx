@@ -362,8 +362,8 @@ export const NotebookHub: React.FC = () => {
                                 <Button size="sm" onClick={() => void reload()}>Try again</Button>
                             </div>
                         ) : rootItems.length === 0 && !isCreatingInline ? (
-                            <div className="text-center py-20 px-4 rounded-3xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
-                                <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
+                            <div className="text-center py-20 px-4 rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
+                                <div className="w-14 h-14 rounded-xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
                                     <NotebookIcons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
                                 <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">

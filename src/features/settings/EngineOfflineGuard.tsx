@@ -94,7 +94,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
         if (isAuthRequired) {
             return (
                 <div className="flex flex-col items-center justify-center min-h-[420px] p-8 text-center max-w-lg mx-auto select-none">
-                    <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/5">
+                    <div className="w-16 h-16 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/5">
                         <Key className="w-8 h-8" />
                     </div>
 
@@ -146,7 +146,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
 
         return (
             <div className="flex flex-col items-center justify-center min-h-[420px] p-8 text-center max-w-lg mx-auto select-none">
-                <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/5">
+                <div className="w-16 h-16 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-5 shadow-lg shadow-amber-500/5">
                     <ServerOff className="w-8 h-8" />
                 </div>
 

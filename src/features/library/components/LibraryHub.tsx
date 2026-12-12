@@ -275,7 +275,7 @@ export const LibraryHub: React.FC = () => {
                 <div className="flex-1 overflow-y-auto p-6">
                     {assets.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full min-h-[380px] text-center p-8">
-                            <div className="w-16 h-16 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-color)] mb-4 shadow-sm">
+                            <div className="w-16 h-16 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-color)] mb-4 shadow-sm">
                                 <Icons.Image className="w-8 h-8 opacity-80" />
                             </div>
                             <h2 className="text-base font-extrabold text-[var(--text-primary)] mb-1">

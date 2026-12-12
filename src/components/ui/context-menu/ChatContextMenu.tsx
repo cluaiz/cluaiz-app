@@ -100,7 +100,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.1 }}
                 style={{ top: adjustedY, left: adjustedX, borderStyle: 'var(--border-style)' }}
-                className="fixed z-[100000] w-[220px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] p-1 backdrop-blur-xl select-none"
+                className="fixed z-[100000] w-[220px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--popup-shadow)] p-1 backdrop-blur-xl select-none"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex flex-col gap-0.5">

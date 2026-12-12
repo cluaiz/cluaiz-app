@@ -192,7 +192,7 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
             filter={<MultiLevelDropdown categories={filter.categories} activeCount={filter.chips.length} onClearAll={filter.clear} iconOnly />} />
         <CatalogueChips values={filter.chips} clear={filter.clear} />
 
-        {shown.length === 0 ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-tertiary)]/20">
+        {shown.length === 0 ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">
             <p className="text-xs font-mono text-[var(--text-muted)]">{query ? <>No models matched &ldquo;{query}&rdquo;</> : models.length ? 'No models match the selected filters.' : 'No models listed yet.'}</p>
         </div> : <ModelCardTrack items={shown} keyOf={model => model.id} borderless activeKey={active?.id}
             markOf={model => listedIds.has(model.id) ? 'In model picker' : undefined} renderCard={(model, fill) => (

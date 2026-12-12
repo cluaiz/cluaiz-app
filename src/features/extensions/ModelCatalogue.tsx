@@ -445,7 +445,7 @@ export function ModelCatalogue() {
 
                   {/* Empty Search State */}
                   {sortedModels.length === 0 ? (
-                    <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-2xl bg-[var(--bg-tertiary)]/20">
+                    <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">
                       <p className="text-xs font-mono text-[var(--text-muted)]">{familyModelQuery ? <>No models matched &ldquo;{familyModelQuery}&rdquo;</> : 'No models match the selected filters.'}</p>
                       <Button variant="bare"
                         type="button"
@@ -527,7 +527,7 @@ export function ModelCatalogue() {
         )}
 
         {!catalogue.busy && catalogue.reply && !filtered.length && (
-          <p className="text-sm text-[var(--text-secondary)] p-6 text-center border border-dashed border-[var(--border-color)] rounded-2xl">
+          <p className="text-sm text-[var(--text-secondary)] p-6 text-center border border-dashed border-[var(--border-color)] rounded-xl">
             No models match the selected filters.
           </p>
         )}

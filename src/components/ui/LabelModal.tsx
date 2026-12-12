@@ -92,7 +92,7 @@ export function LabelModal({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 8 }}
                         transition={{ duration: 0.15 }}
-                        className="relative w-full max-w-[340px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl z-10 overflow-hidden"
+                        className="relative w-full max-w-[340px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl z-10 overflow-hidden"
                         style={{ borderStyle: 'var(--border-style)' }}
                     >
                         <div className="p-4 pb-5 space-y-4">

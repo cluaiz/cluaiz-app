@@ -81,7 +81,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-56 min-w-[220px] bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-xs"
+                className="w-56 min-w-[220px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-xs"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >

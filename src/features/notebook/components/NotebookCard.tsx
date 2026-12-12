@@ -213,7 +213,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                 setMenuAt({ x: e.clientX, y: e.clientY });
                 setIsMenuOpen(true);
             }}
-            className="group relative rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
+            className="group relative rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
         >
             {/* Top Cover Banner */}
             <div

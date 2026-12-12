@@ -396,7 +396,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                     handleMessageContextMenu(e, index);
                                 }
                             }}
-                            className={`flex flex-col w-fit max-w-full rounded-2xl rounded-tr-none p-3 shadow-xs border border-[var(--border-color)] relative transition-all duration-300 self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn:shadow-[0_0_12px_color-mix(in_srgb,var(--accent-color)_35%,transparent)] ${isSelectionMode ? 'cursor-pointer hover:scale-[1.01]' : ''
+                            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-3 shadow-xs border border-[var(--border-color)] relative transition-all duration-300 self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn:shadow-[0_0_12px_color-mix(in_srgb,var(--accent-color)_35%,transparent)] ${isSelectionMode ? 'cursor-pointer hover:scale-[1.01]' : ''
                                 }`}
                             style={{
                                 backgroundColor: 'var(--bg-secondary)',

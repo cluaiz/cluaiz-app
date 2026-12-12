@@ -286,7 +286,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 rounded-2xl backdrop-blur-md overflow-hidden select-none ${
+                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 rounded-xl backdrop-blur-md overflow-hidden select-none ${
                         align === 'right' ? 'right-2' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-2'
                     }`}
                 >

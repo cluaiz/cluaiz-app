@@ -101,7 +101,7 @@ export function IdentityDesigner() {
                             <button
                                 key={type}
                                 onClick={() => updateIcon('type', type)}
-                                className={`group p-6 rounded-2xl border-2 transition-all duration-300 ${isSelected
+                                className={`group p-6 rounded-xl border-2 transition-all duration-300 ${isSelected
                                     ? 'scale-105'
                                     : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                     }`}

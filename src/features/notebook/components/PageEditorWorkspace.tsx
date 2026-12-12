@@ -162,7 +162,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             </Button>
 
                             {isIconPickerOpen && (
-                                <div className="absolute top-10 left-0 z-50 p-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl flex flex-wrap gap-1.5 w-52">
+                                <div className="absolute top-10 left-0 z-50 p-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl flex flex-wrap gap-1.5 w-52">
                                     {DEFAULT_ICONS.map((emoji) => (
                                         <Button variant="bare"
                                             key={emoji}
@@ -360,7 +360,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             </div>
 
                             {/* Telemetry card */}
-                            <div className="p-3 rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-xs">
+                            <div className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-xs">
                                 <div className="text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
                                     Telemetry
                                 </div>

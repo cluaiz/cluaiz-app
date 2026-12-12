@@ -106,7 +106,7 @@ function InstallApproval({ event, toolName }: { event: Record<string, unknown>; 
         finally { setBusy(false); }
     };
     if (!id) return null;
-    return <div role="alert" className="space-y-3 rounded-2xl border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 p-4">
+    return <div role="alert" className="space-y-3 rounded-xl border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 p-4">
         <div className="flex items-center gap-2">
             <ShieldAlert size={16} className="text-[var(--accent-color)]" />
             <p className="text-sm font-semibold text-[var(--text-primary)]">{toolName} asks before it installs</p>

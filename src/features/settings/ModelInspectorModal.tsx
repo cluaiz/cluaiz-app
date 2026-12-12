@@ -219,7 +219,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.95, opacity: 0, y: 15 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl w-full max-w-4xl h-[82vh] flex flex-col overflow-hidden shadow-2xl z-10"
+                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-4xl h-[82vh] flex flex-col overflow-hidden shadow-2xl z-10"
                 >
                     {/* Header */}
                     <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/50">

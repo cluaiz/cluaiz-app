@@ -21,7 +21,7 @@ export function PositionDesigner() {
                                 updatePosition('horizontal', h);
                                 updatePosition('vertical', v);
                             }}
-                            className={`p-6 rounded-2xl border-2 transition-all duration-300 ${widgetConfig.position.horizontal === h && widgetConfig.position.vertical === v
+                            className={`p-6 rounded-xl border-2 transition-all duration-300 ${widgetConfig.position.horizontal === h && widgetConfig.position.vertical === v
                                 ? 'border-green-500 bg-green-500/10 shadow-lg shadow-green-500/20'
                                 : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                 }`}

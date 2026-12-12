@@ -12,7 +12,7 @@ const ICON: Record<string, { icon: typeof CheckCircle2; tone: string }> = {
 };
 
 export const Panel = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) =>
-    <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
+    <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h2>{action}
         </div>

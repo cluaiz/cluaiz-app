@@ -15,7 +15,7 @@ const {selectedId, inputVal, setInputVal, inputError, setInputError, toggle1, se
 return <>
 {selectedId === 'button' && (
                         <div className="space-y-6">
-                            <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-6">
+                            <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-6">
                                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Visual Variants
                                 </h3>
@@ -47,7 +47,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'input' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5 max-w-xl">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5 max-w-xl">
                             <div>
                                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Standard Editable Input</label>
                                 <Input
@@ -72,7 +72,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'toggleswitch' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
                             <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-bold text-[var(--text-primary)]">Hardware Acceleration</p>
@@ -90,7 +90,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'elasticslider' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-2xl">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-2xl">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-xs font-bold text-[var(--text-primary)]">Inference Temperature / Penalty</h4>
@@ -113,7 +113,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'badge' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">All Badge Variants</h3>
                             <div className="flex flex-wrap items-center gap-3">
                                 <Badge variant="default">Default Accent</Badge>
@@ -126,7 +126,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'tag' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Interactive Filter Tags</h3>
                             <div className="flex flex-wrap items-center gap-3">
                                 <Tag>Research</Tag>
@@ -143,7 +143,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'contextchip' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Draggable Context Chips</h3>
                             <div className="flex flex-wrap items-center gap-3">
                                 <ContextChip
@@ -170,7 +170,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'datedivider' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Timeline Date Divider</h3>
                             <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]">
                                 <DateDivider date={new Date()} />
@@ -178,7 +178,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'card' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-6">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-6">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Card Surface Types</h3>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <Card>

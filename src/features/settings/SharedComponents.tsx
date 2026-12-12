@@ -14,7 +14,7 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
 export const SettingSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="space-y-3">
         <h3 className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-[0.3em] ml-4 max-sm:ml-2">{title}</h3>
-        <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-2xl overflow-hidden">
+        <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-xl overflow-hidden">
             {children}
         </div>
     </div>
@@ -82,7 +82,7 @@ export const SettingItem = ({
         <div
             onClick={handleClick}
             className={cn(
-                "flex items-center justify-between max-lg:gap-4 p-6 max-lg:p-5 max-sm:p-4 max-sm:flex-wrap max-sm:gap-y-3 hover:bg-[var(--text-primary)]/5 transition-all group border-b border-[var(--border-color)] last:border-none relative first:rounded-t-2xl last:rounded-b-2xl",
+                "flex items-center justify-between max-lg:gap-4 p-6 max-lg:p-5 max-sm:p-4 max-sm:flex-wrap max-sm:gap-y-3 hover:bg-[var(--text-primary)]/5 transition-all group border-b border-[var(--border-color)] last:border-none relative first:rounded-t-xl last:rounded-b-xl",
                 (toggle || onClick || action) && !isBlocked ? "cursor-pointer" : "cursor-default",
                 isBlocked && "opacity-75 cursor-not-allowed"
             )}
@@ -190,7 +190,7 @@ export const ThemeCard = ({
 );
 
 export const InputGroup = ({ label, value }: { label: string, value: string }) => (
-    <div className="flex flex-col gap-2 p-5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-3xl focus-within:border-[var(--accent-color)]/30 transition-all">
+    <div className="flex flex-col gap-2 p-5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-xl focus-within:border-[var(--accent-color)]/30 transition-all">
         <label className="text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest">{label}</label>
         <input
             type="text"

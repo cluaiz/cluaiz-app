@@ -267,7 +267,12 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
                 </div>
                 <p className="sc-muted max-w-2xl">{doc.description}</p>
             </header>
-            {doc.page ? doc.page() : <>
+            {doc.page && doc.page()}
+            {doc.page && doc.props.length > 0 && <section className="sc-stack">
+                <h2 className="sc-h2">Props</h2>
+                <PropsTable doc={doc} />
+            </section>}
+            {!doc.page && <>
             <MainPreview doc={doc} />
             <InstallBlock doc={doc} />
             {rest.length > 0 && <ExamplesBlock doc={doc} examples={rest} />}

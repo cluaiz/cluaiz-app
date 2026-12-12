@@ -675,7 +675,7 @@
 .ui-frame[data-sidebar-side='right'] .ui-frame-panel { border-right-width: var(--border-w-1); }
 
 /* Chat MessageBubble (packages/sdk/src/patterns/chat/MessageBubble.tsx). Copied from the App's chat message
-   (src/features/chat/components/MessageBubble.tsx): the user card is bg-secondary with a border, rounded-2xl
+   (src/features/chat/components/MessageBubble.tsx): the user card is bg-secondary with a border, rounded-xl
    (--radius-xl) with a squared top-right corner and a small tail, p-3, the time inside at the bottom right
    at 0.78 of the chat text size; the assistant answer is plain full-width text with a faint top line over its
    footer. Text size follows --chat-bubble-font-size, which ThemeProvider sets, else --text-sm. The column
@@ -988,7 +988,11 @@
   --font-sans: var(--font-family, Inter, sans-serif);
 
   /* Tailwind radius utilities (rounded-sm ... rounded-xl, rounded-full) read var(--radius-*), the scale at the
-     top of this file, so they follow the theme. */
+     top of this file, so they follow the theme. Tailwind's extra steps are removed: use the scale
+     (--radius-2xl stays until EmojiPicker moves off rounded-2xl). */
+  --radius-xs: initial;
+  --radius-3xl: initial;
+  --radius-4xl: initial;
 
   /* Text sizes. Every size is multiplied by --text-scale, which ThemeProvider sets from Settings > Theme >
      Text size (1 = default), so that one setting changes all text in the App while spacing and icons stay.

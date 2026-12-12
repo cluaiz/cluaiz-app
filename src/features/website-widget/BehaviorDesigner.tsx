@@ -14,7 +14,7 @@ export function BehaviorDesigner() {
                 return (
                     <>
                         {/* Header */}
-                        <div className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-2xl p-6">
+                        <div className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-xl p-6">
                             <div className="flex items-start gap-4">
                                 <div className="text-4xl">{isRobot ? '🧠' : '⚡'}</div>
                                 <div className="flex-1">

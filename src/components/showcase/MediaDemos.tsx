@@ -15,7 +15,7 @@ export function MediaDemos(state: ShowcaseDemoState){
 const {selectedId}=state;
 return <>
 {selectedId === 'animatedicons' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                 10 Physics-Driven Micro-Interaction Icons (Hover to Animate)
                             </h3>
@@ -46,7 +46,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'binarypreview' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Binary File Fallback Previews</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="border border-[var(--border-color)] rounded-lg overflow-hidden bg-[var(--bg-primary)]">

@@ -181,7 +181,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                 aria-label={`Preview ${asset.name}`}
                 className={`w-full flex flex-col bg-[var(--bg-secondary)] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 select-text ${expanded
                     ? 'h-full'
-                    : 'max-w-5xl h-[calc(85dvh/var(--app-zoom,1))] max-h-[900px] rounded-2xl border border-[var(--border-color)]'}`}
+                    : 'max-w-5xl h-[calc(85dvh/var(--app-zoom,1))] max-h-[900px] rounded-xl border border-[var(--border-color)]'}`}
                 onClick={(e) => e.stopPropagation()}
                 style={{ fontFamily: 'var(--font-family)' }}
             >

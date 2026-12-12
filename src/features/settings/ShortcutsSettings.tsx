@@ -46,7 +46,7 @@ export function ShortcutsSettings() {
                 </Button>
             </div>
 
-            <div className="bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-2xl overflow-hidden">
+            <div className="bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-xl overflow-hidden">
                 <div className="divide-y divide-[var(--border-color)]">
                     {shortcuts.map((item) => {
                         const isListening = listeningId === item.id;

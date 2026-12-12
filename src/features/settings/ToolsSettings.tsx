@@ -237,7 +237,7 @@ export function ToolsSettings({
             {!hideToolbar && <ToolMatchTester />}
             {/* Unified Responsive Toolbar: Tabs + Search + Actions (hidden when embedded in catalogue) */}
             {!hideToolbar && (
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-1.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/70 rounded-2xl shadow-sm">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-1.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/70 rounded-xl shadow-sm">
                     {/* Left: Category Filter Tabs */}
                     <div className="flex items-center gap-1 p-1 bg-[var(--bg-secondary)]/90 border border-[var(--border-color)]/50 rounded-lg overflow-x-auto custom-scrollbar shrink-0">
                         {(['all', 'skill', 'plugin', 'mcp'] as const).map((tab) => (
@@ -306,7 +306,7 @@ export function ToolsSettings({
                     Scanning installed tools & skills...
                 </div>
             ) : filteredTools.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-12 border border-dashed border-[var(--border-color)] rounded-2xl gap-3 text-center">
+                <div className="flex flex-col items-center justify-center p-12 border border-dashed border-[var(--border-color)] rounded-xl gap-3 text-center">
                     <span className="text-sm font-semibold text-[var(--text-secondary)]">
                         {searchQuery.trim()
                             ? `No tools found matching "${searchQuery}".`
@@ -356,7 +356,7 @@ export function ToolsSettings({
                                 <div key={tool.id} className="space-y-1.5">
                                 <div
                                     onClick={() => setSelectedTool(tool)}
-                                    className="p-4 bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)]/80 border border-[var(--border-color)] hover:border-[var(--accent-color)]/30 rounded-2xl transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                                    className="p-4 bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)]/80 border border-[var(--border-color)] hover:border-[var(--accent-color)]/30 rounded-xl transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 group"
                                 >
                                     {/* Left: Icon + Metadata */}
                                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
@@ -531,7 +531,7 @@ export function ToolsSettings({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 16, scale: 0.95 }}
                         transition={{ duration: 0.18 }}
-                        className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-emerald-500/30 text-emerald-400 rounded-2xl shadow-2xl text-xs font-semibold pointer-events-none"
+                        className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-emerald-500/30 text-emerald-400 rounded-xl shadow-2xl text-xs font-semibold pointer-events-none"
                     >
                         <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
                         <span>{cacheMessage}</span>

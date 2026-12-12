@@ -53,7 +53,7 @@ export function AnimationDesigner() {
                                 <button
                                     key={id}
                                     onClick={() => updateAnimation(isRobot ? 'robot' : 'simple', id)}
-                                    className={`group relative p-6 rounded-2xl border-2 transition-all duration-300 overflow-hidden ${currentAnimation === id
+                                    className={`group relative p-6 rounded-xl border-2 transition-all duration-300 overflow-hidden ${currentAnimation === id
                                         ? 'border-purple-500 bg-purple-500/10 shadow-lg shadow-purple-500/30 scale-105'
                                         : 'border-white/10 hover:border-white/20 hover:bg-white/5 hover:scale-102'
                                         }`}
@@ -117,7 +117,7 @@ export function AnimationDesigner() {
                     </div>
 
                     {/* Deep Animation Controls */}
-                    <div className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 border border-slate-700/50 rounded-2xl p-6 max-w-4xl">
+                    <div className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 border border-slate-700/50 rounded-xl p-6 max-w-4xl">
                         <div className="mb-6">
                             <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">⚙️ Fine-Tune Animation</h3>
                             <p className="text-[var(--text-secondary)] text-sm">Adjust speed and intensity for perfect animation feel</p>
@@ -198,7 +198,7 @@ export function AnimationDesigner() {
             {activeMotionTab === 'box' && (
                 <>
                     {!widgetConfig.theme.showBox ? (
-                        <div className="bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-2xl p-8 max-w-4xl">
+                        <div className="bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20 rounded-xl p-8 max-w-4xl">
                             <div className="flex items-start gap-4">
                                 <div className="text-5xl">📦</div>
                                 <div>
@@ -237,7 +237,7 @@ export function AnimationDesigner() {
                                 </p>
                             </div>
 
-                            <div className="bg-white/5 p-6 rounded-2xl border border-white/10 max-w-4xl">
+                            <div className="bg-white/5 p-6 rounded-xl border border-white/10 max-w-4xl">
                                 <div className="grid grid-cols-5 gap-3 mb-6">
                                     {['none', 'pulse', 'glow', 'ripple', 'morph', 'shake', 'bounce', 'swing', 'beat', 'tilt'].map((anim) => (
                                         <button

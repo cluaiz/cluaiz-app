@@ -63,7 +63,7 @@ const renderCardBody = (item: {
                 <img
                     src={item.previewUrl}
                     alt={item.name}
-                    className="w-full h-full object-cover rounded-2xl"
+                    className="w-full h-full object-cover rounded-xl"
                     onError={(e) => {
                         (e.currentTarget as HTMLElement).style.display = 'none';
                     }}
@@ -285,10 +285,10 @@ export const AttachmentCard: React.FC<{
 
                 useLayoutStore.getState().setPreviewModalAsset(assetToPreview);
             }}
-            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-2xl border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-sm ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-150 cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
+            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-xl border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-sm ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-150 cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
         >
             {/* Inner Card Content */}
-            <div className="w-full h-full rounded-2xl overflow-hidden relative">
+            <div className="w-full h-full rounded-xl overflow-hidden relative">
                 {renderCardBody(item as StagedAttachment)}
             </div>
 

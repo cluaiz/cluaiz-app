@@ -1,6 +1,7 @@
 import { createElement as h } from 'react';
 import { Icon } from '../../../sdk/src/icons/Icon';
 import { Moon, Star, Sun } from '../../../sdk/src/icons/lucide';
+import { IconPage } from '../foundations/IconPage';
 import type { ComponentDoc } from '../types';
 
 const sizes = ['xs', 'sm', 'md', 'lg'] as const;
@@ -17,6 +18,7 @@ const doc: ComponentDoc = {
         { name: 'label', type: 'string', description: 'Name for screen readers; leave out when nearby text says it.' },
         { name: 'className', type: 'string', description: 'Extra classes on the svg.' },
     ],
+    page: () => h(IconPage),
     examples: [
         {
             title: 'Sizes',

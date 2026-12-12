@@ -19,7 +19,7 @@ export const BinaryFileCard: React.FC<BinaryFileCardProps> = ({
         <div className="h-full w-full flex flex-col items-center justify-center p-6 bg-[var(--bg-primary)] select-none font-sans text-center">
             <div className="flex flex-col items-center max-w-sm px-4">
                 {/* Minimal Icon */}
-                <div className="w-14 h-14 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center mb-4 text-[var(--text-muted)] shadow-sm">
+                <div className="w-14 h-14 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center mb-4 text-[var(--text-muted)] shadow-sm">
                     {isArchive ? (
                         <Archive className="w-6 h-6 text-amber-400/80" />
                     ) : isExe ? (

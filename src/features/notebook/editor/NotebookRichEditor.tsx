@@ -394,7 +394,7 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl overflow-y-visible">
+      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-2xl overflow-y-visible">
         <div className="p-6 space-y-6">
           <DialogHeader className="space-y-2">
             <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center mb-2">
@@ -451,7 +451,7 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl overflow-y-visible">
+      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-2xl overflow-y-visible">
         <div className="p-6 space-y-6">
           <DialogHeader className="space-y-2">
             <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-500/10 flex items-center justify-center mb-2">
@@ -527,7 +527,7 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-fit bg-white dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-2xl shadow-2xl">
+      <DialogContent className="sm:max-w-fit bg-white dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-2xl">
         <DialogTitle className="sr-only">Choose an Emoji</DialogTitle>
         <EmojiPicker
           theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
@@ -637,7 +637,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
             }
           }}
         >
-          <EditorCommand className="z-50 h-auto rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 overflow-hidden">
+          <EditorCommand className="z-50 h-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 overflow-hidden">
             <ScrollArea className="h-[400px] w-full">
               <div className="flex flex-col p-2">
                 <EditorCommandEmpty className="px-3 py-2 text-xs font-semibold uppercase tracking-widest text-neutral-400">

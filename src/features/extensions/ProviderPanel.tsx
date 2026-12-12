@@ -151,7 +151,7 @@ export function ProviderPanel() {
                         renderCard={(model, fill) => <CloudModelCard providerId={item.id} providerName={item.name} model={model}
                             fill={fill} active={false} onSelect={() => select(item.id)} />} />
                 </FamilyRow>)}
-                {known.length > 0 && !entries.length && <p className="text-sm text-[var(--text-secondary)] p-6 text-center border border-dashed border-[var(--border-color)] rounded-2xl">
+                {known.length > 0 && !entries.length && <p className="text-sm text-[var(--text-secondary)] p-6 text-center border border-dashed border-[var(--border-color)] rounded-xl">
                     No providers to show here. Pick one in Browse, or clear the filters.
                 </p>}
             </div>}

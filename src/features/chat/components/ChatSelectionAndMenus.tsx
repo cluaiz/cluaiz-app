@@ -22,7 +22,7 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
     onClear,
     onDeleteIndices,
 }) => (
-    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-3 mx-2 mb-2 rounded-2xl flex items-center justify-between shadow-lg">
+    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-3 mx-2 mb-2 rounded-xl flex items-center justify-between shadow-lg">
         <div className="flex items-center gap-3">
             <Button variant="bare"
                 onClick={onClear}

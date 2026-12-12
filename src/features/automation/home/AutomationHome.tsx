@@ -70,7 +70,7 @@ function Stat({ icon: Icon, value, label, hint, bars, bad, onClick }: {
     icon: typeof Workflow; value: number | string; label: string; hint: string; bars?: number[]; bad?: boolean; onClick: () => void;
 }) {
     return <button type="button" onClick={onClick}
-        className="flex flex-col gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 text-left transition-colors cursor-pointer hover:border-[var(--accent-color)]/40">
+        className="flex flex-col gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 text-left transition-colors cursor-pointer hover:border-[var(--accent-color)]/40">
         <span className="flex items-center justify-between gap-2">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>
             {bars && <Bars values={bars} />}
@@ -85,7 +85,7 @@ function Stat({ icon: Icon, value, label, hint, bars, bad, onClick }: {
 
 function Action({ icon: Icon, title, text, primary, onClick }: { icon: typeof Plus; title: string; text: string; primary?: boolean; onClick: () => void }) {
     return <button type="button" onClick={onClick}
-        className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors cursor-pointer ${primary
+        className={`flex items-center gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer ${primary
             ? 'border-transparent bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90'
             : 'border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/40'}`}>
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${primary ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]' : 'border border-[var(--border-color)] text-[var(--text-secondary)]'}`}><Icon className="h-5 w-5" /></span>

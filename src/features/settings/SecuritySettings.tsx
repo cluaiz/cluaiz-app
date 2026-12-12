@@ -168,7 +168,7 @@ export function SecuritySettings() {
             )}
 
             {/* 0. Agent Security Mode (HITL) */}
-            <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-2xl p-6 space-y-4">
+            <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-xl p-6 space-y-4">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center font-bold">
                         <Shield size={20} />
@@ -420,7 +420,7 @@ export function SecuritySettings() {
                             initial={{ scale: 0.95, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
-                            className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-6 rounded-2xl max-w-md w-full shadow-2xl space-y-4"
+                            className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-6 rounded-xl max-w-md w-full shadow-2xl space-y-4"
                         >
                             <h3 className="text-sm font-bold text-[var(--text-primary)]">
                                 {modalConfig.title}

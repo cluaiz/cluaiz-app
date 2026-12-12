@@ -55,7 +55,7 @@ export const ZoomPopup: React.FC = () => {
             // Top centre, and the inverse zoom keeps its size and position fixed on screen while the
             // App zooms, so the - / + buttons stay under the pointer between clicks.
             style={{ zoom: 1 / zoom, left: '50%', transform: 'translateX(-50%)' }}
-            className="fixed top-12 z-[300] px-3 py-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-2xl select-none"
+            className="fixed top-12 z-[300] px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-2xl select-none"
             onMouseEnter={() => { hovered.current = true; window.clearTimeout(timer.current); }}
             onMouseLeave={() => { hovered.current = false; hideLater(); }}
         >

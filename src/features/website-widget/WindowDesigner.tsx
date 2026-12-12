@@ -31,7 +31,7 @@ export function WindowDesigner() {
                 <div className="max-w-4xl mx-auto space-y-8">
 
                     {/* Theme Mode */}
-                    <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+                    <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                         <div className="mb-6">
                             <h3 className="text-lg font-semibold text-white mb-2">Theme Mode</h3>
                             <p className="text-sm text-slate-400">Choose how the chat window adapts to light and dark modes</p>
@@ -70,7 +70,7 @@ export function WindowDesigner() {
                     </div>
 
                     {/* Primary Color */}
-                    <div className="bg-white/5 p-6 rounded-2xl border border-white/10">
+                    <div className="bg-white/5 p-6 rounded-xl border border-white/10">
                         <div className="mb-6">
                             <h3 className="text-lg font-semibold text-white mb-2">Primary Color</h3>
                             <p className="text-sm text-slate-400">Set the accent color for buttons, headers, and highlights</p>

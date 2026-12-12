@@ -58,7 +58,7 @@ export function FilterDropdown({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-48 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl p-1.5 z-50 rounded-2xl backdrop-blur-md ${
+                    className={`absolute top-full mt-1.5 w-48 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl p-1.5 z-50 rounded-xl backdrop-blur-md ${
                         align === 'right' ? 'right-2' : 'left-2'
                     }`}
                 >

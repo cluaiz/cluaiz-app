@@ -69,7 +69,7 @@ export function AuthTokenModal() {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           transition={{ duration: 0.2 }}
-          className="relative w-full max-w-md p-6 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-2xl text-[var(--text-primary)]"
+          className="relative w-full max-w-md p-6 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl text-[var(--text-primary)]"
         >
           {/* Close button */}
           <Button

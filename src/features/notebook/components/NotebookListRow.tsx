@@ -53,7 +53,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
     return (
         <div
             onClick={() => onOpen(item)}
-            className="group px-4 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 hover:shadow-md cursor-pointer flex items-center justify-between gap-4 select-none"
+            className="group px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 hover:shadow-md cursor-pointer flex items-center justify-between gap-4 select-none"
         >
             {/* Left: Icon & Title */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">

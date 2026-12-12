@@ -173,7 +173,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-60 bg-zinc-950/95 border border-white/10 rounded-2xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
+                className="w-60 bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >

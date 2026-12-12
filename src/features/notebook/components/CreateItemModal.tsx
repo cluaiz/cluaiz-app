@@ -120,7 +120,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setShowEmojiPicker(true)}
-                                    className="w-12 h-12 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent-color)]/60 flex items-center justify-center text-2xl transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
+                                    className="w-12 h-12 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent-color)]/60 flex items-center justify-center text-2xl transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
                                     title="Choose emoji"
                                 >
                                     {selectedIcon}
@@ -286,7 +286,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
             {/* Floating Clean Emoji Picker Dialog — Zero Clipping, Zero Hidden Elements */}
             <Dialog open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                <DialogContent className="max-w-fit p-0 bg-transparent border-none shadow-2xl overflow-hidden rounded-2xl z-[9999]">
+                <DialogContent className="max-w-fit p-0 bg-transparent border-none shadow-2xl overflow-hidden rounded-xl z-[9999]">
                     <DialogTitle className="sr-only">Choose an Emoji</DialogTitle>
                     <EmojiPicker
                         onSelect={(emoji) => {

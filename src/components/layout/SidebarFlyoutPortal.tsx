@@ -98,7 +98,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                     ref={flyoutRef}
                     onMouseEnter={handleFlyoutOpen}
                     onMouseLeave={handleFlyoutLeave}
-                    className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl shadow-[var(--popup-shadow)] z-[9999] flex flex-col overflow-hidden backdrop-blur-2xl animate-fade-in"
+                    className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--popup-shadow)] z-[9999] flex flex-col overflow-hidden backdrop-blur-2xl animate-fade-in"
                     style={{
                         left: sidebarPosition === 'left' ? '60px' : 'auto',
                         right: sidebarPosition === 'right' ? '60px' : 'auto',

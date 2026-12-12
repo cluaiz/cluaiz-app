@@ -81,7 +81,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                 <Button size="icon" variant="ghost" className="ml-auto" aria-label="Clear selection" onClick={() => setPicked(new Set())}><X className="h-4 w-4" /></Button>
             </div>}
 
-            <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+            <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
                 <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-4 py-2.5 text-px-11 font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
                     <input type="checkbox" checked={allShownPicked} aria-label="Select all shown"
                         onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())}

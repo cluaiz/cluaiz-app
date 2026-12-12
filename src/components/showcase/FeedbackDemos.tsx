@@ -8,7 +8,7 @@ export function FeedbackDemos(state: ShowcaseDemoState){
 const {selectedId}=state;
 return <>
 {selectedId === 'tooltip' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Floating Hint Tooltip</h4>
                                 <p className="text-px-11 text-[var(--text-muted)]">Hover over the button below to see auto-repositioning tooltip.</p>
@@ -23,7 +23,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'toast' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <div>
                                 <h4 className="text-xs font-bold text-[var(--text-primary)]">Live Toast Notification Stack</h4>
                                 <p className="text-px-11 text-[var(--text-muted)]">Click any button below to dispatch live floating notifications:</p>
@@ -69,7 +69,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'alertbanner' && (
-                        <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">All AlertBanner Variants</h3>
                             <div className="space-y-3">
                                 <AlertBanner variant="info" title="Engine Update" message="Cluaiz Inference Daemon v1.2 is ready to run." />

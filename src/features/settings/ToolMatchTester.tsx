@@ -16,7 +16,7 @@ export function ToolMatchTester() {
         try { setResult(await discoverTools(query)); } catch (reason) { setError(errorMessage(reason)); }
         finally { setBusy(false); }
     };
-    return <div className="space-y-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 p-4">
+    return <div className="space-y-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 p-4">
         <p className="text-xs font-semibold text-[var(--text-primary)]">Which tools would a message use?</p>
         <form className="flex gap-2" onSubmit={event => { event.preventDefault(); void test(); }}>
             <Input value={query} onChange={event => setQuery(event.target.value)} placeholder="Type a message as you would in a chat" />

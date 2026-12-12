@@ -346,7 +346,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
 
     return (
         <div
-            className={`group rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative ${
+            className={`group rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative ${
                 isActionDropdownOpen ? 'z-50' : 'z-0'
             }`}
         >
@@ -367,7 +367,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
 
             {/* 1. Edge-to-Edge Thumbnail Preview: Click opens centered Modal preview */}
             <div
-                className="relative w-full h-40 sm:h-44 rounded-t-2xl overflow-hidden bg-[var(--bg-tertiary)] flex items-center justify-center cursor-pointer group/thumb"
+                className="relative w-full h-40 sm:h-44 rounded-t-xl overflow-hidden bg-[var(--bg-tertiary)] flex items-center justify-center cursor-pointer group/thumb"
                 onClick={onPreview}
                 title="Click to preview"
             >
@@ -411,7 +411,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
             </div>
 
             {/* 2. Compact Clean Metadata Container */}
-            <div className="p-3 flex flex-col gap-1.5 bg-[var(--bg-secondary)] rounded-b-2xl">
+            <div className="p-3 flex flex-col gap-1.5 bg-[var(--bg-secondary)] rounded-b-xl">
                 <div
                     className="text-xs font-bold text-[var(--text-primary)] truncate hover:text-[var(--accent-color)] transition-colors cursor-pointer"
                     onClick={onPreview}
@@ -467,7 +467,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
     const [openChatId, setOpenChatId] = useState<string | null>(null);
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     return (
-        <div className="border border-[var(--border-color)] rounded-2xl bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
+        <div className="border border-[var(--border-color)] rounded-xl bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
             <table className="w-full text-left text-xs">
                 <thead className="bg-[var(--bg-tertiary)]/70 text-[var(--text-muted)] border-b border-[var(--border-color)] font-bold">
                     <tr>

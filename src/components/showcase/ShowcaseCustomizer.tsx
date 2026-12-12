@@ -70,7 +70,7 @@ export function ShowcaseCustomizer({
 
     return (
         <div className="space-y-4">
-            <div key={resetKey} className="relative flex min-h-[220px] items-center justify-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-8">
+            <div key={resetKey} className="relative flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-8">
                 <button
                     type="button"
                     title="Reset preview"
@@ -119,7 +119,7 @@ export function ShowcaseCustomizer({
                 )}
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-4">
+            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-4">
                 <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Customize</p>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {variantList && (
