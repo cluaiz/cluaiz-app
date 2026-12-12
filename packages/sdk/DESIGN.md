@@ -59,6 +59,26 @@ component onto tokens does not change how it looks.
 | Chat column | `--chat-column-w-sm`, `--chat-column-w-md`, `--chat-column-w-lg` | 42rem, 48rem, 56rem | fixed | Widest message column of the MessageList in a narrow, wide (56rem) and very wide (80rem) chat |
 | Chat composer | `--composer-radius`, `--composer-send-size` | 1.25rem, 1.75rem | fixed | Corner of the Composer box; width and height of its round send and stop button |
 
+## Radius rules
+
+One scale, derived from the theme's `--radius-base` by `deriveRadii()`: `--radius-none` 0, `--radius-sm` max(2px, base x 0.5),
+`--radius-md` base, `--radius-lg` base x 1.5, `--radius-xl` base x 2, `--radius-full` 9999px. A base of 0 sets every step to 0.
+In Tailwind write `rounded-[var(--radius-md)]`; `npm run check:sdk` rule 8 flags any other `rounded*` class in `src/`
+(only `rounded-[inherit]` and `rounded-none` are allowed) and rule 9 flags the removed names (`--radius-btn`, `-badge`, `-card`, `-modal`, `-pill`).
+
+| Step | Default for |
+|---|---|
+| `--radius-md` | Button, IconButton, Input, TextArea, Select trigger, tab and segment items |
+| `--radius-sm` | Badge, Tag, Tooltip, Chip, ContextChip, inline code |
+| `--radius-lg` | Card, panels, Sidebar rows, SelectableCard, Accordion, CodeBlock, AlertBanner |
+| `--radius-xl` | Dialog, Drawer, ConfirmationModal, menus and dropdowns, popovers, toasts |
+| `--radius-full` | Toggle track and thumb, pill counters, avatars, dots |
+
+Nested radius rule: outer radius = inner radius + padding, never the same radius inside and out. A container sets
+`--nest-r` (its radius) and `--nest-p` (its padding) and takes `.nest-outer`; a rounded child takes `.nest-inner`, which
+computes `max(0px, calc(var(--nest-r) - var(--nest-p)))` (`src/theme/tokens.css`). Used by SegmentedControl, the Tabs pill
+group and the Filter, MultiLevel and Custom dropdown menus.
+
 ## Using the tokens
 
 In CSS:
