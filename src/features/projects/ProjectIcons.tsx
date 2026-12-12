@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { Icons } from '../../components/animate-ui/icons';
 import { EmojiPicker } from '../../../packages/sdk/src/ui/pickers/EmojiPicker';
-import { AnimatedEmoji } from '../../components/ui/context-menu/AnimatedEmoji';
+import { AnimatedEmoji } from '../../../packages/sdk/src/ui/pickers/AnimatedEmoji';
 import { Input } from '../../components/ui/Input';
 import { toCssPx } from '../../core/appZoom';
 

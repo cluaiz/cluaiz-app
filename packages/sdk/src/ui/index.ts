@@ -37,3 +37,5 @@ export * from './selectable-card/SelectableCard';
 export * from './context-chip';
 export * from './code-editor';
 export * from './pickers/EmojiPicker';
+export * from './pickers/AnimatedEmoji';
+export * from './pickers/IconPicker';

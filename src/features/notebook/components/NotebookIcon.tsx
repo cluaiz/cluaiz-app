@@ -1,5 +1,5 @@
 import { ProjectIcon } from '../../projects/ProjectIcons';
-import { AnimatedEmoji } from '../../../components/ui/context-menu/AnimatedEmoji';
+import { AnimatedEmoji } from '../../../../packages/sdk/src/ui/pickers/AnimatedEmoji';
 
 /**
  * Notebook icons are stored as before: a plain emoji ("📘") or, since the shared picker, an icon name ("Briefcase").
