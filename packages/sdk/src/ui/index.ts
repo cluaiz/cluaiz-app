@@ -41,3 +41,4 @@ export * from './pickers/AnimatedEmoji';
 export * from './pickers/IconPicker';
 export * from './pickers/PickerPopover';
 export * from './pickers/IconEmojiPicker';
+export * from './pickers/PickerButtons';
