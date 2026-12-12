@@ -27,9 +27,9 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 }) => {
     return (
         <Dialog open={open} onOpenChange={(val) => !val && onCancel()}>
-            <DialogContent className="p-6 max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-modal)] shadow-2xl overflow-hidden">
+            <DialogContent className="p-6 max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden">
                 <div className="flex items-start gap-4">
-                    <div className={`w-11 h-11 rounded-[var(--radius-btn)] flex items-center justify-center shrink-0 ${
+                    <div className={`w-11 h-11 rounded-[var(--radius-md)] flex items-center justify-center shrink-0 ${
                         isDestructive 
                             ? 'bg-rose-500/15 border border-rose-500/30 text-rose-500' 
                             : 'bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 text-[var(--accent-color)]'

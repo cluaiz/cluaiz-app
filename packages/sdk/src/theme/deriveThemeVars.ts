@@ -37,18 +37,19 @@ export function contrastColor(hexColor: string): string {
     return (r * 299 + g * 587 + b * 114) / 1000 >= 128 ? '#000000' : '#ffffff';
 }
 
-/** The five radius tokens from a theme's --radius-base. A base of 0 (or not a number) is a sharp theme: all 0px. */
+/** The radius scale from a theme's --radius-base. A base of 0 (or not a number) is a sharp theme: every step 0px. */
 export function deriveRadii(radiusBase: string | undefined): Record<string, string> {
     const base = parseInt(radiusBase || '8px', 10);
     if (isNaN(base) || base === 0) {
-        return { '--radius-btn': '0px', '--radius-badge': '0px', '--radius-card': '0px', '--radius-modal': '0px', '--radius-pill': '0px' };
+        return { '--radius-none': '0px', '--radius-sm': '0px', '--radius-md': '0px', '--radius-lg': '0px', '--radius-xl': '0px', '--radius-full': '0px' };
     }
     return {
-        '--radius-btn': `${base}px`,
-        '--radius-badge': `${Math.max(4, Math.round(base * 0.75))}px`,
-        '--radius-card': `${Math.round(base * 1.5)}px`,
-        '--radius-modal': `${base * 2}px`,
-        '--radius-pill': '9999px',
+        '--radius-none': '0px',
+        '--radius-sm': `${Math.max(2, Math.round(base * 0.5))}px`,
+        '--radius-md': `${base}px`,
+        '--radius-lg': `${Math.round(base * 1.5)}px`,
+        '--radius-xl': `${base * 2}px`,
+        '--radius-full': '9999px',
     };
 }
 

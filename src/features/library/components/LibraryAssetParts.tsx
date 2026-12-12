@@ -149,13 +149,13 @@ export const LibraryCategoryTabs: React.FC<{
 );
 
 export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mode: 'grid' | 'list') => void; className?: string }> = ({ value, onChange, className = '' }) => (
-    <div className={`flex items-center p-0.5 rounded-[var(--radius-btn)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
+    <div className={`flex items-center p-0.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
         {([['grid', 'Grid View', Icons.LayoutGrid], ['list', 'List View', Icons.List]] as const).map(([mode, title, ModeIcon]) => (
             <Tooltip key={mode} title={title} position="bottom">
                 <Button variant="bare"
                     type="button"
                     onClick={() => onChange(mode)}
-                    className={`p-1.5 rounded-[var(--radius-btn)] transition-all cursor-pointer ${
+                    className={`p-1.5 rounded-[var(--radius-md)] transition-all cursor-pointer ${
                         value === mode
                             ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-xs font-bold'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'

@@ -373,7 +373,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 {activeTab === 'raw_header' && (
                                     <>
                                         Zero-load Binary Parse — Raw{' '}
-                                        <span className="px-1.5 py-0.5 rounded-[var(--radius-badge)] text-px-10 font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                                        <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] text-px-10 font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                                             {model.format_type?.toUpperCase()}
                                         </span>{' '}
                                         header read directly from local storage

@@ -138,7 +138,7 @@ export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker
   );
 
   return <Card className="h-full min-w-0 overflow-hidden" style={{ padding: 0 }}>
-    <Button variant="bare" type="button" aria-label={`View ${title}`} onClick={onOpen} className="w-full h-full text-left p-4 flex flex-col gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] rounded-[var(--radius-card)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer">
+    <Button variant="bare" type="button" aria-label={`View ${title}`} onClick={onOpen} className="w-full h-full text-left p-4 flex flex-col gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] rounded-[var(--radius-lg)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer">
       <div className="flex items-center gap-3">
         <CatalogueLogo source={source} base={imageBase} name={title} icon={icon} />
         <div className="min-w-0 flex-1">

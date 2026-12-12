@@ -38,7 +38,7 @@ test('dark theme with default knobs gives the values ThemeProvider set before th
         '--popup-shadow':'0 12px 40px rgba(0,0,0,0.5)',
         '--scrollbar-bg':'#121214',
         '--scrollbar-thumb':'#27272a',
-        '--radius-btn':'8px','--radius-badge':'6px','--radius-card':'12px','--radius-modal':'16px','--radius-pill':'9999px',
+        '--radius-none':'0px','--radius-sm':'4px','--radius-md':'8px','--radius-lg':'12px','--radius-xl':'16px','--radius-full':'9999px',
     });
 });
 
@@ -48,5 +48,10 @@ test('border strength, compact mode and a sharp theme follow the ThemeProvider r
     const high=deriveThemeVars(THEMES.dark,{...DEFAULTS,borderStrength:100,compactMode:true});
     assert.equal(high.vars['--text-secondary'],'color-mix(in srgb, #f4f4f5 100%, #d4d4d8)');
     assert.equal(high.rootFontSize,'93.75%');
-    assert.deepEqual({...deriveRadii('0px')},{'--radius-btn':'0px','--radius-badge':'0px','--radius-card':'0px','--radius-modal':'0px','--radius-pill':'0px'});
+    assert.deepEqual({...deriveRadii('0px')},{'--radius-none':'0px','--radius-md':'0px','--radius-sm':'0px','--radius-lg':'0px','--radius-xl':'0px','--radius-full':'0px'});
+});
+
+test('radius scale follows the theme radius base',()=>{
+    assert.deepEqual({...deriveRadii('4px')},{'--radius-none':'0px','--radius-sm':'2px','--radius-md':'4px','--radius-lg':'6px','--radius-xl':'8px','--radius-full':'9999px'});
+    assert.deepEqual({...deriveRadii('12px')},{'--radius-none':'0px','--radius-sm':'6px','--radius-md':'12px','--radius-lg':'18px','--radius-xl':'24px','--radius-full':'9999px'});
 });

@@ -23,7 +23,7 @@ function Activity({ entry, manager, services, stateStorage }: Props & { entry: E
         services={services} stateStorage={stateStorage} floating onClosed={close} onError={fail} /> : null;
     if (native && entry.status === 'running') return <div className="sr-only" aria-label="Native floating extension host">{guest}</div>;
     return <div ref={constraints} className="fixed inset-4 z-40 pointer-events-none"><motion.section role="region" aria-label={`Floating extension ${entry.extensionId}`} drag dragConstraints={constraints} dragControls={controls} dragListener={false} dragMomentum={false}
-        className="absolute right-0 bottom-0 pointer-events-auto flex flex-col min-h-40 min-w-60 max-w-full max-h-full w-[480px] h-[640px] resize overflow-hidden border border-[var(--border-color)] rounded-[var(--radius-card)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-xl">
+        className="absolute right-0 bottom-0 pointer-events-auto flex flex-col min-h-40 min-w-60 max-w-full max-h-full w-[480px] h-[640px] resize overflow-hidden border border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-xl">
         <header className="flex shrink-0 items-center justify-between gap-2 p-2 border-b border-[var(--border-color)] cursor-move touch-none" onPointerDown={event => {
             if (!(event.target as HTMLElement).closest('button')) controls.start(event);
         }}>

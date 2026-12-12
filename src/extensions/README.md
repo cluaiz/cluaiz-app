@@ -140,12 +140,12 @@ For custom layouts, consume the existing CSS variables:
 | Text | `--text-primary`, `--text-secondary`, `--text-muted` |
 | Borders | `--border-color`, `--border-style` |
 | Accent and contrast | `--accent-color`, `--accent-contrast` |
-| Corners | `--radius-btn`, `--radius-card`, `--radius-modal` |
+| Corners | `--radius-md`, `--radius-lg`, `--radius-xl` |
 | Font | inherit the App font, or use `--font-family` |
 
 Example: `style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)',
 border: '1px solid var(--border-color)', borderStyle: 'var(--border-style)',
-borderRadius: 'var(--radius-card)' }}`.
+borderRadius: 'var(--radius-lg)' }}`.
 `themeTokens` holds semantic **class names**, not resolved colors. Combine
 `themeTokens.button.root`, `.secondary` and `.md` to use the existing button CSS.
 Custom hardcoded colors/overrides can diverge from the App theme.

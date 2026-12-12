@@ -32,7 +32,7 @@ function View() {
             </div>
             <div data-testid="custom-panel" style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)',
                 border: '1px solid var(--border-color)', borderStyle: 'var(--border-style)',
-                borderRadius: 'var(--radius-card)', padding: '1rem' }}>
+                borderRadius: 'var(--radius-lg)', padding: '1rem' }}>
                 Custom layout, shared colors and borders. Draft: <span data-testid="draft">{draft}</span>
             </div>
             <button data-testid="class-button" className={`${themeTokens.button.root} ${themeTokens.button.secondary} ${themeTokens.button.md}`}>

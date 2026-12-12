@@ -7,11 +7,11 @@ import { ToggleSwitch } from '../../../sdk/src/ui/choice/ToggleSwitch';
 import { Section, TokenRow, useResolved } from './shared';
 
 const RADII: { name: string; formula: string; demo: React.ReactNode }[] = [
-    { name: '--radius-btn', formula: 'base', demo: <Button>Button</Button> },
-    { name: '--radius-badge', formula: 'max(4px, round(base x 0.75))', demo: <Badge>Badge</Badge> },
-    { name: '--radius-card', formula: 'round(base x 1.5)', demo: <Card className="px-[var(--sc-s4)] py-[var(--sc-s3)]">Card</Card> },
-    { name: '--radius-modal', formula: 'base x 2', demo: <div className="sc-radius-box w-32" style={{ borderRadius: 'var(--radius-modal)' }} /> },
-    { name: '--radius-pill', formula: '9999px', demo: <ToggleSwitch active aria-label="Pill" onToggle={() => {}} /> },
+    { name: '--radius-md', formula: 'base', demo: <Button>Button</Button> },
+    { name: '--radius-sm', formula: 'max(2px, round(base x 0.5))', demo: <Badge>Badge</Badge> },
+    { name: '--radius-lg', formula: 'round(base x 1.5)', demo: <Card className="px-[var(--sc-s4)] py-[var(--sc-s3)]">Card</Card> },
+    { name: '--radius-xl', formula: 'base x 2', demo: <div className="sc-radius-box w-32" style={{ borderRadius: 'var(--radius-xl)' }} /> },
+    { name: '--radius-full', formula: '9999px', demo: <ToggleSwitch active aria-label="Pill" onToggle={() => {}} /> },
 ];
 
 function Samples() {
@@ -31,7 +31,7 @@ export function ShapePage() {
                     ))}
                 </div>
             </Section>
-            <Section title="Sharp themes" text="A theme with --radius-base 0 (or not a number) sets all five tokens to 0px, the pill too. The same components with those values:">
+            <Section title="Sharp themes" text="A theme with --radius-base 0 (or not a number) sets every radius step to 0px, full too. The same components with those values:">
                 <div className="sc-sandbox" style={deriveRadii('0px') as React.CSSProperties}><Samples /></div>
             </Section>
         </div>

@@ -4,12 +4,15 @@
    ========================================================================== */
 
 :root {
-  /* Direct semantic component-level tokens (Zero abstract confusion) */
-  --radius-modal: 16px;   /* Modal, Dialog, Popup, Floating Window Shells */
-  --radius-card: 12px;    /* Cards, Panels, Sidebars, Containers */
-  --radius-btn: 8px;      /* Buttons, Inputs, Icon Buttons, Controls */
-  --radius-badge: 6px;    /* Badges, Tags, Tooltips, Chips */
-  --radius-pill: 9999px;  /* Pills, Toggle capsules */
+  /* Radius scale. deriveThemeVars() derives every step from the theme's --radius-base (8px here):
+     sm = max(2px, base x 0.5), md = base, lg = base x 1.5, xl = base x 2. A sharp theme (base 0) sets every
+     step to 0. Components pick a step; the default picks are in packages/sdk/DESIGN.md (Radius rules). */
+  --radius-none: 0px;     /* square corners */
+  --radius-sm: 4px;       /* badges, tags, chips, tooltips */
+  --radius-md: 8px;       /* controls: buttons, inputs, select triggers, tab and segment items */
+  --radius-lg: 12px;      /* cards, panels, code blocks, sidebars */
+  --radius-xl: 16px;      /* dialogs, drawers, menus, popovers, toasts */
+  --radius-full: 9999px;  /* toggles, pills, avatars, dots */
 }
 
 /* --------------------------------------------------------------------------
@@ -255,8 +258,8 @@
   bottom: 0;
   max-height: 85vh;
   border-top-width: var(--border-w-1);
-  border-top-left-radius: var(--radius-modal);
-  border-top-right-radius: var(--radius-modal);
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
 }
 
 .ui-drawer-animate { animation: var(--motion-slow) var(--ease-standard) both; }
@@ -271,7 +274,7 @@
 /* Sidebar (packages/sdk/src/layout/sidebar/Sidebar.tsx). The look copies the App's sidebar:
    expanded rows follow the chat rows (src/components/layout/SwipeableChatCard.tsx, group titles in
    SidebarContent.tsx); the collapsed rail follows SidebarIconRail.tsx and DockIconButton in
-   SidebarButtons.tsx. Tailwind rounded-lg and rounded-xl both map to --radius-card in this theme. */
+   SidebarButtons.tsx. Tailwind rounded-lg and rounded-xl both map to --radius-lg in this theme. */
 .ui-sidebar {
   display: flex;
   flex-direction: column;
@@ -362,7 +365,7 @@
   width: 100%;
   padding: calc(var(--space-unit) * 2.5) var(--space-3);
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background-color: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -396,7 +399,7 @@
   min-width: var(--icon-md);
   height: var(--icon-md);
   padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background-color: color-mix(in srgb, var(--accent-color) 12%, transparent);
   color: var(--accent-color);
   font-size: var(--text-px-10);
@@ -412,7 +415,7 @@
   width: var(--control-h-md);
   height: var(--control-h-md);
   border: 0;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background-color: transparent;
   color: var(--text-primary);
   cursor: pointer;
@@ -429,7 +432,7 @@
   bottom: var(--space-2);
   left: calc(var(--space-2) * -1);
   width: var(--sidebar-mark-w);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background-color: var(--text-primary);
 }
 
@@ -448,7 +451,7 @@
   min-width: var(--icon-xs);
   height: var(--icon-xs);
   padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background-color: var(--accent-color);
   color: var(--accent-contrast, var(--bg-primary));
   font-size: var(--text-px-9);
@@ -673,7 +676,7 @@
 
 /* Chat MessageBubble (packages/sdk/src/patterns/chat/MessageBubble.tsx). Copied from the App's chat message
    (src/features/chat/components/MessageBubble.tsx): the user card is bg-secondary with a border, rounded-2xl
-   (--radius-modal) with a squared top-right corner and a small tail, p-3, the time inside at the bottom right
+   (--radius-xl) with a squared top-right corner and a small tail, p-3, the time inside at the bottom right
    at 0.78 of the chat text size; the assistant answer is plain full-width text with a faint top line over its
    footer. Text size follows --chat-bubble-font-size, which ThemeProvider sets, else --text-sm. The column
    widths step up inside a container named "chat" (MessageList declares it), like the App's @lg/@2xl/chat. */
@@ -710,7 +713,7 @@
   padding: var(--space-3);
   background-color: var(--bg-secondary);
   border: var(--border-w-1) var(--border-style, solid) var(--border-color);
-  border-radius: var(--radius-modal);
+  border-radius: var(--radius-xl);
   border-top-right-radius: 0;
   box-shadow: var(--shadow-sm);
 }
@@ -781,7 +784,7 @@
   flex-shrink: 0;
   margin-top: calc(var(--space-unit) * 0.5);
   padding: calc(var(--space-unit) * 1.5);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   color: var(--chat-error-color);
   background-color: color-mix(in srgb, var(--chat-error-color) 10%, transparent);
 }
@@ -794,7 +797,7 @@
   max-width: var(--bubble-max-w-sm);
   padding: calc(var(--space-unit) * 0.5) var(--space-2);
   border: var(--border-w-1) var(--border-style, solid) var(--border-color);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background-color: var(--bg-secondary);
   color: var(--text-muted);
   font-size: var(--text-xs);
@@ -859,7 +862,7 @@
   bottom: var(--space-3);
   z-index: var(--z-dropdown);
   border: var(--border-w-1) var(--border-style, solid) var(--border-color);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
   box-shadow: var(--shadow-overlay);
@@ -908,7 +911,7 @@
 .ui-icon-btn.ui-composer-send {
   width: var(--composer-send-size);
   height: var(--composer-send-size);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background-color: var(--accent-color);
   color: var(--accent-contrast, var(--bg-primary));
   box-shadow: var(--shadow-sm);
@@ -984,13 +987,8 @@
 @theme inline {
   --font-sans: var(--font-family, Inter, sans-serif);
 
-  /* Tailwind Utility Mappings: seamlessly inherits semantic component radii */
-  --radius-sm: var(--radius-badge);
-  --radius-md: var(--radius-btn);
-  --radius-lg: var(--radius-card);
-  --radius-xl: var(--radius-card);
-  --radius-2xl: var(--radius-modal);
-  --radius-full: var(--radius-pill);
+  /* Tailwind radius utilities (rounded-sm ... rounded-xl, rounded-full) read var(--radius-*), the scale at the
+     top of this file, so they follow the theme. */
 
   /* Text sizes. Every size is multiplied by --text-scale, which ThemeProvider sets from Settings > Theme >
      Text size (1 = default), so that one setting changes all text in the App while spacing and icons stay.
@@ -1111,7 +1109,7 @@
   gap: var(--space-2);
   padding: var(--space-1);
   border: var(--border-w-1) solid var(--border-color);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background-color: color-mix(in srgb, var(--bg-secondary) 80%, transparent);
 }
 .ui-segmented-item {
@@ -1120,7 +1118,7 @@
   justify-content: center;
   gap: var(--space-1);
   border: 0;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   font-weight: 700;
@@ -1155,7 +1153,7 @@
   align-items: flex-start;
   padding: var(--space-3);
   border: var(--border-w-1) solid var(--border-color);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
   text-align: left;

@@ -45,7 +45,7 @@ peer, not embedded into the UI library bundle. An independent web UI bundles its
 own runtime dependency. It cannot import the privileged App's live React context.
 Compiled CSS includes public control utilities and the existing semantic classes;
 authors do not need Tailwind. Existing variables such as `--bg-primary`,
-`--text-primary`, `--border-color`, `--radius-card` and `--font-family` remain the
+`--text-primary`, `--border-color`, `--radius-lg` and `--font-family` remain the
 theme contract. The devkit supplies a disconnected preview provider. The guest
 entry can receive host theme updates through an explicitly supplied private
 connection; installed guest execution is still a later phase.

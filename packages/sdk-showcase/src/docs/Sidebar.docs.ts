@@ -20,7 +20,7 @@ const SECTIONS: SidebarProps['sections'] = [
 function Demo({ startCollapsed = false, side = 'left' }: { startCollapsed?: boolean; side?: 'left' | 'right' }) {
     const [active, setActive] = useState('chat');
     const [collapsed, setCollapsed] = useState(startCollapsed);
-    return h('div', { className: 'flex h-80 w-full overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-color)]' },
+    return h('div', { className: 'flex h-80 w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)]' },
         side === 'right' && h('div', { className: 'flex-1' }),
         h(Sidebar, { sections: SECTIONS, activeId: active, onSelect: setActive, collapsed, onCollapsedChange: setCollapsed, side }),
         side === 'left' && h('div', { className: 'flex-1' }),

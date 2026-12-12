@@ -42,7 +42,7 @@ const CSS = `/* Your own CSS: read the tokens, never set them. */
 .notes-row {
   padding: var(--space-3) var(--space-4);
   border: var(--border-w-1) solid var(--border-color);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-lg);
   background: var(--bg-secondary);
   color: var(--text-primary);
   transition: background-color var(--motion-fast) var(--ease-standard);

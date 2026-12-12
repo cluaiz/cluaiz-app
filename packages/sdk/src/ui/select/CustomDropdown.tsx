@@ -216,7 +216,7 @@ export function CustomDropdown({
                         exit={{ opacity: 0, y: -4, scale: 0.98 }}
                         transition={{ duration: 0.12, ease: 'easeOut' }}
                         style={floating ? menuStyle : undefined}
-                        className={`${floating ? 'z-[1000] max-w-xs' : 'absolute right-0 top-full mt-1.5 z-[300] min-w-[240px] max-w-md'} w-max origin-top-right bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-[var(--radius-card)] shadow-2xl p-1.5 overflow-hidden flex flex-col gap-1`}
+                        className={`${floating ? 'z-[1000] max-w-xs' : 'absolute right-0 top-full mt-1.5 z-[300] min-w-[240px] max-w-md'} w-max origin-top-right bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-2xl p-1.5 overflow-hidden flex flex-col gap-1`}
                     >
                         {(normalizedOptions.length >= 10 || selectedValues) && (
                             <div className="p-1 pb-1.5 border-b border-[var(--border-color)]/60">

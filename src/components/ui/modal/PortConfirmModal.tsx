@@ -22,9 +22,9 @@ export const PortConfirmModal: React.FC<PortConfirmModalProps> = ({
 }) => {
     return (
         <Dialog open={open} onOpenChange={(val) => !val && !isUpdating && onCancel()}>
-            <DialogContent className="p-6 max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-modal)] shadow-2xl overflow-hidden">
+            <DialogContent className="p-6 max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden">
                 <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-[var(--radius-btn)] bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-11 h-11 rounded-[var(--radius-md)] bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                         <AlertTriangle size={20} />
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5">
@@ -39,9 +39,9 @@ export const PortConfirmModal: React.FC<PortConfirmModalProps> = ({
 
                 <div className="space-y-3 mt-4">
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                        Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-[var(--radius-btn)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-px-11">permission.json</code>.
+                        Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-px-11">permission.json</code>.
                     </p>
-                    <div className="text-xs text-amber-300/90 leading-relaxed bg-amber-500/10 border border-amber-500/20 p-3 rounded-[var(--radius-btn)] font-medium">
+                    <div className="text-xs text-amber-300/90 leading-relaxed bg-amber-500/10 border border-amber-500/20 p-3 rounded-[var(--radius-md)] font-medium">
                         The running engine daemon will continue on port <span className="font-mono font-bold text-amber-200">{currentPort}</span> until you restart it (`cargo run -- serve`).
                     </div>
                 </div>

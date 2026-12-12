@@ -42,7 +42,7 @@ component onto tokens does not change how it looks.
 | Control height | `--control-h-xs`, `--control-h-sm`, `--control-h-md`, `--control-h-lg` | 1.75rem, 2rem, 2.25rem, 2.5rem | compact | buttons, inputs, selects, tabs |
 | Control padding | `--control-px-sm`, `--control-px-md`, `--control-px-lg` | 0.75rem, 1rem, 1.5rem | compact | side padding of a control of that size |
 | Control gap | `--control-gap` | 0.5rem | compact | space between icon and label in a control |
-| Radius | `--radius-badge`, `--radius-btn`, `--radius-card`, `--radius-modal`, `--radius-pill` | 6px, 8px, 12px, 16px, 9999px | theme radius | badges; controls; cards and panels; dialogs; pills |
+| Radius | `--radius-none`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-full` | 0, 4px, 8px, 12px, 16px, 9999px | theme radius base: sm = max(2px, base x 0.5), md = base, lg = base x 1.5, xl = base x 2 | see Radius rules |
 | Border width | `--border-w-hair`, `--border-w-1`, `--border-w-2` | 0.5px, 1px, 2px | none | hair: dense tables; 1: default border; 2: selected or strong edge |
 | Shadow | `--shadow-none`, `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-inset` | Tailwind shadow-sm, -md, -lg, -inner | none | sm: small raised items; md: cards; lg: floating cards; inset: pressed wells |
 | Shadow overlay | `--shadow-overlay` | `--popup-shadow` (strong on dark themes, soft on light) | theme | menus, popups, dropdowns, dialogs |
@@ -69,7 +69,7 @@ In CSS:
   padding: 0 var(--control-px-sm);
   gap: var(--control-gap);
   border: var(--border-w-1) solid var(--border-color);
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-md);
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 .my-toolbar-button:focus-visible {
