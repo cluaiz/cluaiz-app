@@ -139,9 +139,3 @@
 .sc-root .sc-track { --sc-dot-end: 160px; position: relative; display: block; width: 180px; height: var(--sc-s6); border-radius: var(--sc-r-pill); background: var(--bg-tertiary); }
 .sc-root .sc-dot { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: var(--sc-r-pill); background: var(--accent-color); }
 .sc-root .sc-curve { width: 160px; height: 160px; padding: var(--sc-s3); border: 1px solid var(--border-color); border-radius: var(--sc-r-card); background: var(--bg-secondary); }
-
-/* Icon gallery (Icon page). */
-.sc-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--sc-s2); max-height: 26rem; overflow-y: auto; }
-.sc-icon-tile { display: flex; flex-direction: column; align-items: center; gap: var(--sc-s2); padding: var(--sc-s3) var(--sc-s2); border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); color: var(--text-primary); background: transparent; cursor: pointer; }
-.sc-icon-tile:hover { background: var(--bg-tertiary); border-color: var(--accent-color); }
-.sc-icon-tile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--text-secondary); }
