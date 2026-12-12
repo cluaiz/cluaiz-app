@@ -15,8 +15,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 const sizeClasses: Record<NonNullable<InputProps['sizeVariant']>, string> = {
     sm: 'h-8 text-xs py-1',
-    default: 'h-9 text-xs py-1.5',
-    lg: 'h-10 text-sm py-2'
+    default: 'h-[var(--control-h)] text-xs py-0',
+    lg: 'h-[var(--control-h-lg)] text-sm py-2'
 };
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(

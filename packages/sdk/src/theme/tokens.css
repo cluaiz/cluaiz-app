@@ -39,14 +39,17 @@
   --space-11: calc(var(--space-unit) * 11);
   --space-12: calc(var(--space-unit) * 12);
 
-  /* Control heights (buttons, inputs, selects, tabs). Source: .ui-btn-sm/md/lg in
-     src/styles/components.css (2rem / 2.25rem / 2.5rem) and Input.tsx sizes (h-8 / h-9 / h-10).
-     They grow with Text size so larger text still fits; at the default scale (1) they are unchanged.
-     xs (1.75rem = 28px) is the old App close buttons (w-7 h-7), used by IconButton size="xs". */
+  /* Control heights (buttons, inputs, selects, tabs). Control height rule (owner, 2026-12-12): every
+     default control (Button, IconButton, Input, Select trigger, Tabs, SegmentedControl) is exactly
+     --control-h tall in total, border-box: padding and border sit inside it. 2.5rem is 40px at the
+     default root size; the values are rem so they shrink with compact mode and grow with Text size.
+     xs (28px) and sm (32px) are only for compact forms (icon-only buttons in dense lists); lg (44px)
+     is the large size, kept one step above the default. */
+  --control-h: 2.5rem;
   --control-h-xs: 1.75rem;
   --control-h-sm: 2rem;
-  --control-h-md: 2.25rem;
-  --control-h-lg: 2.5rem;
+  --control-h-md: var(--control-h);
+  --control-h-lg: 2.75rem;
 
   /* Control padding and gap. Source: .ui-btn-sm/md/lg padding (0.75rem / 1rem / 1.5rem) and .ui-btn gap
      (0.5rem) in src/styles/components.css. */
@@ -995,9 +998,9 @@
   --font-sans: var(--font-family, Inter, sans-serif);
 
   /* Tailwind radius utilities (rounded-sm ... rounded-xl, rounded-full) read var(--radius-*), the scale at the
-     top of this file, so they follow the theme. Tailwind's extra steps are removed: use the scale
-     (--radius-2xl stays until EmojiPicker moves off rounded-2xl). */
+     top of this file, so they follow the theme. Tailwind's extra steps are removed: use the scale. */
   --radius-xs: initial;
+  --radius-2xl: initial;
   --radius-3xl: initial;
   --radius-4xl: initial;
 
@@ -1152,7 +1155,8 @@
 .ui-segmented-item:disabled { cursor: not-allowed; opacity: 0.5; }
 .ui-segmented-item > svg { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
 .ui-segmented-sm .ui-segmented-item { padding: var(--space-1) var(--control-px-sm); font-size: var(--text-px-11, 11px); line-height: 1rem; }
-.ui-segmented-md .ui-segmented-item { padding: 0.375rem var(--control-px-md); font-size: 0.75rem; line-height: 1rem; }
+.ui-segmented-md { box-sizing: border-box; height: var(--control-h); }
+.ui-segmented-md .ui-segmented-item { padding: 0 var(--control-px-md); font-size: 0.75rem; line-height: 1rem; }
 .ui-segmented-lg .ui-segmented-item { padding: var(--space-2) var(--control-px-lg); font-size: 0.875rem; line-height: 1.25rem; }
 
 /* SelectableCard (packages/sdk/src/ui/selectable-card/SelectableCard.tsx). Copied from the preset cards in

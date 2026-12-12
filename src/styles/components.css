@@ -211,7 +211,7 @@
 }
 
 .ui-btn-md {
-  height: 2.25rem;
+  height: var(--control-h);
   padding: 0 1rem;
   font-size: 0.75rem;
 }
@@ -223,8 +223,8 @@
 }
 
 .ui-btn-icon {
-  height: 2.25rem;
-  width: 2.25rem;
+  height: var(--control-h);
+  width: var(--control-h);
   padding: 0;
 }
 
@@ -254,7 +254,7 @@
    ========================================================================== */
 .ui-input {
   display: flex;
-  height: 2.25rem;
+  height: var(--control-h);
   width: 100%;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-color);

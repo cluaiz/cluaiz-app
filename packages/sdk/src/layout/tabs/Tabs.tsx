@@ -154,7 +154,7 @@ export function Tabs<T extends string = string>({
         <div
             ref={scrollRef}
             onWheel={handleWheel}
-            className={`flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth nest-outer [--nest-r:var(--radius-lg)] [--nest-p:var(--space-1)] bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]/60 ${className}`}
+            className={`flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth nest-outer h-[var(--control-h)] [--nest-r:var(--radius-lg)] [--nest-p:var(--space-1)] bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]/60 ${className}`}
         >
             {normalizedItems.map((item) => {
                 const isActive = item.id.toLowerCase() === value.toLowerCase();
@@ -166,7 +166,7 @@ export function Tabs<T extends string = string>({
                         type="button"
                         disabled={item.disabled}
                         onClick={() => !item.disabled && onChange(item.id)}
-                        className={`relative px-3 py-1.5 text-xs nest-inner transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none ${
+                        className={`relative h-full px-3 text-xs nest-inner transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none ${
                             isActive
                                 ? 'text-[var(--text-primary)] font-semibold'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-white/[0.04]'
