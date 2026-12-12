@@ -156,6 +156,32 @@ rules.push({ id: 4, name: 'style={{ in features', hits: scan(featTsx, /style=\{\
   rules.push({ id: 7, name: 'direct lucide-react imports in features + components', hits, inFeatures, inComponents });
 }
 
+// 8. Hardcoded Tailwind radius in packages/sdk/src. Allowed: rounded-[var(--radius-*)] (any side), rounded-[inherit],
+// rounded-none and the nest-outer / nest-inner classes (tokens.css). Everything else (rounded, rounded-lg,
+// rounded-[5px]) skips the radius scale. Baseline 0 (DESIGN.md, Radius rules).
+const sdkTsx = walk(SDK_SRC, ['.ts', '.tsx']);
+rules.push({
+  id: 8,
+  name: 'hardcoded rounded-* in packages/sdk/src',
+  hits: scan(sdkTsx, /(?<![\w\[-])rounded(?:-[\w.\[\]()%-]+)?/g,
+    (m) => !/^rounded(?:-[a-z]{1,2})?-(?:\[var\(--radius-(?:none|sm|md|lg|xl|full)\)\]|\[inherit\]|none)$/.test(m[0])),
+});
+
+// 9. Old component radius token names, removed when the radius scale came in (no aliases). Baseline 0.
+rules.push({
+  id: 9,
+  name: 'old radius tokens (--radius-btn|badge|card|modal|pill)',
+  hits: scan([...sdkTsx, ...walk(SDK_SRC, ['.css']), ...walk(APP_SRC, ['.ts', '.tsx', '.css'])], /--radius-(?:btn|badge|card|modal|pill)\b/g),
+});
+
+// 10. Hardcoded Tailwind durations in packages/sdk/src (duration-150, duration-[200ms]). Transitions read the
+// motion tokens (--motion-hover, --motion-press, --motion-enter, --motion-exit). Baseline 0.
+rules.push({
+  id: 10,
+  name: 'hardcoded duration-NNN in packages/sdk/src',
+  hits: scan(sdkTsx, /(?<![\w-])duration-(?:\d+|\[\d+m?s\])(?![\w-])/g),
+});
+
 // Output.
 const fileCount = (hits) => new Set(hits.map((h) => h.file)).size;
 
@@ -182,5 +208,6 @@ console.log(`| 7.features | src/features | ${r7.inFeatures.length} | ${fileCount
 console.log(`| 7.components | src/components | ${r7.inComponents.length} | ${fileCount(r7.inComponents)} |`);
 
 const total = rules.reduce((n, r) => n + r.hits.length, 0);
+// Rules 8-10 have a baseline of 0, so any finding there is new: strict mode fails on it (like on every rule).
 console.log(`\nTotal findings: ${total}. Mode: ${strict ? 'strict' : 'report (exit 0)'}.`);
 process.exit(strict && total > 0 ? 1 : 0);
