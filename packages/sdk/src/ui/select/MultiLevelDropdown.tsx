@@ -161,7 +161,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
         <SlidersHorizontal size={14} />
         {!iconOnly && <span className="font-medium">{triggerLabel}</span>}
         {activeCount > 0 && (
-          <span className={`h-4 px-1 rounded-full bg-[var(--accent-color)] text-[var(--bg-primary)] text-px-10 font-bold flex items-center justify-center ${iconOnly ? 'absolute -top-1 -right-1 text-px-9 min-w-[14px] h-3.5' : 'min-w-[16px]'}`}>
+          <span className={`h-4 px-1 rounded-[var(--radius-full)] bg-[var(--accent-color)] text-[var(--bg-primary)] text-px-10 font-bold flex items-center justify-center ${iconOnly ? 'absolute -top-1 -right-1 text-px-9 min-w-[14px] h-3.5' : 'min-w-[16px]'}`}>
             {activeCount}
           </span>
         )}
@@ -185,7 +185,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
             zIndex: 99999,
             borderStyle: 'var(--border-style)',
           }}
-          className="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 backdrop-blur-xl animate-fade-in"
+          className="bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-2xl [--nest-r:var(--radius-xl)] [--nest-p:calc(var(--space-unit)*1.5)] nest-outer backdrop-blur-xl animate-fade-in"
         >
           <div className="px-2.5 py-1.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/50 mb-1">
             Filter by Category
@@ -214,7 +214,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
                     handleCategoryMouseEnter(category.id, e);
                     setActiveCategoryId(prev => prev === category.id ? null : category.id);
                   }}
-                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer text-left ${
+                  className={`w-full flex items-center justify-between px-2.5 py-2 nest-inner text-xs transition-colors cursor-pointer text-left ${
                     isSelected
                       ? 'bg-[var(--accent-color)]/15 text-[var(--text-primary)] font-semibold'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
@@ -247,7 +247,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
                   onClearAll();
                   setActiveCategoryId(null);
                 }}
-                className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 nest-inner text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
               >
                 <X size={12} />
                 <span>Clear all filters</span>
@@ -272,7 +272,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
             zIndex: 100000,
             borderStyle: 'var(--border-style)',
           }}
-          className="max-h-80 overflow-y-auto custom-scrollbar bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 backdrop-blur-xl animate-fade-in"
+          className="max-h-80 overflow-y-auto custom-scrollbar bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-2xl [--nest-r:var(--radius-xl)] [--nest-p:calc(var(--space-unit)*1.5)] nest-outer backdrop-blur-xl animate-fade-in"
         >
           <div className="px-2.5 py-1.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border-color)]/50 mb-1 flex items-center justify-between">
             <span>{activeCategory.label}</span>
@@ -294,7 +294,7 @@ export const MultiLevelDropdown: React.FC<MultiLevelDropdownProps> = ({
                   key={option.value}
                   type="button"
                   onClick={() => activeCategory.onSelect(option.value)}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer text-left ${
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 nest-inner text-xs transition-colors cursor-pointer text-left ${
                     isChecked
                       ? 'bg-[var(--accent-color)]/10 text-[var(--text-primary)] font-medium'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'

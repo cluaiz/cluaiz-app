@@ -7,15 +7,15 @@ const { ChevronDown, ChevronRight } = AnimatedIcons;
 /** The API Explorer's folding list: a `group` box holds `subgroup` boxes or items; a `subgroup` box holds items. */
 const LEVELS = {
     group: {
-        box: 'rounded-lg border border-[var(--border-color)]/40 bg-[var(--text-primary)]/[0.015] overflow-hidden transition-all shadow-sm',
+        box: 'rounded-[var(--radius-lg)] border border-[var(--border-color)]/40 bg-[var(--text-primary)]/[0.015] overflow-hidden transition-all shadow-sm',
         head: 'w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--text-primary)]/[0.04] transition-colors cursor-pointer',
         name: 'flex items-center gap-2 truncate', title: 'truncate tracking-wide', side: 'flex items-center gap-1.5 shrink-0 ml-2',
-        count: 'text-px-10 px-1.5 py-0.2 rounded-full font-mono font-medium opacity-70 bg-[var(--text-primary)]/[0.06] text-[var(--text-secondary)]',
+        count: 'text-px-10 px-1.5 py-0.2 rounded-[var(--radius-full)] font-mono font-medium opacity-70 bg-[var(--text-primary)]/[0.06] text-[var(--text-secondary)]',
         chevron: 'w-3.5 h-3.5 text-[var(--text-muted)]',
         body: 'border-t border-[var(--border-color)]/30 p-1.5 space-y-1.5 bg-[var(--bg-primary)]',
     },
     subgroup: {
-        box: 'rounded-md border border-[var(--border-color)]/25 bg-[var(--text-primary)]/[0.01] overflow-hidden',
+        box: 'rounded-[var(--radius-md)] border border-[var(--border-color)]/25 bg-[var(--text-primary)]/[0.01] overflow-hidden',
         head: 'w-full flex items-center justify-between px-2.5 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/[0.03] transition-colors cursor-pointer',
         name: 'flex items-center gap-1.5 truncate', title: 'truncate', side: 'flex items-center gap-1 shrink-0 ml-1.5',
         count: 'text-px-9 font-mono opacity-60',
@@ -67,7 +67,7 @@ export function AccordionItem({ selected, onClick, title, action, children }: {
             {...scrollReveal}
             type="button"
             onClick={onClick}
-            className={`w-full min-w-0 flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs transition-all cursor-pointer ${
+            className={`w-full min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-[var(--radius-sm)] text-left text-xs transition-all cursor-pointer ${
                 selected
                     ? 'bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/40 text-[var(--text-primary)] font-medium shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/[0.04]'

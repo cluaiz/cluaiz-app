@@ -10,7 +10,7 @@ export function Checkbox({ checked, className, ...props }: CheckboxProps) {
     return <span className={cn('relative inline-flex size-4 shrink-0 items-center justify-center', className)}>
         <input {...props} type="checkbox" checked={checked} className="peer sr-only" />
         <span aria-hidden="true" className={cn(
-            'grid size-full place-items-center rounded border transition-[background-color,border-color,box-shadow,transform] duration-200',
+            'grid size-full place-items-center rounded-[var(--radius-sm)] border transition-[background-color,border-color,box-shadow,transform] duration-200',
             'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent-color)]',
             'peer-active:scale-90 peer-disabled:opacity-50 motion-reduce:transition-none',
             checked

@@ -59,7 +59,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
                 isSm 
                     ? "w-[34px] h-[19px] p-[2px]" 
                     : "w-[44px] h-[24px] p-[3px]",
-                "rounded-full flex items-center transition-colors duration-250 shrink-0 select-none",
+                "rounded-[var(--radius-full)] flex items-center transition-colors duration-250 shrink-0 select-none",
                 isBlocked ? "opacity-60 cursor-not-allowed" : "cursor-pointer",
                 active
                     ? "bg-[var(--accent-color)] border border-[var(--accent-color)]/40 shadow-[0_0_12px_var(--accent-color)]/25"
@@ -81,7 +81,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
                 }}
                 className={cn(
                     isSm ? "w-[15px] h-[15px]" : "w-[18px] h-[18px]",
-                    "rounded-full shadow-md flex items-center justify-center transition-colors duration-200",
+                    "rounded-[var(--radius-full)] shadow-md flex items-center justify-center transition-colors duration-200",
                     active 
                         ? "bg-[var(--bg-primary)]" 
                         : "bg-zinc-400"

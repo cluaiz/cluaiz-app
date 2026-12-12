@@ -154,7 +154,7 @@ export function ActionDropdownItem({
             type="button"
             onClick={onClick}
             {...triggerProps}
-            className={`w-full text-left px-3 py-1.5 text-xs rounded-xl font-medium transition-all duration-150 flex items-center gap-2.5 cursor-pointer border border-transparent select-none ${
+            className={`w-full text-left px-3 py-1.5 text-xs rounded-[var(--radius-md)] font-medium transition-all duration-150 flex items-center gap-2.5 cursor-pointer border border-transparent select-none ${
                 danger
                     ? 'text-red-400 hover:text-red-300 hover:bg-red-500/10 hover:border-red-500/20'
                     : active

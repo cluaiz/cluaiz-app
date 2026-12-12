@@ -56,7 +56,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
                     type="button"
                     onClick={onToggleTabSize}
                     title="Click to switch tab size (2 or 4 spaces)"
-                    className="hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] px-1.5 py-0.5 rounded transition-colors cursor-pointer"
+                    className="hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] px-1.5 py-0.5 rounded-[var(--radius-sm)] transition-colors cursor-pointer"
                 >
                     Spaces: {tabSize}
                 </button>
@@ -66,7 +66,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
                     type="button"
                     onClick={onToggleWhitespace}
                     title={isWhitespace ? 'Hide whitespace dots' : 'Show whitespace dots'}
-                    className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
                         isWhitespace ? 'text-[var(--accent-color)] font-bold' : 'hover:text-[var(--text-primary)]'
                     }`}
                 >
@@ -78,7 +78,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
                     type="button"
                     onClick={onToggleWordWrap}
                     title="Toggle Word Wrap (Alt+Z)"
-                    className={`hidden md:inline-block px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                    className={`hidden md:inline-block px-1.5 py-0.5 rounded-[var(--radius-sm)] transition-colors cursor-pointer ${
                         isWordWrap ? 'text-[var(--accent-color)] font-bold' : 'hover:text-[var(--text-primary)]'
                     }`}
                 >
@@ -88,7 +88,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
                 <span className="hidden md:inline-block">UTF-8</span>
 
                 {/* Language Pill */}
-                <span className="font-semibold text-[var(--text-primary)] uppercase bg-[var(--bg-secondary)] px-1.5 py-0.5 rounded border border-[var(--border-color)]">
+                <span className="font-semibold text-[var(--text-primary)] uppercase bg-[var(--bg-secondary)] px-1.5 py-0.5 rounded-[var(--radius-sm)] border border-[var(--border-color)]">
                     {language}
                 </span>
             </div>

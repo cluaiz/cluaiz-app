@@ -70,7 +70,7 @@ export const DateDivider: React.FC<DateDividerProps> = ({
                     <button
                         ref={triggerRef}
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-full text-px-8 md:text-px-9 font-black uppercase tracking-[0.15em] shadow-xl border cursor-pointer transition-all flex items-center gap-1.5 select-none bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] border-[var(--border-color)] ${dateRange?.from ? 'text-[var(--accent-color)] border-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}
+                        className={`px-2 py-0.5 md:px-2.5 md:py-0.5 rounded-[var(--radius-full)] text-px-8 md:text-px-9 font-black uppercase tracking-[0.15em] shadow-xl border cursor-pointer transition-all flex items-center gap-1.5 select-none bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] border-[var(--border-color)] ${dateRange?.from ? 'text-[var(--accent-color)] border-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}
                         style={{ borderStyle: 'var(--border-style)' }}
                     >
                         {label}
@@ -83,7 +83,7 @@ export const DateDivider: React.FC<DateDividerProps> = ({
                                 onDateRangeChange(undefined);
                                 setIsOpen(false);
                             }}
-                            className="ml-2 p-1 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-full text-[var(--text-muted)] hover:text-red-500 hover:border-red-500 transition-colors pointer-events-auto"
+                            className="ml-2 p-1 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-full)] text-[var(--text-muted)] hover:text-red-500 hover:border-red-500 transition-colors pointer-events-auto"
                             title="Clear date filter"
                         >
                             <X size={10}/>

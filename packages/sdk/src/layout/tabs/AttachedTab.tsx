@@ -23,7 +23,7 @@ export function AttachedTab({ children, actions, below, onClick, title }: {
     title?: string;
 }) {
     return (
-        <div className="w-full rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none">
+        <div className="w-full rounded-t-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-xs text-[var(--text-secondary)] select-none">
             <div className="flex items-center justify-between px-3.5 py-2">
                 <div
                     onClick={onClick}

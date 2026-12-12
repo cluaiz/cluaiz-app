@@ -58,7 +58,7 @@ export function FilterDropdown({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-48 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl p-1.5 z-50 rounded-xl backdrop-blur-md ${
+                    className={`absolute top-full mt-1.5 w-48 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 [--nest-r:var(--radius-xl)] [--nest-p:calc(var(--space-unit)*1.5)] nest-outer backdrop-blur-md ${
                         align === 'right' ? 'right-2' : 'left-2'
                     }`}
                 >
@@ -75,7 +75,7 @@ export function FilterDropdown({
                                         onFilterChange(isActive ? 'All' : label);
                                         onClose();
                                     }}
-                                    className={`w-full text-left px-3 py-2.5 text-xs font-bold rounded-xl transition-all flex items-center justify-between group cursor-pointer border border-transparent ${
+                                    className={`w-full text-left px-3 py-2.5 text-xs font-bold nest-inner transition-all flex items-center justify-between group cursor-pointer border border-transparent ${
                                         isActive
                                             ? "bg-[var(--accent-color)]/10 border-[var(--accent-color)]/20 text-[var(--accent-color)] font-extrabold"
                                             : "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 hover:text-[var(--text-primary)]"

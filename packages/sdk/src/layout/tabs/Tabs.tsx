@@ -81,7 +81,7 @@ export function Tabs<T extends string = string>({
                                 {Icon && <Icon className="w-3.5 h-3.5" />}
                                 <span>{item.label}</span>
                                 {item.count !== undefined && (
-                                    <span className="px-1.5 py-0.2 rounded-full text-px-10 bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
+                                    <span className="px-1.5 py-0.2 rounded-[var(--radius-full)] text-px-10 bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
                                         {item.count}
                                     </span>
                                 )}
@@ -125,7 +125,7 @@ export function Tabs<T extends string = string>({
                                 type="button"
                                 disabled={item.disabled}
                                 onClick={() => !item.disabled && onChange(item.id)}
-                                className={`relative px-2.5 py-1 text-xs rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none border ${
+                                className={`relative px-2.5 py-1 text-xs rounded-[var(--radius-md)] transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none border ${
                                     isActive
                                         ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border-[var(--accent-color)]/40 font-semibold shadow-2xs'
                                         : 'bg-[var(--bg-tertiary)]/50 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]/50'
@@ -135,7 +135,7 @@ export function Tabs<T extends string = string>({
                                     {Icon && <Icon className="w-3 h-3" />}
                                     <span>{item.label}</span>
                                     {item.count !== undefined && (
-                                        <span className="px-1 py-0.2 rounded-md text-px-9 font-mono bg-[var(--bg-secondary)] text-[var(--text-muted)] font-bold">
+                                        <span className="px-1 py-0.2 rounded-[var(--radius-md)] text-px-9 font-mono bg-[var(--bg-secondary)] text-[var(--text-muted)] font-bold">
                                             {item.count}
                                         </span>
                                     )}
@@ -154,7 +154,7 @@ export function Tabs<T extends string = string>({
         <div
             ref={scrollRef}
             onWheel={handleWheel}
-            className={`flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth p-1 rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]/60 ${className}`}
+            className={`flex items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth nest-outer [--nest-r:var(--radius-lg)] [--nest-p:var(--space-1)] bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]/60 ${className}`}
         >
             {normalizedItems.map((item) => {
                 const isActive = item.id.toLowerCase() === value.toLowerCase();
@@ -166,7 +166,7 @@ export function Tabs<T extends string = string>({
                         type="button"
                         disabled={item.disabled}
                         onClick={() => !item.disabled && onChange(item.id)}
-                        className={`relative px-3 py-1.5 text-xs rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none ${
+                        className={`relative px-3 py-1.5 text-xs nest-inner transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none ${
                             isActive
                                 ? 'text-[var(--text-primary)] font-semibold'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-white/[0.04]'
@@ -175,7 +175,7 @@ export function Tabs<T extends string = string>({
                         {isActive && (
                             <motion.div
                                 layoutId={`tab-pill-${layoutScope}`}
-                                className="absolute inset-0 rounded-lg bg-[var(--bg-tertiary)] border border-white/10 shadow-xs"
+                                className="absolute inset-0 nest-inner bg-[var(--bg-tertiary)] border border-white/10 shadow-xs"
                                 transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                             />
                         )}
@@ -183,7 +183,7 @@ export function Tabs<T extends string = string>({
                             {Icon && <Icon className="w-3.5 h-3.5" />}
                             <span>{item.label}</span>
                             {item.count !== undefined && (
-                                <span className="px-1.5 py-0.2 rounded-full text-px-10 bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
+                                <span className="px-1.5 py-0.2 rounded-[var(--radius-full)] text-px-10 bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
                                     {item.count}
                                 </span>
                             )}

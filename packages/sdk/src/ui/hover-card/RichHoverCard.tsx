@@ -177,7 +177,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                     animate={{ opacity: 1, scale: 1, x: 0, y: usePortal ? '-50%' : 0 }}
                     exit={{ opacity: 0, scale: 0.95, x: position === 'right' ? -4 : 0, y: usePortal ? '-50%' : 0 }}
                     transition={{ duration: 0.1, ease: 'easeOut' }}
-                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-2.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
+                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-2.5 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
                     style={usePortal && coords ? {
                         top: coords.top,
                         left: coords.left,
@@ -216,7 +216,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                                 e.stopPropagation();
                                                 onToggleBookmark();
                                             }}
-                                            className={`-mr-1 -mt-0.5 p-1 rounded transition-colors cursor-default shrink-0 ${
+                                            className={`-mr-1 -mt-0.5 p-1 rounded-[var(--radius-sm)] transition-colors cursor-default shrink-0 ${
                                                 isBookmarked
                                                     ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/15'
                                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/10'
@@ -248,7 +248,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                             {displayName}
                                         </span>
                                         {lineRange && (
-                                            <span className="text-px-9 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1 py-0.2 rounded font-semibold shrink-0">
+                                            <span className="text-px-9 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1 py-0.2 rounded-[var(--radius-sm)] font-semibold shrink-0">
                                                 {lineRange}
                                             </span>
                                         )}
@@ -261,7 +261,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                                 onOpenInEditor();
                                                 setIsOpen(false);
                                             }}
-                                            className="text-px-10 font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-1.5 py-0.5 rounded hover:bg-[var(--text-primary)]/10 transition-colors"
+                                            className="text-px-10 font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-1.5 py-0.5 rounded-[var(--radius-sm)] hover:bg-[var(--text-primary)]/10 transition-colors"
                                         >
                                             Open
                                         </button>
@@ -278,10 +278,10 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
 
                                 {isLoading ? (
                                     <div className="space-y-2 py-2 animate-pulse">
-                                        <div className="h-2.5 w-3/4 rounded-full bg-[var(--text-primary)]/10" />
-                                        <div className="h-2.5 w-full rounded-full bg-[var(--text-primary)]/10" />
-                                        <div className="h-2.5 w-5/6 rounded-full bg-[var(--text-primary)]/10" />
-                                        <div className="h-2.5 w-1/3 rounded-full bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-3/4 rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-full rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-5/6 rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
+                                        <div className="h-2.5 w-1/3 rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
                                     </div>
                                 ) : content ? (
                                     <div className="text-px-11 leading-relaxed text-[var(--text-primary)] font-mono line-clamp-3">

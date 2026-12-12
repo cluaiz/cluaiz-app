@@ -138,7 +138,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
             data-raw-path={rawPath || ''}
             data-line-range={lineRange || ''}
             onClick={handleChipClick}
-            className={`relative inline-flex items-center align-middle gap-1.5 pl-2 ${onRemove ? 'pr-2 group-hover:pr-5' : 'pr-2'} py-0.5 mx-0.5 my-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-color)] text-px-11 font-mono font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]/60 transition-all ${onPreview ? 'select-none' : 'select-all selection:bg-[var(--accent-color)] selection:text-white'} shadow-xs group cursor-pointer ${className}`}
+            className={`relative inline-flex items-center align-middle gap-1.5 pl-2 ${onRemove ? 'pr-2 group-hover:pr-5' : 'pr-2'} py-0.5 mx-0.5 my-0.5 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] border border-[var(--border-color)] text-px-11 font-mono font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]/60 transition-all ${onPreview ? 'select-none' : 'select-all selection:bg-[var(--accent-color)] selection:text-white'} shadow-xs group cursor-pointer ${className}`}
             style={{
                 verticalAlign: 'baseline',
                 lineHeight: '1.15rem'
@@ -150,7 +150,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
             </span>
 
             {lineRange && (
-                <span className="text-px-9.5 text-[var(--accent-color)] font-mono font-semibold px-1 py-0.2 rounded bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 shrink-0">
+                <span className="text-px-9.5 text-[var(--accent-color)] font-mono font-semibold px-1 py-0.2 rounded-[var(--radius-sm)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 shrink-0">
                     {lineRange}
                 </span>
             )}
@@ -164,7 +164,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
                         e.stopPropagation();
                         onRemove();
                     }}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-400 transition-opacity cursor-pointer bg-[var(--bg-secondary)]/90 backdrop-blur-xs"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-0.5 rounded-[var(--radius-sm)] hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-400 transition-opacity cursor-pointer bg-[var(--bg-secondary)]/90 backdrop-blur-xs"
                     title="Remove reference"
                 >
                     <X className="w-2.5 h-2.5" />

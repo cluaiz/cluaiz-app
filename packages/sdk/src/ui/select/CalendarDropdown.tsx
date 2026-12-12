@@ -286,7 +286,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 rounded-xl backdrop-blur-md overflow-hidden select-none ${
+                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 rounded-[var(--radius-xl)] backdrop-blur-md overflow-hidden select-none ${
                         align === 'right' ? 'right-2' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-2'
                     }`}
                 >
@@ -296,7 +296,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             type="button"
                             aria-label="Previous month"
                             onClick={prevMonth}
-                            className="p-1 rounded-lg hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-1 rounded-[var(--radius-lg)] hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <ChevronLeft size={14} />
                         </button>
@@ -308,7 +308,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             aria-label="Next month"
                             onClick={nextMonth}
                             disabled={isFutureMonthDisabled}
-                            className={`p-1 rounded-lg transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
+                            className={`p-1 rounded-[var(--radius-lg)] transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
                         >
                             <ChevronRight size={14} />
                         </button>
@@ -341,19 +341,19 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             } else {
                                 dayClasses += "cursor-pointer ";
                                 if (selection === 'single') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-[var(--radius-md)] font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
                                 } else if (selection === 'start') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-[var(--radius-md)] font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
                                 } else if (selection === 'end') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-[var(--radius-md)] font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
                                 } else if (selection === 'middle') {
                                     dayClasses += "bg-[var(--accent-color)]/20 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/30";
                                 } else {
                                     // Default state
                                     if (isCurrentMonth) {
-                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 rounded-md";
+                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 rounded-[var(--radius-md)]";
                                     } else {
-                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--text-primary)]/5 rounded-md";
+                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--text-primary)]/5 rounded-[var(--radius-md)]";
                                     }
 
                                     if (isToday) {
@@ -388,7 +388,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                                     <span>{date.getDate()}</span>
                                     {/* Optional microdot indicator for chat history */}
                                     {hasHistory && selection !== 'none' && (
-                                        <span className="absolute bottom-0.5 w-1 h-1 bg-[var(--accent-contrast)] rounded-full" />
+                                        <span className="absolute bottom-0.5 w-1 h-1 bg-[var(--accent-contrast)] rounded-[var(--radius-full)]" />
                                     )}
                                 </div>
                             );
@@ -397,7 +397,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
 
                     {/* Footer */}
                     {props.mode !== 'single' && <div className="px-2.5 py-2 border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-[var(--radius-full)] bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
                         {dateRange?.from ? (
                             <span className="truncate max-w-full px-1">
                                 {formatDate(dateRange.from)}

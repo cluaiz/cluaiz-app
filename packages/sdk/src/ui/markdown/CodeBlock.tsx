@@ -93,7 +93,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                     onClick={() => setIsExpanded(false)}
                 >
                     <div
-                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden font-mono"
+                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden font-mono"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex-shrink-0">
@@ -111,7 +111,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                                     type="button"
                                     onClick={handleCopy}
                                     className={cn(
-                                        "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
+                                        "w-7 h-7 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] transition-all select-none cursor-pointer border",
                                         copied
                                             ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                                             : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
@@ -123,7 +123,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                                 <button
                                     type="button"
                                     onClick={() => setIsExpanded(false)}
-                                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
                                     title="Minimize"
                                 >
                                     <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" size={14} />
@@ -144,7 +144,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                 </div>
             )}
 
-            <div className="relative my-5 w-full min-w-0 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden shadow-sm font-mono">
+            <div className="relative my-5 w-full min-w-0 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden shadow-sm font-mono">
                 {/* Code Editor Header */}
                 <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none">
                     <div className="flex items-center gap-2 min-w-0">
@@ -166,7 +166,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                                 type="button"
                                 disabled={isOpeningWorkspace}
                                 onClick={handleOpenInWorkspace}
-                                className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer disabled:opacity-60"
+                                className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer disabled:opacity-60"
                                 title="Open in Workspace Editor"
                             >
                                 {isOpeningWorkspace ? (
@@ -182,7 +182,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                             <button
                                 type="button"
                                 onClick={() => flowAction.apply(value)}
-                                className="flex items-center gap-1 px-2 py-1 rounded-md text-px-11 font-medium text-[var(--accent-color)] hover:bg-[var(--bg-tertiary)] border border-[var(--accent-color)]/40 hover:border-[var(--accent-color)] transition-all select-none cursor-pointer"
+                                className="flex items-center gap-1 px-2 py-1 rounded-[var(--radius-md)] text-px-11 font-medium text-[var(--accent-color)] hover:bg-[var(--bg-tertiary)] border border-[var(--accent-color)]/40 hover:border-[var(--accent-color)] transition-all select-none cursor-pointer"
                                 title={`Apply to the flow ${flowAction.name}`}
                             >
                                 <Workflow className="w-3.5 h-3.5 shrink-0" /> <span className="hidden whitespace-nowrap @sm/chat:inline">Apply to flow</span>
@@ -194,7 +194,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                             type="button"
                             onClick={handleCopy}
                             className={cn(
-                                "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
+                                "w-7 h-7 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] transition-all select-none cursor-pointer border",
                                 copied
                                     ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)] hover:border-[var(--accent-color)]/60"
@@ -208,7 +208,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                         <button
                             type="button"
                             onClick={() => setIsExpanded(true)}
-                            className="w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer"
+                            className="w-7 h-7 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer"
                             title="Expand Code (Full View)"
                         >
                             <Maximize2 className="w-3.5 h-3.5" size={14} />

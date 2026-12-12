@@ -86,7 +86,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     onClick={() => setIsExpanded(false)}
                 >
                     <div 
-                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden"
+                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-2xl w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex-shrink-0">
@@ -99,7 +99,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                                     type="button"
                                     onClick={handleCopyTable}
                                     className={cn(
-                                        "p-1.5 rounded-md transition-all select-none cursor-pointer border",
+                                        "p-1.5 rounded-[var(--radius-md)] transition-all select-none cursor-pointer border",
                                         copied
                                             ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                                             : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
@@ -111,7 +111,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                                 <button
                                     type="button"
                                     onClick={() => setIsExpanded(false)}
-                                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
                                     title="Minimize"
                                 >
                                     <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" />
@@ -119,7 +119,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                             </div>
                         </div>
                         <div className="flex-1 overflow-auto custom-scrollbar p-4 bg-[var(--bg-primary)]">
-                            <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-lg">
+                            <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-[var(--radius-lg)]">
                                 {children}
                             </table>
                         </div>
@@ -127,7 +127,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </div>
             )}
 
-            <div className="my-6 w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-lg overflow-hidden group shadow-xs">
+            <div className="my-6 w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-[var(--radius-lg)] overflow-hidden group shadow-xs">
                 <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-px-10 font-mono text-[var(--text-muted)] flex-shrink-0">
                     <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                         <TableIcon className="w-3.5 h-3.5 text-[var(--accent-color)]" />
@@ -138,7 +138,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                             type="button"
                             onClick={handleCopyTable}
                             className={cn(
-                                "p-1.5 rounded-md transition-all select-none cursor-pointer border",
+                                "p-1.5 rounded-[var(--radius-md)] transition-all select-none cursor-pointer border",
                                 copied
                                     ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
                                     : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
@@ -150,7 +150,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                         <button
                             type="button"
                             onClick={() => setIsExpanded(true)}
-                            className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
                             title="Expand Table (Full View)"
                         >
                             <Maximize2 className="w-3.5 h-3.5" />
@@ -230,7 +230,7 @@ export function parseMarkdownWithFrontmatter(text: string): {
 
 const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ metadata }) => {
     return (
-        <div className="mb-8 p-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 backdrop-blur-sm space-y-3.5 select-none shadow-sm">
+        <div className="mb-8 p-5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 backdrop-blur-sm space-y-3.5 select-none shadow-sm">
             <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2.5">
                     {metadata.name && (
@@ -239,7 +239,7 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
                         </span>
                     )}
                     {metadata.version && (
-                        <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20 font-bold">
+                        <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded-[var(--radius-sm)] border border-[var(--accent-color)]/20 font-bold">
                             v{metadata.version}
                         </span>
                     )}
@@ -266,7 +266,7 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
                         {metadata.triggers.map((t: string, idx: number) => (
                             <span 
                                 key={idx} 
-                                className="text-px-10 font-mono px-2 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
+                                className="text-px-10 font-mono px-2 py-0.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
                             >
                                 {t}
                             </span>
@@ -284,7 +284,7 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
                         {metadata.allowedTools.map((t: string, idx: number) => (
                             <span 
                                 key={idx} 
-                                className="text-px-10 font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
+                                className="text-px-10 font-mono px-2 py-0.5 rounded-[var(--radius-md)] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
                             >
                                 ✓ {t}
                             </span>
@@ -340,7 +340,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
                         return (
                             <code
-                                className="px-1.5 py-0.5 text-px-11 font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
+                                className="px-1.5 py-0.5 text-px-11 font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-[var(--radius-sm)] whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
                                 {...props}
                             >
                                 {children}
@@ -433,7 +433,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                         if (callout && CALLOUT_CFG[callout.type]) {
                             const cfg = CALLOUT_CFG[callout.type];
                             return (
-                                <div className={cn("my-6 p-5 border-l-4 rounded-r-xl select-text shadow-sm", cfg.border, cfg.bg)}>
+                                <div className={cn("my-6 p-5 border-l-4 rounded-r-[var(--radius-lg)] select-text shadow-sm", cfg.border, cfg.bg)}>
                                     <div className={cn("flex items-center gap-2 mb-2 text-px-10 font-black uppercase tracking-widest select-none", cfg.text)}>
                                         <span>{cfg.icon}</span>
                                         <span>{cfg.label}</span>
@@ -565,7 +565,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     img({ src, alt }: any) {
                         return (
                             <figure className="my-8">
-                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-lg shadow-sm" />
+                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-sm" />
                                 {alt && (
                                     <figcaption className="mt-2 text-center text-px-10 font-mono uppercase tracking-widest text-[var(--text-muted)]">
                                         {alt}

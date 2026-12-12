@@ -201,7 +201,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
         ref={el => {
           barEls.current[i] = el;
         }}
-        className="relative h-[var(--ws-height)] min-w-0 flex-1 origin-center rounded-[1px] bg-[var(--ws-track)] [transform:scaleY(var(--ws-rest))] [transition:background-color_120ms_ease] data-[on=true]:bg-[var(--ws-fill)] group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transform:scaleY(var(--ws-rest))]!"
+        className="relative h-[var(--ws-height)] min-w-0 flex-1 origin-center rounded-[var(--radius-none)] bg-[var(--ws-track)] [transform:scaleY(var(--ws-rest))] [transition:background-color_120ms_ease] data-[on=true]:bg-[var(--ws-fill)] group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transform:scaleY(var(--ws-rest))]!"
       >
         {crestColor ? (
           <span
@@ -245,7 +245,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
           ref={handleRef}
           type="button"
           role="slider"
-          className="absolute inset-0 m-0 cursor-[inherit] touch-none rounded-xl border-0 bg-transparent p-0 outline-none [-webkit-tap-highlight-color:transparent]"
+          className="absolute inset-0 m-0 cursor-[inherit] touch-none rounded-[var(--radius-xl)] border-0 bg-transparent p-0 outline-none [-webkit-tap-highlight-color:transparent]"
           tabIndex={disabled ? -1 : 0}
           aria-label={ariaLabel}
           aria-valuemin={min}

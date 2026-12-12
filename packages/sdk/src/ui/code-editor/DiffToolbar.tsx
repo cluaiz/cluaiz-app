@@ -71,7 +71,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
             {/* Left Controls: Diff Navigation & Statistics */}
             <div className="flex items-center gap-1.5">
                 {/* Diff Navigation Buttons */}
-                <div className="flex items-center border border-[var(--border-color)] rounded bg-[var(--bg-primary)] px-0.5">
+                <div className="flex items-center border border-[var(--border-color)] rounded-[var(--radius-sm)] bg-[var(--bg-primary)] px-0.5">
                     <button
                         type="button"
                         onClick={onPrevDiff}
@@ -96,7 +96,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                 </div>
 
                 {/* Diff Statistics Badge */}
-                <div className="flex items-center gap-1 px-2 py-0.5 rounded text-px-11 font-mono bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                <div className="flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] text-px-11 font-mono bg-[var(--bg-primary)] border border-[var(--border-color)]">
                     <span className="text-emerald-500 font-medium">+{diffStats.additions}</span>
                     <span className="text-[var(--text-muted)]">/</span>
                     <span className="text-rose-500 font-medium">-{diffStats.deletions}</span>
@@ -113,7 +113,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                     type="button"
                     onClick={onSwap}
                     title="Swap Original ↔ Modified contents"
-                    className="flex items-center gap-1 px-1.5 py-1 rounded text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] transition-colors cursor-pointer border border-transparent hover:border-[var(--border-color)]"
+                    className="flex items-center gap-1 px-1.5 py-1 rounded-[var(--radius-sm)] text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] transition-colors cursor-pointer border border-transparent hover:border-[var(--border-color)]"
                 >
                     <ArrowLeftRight className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Swap</span>
@@ -123,12 +123,12 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
             {/* Right Controls: View Modes, Options, Copy & Language */}
             <div className="flex items-center gap-1.5">
                 {/* View Mode Toggle: Side-by-Side vs Inline */}
-                <div className="flex items-center border border-[var(--border-color)] rounded bg-[var(--bg-primary)] p-0.5">
+                <div className="flex items-center border border-[var(--border-color)] rounded-[var(--radius-sm)] bg-[var(--bg-primary)] p-0.5">
                     <button
                         type="button"
                         onClick={onToggleSideBySide}
                         title={isSideBySide ? 'Side-by-side mode active' : 'Switch to Side-by-side split'}
-                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-px-11 transition-colors cursor-pointer ${
+                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-sm)] text-px-11 transition-colors cursor-pointer ${
                             isSideBySide
                                 ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)] font-medium'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -141,7 +141,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                         type="button"
                         onClick={onToggleSideBySide}
                         title={!isSideBySide ? 'Inline unified mode active' : 'Switch to Inline Unified Diff'}
-                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-px-11 transition-colors cursor-pointer ${
+                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-sm)] text-px-11 transition-colors cursor-pointer ${
                             !isSideBySide
                                 ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)] font-medium'
                                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -157,7 +157,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                     type="button"
                     onClick={onToggleHideUnchanged}
                     title={isHideUnchanged ? 'Expand all unchanged lines' : 'Collapse unchanged regions (Show diff context only)'}
-                    className={`flex items-center gap-1 px-1.5 py-1 rounded text-px-11 transition-colors cursor-pointer border ${
+                    className={`flex items-center gap-1 px-1.5 py-1 rounded-[var(--radius-sm)] text-px-11 transition-colors cursor-pointer border ${
                         isHideUnchanged
                             ? 'text-[var(--accent-color)] bg-[var(--bg-primary)] border-[var(--border-color)] font-medium'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border-transparent hover:border-[var(--border-color)]'
@@ -172,7 +172,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                     type="button"
                     onClick={onToggleIgnoreWhitespace}
                     title={isIgnoreWhitespace ? 'Whitespace changes ignored' : 'Include whitespace differences'}
-                    className={`flex items-center gap-1 px-1.5 py-1 rounded text-px-11 transition-colors cursor-pointer border ${
+                    className={`flex items-center gap-1 px-1.5 py-1 rounded-[var(--radius-sm)] text-px-11 transition-colors cursor-pointer border ${
                         isIgnoreWhitespace
                             ? 'text-[var(--accent-color)] bg-[var(--bg-primary)] border-[var(--border-color)] font-medium'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border-transparent hover:border-[var(--border-color)]'
@@ -187,7 +187,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                     type="button"
                     onClick={onToggleOriginalEditable}
                     title={isOriginalEditable ? 'Original pane is editable' : 'Original pane is locked / read-only'}
-                    className={`flex items-center gap-1 px-1.5 py-1 rounded text-px-11 transition-colors cursor-pointer border ${
+                    className={`flex items-center gap-1 px-1.5 py-1 rounded-[var(--radius-sm)] text-px-11 transition-colors cursor-pointer border ${
                         isOriginalEditable
                             ? 'text-amber-500 bg-[var(--bg-primary)] border-[var(--border-color)] font-medium'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] border-transparent hover:border-[var(--border-color)]'
@@ -198,7 +198,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                 </button>
 
                 {/* Copy Actions */}
-                <div className="flex items-center border border-[var(--border-color)] rounded bg-[var(--bg-primary)] px-0.5">
+                <div className="flex items-center border border-[var(--border-color)] rounded-[var(--radius-sm)] bg-[var(--bg-primary)] px-0.5">
                     <button
                         type="button"
                         onClick={() => handleCopy('modified')}
@@ -224,7 +224,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                         value={language}
                         onChange={(e) => onLanguageChange && onLanguageChange(e.target.value as CodeEditorLanguage)}
                         aria-label="Select Programming Language"
-                        className="bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-color)] rounded px-1.5 py-1 text-px-11 outline-none cursor-pointer hover:border-[var(--accent-color)] transition-colors"
+                        className="bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-[var(--radius-sm)] px-1.5 py-1 text-px-11 outline-none cursor-pointer hover:border-[var(--accent-color)] transition-colors"
                     >
                         {DEFAULT_MONACO_LANGUAGES.map((lang) => (
                             <option key={lang.value} value={lang.value}>
@@ -239,7 +239,7 @@ export const DiffToolbar: React.FC<DiffToolbarProps> = ({
                     type="button"
                     onClick={onToggleFullscreen}
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-                    className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] transition-colors cursor-pointer border border-transparent hover:border-[var(--border-color)]"
+                    className="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] transition-colors cursor-pointer border border-transparent hover:border-[var(--border-color)]"
                 >
                     {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                 </button>

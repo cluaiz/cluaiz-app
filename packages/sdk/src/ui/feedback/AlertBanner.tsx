@@ -58,7 +58,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
     const { container, defaultIcon, btn } = getStyles();
 
     return (
-        <div className={`flex items-start justify-between gap-3 p-4 border rounded-xl text-xs backdrop-blur-sm ${container} ${className}`}>
+        <div className={`flex items-start justify-between gap-3 p-4 border rounded-[var(--radius-lg)] text-xs backdrop-blur-sm ${container} ${className}`}>
             <div className="flex items-start gap-3 flex-1 min-w-0">
                 {icon || defaultIcon}
                 <div className="space-y-0.5 min-w-0">
@@ -72,7 +72,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
                     type="button"
                     onClick={action.onClick}
                     disabled={action.loading}
-                    className={`px-3 py-1 rounded-lg text-xs transition-opacity shrink-0 ${btn} ${
+                    className={`px-3 py-1 rounded-[var(--radius-md)] text-xs transition-opacity shrink-0 ${btn} ${
                         action.loading ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'
                     }`}
                 >

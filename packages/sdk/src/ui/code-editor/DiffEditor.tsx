@@ -244,7 +244,7 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
 
     return (
         <div
-            className={`flex flex-col bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg overflow-hidden transition-all duration-200 ${
+            className={`flex flex-col bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden transition-all duration-200 ${
                 isFullscreen
                     ? 'fixed inset-0 z-50 rounded-none w-screen h-screen'
                     : 'w-full h-full'

@@ -179,7 +179,7 @@ export function CustomDropdown({
                 aria-expanded={isOpen}
                 aria-haspopup="listbox"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--accent-color)]/40 min-w-[180px] ${
+                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-[var(--radius-md)] text-xs font-semibold bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--accent-color)]/40 min-w-[180px] ${
                     isOpen ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30' : ''
                 } ${disabled || loading ? 'opacity-60 cursor-not-allowed' : ''} ${triggerClassName}`}
             >
@@ -216,7 +216,7 @@ export function CustomDropdown({
                         exit={{ opacity: 0, y: -4, scale: 0.98 }}
                         transition={{ duration: 0.12, ease: 'easeOut' }}
                         style={floating ? menuStyle : undefined}
-                        className={`${floating ? 'z-[1000] max-w-xs' : 'absolute right-0 top-full mt-1.5 z-[300] min-w-[240px] max-w-md'} w-max origin-top-right bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-2xl p-1.5 overflow-hidden flex flex-col gap-1`}
+                        className={`${floating ? 'z-[1000] max-w-xs' : 'absolute right-0 top-full mt-1.5 z-[300] min-w-[240px] max-w-md'} w-max origin-top-right bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] shadow-2xl [--nest-r:var(--radius-xl)] [--nest-p:calc(var(--space-unit)*1.5)] nest-outer overflow-hidden flex flex-col gap-1`}
                     >
                         {(normalizedOptions.length >= 10 || selectedValues) && (
                             <div className="p-1 pb-1.5 border-b border-[var(--border-color)]/60">
@@ -259,7 +259,7 @@ export function CustomDropdown({
                                             aria-disabled={opt.disabled || undefined}
                                             disabled={opt.disabled}
                                             onClick={() => handleSelect(opt.value)}
-                                            className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-xs font-medium text-left transition-colors cursor-pointer group ${
+                                            className={`w-full flex items-center justify-between gap-3 px-3 py-2 nest-inner text-xs font-medium text-left transition-colors cursor-pointer group ${
                                                 opt.disabled
                                                     ? 'opacity-50 cursor-not-allowed text-[var(--text-muted)]'
                                                     : isSelected
@@ -314,7 +314,7 @@ export function CustomDropdown({
                                             }
                                         }}
                                         placeholder={customInputPlaceholder || 'Type custom...'}
-                                        className="w-full px-2.5 py-1.5 text-xs rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:outline-none transition-all placeholder:text-[var(--text-muted)]"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:outline-none transition-all placeholder:text-[var(--text-muted)]"
                                     />
                                     <button
                                         type="button"
@@ -326,7 +326,7 @@ export function CustomDropdown({
                                                 setCustomInputVal('');
                                             }
                                         }}
-                                        className="px-2.5 py-1.5 rounded-xl text-px-11 font-bold bg-[var(--accent-color)]/15 hover:bg-[var(--accent-color)]/25 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shrink-0 cursor-pointer transition-all"
+                                        className="px-2.5 py-1.5 rounded-[var(--radius-md)] text-px-11 font-bold bg-[var(--accent-color)]/15 hover:bg-[var(--accent-color)]/25 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shrink-0 cursor-pointer transition-all"
                                     >
                                         Set
                                     </button>
