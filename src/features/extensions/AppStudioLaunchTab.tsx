@@ -72,7 +72,7 @@ export function AppStudioLaunchTab() {
         <div className="mx-auto w-full max-w-5xl space-y-5 p-6">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {PIPELINE_STEPS.map(item => (
-                    <div key={item.step} className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3">
+                    <div key={item.step} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3">
                         <p className="text-xs font-semibold text-[var(--text-primary)]">{item.step}</p>
                         <p className="mt-1 truncate font-mono text-[11px] text-[var(--accent-color)]">{item.cmd}</p>
                         <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{item.desc}</p>
@@ -94,7 +94,7 @@ export function AppStudioLaunchTab() {
                 <CardContent className="space-y-3">
                     {error && <p role="alert" className="text-xs text-[var(--status-error)]">{error}</p>}
                     {installed.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[var(--border-color)] p-6 text-center text-xs text-[var(--text-muted)]">
+                        <div className="rounded-lg border border-dashed border-[var(--border-color)] p-6 text-center text-xs text-[var(--text-muted)]">
                             No custom apps installed yet. Create a project in the Create tab or upload a .tgz package above.
                         </div>
                     ) : (
@@ -102,7 +102,7 @@ export function AppStudioLaunchTab() {
                             {installed.map(record => {
                                 const busy = busyId === record.id;
                                 return (
-                                    <div key={record.id} className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4">
+                                    <div key={record.id} className="flex flex-col justify-between gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-4">
                                         <div className="space-y-1.5">
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-2 min-w-0">

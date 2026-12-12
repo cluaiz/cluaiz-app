@@ -89,7 +89,7 @@ export const SettingItem = ({
         >
             <div className={cn("flex items-center gap-4 max-sm:gap-3 min-w-0", wide ? "max-sm:basis-full" : "max-sm:flex-1")}>
                 {Icon && (
-                    <div className={cn("w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors", active ? "bg-[var(--accent-color)]/10 text-[var(--accent-color)]" : "bg-[var(--bg-primary)]/40 text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]")}>
+                    <div className={cn("w-10 h-10 shrink-0 rounded-lg flex items-center justify-center transition-colors", active ? "bg-[var(--accent-color)]/10 text-[var(--accent-color)]" : "bg-[var(--bg-primary)]/40 text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]")}>
                         <Icon size={20} />
                     </div>
                 )}
@@ -164,7 +164,7 @@ export const ThemeCard = ({
     <div 
         onClick={onClick}
         className={cn(
-            "flex-1 p-5 bg-[var(--bg-secondary)]/50 border rounded-xl cursor-pointer transition-all flex flex-col items-center gap-3 group relative overflow-hidden select-none",
+            "flex-1 p-5 bg-[var(--bg-secondary)]/50 border rounded-lg cursor-pointer transition-all flex flex-col items-center gap-3 group relative overflow-hidden select-none",
             active
                 ? "border-[var(--accent-color)] bg-[var(--accent-color)]/10 shadow-sm"
                 : "border-[var(--border-color)] hover:border-[var(--accent-color)]/40 hover:bg-[var(--bg-secondary)]/70"

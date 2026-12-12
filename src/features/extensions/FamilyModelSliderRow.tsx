@@ -55,7 +55,7 @@ export interface FamilyRowHeaderProps {
 export const FamilyRowHeader: React.FC<FamilyRowHeaderProps> = ({ logo, name, count, by, description, tags, onOpen }) => (
   <div
     onClick={onOpen}
-    className="group/family-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[var(--border-color)] cursor-pointer hover:bg-[var(--bg-tertiary)]/30 -mx-2 px-2 -mt-1 pt-1 rounded-xl transition-colors"
+    className="group/family-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[var(--border-color)] cursor-pointer hover:bg-[var(--bg-tertiary)]/30 -mx-2 px-2 -mt-1 pt-1 rounded-lg transition-colors"
     title={`View ${name} details`}
   >
     {/* Left Side: Logo, Name, Publisher, Description, Tags, Count */}

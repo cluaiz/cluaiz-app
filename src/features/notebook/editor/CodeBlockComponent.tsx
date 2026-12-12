@@ -35,7 +35,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, extension }: any) =
     };
 
     return (
-        <NodeViewWrapper className="relative group my-2 rounded-xl overflow-hidden bg-[var(--code-bg,var(--bg-primary))] border border-[var(--border-color)] shadow-sm transition-all hover:shadow-md">
+        <NodeViewWrapper className="relative group my-2 rounded-lg overflow-hidden bg-[var(--code-bg,var(--bg-primary))] border border-[var(--border-color)] shadow-sm transition-all hover:shadow-md">
             {/* Header / Actions */}
             <div className="flex items-center justify-between px-4 py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
                 <span className="text-px-11 font-bold tracking-widest text-neutral-400 uppercase select-none">

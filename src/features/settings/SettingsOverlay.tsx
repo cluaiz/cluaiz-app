@@ -141,7 +141,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Engine architecture, CLI, CEP protocol, and runtime configuration guides."
                                 onClick={() => window.open('https://cluaiz.com/docs/cluaiz', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>cluaiz.com/docs/cluaiz</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -153,7 +153,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Desktop and web application guides, workspaces, and usage reference."
                                 onClick={() => window.open('https://cluaiz.com/docs/cluaiz-app', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>cluaiz.com/docs/cluaiz-app</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -167,7 +167,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Submit product feedback, feature requests, or bug reports on the website."
                                 onClick={() => window.open('https://cluaiz.com/feedback', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>cluaiz.com/feedback</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -179,7 +179,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Report technical issues, track open bugs, and get engineering support on GitHub."
                                 onClick={() => window.open('https://github.com/cluaiz/cluaiz/issues', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>github.com/cluaiz/cluaiz/issues</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -191,7 +191,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Support Cluaiz development and open-source work on GitHub Sponsors."
                                 onClick={() => window.open('https://github.com/sponsors/Cluaiz-ai', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 text-xs font-bold">
+                                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 text-xs font-bold">
                                     <Heart size={12} className="fill-current" />
                                     <span>Sponsor</span>
                                     <ExternalLink size={12} />
@@ -204,7 +204,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Join the Cluaiz Discord server for live community support and discussions."
                                 onClick={() => window.open('https://discord.gg/CYU6X9f7vd', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-xs font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>discord.gg/CYU6X9f7vd</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -283,7 +283,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                         <Button variant="bare"
                                             key={item.id}
                                             onClick={() => handleSelectTab(item.id)}
-                                            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all text-left cursor-pointer group ${isActive
+                                            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all text-left cursor-pointer group ${isActive
                                                     ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 shadow-sm'
                                                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 border border-transparent'
                                                 }`}
@@ -303,7 +303,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         <div className="p-4 pt-3 border-t border-[var(--border-color)] shrink-0 bg-[var(--bg-secondary)]/30 space-y-2">
                             <Button variant="bare"
                                 onClick={() => handleSelectTab('help')}
-                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all text-left cursor-pointer group ${activeTab === 'help'
+                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-all text-left cursor-pointer group ${activeTab === 'help'
                                         ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 shadow-sm'
                                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 border border-transparent'
                                     }`}

@@ -166,7 +166,7 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {active.id === 'architecture' && (
-                            <div className="grid gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-3 text-center text-xs sm:grid-cols-3">
+                            <div className="grid gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-3 text-center text-xs sm:grid-cols-3">
                                 <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
                                     <strong className="block text-[var(--text-primary)]">1. Your Frontend</strong>
                                     <span className="text-[var(--text-muted)]">@cluaiz/ui + React</span>

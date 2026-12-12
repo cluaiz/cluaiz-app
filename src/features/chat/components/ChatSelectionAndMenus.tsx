@@ -77,7 +77,7 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
     onClose,
 }) => (
     <div
-        className="fixed z-[100] flex items-center gap-0.5 p-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
+        className="fixed z-[100] flex items-center gap-0.5 p-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
         style={{ left: selectionMenu.x, top: selectionMenu.y - 10, borderStyle: 'var(--border-style)' }}
         onMouseDown={(e) => e.stopPropagation()}
     >

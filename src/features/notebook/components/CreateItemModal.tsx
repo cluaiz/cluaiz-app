@@ -133,7 +133,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         placeholder={defaultItemType === 'book' ? 'e.g. Distributed Compute Engine' : 'e.g. API Architecture Spec'}
-                                        className="h-12 text-xs rounded-xl bg-[var(--bg-primary)] font-semibold border-[var(--border-color)]"
+                                        className="h-12 text-xs rounded-lg bg-[var(--bg-primary)] font-semibold border-[var(--border-color)]"
                                     />
                                 </div>
                             </div>
@@ -168,7 +168,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
                             {/* If coverImage uploaded: Show Banner Preview */}
                             {coverImage ? (
-                                <div className="relative h-20 w-full rounded-xl overflow-hidden border border-[var(--border-color)] group mb-3 shadow-sm">
+                                <div className="relative h-20 w-full rounded-lg overflow-hidden border border-[var(--border-color)] group mb-3 shadow-sm">
                                     <img
                                         src={coverImage}
                                         alt="Cover preview"
@@ -195,7 +195,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full h-11 mb-2.5 rounded-xl border border-dashed border-[var(--border-color)] hover:border-[var(--accent-color)]/60 bg-[var(--bg-primary)]/50 hover:bg-[var(--bg-tertiary)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                                    className="w-full h-11 mb-2.5 rounded-lg border border-dashed border-[var(--border-color)] hover:border-[var(--accent-color)]/60 bg-[var(--bg-primary)]/50 hover:bg-[var(--bg-tertiary)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <Upload className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                     <span>Upload Custom Banner Image</span>
@@ -216,7 +216,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         onClick={() => setSelectedTheme(theme.id)}
                                         style={theme.coverStyle}
                                         className={cn(
-                                            'h-10 rounded-xl border relative transition-all flex flex-col items-center justify-center cursor-pointer',
+                                            'h-10 rounded-lg border relative transition-all flex flex-col items-center justify-center cursor-pointer',
                                             selectedTheme === theme.id
                                                 ? 'border-white/90 ring-2 ring-[var(--accent-color)] scale-105 shadow-md'
                                                 : 'border-[var(--border-color)] opacity-70 hover:opacity-100'
@@ -268,14 +268,14 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                 type="button"
                                 variant="ghost"
                                 onClick={onClose}
-                                className="rounded-xl text-xs font-semibold"
+                                className="rounded-lg text-xs font-semibold"
                             >
                                 Cancel
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={!name.trim()}
-                                className="rounded-xl text-xs font-bold"
+                                className="rounded-lg text-xs font-bold"
                             >
                                 Create {defaultItemType === 'book' ? 'Notebook' : 'Page'}
                             </Button>

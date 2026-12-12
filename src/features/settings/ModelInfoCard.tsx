@@ -82,7 +82,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
     const hfRepo = model.huggingface_repo;
 
     return (
-        <div className="w-full mt-2 p-3.5 bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] rounded-xl space-y-2.5 transition-all">
+        <div className="w-full mt-2 p-3.5 bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] rounded-lg space-y-2.5 transition-all">
             {/* Top row: Format badge, model ID, HuggingFace icon, and Inspect Files & Header Button */}
             <div className="flex items-center justify-between pb-2 border-b border-[var(--border-color)]/50">
                 <div className="flex items-center gap-2.5 flex-wrap">

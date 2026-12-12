@@ -55,7 +55,7 @@ export function EngineLaunchGate({ children }: { children: ReactNode }) {
     if (ready) return children;
     return <AppShell mainContent={
         <main className="flex h-full flex-1 items-center justify-center p-6 text-[var(--text-primary)]">
-            <div className="w-full max-w-lg space-y-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5">
+            <div className="w-full max-w-lg space-y-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5">
                 <h1 className="text-base font-semibold">{command ? 'Install the Cluaiz Engine' : 'Connect to the Cluaiz Engine'}</h1>
                 {command && <>
                     <p className="text-sm text-[var(--text-secondary)]">Run the official install command or let the App run it for you.</p>

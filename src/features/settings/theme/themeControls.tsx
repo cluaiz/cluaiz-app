@@ -5,7 +5,7 @@ import { Check } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '../../../../packages/sdk/src/ui';
 
 /*
- * Building blocks for Settings > Theme only. They follow the theme cards' look (rounded-xl tiles, a
+ * Building blocks for Settings > Theme only. They follow the theme cards' look (rounded-lg tiles, a
  * --text-primary border or fill for the chosen item, small semibold labels), so every part of the page reads
  * as one design. Other settings tabs keep SharedComponents; changing those would change every tab.
  *
@@ -162,7 +162,7 @@ export function OptionTile({ label, active, onClick, children }: {
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group/tile flex flex-col gap-2 text-left cursor-pointer">
             <div
                 className={cn(
-                    'relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-[var(--bg-primary)] transition-all',
+                    'relative w-full aspect-[16/9] rounded-lg overflow-hidden bg-[var(--bg-primary)] transition-all',
                     active ? 'border-2 border-[var(--accent-color)]' : 'border border-[var(--border-color)] group-hover/tile:-translate-y-0.5 group-hover/tile:shadow-lg'
                 )}
             >

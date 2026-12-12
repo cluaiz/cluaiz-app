@@ -180,7 +180,7 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
     };
 
     return (
-        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-xl space-y-3.5 transition-all">
+        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-lg space-y-3.5 transition-all">
             {/* Header info */}
             <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)]">

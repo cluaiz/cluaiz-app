@@ -85,7 +85,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
 
             {isOpen && (
                 <div
-                    className="absolute bottom-full left-0 mb-2 w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-3 z-50 flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-150"
+                    className="absolute bottom-full left-0 mb-2 w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-3 z-50 flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-150"
                     role="dialog"
                     aria-label="Reasoning Effort Control"
                 >

@@ -84,7 +84,7 @@ export function AuthTokenModal() {
 
           {/* Header */}
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-3 bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 rounded-xl text-[var(--accent-color)] flex-shrink-0">
+            <div className="p-3 bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 rounded-lg text-[var(--accent-color)] flex-shrink-0">
               <Shield className="w-5 h-5" />
             </div>
             <div>
@@ -94,7 +94,7 @@ export function AuthTokenModal() {
           </div>
 
           {/* Terminal Command Helper Callout */}
-          <div className="p-3 mb-4 text-xs rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-2">
+          <div className="p-3 mb-4 text-xs rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-2">
             <div className="flex items-center gap-2 text-[var(--text-secondary)] font-medium">
               <Terminal className="w-4 h-4 text-[var(--accent-color)]" />
               <span>How to find your token:</span>
@@ -131,7 +131,7 @@ export function AuthTokenModal() {
                 onChange={(e) => setTokenInput(e.target.value)}
                 placeholder="Paste token here..."
                 sizeVariant="lg"
-                className="!h-auto !py-2 !px-3 !text-sm !bg-[var(--bg-primary)] !rounded-xl font-mono"
+                className="!h-auto !py-2 !px-3 !text-sm !bg-[var(--bg-primary)] !rounded-lg font-mono"
                 autoFocus
                 rightElement={
                   <IconButton

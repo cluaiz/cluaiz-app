@@ -197,7 +197,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                             <CardContent className="space-y-3">
                                 {mode === 'preview' ? (
                                     <div className="space-y-3">
-                                        <div className="flex min-h-[120px] items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4">
+                                        <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-4">
                                             {demo.renderPreview({ variant, disabled, tab, setTab, text, setText })}
                                         </div>
                                         {(demo.hasVariant || demo.id === 'input') && (

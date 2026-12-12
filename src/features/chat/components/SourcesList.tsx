@@ -95,7 +95,7 @@ export function SourcesList({ sources }: { sources: ToolSource[] }) {
                         rel="noopener noreferrer"
                         title={source.url}
                         // One fixed height (owner, 2026-11-29): title one line, snippet two lines, never taller
-                        className="group flex h-[84px] min-w-0 items-center gap-3 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer no-underline"
+                        className="group flex h-[84px] min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer no-underline"
                     >
                         <SourceVisual source={source} />
                         <span className="min-w-0 flex-1">

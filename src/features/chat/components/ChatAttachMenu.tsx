@@ -104,7 +104,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
     return (
         <div
             ref={attachMenuRef}
-            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 z-50 flex flex-col gap-0.5"
+            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 z-50 flex flex-col gap-0.5"
             onMouseLeave={closeAllSubmenus}
         >
             <Button variant="bare"
@@ -151,7 +151,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'skills' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {backendTools.skills.length === 0 ? (
                                 <div className="p-2.5 text-px-11 text-[var(--text-muted)] text-center italic">No skills installed</div>
                             ) : backendTools.skills.map(sk => (
@@ -188,7 +188,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'plugins' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {renderBuiltinPluginRow('Web Search', isWebSearchInstalled,
                                 <Globe className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />,
                                 <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />)}
@@ -229,7 +229,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'mcp' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
                             {backendTools.mcp.length === 0 ? (
                                 <div className="p-2.5 text-px-11 text-[var(--text-muted)] text-center italic">No connectors (MCP servers) installed</div>
                             ) : backendTools.mcp.map(mc => (
@@ -273,7 +273,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'think_mode' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-1 z-50">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1.5 flex flex-col gap-0.5">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1.5 flex flex-col gap-0.5">
                             <div className="px-2 pt-1 pb-1.5 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
                             <div className="flex flex-col gap-0.5">
                                 {([

@@ -87,7 +87,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                         className="ui-input w-full resize-y py-2 text-sm" />
                 </label>
                 {MAIN.map(row)}
-                <div className="space-y-3 rounded-xl border border-[var(--border-color)] p-3">
+                <div className="space-y-3 rounded-lg border border-[var(--border-color)] p-3">
                     <div className="flex items-center justify-between gap-2 text-sm">
                         <span className="flex items-center gap-2 font-semibold text-[var(--text-primary)]"><Brain size={14} /> Thinking budget</span>
                         <span className="flex items-center gap-1">

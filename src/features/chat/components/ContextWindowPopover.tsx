@@ -159,7 +159,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
             {isPinned && <div className="fixed inset-0 z-[80]" onClick={onClose} />}
 
             <div
-                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--popup-shadow)] p-3 custom-scrollbar text-px-11 text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
+                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--popup-shadow)] p-3 custom-scrollbar text-px-11 text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
                 role="dialog"
                 aria-label="Context window"
             >

@@ -18,7 +18,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group flex flex-col gap-2.5 text-left cursor-pointer">
             <div
                 className={cn(
-                    'relative w-full aspect-[16/10] rounded-xl overflow-hidden transition-all',
+                    'relative w-full aspect-[16/10] rounded-lg overflow-hidden transition-all',
                     active ? 'border-2' : 'border group-hover:-translate-y-0.5 group-hover:shadow-lg'
                 )}
                 style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}

@@ -85,7 +85,7 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
       </Button>
       {open && <>
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-        <div className="absolute right-0 top-full mt-1.5 w-44 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-xl z-40 py-1 font-mono text-xs overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute right-0 top-full mt-1.5 w-44 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-xl z-40 py-1 font-mono text-xs overflow-hidden animate-in fade-in zoom-in-95 duration-100">
           {(Object.keys(sorts) as Sort[]).map(option => <Button variant="bare" key={option} type="button" onClick={() => { onSort(option); setOpen(false); }}
             className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors ${
               sort === option ? 'text-[var(--accent-color)] font-bold bg-[var(--bg-tertiary)]/50' : 'text-[var(--text-secondary)]'}`}>

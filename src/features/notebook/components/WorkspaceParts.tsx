@@ -177,7 +177,7 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
         } catch (error) { toast.error(errorText(error)); }
     };
     const option = (value: 'move' | 'delete', title: string, text: string) => (
-        <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${mode === value
+        <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${mode === value
             ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/5' : 'border-[var(--border-color)] hover:border-[var(--text-muted)]'}`}>
             <input type="radio" name="workspace-delete" checked={mode === value} onChange={() => setMode(value)} className="mt-0.5 accent-[var(--accent-color)]" />
             <span className="min-w-0"><span className="block text-xs font-semibold text-[var(--text-primary)]">{title}</span>

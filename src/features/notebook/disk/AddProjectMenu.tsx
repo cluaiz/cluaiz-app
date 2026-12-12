@@ -33,7 +33,7 @@ export function AddProjectMenu({ onAdd, onNew }: {
 
     return <>
         <Tooltip title="New project" position="bottom">
-            <Button ref={trigger} size="icon" aria-label="New project" aria-expanded={open} onClick={() => setOpen(!open)} className="shrink-0 rounded-xl">
+            <Button ref={trigger} size="icon" aria-label="New project" aria-expanded={open} onClick={() => setOpen(!open)} className="shrink-0 rounded-lg">
                 <NotebookIcons.Plus size="sm" />
             </Button>
         </Tooltip>

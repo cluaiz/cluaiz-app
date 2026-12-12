@@ -239,7 +239,7 @@ export function ToolsSettings({
             {!hideToolbar && (
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-1.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/70 rounded-2xl shadow-sm">
                     {/* Left: Category Filter Tabs */}
-                    <div className="flex items-center gap-1 p-1 bg-[var(--bg-secondary)]/90 border border-[var(--border-color)]/50 rounded-xl overflow-x-auto custom-scrollbar shrink-0">
+                    <div className="flex items-center gap-1 p-1 bg-[var(--bg-secondary)]/90 border border-[var(--border-color)]/50 rounded-lg overflow-x-auto custom-scrollbar shrink-0">
                         {(['all', 'skill', 'plugin', 'mcp'] as const).map((tab) => (
                             <Button variant="bare"
                                 key={tab}
@@ -318,7 +318,7 @@ export function ToolsSettings({
                         <Button variant="bare"
                             type="button"
                             onClick={onBrowseClick}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-xl text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-lg text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
                         >
                             <ExternalLink size={13} /> Browse Packages
                         </Button>
@@ -327,7 +327,7 @@ export function ToolsSettings({
                             href="https://github.com"
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-xl text-xs font-bold hover:opacity-90 transition-opacity"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-lg text-xs font-bold hover:opacity-90 transition-opacity"
                         >
                             <ExternalLink size={13} /> Discover on Hub
                         </a>
@@ -360,7 +360,7 @@ export function ToolsSettings({
                                 >
                                     {/* Left: Icon + Metadata */}
                                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                                        <div className="w-10 h-10 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 group-hover:border-[var(--accent-color)]/40 transition-colors overflow-hidden p-1.5">
+                                        <div className="w-10 h-10 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 group-hover:border-[var(--accent-color)]/40 transition-colors overflow-hidden p-1.5">
                                             {tool.icon_svg ? (
                                                 <img 
                                                     src={`data:image/svg+xml;utf8,${encodeURIComponent(tool.icon_svg)}`}
@@ -435,7 +435,7 @@ export function ToolsSettings({
 
                                         {/* Execution Mode (Auto vs Manual) */}
                                         <div 
-                                            className="flex items-center p-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-xl"
+                                            className="flex items-center p-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg"
                                             title="Auto: AI executes autonomously on trigger. Manual: Requires explicit command."
                                         >
                                             <Button variant="bare"
@@ -507,7 +507,7 @@ export function ToolsSettings({
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => setVisibleCount(prev => prev + PAGE_SIZE)}
-                                className="px-5 py-2 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer flex items-center gap-2 shadow-sm"
+                                className="px-5 py-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer flex items-center gap-2 shadow-sm"
                             >
                                 Load 20 More ({filteredTools.length - visibleCount} remaining)
                             </Button>

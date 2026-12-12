@@ -7,7 +7,7 @@ interface PermissionApprovalCardProps {
     permissionRequest: ChatPermissionRequest;
 }
 
-const line = 'flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium my-1.5 w-fit bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]';
+const line = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium my-1.5 w-fit bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]';
 
 /**
  * Where a tool call waited for approval in the chat. The question itself is the card on top of

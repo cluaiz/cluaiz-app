@@ -170,7 +170,7 @@ export function SecuritySettings() {
             {/* 0. Agent Security Mode (HITL) */}
             <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-2xl p-6 space-y-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center font-bold">
+                    <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center font-bold">
                         <Shield size={20} />
                     </div>
                     <div>
@@ -196,7 +196,7 @@ export function SecuritySettings() {
                                 type="button"
                                 disabled={isAnyModePending || !isEngineOnline}
                                 onClick={() => handleSelectSecurityMode(item.id)}
-                                className={`p-4 rounded-xl border text-left flex flex-col justify-start gap-2 min-w-0 transition-all cursor-pointer disabled:opacity-60 ${
+                                className={`p-4 rounded-lg border text-left flex flex-col justify-start gap-2 min-w-0 transition-all cursor-pointer disabled:opacity-60 ${
                                     isSelected
                                         ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] shadow-sm'
                                         : 'bg-[var(--bg-primary)]/40 border-[var(--border-color)] hover:border-[var(--accent-color)]/40'
@@ -312,7 +312,7 @@ export function SecuritySettings() {
                                             return (
                                                 <div
                                                     key={token}
-                                                    className="flex items-center justify-between px-4 py-3 bg-[var(--bg-primary)]/70 border border-[var(--border-color)] rounded-xl transition-all hover:border-[var(--accent-color)]/30 group"
+                                                    className="flex items-center justify-between px-4 py-3 bg-[var(--bg-primary)]/70 border border-[var(--border-color)] rounded-lg transition-all hover:border-[var(--accent-color)]/30 group"
                                                 >
                                                     <span className="font-mono text-xs text-[var(--text-primary)] tracking-wide select-all">
                                                         {isVisible ? token : masked}
@@ -432,14 +432,14 @@ export function SecuritySettings() {
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setModalConfig(null)}
-                                    className="px-4 py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer"
+                                    className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </Button>
                                 <Button variant="bare"
                                     type="button"
                                     onClick={modalConfig.onConfirm}
-                                    className={`px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer ${
+                                    className={`px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer ${
                                         modalConfig.isDestructive
                                             ? 'bg-rose-500 hover:bg-rose-600 text-white'
                                             : 'ui-btn-primary'

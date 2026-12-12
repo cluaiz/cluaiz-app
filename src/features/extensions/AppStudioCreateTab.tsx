@@ -209,7 +209,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                                 key={item.id}
                                 type="button"
                                 onClick={() => pickTemplate(item)}
-                                className={`flex flex-col items-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                                className={`flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
                                     active
                                         ? 'border-[var(--accent-color)] bg-[var(--bg-tertiary)]'
                                         : 'border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)]'

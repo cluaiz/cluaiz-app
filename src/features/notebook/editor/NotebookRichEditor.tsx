@@ -288,7 +288,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt) => {
               const isActive = getCurrentLabel() === opt.label;
               return (
@@ -343,7 +343,7 @@ function TableActionMenu({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt, idx) => {
               return (
                 <div key={opt.label}>
@@ -411,15 +411,15 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSetLink();
               }}
-              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-blue-500 rounded-xl px-4"
+              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-blue-500 rounded-lg px-4"
               autoFocus
             />
           </div>
           <DialogFooter className="flex sm:justify-end gap-3 pt-4">
-            <Button variant="ghost" onClick={onClose} className="rounded-xl h-10 px-6 font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
+            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-6 font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
             <Button
               onClick={handleSetLink}
-              className="rounded-xl h-10 px-8 bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-lg shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
+              className="rounded-lg h-10 px-8 bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-lg shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
             >
               Apply Link
             </Button>
@@ -468,15 +468,15 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSetYoutube();
               }}
-              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-red-500 rounded-xl px-4"
+              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-red-500 rounded-lg px-4"
               autoFocus
             />
           </div>
           <DialogFooter className="flex sm:justify-end gap-3 pt-4">
-            <Button variant="ghost" onClick={onClose} className="rounded-xl h-10 px-6 font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
+            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-6 font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
             <Button
               onClick={handleSetYoutube}
-              className="rounded-xl h-10 px-8 bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-lg shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
+              className="rounded-lg h-10 px-8 bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-lg shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
             >
               Embed Video
             </Button>
@@ -648,7 +648,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                     <EditorCommandItem
                       value={item.title}
                       onCommand={({ editor, range }) => item.command?.({ editor, range })}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-all hover:bg-neutral-100 dark:hover:bg-neutral-900 focus:bg-neutral-100 dark:focus:bg-neutral-900 aria-selected:bg-neutral-100 dark:aria-selected:bg-neutral-900 group cursor-pointer"
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-all hover:bg-neutral-100 dark:hover:bg-neutral-900 focus:bg-neutral-100 dark:focus:bg-neutral-900 aria-selected:bg-neutral-100 dark:aria-selected:bg-neutral-900 group cursor-pointer"
                       key={item.title}
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">

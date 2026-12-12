@@ -73,7 +73,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
         <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('models')}
-          className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
+          className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
             <span className="text-px-11 font-medium text-[var(--text-secondary)]">AI Models</span>
@@ -92,7 +92,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
         <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('tools', { kind: 'mcp' })}
-          className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
+          className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
             <span className="text-px-11 font-medium text-[var(--text-secondary)]">Connectors</span>
@@ -111,7 +111,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
         <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('tools', { kind: 'skill' })}
-          className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
+          className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
             <span className="text-px-11 font-medium text-[var(--text-secondary)]">Agent Skills</span>
@@ -130,7 +130,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
         <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('extensions')}
-          className="text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
+          className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
             <span className="text-px-11 font-medium text-[var(--text-secondary)]">Extensions</span>
@@ -146,7 +146,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
         <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('components')}
-          className="col-span-2 sm:col-span-1 text-left p-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
+          className="col-span-2 sm:col-span-1 text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
             <span className="text-px-11 font-medium text-[var(--text-secondary)]">UI SDK</span>
@@ -403,7 +403,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
               key={category}
               type="button"
               onClick={() => onSelectSection('components')}
-              className="text-left p-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex items-center justify-between gap-3 cursor-pointer group"
+              className="text-left p-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex items-center justify-between gap-3 cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span className="text-xs font-mono font-bold text-[var(--accent-color)] w-5 h-5 rounded-full bg-[var(--accent-color)]/10 flex items-center justify-center shrink-0">

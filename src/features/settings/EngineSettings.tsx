@@ -77,7 +77,7 @@ export function EngineSettings() {
     if (fetchStatus === 'error' || !permissions || !booster) {
         return (
             <div className="flex h-full items-center justify-center">
-                <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-6 rounded-xl max-w-md text-center space-y-4">
+                <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-6 rounded-lg max-w-md text-center space-y-4">
                     <h3 className="text-lg font-bold text-red-300">Engine Disconnected</h3>
                     <p className="text-sm opacity-80">
                         Could not load engine settings. Ensure the cluaiz Engine background daemon is running or click retry.
@@ -213,7 +213,7 @@ export function EngineSettings() {
     return (
         <div className="space-y-6 select-none pb-12 font-sans">
             {/* ── Sub-tabs Header: Models & Paths vs LLM Optimization ── */}
-            <div className="flex gap-2 p-1 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-fit">
+            <div className="flex gap-2 p-1 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg w-fit">
                 <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('models')}
@@ -427,7 +427,7 @@ export function EngineSettings() {
             {activeSubTab === 'optimization' && (
                 <div className="space-y-6">
                     {/* Hardware Health Status Banner */}
-                    <div className={`${hc.bg} border ${hc.border} rounded-xl p-4`}>
+                    <div className={`${hc.bg} border ${hc.border} rounded-lg p-4`}>
                         <div className="flex items-center gap-3 mb-1">
                             <div className={`w-2.5 h-2.5 rounded-full ${hc.dot} ${overallHealth !== 'green' ? 'animate-pulse' : ''}`} />
                             <span className={`text-sm font-semibold ${hc.text}`}>{hc.label}</span>

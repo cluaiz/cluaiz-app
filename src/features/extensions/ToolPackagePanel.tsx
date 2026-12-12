@@ -47,7 +47,7 @@ const PERMISSION_ICONS: Record<string, LucideIcon> = {
 };
 
 function ApprovalLine({ icon: Icon, title, info }: { icon: LucideIcon; title: string; info: string }) {
-    return <li className="flex items-start gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-3 py-2">
+    return <li className="flex items-start gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-3 py-2">
         <Icon size={16} className="mt-0.5 shrink-0 text-[var(--accent-color)]" />
         <div className="min-w-0">
             <p className="text-xs font-semibold text-[var(--text-primary)]">{title}</p>

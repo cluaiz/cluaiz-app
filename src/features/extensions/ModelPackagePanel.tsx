@@ -176,7 +176,7 @@ export function ModelPackagePanel(props: Props) {
       </span>)}
     </div>}
 
-    {command && <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 py-1.5 pl-3 pr-1.5">
+    {command && <div className="flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 py-1.5 pl-3 pr-1.5">
       <Terminal size={13} className="shrink-0 text-[var(--text-muted)]" />
       <code className="min-w-0 flex-1 break-all font-mono text-xs text-[var(--text-primary)] sm:truncate" title={command}>{command}</code>
       <Button variant="ghost" size="sm" onClick={() => void copy()} aria-label="Copy the run command">

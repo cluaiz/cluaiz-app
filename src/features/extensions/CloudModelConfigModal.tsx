@@ -91,14 +91,14 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
           <form onSubmit={handleSave} className="p-4 space-y-4">
             {/* Status notification */}
             {isConfigured && !savedSuccess && (
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
                 <ShieldCheck size={15} className="shrink-0" />
                 <span>API Key configured & stored securely in local browser vault.</span>
               </div>
             )}
 
             {savedSuccess && (
-              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold animate-pulse">
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold animate-pulse">
                 <Check size={15} className="shrink-0" />
                 <span>Settings saved successfully!</span>
               </div>

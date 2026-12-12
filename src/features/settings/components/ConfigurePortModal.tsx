@@ -121,7 +121,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                     {/* Header */}
                     <div className="flex items-center justify-between pb-4 border-b border-[var(--border-color)] mb-5">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 text-[var(--accent-color)] flex items-center justify-center">
+                            <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 text-[var(--accent-color)] flex items-center justify-center">
                                 <Network className="w-5 h-5" />
                             </div>
                             <div>
@@ -178,7 +178,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             onChange={handleCustomChange}
                             placeholder="8000"
                             sizeVariant="lg"
-                            className="!text-sm !h-auto !py-2.5 !px-3.5 !rounded-xl !bg-[var(--bg-tertiary)] font-mono"
+                            className="!text-sm !h-auto !py-2.5 !px-3.5 !rounded-lg !bg-[var(--bg-tertiary)] font-mono"
                             rightElement={
                                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] pointer-events-none">
                                     <Server className="w-3.5 h-3.5" />
@@ -190,7 +190,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                         {/* Status message */}
                         {statusMessage && (
                             <div
-                                className={`mt-3 p-2.5 rounded-xl text-xs flex items-center gap-2 ${
+                                className={`mt-3 p-2.5 rounded-lg text-xs flex items-center gap-2 ${
                                     testStatus === 'success'
                                         ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
                                         : testStatus === 'failed'
@@ -215,7 +215,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                                 <Button variant="bare"
                                     type="button"
                                     onClick={handleSaveAnyway}
-                                    className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
+                                    className="px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
                                 >
                                     Save Anyway
                                 </Button>
@@ -224,7 +224,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             <Button variant="bare"
                                 type="button"
                                 onClick={onClose}
-                                className="px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                                className="px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                             >
                                 Cancel
                             </Button>
@@ -232,7 +232,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             <Button variant="bare"
                                 type="submit"
                                 disabled={isTesting}
-                                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold ui-btn-primary shadow-md cursor-pointer"
+                                className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold ui-btn-primary shadow-md cursor-pointer"
                             >
                                 {isTesting ? (
                                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />

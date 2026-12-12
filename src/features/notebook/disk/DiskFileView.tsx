@@ -62,7 +62,7 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--border-color)]/60 pb-2">
             <div className="flex min-w-0 items-center gap-3">
                 <Tooltip title="Back" position="bottom">
-                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl"><NotebookIcons.ArrowLeft size="sm" /></Button>
+                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-lg"><NotebookIcons.ArrowLeft size="sm" /></Button>
                 </Tooltip>
                 <NotebookIcons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <span className="truncate text-sm font-semibold text-[var(--text-primary)]" title={entry.path}>{entry.name}</span>
@@ -74,18 +74,18 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
                 {text !== null && <Button onClick={() => void save()} disabled={!dirty || saving}>{saving ? 'Saving…' : dirty ? 'Save' : 'Saved'}</Button>}
             </div>}
         </div>
-        {error && <p className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{error}</p>}
+        {error && <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{error}</p>}
         <div className="min-h-0 flex-1 overflow-y-auto pt-3">
             {url ? (extOf(entry.name) === 'pdf'
-                ? <iframe title={entry.name} src={url} className="h-full w-full rounded-xl border-0" />
-                : <img src={url} alt={entry.name} className="mx-auto max-h-full max-w-full rounded-xl object-contain" />)
+                ? <iframe title={entry.name} src={url} className="h-full w-full rounded-lg border-0" />
+                : <img src={url} alt={entry.name} className="mx-auto max-h-full max-w-full rounded-lg object-contain" />)
                 : text !== null ? readingNote && !editing
                     ? <article className="h-full overflow-y-auto px-3 py-2" aria-label="Note preview">
                         <MarkdownRenderer content={text} allowWorkspaceOpen={false} />
                     </article>
                     : <TextArea variant="bare" wrapperClassName="h-full" aria-label={readingNote ? 'Note text' : undefined} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
                     onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); void save(); } }}
-                    className="h-full w-full resize-none rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 font-mono text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]" />
+                    className="h-full w-full resize-none rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 font-mono text-sm leading-relaxed text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]" />
                 : !error && (isPreviewable(entry.name) || editable)
                     ? <p className="py-12 text-center text-sm text-[var(--text-muted)]">Opening…</p>
                     : <p className="py-12 text-center text-sm text-[var(--text-muted)]">This kind of file opens in its own app. It is at <span className="font-mono">{entry.path}</span></p>}

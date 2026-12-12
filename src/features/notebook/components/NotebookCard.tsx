@@ -235,7 +235,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 {/* Edit Controls On Banner */}
                 {isEditing ? (
-                    <div className="relative z-10 flex items-center gap-1 bg-[var(--bg-secondary)] rounded-xl p-1 border border-[var(--border-color)] shadow-lg">
+                    <div className="relative z-10 flex items-center gap-1 bg-[var(--bg-secondary)] rounded-lg p-1 border border-[var(--border-color)] shadow-lg">
                         <input
                             ref={fileInputRef}
                             type="file"

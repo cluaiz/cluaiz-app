@@ -57,7 +57,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
         >
             {/* Left: Icon & Title */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                <div className="w-10 h-10 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-sm flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-sm flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
                     <NotebookIcon icon={item.icon || (isBook ? '📘' : '📑')} />
                 </div>
 

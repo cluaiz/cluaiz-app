@@ -44,7 +44,7 @@ const AutoResizeTextarea: React.FC<{
             maxLength={maxLength}
             placeholder={placeholder}
             rows={rows}
-            className={`w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-color)] resize-none transition-all ${className}`}
+            className={`w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-color)] resize-none transition-all ${className}`}
         />
     );
 };
@@ -147,7 +147,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                     <div className="flex items-center gap-3">
                         {/* Back to the notebook this page is in (the Work bar is hidden inside a project) */}
                         <Tooltip title="Back" position="bottom">
-                            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-xl">
+                            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-lg">
                                 <ArrowLeft size="sm" />
                             </Button>
                         </Tooltip>
@@ -156,7 +156,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => setIsIconPickerOpen(!isIconPickerOpen)}
-                                className="w-8 h-8 rounded-xl bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-base cursor-pointer transition-all"
+                                className="w-8 h-8 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-base cursor-pointer transition-all"
                             >
                                 <NotebookIcon icon={page.icon || '📑'} />
                             </Button>
@@ -287,7 +287,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                 <Input
                                     value={page.title}
                                     onChange={(e) => updateItem(page.id, { title: e.target.value })}
-                                    className="h-8 text-xs font-semibold rounded-xl bg-[var(--bg-primary)]"
+                                    className="h-8 text-xs font-semibold rounded-lg bg-[var(--bg-primary)]"
                                     placeholder="Page title..."
                                 />
                             </div>

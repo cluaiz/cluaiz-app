@@ -55,8 +55,8 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
     : 'border-2 border-[var(--border-color)] hover:border-[var(--accent-color)]/60';
 
   const containerClasses = className
-    ? `group relative flex flex-col justify-between gap-3 p-3 sm:p-5 ${borderClasses} bg-[var(--bg-secondary)] transition-all text-left rounded-xl select-none overflow-hidden cursor-pointer ${className}`
-    : `group relative flex flex-col justify-between gap-3 p-3 sm:p-5 mx-0.5 sm:mx-1 ${borderClasses} bg-[var(--bg-secondary)] transition-all w-[270px] sm:w-[350px] md:w-[380px] max-w-[calc(100vw-2.5rem)] shrink-0 text-left rounded-xl select-none overflow-hidden cursor-pointer`;
+    ? `group relative flex flex-col justify-between gap-3 p-3 sm:p-5 ${borderClasses} bg-[var(--bg-secondary)] transition-all text-left rounded-lg select-none overflow-hidden cursor-pointer ${className}`
+    : `group relative flex flex-col justify-between gap-3 p-3 sm:p-5 mx-0.5 sm:mx-1 ${borderClasses} bg-[var(--bg-secondary)] transition-all w-[270px] sm:w-[350px] md:w-[380px] max-w-[calc(100vw-2.5rem)] shrink-0 text-left rounded-lg select-none overflow-hidden cursor-pointer`;
 
   return (
     <Card

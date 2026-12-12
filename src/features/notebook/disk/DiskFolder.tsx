@@ -311,7 +311,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             </div>
         </div>
 
-        {error && <p className="mb-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{error}</p>}
+        {error && <p className="mb-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{error}</p>}
         </div>
         <div data-work-files className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3">
         {loading && !entries.length ? <p className="py-12 text-center text-sm text-[var(--text-muted)]">Reading the folder…</p>
