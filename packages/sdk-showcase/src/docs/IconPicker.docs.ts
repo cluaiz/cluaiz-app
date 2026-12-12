@@ -20,7 +20,7 @@ const doc: ComponentDoc = {
     title: 'Icon picker',
     group: 'Icons',
     description: 'Search and a grid over the animated icon set. As a trigger button with a popover, inline, or with multiple for several icons.',
-    importLine: "import { Button, IconPicker, IconPickerButton, MultiIconPicker, iconByName } from '@cluaiz/sdk';",
+    importLine: "import { useState } from 'react';\nimport { Button, IconPicker, IconPickerButton, MultiIconPicker, iconByName } from '@cluaiz/sdk';",
     props: [
         { name: 'value', type: 'string | string[]', description: 'Selected name; an array marks several.' },
         { name: 'onSelect', type: '(name: string) => void', description: 'IconPicker: called with the clicked name.' },
@@ -33,7 +33,7 @@ const doc: ComponentDoc = {
         { name: 'anchor', type: '{ x: number; y: number }', description: 'Open at a screen point; no trigger is drawn.' },
     ],
     examples: [],
-    controls: { fields, render: values => h(IconPickerDemo, { values }), code: values => `import { useState } from 'react';\n\n${code(values)}` },
+    controls: { fields, render: values => h(IconPickerDemo, { values }), code },
 };
 
 export default doc;

@@ -44,7 +44,7 @@ export function IconPicker({ value, onSelect, categories, suggested = [], pageSi
                     onChange={event => { setSearch(event.target.value); setShown(pageSize); }} />
                 {tabs.length > 0 && <div className="no-scrollbar flex gap-1 overflow-x-auto">
                     {tabs.map(tab => <button key={tab.id} type="button" onClick={() => { setCategory(tab.id); setShown(pageSize); }}
-                        className={`shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${category === tab.id ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
+                        className={`shrink-0 cursor-pointer rounded-[var(--radius-md)] px-2.5 py-1 text-xs font-bold transition-colors ${category === tab.id ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                         {tab.label}
                     </button>)}
                 </div>}
@@ -56,7 +56,7 @@ export function IconPicker({ value, onSelect, categories, suggested = [], pageSi
                             const Icon = iconByName(name);
                             const on = selected.includes(name);
                             return <button key={name} type="button" title={name} aria-pressed={on} onClick={() => onSelect(name)}
-                                className={`flex aspect-square cursor-pointer items-center justify-center rounded-xl transition-colors ${on ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
+                                className={`flex aspect-square cursor-pointer items-center justify-center rounded-[var(--radius-lg)] transition-colors ${on ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
                                 {Icon && <Icon className="h-5 w-5" />}
                             </button>;
                         })}

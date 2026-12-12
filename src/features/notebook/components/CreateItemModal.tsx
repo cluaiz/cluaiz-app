@@ -3,7 +3,8 @@ import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/Dialog';
-import { EmojiPicker } from '../../../../packages/sdk/src/ui/pickers/EmojiPicker';
+import { EmojiPickerButton } from '../../../../packages/sdk/src/ui/pickers/PickerButtons';
+import { toCssPx } from '../../../core/appZoom';
 import {
     useNotebookStore,
     NotebookItemType,
@@ -34,7 +35,6 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
     const [selectedIcon, setSelectedIcon] = useState(defaultItemType === 'book' ? '📘' : '📑');
     const [selectedTheme, setSelectedTheme] = useState('aurora');
     const [coverImage, setCoverImage] = useState<string | null>(null);
-    const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [selectedTemplate, setSelectedTemplate] = useState('blank');
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -43,7 +43,6 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
         if (open) {
             setName('');
             setSelectedIcon(defaultItemType === 'book' ? '📘' : '📑');
-            setShowEmojiPicker(false);
             setCoverImage(null);
             setSelectedTemplate('blank');
 
@@ -116,15 +115,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                 Icon & Name
                             </label>
                             <div className="flex items-center gap-3">
-                                {/* Emoji Picker Trigger Button */}
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={() => setShowEmojiPicker(true)}
-                                    className="w-12 h-12 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] hover:border-[var(--accent-color)]/60 flex items-center justify-center text-2xl transition-all cursor-pointer shadow-sm active:scale-95 shrink-0"
-                                    title="Choose emoji"
-                                >
-                                    {selectedIcon}
-                                </Button>
+                                <EmojiPickerButton value={selectedIcon} onChange={setSelectedIcon} toCssPx={toCssPx} />
 
                                 {/* Name Input */}
                                 <div className="flex-1">
@@ -284,19 +275,6 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                 </DialogContent>
             </Dialog>
 
-            {/* Floating Clean Emoji Picker Dialog — Zero Clipping, Zero Hidden Elements */}
-            <Dialog open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                <DialogContent className="max-w-fit p-0 bg-transparent border-none shadow-2xl overflow-hidden rounded-xl z-[9999]">
-                    <DialogTitle className="sr-only">Choose an Emoji</DialogTitle>
-                    <EmojiPicker
-                        onSelect={(emoji) => {
-                            setSelectedIcon(emoji);
-                            setShowEmojiPicker(false);
-                        }}
-                        onClose={() => setShowEmojiPicker(false)}
-                    />
-                </DialogContent>
-            </Dialog>
         </>
     );
 };
