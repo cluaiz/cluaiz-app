@@ -40,7 +40,7 @@ export function ApiModelPicker({ value, onChange, local, cloud, extras }: Props)
                 <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
             </button>
             {open && (
-                <div className="absolute left-0 top-full mt-1.5 w-80 max-w-[calc(100vw-1rem)] max-h-[min(28rem,70vh)] flex flex-col bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden z-50">
+                <div className="absolute left-0 top-full mt-1.5 w-80 max-w-[calc(100vw-1rem)] max-h-[min(28rem,70vh)] flex flex-col bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl overflow-hidden z-50">
                     <ModelPickerList local={local} cloud={cloud} extras={extras} selected={value}
                         onPick={next => { onChange(next); setOpen(false); }}
                         localNotice={local.length === 0 && <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No installed model fits this API.</p>}

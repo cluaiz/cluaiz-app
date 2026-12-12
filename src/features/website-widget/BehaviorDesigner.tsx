@@ -46,7 +46,7 @@ export function BehaviorDesigner() {
                                     <button
                                         key={b.id}
                                         onClick={() => updateBehavior(category, 'hover', b.id)}
-                                        className={`p-4 rounded-xl text-center transition-all ${
+                                        className={`p-4 rounded-lg text-center transition-all ${
                                             // @ts-ignore
                                             widgetConfig.behavior[category].hover === b.id
                                                 ? 'bg-blue-600/20 border-2 border-blue-500 shadow-lg shadow-blue-500/20'
@@ -71,7 +71,7 @@ export function BehaviorDesigner() {
                                     <button
                                         key={b.id}
                                         onClick={() => updateBehavior(category, 'click', b.id)}
-                                        className={`p-4 rounded-xl text-center transition-all ${
+                                        className={`p-4 rounded-lg text-center transition-all ${
                                             // @ts-ignore
                                             widgetConfig.behavior[category].click === b.id
                                                 ? 'bg-purple-600/20 border-2 border-purple-500 shadow-lg shadow-purple-500/20'

@@ -25,7 +25,7 @@ return <>
                                             <button
                                                 key={font}
                                                 onClick={() => setFontFamily(font)}
-                                                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${fontFamily === font
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${fontFamily === font
                                                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] font-bold'
                                                     : 'bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                                     }`}
@@ -177,14 +177,14 @@ return <>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
-                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl text-center transition-all">
+                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg text-center transition-all">
                                         <p className="text-xs font-bold text-[var(--text-primary)]">Card Component</p>
                                         <p className="text-px-10 text-[var(--text-muted)] mt-1">Global radius applied live</p>
                                     </div>
-                                    <button className="p-5 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-center font-bold text-xs rounded-xl flex items-center justify-center transition-all shadow-sm">
+                                    <button className="p-5 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-center font-bold text-xs rounded-lg flex items-center justify-center transition-all shadow-sm">
                                         Button Component
                                     </button>
-                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--accent-color)]/60 text-center text-xs font-mono text-[var(--text-primary)] rounded-xl transition-all">
+                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--accent-color)]/60 text-center text-xs font-mono text-[var(--text-primary)] rounded-lg transition-all">
                                         Input Field ({borderRadius}px)
                                     </div>
                                 </div>
@@ -284,7 +284,7 @@ return <>
                                         { name: 'rounded-sm', value: '2px', usage: 'Code tokens & micro badges', class: 'rounded-sm' },
                                         { name: 'rounded-md', value: '6px', usage: 'Context chips & tooltips', class: 'rounded-md' },
                                         { name: 'rounded-lg', value: '8px', usage: 'Icon buttons & list items', class: 'rounded-lg' },
-                                        { name: 'rounded-xl', value: '12px', usage: 'Inputs, buttons & dropdowns', class: 'rounded-xl' },
+                                        { name: 'rounded-lg', value: '12px', usage: 'Inputs, buttons & dropdowns', class: 'rounded-lg' },
                                         { name: 'rounded-2xl', value: '16px', usage: 'Modals, cards & dialogs', class: 'rounded-2xl' },
                                         { name: 'rounded-3xl', value: '24px', usage: 'Floating HUDs & hero decks', class: 'rounded-3xl' },
                                         { name: 'rounded-full', value: '9999px', usage: 'Status badges & toggle pills', class: 'rounded-full' },
@@ -350,17 +350,17 @@ return <>
                                 </h3>
 
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
+                                    <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
                                         <span className="font-mono text-px-10 text-[var(--accent-color)] font-bold">--text-primary</span>
                                         <p className="text-sm font-bold text-[var(--text-primary)]">Primary Headings & Active Values</p>
                                         <p className="text-px-10 text-[var(--text-muted)]">100% full optical contrast</p>
                                     </div>
-                                    <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
+                                    <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
                                         <span className="font-mono text-px-10 text-[var(--accent-color)] font-bold">--text-secondary</span>
                                         <p className="text-sm font-medium text-[var(--text-secondary)]">Secondary Labels & Body Paragraphs</p>
                                         <p className="text-px-10 text-[var(--text-muted)]">75% balanced readable contrast</p>
                                     </div>
-                                    <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
+                                    <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1">
                                         <span className="font-mono text-px-10 text-[var(--accent-color)] font-bold">--text-muted</span>
                                         <p className="text-sm font-medium text-[var(--text-muted)]">Muted Timestamps & Micro Hints</p>
                                         <p className="text-px-10 text-[var(--text-muted)]">45% de-emphasized metadata</p>
@@ -381,7 +381,7 @@ return <>
                                         { name: 'Destructive Error', hex: '#f43f5e', desc: 'Memory OOM & socket failure', class: 'bg-rose-500/15 border-rose-500/30 text-rose-400' },
                                         { name: 'Info Notice', hex: '#0284c7', desc: 'Daemon connecting on port', class: 'bg-sky-500/15 border-sky-500/30 text-sky-400' },
                                     ].map((stat, idx) => (
-                                        <div key={idx} className={`p-4 rounded-xl border ${stat.class} space-y-2`}>
+                                        <div key={idx} className={`p-4 rounded-lg border ${stat.class} space-y-2`}>
                                             <div className="flex items-center justify-between">
                                                 <span className="text-xs font-bold">{stat.name}</span>
                                                 <span className="font-mono text-px-10 opacity-75">{stat.hex}</span>
@@ -457,7 +457,7 @@ return <>
                                                     setLightAccent(acc.light);
                                                     toast.info(`Accent updated: ${acc.label}`);
                                                 }}
-                                                className={`p-3 rounded-xl bg-[var(--bg-primary)] border text-left transition-all ${isSelected
+                                                className={`p-3 rounded-lg bg-[var(--bg-primary)] border text-left transition-all ${isSelected
                                                     ? 'border-[var(--accent-color)] shadow-sm'
                                                     : 'border-[var(--border-color)] hover:border-[var(--text-muted)]'
                                                     }`}

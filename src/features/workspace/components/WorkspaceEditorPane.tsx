@@ -489,7 +489,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         {fileMenuOpen && (
                             <>
                                 <div className="fixed inset-0 z-40" onClick={() => setFileMenuOpen(false)} />
-                                <div className="absolute left-0 top-full mt-1 w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-1 z-50 font-mono text-xs backdrop-blur-md">
+                                <div className="absolute left-0 top-full mt-1 w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 z-50 font-mono text-xs backdrop-blur-md">
                                     <button type="button" onClick={() => { setFileMenuOpen(false); const name = prompt('Enter new file name:'); if (name?.trim()) createFile(name.trim(), ''); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <FilePlus className="w-3.5 h-3.5 text-blue-400" /><span>New File</span>
                                     </button>

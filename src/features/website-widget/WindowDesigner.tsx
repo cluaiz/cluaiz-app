@@ -46,7 +46,7 @@ export function WindowDesigner() {
                                         key={option.value}
                                         onClick={() => isEditing && handleConfigChange({ theme: option.value })}
                                         disabled={!isEditing}
-                                        className={`p-6 rounded-xl border-2 transition-all ${isSelected
+                                        className={`p-6 rounded-lg border-2 transition-all ${isSelected
                                             ? 'border-blue-500 bg-blue-500/10 shadow-lg shadow-blue-500/20'
                                             : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                             } ${!isEditing ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
@@ -83,7 +83,7 @@ export function WindowDesigner() {
                                 <button
                                     onClick={() => isEditing && handleConfigChange({ colorMode: 'auto' })}
                                     disabled={!isEditing}
-                                    className={`p-4 rounded-xl border-2 transition-all ${windowConfig.colorMode === 'auto'
+                                    className={`p-4 rounded-lg border-2 transition-all ${windowConfig.colorMode === 'auto'
                                         ? 'border-purple-500 bg-purple-500/10'
                                         : 'border-white/10 hover:border-white/20'
                                         } ${!isEditing ? 'cursor-not-allowed opacity-50' : ''}`}
@@ -99,7 +99,7 @@ export function WindowDesigner() {
                                 <button
                                     onClick={() => isEditing && handleConfigChange({ colorMode: 'custom' })}
                                     disabled={!isEditing}
-                                    className={`p-4 rounded-xl border-2 transition-all ${windowConfig.colorMode === 'custom'
+                                    className={`p-4 rounded-lg border-2 transition-all ${windowConfig.colorMode === 'custom'
                                         ? 'border-blue-500 bg-blue-500/10'
                                         : 'border-white/10 hover:border-white/20'
                                         } ${!isEditing ? 'cursor-not-allowed opacity-50' : ''}`}
@@ -125,7 +125,7 @@ export function WindowDesigner() {
                                             key={preset.value}
                                             onClick={() => isEditing && handleConfigChange({ customColor: preset.value })}
                                             disabled={!isEditing}
-                                            className={`w-full h-14 rounded-xl ${preset.color} transition-all ${windowConfig.customColor === preset.value
+                                            className={`w-full h-14 rounded-lg ${preset.color} transition-all ${windowConfig.customColor === preset.value
                                                 ? 'ring-4 ring-white ring-offset-2 ring-offset-slate-900 scale-110'
                                                 : 'hover:scale-105'
                                                 } ${!isEditing ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
@@ -143,7 +143,7 @@ export function WindowDesigner() {
                                         onChange={(e) => handleConfigChange({ customColor: e.target.value })}
                                         disabled={!isEditing}
                                         placeholder="#3B82F6"
-                                        className="w-full px-4 py-3 bg-black/40 border border-white/20 rounded-xl text-white placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all disabled:opacity-50"
+                                        className="w-full px-4 py-3 bg-black/40 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all disabled:opacity-50"
                                     />
                                 </div>
                             </div>

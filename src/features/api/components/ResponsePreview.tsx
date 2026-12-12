@@ -443,7 +443,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {detectedFormat === 'svg' && (
                     <div className="flex-1 flex flex-col p-4 items-center justify-center overflow-auto custom-scrollbar relative bg-[#090d16]">
                         <div 
-                            className="p-6 rounded-xl border border-[var(--border-color)] shadow-xl overflow-auto flex items-center justify-center"
+                            className="p-6 rounded-lg border border-[var(--border-color)] shadow-xl overflow-auto flex items-center justify-center"
                             style={{
                                 background: isAppDark
                                     ? 'radial-gradient(#1e293b 1px, transparent 1px)' 

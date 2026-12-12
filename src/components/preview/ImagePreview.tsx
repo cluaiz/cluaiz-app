@@ -206,7 +206,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                 ) : (
                     /* Checkerboard background for transparent PNG/SVG/WebP */
                     <div 
-                        className="relative p-6 rounded-xl shadow-2xl transition-all duration-150 flex items-center justify-center m-auto flex-shrink-0"
+                        className="relative p-6 rounded-lg shadow-2xl transition-all duration-150 flex items-center justify-center m-auto flex-shrink-0"
                         style={{
                             backgroundImage: `
                                 linear-gradient(45deg, #181c24 25%, transparent 25%), 

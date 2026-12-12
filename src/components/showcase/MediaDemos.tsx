@@ -34,7 +34,7 @@ return <>
                                 ].map((item, idx) => (
                                     <div
                                         key={idx}
-                                        className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex flex-col items-center justify-center gap-2 hover:border-[var(--accent-color)] transition-colors cursor-pointer group"
+                                        className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex flex-col items-center justify-center gap-2 hover:border-[var(--accent-color)] transition-colors cursor-pointer group"
                                     >
                                         <div className="text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors">
                                             {item.icon}
@@ -49,10 +49,10 @@ return <>
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Binary File Fallback Previews</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="border border-[var(--border-color)] rounded-xl overflow-hidden bg-[var(--bg-primary)]">
+                                <div className="border border-[var(--border-color)] rounded-lg overflow-hidden bg-[var(--bg-primary)]">
                                     <BinaryFileCard fileName="cluaiz_engine_v1.tar.gz" filePath="/downloads/cluaiz_engine_v1.tar.gz" />
                                 </div>
-                                <div className="border border-[var(--border-color)] rounded-xl overflow-hidden bg-[var(--bg-primary)]">
+                                <div className="border border-[var(--border-color)] rounded-lg overflow-hidden bg-[var(--bg-primary)]">
                                     <BinaryFileCard fileName="ptx_compiler_daemon.exe" filePath="/bin/ptx_compiler_daemon.exe" />
                                 </div>
                             </div>

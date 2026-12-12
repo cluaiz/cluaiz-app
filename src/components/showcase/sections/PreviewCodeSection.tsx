@@ -50,11 +50,11 @@ export function PreviewCodeSection({
             </CardHeader>
             <CardContent className="space-y-4">
                 {mode === 'preview' ? (
-                    <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-6">
+                    <div className="flex min-h-[180px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-6">
                         {preview}
                     </div>
                 ) : (
-                    <pre className="overflow-x-auto rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 font-mono text-xs leading-relaxed">
+                    <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 font-mono text-xs leading-relaxed">
                         <code>{code}</code>
                     </pre>
                 )}

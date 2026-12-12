@@ -71,7 +71,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                 <Button size="sm" onClick={onNew}><Plus className="mr-1 h-4 w-4" /> New workflow</Button>
             </div>
 
-            {selected.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 px-3 py-2 text-sm">
+            {selected.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 px-3 py-2 text-sm">
                 <span className="font-medium text-[var(--text-primary)]">{selected.length} selected</span>
                 <span className="mx-1 h-4 w-px bg-[var(--border-color)]" />
                 <Button size="sm" variant="ghost" onClick={() => actions.onMove(selected)}><FolderInput className="mr-1 h-4 w-4" /> Move to folder</Button>

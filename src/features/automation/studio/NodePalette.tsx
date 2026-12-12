@@ -54,7 +54,7 @@ export function NodePalette({ nodes, descriptions, inserting, onPick, onClose }:
     }, [nodes, descriptions, query]);
     const searching = query.trim().length > 0;
 
-    return <aside className="absolute left-3 top-3 bottom-3 z-20 w-72 flex flex-col rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-2xl overflow-hidden">
+    return <aside className="absolute left-3 top-3 bottom-3 z-20 w-72 flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-3 pt-3 pb-2">
             <div>
                 <h3 className="text-xs font-semibold text-[var(--text-primary)]">Add to the flow</h3>

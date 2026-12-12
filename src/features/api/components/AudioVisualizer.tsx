@@ -116,7 +116,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
     if (!audioBase64) return null;
 
     return (
-        <div className="flex flex-col gap-3 p-4 bg-[var(--bg-secondary)]/60 rounded-xl border border-[var(--border-color)] shadow-sm">
+        <div className="flex flex-col gap-3 p-4 bg-[var(--bg-secondary)]/60 rounded-lg border border-[var(--border-color)] shadow-sm">
             <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-color)]">
                 <div className="flex items-center gap-1.5">
                     <Volume2 className="w-4 h-4" />

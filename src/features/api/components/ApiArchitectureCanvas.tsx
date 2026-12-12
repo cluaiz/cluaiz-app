@@ -66,7 +66,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                 const title = item.title;
                 const expanded = view.items.some(child => child.parentId === item.id);
                 return <div key={item.id} ref={item.kind === 'detail' ? process : undefined} data-architecture-item={item.id} data-architecture-active={active} data-architecture-card={item.kind}
-                    className={'absolute flex flex-col transition-opacity duration-150 motion-reduce:transition-none ' + (item.kind === 'detail' ? '' : 'rounded-xl border bg-[var(--bg-secondary)] shadow-sm ') + (active ? 'opacity-100' : 'opacity-40 hover:opacity-100 focus-within:opacity-100')}
+                    className={'absolute flex flex-col transition-opacity duration-150 motion-reduce:transition-none ' + (item.kind === 'detail' ? '' : 'rounded-lg border bg-[var(--bg-secondary)] shadow-sm ') + (active ? 'opacity-100' : 'opacity-40 hover:opacity-100 focus-within:opacity-100')}
                     style={{ left: box.x, top: box.y, width: box.width, height: item.kind === 'detail' ? 'auto' : box.height,
                         borderColor: engaged && active ? 'var(--accent-color)' : 'var(--border-color)' }}>
                     {item.kind === 'detail' ? <>
@@ -78,7 +78,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                     </> : <button type="button" data-architecture-node={item.owner.id} data-architecture-kind={item.kind}
                         aria-label={'Expand ' + title} aria-expanded={expanded} onClick={() => onNavigate(item.path)}
                         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) viewport.reveal(box); }}
-                        className="flex h-full w-full cursor-pointer flex-col rounded-xl p-4 text-left outline-none transition-colors hover:bg-[var(--bg-tertiary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
+                        className="flex h-full w-full cursor-pointer flex-col rounded-lg p-4 text-left outline-none transition-colors hover:bg-[var(--bg-tertiary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
                         <span className="mb-2 flex w-full items-center justify-between gap-2 text-px-10 uppercase tracking-wider text-[var(--text-muted)]">
                             <Icon size={17} className="text-[var(--accent-color)]" />
                             {item.matchCount ? item.matchCount + ' matches' : item.endpoint ? architectureTransport(item.endpoint) : item.kind === 'group' ? 'API group' : count ? count + ' APIs' : item.owner.lane}

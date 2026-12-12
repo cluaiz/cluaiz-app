@@ -128,7 +128,7 @@ export const LibraryCategoryTabs: React.FC<{
     value: LibraryCategory;
     onChange: (category: LibraryCategory) => void;
 }> = ({ counts, value, onChange }) => (
-    <div className="flex items-center p-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
+    <div className="flex items-center p-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
         {(
             [
                 { id: 'all', label: 'All', icon: Icons.Layers },
@@ -178,7 +178,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
             <Button variant="bare"
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
-                className="h-9 px-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-xs text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="h-9 px-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-xs text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 title={`Sort: ${label}`}
             >
                 {/* The selected order's own icon; the old ArrowUpDown (a Lottie animation) drew nothing until hovered */}
@@ -497,7 +497,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
                                     <div className="flex items-center gap-3.5 max-w-xs md:max-w-md truncate">
                                         <div
-                                            className="shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-[var(--bg-tertiary)] overflow-hidden border border-[var(--border-color)] shadow-xs cursor-pointer group-hover:border-[var(--accent-color)]/50 transition-colors"
+                                            className="shrink-0 flex items-center justify-center w-12 h-12 rounded-lg bg-[var(--bg-tertiary)] overflow-hidden border border-[var(--border-color)] shadow-xs cursor-pointer group-hover:border-[var(--accent-color)]/50 transition-colors"
                                             onClick={() => actions.onPreview(asset)}
                                             title="Click to preview"
                                         >

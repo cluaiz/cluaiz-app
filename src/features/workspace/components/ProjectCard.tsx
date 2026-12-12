@@ -35,7 +35,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ id, name, description,
     };
 
     return (
-        <div className="my-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 p-3.5 shadow-sm max-w-xl font-mono select-none">
+        <div className="my-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 p-3.5 shadow-sm max-w-xl font-mono select-none">
             {/* Header */}
             <div className="flex items-start justify-between gap-3 mb-2.5">
                 <div className="flex items-center gap-2">

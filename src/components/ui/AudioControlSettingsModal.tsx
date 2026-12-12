@@ -113,7 +113,7 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
             onContextMenu={(e) => e.stopPropagation()}
             className={`absolute right-0 ${
                 placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
-            } w-56 max-h-[85vh] overflow-y-auto p-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
+            } w-56 max-h-[85vh] overflow-y-auto p-2 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
             {/* Header */}
@@ -270,7 +270,7 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             {/* Speed */}
             <div className="flex flex-col gap-1">
                 <span className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Speed</span>
-                <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-secondary)] p-1.5 rounded-xl border border-[var(--border-color)]/30">
+                <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-secondary)] p-1.5 rounded-lg border border-[var(--border-color)]/30">
                     {SPEEDS.map((spd) => (
                         <button
                             key={spd}

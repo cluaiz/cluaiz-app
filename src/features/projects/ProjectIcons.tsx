@@ -65,7 +65,7 @@ function IconGrid({ value, onSelect }: { value: string; onSelect: (name: string)
                                 type="button"
                                 title={n}
                                 onClick={() => onSelect(n)}
-                                className={`aspect-square flex items-center justify-center rounded-xl cursor-pointer transition-colors ${
+                                className={`aspect-square flex items-center justify-center rounded-lg cursor-pointer transition-colors ${
                                     value === n
                                         ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]'
                                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
@@ -88,8 +88,8 @@ function IconGrid({ value, onSelect }: { value: string; onSelect: (name: string)
 
 const TRIGGER_SIZES = {
     sm: { box: 'w-8 h-8 rounded-lg', icon: 'w-4 h-4', px: 16 },
-    md: { box: 'w-10 h-10 rounded-xl', icon: 'w-5 h-5', px: 20 },
-    lg: { box: 'w-12 h-12 rounded-xl', icon: 'w-6 h-6', px: 24 },
+    md: { box: 'w-10 h-10 rounded-lg', icon: 'w-5 h-5', px: 20 },
+    lg: { box: 'w-12 h-12 rounded-lg', icon: 'w-6 h-6', px: 24 },
 } as const;
 
 const POPOVER_W = 320;

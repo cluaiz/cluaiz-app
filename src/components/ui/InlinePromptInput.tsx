@@ -711,7 +711,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 <div
                     role="listbox"
                     style={{ left: mention.left }}
-                    className="absolute bottom-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-2xl p-1"
+                    className="absolute bottom-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-2xl p-1"
                     onMouseDown={e => e.preventDefault()}
                 >
                     {mentionMatches.map((item, index) => (

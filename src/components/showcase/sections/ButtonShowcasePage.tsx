@@ -128,13 +128,13 @@ export function ButtonShowcasePage({ copiedText, onCopy }: ButtonShowcasePagePro
                         <CardTitle className="text-sm">Package Setup</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-2.5">
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-2.5">
                             <code className="font-mono text-xs text-[var(--text-primary)]">{BUTTON_DOCS.installCommand}</code>
                             <Button size="sm" variant="outline" onClick={() => onCopy(BUTTON_DOCS.installCommand)}>
                                 {copiedText === BUTTON_DOCS.installCommand ? 'Copied' : 'Copy'}
                             </Button>
                         </div>
-                        <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-2.5">
+                        <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-2.5">
                             <code className="font-mono text-xs text-[var(--text-primary)]">{BUTTON_DOCS.importStatement}</code>
                             <Button size="sm" variant="outline" onClick={() => onCopy(BUTTON_DOCS.importStatement)}>
                                 {copiedText === BUTTON_DOCS.importStatement ? 'Copied' : 'Copy'}

@@ -69,7 +69,7 @@ export const StepNode = memo(({ id, data, selected }: NodeProps<Node<StepData>>)
     const view = STEP_KINDS[data.kind];
     const branches = data.outlets.filter(outlet => outlet.tone !== 'error');
     const error = data.outlets.find(outlet => outlet.tone === 'error');
-    return <div className={`${shell(selected, ring)} rounded-xl`} style={NODE_SIZE.step}>
+    return <div className={`${shell(selected, ring)} rounded-lg`} style={NODE_SIZE.step}>
         <ReviewPill mark={mark} />
         <Handle type="target" position={Position.Top} />
         {data.loops && <Handle type="target" id="loop" position={Position.Left} />}

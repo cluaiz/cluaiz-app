@@ -72,7 +72,7 @@ function Stat({ icon: Icon, value, label, hint, bars, bad, onClick }: {
     return <button type="button" onClick={onClick}
         className="flex flex-col gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 text-left transition-colors cursor-pointer hover:border-[var(--accent-color)]/40">
         <span className="flex items-center justify-between gap-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>
             {bars && <Bars values={bars} />}
         </span>
         <span className="min-w-0">

@@ -73,14 +73,14 @@ return <>
                     )}
 {selectedId === 'toggleswitch' && (
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-xl">
-                            <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
+                            <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-bold text-[var(--text-primary)]">Hardware Acceleration</p>
                                     <p className="text-px-11 text-[var(--text-muted)]">Direct NVMM/Vulkan tensor compute pass</p>
                                 </div>
                                 <ToggleSwitch active={toggle1} onToggle={() => setToggle1(!toggle1)} />
                             </div>
-                            <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
+                            <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-xs font-bold text-[var(--text-primary)]">Low Latency Zero-Copy Buffer</p>
                                     <p className="text-px-11 text-[var(--text-muted)]">Bypass IPC buffer serialization</p>
@@ -172,7 +172,7 @@ return <>
 {selectedId === 'datedivider' && (
                         <div className="p-6 rounded-2xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
                             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Timeline Date Divider</h3>
-                            <div className="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                            <div className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]">
                                 <DateDivider date={new Date()} />
                             </div>
                         </div>

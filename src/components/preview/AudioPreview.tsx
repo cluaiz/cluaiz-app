@@ -227,7 +227,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                     type="button"
                     onClick={togglePlay}
                     disabled={hasError}
-                    className="p-3 rounded-xl bg-[var(--accent-color)] text-white hover:opacity-90 shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="p-3 rounded-lg bg-[var(--accent-color)] text-white hover:opacity-90 shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
                 </button>

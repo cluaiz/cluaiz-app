@@ -150,7 +150,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
 
     return (
         <motion.div
-            className="relative overflow-hidden rounded-xl my-1 select-none bg-transparent"
+            className="relative overflow-hidden rounded-lg my-1 select-none bg-transparent"
             {...scrollReveal}
         >
             {!readOnly && <>

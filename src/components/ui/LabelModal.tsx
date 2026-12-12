@@ -158,7 +158,7 @@ export function LabelModal({
                                                     animate={{ opacity: 1, x: 0 }}
                                                     transition={{ delay: idx * 0.015 }}
                                                     className={cn(
-                                                        "group relative flex items-center w-full rounded-xl p-2.5 transition-all overflow-hidden cursor-pointer border",
+                                                        "group relative flex items-center w-full rounded-lg p-2.5 transition-all overflow-hidden cursor-pointer border",
                                                         isActive 
                                                             ? "bg-[var(--bg-tertiary)] border-[var(--accent-color)] shadow-sm"
                                                             : "bg-[var(--bg-tertiary)]/50 hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
@@ -222,7 +222,7 @@ export function LabelModal({
                                             setView('ADD');
                                         }}
                                         className={cn(
-                                            "w-full py-2.5 rounded-xl border border-[var(--border-color)] font-semibold text-xs transition-all flex items-center justify-center gap-2 group mt-2 cursor-pointer",
+                                            "w-full py-2.5 rounded-lg border border-[var(--border-color)] font-semibold text-xs transition-all flex items-center justify-center gap-2 group mt-2 cursor-pointer",
                                             uniqueTags.length >= 30 
                                                 ? "bg-[var(--bg-tertiary)]/30 text-[var(--text-muted)] cursor-not-allowed opacity-50" 
                                                 : "bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--bg-primary)]"

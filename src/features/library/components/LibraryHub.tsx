@@ -31,7 +31,7 @@ const LibraryHeaderBranding: React.FC<{ count: number }> = ({ count }) => {
     const { ref: iconRef, triggerProps } = useIconHover();
     return (
         <div {...triggerProps} className="flex items-center gap-2.5 shrink-0 group cursor-pointer">
-            <div className="w-9 h-9 rounded-xl bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shadow-xs shrink-0 group-hover:scale-105 transition-transform">
                 <Icons.Image ref={iconRef} className="w-5 h-5 text-[var(--accent-color)]" />
             </div>
             <div className="flex items-center gap-2 min-w-0">
@@ -206,7 +206,7 @@ export const LibraryHub: React.FC = () => {
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setIsHeaderMenuOpen((prev) => !prev)}
-                                    className="h-9 w-9 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                                    className="h-9 w-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                                 >
                                     <Icons.MoreVertical className="w-4 h-4 text-[var(--text-muted)]" />
                                 </Button>
@@ -290,7 +290,7 @@ export const LibraryHub: React.FC = () => {
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setSearchQuery('')}
-                                    className="px-4 py-2 text-xs font-semibold rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors cursor-pointer"
+                                    className="px-4 py-2 text-xs font-semibold rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors cursor-pointer"
                                 >
                                     Clear Search
                                 </Button>
@@ -298,7 +298,7 @@ export const LibraryHub: React.FC = () => {
                                 <Button variant="bare"
                                     type="button"
                                     onClick={handleBackToChat}
-                                    className="px-4 py-2 text-xs font-bold rounded-xl bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                                    className="px-4 py-2 text-xs font-bold rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
                                 >
                                     Go to Chat
                                 </Button>

@@ -85,7 +85,7 @@ function Profile({ onNewChat, engine }: { onNewChat: (orgId: string) => void; en
             <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-8 sm:py-8">
                 <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-[var(--border-color)] pb-5">
                     <div className="flex min-w-0 items-center gap-3">
-                        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--accent-color)]">
+                        <div className="grid size-11 shrink-0 place-items-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--accent-color)]">
                             <Icons.CircleUserRound size={23} />
                         </div>
                         <div className="min-w-0">

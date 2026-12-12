@@ -8,7 +8,7 @@ export function AnimationDesigner() {
             {/* Sub-Tabs for Icon vs Box Animations */}
             {/* Sub-Tabs for Icon vs Box Animations - Hide for Robot */}
             {!isRobot && (
-                <div className="flex gap-3 p-1 bg-white/5 rounded-xl border border-white/10">
+                <div className="flex gap-3 p-1 bg-white/5 rounded-lg border border-white/10">
                     <button
                         onClick={() => setActiveMotionTab('icon')}
                         className={`flex-1 px-6 py-3 rounded-lg text-sm font-medium transition-all ${activeMotionTab === 'icon'
@@ -100,7 +100,7 @@ export function AnimationDesigner() {
                                 <button
                                     key={id}
                                     onClick={() => updateAnimation('entrance', id)}
-                                    className={`p-5 rounded-xl border-2 transition-all duration-300 ${widgetConfig.animation.entrance === id
+                                    className={`p-5 rounded-lg border-2 transition-all duration-300 ${widgetConfig.animation.entrance === id
                                         ? 'border-blue-500 bg-blue-500/10 shadow-lg shadow-blue-500/20'
                                         : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                         }`}
@@ -206,7 +206,7 @@ export function AnimationDesigner() {
                                     <p className="text-slate-300 mb-4">
                                         Box animations can only be configured when the background box is visible.
                                     </p>
-                                    <div className="bg-black/20 rounded-xl p-4 border border-orange-500/30">
+                                    <div className="bg-black/20 rounded-lg p-4 border border-orange-500/30">
                                         <p className="text-sm text-slate-400 mb-2">
                                             <strong className="text-white">To enable box animations:</strong>
                                         </p>
@@ -243,7 +243,7 @@ export function AnimationDesigner() {
                                         <button
                                             key={anim}
                                             onClick={() => updateTheme('boxAnimation', anim as any)}
-                                            className={`px-3 py-3 rounded-xl text-sm font-medium capitalize transition-all ${(widgetConfig.theme.boxAnimation || 'none') === anim
+                                            className={`px-3 py-3 rounded-lg text-sm font-medium capitalize transition-all ${(widgetConfig.theme.boxAnimation || 'none') === anim
                                                 ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-lg ring-2 ring-purple-400'
                                                 : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                 }`}
@@ -266,7 +266,7 @@ export function AnimationDesigner() {
                                             <div className="grid grid-cols-3 gap-3 mb-4">
                                                 <button
                                                     onClick={() => updateAnimation('speed', 0.75)}
-                                                    className={`px-4 py-3 rounded-xl text-sm font-medium transition-all ${widgetConfig.animation.speed === 0.75
+                                                    className={`px-4 py-3 rounded-lg text-sm font-medium transition-all ${widgetConfig.animation.speed === 0.75
                                                         ? 'bg-blue-600 text-white ring-2 ring-blue-400'
                                                         : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                         }`}
@@ -275,7 +275,7 @@ export function AnimationDesigner() {
                                                 </button>
                                                 <button
                                                     onClick={() => updateAnimation('speed', 1.5)}
-                                                    className={`px-4 py-3 rounded-xl text-sm font-medium transition-all ${widgetConfig.animation.speed === 1.5
+                                                    className={`px-4 py-3 rounded-lg text-sm font-medium transition-all ${widgetConfig.animation.speed === 1.5
                                                         ? 'bg-blue-600 text-white ring-2 ring-blue-400'
                                                         : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                         }`}
@@ -284,7 +284,7 @@ export function AnimationDesigner() {
                                                 </button>
                                                 <button
                                                     onClick={() => updateAnimation('speed', 2)}
-                                                    className={`px-4 py-3 rounded-xl text-sm font-medium transition-all ${widgetConfig.animation.speed === 2
+                                                    className={`px-4 py-3 rounded-lg text-sm font-medium transition-all ${widgetConfig.animation.speed === 2
                                                         ? 'bg-blue-600 text-white ring-2 ring-blue-400'
                                                         : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                         }`}

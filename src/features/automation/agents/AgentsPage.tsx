@@ -33,7 +33,7 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
                     const errors = errorsOf(agent);
                     return <article key={key} className="flex flex-col gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4">
                         <div className="flex items-start gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Bot className="h-5 w-5" /></span>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Bot className="h-5 w-5" /></span>
                             <button type="button" onClick={() => onOpen(agent)} className="min-w-0 flex-1 text-left cursor-pointer">
                                 <span className="block truncate text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-color)]">{agent.name}</span>
                                 <span className="mt-0.5 line-clamp-2 text-xs text-[var(--text-secondary)]">{agent.description || 'No description: chats will not know when to call it.'}</span>
