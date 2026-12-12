@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { Icons } from '../../components/animate-ui/icons';
-import { EmojiPicker } from '../../components/ui/context-menu/EmojiPicker';
+import { EmojiPicker } from '../../../packages/sdk/src/ui/pickers/EmojiPicker';
 import { AnimatedEmoji } from '../../components/ui/context-menu/AnimatedEmoji';
 import { Input } from '../../components/ui/Input';
 import { toCssPx } from '../../core/appZoom';

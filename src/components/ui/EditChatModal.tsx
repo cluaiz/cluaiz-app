@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from './Dialog';
 import { Button } from './Button';
-import { EmojiPicker } from './context-menu/EmojiPicker';
+import { EmojiPicker } from '../../../packages/sdk/src/ui/pickers/EmojiPicker';
 import { Input } from './Input';
 import { AnimatePresence } from 'framer-motion';
 

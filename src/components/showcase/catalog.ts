@@ -33,7 +33,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
             { id: 'customdropdown', label: 'CustomDropdown', path: 'packages/sdk/src/ui/select/CustomDropdown.tsx', description: 'Searchable dropdown supporting custom values & icons.' },
             { id: 'calendardropdown', label: 'CalendarDropdown', path: 'packages/sdk/src/ui/select/CalendarDropdown.tsx', description: 'Drag-to-select date range picker with booked chats count.' },
             { id: 'filterdropdown', label: 'FilterDropdown', path: 'packages/sdk/src/ui/select/FilterDropdown.tsx', description: 'Status and category filtering checklist.' },
-            { id: 'emojipicker', label: 'EmojiPicker', path: 'src/components/ui/context-menu/EmojiPicker.tsx', description: 'Floating reaction emoji picker grid.' }
+            { id: 'emojipicker', label: 'EmojiPicker', path: 'packages/sdk/src/ui/pickers/EmojiPicker.tsx', description: 'Floating reaction emoji picker grid.' }
         ]
     },
     {

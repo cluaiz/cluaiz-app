@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Star, StarOff, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
-import { EmojiMeta } from '../../../assets/EmojiMeta';
+import { EmojiMeta } from '../../../../packages/sdk/src/ui/pickers/emojiMeta';
 import { LottieEmoji } from './LottieEmoji';
-import { EmojiPicker } from './EmojiPicker';
+import { EmojiPicker } from '../../../../packages/sdk/src/ui/pickers/EmojiPicker';
 import { Plus } from '../../animate-ui/icons/plus';
 import { AnimateIcon } from '../../animate-ui/icons/icon';
 

@@ -3,7 +3,7 @@ import * as NotebookIcons from '../icons';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/Dialog';
-import { EmojiPicker } from '../../../components/ui/context-menu/EmojiPicker';
+import { EmojiPicker } from '../../../../packages/sdk/src/ui/pickers/EmojiPicker';
 import {
     useNotebookStore,
     NotebookItemType,

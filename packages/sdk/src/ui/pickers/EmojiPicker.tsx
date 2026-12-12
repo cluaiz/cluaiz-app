@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Activity, Cat, Clock, Coffee, Flag, Hash, Lightbulb, Plane, Smile, User, X } from '../../../../packages/sdk/src/icons/animated/named';
-import { SearchIcon } from '../../animate-ui/icons/search';
-import { EmojiMeta, type EmojiMetadata } from '../../../assets/EmojiMeta';
-import { LottieEmoji } from './LottieEmoji';
-import { Input } from '../Input';
+import { Activity, Cat, Clock, Coffee, Flag, Hash, Lightbulb, Plane, Smile, User, X } from '../../icons/animated/named';
+import { SearchIcon } from '../../icons/animated/search';
+import { EmojiMeta, type EmojiMetadata } from './emojiMeta';
+import { LottieEmoji } from '../overlay/context-menu/LottieEmoji';
+import { Input } from '../input/Input';
 
-interface EmojiPickerProps {
+export interface EmojiPickerProps {
     onSelect: (emoji: string) => void;
     onClose?: () => void;
     isOpen?: boolean;

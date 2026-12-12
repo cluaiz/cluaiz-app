@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { EmojiMeta } from '../../../assets/EmojiMeta';
+import { EmojiMeta } from '../../../../packages/sdk/src/ui/pickers/emojiMeta';
 import { LottieEmoji } from './LottieEmoji';
 import { useSectionHover } from '../../../../packages/sdk/src/icons/animated/named';
 

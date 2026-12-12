@@ -4,7 +4,7 @@ import { ConfirmationModal } from '../ui/modal/ConfirmationModal';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
 
 import { LabelModal } from '../ui/LabelModal';
-import { EmojiPicker } from '../ui/context-menu/EmojiPicker';
+import { EmojiPicker } from '../../../packages/sdk/src/ui/pickers/EmojiPicker';
 import { toast } from '../ui/toast';
 import type { ShowcaseDemoState } from './state';
 export function OverlayDemos(state: ShowcaseDemoState){

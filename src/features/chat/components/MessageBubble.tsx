@@ -4,7 +4,7 @@ import { TypingDots } from '../../../components/ui/TypingDots';
 import { ChevronDown, ChevronUp, FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 import { LottieEmoji } from '../../../components/ui/context-menu/LottieEmoji';
-import { EmojiMeta } from '../../../assets/EmojiMeta';
+import { EmojiMeta } from '../../../../packages/sdk/src/ui/pickers/emojiMeta';
 import { ContextChip } from '../../../components/ui/ContextChip';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
