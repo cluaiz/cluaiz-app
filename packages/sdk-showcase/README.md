@@ -54,6 +54,12 @@ Writes `dist/sdk-showcase.js` (ES module) and `dist/sdk-showcase.css` (git-ignor
 2026-12-11 with 38 pages: JS 2,475,916 bytes (471 KB gzip), CSS 113,208 bytes (18.6 KB gzip). Most of the JS is the
 animated icon set that `CustomDropdown` (used by `Select`) imports.
 
+The CodeEditor and MarkdownRenderer pages load their SDK module with `React.lazy`, so Monaco,
+react-markdown and mermaid are separate chunk files in `dist/` and the page must serve the whole folder.
+Measured on 2026-12-12 with 61 pages: `sdk-showcase.js` 568,212 bytes (166 KB gzip), 104 files in
+`dist/`. Monaco itself comes from the jsDelivr CDN in the standalone page unless the host calls
+`loader.config` (the App does this in `src/components/ui/CodeEditor/monacoLoader.ts`).
+
 Manual check used: serve `dist/` with any static server, load a page that imports
 `sdk-showcase.js`, links `sdk-showcase.css` and calls `mountShowcase(document.getElementById('root'))`,
 then open it in a browser.
@@ -62,7 +68,7 @@ then open it in a browser.
 
 | Item | Why open |
 |---|---|
-| Docs for SegmentedControl, SelectableCard, SwipeToast, LottieEmoji, WakeSlider, the dropdown family and animated icons | not written yet |
+| Docs for SwipeToast, LottieEmoji, DiffEditor, the emoji and icon pickers and animated icons | not written yet |
 | Customize controls for the other pages | only 5 pages have `controls` so far |
 | Props table generated from TypeScript | plan 4a, later piece |
 | cluaiz.com route mounts this bundle | later piece |
