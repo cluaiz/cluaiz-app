@@ -6,7 +6,8 @@
 @source "../../packages/ui/src/display/Badge.tsx";
 @source "../../packages/ui/src/display/Tag.tsx";
 @source "../../packages/ui/src/choice/ToggleSwitch.tsx";
-@source "../../packages/ui/src/select/CustomDropdown.tsx";
+@source "../../packages/ui/src/select/Dropdown.tsx";
+@source "../../packages/ui/src/select/DropdownMenu.tsx";
 @source "../../packages/ui/src/feedback/Tooltip.tsx";
 @source "../core/ThemeProvider.tsx";
 @source "../features/website-widget/**/*.tsx";

@@ -28,7 +28,7 @@ that folder only.
 | `/button` | `Button`, `IconButton`, `HoldButton` |
 | `/input` | `Input`, `PasswordInput`, `TextArea` |
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
-| `/select` | `Select`, `CustomDropdown`, `FilterDropdown`, `MultiLevelDropdown`, `ActionDropdown` |
+| `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
 | `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider` |
 | `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
@@ -66,7 +66,7 @@ From the App root:
 
 | Item | Why it is open |
 |---|---|
-| Icons used by the controls | 16 files import icons from `packages/sdk/src/icons` (rule 11, 21 lines; ThemePreviewCard added one), and `DateDivider` imports `CalendarDropdown` from the picker set. Until that is solved, `npm i @cluaiz/ui` alone would miss them. |
+| Icons used by the controls | 16 files import icons from `packages/sdk/src/icons` (rule 11, 21 lines; ThemePreviewCard added one), and `DateDivider` opens `Calendar` in a `Dropdown`. Until that is solved, `npm i @cluaiz/ui` alone would miss them. |
 | Per-subpath `dist` build and publish exports | `scripts/build-extension-packages.mjs` builds only the root entry. |
 | App-only items planned for this package | `HoldButton`, `InlinePromptInput`, `LabelModal`, `ActionMenu`, `ResizableSidebar` and the others marked (App) in the SDK plan still live in `src/`. |
 | New components | The items marked (new) in the SDK plan are not built yet. |

@@ -265,7 +265,7 @@ it?", "Ask me before each use?", saved files from `tools.cache` /
 the header. An earlier version put short counts (`1/1`, `0/5`), a second settings
 icon and uninstall in the header; the owner found it unclear for new users, so the
 counts became words and the controls moved into the tabs. The dialog reuses the
-existing panel, `Tabs`, `CustomDropdown` and `HoldButton`; the approval options live
+existing panel, `Tabs`, `Dropdown` and `HoldButton`; the approval options live
 in `settings/toolModes.ts`, shared with Settings > Tools. Checked at 320 and 1440 px
 wide: no sideways scroll, no console errors.
 

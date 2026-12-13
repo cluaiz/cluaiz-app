@@ -39,7 +39,7 @@ flowchart LR
 
 For an explicitly local website preview, put `CLUAIZ_MODEL_REGISTRY_ORIGIN=http://localhost:3000` in ignored `app/.env.local`. Vite's development server injects the origin into the shared read owner and model/README adapters. Production builds always use `https://cluaiz.com`, even when that local setting exists. This does not switch the Engine connection or publish website code.
 
-The existing App ThemeProvider, Cards, Buttons, Inputs, Tabs and CustomDropdowns
+The existing App ThemeProvider, Cards, Buttons, Inputs, Tabs and Dropdowns
 render catalogue text. No HTML/SVG injection, JavaScript evaluation, npm script
 execution or automatic permission grant comes from a manifest. Listing a package
 does not prove runtime compatibility or publisher identity. Unsupported legacy

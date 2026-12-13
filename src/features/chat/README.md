@@ -248,9 +248,9 @@ The App hides the composer, Edit and Retry actions based on the saved session's
 organization role. The Engine enforces read-only access.
 Search opens in the top bar (`ChatSearchBar`), styled like the sidebar's "Search chats" field, with the filter
 button inside it. Typing marks every match in the shown messages at once with the CSS Custom Highlight API
-(`::highlight(chat-search)`), so message rendering is not changed. The filter menu (shared `ActionDropdown`,
+(`::highlight(chat-search)`), so message rendering is not changed. The filter menu (the shared `Dropdown`,
 several at once) narrows to messages with images, documents, code (a ``` block), audio or video, starred
-ones, chosen reactions, or a date range (shared `CalendarDropdown`). Messages that do not match are hidden in
+ones, chosen reactions, or a date range (`Calendar` inside the `Dropdown`). Messages that do not match are hidden in
 place by one style rule on `data-message-index`; Escape or the close button clears it. An earlier version
 put search in a popup; the owner wanted it in the header, opened from the menu, so it changed.
 

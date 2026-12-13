@@ -7,9 +7,9 @@ renderer. Paragraphs choose their own text direction. Reference chips isolate
 file names from the surrounding text.
 Tooltips convert the trigger bounds and viewport to App CSS coordinates
 before positioning the portal and arrow.
-`dropdown/CalendarDropdown.tsx` supports chat date ranges and a single-date
-selection for Profile activity. Single-date consumers supply the latest
-selectable day.
+`Calendar` (`@cluaiz/ui/select`, shown as `Dropdown` content) supports chat
+date ranges and a single-date selection for Profile activity. Single-date
+consumers supply the latest selectable day.
 `VoiceInputControl` sends the shortcut to the existing VoicePill button. Both
 entry points use the current microphone mode and the same error handling.
 
