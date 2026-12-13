@@ -32,7 +32,7 @@ export function WindowDesigner() {
                 <div className="max-w-4xl mx-auto space-y-2xl">
 
                     {/* Theme Mode */}
-                    <div className="bg-white/5 p-xl rounded-xl border border-white/10">
+                    <div className="bg-white/5 p-xl rounded-[var(--radius-lg)] border border-white/10">
                         <div className="mb-xl">
                             <h3 className="text-xl font-semibold text-white mb-sm">Theme Mode</h3>
                             <p className="text-base text-slate-400">Choose how the chat window adapts to light and dark modes</p>
@@ -47,7 +47,7 @@ export function WindowDesigner() {
                                         key={option.value}
                                         onClick={() => isEditing && handleConfigChange({ theme: option.value })}
                                         disabled={!isEditing}
-                                        className={`p-xl rounded-lg border-2 transition-all ${isSelected
+                                        className={`p-xl rounded-[var(--radius-md)] border-2 transition-all ${isSelected
                                             ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/10 shadow-[var(--shadow-lg)] shadow-[color:var(--accent-color)]/20'
                                             : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                             } ${!isEditing ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
@@ -71,7 +71,7 @@ export function WindowDesigner() {
                     </div>
 
                     {/* Primary Color */}
-                    <div className="bg-white/5 p-xl rounded-xl border border-white/10">
+                    <div className="bg-white/5 p-xl rounded-[var(--radius-lg)] border border-white/10">
                         <div className="mb-xl">
                             <h3 className="text-xl font-semibold text-white mb-sm">Primary Color</h3>
                             <p className="text-base text-slate-400">Set the accent color for buttons, headers, and highlights</p>
@@ -84,7 +84,7 @@ export function WindowDesigner() {
                                 <button
                                     onClick={() => isEditing && handleConfigChange({ colorMode: 'auto' })}
                                     disabled={!isEditing}
-                                    className={`p-lg rounded-lg border-2 transition-all ${windowConfig.colorMode === 'auto'
+                                    className={`p-lg rounded-[var(--radius-md)] border-2 transition-all ${windowConfig.colorMode === 'auto'
                                         ? 'border-purple-500 bg-purple-500/10'
                                         : 'border-white/10 hover:border-white/20'
                                         } ${!isEditing ? 'cursor-not-allowed opacity-50' : ''}`}
@@ -100,7 +100,7 @@ export function WindowDesigner() {
                                 <button
                                     onClick={() => isEditing && handleConfigChange({ colorMode: 'custom' })}
                                     disabled={!isEditing}
-                                    className={`p-lg rounded-lg border-2 transition-all ${windowConfig.colorMode === 'custom'
+                                    className={`p-lg rounded-[var(--radius-md)] border-2 transition-all ${windowConfig.colorMode === 'custom'
                                         ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/10'
                                         : 'border-white/10 hover:border-white/20'
                                         } ${!isEditing ? 'cursor-not-allowed opacity-50' : ''}`}
@@ -126,7 +126,7 @@ export function WindowDesigner() {
                                             key={preset.value}
                                             onClick={() => isEditing && handleConfigChange({ customColor: preset.value })}
                                             disabled={!isEditing}
-                                            className={`w-full h-14 rounded-lg ${preset.color} transition-all ${windowConfig.customColor === preset.value
+                                            className={`w-full h-14 rounded-[var(--radius-md)] ${preset.color} transition-all ${windowConfig.customColor === preset.value
                                                 ? 'ring-4 ring-white ring-offset-2 ring-offset-slate-900 scale-110'
                                                 : 'hover:scale-105'
                                                 } ${!isEditing ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}

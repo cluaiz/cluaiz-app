@@ -22,7 +22,7 @@ export function PositionDesigner() {
                                 updatePosition('horizontal', h);
                                 updatePosition('vertical', v);
                             }}
-                            className={`p-xl rounded-xl border-2 transition-all duration-slow ${widgetConfig.position.horizontal === h && widgetConfig.position.vertical === v
+                            className={`p-xl rounded-[var(--radius-lg)] border-2 transition-all duration-slow ${widgetConfig.position.horizontal === h && widgetConfig.position.vertical === v
                                 ? 'border-[var(--status-success)] bg-[var(--status-success)]/10 shadow-[var(--shadow-lg)] shadow-[color:var(--status-success)]/20'
                                 : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                 }`}

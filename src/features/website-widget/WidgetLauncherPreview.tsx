@@ -31,5 +31,5 @@ export function WidgetLauncherPreview({ config }: { config: WidgetConfig }) {
     const sync = () => frame.current?.contentWindow?.postMessage({ kind: 'widget-preview-config', config }, '*');
     useEffect(sync, [config]);
     return <iframe ref={frame} title="Widget launcher preview" srcDoc={preview} sandbox="allow-scripts"
-        onLoad={sync} className="h-52 w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]" />;
+        onLoad={sync} className="h-52 w-full rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]" />;
 }

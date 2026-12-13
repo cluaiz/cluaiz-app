@@ -14,12 +14,12 @@ export function ColorsDesigner() {
                     <div>
                         <div className="space-y-xl">
                             {/* Part Selector Tabs */}
-                            <div className="flex flex-wrap gap-sm p-xs bg-black/20 rounded-lg border border-white/10">
+                            <div className="flex flex-wrap gap-sm p-xs bg-black/20 rounded-[var(--radius-lg)] border border-white/10">
                                 {['body', 'eyes', 'cheeks', 'lips', 'ears', 'eyebrows'].map((part) => (
                                     <button
                                         key={part}
                                         onClick={() => setActiveColorPart(part as any)}
-                                        className={`flex-1 px-md py-sm rounded-lg text-sm font-semibold uppercase tracking-wider transition-all duration-normal ${activeColorPart === part
+                                        className={`flex-1 px-md py-sm rounded-[var(--radius-md)] text-sm font-semibold uppercase tracking-wider transition-all duration-normal ${activeColorPart === part
                                             ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]'
                                             : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
                                             }`}
@@ -43,7 +43,7 @@ export function ColorsDesigner() {
                                 {activeColorPart === 'body' && (
                                     <button
                                         onClick={() => updateRobot('useGradient', !widgetConfig.robot.useGradient)}
-                                        className={`px-lg py-sm rounded-lg text-sm font-semibold tracking-wider transition-all border ${widgetConfig.robot.useGradient
+                                        className={`px-lg py-sm rounded-[var(--radius-md)] text-sm font-semibold tracking-wider transition-all border ${widgetConfig.robot.useGradient
                                             ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border-[var(--accent-color)]/50 shadow-[0_0_15px_rgba(59,130,246,0.2)]'
                                             : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10'
                                             }`}
@@ -74,7 +74,7 @@ export function ColorsDesigner() {
                                                 updateRobot('gradientColor2', g.c2);
                                                 updateRobot('gradientAngle', 135);
                                             }}
-                                            className={`aspect-square rounded-lg transition-all duration-slow ${widgetConfig.robot.gradientColor1 === g.c1 && widgetConfig.robot.gradientColor2 === g.c2
+                                            className={`aspect-square rounded-[var(--radius-lg)] transition-all duration-slow ${widgetConfig.robot.gradientColor1 === g.c1 && widgetConfig.robot.gradientColor2 === g.c2
                                                 ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
                                                 : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
                                                 }`}
@@ -103,7 +103,7 @@ export function ColorsDesigner() {
                                             <button
                                                 key={color}
                                                 onClick={() => updateRobot(targetKey as any, color)}
-                                                className={`aspect-square rounded-lg transition-all duration-slow ${isActive
+                                                className={`aspect-square rounded-[var(--radius-md)] transition-all duration-slow ${isActive
                                                     ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
                                                     : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
                                                     }`}
@@ -116,9 +116,9 @@ export function ColorsDesigner() {
 
                             {/* Custom Input */}
                             {!widgetConfig.robot.useGradient &&
-                                <div className="mt-lg flex w-fit items-center gap-lg bg-white/5 p-md rounded-lg border border-white/10">
+                                <div className="mt-lg flex w-fit items-center gap-lg bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
                                     <label className="text-base font-semibold text-white whitespace-nowrap">Custom Hex:</label>
-                                    <div className=" flex gap-sm  items-center bg-white/5 rounded-lg border border-white/20 p-sm">
+                                    <div className=" flex gap-sm  items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
                                         {(() => {
                                             const keyMap: Record<string, keyof WidgetConfig['robot']> = { body: 'bodyColor', eyes: 'eyeColor', cheeks: 'cheekColor', lips: 'lipColor', ears: 'earColor', eyebrows: 'eyebrowColor' };
                                             const targetKey = keyMap[activeColorPart];
@@ -147,9 +147,9 @@ export function ColorsDesigner() {
                             {/* Gradient Inputs if Body + UseGradient */}
                             {activeColorPart === 'body' && widgetConfig.robot.useGradient && (
                                 <div className="mt-lg flex gap-xl">
-                                    <div className="flex items-center w-fit gap-md bg-white/5 p-md rounded-lg border border-white/10">
+                                    <div className="flex items-center w-fit gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
                                         <label className="text-sm font-semibold text-slate-400">Start:</label>
-                                        <div className=" flex gap-sm  items-center bg-white/5 rounded-lg border border-white/20 p-sm">
+                                        <div className=" flex gap-sm  items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
                                             <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.robot.gradientColor1 }} />
                                             <span className="text-slate-500 font-mono text-sm">#</span>
                                             <Input
@@ -163,9 +163,9 @@ export function ColorsDesigner() {
                                             />
                                         </div>
                                     </div>
-                                    <div className="flex items-center w-fit gap-md bg-white/5 p-md rounded-lg border border-white/10">
+                                    <div className="flex items-center w-fit gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
                                         <label className="text-sm font-semibold text-slate-400">End:</label>
-                                        <div className=" flex gap-sm  items-center bg-white/5 rounded-lg border border-white/20 p-sm">
+                                        <div className=" flex gap-sm  items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
                                             <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.robot.gradientColor2 }} />
                                             <span className="text-slate-500 font-mono text-sm">#</span>
                                             <Input
@@ -188,12 +188,12 @@ export function ColorsDesigner() {
                 <div>
                     <div className="space-y-xl">
                         {/* Icon Part Selector */}
-                        <div className="flex p-xs bg-black/20 rounded-lg border border-white/10">
+                        <div className="flex p-xs bg-black/20 rounded-[var(--radius-lg)] border border-white/10">
                             {['box', 'icon'].map((part) => (
                                 <button
                                     key={part}
                                     onClick={() => setActiveIconPart(part as any)}
-                                    className={`flex-1 px-md py-sm rounded-lg text-base font-semibold uppercase tracking-wider transition-all duration-normal ${activeIconPart === part
+                                    className={`flex-1 px-md py-sm rounded-[var(--radius-md)] text-base font-semibold uppercase tracking-wider transition-all duration-normal ${activeIconPart === part
                                         ? 'bg-purple-600/20 text-purple-400 border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.2)]'
                                         : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
                                         }`}
@@ -208,14 +208,14 @@ export function ColorsDesigner() {
                         {/* Box Color Logic */}
                         {activeIconPart === 'box' && (
                             <div className="space-y-lg">
-                                <div className="flex items-center justify-between mb-sm bg-white/5 p-md rounded-lg border border-white/10">
+                                <div className="flex items-center justify-between mb-sm bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
                                     <div>
                                         <h3 className="text-base font-semibold text-white">Show Background</h3>
                                         <p className="text-sm text-slate-500">Enable container box</p>
                                     </div>
-                                    <div className="flex bg-black/40 p-xs rounded-lg border border-white/10">
-                                        <button onClick={() => updateTheme('showBox', true)} className={`px-md py-xs rounded-md text-sm font-medium transition-all ${widgetConfig.theme.showBox ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]' : 'text-slate-500 hover:text-white'}`}>On</button>
-                                        <button onClick={() => updateTheme('showBox', false)} className={`px-md py-xs rounded-md text-sm font-medium transition-all ${!widgetConfig.theme.showBox ? 'bg-[var(--status-error)] text-white shadow-[var(--shadow-sm)]' : 'text-slate-500 hover:text-white'}`}>Off</button>
+                                    <div className="flex bg-black/40 p-xs rounded-[var(--radius-lg)] border border-white/10">
+                                        <button onClick={() => updateTheme('showBox', true)} className={`px-md py-xs rounded-[var(--radius-md)] text-sm font-medium transition-all ${widgetConfig.theme.showBox ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]' : 'text-slate-500 hover:text-white'}`}>On</button>
+                                        <button onClick={() => updateTheme('showBox', false)} className={`px-md py-xs rounded-[var(--radius-md)] text-sm font-medium transition-all ${!widgetConfig.theme.showBox ? 'bg-[var(--status-error)] text-white shadow-[var(--shadow-sm)]' : 'text-slate-500 hover:text-white'}`}>Off</button>
                                     </div>
                                 </div>
                                 <div className={`space-y-lg transition-all duration-slow ${!widgetConfig.theme.showBox ? 'opacity-30 pointer-events-none grayscale blur-sm' : ''}`}>
@@ -223,7 +223,7 @@ export function ColorsDesigner() {
                                         <h3 className="text-base font-semibold text-white">Background Style</h3>
                                         <button
                                             onClick={() => updateTheme('useGradient', !widgetConfig.theme.useGradient)}
-                                            className={`px-lg py-sm rounded-lg font-semibold text-sm transition-all duration-slow ${widgetConfig.theme.useGradient
+                                            className={`px-lg py-sm rounded-[var(--radius-md)] font-semibold text-sm transition-all duration-slow ${widgetConfig.theme.useGradient
                                                 ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[var(--shadow-lg)]'
                                                 : 'bg-white/10 text-slate-400 hover:bg-white/20'
                                                 }`}
@@ -252,7 +252,7 @@ export function ColorsDesigner() {
                                                             updateTheme('primaryColor', color);
                                                             updateTheme('secondaryColor', color);
                                                         }}
-                                                        className={`aspect-square rounded-lg transition-all duration-slow ${widgetConfig.theme.primaryColor === color && widgetConfig.theme.secondaryColor === color
+                                                        className={`aspect-square rounded-[var(--radius-lg)] transition-all duration-slow ${widgetConfig.theme.primaryColor === color && widgetConfig.theme.secondaryColor === color
                                                             ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
                                                             : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
                                                             }`}
@@ -261,9 +261,9 @@ export function ColorsDesigner() {
                                                 ))}
                                             </div>
                                             {/* Custom Solid Input */}
-                                            <div className="mt-lg flex w-fit items-center gap-lg bg-white/5 p-md rounded-lg border border-white/10">
+                                            <div className="mt-lg flex w-fit items-center gap-lg bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
                                                 <label className="text-base font-semibold text-white whitespace-nowrap">Custom Hex:</label>
-                                                <div className="flex gap-sm items-center bg-white/5 rounded-lg border border-white/20 p-sm">
+                                                <div className="flex gap-sm items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
                                                     <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.primaryColor }} />
                                                     <span className="text-[var(--text-secondary)] font-mono">#</span>
                                                     <Input
@@ -303,7 +303,7 @@ export function ColorsDesigner() {
                                                             updateTheme('primaryColor', g.c1);
                                                             updateTheme('secondaryColor', g.c2);
                                                         }}
-                                                        className={`aspect-square rounded-lg transition-all duration-slow ${widgetConfig.theme.primaryColor === g.c1
+                                                        className={`aspect-square rounded-[var(--radius-lg)] transition-all duration-slow ${widgetConfig.theme.primaryColor === g.c1
                                                             ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
                                                             : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
                                                             }`}
@@ -314,7 +314,7 @@ export function ColorsDesigner() {
 
                                             {/* Manual Gradient Inputs */}
                                             <div className="mt-lg flex gap-xl">
-                                                <div className="flex items-center gap-md bg-white/5 p-md rounded-lg border border-white/10 w-fit">
+                                                <div className="flex items-center gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10 w-fit">
                                                     <label className="text-sm font-semibold text-slate-400">Start:</label>
                                                     <div className="flex-1 flex gap-sm items-center bg-black/20 rounded-sm border border-white/10 p-sm">
                                                         <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.primaryColor }} />
@@ -328,7 +328,7 @@ export function ColorsDesigner() {
                                                         />
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-md bg-white/5 p-md rounded-lg border border-white/10 w-fit">
+                                                <div className="flex items-center gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10 w-fit">
                                                     <label className="text-sm font-semibold text-slate-400">End:</label>
                                                     <div className="flex-1 flex gap-sm items-center bg-black/20 rounded-sm border border-white/10 p-sm">
                                                         <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.secondaryColor }} />
@@ -354,7 +354,7 @@ export function ColorsDesigner() {
                         {activeIconPart === 'icon' && (
                             <div className="space-y-xl">
                                 {/* Shape & Size Controls */}
-                                <div className="bg-white/5 p-lg rounded-lg border border-white/10 space-y-5">
+                                <div className="bg-white/5 p-lg rounded-[var(--radius-lg)] border border-white/10 space-y-5">
                                     {/* Radius Control */}
                                     <div>
                                         <div className="flex justify-between mb-sm">
@@ -402,7 +402,7 @@ export function ColorsDesigner() {
                                         <button
                                             key={color}
                                             onClick={() => updateTheme('iconColor', color)}
-                                            className={`aspect-square rounded-lg transition-all duration-slow ${widgetConfig.theme.iconColor === color
+                                            className={`aspect-square rounded-[var(--radius-md)] transition-all duration-slow ${widgetConfig.theme.iconColor === color
                                                 ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
                                                 : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
                                                 }`}
@@ -411,9 +411,9 @@ export function ColorsDesigner() {
                                     ))}
                                 </div>
                                 {/* Custom Icon Color Input */}
-                                <div className="mt-lg flex items-center gap-lg bg-white/5 p-md rounded-lg border border-white/10 w-fit">
+                                <div className="mt-lg flex items-center gap-lg bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10 w-fit">
                                     <label className="text-base font-semibold text-white whitespace-nowrap">Custom Hex:</label>
-                                    <div className="flex-1 flex gap-sm items-center bg-white/5 rounded-lg border border-white/20 p-sm">
+                                    <div className="flex-1 flex gap-sm items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
                                         <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.iconColor || '#FFF' }} />
                                         <span className="text-[var(--text-secondary)] font-mono">#</span>
                                         <Input

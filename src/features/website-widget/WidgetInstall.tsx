@@ -53,7 +53,7 @@ export function WidgetInstall({ orgId, scriptUrl, design, readOnly, onSave, copy
                 <Button type="button" disabled={!canSave} onClick={() => void save()}>Save URL</Button>
             </div>
             {embed && <>
-                <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] p-md text-base"><code>{embed}</code></pre>
+                <pre className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border-color)] p-md text-base"><code>{embed}</code></pre>
                 {copyEnabled && <Button variant="outline" onClick={() => void copy(embed, 'Embed script copied.')}><Icons.Copy size={16} /> Copy embed script</Button>}
             </>}
         </Card>

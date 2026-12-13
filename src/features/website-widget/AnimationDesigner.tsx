@@ -9,10 +9,10 @@ export function AnimationDesigner() {
             {/* Sub-Tabs for Icon vs Box Animations */}
             {/* Sub-Tabs for Icon vs Box Animations - Hide for Robot */}
             {!isRobot && (
-                <div className="flex gap-md p-xs bg-white/5 rounded-lg border border-white/10">
+                <div className="flex gap-md p-xs bg-white/5 rounded-[var(--radius-lg)] border border-white/10">
                     <button
                         onClick={() => setActiveMotionTab('icon')}
-                        className={`flex-1 px-xl py-md rounded-lg text-base font-medium transition-all ${activeMotionTab === 'icon'
+                        className={`flex-1 px-xl py-md rounded-[var(--radius-md)] text-base font-medium transition-all ${activeMotionTab === 'icon'
                             ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-[var(--shadow-lg)]'
                             : 'text-slate-400 hover:text-white hover:bg-white/5'
                             }`}
@@ -21,7 +21,7 @@ export function AnimationDesigner() {
                     </button>
                     <button
                         onClick={() => setActiveMotionTab('box')}
-                        className={`flex-1 px-xl py-md rounded-lg text-base font-medium transition-all ${activeMotionTab === 'box'
+                        className={`flex-1 px-xl py-md rounded-[var(--radius-md)] text-base font-medium transition-all ${activeMotionTab === 'box'
                             ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-[var(--shadow-lg)]'
                             : 'text-slate-400 hover:text-white hover:bg-white/5'
                             }`}
@@ -54,7 +54,7 @@ export function AnimationDesigner() {
                                 <button
                                     key={id}
                                     onClick={() => updateAnimation(isRobot ? 'robot' : 'simple', id)}
-                                    className={`group relative p-xl rounded-xl border-2 transition-all duration-slow overflow-hidden ${currentAnimation === id
+                                    className={`group relative p-xl rounded-[var(--radius-md)] border-2 transition-all duration-slow overflow-hidden ${currentAnimation === id
                                         ? 'border-purple-500 bg-purple-500/10 shadow-[var(--shadow-lg)] shadow-purple-500/30 scale-105'
                                         : 'border-white/10 hover:border-white/20 hover:bg-white/5 hover:scale-102'
                                         }`}
@@ -101,7 +101,7 @@ export function AnimationDesigner() {
                                 <button
                                     key={id}
                                     onClick={() => updateAnimation('entrance', id)}
-                                    className={`p-5 rounded-lg border-2 transition-all duration-slow ${widgetConfig.animation.entrance === id
+                                    className={`p-5 rounded-[var(--radius-md)] border-2 transition-all duration-slow ${widgetConfig.animation.entrance === id
                                         ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/10 shadow-[var(--shadow-lg)] shadow-[color:var(--accent-color)]/20'
                                         : 'border-white/10 hover:border-white/20 hover:bg-white/5'
                                         }`}
@@ -118,7 +118,7 @@ export function AnimationDesigner() {
                     </div>
 
                     {/* Deep Animation Controls */}
-                    <div className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 border border-slate-700/50 rounded-xl p-xl max-w-4xl">
+                    <div className="bg-gradient-to-br from-slate-900/50 to-slate-800/50 border border-slate-700/50 rounded-[var(--radius-lg)] p-xl max-w-4xl">
                         <div className="mb-xl">
                             <h3 className="text-xl font-semibold text-[var(--text-primary)] mb-sm">⚙️ Fine-Tune Animation</h3>
                             <p className="text-[var(--text-secondary)] text-base">Adjust speed and intensity for perfect animation feel</p>
@@ -199,7 +199,7 @@ export function AnimationDesigner() {
             {activeMotionTab === 'box' && (
                 <>
                     {!widgetConfig.theme.showBox ? (
-                        <div className="bg-gradient-to-r from-orange-500/10 to-[var(--status-error)]/10 border border-orange-500/20 rounded-xl p-2xl max-w-4xl">
+                        <div className="bg-gradient-to-r from-orange-500/10 to-[var(--status-error)]/10 border border-orange-500/20 rounded-[var(--radius-lg)] p-2xl max-w-4xl">
                             <div className="flex items-start gap-lg">
                                 <div className="text-6xl">📦</div>
                                 <div>
@@ -207,7 +207,7 @@ export function AnimationDesigner() {
                                     <p className="text-slate-300 mb-lg">
                                         Box animations can only be configured when the background box is visible.
                                     </p>
-                                    <div className="bg-black/20 rounded-lg p-lg border border-orange-500/30">
+                                    <div className="bg-black/20 rounded-[var(--radius-lg)] p-lg border border-orange-500/30">
                                         <p className="text-base text-slate-400 mb-sm">
                                             <strong className="text-white">To enable box animations:</strong>
                                         </p>
@@ -220,7 +220,7 @@ export function AnimationDesigner() {
                                     </div>
                                     <button
                                         onClick={() => setActiveSection('colors')}
-                                        className="mt-lg px-5 py-2.5 bg-gradient-to-r from-orange-600 to-[var(--status-error)] hover:from-orange-700 hover:to-red-700 text-white rounded-lg font-medium text-base transition-all hover:scale-105 shadow-[var(--shadow-lg)]"
+                                        className="mt-lg px-5 py-2.5 bg-gradient-to-r from-orange-600 to-[var(--status-error)] hover:from-orange-700 hover:to-red-700 text-white rounded-[var(--radius-md)] font-medium text-base transition-all hover:scale-105 shadow-[var(--shadow-lg)]"
                                     >
                                         → Go to Colors Tab
                                     </button>
@@ -238,13 +238,13 @@ export function AnimationDesigner() {
                                 </p>
                             </div>
 
-                            <div className="bg-white/5 p-xl rounded-xl border border-white/10 max-w-4xl">
+                            <div className="bg-white/5 p-xl rounded-[var(--radius-lg)] border border-white/10 max-w-4xl">
                                 <div className="grid grid-cols-5 gap-md mb-xl">
                                     {['none', 'pulse', 'glow', 'ripple', 'morph', 'shake', 'bounce', 'swing', 'beat', 'tilt'].map((anim) => (
                                         <button
                                             key={anim}
                                             onClick={() => updateTheme('boxAnimation', anim as any)}
-                                            className={`px-md py-md rounded-lg text-base font-medium capitalize transition-all ${(widgetConfig.theme.boxAnimation || 'none') === anim
+                                            className={`px-md py-md rounded-[var(--radius-md)] text-base font-medium capitalize transition-all ${(widgetConfig.theme.boxAnimation || 'none') === anim
                                                 ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-[var(--shadow-lg)] ring-2 ring-purple-400'
                                                 : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                 }`}
@@ -267,7 +267,7 @@ export function AnimationDesigner() {
                                             <div className="grid grid-cols-3 gap-md mb-lg">
                                                 <button
                                                     onClick={() => updateAnimation('speed', 0.75)}
-                                                    className={`px-lg py-md rounded-lg text-base font-medium transition-all ${widgetConfig.animation.speed === 0.75
+                                                    className={`px-lg py-md rounded-[var(--radius-md)] text-base font-medium transition-all ${widgetConfig.animation.speed === 0.75
                                                         ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] ring-2 ring-[var(--accent-color)]'
                                                         : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                         }`}
@@ -276,7 +276,7 @@ export function AnimationDesigner() {
                                                 </button>
                                                 <button
                                                     onClick={() => updateAnimation('speed', 1.5)}
-                                                    className={`px-lg py-md rounded-lg text-base font-medium transition-all ${widgetConfig.animation.speed === 1.5
+                                                    className={`px-lg py-md rounded-[var(--radius-md)] text-base font-medium transition-all ${widgetConfig.animation.speed === 1.5
                                                         ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] ring-2 ring-[var(--accent-color)]'
                                                         : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                         }`}
@@ -285,7 +285,7 @@ export function AnimationDesigner() {
                                                 </button>
                                                 <button
                                                     onClick={() => updateAnimation('speed', 2)}
-                                                    className={`px-lg py-md rounded-lg text-base font-medium transition-all ${widgetConfig.animation.speed === 2
+                                                    className={`px-lg py-md rounded-[var(--radius-md)] text-base font-medium transition-all ${widgetConfig.animation.speed === 2
                                                         ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] ring-2 ring-[var(--accent-color)]'
                                                         : 'bg-black/40 text-slate-400 hover:bg-white/10 hover:text-white border border-white/10'
                                                         }`}

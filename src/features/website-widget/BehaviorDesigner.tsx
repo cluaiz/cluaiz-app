@@ -14,7 +14,7 @@ export function BehaviorDesigner() {
                 return (
                     <>
                         {/* Header */}
-                        <div className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-xl p-xl">
+                        <div className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-[var(--radius-lg)] p-xl">
                             <div className="flex items-start gap-lg">
                                 <div className="text-5xl">{isRobot ? '🧠' : '⚡'}</div>
                                 <div className="flex-1">
@@ -46,7 +46,7 @@ export function BehaviorDesigner() {
                                     <button
                                         key={b.id}
                                         onClick={() => updateBehavior(category, 'hover', b.id)}
-                                        className={`p-lg rounded-lg text-center transition-all ${
+                                        className={`p-lg rounded-[var(--radius-md)] text-center transition-all ${
                                             // @ts-ignore
                                             widgetConfig.behavior[category].hover === b.id
                                                 ? 'bg-[var(--accent-color)]/20 border-2 border-[var(--accent-color)] shadow-[var(--shadow-lg)] shadow-[color:var(--accent-color)]/20'
@@ -71,7 +71,7 @@ export function BehaviorDesigner() {
                                     <button
                                         key={b.id}
                                         onClick={() => updateBehavior(category, 'click', b.id)}
-                                        className={`p-lg rounded-lg text-center transition-all ${
+                                        className={`p-lg rounded-[var(--radius-md)] text-center transition-all ${
                                             // @ts-ignore
                                             widgetConfig.behavior[category].click === b.id
                                                 ? 'bg-purple-600/20 border-2 border-purple-500 shadow-[var(--shadow-lg)] shadow-purple-500/20'
