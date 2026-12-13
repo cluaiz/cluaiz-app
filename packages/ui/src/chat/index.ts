@@ -22,3 +22,6 @@ export * from './ChatSearchField';
 export * from './ChatScrollToBottomButton';
 export * from './ChatContextMeter';
 export * from './ChatWindowHeader';
+export * from './ChatWindowMessages';
+export * from './ChatWindowComposer';
+export * from './ChatWindow';

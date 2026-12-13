@@ -1,0 +1,149 @@
+import React from 'react';
+import { Search } from '../icon';
+import { ChatContextMeter, type ChatContextMeterProps } from './ChatContextMeter';
+import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelector';
+import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
+import { ChatSearchField, chatSearchFilterCount, emptyChatSearchFilters, type ChatSearchFilters } from './ChatSearchField';
+import { ChatWindowComposer, type ChatWindowComposerProps } from './ChatWindowComposer';
+import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
+import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts } from './ChatWindowMessages';
+
+export type ChatModelPlacement = 'header' | 'composer' | 'none';
+
+/** The models for the built-in selector (ChatModelSelector without its open state). */
+export type ChatWindowModels = Pick<ChatModelSelectorProps, 'currentModel' | 'currentLogo' | 'local' | 'cloud' | 'logos' | 'loading' | 'error' | 'onRetry' | 'onPick' | 'onOpenModelsPage'>;
+
+export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindowComposerProps, 'modelSelector' | 'floating'> {
+    /** Any CSS background for the window (colour, gradient, image). Default var(--bg-primary). */
+    background?: string;
+    className?: string;
+    style?: React.CSSProperties;
+
+    showHeader?: boolean;
+    /** Your own header in place of ChatWindowHeader. */
+    header?: React.ReactNode;
+    /** Where the model selector sits: top-left of the header, in the composer toolbar, or nowhere. */
+    modelPlacement?: ChatModelPlacement;
+    /** Your own selector; without it ChatModelSelector is drawn from `models`. */
+    modelSelector?: React.ReactNode;
+    models?: ChatWindowModels;
+    /** Next to the model in the header (a "model loaded" line or an Unload button). */
+    modelStatus?: React.ReactNode;
+    showSearch?: boolean;
+    showFilters?: boolean;
+    showMenu?: boolean;
+    /** Rows of the "..." menu; Search is added first while showSearch is on. */
+    menuItems?: ChatWindowMenuItem[];
+    headerEnd?: React.ReactNode;
+    showClose?: boolean;
+    onClose?(): void;
+
+    messages?: ChatWindowMessage[];
+    /** Your own message list in place of the built-in one (it then owns scrolling and the scroll button). */
+    messageList?: React.ReactNode;
+    /** Shown when there are no messages (a greeting); the composer floats under it. */
+    emptyState?: React.ReactNode;
+    renderMarkdown?: (text: string) => React.ReactNode;
+    onSpeak?(message: ChatWindowMessage): void;
+    speakingId?: string;
+    showScrollToBottom?: boolean;
+
+    showComposer?: boolean;
+    /** Your own composer in place of ChatWindowComposer. */
+    composer?: React.ReactNode;
+    showContext?: boolean;
+    context?: ChatContextMeterProps;
+    /** Your own line under the composer in place of ChatContextMeter. */
+    contextMeter?: React.ReactNode;
+    /** Replaces the whole bottom area (composer and context line), e.g. a selection bar. */
+    bottomBar?: React.ReactNode;
+    /** Drawn over the window (popups, side panels, menus). */
+    overlay?: React.ReactNode;
+}
+
+const COLUMN = 'w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto';
+
+function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
+    if (words && !m.text.toLowerCase().includes(words.toLowerCase())) return false;
+    if (f.starred && !m.starred) return false;
+    if (f.reactions.size && !(m.reactions ?? []).some(r => f.reactions.has(r))) return false;
+    if (f.kinds.size && !(m.attachments ?? []).some(a => a.kind && f.kinds.has(a.kind))) return false;
+    if (f.range?.from) {
+        if (m.date === undefined) return false;
+        const day = new Date(m.date); day.setHours(0, 0, 0, 0);
+        if (day < new Date(f.range.from.toDateString()) || day > new Date((f.range.to ?? f.range.from).toDateString())) return false;
+    }
+    return true;
+}
+
+/**
+ * The App's chat window as one component: header (model, search with filters, "..." menu, close), the message
+ * list with every part of a message, scroll-to-bottom, the composer and the context line. Every part has a show*
+ * prop (all on by default) and every big part can be replaced by your own node; the App passes its own list and
+ * composer through `messageList` and `composer`, and draws everything else from here.
+ */
+export function ChatWindow(props: ChatWindowProps) {
+    const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
+        modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
+        messages = [], messageList, emptyState, renderMarkdown, onSpeak, speakingId, showScrollToBottom = true,
+        showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
+    const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
+        showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker };
+
+    const [modelOpen, setModelOpen] = React.useState(false);
+    const [searching, setSearching] = React.useState(false);
+    const [words, setWords] = React.useState('');
+    const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
+    const [awayFromBottom, setAwayFromBottom] = React.useState(false);
+    const list = React.useRef<HTMLDivElement>(null);
+
+    const selector = modelPlacement === 'none' ? null : modelSelector ?? (models && <ChatModelSelector {...models} side={modelPlacement === 'header' ? 'bottom' : 'top'}
+        isModelOpen={modelOpen} onToggleOpen={() => setModelOpen(o => !o)} onClose={() => setModelOpen(false)}
+        onPick={(id, place) => { setModelOpen(false); models.onPick(id, place); }} />);
+    const searchActive = searching && (Boolean(words.trim()) || chatSearchFilterCount(filters) > 0);
+    const shown = messages.map((m, i) => ({ m, i })).filter(({ m }) => !searchActive || matches(m, words.trim(), filters));
+    const empty = !messageList && messages.length === 0;
+
+    const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    React.useEffect(() => { if (!awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const composerNode = showComposer && (composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
+        modelSelector={modelPlacement === 'composer' ? selector : undefined} />);
+    const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} />));
+
+    return <div className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
+        style={{ background, ...style }} data-chat-window>
+        {showHeader && (header ?? <ChatWindowHeader
+            modelSelector={modelPlacement === 'header' ? selector : undefined} start={modelStatus}
+            searchOpen={showSearch && searching}
+            search={<ChatSearchField value={words} onChange={setWords} filters={filters} onFiltersChange={setFilters} showFilters={showFilters}
+                count={shown.length} reactions={[...new Set(messages.flatMap(m => m.reactions ?? []))]}
+                dates={messages.flatMap(m => m.date === undefined ? [] : [new Date(m.date)])} onClose={() => setSearching(false)} />}
+            showMenu={showMenu}
+            menuItems={[...(showSearch ? [{ id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) }] : []), ...menuItems]}
+            end={headerEnd} showClose={showClose} onClose={onClose} />)}
+
+        {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
+            {emptyState}
+            {composerNode && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>{composerNode}</div>}
+        </div> : <>
+            {messageList ?? <div ref={list} className="flex-1 min-h-0 overflow-y-auto p-lg @4xl/chat:px-14"
+                onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); }}>
+                <div className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
+                    {shown.map(({ m, i }) => <ChatWindowMessageView key={m.id} message={m} index={i} {...parts}
+                        renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} />)}
+                </div>
+            </div>}
+            <div className="relative">
+                {/* Full-width fade from the list into the composer */}
+                <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-sticky" />
+                {!messageList && showScrollToBottom && <ChatScrollToBottomButton show={awayFromBottom} streamingHere={streaming} unreadCount={0} onClick={() => toBottom()} />}
+                {bottomBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>
+                    {composerNode}
+                    {contextNode}
+                </div>)}
+            </div>
+        </>}
+        {overlay}
+    </div>;
+}
