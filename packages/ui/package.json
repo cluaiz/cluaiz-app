@@ -21,6 +21,7 @@
     "./styles.css": "./dist/styles.css",
     "./button": "./src/button/index.ts",
     "./code": "./src/code/index.ts",
+    "./chat": "./src/chat/index.ts",
     "./choice": "./src/choice/index.ts",
     "./display": "./src/display/index.ts",
     "./effects": "./src/effects/index.ts",
