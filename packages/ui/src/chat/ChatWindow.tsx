@@ -47,6 +47,8 @@ export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindow
     onSpeak?(message: ChatWindowMessage): void;
     speakingId?: string;
     showScrollToBottom?: boolean;
+    /** Drive the scroll-to-bottom button yourself (with your own messageList). */
+    scrollButton?: { show: boolean; unreadCount?: number; onClick(): void };
 
     showComposer?: boolean;
     /** Your own composer in place of ChatWindowComposer. */
@@ -85,7 +87,7 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
-        messages = [], messageList, emptyState, renderMarkdown, onSpeak, speakingId, showScrollToBottom = true,
+        messages = [], messageList, emptyState, renderMarkdown, onSpeak, speakingId, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker };
@@ -137,7 +139,9 @@ export function ChatWindow(props: ChatWindowProps) {
             <div className="relative">
                 {/* Full-width fade from the list into the composer */}
                 <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-sticky" />
-                {!messageList && showScrollToBottom && <ChatScrollToBottomButton show={awayFromBottom} streamingHere={streaming} unreadCount={0} onClick={() => toBottom()} />}
+                {showScrollToBottom && (scrollButton
+                    ? <ChatScrollToBottomButton show={scrollButton.show} streamingHere={streaming} unreadCount={scrollButton.unreadCount ?? 0} onClick={scrollButton.onClick} />
+                    : !messageList && <ChatScrollToBottomButton show={awayFromBottom} streamingHere={streaming} unreadCount={0} onClick={() => toBottom()} />)}
                 {bottomBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>
                     {composerNode}
                     {contextNode}

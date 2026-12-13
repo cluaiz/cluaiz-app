@@ -44,6 +44,7 @@ import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
 import { ChatTopBar } from './ChatTopBar';
+import { ChatWindow } from '@cluaiz/ui/chat';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 /** The chat side of a split never gets narrower than this; its contents switch to their compact form below 384px */
@@ -536,75 +537,25 @@ main().catch(console.error);`);
         <>
         <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'}`}>
 
-            <div
+            {/* The chat pane is @cluaiz/ui ChatWindow: header, list area, scroll button, composer and context line come
+                from the SDK component; the App passes its stores through props and its own list and composer as slots. */}
+            <ChatWindow
                 style={{ width: `${visibleSplitPaneWidth}%`, minWidth: visibleSplitPaneWidth < 100 ? CHAT_MIN_PX : undefined }}
-                className="@container/chat h-full flex flex-col bg-[var(--bg-primary)] overflow-hidden relative"
-            >
-                {!isBoundChat && !projectChat && messages.length === 0 && (
-                    <div className="absolute top-4 right-4 z-40 flex items-center gap-sm">
-                        <PrivateModeToggleButton
-                            isIncognito={isIncognito}
-                            onClick={async () => {
-                                if (isIncognito && activeSessionId) {
-                                    try { await cluaizEngine.stop(); }
-                                    catch (error) { toast.error(`Could not stop private chat: ${String(error)}`); return; }
-                                    if (!await deleteSession(activeSessionId)) return;
-                                    switchSession(null);
-                                }
-                                setIsIncognito(!isIncognito);
-                            }}
-                        />
-                    </div>
-                )}
-                {!isBoundChat && <ChatTopBar readOnly={readOnly} projectChat={projectChat} onSelectMessages={() => setIsSelectionMode(true)}
+                className="h-full"
+                showHeader={!isBoundChat}
+                header={<ChatTopBar readOnly={readOnly} projectChat={projectChat} onSelectMessages={() => setIsSelectionMode(true)}
                     projectPane={hasProjectFiles ? {
                         open: projectFilesOpen,
                         side: splitReversed ? 'left' : 'right',
                         toggle: () => setShowProjectFiles(!projectFilesOpen),
                     } : undefined} />}
-                {!isBoundChat && <AiMemoryPanel open={memoryOpen} onClose={() => setMemoryOpen(false)} chatId={activeSessionId}
-                    workspacePath={memoryWorkspace} privateChat={privateNow} />}
-                {!isBoundChat && <ConversationMemoryPanel open={conversationMemoryOpen} onClose={() => setConversationMemoryOpen(false)}
-                    chatId={activeSessionId} privateChat={privateNow}
-                    onOpenContextDiagnostics={() => { setConversationMemoryOpen(false); setContextDetailsOpen(true); }} />}
-                {!isBoundChat && <ContextDetailsPanel open={contextDetailsOpen} onClose={() => setContextDetailsOpen(false)}
-                    chatId={activeSessionId} privateChat={privateNow}
-                    messages={messages} draftText={inputValue} getRequestOptions={() => previewOptionsRef.current?.()} />}
-
-
-                {isBoundChat && !activeSession ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div> : messages.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
-
-                        {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
-
-                        {/* Background offline watermark when engine is not connected */}
-                        {!isEngineOnline && (
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
-                                <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
-                            </div>
-                        )}
-                        <motion.div layout layoutId="chat-input-wrapper" className="w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl">
-                            {readOnly ? <p role="status" className="text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
-                                previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
-                                key={isBoundChat ? activeSessionId : composerVersion}
-                                textOnly={isBoundChat}
-                                inputValue={inputValue}
-                                setInputValue={setInputValue}
-                                handleSendMessage={handleSendMessage}
-                                replyingTo={replyingTo}
-                                setReplyingTo={setReplyingTo}
-                                editing={isBoundChat ? null : editing}
-                                onCancelEdit={() => setEditing(null)}
-                                isFloating={true}
-                                isStreaming={streamingHere}
-                                onStopStreaming={handleStopStreaming}
-                                isPrivate={privateNow}
-                            />}
-                        </motion.div>
-                    </div>
-                ) : (
-                    <>
-                        <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
+                streaming={streamingHere}
+                showComposer={!(isBoundChat && !activeSession)}
+                showContext={!(isBoundChat && !activeSession)}
+                showScrollToBottom={!(isBoundChat && !activeSession)}
+                messageList={isBoundChat && !activeSession
+                    ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div>
+                    : messages.length === 0 ? undefined : <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
                             {/* Pinned Top Audio Player Deck - Fixed Flush at the Very Top of Chat */}
                             <AnimatePresence>
                                 {activeAudioDeck && (!isBoundChat || messages.some(message => message.id === activeAudioDeck.messageId)) && (
@@ -692,30 +643,39 @@ main().catch(console.error);`);
                                 </div>
                             </div>
                             <ChatScrollbarMinimap messages={messages} containerRef={viewportRef} sessionId={activeSessionId} />
-                        </div>
+                        </div>}
+                emptyState={<>
+                        {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
 
-                        <div className="relative">
-                            {/* Full-width bottom fade-out shadow */}
-                            <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-sticky" />
-                            <ChatScrollToBottomButton
-                                show={showScrollButton}
-                                streamingHere={streamingHere}
-                                unreadCount={unreadCount}
-                                onClick={() => scrollToBottom()}
-                            />
-                            {isSelectionMode ? (
-                                <ChatMessageSelectionBar
-                                    selectedIndices={selectedMessageIndices}
-                                    messages={messages}
-                                    readOnly={readOnly}
-                                    onClear={() => { setIsSelectionMode(false); setSelectedMessageIndices([]); }}
-                                    onDeleteIndices={(indices) => {
-                                        if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i));
-                                    }}
-                                />
-                            ) : (
-                                <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl">
-                                    {readOnly ? <p role="status" className="pb-md text-center text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
+                        {/* Background offline watermark when engine is not connected */}
+                        {!isEngineOnline && (
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
+                                <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
+                            </div>
+                        )}
+                </>}
+                scrollButton={{ show: showScrollButton, unreadCount, onClick: () => scrollToBottom() }}
+                composer={messages.length === 0
+                    ? <motion.div layout layoutId="chat-input-wrapper" className="w-full">
+                        {readOnly ? <p role="status" className="text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
+                                previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
+                                key={isBoundChat ? activeSessionId : composerVersion}
+                                textOnly={isBoundChat}
+                                inputValue={inputValue}
+                                setInputValue={setInputValue}
+                                handleSendMessage={handleSendMessage}
+                                replyingTo={replyingTo}
+                                setReplyingTo={setReplyingTo}
+                                editing={isBoundChat ? null : editing}
+                                onCancelEdit={() => setEditing(null)}
+                                isFloating={true}
+                                isStreaming={streamingHere}
+                                onStopStreaming={handleStopStreaming}
+                                isPrivate={privateNow}
+                            />}
+                    </motion.div>
+                    : <motion.div layout layoutId="chat-input-wrapper" className="relative w-full">
+                        {readOnly ? <p role="status" className="pb-md text-center text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
                                         previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                         key={isBoundChat ? activeSessionId : undefined}
                                         textOnly={isBoundChat}
@@ -730,7 +690,8 @@ main().catch(console.error);`);
                                         onStopStreaming={handleStopStreaming}
                                         isPrivate={privateNow}
                                     />}
-                                    <LiveTelemetryBar
+                    </motion.div>}
+                contextMeter={<LiveTelemetryBar
                                         breakdown={breakdown}
                                         liveStats={liveStats}
                                         onCompact={!readOnly && !isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined}
@@ -740,13 +701,41 @@ main().catch(console.error);`);
                                             canCompact: messagesSinceCompaction(messages).length >= MIN_MANUAL_COMPACT,
                                             autoEligible: messagesSinceCompaction(messages).length >= MIN_AUTO_COMPACT,
                                         }}
-                                    />
-                                </motion.div>
-                            )}
-                        </div>
-                    </>
+                                    />}
+                bottomBar={isSelectionMode ? <ChatMessageSelectionBar
+                                    selectedIndices={selectedMessageIndices}
+                                    messages={messages}
+                                    readOnly={readOnly}
+                                    onClear={() => { setIsSelectionMode(false); setSelectedMessageIndices([]); }}
+                                    onDeleteIndices={(indices) => {
+                                        if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i));
+                                    }}
+                                /> : undefined}
+                overlay={<>
+                {!isBoundChat && !projectChat && messages.length === 0 && (
+                    <div className="absolute top-4 right-4 z-40 flex items-center gap-sm">
+                        <PrivateModeToggleButton
+                            isIncognito={isIncognito}
+                            onClick={async () => {
+                                if (isIncognito && activeSessionId) {
+                                    try { await cluaizEngine.stop(); }
+                                    catch (error) { toast.error(`Could not stop private chat: ${String(error)}`); return; }
+                                    if (!await deleteSession(activeSessionId)) return;
+                                    switchSession(null);
+                                }
+                                setIsIncognito(!isIncognito);
+                            }}
+                        />
+                    </div>
                 )}
-
+                {!isBoundChat && <AiMemoryPanel open={memoryOpen} onClose={() => setMemoryOpen(false)} chatId={activeSessionId}
+                    workspacePath={memoryWorkspace} privateChat={privateNow} />}
+                {!isBoundChat && <ConversationMemoryPanel open={conversationMemoryOpen} onClose={() => setConversationMemoryOpen(false)}
+                    chatId={activeSessionId} privateChat={privateNow}
+                    onOpenContextDiagnostics={() => { setConversationMemoryOpen(false); setContextDetailsOpen(true); }} />}
+                {!isBoundChat && <ContextDetailsPanel open={contextDetailsOpen} onClose={() => setContextDetailsOpen(false)}
+                    chatId={activeSessionId} privateChat={privateNow}
+                    messages={messages} draftText={inputValue} getRequestOptions={() => previewOptionsRef.current?.()} />}
                 {selectionMenu && (
                     <TextSelectionPopover
                         selectionMenu={selectionMenu}
@@ -755,7 +744,8 @@ main().catch(console.error);`);
                         onClose={() => setSelectionMenu(null)}
                     />
                 )}
-            </div>
+                </>}
+            />
 
             <ChatSplitSidePane
                 visibleSplitPaneWidth={visibleSplitPaneWidth}
