@@ -157,26 +157,6 @@
 
   /* App frame right panel. Source: w-80 (20rem) on the right panel aside in src/components/layout/AppShell.tsx. */
   --right-panel-w: 20rem;
-
-  /* Chat message. Source: max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] on the user message column
-     in src/features/chat/components/MessageBubble.tsx, and text-red-400 / bg-red-500/10 on the error icon in
-     src/features/chat/components/ChatErrorCard.tsx (one colour here; the icon box mixes it to 10%). The red
-     reads the Tailwind red-400 variable and falls back to its Tailwind v4 value when Tailwind is not loaded. */
-  --bubble-max-w-sm: 92%;
-  --bubble-max-w-md: 85%;
-  --bubble-max-w-lg: 75%;
-  --chat-error-color: var(--color-red-400, oklch(70.4% 0.191 22.216));
-
-  /* Chat message column. Source: max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl on the message column in
-     src/features/chat/components/ChatWorkspace.tsx (Tailwind 42rem, 48rem, 56rem). */
-  --chat-column-w-sm: 42rem;
-  --chat-column-w-md: 48rem;
-  --chat-column-w-lg: 56rem;
-
-  /* Chat composer. Source: rounded-[20px] on the input box in src/features/chat/components/ChatInput.tsx and
-     w-7 h-7 on the send and stop buttons in src/features/chat/components/ChatInputContent.tsx. */
-  --composer-radius: 1.25rem;
-  --composer-send-size: 1.75rem;
 }
 
 /* A custom property that reads another is resolved on the element that declares it. ThemeProvider sets the
