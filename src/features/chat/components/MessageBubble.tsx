@@ -1,6 +1,6 @@
 import React from 'react';
 import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
-import { CollapsibleUserMessage, MessageTelemetry, UserMessageBubble, WaitingIndicator } from '@cluaiz/ui/chat';
+import { AssistantMessage, AssistantMessageFooter, AssistantMessageText, CollapsibleUserMessage, UserMessageBubble, WaitingIndicator } from '@cluaiz/ui/chat';
 import { FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '@cluaiz/ui/icon';
 
 import { LottieEmoji } from '@cluaiz/ui/emoji';
@@ -344,32 +344,13 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     )}
                 </div>
             ) : (
-                /* AI Assistant Unboxed Layout — Clean canvas like ChatGPT / Claude / Gemini */
-                <div
-                    onContextMenu={(e) => {
-                        if (!isSelectionMode) {
-                            handleMessageContextMenu(e, index);
-                        }
-                    }}
-                    className={`flex flex-col w-full max-w-full bg-transparent border-0 p-0 shadow-none text-[var(--text-primary)] relative group/bubble transition-opacity duration-normal select-text ${isSelectionMode ? 'cursor-pointer hover:opacity-90' : ''
-                        }`}
+                /* AI Assistant Unboxed Layout: clean canvas, no box */
+                <AssistantMessage
+                    onContextMenu={(e) => { if (!isSelectionMode) handleMessageContextMenu(e, index); }}
+                    selectable={isSelectionMode}
+                    starred={msg.isStarred}
+                    replyTo={msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Context'), text: msg.replyTo.text } : undefined}
                 >
-                    {msg.isStarred && (
-                        <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky shadow-[var(--shadow-sm)] backdrop-blur-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
-                        </div>
-                    )}
-
-                    {/* Reply to Context Quote Banner for Assistant */}
-                    {msg.replyTo?.text && (
-                        <div className="mb-sm px-md py-1.5 rounded-lg bg-[var(--bg-secondary)] border-l-2 border-[var(--accent-color)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
-                            <div className="font-semibold text-2xs text-[var(--accent-color)] uppercase tracking-wider mb-0.5">
-                                In reply to {msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Context')}
-                            </div>
-                            <div className="line-clamp-2 italic text-xs leading-snug">{msg.replyTo.text}</div>
-                        </div>
-                    )}
-
                     {/* 0. Live Model Load Steps & Post-Load Plan Toggle */}
                     {msg.modelLoad && msg.modelLoad.steps && msg.modelLoad.steps.length > 0 && (
                         <ModelLoadCard modelLoad={msg.modelLoad} />
@@ -427,19 +408,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
                         if (!isError) {
                             return msg.text ? (
-                                <div
+                                <AssistantMessageText
                                     // The answer text the sound bar reads; components/ui/speechHighlight.ts marks the spoken word here
                                     data-speech-root
                                     onMouseUp={handleMouseUp}
-                                    className="w-full max-w-full overflow-hidden select-text text-[var(--text-primary)] font-[family-name:var(--font-family)] break-words [overflow-wrap:anywhere] min-w-0 transition-all duration-slow group-[.chat-turn-focused]/turn:brightness-125"
-                                    style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
+                                    className="group-[.chat-turn-focused]/turn:brightness-125"
                                 >
                                     <MarkdownRenderer
                                         content={msg.text}
                                         allowWorkspaceOpen={true}
                                         messageId={msg.id || `${msg.time || ''}-${msg.text.slice(0, 16)}`}
                                     />
-                                </div>
+                                </AssistantMessageText>
                             ) : null;
                         }
 
@@ -456,17 +436,13 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                         return (
                             <div className="w-full flex flex-col">
                                 {partialText ? (
-                                    <div
-                                        onMouseUp={handleMouseUp}
-                                        className="w-full max-w-full overflow-hidden select-text text-[var(--text-primary)] font-[family-name:var(--font-family)] break-words [overflow-wrap:anywhere] min-w-0 transition-all duration-slow mb-sm"
-                                        style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
-                                    >
+                                    <AssistantMessageText onMouseUp={handleMouseUp} className="mb-sm">
                                         <MarkdownRenderer
                                             content={partialText}
                                             allowWorkspaceOpen={true}
                                             messageId={msg.id || `${msg.time || ''}-${partialText.slice(0, 16)}`}
                                         />
-                                    </div>
+                                    </AssistantMessageText>
                                 ) : null}
 
                                 <ChatErrorCard
@@ -489,23 +465,12 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     )}
 
                     {/* 6. Telemetry & Time Footer */}
-                    <div
-                        className="flex items-center justify-between gap-md mt-2.5 pt-1.5 font-[family-name:var(--font-family)] text-[var(--text-muted)] select-none w-full border-t border-[var(--border-color)]/10"
-                        style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14px) * 0.78)', fontFamily: 'var(--font-family)' }}
-                    >
-                        <div className="flex items-center gap-sm flex-wrap min-w-0" style={{ fontSize: 'inherit' }}>
-                            {msg.telemetry && (
-                                <MessageTelemetry tps={msg.telemetry.tps} elapsed={formatSecondsOnly(msg.telemetry.elapsed)}
-                                    ttft={formatSecondsOnly(msg.telemetry.ttft)} tokens={msg.telemetry.tokens} />
-                            )}
-                            {/* Reactions for AI - placed directly side-by-side with tokens, clean and borderless */}
-                            {msg.reactions && msg.reactions.length > 0 && (
-                                <div className="flex items-center gap-xs ml-1.5">{renderReactions()}</div>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-sm ml-auto shrink-0" style={{ fontSize: 'inherit' }}>
-                            {msg.text && !msg.finishReason?.includes('error') && !msg.text.startsWith('Request failed:') && (
+                    <AssistantMessageFooter
+                        telemetry={msg.telemetry ? { tps: msg.telemetry.tps, elapsed: formatSecondsOnly(msg.telemetry.elapsed),
+                            ttft: formatSecondsOnly(msg.telemetry.ttft), tokens: msg.telemetry.tokens } : undefined}
+                        reactions={renderReactions()}
+                        time={formatDisplayTime(msg.time)}
+                        actions={msg.text && !msg.finishReason?.includes('error') && !msg.text.startsWith('Request failed:') ? (
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => {
@@ -532,11 +497,9 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                         <Volume2Icon size={14} isAnimated />
                                     )}
                                 </Button>
-                            )}
-                            <span>{formatDisplayTime(msg.time)}</span>
-                        </div>
-                    </div>
-                </div>
+                            ) : undefined}
+                    />
+                </AssistantMessage>
             )}
         </div>
     );
