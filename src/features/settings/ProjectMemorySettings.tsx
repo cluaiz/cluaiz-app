@@ -28,7 +28,7 @@ function ItemRow({ item, kind, label }: { item: ProjectItem | { name: string; pa
             <Button size="sm" variant="ghost" className="ml-auto" onClick={() => void toggle()}>{text === null ? 'Show' : 'Hide'}</Button>
         </div>
         {description && <p className={muted}>{description}</p>}
-        {text !== null && <div className="rounded-lg border border-[var(--border-color)] p-md text-base"><MarkdownRenderer content={text} /></div>}
+        {text !== null && <div className="rounded-[var(--radius-md)] border border-[var(--border-color)] p-md text-base"><MarkdownRenderer content={text} /></div>}
     </div>;
 }
 

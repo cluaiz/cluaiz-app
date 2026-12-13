@@ -82,11 +82,11 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
     const hfRepo = model.huggingface_repo;
 
     return (
-        <div className="w-full mt-sm p-3.5 bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] rounded-lg space-y-2.5 transition-all">
+        <div className="w-full mt-sm p-3.5 bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] rounded-[var(--radius-lg)] space-y-2.5 transition-all">
             {/* Top row: Format badge, model ID, HuggingFace icon, and Inspect Files & Header Button */}
             <div className="flex items-center justify-between pb-sm border-b border-[var(--border-color)]/50">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-2xs font-mono font-bold uppercase tracking-wider px-sm py-0.5 rounded-md border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                    <span className="text-2xs font-mono font-bold uppercase tracking-wider px-sm py-0.5 rounded-[var(--radius-md)] border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                         {format}
                     </span>
                     <span className="text-sm font-bold text-[var(--text-primary)]">
@@ -114,7 +114,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
                                 e.stopPropagation();
                                 void handleLoadModel();
                             }}
-                            className="flex items-center gap-1.5 px-md py-xs bg-[var(--status-success)]/10 hover:bg-[var(--status-success)]/20 border border-[var(--status-success)]/30 rounded-lg text-sm font-semibold text-[var(--status-success)] transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed"
+                            className="flex items-center gap-1.5 px-md py-xs bg-[var(--status-success)]/10 hover:bg-[var(--status-success)]/20 border border-[var(--status-success)]/30 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--status-success)] transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed"
                         >
                             {loadingModel ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />}
                             <span>{loadingModel ? (loadPercent !== undefined ? `Loading ${loadPercent}%` : 'Loading…') : 'Load Model'}</span>
@@ -126,7 +126,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
                             e.stopPropagation();
                             onInspect();
                         }}
-                        className="flex items-center gap-1.5 px-md py-xs bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 border border-[var(--accent-color)]/30 rounded-lg text-sm font-semibold text-[var(--accent-color)] transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 shrink-0"
+                        className="flex items-center gap-1.5 px-md py-xs bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 border border-[var(--accent-color)]/30 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--accent-color)] transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 shrink-0"
                     >
                         <span>🔍 Inspect Files & Header</span>
                     </Button>
@@ -145,19 +145,19 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
 
             {/* 4-Column Metrics Grid */}
             <div className="grid grid-cols-4 gap-sm text-left">
-                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-lg">
+                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-[var(--radius-lg)]">
                     <div className="text-2xs text-[var(--text-muted)] font-medium">Parameters</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] font-mono truncate">{params}</div>
                 </div>
-                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-lg">
+                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-[var(--radius-lg)]">
                     <div className="text-2xs text-[var(--text-muted)] font-medium">Bit Precision</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] font-mono truncate">{bitDepth}</div>
                 </div>
-                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-lg">
+                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-[var(--radius-lg)]">
                     <div className="text-2xs text-[var(--text-muted)] font-medium">{contextLabel}</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] font-mono truncate">{context}</div>
                 </div>
-                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-lg">
+                <div className="bg-[var(--bg-primary)]/40 border border-[var(--border-color)]/40 p-sm rounded-[var(--radius-lg)]">
                     <div className="text-2xs text-[var(--text-muted)] font-medium">Quantization</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] font-mono truncate">{quant}</div>
                 </div>
@@ -170,7 +170,7 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
                     {tasks.map((task) => (
                         <span
                             key={task}
-                            className="text-2xs font-mono px-sm py-0.5 bg-[var(--bg-tertiary)]/70 text-[var(--text-secondary)] border border-[var(--border-color)]/60 rounded-md"
+                            className="text-2xs font-mono px-sm py-0.5 bg-[var(--bg-tertiary)]/70 text-[var(--text-secondary)] border border-[var(--border-color)]/60 rounded-[var(--radius-md)]"
                         >
                             {task}
                         </span>

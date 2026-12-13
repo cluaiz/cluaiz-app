@@ -52,7 +52,7 @@ function StoreChoice({ item, onClick }: { item: Choice; onClick: () => void }) {
     const { ref, triggerProps } = useIconHover();
     return <Button type="button" variant="outline" {...triggerProps} onClick={onClick}
         className="!h-auto min-h-24 !items-start !justify-start !gap-md !whitespace-normal !p-md text-left">
-        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--bg-tertiary)] text-[var(--accent-color)]">
+        <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] text-[var(--accent-color)]">
             <item.icon ref={ref} size={17} />
         </span>
         <span className="min-w-0">
@@ -134,7 +134,7 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
                 {field('Access key ID', accessKey, setAccessKey, { secret: true })}
                 {field('Secret access key', secret, setSecret, { secret: true })}
             </div>}
-            {error && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-md text-base">{error}</p>}
+            {error && <p role="alert" className="rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md text-base">{error}</p>}
         </fieldset>
         <div className="ui-dialog-footer flex-wrap">
             <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button>

@@ -239,7 +239,7 @@ export function ToolsSettings({
             {!hideToolbar && <ToolMatchTester />}
             {/* Unified Responsive Toolbar: Tabs + Search + Actions (hidden when embedded in catalogue) */}
             {!hideToolbar && (
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-md p-1.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/70 rounded-xl shadow-[var(--shadow-sm)]">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-md p-1.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/70 rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)]">
                     {/* Left: Category Filter Tabs */}
                     <div className="flex items-center gap-sm min-w-0 shrink-0">
                         <Tabs variant="segment" size="sm" aria-label="Tool kind" value={filter} onChange={setInternalFilter} items={[
@@ -292,7 +292,7 @@ export function ToolsSettings({
                     Scanning installed tools & skills...
                 </div>
             ) : filteredTools.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-12 border border-dashed border-[var(--border-color)] rounded-xl gap-md text-center">
+                <div className="flex flex-col items-center justify-center p-12 border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)] gap-md text-center">
                     <span className="text-base font-semibold text-[var(--text-secondary)]">
                         {searchQuery.trim()
                             ? `No tools found matching "${searchQuery}".`
@@ -304,7 +304,7 @@ export function ToolsSettings({
                         <Button variant="bare"
                             type="button"
                             onClick={onBrowseClick}
-                            className="inline-flex items-center gap-sm px-lg py-sm bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-lg text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                            className="inline-flex items-center gap-sm px-lg py-sm bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-[var(--radius-md)] text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
                         >
                             <ExternalLink size={13} /> Browse Packages
                         </Button>
@@ -313,7 +313,7 @@ export function ToolsSettings({
                             href="https://github.com"
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-sm px-lg py-sm bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-lg text-sm font-bold hover:opacity-90 transition-opacity"
+                            className="inline-flex items-center gap-sm px-lg py-sm bg-[var(--accent-color)] text-[var(--bg-primary)] rounded-[var(--radius-md)] text-sm font-bold hover:opacity-90 transition-opacity"
                         >
                             <ExternalLink size={13} /> Discover on Hub
                         </a>
@@ -342,11 +342,11 @@ export function ToolsSettings({
                                 <div key={tool.id} className="space-y-1.5">
                                 <div
                                     onClick={() => setSelectedTool(tool)}
-                                    className="p-lg bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)]/80 border border-[var(--border-color)] hover:border-[var(--accent-color)]/30 rounded-xl transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-lg group"
+                                    className="p-lg bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)]/80 border border-[var(--border-color)] hover:border-[var(--accent-color)]/30 rounded-[var(--radius-md)] transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-lg group"
                                 >
                                     {/* Left: Icon + Metadata */}
                                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                                        <div className="w-10 h-10 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 group-hover:border-[var(--accent-color)]/40 transition-colors overflow-hidden p-1.5">
+                                        <div className="w-10 h-10 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 group-hover:border-[var(--accent-color)]/40 transition-colors overflow-hidden p-1.5">
                                             {tool.icon_svg ? (
                                                 <img 
                                                     src={`data:image/svg+xml;utf8,${encodeURIComponent(tool.icon_svg)}`}
@@ -421,14 +421,14 @@ export function ToolsSettings({
 
                                         {/* Execution Mode (Auto vs Manual) */}
                                         <div 
-                                            className="flex items-center p-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg"
+                                            className="flex items-center p-0.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-[var(--radius-lg)]"
                                             title="Auto: AI executes autonomously on trigger. Manual: Requires explicit command."
                                         >
                                             <Button variant="bare"
                                                 type="button"
                                                 disabled={isExecPending}
                                                 onClick={(e) => handleUpdateToolExecutionMode(tool, 'auto', e)}
-                                                className={`flex items-center gap-xs px-2.5 py-xs rounded-lg text-2xs font-bold transition-all cursor-pointer disabled:opacity-disabled ${
+                                                className={`flex items-center gap-xs px-2.5 py-xs rounded-[var(--radius-md)] text-2xs font-bold transition-all cursor-pointer disabled:opacity-disabled ${
                                                     isAuto
                                                         ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                                                         : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -444,7 +444,7 @@ export function ToolsSettings({
                                                 type="button"
                                                 disabled={isExecPending}
                                                 onClick={(e) => handleUpdateToolExecutionMode(tool, 'manual', e)}
-                                                className={`flex items-center gap-xs px-2.5 py-xs rounded-lg text-2xs font-bold transition-all cursor-pointer disabled:opacity-disabled ${
+                                                className={`flex items-center gap-xs px-2.5 py-xs rounded-[var(--radius-md)] text-2xs font-bold transition-all cursor-pointer disabled:opacity-disabled ${
                                                     !isAuto
                                                         ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                                                         : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -492,7 +492,7 @@ export function ToolsSettings({
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => setVisibleCount(prev => prev + PAGE_SIZE)}
-                                className="px-5 py-sm rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-sm font-bold text-[var(--text-primary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer flex items-center gap-sm shadow-[var(--shadow-sm)]"
+                                className="px-5 py-sm rounded-[var(--radius-md)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] text-sm font-bold text-[var(--text-primary)] hover:border-[var(--accent-color)]/40 transition-all cursor-pointer flex items-center gap-sm shadow-[var(--shadow-sm)]"
                             >
                                 Load 20 More ({filteredTools.length - visibleCount} remaining)
                             </Button>
@@ -516,7 +516,7 @@ export function ToolsSettings({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 16, scale: 0.95 }}
                         transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                        className="fixed bottom-6 right-6 z-dropdown flex items-center gap-2.5 px-lg py-md bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--status-success)]/30 text-[var(--status-success)] rounded-xl shadow-[var(--shadow-overlay)] text-sm font-semibold pointer-events-none"
+                        className="fixed bottom-6 right-6 z-dropdown flex items-center gap-2.5 px-lg py-md bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--status-success)]/30 text-[var(--status-success)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] text-sm font-semibold pointer-events-none"
                     >
                         <CheckCircle2 size={16} className="text-[var(--status-success)] shrink-0" />
                         <span>{cacheMessage}</span>

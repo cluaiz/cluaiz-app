@@ -73,7 +73,7 @@ function PromptRow({ prompt, onSaved }: { prompt: EnginePrompt; onSaved: (prompt
             {prompt.variables.map(name => <Badge key={name} variant="outline">{`{{${name}}}`}</Badge>)}
         </div>
         <p className="text-sm text-[var(--text-secondary)]">{prompt.description}</p>
-        {FORMAT_CRITICAL[prompt.id] && <p className="flex items-start gap-1.5 rounded-lg border border-[var(--status-warning)]/30 bg-[var(--status-warning)]/10 px-2.5 py-1.5 text-sm text-[var(--text-primary)]">
+        {FORMAT_CRITICAL[prompt.id] && <p className="flex items-start gap-1.5 rounded-[var(--radius-lg)] border border-[var(--status-warning)]/30 bg-[var(--status-warning)]/10 px-2.5 py-1.5 text-sm text-[var(--text-primary)]">
             <TriangleAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--status-warning)]" />{FORMAT_CRITICAL[prompt.id]}
         </p>}
         <CodeEditor value={draft} onChange={setDraft} language="markdown" height={140} showToolbar={false} />
@@ -91,7 +91,7 @@ function PromptRow({ prompt, onSaved }: { prompt: EnginePrompt; onSaved: (prompt
             </Button>
         </div>
         {history && (history.length ? <ul className="space-y-sm">
-            {history.map((version, index) => <li key={index} className="rounded-lg border border-[var(--border-color)] p-sm text-sm space-y-xs">
+            {history.map((version, index) => <li key={index} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] p-sm text-sm space-y-xs">
                 <div className="flex items-center justify-between gap-sm text-[var(--text-muted)]">
                     <span>Replaced {shown(version.replaced_at)}</span>
                     <Button size="sm" variant="ghost" onClick={() => setDraft(version.text)}>Use this text</Button>

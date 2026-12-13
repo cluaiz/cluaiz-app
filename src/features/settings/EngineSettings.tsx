@@ -78,12 +78,12 @@ export function EngineSettings() {
     if (fetchStatus === 'error' || !permissions || !booster) {
         return (
             <div className="flex h-full items-center justify-center">
-                <div className="bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 text-[var(--status-error)] p-xl rounded-lg max-w-md text-center space-y-lg">
+                <div className="bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 text-[var(--status-error)] p-xl rounded-[var(--radius-lg)] max-w-md text-center space-y-lg">
                     <h3 className="text-xl font-bold text-[var(--status-error)]">Engine Disconnected</h3>
                     <p className="text-base opacity-80">
                         Could not load engine settings. Ensure the cluaiz Engine background daemon is running or click retry.
                     </p>
-                    <Button variant="bare" onClick={initEngineSettings} className="px-lg py-sm bg-[var(--status-error)]/20 hover:bg-[var(--status-error)]/30 rounded-lg text-base font-medium transition-colors cursor-pointer">
+                    <Button variant="bare" onClick={initEngineSettings} className="px-lg py-sm bg-[var(--status-error)]/20 hover:bg-[var(--status-error)]/30 rounded-[var(--radius-md)] text-base font-medium transition-colors cursor-pointer">
                         Retry Connection
                     </Button>
                 </div>
@@ -214,11 +214,11 @@ export function EngineSettings() {
     return (
         <div className="space-y-xl select-none pb-12 font-sans">
             {/* ── Sub-tabs Header: Models & Paths vs LLM Optimization ── */}
-            <div className="flex gap-sm p-xs bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg w-fit">
+            <div className="flex gap-sm p-xs bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] w-fit">
                 <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('models')}
-                    className={`px-lg py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
+                    className={`px-lg py-1.5 rounded-[var(--radius-md)] text-sm font-bold transition-all cursor-pointer ${
                         activeSubTab === 'models'
                             ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -229,7 +229,7 @@ export function EngineSettings() {
                 <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('optimization')}
-                    className={`px-lg py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
+                    className={`px-lg py-1.5 rounded-[var(--radius-md)] text-sm font-bold transition-all cursor-pointer ${
                         activeSubTab === 'optimization'
                             ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -423,7 +423,7 @@ export function EngineSettings() {
             {activeSubTab === 'optimization' && (
                 <div className="space-y-xl">
                     {/* Hardware Health Status Banner */}
-                    <div className={`${hc.bg} border ${hc.border} rounded-lg p-lg`}>
+                    <div className={`${hc.bg} border ${hc.border} rounded-[var(--radius-lg)] p-lg`}>
                         <div className="flex items-center gap-md mb-xs">
                             <div className={`w-2.5 h-2.5 rounded-full ${hc.dot} ${overallHealth !== 'green' ? 'animate-pulse' : ''}`} />
                             <span className={`text-base font-semibold ${hc.text}`}>{hc.label}</span>
@@ -444,7 +444,7 @@ export function EngineSettings() {
                                 <Button variant="bare"
                                     onClick={resetBooster}
                                     disabled={Boolean(pendingKeys['reset_optimization'])}
-                                    className="mt-sm px-md py-xs bg-[var(--status-success)]/20 hover:bg-[var(--status-success)]/30 border border-[var(--status-success)]/30 rounded-lg text-sm font-semibold text-[var(--status-success)] transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-disabled disabled:cursor-not-allowed"
+                                    className="mt-sm px-md py-xs bg-[var(--status-success)]/20 hover:bg-[var(--status-success)]/30 border border-[var(--status-success)]/30 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--status-success)] transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-disabled disabled:cursor-not-allowed"
                                 >
                                     {Boolean(pendingKeys['reset_optimization']) && <Loader2 size={12} className="animate-spin" />}
                                     Reset to Defaults
@@ -469,7 +469,7 @@ export function EngineSettings() {
                                     {Boolean(pendingKeys['custom_vram_buffer_gb']) && (
                                         <Loader2 size={14} className="animate-spin text-[var(--accent-color)]" />
                                     )}
-                                    <span className="font-mono text-sm font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2.5 py-xs rounded-md border border-[var(--accent-color)]/20">
+                                    <span className="font-mono text-sm font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2.5 py-xs rounded-[var(--radius-md)] border border-[var(--accent-color)]/20">
                                         {booster.custom_vram_buffer_gb !== null && booster.custom_vram_buffer_gb !== undefined
                                             ? `${booster.custom_vram_buffer_gb.toFixed(1)} GB`
                                             : 'Auto (% Dynamic)'}
@@ -516,7 +516,7 @@ export function EngineSettings() {
                                     {Boolean(pendingKeys['custom_ram_buffer_gb']) && (
                                         <Loader2 size={14} className="animate-spin text-purple-400" />
                                     )}
-                                    <span className="font-mono text-sm font-bold text-purple-400 bg-purple-500/10 px-2.5 py-xs rounded-md border border-purple-500/20">
+                                    <span className="font-mono text-sm font-bold text-purple-400 bg-purple-500/10 px-2.5 py-xs rounded-[var(--radius-md)] border border-purple-500/20">
                                         {booster.custom_ram_buffer_gb !== null && booster.custom_ram_buffer_gb !== undefined
                                             ? `${booster.custom_ram_buffer_gb.toFixed(1)} GB`
                                             : 'Auto (% Dynamic)'}

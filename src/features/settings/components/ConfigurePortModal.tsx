@@ -164,7 +164,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                     {/* Status message */}
                     {statusMessage && (
                         <div
-                            className={`mt-md p-2.5 rounded-lg text-sm flex items-center gap-sm ${
+                            className={`mt-md p-2.5 rounded-[var(--radius-lg)] text-sm flex items-center gap-sm ${
                                 testStatus === 'success'
                                     ? 'bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)]'
                                     : testStatus === 'failed'

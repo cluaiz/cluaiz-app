@@ -153,7 +153,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Engine architecture, CLI, CEP protocol, and runtime configuration guides."
                                 onClick={() => window.open('https://cluaiz.com/docs/cluaiz', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>cluaiz.com/docs/cluaiz</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -165,7 +165,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Desktop and web application guides, workspaces, and usage reference."
                                 onClick={() => window.open('https://cluaiz.com/docs/cluaiz-app', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>cluaiz.com/docs/cluaiz-app</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -179,7 +179,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Submit product feedback, feature requests, or bug reports on the website."
                                 onClick={() => window.open('https://cluaiz.com/feedback', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>cluaiz.com/feedback</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -191,7 +191,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Report technical issues, track open bugs, and get engineering support on GitHub."
                                 onClick={() => window.open('https://github.com/cluaiz/cluaiz/issues', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>github.com/cluaiz/cluaiz/issues</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -203,7 +203,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Support Cluaiz development and open-source work on GitHub Sponsors."
                                 onClick={() => window.open('https://github.com/sponsors/Cluaiz-ai', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 text-sm font-bold">
+                                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 text-sm font-bold">
                                     <Heart size={12} className="fill-current" />
                                     <span>Sponsor</span>
                                     <ExternalLink size={12} />
@@ -216,7 +216,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                 description="Join the Cluaiz Discord server for live community support and discussions."
                                 onClick={() => window.open('https://discord.gg/CYU6X9f7vd', '_blank', 'noopener,noreferrer')}
                             >
-                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
+                                <span className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] text-sm font-mono font-semibold group-hover:border-[var(--accent-color)]/40 transition-colors">
                                     <span>discord.gg/CYU6X9f7vd</span>
                                     <ExternalLink size={12} className="text-[var(--text-muted)]" />
                                 </span>
@@ -268,7 +268,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         {/* Floating: the body panel starts 8px down (my-sm), so this header is 8px taller (h-16) and both header lines meet at 64px with no gap above it */}
                         <div className={`${floating && !islands ? 'h-16' : 'h-14'} px-xl max-lg:px-lg shrink-0 border-b border-[var(--border-color)] flex items-center gap-sm`}>
                             <div className="flex items-center gap-md min-w-0 flex-1">
-                                <div className="w-7 h-7 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shrink-0 shadow-[var(--shadow-sm)]">
+                                <div className="w-7 h-7 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shrink-0 shadow-[var(--shadow-sm)]">
                                     <Settings size={15} />
                                 </div>
                                 <div className="flex flex-col min-w-0">
@@ -279,7 +279,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                             {/* Phone: the rail is covered, so the menu has its own Close */}
                             {phone && (
                                 <Button variant="bare" type="button" onClick={onClose} aria-label="Close settings"
-                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
+                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-secondary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
                                     <X size={18} />
                                 </Button>
                             )}
@@ -308,7 +308,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         <div className="h-14 px-2xl max-lg:px-5 max-sm:px-sm border-b border-[var(--border-color)] flex items-center gap-xs shrink-0 select-none">
                             {phone && (
                                 <Button variant="bare" type="button" onClick={() => setPhonePane('menu')} aria-label="Back to Settings"
-                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
+                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
                                     <ArrowLeft size={18} />
                                 </Button>
                             )}

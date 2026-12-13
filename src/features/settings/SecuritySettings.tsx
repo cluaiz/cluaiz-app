@@ -165,9 +165,9 @@ export function SecuritySettings() {
             )}
 
             {/* 0. Agent Security Mode (HITL) */}
-            <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-xl p-xl space-y-lg">
+            <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-[var(--radius-lg)] p-xl space-y-lg">
                 <div className="flex items-center gap-md">
-                    <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center font-bold">
+                    <div className="w-10 h-10 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center font-bold">
                         <Shield size={20} />
                     </div>
                     <div>
@@ -193,7 +193,7 @@ export function SecuritySettings() {
                                 type="button"
                                 disabled={isAnyModePending || !isEngineOnline}
                                 onClick={() => handleSelectSecurityMode(item.id)}
-                                className={`p-lg rounded-lg border text-left flex flex-col justify-start gap-sm min-w-0 transition-all cursor-pointer disabled:opacity-disabled ${
+                                className={`p-lg rounded-[var(--radius-md)] border text-left flex flex-col justify-start gap-sm min-w-0 transition-all cursor-pointer disabled:opacity-disabled ${
                                     isSelected
                                         ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                         : 'bg-[var(--bg-primary)]/40 border-[var(--border-color)] hover:border-[var(--accent-color)]/40'
@@ -201,7 +201,7 @@ export function SecuritySettings() {
                             >
                                 <div className="flex items-center justify-between gap-sm w-full min-w-0">
                                     <span className={`text-sm font-bold flex items-center gap-sm min-w-0 ${isSelected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>
-                                        <span className={`w-7 h-7 shrink-0 rounded-lg flex items-center justify-center ${isSelected ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'}`}>
+                                        <span className={`w-7 h-7 shrink-0 rounded-[var(--radius-lg)] flex items-center justify-center ${isSelected ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'}`}>
                                             <ModeIcon size={15} />
                                         </span>
                                         <span className="truncate">{item.title}</span>
@@ -281,7 +281,7 @@ export function SecuritySettings() {
                                 <Button variant="bare"
                                     onClick={handleGenerateKey}
                                     disabled={isMaxKeysReached || Boolean(pendingKeys['generate_token']) || !isEngineOnline}
-                                    className="px-md py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-sm font-semibold text-[var(--text-primary)] flex items-center gap-sm transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed"
+                                    className="px-md py-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-sm font-semibold text-[var(--text-primary)] flex items-center gap-sm transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed"
                                     title={isMaxKeysReached ? `Maximum limit of ${MAX_API_KEYS} keys reached` : undefined}
                                 >
                                     {Boolean(pendingKeys['generate_token']) ? (
@@ -309,7 +309,7 @@ export function SecuritySettings() {
                                             return (
                                                 <div
                                                     key={token}
-                                                    className="flex items-center justify-between px-lg py-md bg-[var(--bg-primary)]/70 border border-[var(--border-color)] rounded-lg transition-all hover:border-[var(--accent-color)]/30 group"
+                                                    className="flex items-center justify-between px-lg py-md bg-[var(--bg-primary)]/70 border border-[var(--border-color)] rounded-[var(--radius-lg)] transition-all hover:border-[var(--accent-color)]/30 group"
                                                 >
                                                     <span className="font-mono text-sm text-[var(--text-primary)] tracking-wide select-all">
                                                         {isVisible ? token : masked}
@@ -317,14 +317,14 @@ export function SecuritySettings() {
                                                     <div className="flex items-center gap-1.5">
                                                         <Button variant="bare"
                                                             onClick={() => toggleTokenVisibility(token)}
-                                                            className="p-1.5 rounded-lg hover:bg-[var(--text-primary)]/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                                                            className="p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--text-primary)]/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                                             title={isVisible ? "Hide Token" : "Show Token"}
                                                         >
                                                             {isVisible ? <EyeOff size={14} /> : <Eye size={14} />}
                                                         </Button>
                                                         <Button variant="bare"
                                                             onClick={() => handleCopyToken(token)}
-                                                            className="p-1.5 rounded-lg hover:bg-[var(--text-primary)]/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                                                            className="p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--text-primary)]/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                                             title="Copy Token"
                                                         >
                                                             {copiedToken === token ? (
@@ -336,7 +336,7 @@ export function SecuritySettings() {
                                                         <Button variant="bare"
                                                             onClick={() => handleRevokeKey(token)}
                                                             disabled={Boolean(pendingKeys[`revoke_token_${token}`]) || !isEngineOnline}
-                                                            className="p-1.5 rounded-lg hover:bg-[var(--status-error)]/10 text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer disabled:opacity-disabled"
+                                                            className="p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--status-error)]/10 text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer disabled:opacity-disabled"
                                                             title="Revoke Token"
                                                         >
                                                             {Boolean(pendingKeys[`revoke_token_${token}`]) ? (

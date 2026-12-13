@@ -81,11 +81,11 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
     }, [available, labels, query]);
 
     return (
-        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-lg space-y-md transition-all">
+        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-[var(--radius-lg)] space-y-md transition-all">
             {/* Header info */}
             <div className="flex items-center justify-between gap-lg">
                 <div className="flex items-center gap-sm">
-                    <div className="p-1.5 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)]">
+                    <div className="p-1.5 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 text-[var(--accent-color)]">
                         <Languages size={15} />
                     </div>
                     <div>
@@ -118,7 +118,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                     {chosen.map((code) => (
                         <span
                             key={code}
-                            className="inline-flex items-center gap-xs px-2.5 py-xs rounded-lg text-sm font-medium bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 transition-all"
+                            className="inline-flex items-center gap-xs px-2.5 py-xs rounded-[var(--radius-lg)] text-sm font-medium bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 transition-all"
                         >
                             <span>{labels.get(code) || code}</span>
                             <Button variant="bare"
@@ -155,7 +155,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                                     key={code}
                                     type="button"
                                     onClick={() => toggle(code)}
-                                    className={`px-sm py-xs rounded-md text-xs font-medium transition-all flex items-center gap-xs cursor-pointer border ${
+                                    className={`px-sm py-xs rounded-[var(--radius-md)] text-xs font-medium transition-all flex items-center gap-xs cursor-pointer border ${
                                         isSelected
                                             ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                             : 'bg-[var(--bg-primary)]/70 text-[var(--text-secondary)] border-[var(--border-color)] hover:border-[var(--accent-color)]/50 hover:bg-[var(--bg-tertiary)]'
@@ -176,7 +176,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
             )}
 
             {error && (
-                <div className="text-sm text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 rounded-lg p-sm">
+                <div className="text-sm text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 rounded-[var(--radius-lg)] p-sm">
                     ⚠️ {error}
                 </div>
             )}

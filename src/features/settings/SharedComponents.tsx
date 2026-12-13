@@ -15,7 +15,7 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
 export const SettingSection = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <div className="space-y-md">
         <h3 className="text-2xs font-black text-[var(--text-muted)] uppercase tracking-[0.3em] ml-lg max-sm:ml-sm">{title}</h3>
-        <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-xl overflow-hidden">
+        <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden">
             {children}
         </div>
     </div>
@@ -90,7 +90,7 @@ export const SettingItem = ({
         >
             <div className={cn("flex items-center gap-lg max-sm:gap-md min-w-0", wide ? "max-sm:basis-full" : "max-sm:flex-1")}>
                 {Icon && (
-                    <div className={cn("w-10 h-10 shrink-0 rounded-lg flex items-center justify-center transition-colors", active ? "bg-[var(--accent-color)]/10 text-[var(--accent-color)]" : "bg-[var(--bg-primary)]/40 text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]")}>
+                    <div className={cn("w-10 h-10 shrink-0 rounded-[var(--radius-lg)] flex items-center justify-center transition-colors", active ? "bg-[var(--accent-color)]/10 text-[var(--accent-color)]" : "bg-[var(--bg-primary)]/40 text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]")}>
                         <Icon size={20} />
                     </div>
                 )}
@@ -163,14 +163,14 @@ export const ThemeCard = ({
     <div 
         onClick={onClick}
         className={cn(
-            "flex-1 p-5 bg-[var(--bg-secondary)]/50 border rounded-lg cursor-pointer transition-all flex flex-col items-center gap-md group relative overflow-hidden select-none",
+            "flex-1 p-5 bg-[var(--bg-secondary)]/50 border rounded-[var(--radius-md)] cursor-pointer transition-all flex flex-col items-center gap-md group relative overflow-hidden select-none",
             active
                 ? "border-[var(--accent-color)] bg-[var(--accent-color)]/10 shadow-[var(--shadow-sm)]"
                 : "border-[var(--border-color)] hover:border-[var(--accent-color)]/40 hover:bg-[var(--bg-secondary)]/70"
         )}
     >
         <div className={cn(
-            "w-10 h-10 rounded-lg flex items-center justify-center transition-colors",
+            "w-10 h-10 rounded-[var(--radius-lg)] flex items-center justify-center transition-colors",
             active
                 ? "bg-[var(--accent-color)]/15 text-[var(--accent-color)]"
                 : "bg-[var(--bg-tertiary)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
@@ -189,7 +189,7 @@ export const ThemeCard = ({
 );
 
 export const InputGroup = ({ label, value }: { label: string, value: string }) => (
-    <div className="flex flex-col gap-sm p-5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-xl focus-within:border-[var(--accent-color)]/30 transition-all">
+    <div className="flex flex-col gap-sm p-5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-[var(--radius-lg)] focus-within:border-[var(--accent-color)]/30 transition-all">
         <label className="text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest">{label}</label>
         <Input
             variant="bare"

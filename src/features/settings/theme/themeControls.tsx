@@ -5,7 +5,7 @@ import { Check } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
 
 /*
- * Building blocks for Settings > Theme only. They follow the theme cards' look (rounded-lg tiles, a
+ * Building blocks for Settings > Theme only. They follow the theme cards' look (rounded-[var(--radius-lg)] tiles, a
  * --text-primary border or fill for the chosen item, small semibold labels), so every part of the page reads
  * as one design. Other settings tabs keep SharedComponents; changing those would change every tab.
  *
@@ -19,7 +19,7 @@ export function cn(...classes: (string | boolean | undefined | null)[]) {
 }
 
 /** Shared frame for small controls on the right of a row (badge, buttons, zoom), so they line up */
-export const CONTROL_FRAME = 'h-8 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]';
+export const CONTROL_FRAME = 'h-8 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)]';
 
 /** Rows inside one section card, split by thin lines */
 export const ThemeRows = ({ children }: { children: React.ReactNode }) => (
@@ -48,7 +48,7 @@ export function ThemeRow({ icon: Icon, title, description, control, children, on
             {/* Phone: the control moves under the text when both do not fit on one line */}
             <div className="flex items-center justify-between gap-lg max-sm:flex-wrap max-sm:gap-y-md">
                 <div className="flex items-center gap-md min-w-0 max-sm:flex-1 max-sm:basis-40">
-                    <div className="w-8 h-8 shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                    <div className="w-8 h-8 shrink-0 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
                         <Icon size={16} />
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -97,7 +97,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
     className?: string;
 }) {
     return (
-        <div role="radiogroup" className={cn('inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]', className)}>
+        <div role="radiogroup" className={cn('inline-flex items-center gap-0.5 p-0.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)]', className)}>
             {options.map(option => {
                 const active = option.value === value;
                 return (
@@ -110,7 +110,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
                         onClick={() => onChange(option.value)}
                         style={option.style}
                         className={cn(
-                            'flex-1 h-7 px-md rounded-md text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
+                            'flex-1 h-7 px-md rounded-[var(--radius-md)] text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
                             active
                                 ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]'
                                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
@@ -162,7 +162,7 @@ export function OptionTile({ label, active, onClick, children }: {
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group/tile flex flex-col gap-sm text-left cursor-pointer">
             <div
                 className={cn(
-                    'relative w-full aspect-[16/9] rounded-lg overflow-hidden bg-[var(--bg-primary)] transition-all',
+                    'relative w-full aspect-[16/9] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--bg-primary)] transition-all',
                     active ? 'border-2 border-[var(--accent-color)]' : 'border border-[var(--border-color)] group-hover/tile:-translate-y-0.5 group-hover/tile:shadow-[var(--shadow-lg)]'
                 )}
             >
@@ -186,8 +186,8 @@ export function PanelPreview({ variant }: { variant: PanelStyle }) {
     const rounded = variant !== 'flat';
     const islands = variant === 'islands';
     const edge = variant === 'bordered'
-        ? 'rounded-lg border border-[color-mix(in_srgb,var(--text-primary)_16%,transparent)]'
-        : 'rounded-lg shadow-[0_1px_4px_rgba(0,0,0,0.25)]';
+        ? 'rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--text-primary)_16%,transparent)]'
+        : 'rounded-[var(--radius-lg)] shadow-[0_1px_4px_rgba(0,0,0,0.25)]';
     return (
         <div className={cn('absolute inset-0 flex', rounded && 'p-1.5 gap-1.5', !islands && rounded && 'bg-[var(--bg-secondary)]')}
             style={islands ? { background: islandsFrame(dark) } : undefined}>
@@ -213,7 +213,7 @@ export function PanelPreview({ variant }: { variant: PanelStyle }) {
  * ThemeProvider writes, so this sample shows exactly what chat answers will use.
  */
 export const CodeSample = () => (
-    <pre className="hljs rounded-lg border border-[var(--border-color)] !bg-[var(--code-bg)] !text-[var(--code-fg)] !px-md !py-sm text-xs leading-relaxed font-mono overflow-hidden select-none">
+    <pre className="hljs rounded-[var(--radius-lg)] border border-[var(--border-color)] !bg-[var(--code-bg)] !text-[var(--code-fg)] !px-md !py-sm text-xs leading-relaxed font-mono overflow-hidden select-none">
         <code>
             <span className="hljs-comment">{'// sample'}</span>{'\n'}
             <span className="hljs-keyword">const</span> <span className="hljs-variable">total</span> = <span className="hljs-title function_">sum</span>(<span className="hljs-number">2</span>, <span className="hljs-number">40</span>);{'\n'}

@@ -180,10 +180,10 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
     };
 
     return (
-        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-lg space-y-3.5 transition-all">
+        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-[var(--radius-lg)] space-y-3.5 transition-all">
             {/* Header info */}
             <div className="flex items-center gap-sm">
-                <div className="p-1.5 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)]">
+                <div className="p-1.5 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 text-[var(--accent-color)]">
                     <Volume2 size={15} />
                 </div>
                 <div>
@@ -250,7 +250,7 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
             )}
 
             {error && (
-                <div className="text-sm text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 rounded-lg p-sm">
+                <div className="text-sm text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 rounded-[var(--radius-lg)] p-sm">
                     ⚠️ {error}
                 </div>
             )}

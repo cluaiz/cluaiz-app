@@ -249,7 +249,7 @@ export function ChatHistorySettings() {
                                     <div
                                         key={record.session_id}
                                         data-testid={`saved-kv-row-${record.session_id}`}
-                                        className="flex items-center justify-between gap-md rounded-lg border border-border/60 bg-background/80 px-md py-sm text-sm"
+                                        className="flex items-center justify-between gap-md rounded-[var(--radius-lg)] border border-border/60 bg-background/80 px-md py-sm text-sm"
                                     >
                                         <div className="min-w-0 flex-1 space-y-0.5">
                                             <div className="flex items-center gap-sm truncate font-medium text-foreground">
@@ -267,7 +267,7 @@ export function ChatHistorySettings() {
                                             data-testid={`saved-kv-delete-${record.session_id}`}
                                             disabled={memoryBusy || Boolean(memoryError)}
                                             onClick={() => deleteSingleCache(record.session_id, record.model, record.bytes)}
-                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-xs text-xs font-medium text-destructive hover:bg-destructive/20 cursor-pointer"
+                                            className="shrink-0 rounded-[var(--radius-md)] border border-destructive/30 bg-destructive/10 px-2.5 py-xs text-xs font-medium text-destructive hover:bg-destructive/20 cursor-pointer"
                                         >
                                             Remove Cache
                                         </Button>

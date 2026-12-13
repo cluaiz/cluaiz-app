@@ -72,7 +72,7 @@ export function AuthTokenModal() {
       ]}>
       <div className="space-y-lg">
         {/* Terminal Command Helper Callout */}
-        <div className="p-md text-sm rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-sm">
+        <div className="p-md text-sm rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-sm">
           <div className="flex items-center gap-sm text-[var(--text-secondary)] font-medium">
             <Terminal className="w-4 h-4 text-[var(--accent-color)]" />
             <span>How to find your token:</span>
@@ -113,7 +113,7 @@ export function AuthTokenModal() {
         </div>
 
         {errorMsg && (
-          <div className="p-2.5 text-sm text-[var(--status-error)] bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 rounded-lg">
+          <div className="p-2.5 text-sm text-[var(--status-error)] bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 rounded-[var(--radius-lg)]">
             {errorMsg}
           </div>
         )}

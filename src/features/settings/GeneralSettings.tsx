@@ -336,7 +336,7 @@ export function GeneralSettings() {
                         variant="bare"
                         onClick={handleCleanStorage}
                         disabled={isCleaning}
-                        className={`px-lg py-sm rounded-lg text-sm font-bold transition-all ${
+                        className={`px-lg py-sm rounded-[var(--radius-lg)] text-sm font-bold transition-all ${
                             cleanSuccess
                                 ? 'bg-[var(--status-success)]/20 text-[var(--status-success)] border border-[var(--status-success)]/30'
                                 : 'bg-[var(--status-error)]/15 hover:bg-[var(--status-error)]/25 text-[var(--status-error)] border border-[var(--status-error)]/20 hover:border-[var(--status-error)]/40'

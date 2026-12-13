@@ -65,7 +65,7 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
             {records && records.length > 0 && (
                 <div className="max-h-80 overflow-y-auto custom-scrollbar space-y-1.5">
                     {records.map(record => (
-                        <div key={record.seq} className="rounded-lg border border-[var(--border-color)]/60 bg-[var(--bg-primary)]/40 px-md py-sm text-sm space-y-xs">
+                        <div key={record.seq} className="rounded-[var(--radius-lg)] border border-[var(--border-color)]/60 bg-[var(--bg-primary)]/40 px-md py-sm text-sm space-y-xs">
                             <div className="flex flex-wrap items-center gap-sm">
                                 <Badge variant={record.outcome === 'ok' ? 'secondary' : 'destructive'}>
                                     {record.action ?? 'load'} · {record.outcome ?? 'ok'}

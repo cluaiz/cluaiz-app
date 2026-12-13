@@ -25,7 +25,7 @@ export function AppUpdateNotice() {
     return <>
         <Tooltip title={`Update available · v${release.version}`} position="right">
             <button type="button" aria-label="View App update" onClick={() => setOpen(true)}
-                className="rounded-lg p-sm text-[var(--accent-color)] hover:bg-[var(--state-hover)]">
+                className="rounded-[var(--radius-md)] p-sm text-[var(--accent-color)] hover:bg-[var(--state-hover)]">
                 <Download className="h-5 w-5" />
             </button>
         </Tooltip>

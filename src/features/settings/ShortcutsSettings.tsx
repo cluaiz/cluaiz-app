@@ -46,7 +46,7 @@ export function ShortcutsSettings() {
                 </Button>
             </div>
 
-            <div className="bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-xl overflow-hidden">
+            <div className="bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden">
                 <div className="divide-y divide-[var(--border-color)]">
                     {shortcuts.map((item) => {
                         const isListening = listeningId === item.id;
@@ -81,7 +81,7 @@ export function ShortcutsSettings() {
                                         }}
                                         onBlur={() => { if (isListening) setListeningId(null); }}
                                         onKeyDown={(event) => recordBinding(item.id, event)}
-                                        className={`px-md py-1.5 rounded-lg border text-sm font-mono font-bold tracking-wide transition-all cursor-pointer shadow-[var(--shadow-sm)] ${
+                                        className={`px-md py-1.5 rounded-[var(--radius-md)] border text-sm font-mono font-bold tracking-wide transition-all cursor-pointer shadow-[var(--shadow-sm)] ${
                                             isListening 
                                                 ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] border-[var(--accent-color)] shadow-[0_0_10px_var(--accent-glow)] animate-pulse' 
                                                 : 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--text-muted)]'

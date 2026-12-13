@@ -94,7 +94,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
         if (isAuthRequired) {
             return (
                 <div className="flex flex-col items-center justify-center min-h-[420px] p-2xl text-center max-w-lg mx-auto select-none">
-                    <div className="w-16 h-16 rounded-xl bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)] flex items-center justify-center mb-5 shadow-[var(--shadow-lg)] shadow-[color:var(--status-warning)]/5">
+                    <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)] flex items-center justify-center mb-5 shadow-[var(--shadow-lg)] shadow-[color:var(--status-warning)]/5">
                         <Key className="w-8 h-8" />
                     </div>
 
@@ -110,7 +110,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                         <Button variant="bare"
                             type="button"
                             onClick={() => usePermissionStore.getState().setAuthModalOpen(true)}
-                            className="flex items-center gap-sm px-lg py-sm rounded-lg text-sm font-semibold ui-btn-primary shadow-[var(--shadow-md)] cursor-pointer"
+                            className="flex items-center gap-sm px-lg py-sm rounded-[var(--radius-md)] text-sm font-semibold ui-btn-primary shadow-[var(--shadow-md)] cursor-pointer"
                         >
                             <Key className="w-4 h-4" />
                             Enter Token
@@ -119,7 +119,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                         <Button variant="bare"
                             type="button"
                             onClick={() => setIsPortModalOpen(true)}
-                            className="flex items-center gap-sm px-lg py-sm rounded-lg text-sm font-semibold ui-btn-secondary cursor-pointer"
+                            className="flex items-center gap-sm px-lg py-sm rounded-[var(--radius-md)] text-sm font-semibold ui-btn-secondary cursor-pointer"
                         >
                             <Network className="w-4 h-4" />
                             Change Port
@@ -129,7 +129,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                             type="button"
                             onClick={handleRetry}
                             disabled={isActionLoading}
-                            className="flex items-center gap-sm px-lg py-sm rounded-lg text-sm font-semibold ui-btn-secondary cursor-pointer"
+                            className="flex items-center gap-sm px-lg py-sm rounded-[var(--radius-md)] text-sm font-semibold ui-btn-secondary cursor-pointer"
                         >
                             <RefreshCw className={`w-4 h-4 ${isActionLoading ? 'animate-spin' : ''}`} />
                             Retry Connection
@@ -146,7 +146,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
 
         return (
             <div className="flex flex-col items-center justify-center min-h-[420px] p-2xl text-center max-w-lg mx-auto select-none">
-                <div className="w-16 h-16 rounded-xl bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)] flex items-center justify-center mb-5 shadow-[var(--shadow-lg)] shadow-[color:var(--status-warning)]/5">
+                <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)] flex items-center justify-center mb-5 shadow-[var(--shadow-lg)] shadow-[color:var(--status-warning)]/5">
                     <ServerOff className="w-8 h-8" />
                 </div>
 
@@ -163,7 +163,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                         type="button"
                         onClick={handleStartEngine}
                         disabled={isActionLoading}
-                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-lg text-sm font-semibold ui-btn-primary shadow-[var(--shadow-md)] cursor-pointer"
+                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-[var(--radius-md)] text-sm font-semibold ui-btn-primary shadow-[var(--shadow-md)] cursor-pointer"
                     >
                         {isActionLoading ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -177,7 +177,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                         type="button"
                         onClick={() => setIsPortModalOpen(true)}
                         disabled={isActionLoading}
-                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-lg text-sm font-semibold ui-btn-secondary cursor-pointer"
+                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-[var(--radius-md)] text-sm font-semibold ui-btn-secondary cursor-pointer"
                     >
                         <Network className="w-4 h-4" />
                         Change Port
@@ -187,7 +187,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                         type="button"
                         onClick={handleRetry}
                         disabled={isActionLoading}
-                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-lg text-sm font-semibold ui-btn-secondary cursor-pointer"
+                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-[var(--radius-md)] text-sm font-semibold ui-btn-secondary cursor-pointer"
                     >
                         <RefreshCw className={`w-4 h-4 ${isActionLoading ? 'animate-spin' : ''}`} />
                         Retry Connection
@@ -196,7 +196,7 @@ export const EngineOfflineGuard: React.FC<EngineOfflineGuardProps> = ({ children
                     <Button variant="bare"
                         type="button"
                         onClick={() => usePermissionStore.getState().setAuthModalOpen(true)}
-                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-lg text-sm font-semibold ui-btn-secondary cursor-pointer"
+                        className="flex items-center justify-center gap-sm px-3.5 py-2.5 rounded-[var(--radius-md)] text-sm font-semibold ui-btn-secondary cursor-pointer"
                         title="Enter API Bearer Token"
                     >
                         <Key className="w-4 h-4" />
