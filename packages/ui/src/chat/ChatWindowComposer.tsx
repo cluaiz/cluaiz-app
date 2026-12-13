@@ -4,6 +4,7 @@ import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
 import { ChatComposerContent } from './ChatComposerContent';
 import { ChatEffortPopover } from './ChatEffortPopover';
 import { ComposerFrame } from './ComposerFrame';
+import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatVoiceButton } from './ChatVoiceButton';
 import type { VoicePillStopReason } from './VoicePill';
 import { InlinePromptInput, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
@@ -24,6 +25,11 @@ export interface ChatWindowComposerProps {
     attachMenu?: React.ReactNode;
     tools?: { skills: ChatToolItem[]; plugins: ChatToolItem[]; mcp: ChatToolItem[] };
     onUpload?(): void;
+    /** Files waiting to be sent, drawn as the App's staging deck above the field. */
+    attachments?: StagedAttachment[];
+    onRemoveAttachment?(id: string): void;
+    onExpandPastedText?(item: StagedAttachment): void;
+    onPreviewAttachment?(asset: AttachmentPreviewAsset): void;
     onOpenSettings?(): void;
     /** The model selector when the window puts it in the composer. */
     modelSelector?: React.ReactNode;
@@ -51,7 +57,7 @@ export interface ChatWindowComposerProps {
  * the owner does not control them.
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
-    mentionItems, showAttach = true, attachMenu, tools, onUpload, onOpenSettings, modelSelector,
+    mentionItems, showAttach = true, attachMenu, tools, onUpload, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
     showApproval = true, approval, onApprovalChange, showEffort = true, effort, onEffortChange,
     showVoice = true, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend = true }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
@@ -75,7 +81,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     }, [attachOpen, effortOpen]);
 
     const send = (value: string) => {
-        if (!value.trim() || streaming || disabled) return;
+        if ((!value.trim() && attachments.length === 0) || streaming || disabled) return;
         onSend?.(value.trim());
         input.current?.clear();
         setText('');
@@ -89,6 +95,8 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
 
     return <ComposerFrame isPrivate={isPrivate} floating={floating} voiceActive={voiceActive}>
         <ChatComposerContent
+            staging={attachments.length > 0 && <AttachmentStagingDeck attachments={attachments} onRemove={onRemoveAttachment}
+                onExpandPastedText={onExpandPastedText} onPreview={onPreviewAttachment} />}
             input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentionItems}
                 onMentionPick={item => toggleSkill(item.name)} onTextChange={setText} onSubmit={send}
                 disabled={disabled} minHeight="22px" maxHeight="160px" />}
@@ -110,7 +118,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
             showSend={showSend}
             streaming={streaming}
-            canSend={Boolean(text.trim())}
+            canSend={Boolean(text.trim()) || attachments.length > 0}
             sendDisabled={disabled}
             onSend={() => send(input.current?.getSerializedContent().text ?? text)}
             onStop={onStop}

@@ -21,7 +21,7 @@ import { audioApi } from '../../../api/engine/audio/audio.api';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, VoiceMode } from '../../../components/ui/VoiceInputControl';
 import { extractBaseName } from '../../../utils/filePath';
-import { AttachmentStagingDeck, StagedAttachment } from './AttachmentStagingDeck';
+import type { StagedAttachment } from '@cluaiz/ui/chat';
 import { EngineReconnectNotice } from './EngineReconnectNotice';
 import { usePendingApprovals } from './ApprovalTabs';
 import { findTextRange, flashTextRange } from '../utils/textRange';

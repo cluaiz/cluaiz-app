@@ -20,7 +20,7 @@ import { ThoughtProcessCard, ToolCallAccordion, SourcesList } from '@cluaiz/ui/c
 import { extractToolSources } from '../utils/toolSources';
 import { PermissionApprovalCard } from './PermissionApprovalCard';
 import { messageApprovals } from '../approvals';
-import { AttachmentStagingDeck, AttachmentCard } from './AttachmentStagingDeck';
+import { AttachmentStagingDeck } from '@cluaiz/ui/chat';
 import { Button } from '@cluaiz/ui/button';
 
 /** The thinking text through the App's MarkdownRenderer, as before the card moved into @cluaiz/ui. */
@@ -313,6 +313,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                         pastedContent: decodedContent
                                     };
                                 })}
+                                onPreview={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
                             />
                         </div>
                     )}

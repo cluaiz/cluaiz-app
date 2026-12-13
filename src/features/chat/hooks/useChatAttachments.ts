@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
 import { extractBaseName } from '../../../utils/filePath';
 import type { InlinePromptInputHandle } from '../../../components/ui/InlinePromptInput';
-import type { StagedAttachment } from '../components/AttachmentStagingDeck';
+import type { StagedAttachment } from '@cluaiz/ui/chat';
 import { BANNED_ARCHIVE_OR_BINARY_REGEX, formatBytes } from '../components/chatInputHelpers';
 import { cloudAccepts, cloudAttachmentKind } from '../utils/cloudAttachments';
 

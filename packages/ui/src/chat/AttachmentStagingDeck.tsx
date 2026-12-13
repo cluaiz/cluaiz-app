@@ -1,10 +1,23 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '@cluaiz/ui/icon';
+import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '../icon';
 import { FileIcon } from 'react-material-icon-theme';
-import { openAttachmentInWorkspace } from '../utils/workspaceAttachmentOpener';
-import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-import type { LibraryAsset } from '../../library/types';
-import { Button } from '@cluaiz/ui/button';
+import { Button } from '../button';
+
+/** What a clicked attachment card hands to the owner's file preview (the App opens its preview modal). */
+export interface AttachmentPreviewAsset {
+    id: string;
+    name: string;
+    size: number;
+    type: string;
+    category: 'media' | 'files';
+    extension: string;
+    previewUrl?: string;
+    content?: string;
+    usages: never[];
+    latestTimestamp: number;
+    /** The card is still in the input (it has a remove button), not in a sent message. */
+    staged: boolean;
+}
 
 export interface StagedAttachment {
     id: string;
@@ -18,10 +31,12 @@ export interface StagedAttachment {
     lineCount?: number;
 }
 
-interface AttachmentStagingDeckProps {
+export interface AttachmentStagingDeckProps {
     attachments: StagedAttachment[];
     onRemove?: (id: string) => void;
     onExpandPastedText?: (attachment: StagedAttachment) => void;
+    /** A card was clicked: open its preview. */
+    onPreview?: (asset: AttachmentPreviewAsset) => void;
 }
 
 function formatBytes(bytes?: number | null) {
@@ -227,7 +242,9 @@ export const AttachmentCard: React.FC<{
     draggable?: boolean;
     onDragStart?: (e: React.DragEvent) => void;
     className?: string;
-}> = ({ item, onRemove, onExpandPastedText, draggable, onDragStart, className = '' }) => {
+    /** The card was clicked: open its preview (the file's text or URL is read here). */
+    onPreview?: (asset: AttachmentPreviewAsset) => void;
+}> = ({ item, onRemove, onExpandPastedText, draggable, onDragStart, className = '', onPreview }) => {
     const isMedia = item.type?.startsWith('image/') || item.type?.startsWith('video/') || /\.(png|jpe?g|webp|gif|svg|bmp|ico|mp4|mov|avi|mkv|webm)$/i.test(item.name);
     return (
         <div
@@ -268,7 +285,7 @@ export const AttachmentCard: React.FC<{
                     } catch { }
                 }
 
-                const assetToPreview: LibraryAsset = {
+                const assetToPreview: AttachmentPreviewAsset = {
                     id: item.id || `att-${item.name}-${Date.now()}`,
                     name: item.name,
                     size: item.size || 0,
@@ -283,7 +300,7 @@ export const AttachmentCard: React.FC<{
                     staged: Boolean(onRemove)
                 };
 
-                useLayoutStore.getState().setPreviewModalAsset(assetToPreview);
+                onPreview?.(assetToPreview);
             }}
             className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-[var(--radius-md)] border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-[var(--shadow-sm)] ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
         >
@@ -349,7 +366,8 @@ export const AttachmentCard: React.FC<{
 export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
     attachments,
     onRemove,
-    onExpandPastedText
+    onExpandPastedText,
+    onPreview
 }) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const [hasOverflow, setHasOverflow] = useState(false);
@@ -443,6 +461,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                             item={item}
                             onRemove={onRemove ? () => onRemove(item.id) : undefined}
                             onExpandPastedText={onExpandPastedText ? () => onExpandPastedText(item) : undefined}
+                            onPreview={onPreview}
                             draggable={Boolean(item.isPastedText)}
                             onDragStart={(e) => {
                                 if (item.isPastedText && item.pastedContent) {
@@ -459,4 +478,3 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
     );
 };
 
-export default AttachmentStagingDeck;

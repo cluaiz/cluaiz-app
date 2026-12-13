@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { serializeStagedAttachments } from '../src/features/chat/utils/attachmentSerializer.ts';
-import type { StagedAttachment } from '../src/features/chat/components/AttachmentStagingDeck.tsx';
+import type { StagedAttachment } from '../packages/ui/src/chat/AttachmentStagingDeck.tsx';
 
 // Only the browser file transport is replaced. Actual Blob bytes and serializer run.
 class BrowserFileReader {

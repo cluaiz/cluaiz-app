@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { toast } from '@cluaiz/ui/feedback';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, type VoiceMode } from '../../../components/ui/VoiceInputControl';
-import { AttachmentStagingDeck, type StagedAttachment } from './AttachmentStagingDeck';
+import { AttachmentStagingDeck, type StagedAttachment } from '@cluaiz/ui/chat';
+import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { EngineReconnectNotice } from './EngineReconnectNotice';
 import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
@@ -90,6 +91,7 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                 attachments={stagedAttachments}
                 onRemove={onRemoveAttachment}
                 onExpandPastedText={onExpandPastedText}
+                onPreview={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
             />
         </>}
         inputAreaProps={{

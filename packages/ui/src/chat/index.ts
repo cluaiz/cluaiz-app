@@ -27,3 +27,4 @@ export * from './ChatWindowComposer';
 export * from './ChatWindow';
 export * from './VoicePill';
 export * from './ChatVoiceButton';
+export * from './AttachmentStagingDeck';

@@ -1,4 +1,4 @@
-import type { StagedAttachment } from '../components/AttachmentStagingDeck';
+import type { StagedAttachment } from '@cluaiz/ui/chat';
 import type { ChatMessagePart } from '../../../api/engine/chat/chat.types';
 import { cloudAttachmentKind } from './cloudAttachments';
 import { getFileExtension } from '../../../utils/filePath';
