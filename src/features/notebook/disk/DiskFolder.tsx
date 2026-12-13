@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
+import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { Dropdown } from '@cluaiz/ui/select';
-import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { toCssPx } from '@cluaiz/ui/utils';
 import {
@@ -253,7 +253,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 default: return a.name.localeCompare(b.name);
             }
         });
-    const categories: MultiLevelCategory[] = [
+    const categories: DropdownFilterCategory[] = [
         { id: 'kind', label: 'Kind', icon: NotebookIcons.Layers, isMultiSelect: true, selectedValue: kinds, options: present.map((k) => ({ value: k, label: k })), onSelect: (v) => toggleFilter('kinds', v) },
         { id: 'size', label: 'File size', icon: NotebookIcons.HardDrive, isMultiSelect: true, selectedValue: sizes, options: SIZES.map((s) => ({ value: s.id, label: s.label })), onSelect: (v) => toggleFilter('sizes', v) },
         { id: 'sort', label: 'Sort by', icon: NotebookIcons.ArrowDownWideNarrow, selectedValue: sort, options: SORTS.map((s) => ({ value: s.id, label: s.label })), onSelect: setSort },
@@ -287,7 +287,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             } : undefined} />
             <div className="ml-auto flex items-center gap-sm">
                 {study && <Button size="sm" onClick={newNote} disabled={busy > 0}>New note</Button>}
-                <MultiLevelDropdown categories={categories} activeCount={kinds.length + sizes.length} onClearAll={clearFilters} iconOnly />
+                <Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={kinds.length + sizes.length} align="end" options={filterEntries(categories, { activeCount: kinds.length + sizes.length, onClearAll: clearFilters })} />
                 <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label="Add" aria-expanded={addOpen} disabled={busy > 0} onClick={() => setAddOpen(!addOpen)}>
                     {busy > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>

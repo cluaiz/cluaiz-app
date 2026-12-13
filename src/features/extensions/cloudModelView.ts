@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { MultiLevelCategory } from '@cluaiz/ui/select';
+import type { DropdownFilterCategory } from '@cluaiz/ui/select';
 import type { CloudModel, CloudModelKind } from '../../api/catalogue/providers';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
@@ -68,7 +68,7 @@ function filterControls(filter: CloudFilter, setFilter: SetFilter, listed?: Set<
     const update = (patch: Partial<CloudFilter>) => setFilter(previous => ({ ...previous, ...patch }));
     const toggleTrait = (trait: string) => setFilter(previous => ({ ...previous,
         traits: previous.traits.includes(trait) ? previous.traits.filter(item => item !== trait) : [...previous.traits, trait] }));
-    const categories: MultiLevelCategory[] = [
+    const categories: DropdownFilterCategory[] = [
         ...(kinds.length ? [{ id: 'kind', label: 'Model Type', icon: Boxes, selectedValue: filter.kind, onSelect: (value: string) => update({ kind: value as CloudModelKind | '' }),
             options: [{ value: '', label: 'All Types' }, ...kinds.map(([value, label]) => ({ value, label }))] }] : []),
         ...(traits.length ? [{ id: 'traits', label: 'Capabilities', icon: Sparkles, isMultiSelect: true, selectedValue: filter.traits, onSelect: toggleTrait,

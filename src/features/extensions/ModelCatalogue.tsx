@@ -7,7 +7,7 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { useCatalogue } from './useCatalogue';
-import { MultiLevelDropdown } from '@cluaiz/ui/select';
+import { Dropdown, filterEntries } from '@cluaiz/ui/select';
 import { CatalogueChips, CatalogueHero, CatalogueImageFilters, CatalogueHeroImage, CatalogueTags, CatalogueToolbar } from './CatalogueUI';
 import {
   catalogueImage, filterModels, cleanModelDescription,
@@ -22,7 +22,7 @@ import { downloadPercent, useModelDownloadStore } from './modelDownloadStore';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { getSystemHardwareProfile, calculateModelHardwareScore, type CachedHardwareProfile } from './hardwareRecommendation';
-import { ArrowLeft } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
 
 const resumeDownload: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeModelDownload>>>>[1] =
   (_target, id, signal, observer) => resumeModelDownload(id, signal, observer);
@@ -440,7 +440,7 @@ export function ModelCatalogue() {
                 <div className="space-y-lg">
                   <CatalogueToolbar query={familyModelQuery} onQuery={setFamilyModelQuery} placeholder={`Search ${family} models...`}
                     sort={familySort} sorts={sortLabels} onSort={setFamilySort}
-                    filter={<MultiLevelDropdown iconOnly activeCount={familyFilter.chips.length} onClearAll={familyFilter.clear} categories={familyFilter.categories} />} />
+                    filter={<Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={familyFilter.chips.length} align="end" options={filterEntries(familyFilter.categories, { activeCount: familyFilter.chips.length, onClearAll: familyFilter.clear })} />} />
                   <CatalogueChips clear={familyFilter.clear} values={familyFilter.chips} />
 
                   {/* Empty Search State */}

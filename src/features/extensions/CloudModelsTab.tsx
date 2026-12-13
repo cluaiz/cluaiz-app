@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { MultiLevelDropdown } from '@cluaiz/ui/select';
+import { Dropdown, filterEntries } from '@cluaiz/ui/select';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { NEW_PROVIDER, useProvidersStore } from '../../store/cloud/useProvidersStore';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
@@ -12,7 +12,7 @@ import { ProviderLogo } from './ProviderLogo';
 import { ListingTabs } from './ModelListingTabs';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { useCloudDirectory } from './useCloudDirectory';
-import { Loader2, Plus, Search } from '../../../packages/sdk/src/icons/animated/named';
+import { Loader2, Plus, Search, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
 
 /**
  * Sidebar of Toolkit → AI Models → Cloud: Browse (supported providers) or Installed (connected ones),
@@ -37,7 +37,7 @@ export function CloudModelsTab() {
                 <Input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search providers…"
                     leftIcon={<Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />} wrapperClassName="w-full" />
             </div>
-            <MultiLevelDropdown categories={filter.categories} activeCount={filter.chips.length} onClearAll={filter.clear} iconOnly />
+            <Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={filter.chips.length} align="end" options={filterEntries(filter.categories, { activeCount: filter.chips.length, onClearAll: filter.clear })} />
         </div>
         <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-xs">
             <DirectoryRow title="Add custom" subtitle="Your own endpoint or API" icon={<Plus className="w-4 h-4 text-[var(--accent-color)]" />}

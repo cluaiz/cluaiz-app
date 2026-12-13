@@ -1,6 +1,6 @@
 import type { PublicModel } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
-import type { MultiLevelCategory } from '@cluaiz/ui/select';
+import type { DropdownFilterCategory } from '@cluaiz/ui/select';
 import { isModelInstalled } from './catalogueView';
 import { KIND_LABELS } from './cloudModelView';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
@@ -30,7 +30,7 @@ export function useFamilyFilter(models: PublicModel[], installed: ModelRegistryE
   const type = toolkitParam('type'), format = toolkitParam('format'), installedOnly = toolkitParam('show') === 'installed';
   const types = Object.keys(TYPE_TASKS).filter(item => models.some(model => modelTypes(model).includes(item)));
   const formats = [...new Set(models.flatMap(formatsOf))].sort();
-  const categories: MultiLevelCategory[] = [
+  const categories: DropdownFilterCategory[] = [
     ...(types.length ? [{ id: 'type', label: 'Model Type', icon: Boxes, selectedValue: type, onSelect: (value: string) => setToolkitParams({ type: value }),
       options: [{ value: '', label: 'All Types' }, ...types.map(value => ({ value, label: TYPE_LABELS[value] }))] }] : []),
     ...(formats.length ? [{ id: 'format', label: 'Format', icon: FileBox, selectedValue: format, onSelect: (value: string) => setToolkitParams({ format: value }),

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { RegistryKind } from '../../api/catalogue/tools';
 import { installTool, resumeToolInstall } from '../../api/engine/tools/lifecycle';
 import type { ToolKind } from '../../api/engine/tools/catalog';
-import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
+import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
 import { CatalogueStickyHeader } from './CatalogueUI';
 import { PackageLogo } from './ToolSidebarDirectory';
 import { ToolPackagePanel } from './ToolPackagePanel';
@@ -11,7 +11,7 @@ import { setToolkitParams } from './toolkitNavigation';
 import { installStep, searchPackages, useToolInventory, useToolPackages, useToolView, type ToolPackage } from './toolPackages';
 import { useCatalogueTask } from './useCatalogueTask';
 import { CatalogueTaskStatus } from './CatalogueTaskStatus';
-import { Boxes } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
 
 const resumeInstall: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeToolInstall>>>>[1] =
   (target, id, signal, observer) => {
@@ -72,7 +72,7 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
     await installation.start(`${target}:${tool.id}`, (signal, observer) => installTool(target, tool.id, signal, observer));
   };
   const page = KINDS[registryKind ?? 'plugin'];
-  const categories: MultiLevelCategory[] = [{
+  const categories: DropdownFilterCategory[] = [{
     id: 'kind', label: 'Package Type', icon: Boxes, selectedValue: kind, onSelect: value => setKind(value),
     options: [{ value: '', label: 'All Types' }, ...(Object.keys(KINDS) as RegistryKind[]).map(value => ({ value, label: KINDS[value].title }))],
   }];
@@ -82,7 +82,7 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
       subtitle={registryKind ? page.subtitle : 'Plugins, MCP servers and skills for your workspace.'}
       searchQuery={query} onSearchChange={setQuery}
       searchPlaceholder={listing === 'installed' ? 'Search installed tools, skills, or triggers…' : 'Search packages…'}
-      filterElement={initialKind ? undefined : <MultiLevelDropdown categories={categories} activeCount={kind ? 1 : 0} onClearAll={() => setKind('')} />} />}
+      filterElement={initialKind ? undefined : <Dropdown trigger="chip" label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={kind ? 1 : 0} align="end" options={filterEntries(categories, { activeCount: kind ? 1 : 0, onClearAll: () => setKind('') })} />} />}
     <div className="mx-auto w-full max-w-7xl p-md sm:p-xl space-y-lg">
       {catalogue.error && !catalogue.reply && <p role="alert" className="text-sm text-[var(--status-error)]">The package list could not be loaded. Check your internet connection.</p>}
       {engineError && <p role="alert" className="text-sm text-[var(--status-error)]">{engineError}</p>}

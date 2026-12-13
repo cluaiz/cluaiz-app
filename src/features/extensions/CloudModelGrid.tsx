@@ -11,13 +11,13 @@ import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 import { useProvidersStore } from '../../store/cloud/useProvidersStore';
 import { CatalogueChips, CatalogueToolbar, SpecList } from './CatalogueUI';
-import { MultiLevelDropdown } from '@cluaiz/ui/select';
+import { Dropdown, filterEntries } from '@cluaiz/ui/select';
 import { ModelCardTrack } from './FamilyModelSliderRow';
 import { ModelCardFrame } from './ModelSliderCard';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { ProviderLogo } from './ProviderLogo';
 import { KIND_LABELS, SORTS, bareModel, capabilities, compareModels, dollars, tokens, useCloudFilter, type CloudSort } from './cloudModelView';
-import { CheckCircle2, Loader2, MessageSquare, Plug, Plus } from '../../../packages/sdk/src/icons/animated/named';
+import { CheckCircle2, Loader2, MessageSquare, Plug, Plus, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
 
 export function modelRecord({ id: _id, context, kind, ...metadata }: CloudModel): ProviderModelRecord {
     return { context, kind: kind === 'unknown' || kind === 'realtime' ? undefined : kind, metadata };
@@ -189,7 +189,7 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
     return <div className="space-y-lg">
         <CatalogueToolbar query={query} onQuery={setQuery} placeholder={`Search ${preset?.name ?? providerId} models...`}
             sort={sort} sorts={SORTS} onSort={setSort}
-            filter={<MultiLevelDropdown categories={filter.categories} activeCount={filter.chips.length} onClearAll={filter.clear} iconOnly />} />
+            filter={<Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={filter.chips.length} align="end" options={filterEntries(filter.categories, { activeCount: filter.chips.length, onClearAll: filter.clear })} />} />
         <CatalogueChips values={filter.chips} clear={filter.clear} />
 
         {shown.length === 0 ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">

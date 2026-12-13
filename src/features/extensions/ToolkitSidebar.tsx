@@ -21,8 +21,8 @@ import { modelCatalogue, type PublicModel } from '../../api/catalogue/models';
 import { catalogueImage, catalogueModelFor } from './catalogueView';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { ListingTabs, PlaceTab } from './ModelListingTabs';
-import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
-import { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive } from '../../../packages/sdk/src/icons/animated/named';
+import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
+import { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
 
 interface NavItem {
   id: ToolkitSectionId;
@@ -186,7 +186,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
 
   const activeFilterCount = (format ? 1 : 0) + (task ? 1 : 0) + providers.length + (sort !== 'popular' ? 1 : 0);
 
-  const categories: MultiLevelCategory[] = [
+  const categories: DropdownFilterCategory[] = [
     {
       id: 'format',
       label: 'Model Format',
@@ -325,12 +325,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                     wrapperClassName="w-full"
                   />
                 </div>
-                <MultiLevelDropdown
-                  categories={categories}
-                  activeCount={activeFilterCount}
-                  onClearAll={clearFilters}
-                  iconOnly
-                />
+                <Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={activeFilterCount} align="end" options={filterEntries(categories, { activeCount: activeFilterCount, onClearAll: clearFilters })} />
               </div>
 
               {/* Families Directory List */}
