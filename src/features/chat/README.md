@@ -203,6 +203,16 @@ dark and light themes.
 
 ## Chat top bar, settings window, approvals and live system
 
+The chat pane is `ChatWindow` from `@cluaiz/ui/chat` (`ChatWorkspace.tsx`), the same component the SDK ships and
+the showcase's Chat window page draws. ChatWindow draws the pane, the header (`ChatWindowHeader`), the
+scroll-to-bottom button (`ChatScrollToBottomButton`), the composer area and the context line
+(`ChatContextMeter`). The App fills it from its stores: `ChatTopBar` passes the menu rows, the model slot and
+Unload to `ChatWindowHeader`; `ChatSearchBar` matches messages and draws `ChatSearchField`; `LiveTelemetryBar`
+passes the context numbers and the App's details popup to `ChatContextMeter`. Three App parts go in through
+slot props because they are tied to App stores and Engine calls: the message list (`messageList`, with
+`MessageBubble`, the audio deck and the scrollbar minimap), the composer (`composer`, `ChatInput`) and the
+selection bar (`bottomBar`). The panels and popovers go in through `overlay`.
+
 The model picker sits in the chat's top bar (`ChatTopBar`, left): `ChatInput` renders the same picker into it
 through a portal, so there is one picker and one state. Extension chats have no top bar and keep it in the
 input.

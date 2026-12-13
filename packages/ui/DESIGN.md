@@ -248,7 +248,14 @@ import { AppFrame, TitleBar, Sidebar, SplitView } from '@cluaiz/ui/layout';
 The chat parts are the ones the App's chat renders, moved out of `src/features/chat/components` so the
 App and the SDK use the same code. Each takes props only; the App keeps the stores and Engine calls.
 
-- `ComposerFrame`: the input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
+- `ChatWindow`: the whole chat window the App renders (`ChatWorkspace.tsx`). Header (`ChatWindowHeader`): model
+  top-left (`modelPlacement` 'header'), or in the composer toolbar ('composer'), or hidden ('none'); Search this chat
+  (`ChatSearchField`) with its filter menu; the "..." menu (`menuItems`); close. Messages (`ChatWindowMessageView`):
+  files, thinking, tool calls, Markdown, sources, speed line, reactions, Read aloud. Composer (`ChatWindowComposer`)
+  and the Context line (`ChatContextMeter`). Every part has a show* prop, on by default; `background` takes any CSS
+  background; `header`, `messageList`, `composer`, `contextMeter`, `bottomBar` replace a part with your own node.
+- `ComposerFrame`: one row (only + and Send) is a pill (--composer-r = 0.75 x --control-h); split eases back to
+  --radius-lg over --motion-normal. The input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
   private chat). Used by `ChatInput.tsx`.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.
 - `MessageTelemetry`: the speed line under an answer (TPS, time, TTFT, tokens).
