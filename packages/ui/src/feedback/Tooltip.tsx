@@ -5,23 +5,43 @@ import { toCssPx } from '../utils/toCssPx';
 import { useZoom } from '../hooks/useZoom';
 import { motionDuration, motionEase } from '../motion';
 
+export type TooltipPosition = 'right' | 'top' | 'bottom' | 'bottom-end' | 'left';
+
 export interface TooltipProps {
     children: React.ReactNode;
+    /** Main text. */
     title: string;
+    /** Second, muted line (for example a shortcut). */
     subtitle?: string;
     disabled?: boolean;
-    position?: 'right' | 'top' | 'bottom' | 'bottom-end' | 'left';
+    /** Preferred side; it flips to the other side when there is no room. Default: top. */
+    position?: TooltipPosition;
+    /** Ms the pointer rests on the trigger before the tooltip shows. Default: 0. */
+    delay?: number;
+    /** Draws the small arrow that points at the trigger. Default: true. */
+    arrow?: boolean;
+    /** Px between the trigger and the tooltip. Default: 8. */
+    offset?: number;
+    /** Class for the trigger wrapper. */
     className?: string;
 }
+
+type Side = 'top' | 'bottom' | 'right' | 'left';
 
 interface CoordsState {
     x: number;
     y: number;
     arrowX: number;
-    actualPosition: 'top' | 'bottom' | 'right';
+    side: Side;
 }
 
-export function Tooltip({ children, title, subtitle, disabled = false, position = 'top', className = '' }: TooltipProps) {
+const PAD = 12;
+
+/**
+ * A hover label with an optional second line, drawn in a portal and kept inside the window. It has the look of
+ * every floating surface (--radius-surface, solid border, --shadow-md) one fill step up (--bg-tertiary).
+ */
+export function Tooltip({ children, title, subtitle, disabled = false, position = 'top', delay = 0, arrow = true, offset = 8, className = '' }: TooltipProps) {
     const [isVisible, setIsVisible] = useState(false);
     // The portal target (document.body) exists only in the browser. Server
     // renders and the first client render skip the portal; it mounts after hydration.
@@ -30,11 +50,12 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
     const zoom = useZoom();
     const triggerRef = useRef<HTMLElement>(null);
     const tooltipRef = useRef<HTMLDivElement>(null);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [coords, setCoords] = useState<CoordsState>({
         x: 0,
         y: 0,
         arrowX: 0,
-        actualPosition: position === 'bottom' || position === 'bottom-end' ? 'bottom' : 'top'
+        side: position === 'bottom' || position === 'bottom-end' ? 'bottom' : position === 'right' ? 'right' : position === 'left' ? 'left' : 'top'
     });
 
     const updateCoords = useCallback(() => {
@@ -45,62 +66,34 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
             top: toCssPx(bounds.top), bottom: toCssPx(bounds.bottom),
             width: toCssPx(bounds.width), height: toCssPx(bounds.height),
         };
-        const viewportWidth = toCssPx(window.innerWidth);
-        const viewportHeight = toCssPx(window.innerHeight);
-        const tooltipEl = tooltipRef.current;
+        const viewW = toCssPx(window.innerWidth);
+        const viewH = toCssPx(window.innerHeight);
+        const tipW = tooltipRef.current ? tooltipRef.current.offsetWidth : 260;
+        const tipH = tooltipRef.current ? tooltipRef.current.offsetHeight : 44;
+        const centerX = rect.left + rect.width / 2;
+        const clampX = (x: number) => Math.max(PAD, Math.min(viewW - tipW - PAD, x));
 
-        const tooltipWidth = tooltipEl ? tooltipEl.offsetWidth : 260;
-        const tooltipHeight = tooltipEl ? tooltipEl.offsetHeight : 44;
-        const padding = 12;
-
-        const triggerCenterX = rect.left + (rect.width / 2);
-
-        // Horizontal and Vertical position with smart space detection & flip
-        let actualPos: 'top' | 'bottom' | 'right' = 'top';
-        let finalLeft = 0;
-        let finalTop = 0;
-        let arrowX = 0;
-
-        if (position === 'right') {
-            actualPos = 'right';
-            finalLeft = rect.right + 10;
-            if (finalLeft + tooltipWidth > viewportWidth - padding) {
-                finalLeft = Math.max(padding, rect.left - tooltipWidth - 10);
-            }
-            finalTop = rect.top + (rect.height / 2) - (tooltipHeight / 2);
-        } else if (position === 'bottom' || position === 'bottom-end') {
-            actualPos = 'bottom';
-            const halfWidth = tooltipWidth / 2;
-            const idealLeft = triggerCenterX - halfWidth;
-            finalLeft = Math.max(padding, Math.min(viewportWidth - tooltipWidth - padding, idealLeft));
-            arrowX = Math.max(14, Math.min(tooltipWidth - 14, triggerCenterX - finalLeft));
-            finalTop = rect.bottom + 8;
+        let side: Side;
+        let left: number;
+        let top: number;
+        if (position === 'right' || position === 'left') {
+            const roomRight = viewW - rect.right - offset - PAD >= tipW;
+            const roomLeft = rect.left - offset - PAD >= tipW;
+            side = position === 'right' ? (roomRight || !roomLeft ? 'right' : 'left') : (roomLeft || !roomRight ? 'left' : 'right');
+            left = side === 'right' ? rect.right + offset : rect.left - tipW - offset;
+            top = rect.top + rect.height / 2 - tipH / 2;
         } else {
-            // 'top' is preferred: check if enough room above
-            const halfWidth = tooltipWidth / 2;
-            const idealLeft = triggerCenterX - halfWidth;
-            finalLeft = Math.max(padding, Math.min(viewportWidth - tooltipWidth - padding, idealLeft));
-            arrowX = Math.max(14, Math.min(tooltipWidth - 14, triggerCenterX - finalLeft));
-            const roomAbove = rect.top;
-            if (roomAbove < tooltipHeight + 16) {
-                actualPos = 'bottom';
-                finalTop = rect.bottom + 8;
-            } else {
-                actualPos = 'top';
-                finalTop = rect.top - tooltipHeight - 8;
-            }
+            const roomAbove = rect.top - offset - PAD >= tipH;
+            const roomBelow = viewH - rect.bottom - offset - PAD >= tipH;
+            side = position === 'top' ? (roomAbove || !roomBelow ? 'top' : 'bottom') : (roomBelow || !roomAbove ? 'bottom' : 'top');
+            left = clampX(position === 'bottom-end' ? rect.right - tipW : centerX - tipW / 2);
+            top = side === 'top' ? rect.top - tipH - offset : rect.bottom + offset;
         }
+        top = Math.max(PAD, Math.min(viewH - tipH - PAD, top));
+        const arrowX = Math.max(PAD, Math.min(tipW - PAD, centerX - left));
 
-        // Clamp vertically
-        finalTop = Math.max(padding, Math.min(viewportHeight - tooltipHeight - padding, finalTop));
-
-        setCoords({
-            x: Math.round(finalLeft),
-            y: Math.round(finalTop),
-            arrowX: Math.round(arrowX),
-            actualPosition: actualPos
-        });
-    }, [position]);
+        setCoords({ x: Math.round(left), y: Math.round(top), arrowX: Math.round(arrowX), side });
+    }, [position, offset]);
 
     useEffect(() => {
         if (isVisible) {
@@ -120,26 +113,39 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
         }
     }, [isVisible, updateCoords, zoom]);
 
+    useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+    const show = () => {
+        if (disabled) return;
+        if (timer.current) clearTimeout(timer.current);
+        if (delay > 0) {
+            timer.current = setTimeout(() => { updateCoords(); setIsVisible(true); }, delay);
+        } else {
+            updateCoords();
+            setIsVisible(true);
+        }
+    };
+    const hide = () => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = null;
+        setIsVisible(false);
+    };
+
     return (
         <span
             ref={triggerRef as any}
             className={`relative inline-flex items-center align-middle cursor-pointer ${className}`}
-            onMouseEnter={() => {
-                if (!disabled) {
-                    updateCoords();
-                    setIsVisible(true);
-                }
-            }}
-            onMouseLeave={() => setIsVisible(false)}
+            onMouseEnter={show}
+            onMouseLeave={hide}
         >
             {children}
 
-            {/* Tooltip Portal */}
             {!disabled && mounted && createPortal(
                 <AnimatePresence>
                     {isVisible && (
                         <motion.div
                             ref={tooltipRef}
+                            role="tooltip"
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
@@ -149,73 +155,26 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
                                 left: coords.x,
                                 top: coords.y,
                                 maxWidth: 'min(420px, calc(100vw / var(--app-zoom, 1) - 24px))',
-                                zIndex: 99999,
+                                zIndex: 'var(--z-tooltip)' as unknown as number,
                                 fontFamily: 'var(--font-family)',
                             }}
-                            className="ui-tooltip z-sticky transition-none"
+                            className="ui-tooltip transition-none"
                         >
-                            <div className="text-[var(--text-primary)] font-semibold text-2xs font-[family-name:var(--font-family)] break-all leading-tight">
+                            <div className="text-[var(--text-primary)] font-semibold text-2xs break-words leading-tight">
                                 {title}
                             </div>
                             {subtitle && (
-                                <div className="text-[var(--text-muted)] text-px-9 font-[family-name:var(--font-family)] mt-0.5 leading-snug">
+                                <div className="text-[var(--text-muted)] text-2xs mt-0.5 leading-snug">
                                     {subtitle}
-                                </div> 
+                                </div>
                             )}
-
-                            {/* Seamless Dynamic Tracking Arrow */}
-                            {coords.actualPosition === 'top' && (
-                                <svg
-                                    width="10"
-                                    height="5"
-                                    viewBox="0 0 10 5"
-                                    style={{ left: coords.arrowX }}
-                                    className="absolute -bottom-[5px] -translate-x-1/2 z-20 pointer-events-none overflow-visible"
-                                >
-                                    <path
-                                        d="M0 0 L5 5 L10 0"
-                                        fill="var(--bg-tertiary)"
-                                        stroke="var(--border-color)"
-                                        strokeWidth="1"
-                                    />
-                                    {/* Seamlessly masks the tooltip's bottom border under the arrow base */}
-                                    <line x1="0.5" y1="0" x2="9.5" y2="0" stroke="var(--bg-tertiary)" strokeWidth="1.5" />
-                                </svg>
-                            )}
-                            {coords.actualPosition === 'bottom' && (
-                                <svg
-                                    width="10"
-                                    height="5"
-                                    viewBox="0 0 10 5"
-                                    style={{ left: coords.arrowX }}
-                                    className="absolute -top-[5px] -translate-x-1/2 z-20 pointer-events-none overflow-visible"
-                                >
-                                    <path
-                                        d="M0 5 L5 0 L10 5"
-                                        fill="var(--bg-tertiary)"
-                                        stroke="var(--border-color)"
-                                        strokeWidth="1"
-                                    />
-                                    {/* Seamlessly masks the tooltip's top border under the arrow base */}
-                                    <line x1="0.5" y1="5" x2="9.5" y2="5" stroke="var(--bg-tertiary)" strokeWidth="1.5" />
-                                </svg>
-                            )}
-                            {coords.actualPosition === 'right' && (
-                                <svg
-                                    width="5"
-                                    height="10"
-                                    viewBox="0 0 5 10"
-                                    className="absolute -left-[5px] top-1/2 -translate-y-1/2 z-20 pointer-events-none overflow-visible"
-                                >
-                                    <path
-                                        d="M5 0 L0 5 L5 10"
-                                        fill="var(--bg-tertiary)"
-                                        stroke="var(--border-color)"
-                                        strokeWidth="1"
-                                    />
-                                    {/* Seamlessly masks the tooltip's left border under the arrow base */}
-                                    <line x1="5" y1="0.5" x2="5" y2="9.5" stroke="var(--bg-tertiary)" strokeWidth="1.5" />
-                                </svg>
+                            {arrow && (
+                                <span
+                                    aria-hidden="true"
+                                    data-side={coords.side}
+                                    className="ui-tooltip-arrow"
+                                    style={coords.side === 'top' || coords.side === 'bottom' ? { left: coords.arrowX } : undefined}
+                                />
                             )}
                         </motion.div>
                     )}
