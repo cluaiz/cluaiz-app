@@ -163,7 +163,7 @@ function CopyBlock({ label, code }: { label: string; code: string }) {
                     {copied ? <><Icons.Check className="mr-xs h-3.5 w-3.5" />Copied</> : <><Icons.Copy className="mr-xs h-3.5 w-3.5" />Copy</>}
                 </Button>
             </div>
-            <pre className="max-h-64 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
+            <pre className="max-h-64 overflow-auto rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
                 <code>{code}</code>
             </pre>
         </div>
@@ -210,7 +210,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                                 key={item.id}
                                 type="button"
                                 onClick={() => pickTemplate(item)}
-                                className={`flex flex-col items-start gap-1.5 rounded-lg border p-3.5 text-left transition-colors cursor-pointer ${
+                                className={`flex flex-col items-start gap-1.5 rounded-[var(--radius-md)] border p-3.5 text-left transition-colors cursor-pointer ${
                                     active
                                         ? 'border-[var(--accent-color)] bg-[var(--bg-tertiary)]'
                                         : 'border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)]'
@@ -243,7 +243,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                             <p className="text-sm font-medium text-[var(--text-secondary)]">Permissions (Capabilities)</p>
                             <div className="space-y-1.5">
                                 {CAPABILITY_OPTIONS.map(cap => (
-                                    <label key={cap.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border-color)] p-2.5 text-sm hover:bg-[var(--state-hover)]">
+                                    <label key={cap.id} className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-md)] border border-[var(--border-color)] p-2.5 text-sm hover:bg-[var(--state-hover)]">
                                         <Checkbox
                                             checked={caps.includes(cap.id)}
                                             onChange={() => toggleCap(cap.id)}

@@ -55,8 +55,8 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
     : 'border-2 border-[var(--border-color)] hover:border-[var(--accent-color)]/60';
 
   const containerClasses = className
-    ? `group relative flex flex-col justify-between gap-md p-md sm:p-5 ${borderClasses} bg-[var(--bg-secondary)] transition-all text-left rounded-lg select-none overflow-hidden cursor-pointer ${className}`
-    : `group relative flex flex-col justify-between gap-md p-md sm:p-5 mx-0.5 sm:mx-xs ${borderClasses} bg-[var(--bg-secondary)] transition-all w-[270px] sm:w-[350px] md:w-[380px] max-w-[calc(100vw-2.5rem)] shrink-0 text-left rounded-lg select-none overflow-hidden cursor-pointer`;
+    ? `group relative flex flex-col justify-between gap-md p-md sm:p-5 ${borderClasses} bg-[var(--bg-secondary)] transition-all text-left rounded-[var(--radius-md)] select-none overflow-hidden cursor-pointer ${className}`
+    : `group relative flex flex-col justify-between gap-md p-md sm:p-5 mx-0.5 sm:mx-xs ${borderClasses} bg-[var(--bg-secondary)] transition-all w-[270px] sm:w-[350px] md:w-[380px] max-w-[calc(100vw-2.5rem)] shrink-0 text-left rounded-[var(--radius-md)] select-none overflow-hidden cursor-pointer`;
 
   return (
     <Card
@@ -82,7 +82,7 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
       <div
         className="flex flex-row items-start sm:items-center gap-2.5 sm:gap-3.5 w-full overflow-hidden group/cardheader"
       >
-        <div className="relative w-11 h-11 sm:w-14 sm:h-14 border-2 border-[var(--border-color)] bg-[var(--bg-tertiary)] overflow-hidden shrink-0 flex items-center justify-center rounded-lg group-hover/cardheader:border-[var(--accent-color)]/60 transition-colors">
+        <div className="relative w-11 h-11 sm:w-14 sm:h-14 border-2 border-[var(--border-color)] bg-[var(--bg-tertiary)] overflow-hidden shrink-0 flex items-center justify-center rounded-[var(--radius-lg)] group-hover/cardheader:border-[var(--accent-color)]/60 transition-colors">
           {logo}
         </div>
 

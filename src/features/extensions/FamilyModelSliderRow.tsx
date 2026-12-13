@@ -55,7 +55,7 @@ export interface FamilyRowHeaderProps {
 export const FamilyRowHeader: React.FC<FamilyRowHeaderProps> = ({ logo, name, count, by, description, tags, onOpen }) => (
   <div
     onClick={onOpen}
-    className="group/family-header flex flex-col sm:flex-row sm:items-center justify-between gap-md sm:gap-lg pb-md border-b border-[var(--border-color)] cursor-pointer hover:bg-[var(--bg-tertiary)]/30 -mx-sm px-sm -mt-xs pt-xs rounded-lg transition-colors"
+    className="group/family-header flex flex-col sm:flex-row sm:items-center justify-between gap-md sm:gap-lg pb-md border-b border-[var(--border-color)] cursor-pointer hover:bg-[var(--bg-tertiary)]/30 -mx-sm px-sm -mt-xs pt-xs rounded-[var(--radius-md)] transition-colors"
     title={`View ${name} details`}
   >
     {/* Left Side: Logo, Name, Publisher, Description, Tags, Count */}
@@ -288,7 +288,7 @@ export const FamilyRow: React.FC<{ borderless?: boolean; header?: FamilyRowHeade
   header,
   children,
 }) => (
-  <div className={`w-full ${borderless ? 'p-0 space-y-lg' : 'rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-md sm:p-5 space-y-md sm:space-y-lg'} text-left`}>
+  <div className={`w-full ${borderless ? 'p-0 space-y-lg' : 'rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)] p-md sm:p-5 space-y-md sm:space-y-lg'} text-left`}>
     {header && <FamilyRowHeader {...header} />}
     {children}
   </div>

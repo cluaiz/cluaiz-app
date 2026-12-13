@@ -49,7 +49,7 @@ export function InstalledFamilies({ installed, models, query }: { installed: Mod
                     selected={!!model && selectedModel?.id === model.id}
                     onClick={() => { if (model) { openFamily(model.family, model); showPage(); } }}
                     action={<Button variant="bare" type="button" onClick={() => void chatWith(entry)} title="Select model and open Chat"
-                        className="flex items-center gap-xs px-sm py-xs rounded-lg text-2xs font-semibold bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)] text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer shrink-0">
+                        className="flex items-center gap-xs px-sm py-xs rounded-[var(--radius-md)] text-2xs font-semibold bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)] text-[var(--text-primary)] border border-[var(--border-color)] transition-colors cursor-pointer shrink-0">
                         <MessageSquare size={11} /> Chat
                     </Button>}>
                     <span className="truncate text-xs leading-tight">{model?.name ?? formatModelTag(entry.id)}</span>

@@ -302,7 +302,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                     <Button variant="bare"
                       type="button"
                       onClick={() => setListing('browse')}
-                      className="px-md py-1.5 rounded-lg text-sm font-semibold bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer"
+                      className="px-md py-1.5 rounded-[var(--radius-md)] text-sm font-semibold bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer"
                     >
                       Browse Catalogue
                     </Button>

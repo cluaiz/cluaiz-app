@@ -45,14 +45,14 @@ export function DirectoryRow({ title, subtitle, icon, tag, count, selected, done
             {...scrollReveal}
             type="button"
             onClick={onClick}
-            className={`w-full flex items-center justify-between p-sm rounded-lg text-left transition-all cursor-pointer group ${
+            className={`w-full flex items-center justify-between p-sm rounded-[var(--radius-md)] text-left transition-all cursor-pointer group ${
                 selected
                     ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-xs'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]/60 border border-transparent'
             }`}
         >
             <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[var(--bg-tertiary)] border border-[var(--border-color)]/60 overflow-hidden">
+                <div className="w-8 h-8 rounded-[var(--radius-lg)] flex items-center justify-center shrink-0 bg-[var(--bg-tertiary)] border border-[var(--border-color)]/60 overflow-hidden">
                     {icon}
                 </div>
                 <div className="min-w-0 flex-1">

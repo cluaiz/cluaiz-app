@@ -47,7 +47,7 @@ const PERMISSION_ICONS: Record<string, LucideIcon> = {
 };
 
 function ApprovalLine({ icon: Icon, title, info }: { icon: LucideIcon; title: string; info: string }) {
-    return <li className="flex items-start gap-md rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-md py-sm">
+    return <li className="flex items-start gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-md py-sm">
         <Icon size={16} className="mt-0.5 shrink-0 text-[var(--accent-color)]" />
         <div className="min-w-0">
             <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
@@ -56,7 +56,7 @@ function ApprovalLine({ icon: Icon, title, info }: { icon: LucideIcon; title: st
     </li>;
 }
 
-const chip = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-sm py-xs text-sm transition-colors hover:bg-[var(--state-hover)] cursor-pointer';
+const chip = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] px-sm py-xs text-sm transition-colors hover:bg-[var(--state-hover)] cursor-pointer';
 
 /**
  * What an installed tool uses, in plain words under its name: each permission with its icon (or "blocked"),
@@ -106,7 +106,7 @@ function InstallApproval({ event, toolName }: { event: Record<string, unknown>; 
         finally { setBusy(false); }
     };
     if (!id) return null;
-    return <div role="alert" className="space-y-md rounded-xl border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 p-lg">
+    return <div role="alert" className="space-y-md rounded-[var(--radius-lg)] border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 p-lg">
         <div className="flex items-center gap-sm">
             <ShieldAlert size={16} className="text-[var(--accent-color)]" />
             <p className="text-base font-semibold text-[var(--text-primary)]">{toolName} asks before it installs</p>
