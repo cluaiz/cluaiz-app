@@ -38,7 +38,7 @@ import { ... } from '@cluaiz/ui';
 - **Dropdowns & Pickers:** `ActionDropdown`, `CustomDropdown`, `CalendarDropdown`, `FilterDropdown`, `EmojiPicker`
 - **Modals & Overlays:** `Dialog`, `ConfirmationModal`, `PortConfirmModal`, `LabelModal`
 - **Rich Content & Media:** `CodeEditor`, `MarkdownRenderer`, `PersistentAudioPlayer`, `BinaryFileCard`
-- **Feedback & Status:** `ToastContainer` (`toast`), `AlertBanner`, `Badge`, `Tag`, `ContextChip`, `DateDivider`, `Tooltip`, `TypingDots`
+- **Feedback & Status:** `toast` and `ToastContainer` (one toast system: every type, swipe, positions), `Badge`, `Tag`, `ContextChip`, `DateDivider`, `Tooltip`, `TypingDots`
 - **Context Menus & FX:** `MessageContextMenu`, `GlobalChatContextMenu`, `BorderGlow`, `ClickSpark`, `RichHoverCard`, `Backlight`
 - **Icons & Tokens:** `Icons` (Animated Icons), `themeTokens`
 

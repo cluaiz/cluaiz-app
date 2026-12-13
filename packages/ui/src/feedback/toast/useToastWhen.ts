@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { toast } from './toast';
-import type { ToastAction } from './toastTypes';
+import { toast } from './toastApi';
+import type { ToastOptions } from './toastTypes';
 
 /**
  * Shows a toast each time `message` changes to a new non-empty value: an error from a request, a warning
@@ -10,12 +10,12 @@ import type { ToastAction } from './toastTypes';
 export function useToastWhen(
     message: string | null | undefined,
     type: 'error' | 'warning' | 'info' | 'success' = 'error',
-    options?: { title?: string; action?: ToastAction; duration?: number }
+    options?: Omit<ToastOptions, 'type'>
 ): void {
     const title = options?.title;
     useEffect(() => {
         if (!message) return;
-        toast[type](message, { title, action: options?.action, duration: options?.duration });
+        toast(message, { ...options, type });
         // Only a new message raises a new toast; a new options object alone does not.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [message, type, title]);

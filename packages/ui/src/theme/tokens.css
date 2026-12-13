@@ -87,11 +87,13 @@
   --shadow-overlay: 0 16px 48px color-mix(in srgb, var(--text-primary) 18%, transparent), 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent);
 
   /* Status colours (FOUNDATION.md section 1): one colour per meaning, used with an alpha for tints
-     (bg-[var(--status-error)]/10). The values are Tailwind's red-500, emerald-500 and amber-500, which most of the
+     (bg-[var(--status-error)]/10). The values are Tailwind's red-500, emerald-500, amber-500 and sky-500 (info), which most of the
      App used before 2026-12-12; a theme may set its own. */
   --status-error: oklch(63.7% 0.237 25.331);
   --status-success: oklch(69.6% 0.17 162.48);
   --status-warning: oklch(76.9% 0.188 70.08);
+  /* Info and loading toasts. Tailwind's sky-500, the colour the toast used before it moved onto tokens. */
+  --status-info: oklch(68.5% 0.169 237.323);
 
   /* Icon sizes. Source: lucide size={12/14/16/20}, the most used icon sizes in src/components/ui
      (14 and 16 lead). They grow with Text size. */

@@ -31,7 +31,7 @@ that folder only.
 | `/select` | `Select`, `CustomDropdown`, `FilterDropdown`, `MultiLevelDropdown`, `ActionDropdown` |
 | `/form` | `Field`, `SchemaForm` |
 | `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider`, `AttachedTab` |
-| `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `ToastContainer`, `ToastItem`, `SwipeToast`, `useToastStore`, `useToastWhen` |
+| `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/overlay` | `Dialog`, `ConfirmationModal`, `Drawer`, `PickerPopover` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `Sidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
