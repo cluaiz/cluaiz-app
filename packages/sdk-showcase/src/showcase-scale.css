@@ -31,24 +31,13 @@
 .sc-root .sc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s3); flex-wrap: wrap; }
 .sc-root .sc-stack { display: flex; flex-direction: column; gap: var(--sc-s3); }
 
-/* Pill tabs (Preview / Code, Install / Import, example pickers): the earlier showcase look, restored. A bordered
-   pill track; the active tab is a solid pill in the text colour with page-colour text; nothing fades. */
-.sc-root .ui-tabs.sc-tabs { height: auto; align-items: center; gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); }
-.sc-root .sc-tabs > .ui-tabs-item {
-  height: 32px; padding: 0 var(--sc-s3); gap: var(--sc-s2); border-radius: var(--sc-r-pill);
-  font-size: 14px; font-weight: 500; color: var(--sc-muted); background: transparent; opacity: 1; box-shadow: none;
-}
-.sc-root .sc-tabs > .ui-tabs-item:not([data-selected], [data-disabled]):hover { color: var(--sc-text); background: var(--sc-tile); }
-.sc-root .sc-tabs > .ui-tabs-item[data-selected] { background: var(--sc-text); color: var(--sc-surface); }
-
 /* Pill icon buttons (SDK IconButton) */
-.sc-root .ui-icon-btn.sc-icon { width: 32px; height: 32px; border-radius: var(--sc-r-pill); color: var(--sc-muted); background: transparent; opacity: 1; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
+.sc-root .ui-icon-btn.sc-icon { width: 32px; height: 32px; border-radius: var(--radius-md); color: var(--sc-muted); background: transparent; opacity: 1; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
 .sc-root .ui-icon-btn.sc-icon:hover { color: var(--sc-text); background: var(--sc-tile-hover); }
 .sc-root .ui-icon-btn.sc-icon.ui-icon-btn-active { color: var(--sc-surface); background: var(--sc-text); }
-.sc-root .sc-iconbar { display: flex; gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); }
 
 /* Ghost Reset button (SDK Button variant="bare") */
-.sc-root .sc-ghost { display: inline-flex; align-items: center; gap: var(--sc-s2); height: 32px; padding: 0 var(--sc-s3); border: 0; border-radius: var(--sc-r-pill); background: transparent; color: var(--sc-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
+.sc-root .sc-ghost { display: inline-flex; align-items: center; gap: var(--sc-s2); height: 32px; padding: 0 var(--sc-s3); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--sc-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
 .sc-root .sc-ghost:hover { color: var(--sc-text); background: var(--sc-tile); }
 
 /* Cards */
@@ -57,7 +46,7 @@
 .sc-root .sc-preview-compact { min-height: 0; padding: var(--sc-s8) var(--sc-s6); }
 .sc-root .sc-copy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-s2); }
 .sc-root .sc-copy-label { font-size: 13px; color: var(--sc-muted); }
-.sc-root .sc-copy-chip { display: inline-flex; align-items: center; gap: var(--sc-s2); padding: 6px 10px; border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); color: var(--text-primary); cursor: pointer; }
+.sc-root .sc-copy-chip { display: inline-flex; align-items: center; gap: var(--sc-s2); padding: 6px 10px; border: 1px solid var(--sc-border); border-radius: var(--radius-md); background: var(--sc-surface); color: var(--text-primary); cursor: pointer; }
 .sc-root .sc-copy-chip:hover { border-color: var(--accent-color); color: var(--accent-color); }
 .sc-root .sc-copy-text { font-family: ui-monospace, Consolas, monospace; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
 .sc-root .sc-preview-reset { position: absolute; top: var(--sc-s3); right: var(--sc-s3); }

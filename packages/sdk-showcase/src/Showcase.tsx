@@ -72,7 +72,7 @@ function CopyButton({ code }: { code: string }) {
         });
     };
     return (
-        <IconButton size="sm" className="sc-icon" aria-label={copied ? 'Copied' : 'Copy code'} onClick={copy}>
+        <IconButton size="sm" aria-label={copied ? 'Copied' : 'Copy code'} onClick={copy}>
             {copied ? <Lucide.Check size={14} /> : <Lucide.Copy size={14} />}
         </IconButton>
     );
@@ -83,7 +83,7 @@ function Code({ code, language = 'tsx' }: { code: string; language?: string }) {
     return <div className="sc-code"><CodeBlock language={language} value={code} /></div>;
 }
 
-/** Preview | Code pill tabs, viewport and copy buttons, over the preview card with a reset button. */
+/** Preview | Code track tabs, viewport and copy buttons, over the preview card with a reset button. */
 function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode; code: string; onReset?: () => void }) {
     const [tab, setTab] = useState<'preview' | 'code'>('preview');
     const [viewport, setViewport] = useState<Viewport>('desktop');
@@ -92,13 +92,13 @@ function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode
     return (
         <div className="sc-stack">
             <div className="sc-row">
-                <Tabs variant="pill" size="sm" className="sc-tabs" aria-label="View" value={tab} onChange={setTab} items={[
+                <Tabs variant="track" size="sm" aria-label="View" value={tab} onChange={setTab} items={[
                     { id: 'preview', label: 'Preview', icon: <Lucide.Eye size={14} /> },
                     { id: 'code', label: 'Code', icon: <Lucide.Code size={14} /> },
                 ]} />
-                {tab === 'preview' && <div className="sc-iconbar">
+                {tab === 'preview' && <div className="ui-track ui-track-sm">
                     {VIEWPORTS.map(item => (
-                        <IconButton key={item.id} size="sm" className="sc-icon" aria-label={item.label} active={viewport === item.id} onClick={() => setViewport(item.id)}>
+                        <IconButton key={item.id} size="sm" aria-label={item.label} active={viewport === item.id} onClick={() => setViewport(item.id)}>
                             {item.icon}
                         </IconButton>
                     ))}
@@ -257,14 +257,14 @@ function InstallBlock({ doc }: { doc: ComponentDoc }) {
         <section className="sc-stack">
             <div className="sc-row">
                 <h2 className="sc-h2">Install and import</h2>
-                <Tabs variant="pill" size="sm" className="sc-tabs" aria-label="Install or import" value={tab} onChange={setTab} items={[{ id: 'install', label: 'Install' }, { id: 'import', label: 'Import' }]} />
+                <Tabs variant="track" size="sm" aria-label="Install or import" value={tab} onChange={setTab} items={[{ id: 'install', label: 'Install' }, { id: 'import', label: 'Import' }]} />
             </div>
             {tab === 'install' ? <Code code={installLine(doc.importLine)} language="bash" /> : <Code code={doc.importLine} />}
         </section>
     );
 }
 
-/** The other examples in one block: a pill tab per example over one preview. */
+/** The other examples in one block: a track tab per example (extra ones move into More) over one preview. */
 function ExamplesBlock({ doc, examples }: { doc: ComponentDoc; examples: ExampleDoc[] }) {
     const [index, setIndex] = useState('0');
     const example = examples[Math.min(Number(index), examples.length - 1)];
@@ -272,7 +272,7 @@ function ExamplesBlock({ doc, examples }: { doc: ComponentDoc; examples: Example
         <section className="sc-stack">
             <div className="sc-row">
                 <h2 className="sc-h2">Examples</h2>
-                {examples.length > 1 && <Tabs variant="pill" size="sm" className="sc-tabs" aria-label="Example" value={index} onChange={setIndex}
+                {examples.length > 1 && <Tabs variant="track" size="sm" aria-label="Example" value={index} onChange={setIndex}
                     items={examples.map((item, i) => ({ id: String(i), label: item.title }))} />}
             </div>
             {example.description && <p className="sc-muted">{example.description}</p>}

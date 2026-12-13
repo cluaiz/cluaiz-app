@@ -4,24 +4,25 @@ import { Code, Eye, Monitor, Palette, Sparkles } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 const fields: ControlField[] = [
-    { name: 'variant', kind: 'select', options: ['underline', 'pill', 'segment', 'sidebar', 'attached'], default: 'underline' },
+    { name: 'variant', kind: 'select', options: ['underline', 'pill', 'segment', 'track', 'sidebar', 'attached'], default: 'underline' },
     { name: 'size', kind: 'select', options: ['sm', 'md', 'lg'], default: 'md' },
     { name: 'icons', kind: 'boolean', default: false },
     { name: 'badge', kind: 'boolean', default: false },
     { name: 'disabled item', kind: 'boolean', default: false },
     { name: 'fullWidth', kind: 'boolean', default: false },
+    { name: 'many tabs', kind: 'boolean', default: false },
+    { name: 'overflow', kind: 'boolean', default: true },
 ];
 
 const ICONS = [Sparkles, Monitor, Palette];
 
+const BASE = [{ id: 'chat', label: 'Chat' }, { id: 'models', label: 'Models' }, { id: 'tools', label: 'Tools' }];
+const MORE = [{ id: 'memory', label: 'Memory' }, { id: 'voice', label: 'Voice' }, { id: 'vision', label: 'Vision' }, { id: 'agents', label: 'Agents' }, { id: 'workflows', label: 'Workflows' }];
+
 function customItems(values: ControlValues): TabItem[] {
-    return [
-        { id: 'chat', label: 'Chat' },
-        { id: 'models', label: 'Models' },
-        { id: 'tools', label: 'Tools' },
-    ].map((item, i) => ({
+    return [...BASE, ...(values['many tabs'] ? MORE : [])].map((item, i) => ({
         ...item,
-        ...(values.icons ? { icon: ICONS[i] } : {}),
+        ...(values.icons ? { icon: ICONS[i % ICONS.length] } : {}),
         ...(values.badge && i === 1 ? { badge: 12 } : {}),
         ...(values['disabled item'] && i === 2 ? { disabled: true } : {}),
     }));
@@ -30,9 +31,11 @@ function customItems(values: ControlValues): TabItem[] {
 function CustomDemo({ values }: { values: ControlValues }) {
     const [value, setValue] = useState('chat');
     const variant = values.variant as TabsVariant;
-    return h('div', { style: { width: variant === 'sidebar' ? 240 : values.fullWidth ? 420 : undefined } },
+    const width = variant === 'sidebar' ? 240 : values.fullWidth ? 420 : values['many tabs'] ? 360 : undefined;
+    return h('div', { style: { width, maxWidth: '100%' } },
         h(Tabs, {
             'aria-label': 'Sections', variant, size: values.size as TabsSize, fullWidth: Boolean(values.fullWidth),
+            overflow: values.overflow !== false,
             items: customItems(values), value, onChange: setValue,
         }));
 }
@@ -40,7 +43,7 @@ function CustomDemo({ values }: { values: ControlValues }) {
 function customCode(values: ControlValues): string {
     const item = (id: string, label: string, i: number) => {
         const parts = [`id: '${id}'`, `label: '${label}'`];
-        if (values.icons) parts.push(`icon: ${['Sparkles', 'Monitor', 'Palette'][i]}`);
+        if (values.icons) parts.push(`icon: ${['Sparkles', 'Monitor', 'Palette'][i % 3]}`);
         if (values.badge && i === 1) parts.push('badge: 12');
         if (values['disabled item'] && i === 2) parts.push('disabled: true');
         return `    { ${parts.join(', ')} },`;
@@ -49,13 +52,16 @@ function customCode(values: ControlValues): string {
         values.variant !== 'underline' ? ` variant="${values.variant}"` : '',
         values.size !== 'md' ? ` size="${values.size}"` : '',
         values.fullWidth ? ' fullWidth' : '',
+        values.overflow === false ? ' overflow={false}' : '',
     ].join('');
+    const extra = values['many tabs'] ? MORE.map((tab, i) => item(tab.id, tab.label, i + 3)) : [];
     return [
         "const [value, setValue] = useState('chat');",
         `<Tabs aria-label="Sections"${attrs} value={value} onChange={setValue} items={[`,
         item('chat', 'Chat', 0),
         item('models', 'Models', 1),
         item('tools', 'Tools', 2),
+        ...extra,
         ']} />',
     ].join('\n');
 }
@@ -65,9 +71,10 @@ function Example({ variant, size, items, initial, width, fullWidth }: {
     variant: TabsVariant; size?: TabsSize; items: TabItem[]; initial: string; width?: number; fullWidth?: boolean;
 }) {
     const [value, setValue] = useState(initial);
-    return h('div', { style: { width } }, h(Tabs, { 'aria-label': 'Example', variant, size, fullWidth, items, value, onChange: setValue }));
+    return h('div', { style: { width, maxWidth: '100%' } }, h(Tabs, { 'aria-label': 'Example', variant, size, fullWidth, items, value, onChange: setValue }));
 }
 
+const MANY = ['Overview', 'Install', 'Models', 'Voice', 'Vision', 'Memory', 'Tools', 'Agents', 'Workflows', 'Settings'].map(label => ({ id: label.toLowerCase(), label }));
 const STUDIO = [{ id: 'build', label: 'Build' }, { id: 'sdk', label: 'UI SDK' }, { id: 'app', label: 'App API' }, { id: 'cep', label: 'CEP & Engine' }, { id: 'preview', label: 'Preview' }];
 const VIEW = [{ id: 'preview', label: 'Preview', icon: Eye }, { id: 'code', label: 'Code', icon: Code }];
 const FILTERS = [{ id: 'All', label: 'All' }, { id: 'Pinned', label: 'Pinned' }, { id: 'Project', label: 'Project' }, { id: 'Archive', label: 'Archive' }];
@@ -88,15 +95,17 @@ const doc: ComponentDoc = {
     id: 'tabs',
     title: 'Tabs',
     group: 'Layout',
-    description: 'The one tab component: rows of tabs, one-of-many switches, vertical section lists and open-file tabs. Only the variant changes the look; hover is the theme hover layer, selected is a raised chip (pill, segment), an accent bar (underline) or the selected fill (sidebar), as in the App screens. Arrow keys, Home and End move between tabs.',
+    description: 'The one tab component: rows of tabs, one-of-many switches, vertical section lists and open-file tabs. Only the variant changes the look; hover is the theme hover layer, selected is a raised chip (pill, segment), a solid chip in the text colour on a bordered track (track), an accent bar (underline) or the selected fill (sidebar), as in the App screens. Tabs that do not fit the width move into a More menu at the end. Arrow keys, Home and End move between tabs.',
     importLine: "import { Tabs, type TabItem } from '@cluaiz/ui/navigation';",
     props: [
         { name: 'items', type: '(TabItem | string)[]', description: 'Required. { id, label, icon?, badge?, disabled?, title?, panel?, onClose?, closeLabel?, onContextMenu? } or an id string.' },
         { name: 'value', type: 'string', description: 'Required. The selected tab id.' },
         { name: 'onChange', type: '(value: string) => void', description: 'Required. Called with the chosen tab, also on a click on the selected one.' },
-        { name: 'variant', type: "'underline' | 'pill' | 'segment' | 'sidebar' | 'attached'", default: "'underline'", description: 'The look. sidebar is vertical; attached joins the panel under it.' },
+        { name: 'variant', type: "'underline' | 'pill' | 'segment' | 'track' | 'sidebar' | 'attached'", default: "'underline'", description: 'The look. track is a bordered track with a solid selected chip; sidebar is vertical; attached joins the panel under it.' },
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height and side padding from --control-h-* and --control-px-*.' },
         { name: 'fullWidth', type: 'boolean', default: 'false', description: 'The tabs share the full width equally.' },
+        { name: 'overflow', type: 'boolean', default: 'true', description: 'Tabs that do not fit move into a More menu at the end (hover, click or keyboard opens it); the selected tab stays shown. Not for sidebar or fullWidth.' },
+        { name: 'moreLabel', type: 'string', default: "'More'", description: 'Label of the More item.' },
         { name: 'activation', type: "'auto' | 'manual'", default: "'auto'", description: 'manual: Arrow keys only move focus, Enter or Space selects.' },
         { name: 'aria-label', type: 'string', description: 'Name of the tab list for screen readers.' },
         { name: 'id', type: 'string', description: 'Base for the tab and panel ids; generated when left out.' },
@@ -107,9 +116,12 @@ const doc: ComponentDoc = {
         example('App Studio sections', 'underline: the top tabs of App Studio and the sections of dialogs and pages.',
             { variant: 'underline', items: STUDIO, initial: 'build' },
             "<Tabs aria-label=\"App Studio\" value={panel} onChange={setPanel} items={[\n    { id: 'build', label: 'Build' },\n    { id: 'sdk', label: 'UI SDK' },\n    { id: 'app', label: 'App API' },\n    { id: 'cep', label: 'CEP & Engine' },\n    { id: 'preview', label: 'Preview' },\n]} />"),
-        example('Preview and Code', 'pill: the Preview / Code switch of this showcase.',
-            { variant: 'pill', size: 'sm', items: VIEW, initial: 'preview' },
-            "<Tabs variant=\"pill\" size=\"sm\" aria-label=\"View\" value={view} onChange={setView} items={[\n    { id: 'preview', label: 'Preview', icon: Eye },\n    { id: 'code', label: 'Code', icon: Code },\n]} />"),
+        example('Preview and Code', 'track: the Preview / Code switch of this showcase.',
+            { variant: 'track', size: 'sm', items: VIEW, initial: 'preview' },
+            "<Tabs variant=\"track\" size=\"sm\" aria-label=\"View\" value={view} onChange={setView} items={[\n    { id: 'preview', label: 'Preview', icon: Eye },\n    { id: 'code', label: 'Code', icon: Code },\n]} />"),
+        example('Many tabs in a narrow box', 'Ten tabs in 320px: the ones that do not fit move into More at the end. Hover or click More, or reach it with Arrow Right, and pick a tab; the selected tab always stays in the row.',
+            { variant: 'underline', items: MANY, initial: 'overview', width: 320 },
+            "<div style={{ width: 320 }}>\n    <Tabs aria-label=\"Sections\" value={section} onChange={setSection}\n        items={['Overview', 'Install', 'Models', 'Voice', 'Vision', 'Memory', 'Tools', 'Agents', 'Workflows', 'Settings']\n            .map(label => ({ id: label.toLowerCase(), label }))} />\n</div>"),
         example('Chat filters', 'pill: the filter row above the chat list in the sidebar.',
             { variant: 'pill', size: 'sm', items: FILTERS, initial: 'All' },
             "<Tabs variant=\"pill\" size=\"sm\" aria-label=\"Chat filters\" value={filter} onChange={setFilter}\n    items={['All', 'Pinned', 'Project', 'Archive']} />"),
