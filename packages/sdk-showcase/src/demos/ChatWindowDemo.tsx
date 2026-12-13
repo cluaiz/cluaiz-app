@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatWindow, type ChatModelPlacement, type ChatWindowMessage, type ToolSource } from '@cluaiz/ui/chat';
+import { ChatWindow, PrivateGreeting, PrivateModeToggleButton, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type StagedAttachment, type ToolSource } from '@cluaiz/ui/chat';
 import { FileText, Trash2 } from '@cluaiz/ui/icon';
 
 /** Sample models for the picker: two local, two cloud. */
@@ -24,6 +24,16 @@ export interface ChatWindowDemoProps {
     placeholder: string;
     isPrivate: boolean;
     empty: boolean;
+    /** A file staged in the composer (the staging deck). */
+    stagedFile: boolean;
+    /** Edit, Reply and queued prompt cards on top of the composer. */
+    editCard: boolean;
+    replyCard: boolean;
+    queueCard: boolean;
+    /** The first answer failed: the error card with Retry. */
+    failedAnswer: boolean;
+    /** Start the fake voice recording (no microphone). */
+    recording: boolean;
     [flag: `show${string}`]: boolean;
 }
 
@@ -31,13 +41,15 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
-    const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty, ...flags } = props;
+    const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, recording, ...flags } = props;
     const seed = (): ChatWindowMessage[] => empty ? [] : [
         { id: 'u1', role: 'user', text: 'What does the chat use to draw a message?', time: now(), date: Date.now(),
-            attachments: [{ id: 'f1', name: 'notes.md', kind: 'document' }], reactions: ['👍'] },
+            attachments: [{ id: 'f1', name: 'notes.md', kind: 'document', size: 2048, type: 'text/markdown' }], reactions: ['👍', '🔥'] },
         { id: 'a1', role: 'assistant', text: answer, time: now(), date: Date.now(), thinking, thinkingDuration: '1.2',
             toolCalls: [{ id: 'call-0', name: 'web_search', arguments: '{"query":"chat message parts"}', status: 'completed', latencyMs: 380, result: '{"results":2}' }],
             sources: SOURCES, telemetry: { tps: 42.5, elapsed: '3.2', ttft: '0.4', tokens: 136 }, starred: true },
+        ...(failedAnswer ? [{ id: 'a2', role: 'assistant' as const, text: 'Request failed: Engine connection failed', time: now(), date: Date.now() }] : []),
     ];
     const [messages, setMessages] = useState<ChatWindowMessage[]>(seed);
     const [model, setModel] = useState(LOCAL[0].id);
@@ -54,9 +66,18 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const timer = useRef<ReturnType<typeof setInterval>>(undefined);
     const streaming = messages.some(m => m.streaming);
     useEffect(() => () => clearInterval(timer.current), []);
-    useEffect(() => { setMessages(seed()); }, [empty]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { setMessages(seed()); }, [empty, failedAnswer]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { setVoice(recording); }, [recording]);
+    const [staged, setStaged] = useState<StagedAttachment[]>([]);
+    useEffect(() => { setStaged(stagedFile ? [{ id: 's1', name: 'report.pdf', size: 184320, type: 'application/pdf' },
+        { id: 's2', name: 'snippet', size: 120, type: 'text/plain', isPastedText: true, pastedContent: 'const answer = 42;', lineCount: 1 }] : []); }, [stagedFile]);
+    const [queue, setQueue] = useState<ChatQueuedPrompt[]>([]);
+    useEffect(() => { setQueue(queueCard ? [{ id: 'q1', text: 'Then list the composer parts.' }] : []); }, [queueCard]);
+    const [incognito, setIncognito] = useState(isPrivate);
+    useEffect(() => { setIncognito(isPrivate); }, [isPrivate]);
 
     const send = (text: string) => {
+        setStaged([]);
         const id = String(Date.now()), started = performance.now();
         setMessages(list => [...list, { id: `u${id}`, role: 'user', text, time: now(), date: Date.now() },
             { id, role: 'assistant', text: '', time: now(), streaming: true, thinking: '',
@@ -83,17 +104,23 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const used = messages.reduce((n, m) => n + Math.round(m.text.length / 4), 0);
 
     return <div className="w-full max-w-3xl h-[640px] rounded-[var(--radius-lg)] border border-[var(--border-color)] overflow-hidden">
-        <ChatWindow {...flags} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={isPrivate}
+        <ChatWindow {...flags} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
+            attachments={staged} onRemoveAttachment={id => setStaged(list => list.filter(a => a.id !== id))}
+            onDropFiles={files => setStaged(list => [...files.map((f, i) => ({ id: `d${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list])}
+            editing={editCard ? { messageIndex: 0, text: 'What does the chat use to draw a message?' } : null}
+            replyingTo={replyCard ? { messageIndex: 1, text: 'This window is ChatWindow' } : null}
+            queue={queue} onRemoveQueued={id => setQueue(list => list.filter(q => q.id !== id))}
+            headerEnd={<PrivateModeToggleButton isIncognito={incognito} onClick={() => setIncognito(v => !v)} />}
             messages={messages} streaming={streaming} onSend={send} onStop={stop}
             models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: LOCAL, cloud: CLOUD,
                 onPick: id => setModel(id), onOpenModelsPage: () => {} }}
-            tools={TOOLS} onUpload={() => {}} onOpenSettings={() => {}}
+            tools={TOOLS} onUpload={() => {}}
             voiceActive={voice} voiceLevel={level} onVoiceStart={() => setVoice(true)} onVoiceStop={() => setVoice(false)}
             onSpeak={m => setSpeaking(s => s === m.id ? undefined : m.id)} speakingId={speaking}
             menuItems={[{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
                 { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}
             onClose={() => setMessages([])}
-            emptyState={<h2 className="mb-lg text-2xl font-semibold text-[var(--text-primary)]">What can I help with?</h2>}
+            emptyState={incognito ? <PrivateGreeting /> : <h2 className="mb-lg text-2xl font-semibold text-[var(--text-primary)]">What can I help with?</h2>}
             context={{ used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }} />
     </div>;
 }
