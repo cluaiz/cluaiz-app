@@ -54,13 +54,14 @@ function CustomizeDemo({ values }: { values: ControlValues }) {
         icon: values.trigger === 'icon' || (values.trigger === 'chip' && values.icons) ? ArrowDownWideNarrow : undefined,
         'aria-label': values.trigger === 'icon' ? 'Models' : undefined,
         badge: values.trigger === 'chip' || values.trigger === 'icon' ? (select === 'multiple' ? chosen.length : 0) : undefined,
-        className: values.trigger === 'button' || values.trigger === 'field' ? 'w-64' : undefined,
+        // Narrower than the panel (min 12rem), so Align visibly moves the panel to the start, centre or end of the trigger.
+        className: values.trigger === 'button' || values.trigger === 'field' ? 'w-40' : undefined,
         ...(select === 'multiple' ? { values: chosen, onValuesChange: setChosen }
             : select === 'single' ? { value, onChange: setValue }
             : { onChange: setLast }),
     };
     const shown = select === 'multiple' ? chosen.join(', ') || 'nothing' : select === 'single' ? value : last;
-    return h('div', { className: 'flex flex-col items-start gap-md' },
+    return h('div', { className: 'flex flex-col items-center gap-md' },
         h(Dropdown, props),
         h('p', { className: 'text-sm text-[var(--text-muted)]' }, `${select === 'none' ? 'Last action' : 'Chosen'}: ${shown}`));
 }

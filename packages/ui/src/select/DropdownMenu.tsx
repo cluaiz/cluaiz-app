@@ -201,7 +201,10 @@ export function DropdownPanel({ anchor, side, align, matchWidth, className = '',
             if (!target || !panel) return;
             const rect = target.getBoundingClientRect();
             const { left, top, maxHeight } = placePanel(rect, { width: panel.offsetWidth, height: panel.offsetHeight }, side, align);
-            const minWidth = matchWidth ? rect.width : undefined;
+            // At least the trigger's width and never under the panel's own 12rem minimum (an inline min-width
+            // replaces the CSS one), so a narrow trigger still gets a readable panel and Align can move it.
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            const minWidth = matchWidth ? Math.max(rect.width, 12 * rem) : undefined;
             const layer = layerOver(target);
             setPlace(old => old.left === left && old.top === top && (old as Record<string, unknown>)['--dd-room'] === `${maxHeight}px` && old.minWidth === minWidth
                 && (old as Record<string, unknown>)['--dd-z'] === layer

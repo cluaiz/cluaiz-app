@@ -316,7 +316,7 @@
     transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard),
       color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
   }
-  .ui-dd-trigger:hover:not(:disabled) { border-color: var(--border-strong); }
+  .ui-dd-trigger:hover:not(:disabled) { border-color: var(--border-strong); background-color: var(--bg-tertiary); }
   .ui-dd-trigger[aria-expanded='true'] { border-color: var(--accent-color); }
   .ui-dd-field[aria-expanded='true'] { border-color: transparent; }
   .ui-dd-trigger:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: var(--focus-ring-w); }
@@ -328,13 +328,14 @@
   .ui-dd-button { justify-content: space-between; }
   .ui-dd-field { justify-content: space-between; border-color: transparent; background-color: var(--bg-secondary); }
   .ui-dd-field:hover:not(:disabled) { border-color: transparent; background-color: var(--bg-tertiary); }
-  .ui-dd-chip { background-color: transparent; color: var(--text-secondary); }
-  .ui-dd-chip:hover:not(:disabled) { background-color: var(--state-hover); color: var(--text-primary); }
+  /* Every trigger kind has the same fill (--bg-secondary) and hover (--bg-tertiary); only the shape differs. */
+  .ui-dd-chip { color: var(--text-secondary); }
+  .ui-dd-chip:hover:not(:disabled) { background-color: var(--bg-tertiary); color: var(--text-primary); }
   .ui-dd-chip[data-active], .ui-dd-icon[data-active] { border-color: var(--accent-color); background-color: var(--state-selected); color: var(--text-primary); }
-  .ui-dd-icon { position: relative; justify-content: center; width: var(--control-h-md); padding: 0; background-color: transparent; color: var(--text-secondary); }
+  .ui-dd-icon { position: relative; justify-content: center; width: var(--control-h-md); padding: 0; color: var(--text-secondary); }
   .ui-dd-icon.ui-dd-sm { width: var(--control-h-sm); }
   .ui-dd-icon.ui-dd-lg { width: var(--control-h-lg); }
-  .ui-dd-icon:hover:not(:disabled) { background-color: var(--state-hover); color: var(--text-primary); }
+  .ui-dd-icon:hover:not(:disabled) { background-color: var(--bg-tertiary); color: var(--text-primary); }
   .ui-dd-icon > svg, .ui-dd-trigger-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
   .ui-dd-trigger-icon { display: inline-flex; flex-shrink: 0; color: var(--text-secondary); }
   .ui-dd-trigger-text, .ui-dd-trigger-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -360,7 +361,9 @@
     background-color: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-md);
     transform-origin: top; outline: none;
   }
-  .ui-dd-search { position: sticky; top: calc(var(--space-1) * -1); z-index: 1; margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0; padding: var(--space-1); background-color: var(--bg-secondary); border-radius: var(--radius-surface) var(--radius-surface) 0 0; }
+  /* Search row: part of the panel, not a separate bar. Same fill as the panel, no box around the field, one
+     divider line under it (owner, 2026-12-13). */
+  .ui-dd-search { position: sticky; top: calc(var(--space-1) * -1); z-index: 1; margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0; padding: var(--space-1); background-color: var(--bg-secondary); border-bottom: var(--border-w-1) solid var(--border-color); }
   .ui-dd-custom { padding-top: var(--space-sm); border-top: var(--border-w-1) solid var(--border-color); }
   .ui-dd-empty { padding: var(--space-sm); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
 
@@ -1862,3 +1865,6 @@ span.ui-tag-main { cursor: default; }
 }
 .transition-opacity { transition-property: opacity, scale; }
 .transition-shadow { transition-property: box-shadow, scale; }
+
+/* Dropdown search field: no box of its own inside the panel (unlayered so it beats .ui-field-box). */
+.ui-dd-search .ui-field-box, .ui-dd-search .ui-field-box:hover, .ui-dd-search .ui-field-box:focus-within { background-color: transparent; outline: none; box-shadow: none; }
