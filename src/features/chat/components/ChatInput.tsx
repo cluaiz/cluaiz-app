@@ -5,7 +5,7 @@ import { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft,
 
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
-import BorderGlow from '../../../components/ui/BorderGlow';
+import { BorderGlow } from '@cluaiz/ui/effects';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useToolPackages, type ToolPackage } from '../../extensions/toolPackages';
@@ -16,7 +16,7 @@ import type { ToolKind } from '../../../api/engine/tools/catalog';
 import { useChatModels } from '../hooks/useChatModels';
 import { systemApi } from '../../../api/engine/system/system.api';
 import { optimizationApi } from '../../../api';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, VoiceMode } from '../../../components/ui/VoiceInputControl';
@@ -725,7 +725,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     );
 
     return (
-        <div className={`group/composer w-full min-w-0 max-w-full @max-[300px]/chat:p-0.5 p-1 pb-0 flex-shrink-0 z-10 relative ${isFloating ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
+        <div className={`group/composer w-full min-w-0 max-w-full @max-[300px]/chat:p-0.5 p-xs pb-0 flex-shrink-0 z-sticky relative ${isFloating ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
             {/* Top Fade-Out Shadow Effect */}
 
 
@@ -743,7 +743,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             />
 
             <BorderGlow
-                className="w-full min-w-0 max-w-full z-10"
+                className="w-full min-w-0 max-w-full z-sticky"
                 edgeSensitivity={0}
                 glowColor="var(--accent-color-rgb)"
                 backgroundColor="var(--bg-secondary)"
@@ -760,7 +760,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    className={`relative z-10 flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[20px] border p-2.5 @lg/chat:p-3 @max-[300px]/chat:p-1.5 transition-all duration-200 ${isDraggingOver
+                    className={`relative z-sticky flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[20px] border p-2.5 @lg/chat:p-md @max-[300px]/chat:p-1.5 transition-all duration-normal ${isDraggingOver
                         ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
                         : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
                     }`}

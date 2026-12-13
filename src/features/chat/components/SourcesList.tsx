@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Globe, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ToolSource } from '../utils/toolSources';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 /** First sources shown before "Show all" */
 const VISIBLE = 4;
@@ -80,13 +80,13 @@ export function SourcesList({ sources }: { sources: ToolSource[] }) {
     const shown = showAll ? sources : sources.slice(0, VISIBLE);
 
     return (
-        <section aria-label="Sources" className="mt-3 select-none">
-            <div className="mb-2 flex items-center gap-1.5 text-px-11 font-semibold text-[var(--text-muted)]">
+        <section aria-label="Sources" className="mt-md select-none">
+            <div className="mb-sm flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
                 <Globe size={13} />
                 <span>Sources</span>
                 <span className="tabular-nums">· {sources.length}</span>
             </div>
-            <div className="grid gap-2 @lg/chat:grid-cols-2">
+            <div className="grid gap-sm @lg/chat:grid-cols-2">
                 {shown.map(source => (
                     <a
                         key={source.url}
@@ -95,19 +95,19 @@ export function SourcesList({ sources }: { sources: ToolSource[] }) {
                         rel="noopener noreferrer"
                         title={source.url}
                         // One fixed height (owner, 2026-11-29): title one line, snippet two lines, never taller
-                        className="group flex h-[84px] min-w-0 items-center gap-3 overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer no-underline"
+                        className="group flex h-[84px] min-w-0 items-center gap-md overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer no-underline"
                     >
                         <SourceVisual source={source} />
                         <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1.5 min-w-0">
                                 <SiteLogo source={source} size={14} />
-                                <span className="truncate text-px-11 text-[var(--text-muted)]">{source.domain}</span>
+                                <span className="truncate text-xs text-[var(--text-muted)]">{source.domain}</span>
                             </span>
-                            <span className="mt-0.5 block truncate text-px-12 font-semibold leading-snug text-[var(--text-primary)] group-hover:underline underline-offset-2">
+                            <span className="mt-0.5 block truncate text-sm font-semibold leading-snug text-[var(--text-primary)] group-hover:underline underline-offset-2">
                                 {source.title}
                             </span>
                             {source.snippet && (
-                                <span className="mt-0.5 text-px-11 leading-snug text-[var(--text-secondary)] line-clamp-2 break-words">{source.snippet}</span>
+                                <span className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)] line-clamp-2 break-words">{source.snippet}</span>
                             )}
                         </span>
                     </a>
@@ -117,7 +117,7 @@ export function SourcesList({ sources }: { sources: ToolSource[] }) {
                 <Button variant="bare"
                     type="button"
                     onClick={() => setShowAll(open => !open)}
-                    className="mt-2 flex items-center gap-1 text-px-11 font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="mt-sm flex items-center gap-xs text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                     <ChevronDown size={13} className={showAll ? 'rotate-180 transition-transform' : 'transition-transform'} />
                     {showAll ? 'Show fewer' : `Show all ${sources.length}`}

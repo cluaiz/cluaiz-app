@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 
 import { ThemedLogo } from './ProviderLogo';
-import { Input } from '../../components/ui/Input';
+import { Input } from '@cluaiz/ui/input';
 import { catalogueImage } from './catalogueView';
 import { ActivityPill, DirectoryRow } from './DirectoryRow';
 import { ListingTabs } from './ModelListingTabs';
@@ -31,16 +31,16 @@ export function ToolSidebarDirectory({ section }: { section: ToolSection }) {
     const install = useToolInventory(state => state.install);
     const shown = searchPackages(listing === 'installed' ? installed : packages.filter(item => item.tool), query);
     const title = TOOLKIT_SECTIONS.find(item => item.id === section)?.label ?? section;
-    const status = 'p-4 text-center text-xs text-[var(--text-muted)]';
+    const status = 'p-lg text-center text-sm text-[var(--text-muted)]';
 
     return (
         <div className="flex-1 overflow-hidden flex flex-col min-h-0 bg-[var(--bg-secondary)] font-sans">
             <div className="p-3.5 pb-2.5 border-b border-[var(--border-color)] space-y-0.5">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold text-[var(--text-primary)] tracking-tight">{title}</h2>
+                    <h2 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">{title}</h2>
                     {install && <ActivityPill>{install.label} {install.step}/{INSTALL_STEPS}</ActivityPill>}
                 </div>
-                <p className="text-xs text-[var(--text-muted)]">Find, install and manage {title.toLowerCase()} for your Engine.</p>
+                <p className="text-sm text-[var(--text-muted)]">Find, install and manage {title.toLowerCase()} for your Engine.</p>
             </div>
             <ListingTabs value={listing} onChange={value => setToolkitParams({ list: value === 'installed' ? value : null, package: null })}
                 browse={packages.filter(item => item.tool).length} installed={installed.length} />
@@ -48,13 +48,13 @@ export function ToolSidebarDirectory({ section }: { section: ToolSection }) {
                 <Input value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${title.toLowerCase()}…`}
                     leftIcon={<Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />} wrapperClassName="w-full" />
             </div>
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-xs">
                 {shown.map(item => <DirectoryRow key={item.id} title={item.name} subtitle={item.details?.description || item.installed?.description || item.id}
                     icon={<PackageLogo item={item} boxed={false} />} selected={open === item.id}
                     done={item.installed ? 'Installed' : undefined}
                     downloading={install && item.tool && install.target === `${item.tool.kind}:${item.id}` ? `${install.step}/${INSTALL_STEPS}` : undefined}
                     onClick={() => setToolkitParams({ package: open === item.id ? null : item.id })} />)}
-                {catalogue.busy && !packages.length && <div className={`${status} flex items-center justify-center gap-2`}>
+                {catalogue.busy && !packages.length && <div className={`${status} flex items-center justify-center gap-sm`}>
                     <Loader2 size={13} className="animate-spin" /> Reading packages…
                 </div>}
                 {catalogue.error && !packages.length && <Button variant="bare" type="button" onClick={() => void catalogue.refresh()} className={`${status} w-full`} title={catalogue.error}>
@@ -65,9 +65,9 @@ export function ToolSidebarDirectory({ section }: { section: ToolSection }) {
                     {query ? <>No packages match &ldquo;{query}&rdquo;</> : listing === 'installed' ? `No ${title.toLowerCase()} installed yet. Pick one in Browse.` : 'No packages published yet.'}
                 </p>}
             </div>
-            <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
-                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400" />{installed.length} installed</span>
-                <span className="text-px-10 font-mono">{packages.filter(item => item.tool).length} published</span>
+            <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[var(--status-success)]" />{installed.length} installed</span>
+                <span className="text-2xs font-mono">{packages.filter(item => item.tool).length} published</span>
             </div>
         </div>
     );

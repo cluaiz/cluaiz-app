@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as NotebookIcons from '../icons';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../../../components/ui/Dialog';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@cluaiz/ui/overlay';
 import { EmojiPickerButton } from '../../../../packages/sdk/src/ui/pickers/PickerButtons';
-import { toCssPx } from '../../../core/appZoom';
+import { toCssPx } from '@cluaiz/ui/utils';
 import {
     useNotebookStore,
     NotebookItemType,
@@ -90,10 +90,10 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
         <>
             {/* Main Create Modal */}
             <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-                <DialogContent className="max-w-md p-6 bg-[var(--bg-secondary)] border-[var(--border-color)]">
+                <DialogContent className="max-w-md p-xl bg-[var(--bg-secondary)] border-[var(--border-color)]">
                     <DialogHeader>
-                        <DialogTitle className="text-sm font-bold text-[var(--text-primary)] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
+                        <DialogTitle className="text-base font-bold text-[var(--text-primary)] flex items-center justify-between">
+                            <div className="flex items-center gap-sm">
                                 <Plus className="w-4 h-4 text-[var(--accent-color)]" />
                                 <span>
                                     {defaultItemType === 'book'
@@ -108,13 +108,13 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleSubmit} className="space-y-4 my-2">
+                    <form onSubmit={handleSubmit} className="space-y-lg my-sm">
                         {/* Icon Picker & Name Row */}
                         <div>
-                            <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
+                            <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
                                 Icon & Name
                             </label>
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-md">
                                 <EmojiPickerButton value={selectedIcon} onChange={setSelectedIcon} toCssPx={toCssPx} />
 
                                 {/* Name Input */}
@@ -124,7 +124,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         placeholder={defaultItemType === 'book' ? 'e.g. Distributed Compute Engine' : 'e.g. API Architecture Spec'}
-                                        className="h-12 text-xs rounded-lg bg-[var(--bg-primary)] font-semibold border-[var(--border-color)]"
+                                        className="h-12 text-sm rounded-lg bg-[var(--bg-primary)] font-semibold border-[var(--border-color)]"
                                     />
                                 </div>
                             </div>
@@ -133,14 +133,14 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                         {/* Cover Custom Banner or Gradient Theme */}
                         <div>
                             <div className="flex items-center justify-between mb-1.5">
-                                <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                     Cover Banner
                                 </label>
                                 {coverImage && (
                                     <Button variant="bare"
                                         type="button"
                                         onClick={() => setCoverImage(null)}
-                                        className="text-px-10 font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                                        className="text-2xs font-semibold text-[var(--status-error)] hover:brightness-125 flex items-center gap-xs cursor-pointer"
                                     >
                                         <X className="w-3 h-3" />
                                         <span>Remove Image</span>
@@ -159,24 +159,24 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
                             {/* If coverImage uploaded: Show Banner Preview */}
                             {coverImage ? (
-                                <div className="relative h-20 w-full rounded-lg overflow-hidden border border-[var(--border-color)] group mb-3 shadow-sm">
+                                <div className="relative h-20 w-full rounded-lg overflow-hidden border border-[var(--border-color)] group mb-md shadow-[var(--shadow-sm)]">
                                     <img
                                         src={coverImage}
                                         alt="Cover preview"
                                         className="w-full h-full object-cover"
                                     />
-                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-sm">
                                         <Button variant="bare"
                                             type="button"
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer shadow"
+                                            className="px-2.5 py-xs rounded-lg text-sm font-semibold bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer shadow-[var(--shadow-sm)]"
                                         >
                                             Change Image
                                         </Button>
                                         <Button variant="bare"
                                             type="button"
                                             onClick={() => setCoverImage(null)}
-                                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer shadow"
+                                            className="px-2.5 py-xs rounded-lg text-sm font-semibold bg-[var(--status-error)] text-white hover:brightness-90 cursor-pointer shadow-[var(--shadow-sm)]"
                                         >
                                             Remove
                                         </Button>
@@ -186,7 +186,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full h-11 mb-2.5 rounded-lg border border-dashed border-[var(--border-color)] hover:border-[var(--accent-color)]/60 bg-[var(--bg-primary)]/50 hover:bg-[var(--bg-tertiary)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                                    className="w-full h-11 mb-2.5 rounded-lg border border-dashed border-[var(--border-color)] hover:border-[var(--accent-color)]/60 bg-[var(--bg-primary)]/50 hover:bg-[var(--bg-tertiary)] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-sm cursor-pointer"
                                 >
                                     <Upload className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                     <span>Upload Custom Banner Image</span>
@@ -195,11 +195,11 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
                             {/* Gradient Theme Selector Pills */}
                             <div className="flex items-center justify-between mb-1.5">
-                                <span className="text-px-10 text-[var(--text-muted)]">
+                                <span className="text-2xs text-[var(--text-muted)]">
                                     {coverImage ? 'Fallback theme if image fails to load:' : 'Or choose a gradient pattern:'}
                                 </span>
                             </div>
-                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-sm">
                                 {Object.values(COVER_THEMES).map((theme: CoverTheme) => (
                                     <Button variant="bare"
                                         key={theme.id}
@@ -209,11 +209,11 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         className={cn(
                                             'h-10 rounded-lg border relative transition-all flex flex-col items-center justify-center cursor-pointer',
                                             selectedTheme === theme.id
-                                                ? 'border-white/90 ring-2 ring-[var(--accent-color)] scale-105 shadow-md'
+                                                ? 'border-white/90 ring-2 ring-[var(--accent-color)] scale-105 shadow-[var(--shadow-md)]'
                                                 : 'border-[var(--border-color)] opacity-70 hover:opacity-100'
                                         )}
                                     >
-                                        <span className="text-px-10 font-bold text-white/90 drop-shadow-sm">
+                                        <span className="text-2xs font-bold text-white/90 drop-shadow-sm">
                                             {theme.name}
                                         </span>
                                         {selectedTheme === theme.id && (
@@ -227,10 +227,10 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                         {/* Starter Template Selection (Only if Page) */}
                         {defaultItemType === 'page' && (
                             <div>
-                                <label className="text-px-11 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
+                                <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
                                     Starter Template
                                 </label>
-                                <div className="grid grid-cols-3 gap-2">
+                                <div className="grid grid-cols-3 gap-sm">
                                     {[
                                         { id: 'blank', label: 'Blank Page' },
                                         { id: 'technical-spec', label: 'Technical Spec' },
@@ -241,7 +241,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                             type="button"
                                             onClick={() => setSelectedTemplate(tmpl.id)}
                                             className={cn(
-                                                'py-1.5 px-2 rounded-lg text-px-11 font-medium border text-center transition-all cursor-pointer',
+                                                'py-1.5 px-sm rounded-lg text-xs font-medium border text-center transition-all cursor-pointer',
                                                 selectedTemplate === tmpl.id
                                                     ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] text-[var(--accent-color)] font-semibold'
                                                     : 'bg-[var(--bg-primary)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -254,19 +254,19 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                             </div>
                         )}
 
-                        <DialogFooter className="mt-6 pt-3 border-t border-[var(--border-color)]">
+                        <DialogFooter className="mt-xl pt-md border-t border-[var(--border-color)]">
                             <Button
                                 type="button"
                                 variant="ghost"
                                 onClick={onClose}
-                                className="rounded-lg text-xs font-semibold"
+                                className="rounded-lg text-sm font-semibold"
                             >
                                 Cancel
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={!name.trim()}
-                                className="rounded-lg text-xs font-bold"
+                                className="rounded-lg text-sm font-bold"
                             >
                                 Create {defaultItemType === 'book' ? 'Notebook' : 'Page'}
                             </Button>

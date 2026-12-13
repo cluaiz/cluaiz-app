@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Check, Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
-import { Button, Input } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 
 export interface PickerLocalModel { id: string; label: string; entry?: ModelRegistryEntry }
 export interface PickerCloudModel { model: string; id: string; provider: string }
@@ -30,7 +31,7 @@ interface Props {
  * top, a search box once a tab holds more than 6 models, and each tab grouped by model family. Not taken: one
  * long list with a Local and a Cloud section, where a long local list pushed the cloud models out of sight.
  */
-export function ModelPickerList({ local, cloud, selected, onPick, extras = [], disabled, localNotice, cloudNotice, listRef, rowText = 'text-xs' }: Props) {
+export function ModelPickerList({ local, cloud, selected, onPick, extras = [], disabled, localNotice, cloudNotice, listRef, rowText = 'text-sm' }: Props) {
     const logos = useModelLogos();
     const selectedCloud = !!selected && cloud.some(model => model.model === selected);
     const [tab, setTab] = useState<'local' | 'cloud'>(selectedCloud || (!local.length && cloud.length) ? 'cloud' : 'local');
@@ -46,7 +47,7 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
             <span className="flex items-center gap-1.5 truncate min-w-0">
                 {logo}
                 <span className="truncate">{name}</span>
-                {note && <span className="text-px-10 text-[var(--text-muted)] truncate">{note}</span>}
+                {note && <span className="text-2xs text-[var(--text-muted)] truncate">{note}</span>}
             </span>
             {chosen && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
         </Button>
@@ -61,7 +62,7 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
     const cloudShown = cloud.filter(model => !q || `${model.model} ${model.provider}`.toLowerCase().includes(q));
     const tabButton = (id: 'local' | 'cloud', label: string, count: number, Icon: typeof Cloud) => (
         <Button variant="bare" type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-px-11 font-semibold transition-colors cursor-pointer ${tab === id ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-sm py-xs text-xs font-semibold transition-colors cursor-pointer ${tab === id ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
             <Icon className="w-3.5 h-3.5 shrink-0" size={14} />
             {label}
             <span className="font-mono text-px-9 text-[var(--accent-color)]">{count}</span>
@@ -69,15 +70,15 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
     );
 
     return (
-        <div ref={listRef} className="flex flex-col gap-1 p-1.5 overflow-y-auto custom-scrollbar min-h-0">
+        <div ref={listRef} className="flex flex-col gap-xs p-1.5 overflow-y-auto custom-scrollbar min-h-0">
             {extras.map(extra => row(`extra-${extra.value}`, selected === extra.value, null, extra.label, undefined, () => onPick(extra.value, 'extra')))}
-            <div role="tablist" aria-label="Model place" className="flex gap-1 rounded-lg bg-[var(--bg-tertiary)] p-0.5 mb-0.5 shrink-0">
+            <div role="tablist" aria-label="Model place" className="flex gap-xs rounded-lg bg-[var(--bg-tertiary)] p-0.5 mb-0.5 shrink-0">
                 {tabButton('local', 'Local', local.length, HardDrive)}
                 {tabButton('cloud', 'Cloud', cloud.length, Cloud)}
             </div>
             {(tab === 'local' ? local.length : cloud.length) > 6 && (
-                <Input variant="bare" wrapperClassName="!w-auto mx-1 mb-1" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
-                    className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />
+                <Input variant="bare" wrapperClassName="!w-auto mx-xs mb-xs" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
+                    className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />
             )}
             {tab === 'local' ? <>
                 {localNotice}
@@ -88,7 +89,7 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
                 {grouped(cloudShown, model => logos.cloudFamily(model.model),
                     model => row(model.model, selected === model.model, logos.cloud(model.model, model.provider), model.id, model.provider, () => onPick(model.model, 'cloud')))}
             </>}
-            {q && (tab === 'local' ? localShown : cloudShown).length === 0 && <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No model matches.</p>}
+            {q && (tab === 'local' ? localShown : cloudShown).length === 0 && <p className="px-sm py-xs text-sm text-[var(--text-muted)]">No model matches.</p>}
         </div>
     );
 }

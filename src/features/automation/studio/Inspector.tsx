@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Settings2, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { parse } from 'yaml';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
-import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
-import { SchemaForm, type Schema } from '../../../components/ui/SchemaForm';
-import { Tabs } from '../../../components/ui/Tabs';
+import { CustomDropdown } from '@cluaiz/ui/select';
+import { SchemaForm, type Schema } from '@cluaiz/ui/form';
+import { Tabs } from '@cluaiz/ui/navigation';
 import type { FlowNodeRef, FlowProblem, JsonSchema, RunStep } from '../../../api/engine/automation';
 import { setValue, toYaml, valueAt, type FlowPath, type FlowValue } from '../model/flowDoc';
 import { STEP_KINDS, TRIGGER_KINDS } from '../model/kinds';
@@ -38,24 +38,24 @@ function YamlPart({ value, onChange }: { value: unknown; onChange: (value: unkno
             try { const parsed = parse(next); if (object(parsed)) { setError(''); onChange(parsed); } else setError('This part must stay an object'); }
             catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
         }} />
-        {error && <p className="text-px-10 text-red-400">{error}</p>}
+        {error && <p className="text-2xs text-[var(--status-error)]">{error}</p>}
     </div>;
 }
 
 function RunRecord({ records }: { records: RunStep[] }) {
-    if (!records.length) return <p className="text-px-11 text-[var(--text-muted)]">This step has no record in the run shown. Run the flow, or pick a run, to see what went in and came out.</p>;
-    return <div className="space-y-4">
-        {records.map((record, index) => <div key={index} className="space-y-2">
-            <div className="flex items-center justify-between text-px-11">
+    if (!records.length) return <p className="text-xs text-[var(--text-muted)]">This step has no record in the run shown. Run the flow, or pick a run, to see what went in and came out.</p>;
+    return <div className="space-y-lg">
+        {records.map((record, index) => <div key={index} className="space-y-sm">
+            <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[var(--text-primary)]">{record.status}</span>
                 <span className="text-[var(--text-muted)] font-mono">
                     {record.attempts?.length ?? 0} attempt{record.attempts?.length === 1 ? '' : 's'}
                     {record.attempts?.length ? ` · ${record.attempts.reduce((sum, attempt) => sum + (attempt.ms ?? 0), 0)} ms` : ''}
                 </span>
             </div>
-            {record.error?.message && <p className="text-px-11 text-red-400">{record.error.kind ? `${record.error.kind}: ` : ''}{record.error.message}</p>}
-            {(['input', 'output'] as const).map(part => record[part] !== undefined && <div key={part} className="space-y-1">
-                <span className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">{part}</span>
+            {record.error?.message && <p className="text-xs text-[var(--status-error)]">{record.error.kind ? `${record.error.kind}: ` : ''}{record.error.message}</p>}
+            {(['input', 'output'] as const).map(part => record[part] !== undefined && <div key={part} className="space-y-xs">
+                <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{part}</span>
                 <CodeEditor value={JSON.stringify(record[part], null, 2)} language="json" readOnly height={160} showToolbar={false} showStatusBar={false} />
             </div>)}
         </div>)}
@@ -105,8 +105,8 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
             <SchemaForm schema={{ ...branch, properties: Object.fromEntries(ownFields.map(name => [name, properties[name]])) }} value={value}
                 resolve={resolve} onChange={(name, next) => set([name], next)}
                 custom={kind === 'tool' || kind === 'call' ? { [kind]: picker(kind) } : {}} />
-            {isStep && <div className="space-y-2">
-                <h4 className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Input · with</h4>
+            {isStep && <div className="space-y-sm">
+                <h4 className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Input · with</h4>
                 {withSchema
                     ? <SchemaForm schema={withSchema} value={value?.with} onChange={(name, next) => set(['with', name], next)} />
                     : <SchemaForm schema={{ properties: { with: properties.with ?? {} } }} value={value} onChange={(name, next) => set([name], next)} />}
@@ -114,27 +114,27 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
         </div>;
     };
 
-    return <aside className="absolute right-3 top-3 bottom-3 z-20 w-[340px] max-sm:left-3 max-sm:w-auto flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-2xl overflow-hidden">
-        <div className="flex items-start gap-3 p-3 border-b border-[var(--border-color)]">
+    return <aside className="absolute right-3 top-3 bottom-3 z-20 w-[340px] max-sm:left-3 max-sm:w-auto flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-[var(--shadow-overlay)] overflow-hidden">
+        <div className="flex items-start gap-md p-md border-b border-[var(--border-color)]">
             <div className="w-8 h-8 shrink-0 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center">
                 <Icon className={`w-4 h-4 ${view?.tint ?? 'text-[var(--text-secondary)]'}`} />
             </div>
             <div className="min-w-0 flex-1">
-                <div className="text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">{node === 'flow' ? 'Flow' : isStep ? view?.label : `Trigger · ${view?.label}`}</div>
-                <div className="text-sm font-semibold text-[var(--text-primary)] truncate">{node === 'flow' ? String(doc.value?.name ?? '') : node.data.title}</div>
-                {isStep && <div className="text-px-10 font-mono text-[var(--text-muted)] truncate">id: {node.data.stepId}</div>}
+                <div className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{node === 'flow' ? 'Flow' : isStep ? view?.label : `Trigger · ${view?.label}`}</div>
+                <div className="text-base font-semibold text-[var(--text-primary)] truncate">{node === 'flow' ? String(doc.value?.name ?? '') : node.data.title}</div>
+                {isStep && <div className="text-2xs font-mono text-[var(--text-muted)] truncate">id: {node.data.stepId}</div>}
             </div>
             <button type="button" onClick={onClose} title="Close" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
-        {problems.length > 0 && <ul className="px-3 py-2 space-y-1 border-b border-[var(--border-color)] bg-red-500/5">
-            {problems.map((problem, index) => <li key={index} className={`text-px-11 ${problem.severity === 'error' ? 'text-red-400' : 'text-amber-400'}`}>
+        {problems.length > 0 && <ul className="px-md py-sm space-y-xs border-b border-[var(--border-color)] bg-[var(--status-error)]/5">
+            {problems.map((problem, index) => <li key={index} className={`text-xs ${problem.severity === 'error' ? 'text-[var(--status-error)]' : 'text-[var(--status-warning)]'}`}>
                 <span className="font-mono opacity-70">{problem.path.split('/').slice(path.length + 1).join('.') || problem.code}</span> {problem.message}
             </li>)}
         </ul>}
-        {node !== 'flow' && <div className="px-3 pt-2">
+        {node !== 'flow' && <div className="px-md pt-sm">
             <Tabs variant="underline" items={tabs.map(id => ({ id, label: id === 'yaml' ? 'YAML' : id[0].toUpperCase() + id.slice(1) }))} value={tab} onChange={setTab} />
         </div>}
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-3">
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-md">
             {(node === 'flow' || tab === 'settings') && settings()}
             {node !== 'flow' && tab === 'options' && <SchemaForm schema={{ properties: Object.fromEntries(common.filter(name => name !== 'with').map(name => [name, properties[name]])) }}
                 value={value} resolve={resolve} onChange={(name, next) => set([name], next)} />}

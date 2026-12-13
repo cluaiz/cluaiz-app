@@ -5,10 +5,10 @@ import {
     COVER_THEMES,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
-import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
-import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
+import { ActionDropdown } from '@cluaiz/ui/select';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { NotebookIcon } from './NotebookIcon';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -53,25 +53,25 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
     return (
         <div
             onClick={() => onOpen(item)}
-            className="group px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 hover:shadow-md cursor-pointer flex items-center justify-between gap-4 select-none"
+            className="group px-lg py-md rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 hover:shadow-[var(--shadow-md)] cursor-pointer flex items-center justify-between gap-lg select-none"
         >
             {/* Left: Icon & Title */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-sm flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-sm)] flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
                     <NotebookIcon icon={item.icon || (isBook ? '📘' : '📑')} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                        <h4 className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate">
+                    <div className="flex items-center gap-sm">
+                        <h4 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate">
                             {item.title}
                         </h4>
-                        <span className={cn('text-px-9 font-bold uppercase tracking-wider px-2 py-0.2 rounded-full border shrink-0 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]')}>
+                        <span className={cn('text-px-9 font-bold uppercase tracking-wider px-sm py-0.2 rounded-full border shrink-0 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]')}>
                             {isBook ? 'Notebook' : 'Page'}
                         </span>
                     </div>
 
-                    <p className="text-px-11 text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
+                    <p className="text-xs text-[var(--text-muted)] truncate mt-0.5 max-w-lg">
                         {isBook ? 'Notebook folder' : item.description || 'Document specification'}
                     </p>
                 </div>
@@ -79,7 +79,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
 
 
             {/* Right: Actions Menu */}
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-xs shrink-0">
                 <Button variant="bare"
                     ref={menuTriggerRef}
                     type="button"
@@ -87,7 +87,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                         e.stopPropagation();
                         setIsMenuOpen(!isMenuOpen);
                     }}
-                    className="p-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                     <MoreVertical className="w-4 h-4" />
                 </Button>
@@ -107,19 +107,19 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                             setIsMenuOpen(false);
                             onOpen(item);
                         }}
-                        className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] flex items-center gap-2 cursor-pointer"
+                        className="w-full text-left px-md py-1.5 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--state-hover)] flex items-center gap-sm cursor-pointer"
                     >
                         <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                         <span>Open</span>
                     </Button>
 
 
-                    <div className="h-[1px] bg-[var(--border-color)] my-1" />
+                    <div className="h-[1px] bg-[var(--border-color)] my-xs" />
 
                     <Button variant="bare"
                         type="button"
                         onClick={handleDelete}
-                        className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
+                        className="w-full text-left px-md py-1.5 rounded-lg text-sm font-medium text-[var(--status-error)] hover:bg-[var(--status-error)]/10 flex items-center gap-sm cursor-pointer"
                     >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete</span>

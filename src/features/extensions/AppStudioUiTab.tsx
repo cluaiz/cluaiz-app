@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Tabs } from '../../components/ui/Tabs';
+import { Button } from '@cluaiz/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Tabs } from '@cluaiz/ui/navigation';
 
 interface UiComponentDemo {
     id: string;
@@ -27,7 +27,7 @@ const DEMOS: UiComponentDemo[] = [
         usageCode: ({ variant, disabled }) =>
             `<Button variant="${variant}"${disabled ? ' disabled' : ''} onClick={() => console.log('clicked')}>\n  Run Action\n</Button>`,
         renderPreview: ({ variant, disabled }) => (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-md">
                 <Button variant={variant as any} disabled={disabled}>Run Action</Button>
                 <Button variant="outline" size="sm" disabled={disabled}>Secondary</Button>
             </div>
@@ -54,12 +54,12 @@ const DEMOS: UiComponentDemo[] = [
         description: 'Structured surface container with header, title, and padded content.',
         importCode: `import { Card, CardHeader, CardTitle, CardContent, Button } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';`,
         usageCode: () =>
-            `<Card>\n  <CardHeader>\n    <CardTitle>Summary</CardTitle>\n  </CardHeader>\n  <CardContent className="space-y-3">\n    <p className="text-sm">Your app content goes here.</p>\n    <Button size="sm">Open</Button>\n  </CardContent>\n</Card>`,
+            `<Card>\n  <CardHeader>\n    <CardTitle>Summary</CardTitle>\n  </CardHeader>\n  <CardContent className="space-y-md">\n    <p className="text-base">Your app content goes here.</p>\n    <Button size="sm">Open</Button>\n  </CardContent>\n</Card>`,
         renderPreview: () => (
             <Card className="w-full max-w-sm">
                 <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
-                <CardContent className="space-y-3">
-                    <p className="text-xs text-[var(--text-secondary)]">Your app content goes here.</p>
+                <CardContent className="space-y-md">
+                    <p className="text-sm text-[var(--text-secondary)]">Your app content goes here.</p>
                     <Button size="sm">Open</Button>
                 </CardContent>
             </Card>
@@ -74,7 +74,7 @@ const DEMOS: UiComponentDemo[] = [
         usageCode: () =>
             `const [tab, setTab] = useState('one');\n\n<Tabs\n  variant="underline"\n  items={[{ id: 'one', label: 'Overview' }, { id: 'two', label: 'Settings' }]}\n  value={tab}\n  onChange={setTab}\n/>`,
         renderPreview: ({ tab, setTab }) => (
-            <div className="w-full max-w-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 pt-2">
+            <div className="w-full max-w-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md pt-sm">
                 <Tabs
                     variant="underline"
                     items={[{ id: 'one', label: 'Overview' }, { id: 'two', label: 'Settings' }]}
@@ -94,14 +94,14 @@ function CopySnippetButton({ text }: { text: string }) {
         <Button
             size="sm"
             variant="ghost"
-            className="h-7 px-2 text-xs"
+            className="h-7 px-sm text-sm"
             onClick={() => {
                 void navigator.clipboard.writeText(text);
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
             }}
         >
-            {copied ? <><Icons.Check className="mr-1 h-3.5 w-3.5" />Copied</> : <><Icons.Copy className="mr-1 h-3.5 w-3.5" />Copy</>}
+            {copied ? <><Icons.Check className="mr-xs h-3.5 w-3.5" />Copied</> : <><Icons.Copy className="mr-xs h-3.5 w-3.5" />Copy</>}
         </Button>
     );
 }
@@ -124,11 +124,11 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
     }), [category, search]);
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-5 p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto w-full max-w-5xl space-y-5 p-xl">
+            <div className="flex flex-wrap items-center justify-between gap-md">
                 <div>
-                    <h2 className="text-base font-semibold">UI Components (@cluaiz/ui)</h2>
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <h2 className="text-lg font-semibold">UI Components (@cluaiz/ui)</h2>
+                    <p className="text-sm text-[var(--text-secondary)]">
                         Install <code className="font-mono">@cluaiz/ui</code> and import <code className="font-mono">@cluaiz/ui/styles.css</code> once. Toggle Preview or Code on any component.
                     </p>
                 </div>
@@ -139,14 +139,14 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-md">
                 <div className="flex flex-wrap gap-1.5">
                     {CATEGORIES.map(cat => (
                         <Button variant="bare"
                             key={cat}
                             type="button"
                             onClick={() => setCategory(cat)}
-                            className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                            className={`cursor-pointer rounded-full border px-md py-xs text-sm font-medium transition-colors ${
                                 category === cat
                                     ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/15 text-[var(--text-primary)]'
                                     : 'border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]'
@@ -161,22 +161,22 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                 </div>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-lg lg:grid-cols-2">
                 {items.map(demo => {
                     const mode = modeById[demo.id] ?? 'preview';
                     const fullCode = `${demo.importCode}\n\n${demo.usageCode({ variant, disabled })}`;
                     return (
                         <Card key={demo.id} className="flex flex-col justify-between">
-                            <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3">
+                            <CardHeader className="flex flex-row items-start justify-between gap-sm pb-md">
                                 <div>
-                                    <CardTitle className="text-sm">{demo.name}</CardTitle>
-                                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{demo.description}</p>
+                                    <CardTitle className="text-base">{demo.name}</CardTitle>
+                                    <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{demo.description}</p>
                                 </div>
-                                <div className="flex shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-0.5 text-xs">
+                                <div className="flex shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-0.5 text-sm">
                                     <Button variant="bare"
                                         type="button"
                                         onClick={() => setModeById(prev => ({ ...prev, [demo.id]: 'preview' }))}
-                                        className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                                        className={`cursor-pointer rounded-md px-2.5 py-xs font-medium transition-colors ${
                                             mode === 'preview' ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                                         }`}
                                     >
@@ -185,7 +185,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                     <Button variant="bare"
                                         type="button"
                                         onClick={() => setModeById(prev => ({ ...prev, [demo.id]: 'code' }))}
-                                        className={`cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors ${
+                                        className={`cursor-pointer rounded-md px-2.5 py-xs font-medium transition-colors ${
                                             mode === 'code' ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                                         }`}
                                     >
@@ -194,14 +194,14 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                 </div>
                             </CardHeader>
 
-                            <CardContent className="space-y-3">
+                            <CardContent className="space-y-md">
                                 {mode === 'preview' ? (
-                                    <div className="space-y-3">
-                                        <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-4">
+                                    <div className="space-y-md">
+                                        <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-lg">
                                             {demo.renderPreview({ variant, disabled, tab, setTab, text, setText })}
                                         </div>
                                         {(demo.hasVariant || demo.id === 'input') && (
-                                            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+                                            <div className="flex flex-wrap items-center gap-md text-sm text-[var(--text-secondary)]">
                                                 {demo.hasVariant && (
                                                     <div className="flex items-center gap-1.5">
                                                         <span>Variant:</span>
@@ -210,7 +210,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                                                 key={v}
                                                                 type="button"
                                                                 onClick={() => setVariant(v)}
-                                                                className={`cursor-pointer rounded border px-2 py-0.5 ${
+                                                                className={`cursor-pointer rounded-sm border px-sm py-0.5 ${
                                                                     variant === v ? 'border-[var(--accent-color)] text-[var(--text-primary)]' : 'border-[var(--border-color)]'
                                                                 }`}
                                                             >
@@ -228,11 +228,11 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                     </div>
                                 ) : (
                                     <div className="space-y-1.5">
-                                        <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                                        <div className="flex items-center justify-between text-sm text-[var(--text-muted)]">
                                             <span className="font-mono">@cluaiz/ui</span>
                                             <CopySnippetButton text={fullCode} />
                                         </div>
-                                        <pre className="max-h-56 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-3 font-mono text-xs leading-relaxed">
+                                        <pre className="max-h-56 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
                                             <code>{fullCode}</code>
                                         </pre>
                                     </div>

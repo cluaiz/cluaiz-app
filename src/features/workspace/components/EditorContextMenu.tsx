@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Command, Search, AlignLeft, WrapText, FolderMinus, FolderPlus, Scissors, Copy, Clipboard, CheckSquare, X, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 interface EditorContextMenuProps {
     x: number;
@@ -166,36 +167,36 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                 initial={{ opacity: 0, scale: 0.96, y: -6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: -6 }}
-                transition={{ duration: 0.12, ease: 'easeOut' }}
+                transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                 style={{
                     position: 'fixed',
                     top: adjustedY,
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-60 bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
+                className="w-60 bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-3.5 py-1.5 mb-1 border-b border-white/5">
-                    <span className="text-px-10 font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                <div className="flex items-center justify-between px-3.5 py-1.5 mb-xs border-b border-white/5">
+                    <span className="text-2xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                         <Command className="w-3 h-3 text-[var(--accent-color)]" />
                         Editor Actions
                     </span>
                     <button
                         onClick={onClose}
-                        className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded hover:bg-white/5"
+                        className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded-sm hover:bg-white/5"
                     >
                         <X className="w-3 h-3" />
                     </button>
                 </div>
 
                 {/* Items */}
-                <div className="space-y-0.5 px-1">
+                <div className="space-y-0.5 px-xs">
                     {menuItems.map((item) => {
                         if (item.isDivider) {
-                            return <div key={item.id} className="h-px bg-white/5 my-1 mx-2" />;
+                            return <div key={item.id} className="h-px bg-white/5 my-xs mx-sm" />;
                         }
 
                         const Icon = item.icon!;
@@ -203,12 +204,12 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                             <button
                                 key={item.id}
                                 onClick={() => handleAction(item.id)}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all text-zinc-300 hover:bg-white/[0.08] hover:text-white group text-left cursor-pointer"
+                                className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all text-zinc-300 hover:bg-white/[0.08] hover:text-white group text-left cursor-pointer"
                             >
                                 <Icon className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[var(--accent-color)] transition-colors flex-shrink-0" />
                                 <span className="font-normal flex-1 truncate">{item.label}</span>
                                 {item.shortcut && (
-                                    <span className="text-px-10 text-zinc-500 group-hover:text-zinc-400 font-mono tracking-wider ml-auto flex-shrink-0 bg-white/[0.03] px-1.5 py-0.5 rounded border border-white/5">
+                                    <span className="text-2xs text-zinc-500 group-hover:text-zinc-400 font-mono tracking-wider ml-auto flex-shrink-0 bg-white/[0.03] px-1.5 py-0.5 rounded-sm border border-white/5">
                                         {item.shortcut}
                                     </span>
                                 )}

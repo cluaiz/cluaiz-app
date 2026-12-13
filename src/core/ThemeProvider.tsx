@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { useThemeStore, applyRadiusToDom, isThemeDark } from '../store/ui/useThemeStore';
-import { THEMES } from '../config/themes';
+import { THEMES } from '@cluaiz/ui/theme';
 import { fontStack, loadFonts } from '../config/fonts';
 import { resolveCodeTheme } from '../config/codeThemes';
-import { deriveThemeVars } from '../../packages/sdk/src/theme/deriveThemeVars';
+import { deriveThemeVars } from '@cluaiz/ui/theme';
 
 interface ThemeProviderProps {
     children: React.ReactNode;
@@ -101,7 +101,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
     return (
         <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>
-            <div className="h-full w-full bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-300 font-[family-name:var(--font-family)]">
+            <div className="h-full w-full bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-slow font-[family-name:var(--font-family)]">
                 {children}
             </div>
         </MotionConfig>

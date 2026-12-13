@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 import { RichHoverCard, stripMarkdown } from '../../../components/ui/RichHoverCard';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 export interface ChatScrollbarMinimapProps {
     messages: ChatMessage[];

@@ -40,7 +40,7 @@ export function FolderArtwork({ files, status, statusDetail, summary, folderFall
                 </div>
                 <div className="work-folder-flap" />
             </div>
-            {(files.length > 0 || !summary) && <span className="work-folder-count text-px-10 text-[var(--text-muted)]" title={statusDetail}>{note}</span>}
+            {(files.length > 0 || !summary) && <span className="work-folder-count text-2xs text-[var(--text-muted)]" title={statusDetail}>{note}</span>}
             </>}
         </div>
     );

@@ -127,7 +127,7 @@ test('inference store accepts saved defaults and a late save does not overwrite 
         new Promise(resolve=>{resolveSave=()=>resolve(result(body,{gguf:saved}));}));
     const store=load('src/api/engine/inference/inference.store.ts',{
         zustand:require('zustand'),'./inference.api':h,'../../client/errors':h.errors,
-        '../../../components/ui/toast':{toast},
+        '@cluaiz/ui/feedback':{toast},
     }).useInferenceStore;
     await store.getState().load();
     const next={...saved,n_ctx:1024};
@@ -186,8 +186,8 @@ test('the existing Engine settings screen marks unsupported Brain Mode disabled'
         './EngineMaintenance':{LoadHistorySection:empty,TasksSection:empty,UpdateCheckSection:empty},
         './EngineContractSettings':{EngineContractSettings:empty},
         '../../../packages/sdk/src/icons/animated/named':require('lucide-react'),
-        '../../components/ui/dropdown/CustomDropdown':{CustomDropdown:empty},'lucide-react':require('lucide-react'),
-        '../../../packages/sdk/src/ui':{Button:({variant,...props})=>React.createElement('button',props)},
+        '@cluaiz/ui/select':{CustomDropdown:empty},'lucide-react':require('lucide-react'),
+        '@cluaiz/ui/button':{Button:({variant,...props})=>React.createElement('button',props)},'@cluaiz/ui/choice':{},
     });
     require('react-dom/server').renderToStaticMarkup(React.createElement(screen.EngineSettings));
     const control=captured.find(props=>props.label==='Pure Brain Mode (LLM OFF)');
@@ -203,7 +203,7 @@ test('a failed debounced settings save restores the last acknowledged value',asy
     });
     const store=load('src/api/engine/inference/inference.store.ts',{
         zustand:require('zustand'),'./inference.api':h,'../../client/errors':h.errors,
-        '../../../components/ui/toast':{toast},
+        '@cluaiz/ui/feedback':{toast},
     }).useInferenceStore;
     await store.getState().load();store.getState().updateOnnxField('intra_op_num_threads',3);
     const deadline=Date.now()+2000;
@@ -218,7 +218,7 @@ test('GGUF granular edits send flat fields and retain sampler and zero/false val
     const h=settingsHarness((url,body)=>result(body,{[body.params.section]:body.method==='config.set'?body.params.patch:gguf}));
     const store=load('src/api/engine/inference/inference.store.ts',{
         zustand:require('zustand'),'./inference.api':h,'../../client/errors':h.errors,
-        '../../../components/ui/toast':{toast},
+        '@cluaiz/ui/feedback':{toast},
     }).useInferenceStore;
     await store.getState().load();
     store.getState().updateGgufHardware('n_gpu_layers',0);

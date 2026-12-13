@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
 import { formatSecondsOnly } from './messageFormatters';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 
 interface ThoughtProcessCardProps {
@@ -49,15 +49,15 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
     const displayDuration = sec ? `${sec}s` : '';
 
     return (
-        <div className="w-full my-1 select-none text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.92)' }}>
-            <div className="inline-flex items-center gap-2">
+        <div className="w-full my-xs select-none text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.92)' }}>
+            <div className="inline-flex items-center gap-sm">
                 <Button variant="bare"
                     type="button"
                     onClick={() => {
                         userInteractedRef.current = true;
                         setIsOpen(prev => !prev);
                     }}
-                    className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1 cursor-pointer group/thought"
+                    className="inline-flex items-center gap-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-xs cursor-pointer group/thought"
                     style={{ fontSize: 'inherit' }}
                 >
                     {isStreaming ? (
@@ -75,7 +75,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                         </span>
                     )}
                     <ChevronDown
-                        className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/thought:text-[var(--text-primary)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                        className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/thought:text-[var(--text-primary)] transition-transform duration-normal ${isOpen ? 'rotate-180' : ''}`}
                     />
                 </Button>
 
@@ -88,7 +88,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                             onSkipThinking();
                         }}
                         title="Skip reasoning and generate response directly"
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-px-11 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer select-none"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-sm text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer select-none"
                     >
                         <span>Skip</span>
                     </Button>
@@ -98,13 +98,13 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                 <div
                     ref={scrollRef}
                     onScroll={handleScroll}
-                    className="border-l-2 border-[var(--border-color)] pl-3.5 my-2 py-0.5 text-[var(--text-secondary)] font-[family-name:var(--font-family)] max-h-60 overflow-y-auto select-text custom-scrollbar"
+                    className="border-l-2 border-[var(--border-color)] pl-3.5 my-sm py-0.5 text-[var(--text-secondary)] font-[family-name:var(--font-family)] max-h-60 overflow-y-auto select-text custom-scrollbar"
                     style={{ fontSize: 'inherit', fontFamily: 'var(--font-family)' }}
                 >
                     <MarkdownRenderer
                         content={thinking}
                         allowWorkspaceOpen={false}
-                        className="text-[var(--text-secondary)] text-xs @lg/chat:text-px-13 leading-relaxed [&_p]:text-[var(--text-secondary)] [&_p]:mb-2 [&_p]:text-xs [&_p]:@lg/chat:text-px-13 [&_p]:leading-relaxed [&_li]:text-[var(--text-secondary)] [&_li]:text-xs [&_li]:@lg/chat:text-px-13 [&_li]:leading-relaxed [&_strong]:text-[var(--text-primary)] [&_strong]:font-semibold [&_h1]:text-sm [&_h2]:text-xs [&_h3]:text-xs [&_h4]:text-xs [&_ul]:mb-2 [&_ol]:mb-2 [&_code]:text-[var(--text-primary)]"
+                        className="text-[var(--text-secondary)] text-sm @lg/chat:text-px-13 leading-relaxed [&_p]:text-[var(--text-secondary)] [&_p]:mb-sm [&_p]:text-sm [&_p]:@lg/chat:text-px-13 [&_p]:leading-relaxed [&_li]:text-[var(--text-secondary)] [&_li]:text-sm [&_li]:@lg/chat:text-px-13 [&_li]:leading-relaxed [&_strong]:text-[var(--text-primary)] [&_strong]:font-semibold [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_h4]:text-sm [&_ul]:mb-sm [&_ol]:mb-sm [&_code]:text-[var(--text-primary)]"
                     />
                 </div>
             )}

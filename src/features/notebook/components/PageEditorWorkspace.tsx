@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import * as NotebookIcons from '../icons';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from '../../../components/ui/Button';
-import { TextArea } from '../../../../packages/sdk/src/ui';
-import { Input } from '../../../components/ui/Input';
-import { Tooltip } from '../../../components/ui/tooltip';
+import { Button } from '@cluaiz/ui/button';
+import { TextArea } from '@cluaiz/ui/input';
+import { Input } from '@cluaiz/ui/input';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { BrainEditor } from '../editor/NotebookRichEditor';
 import { NotebookIcon } from './NotebookIcon';
 import {
@@ -14,6 +14,7 @@ import {
     DEFAULT_ICONS
 } from '../../../store/notebook/useNotebookStore';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 const { ArrowLeft, Save, Loader2, Download, Sparkles, Trash2, Calendar, X, FolderGit2, FileText } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -44,7 +45,7 @@ const AutoResizeTextarea: React.FC<{
             maxLength={maxLength}
             placeholder={placeholder}
             rows={rows}
-            className={`w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-color)] resize-none transition-all ${className}`}
+            className={`w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-color)] resize-none transition-all ${className}`}
         />
     );
 };
@@ -141,10 +142,10 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
     return (
         <div className="flex flex-1 overflow-hidden relative items-stretch h-full">
             {/* Center Rich Text Editor */}
-            <main className="flex-1 bg-[var(--bg-primary)] transition-all duration-300 ease-in-out relative overflow-y-auto">
+            <main className="flex-1 bg-[var(--bg-primary)] transition-all duration-slow ease-standard relative overflow-y-auto">
                 {/* Editor Secondary Action Bar */}
-                <div className="sticky top-0 z-30 bg-[var(--bg-primary)]/80 backdrop-blur-md px-6 py-2 border-b border-[var(--border-color)]/60 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                <div className="sticky top-0 z-30 bg-[var(--bg-primary)]/80 backdrop-blur-md px-xl py-sm border-b border-[var(--border-color)]/60 flex items-center justify-between">
+                    <div className="flex items-center gap-md">
                         {/* Back to the notebook this page is in (the Work bar is hidden inside a project) */}
                         <Tooltip title="Back" position="bottom">
                             <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-lg">
@@ -156,13 +157,13 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => setIsIconPickerOpen(!isIconPickerOpen)}
-                                className="w-8 h-8 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-base cursor-pointer transition-all"
+                                className="w-8 h-8 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-lg cursor-pointer transition-all"
                             >
                                 <NotebookIcon icon={page.icon || '📑'} />
                             </Button>
 
                             {isIconPickerOpen && (
-                                <div className="absolute top-10 left-0 z-50 p-2 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl flex flex-wrap gap-1.5 w-52">
+                                <div className="absolute top-10 left-0 z-dropdown p-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] flex flex-wrap gap-1.5 w-52">
                                     {DEFAULT_ICONS.map((emoji) => (
                                         <Button variant="bare"
                                             key={emoji}
@@ -171,7 +172,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                                 updateItem(page.id, { icon: emoji });
                                                 setIsIconPickerOpen(false);
                                             }}
-                                            className="w-7 h-7 rounded-lg text-sm hover:bg-[var(--bg-tertiary)] flex items-center justify-center cursor-pointer"
+                                            className="w-7 h-7 rounded-lg text-base hover:bg-[var(--state-hover)] flex items-center justify-center cursor-pointer"
                                         >
                                             {emoji}
                                         </Button>
@@ -180,12 +181,12 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             )}
                         </div>
 
-                        <span className="text-xs font-semibold text-[var(--text-muted)] truncate max-w-[200px] sm:max-w-md">
+                        <span className="text-sm font-semibold text-[var(--text-muted)] truncate max-w-[200px] sm:max-w-md">
                             {page.title}
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-sm">
                         {/* Sync Status */}
                         <div className="flex items-center h-7 px-2.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)]">
                             <AnimatePresence mode="wait">
@@ -208,7 +209,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                         exit={{ opacity: 0 }}
                                         className="flex items-center gap-1.5"
                                     >
-                                        <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                        <div className="h-1.5 w-1.5 rounded-full bg-[var(--status-success)]" />
                                         <span className="text-px-9 font-bold text-[var(--text-muted)] uppercase">Saved</span>
                                     </motion.div>
                                 )}
@@ -243,7 +244,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                 </div>
 
                 {/* Rich BrainEditor */}
-                <div className="mx-auto min-h-full max-w-[1100px] px-6 sm:px-12 pt-6 pb-40">
+                <div className="mx-auto min-h-full max-w-[1100px] px-xl sm:px-12 pt-xl pb-40">
                     <BrainEditor
                         key={page.id}
                         initialContent={page.content}
@@ -260,11 +261,11 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                         initial={{ width: 0, opacity: 0 }}
                         animate={{ width: 320, opacity: 1 }}
                         exit={{ width: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
+                        transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                         className="flex-none bg-[var(--bg-secondary)]/50 backdrop-blur-md border-l border-[var(--border-color)] flex flex-col z-30 overflow-hidden"
                     >
                         <div className="p-3.5 border-b border-[var(--border-color)] flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                            <span className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
                                 <FileText className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                 <span>Page Blueprint</span>
                             </span>
@@ -278,23 +279,23 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             </Button>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                        <div className="flex-1 overflow-y-auto p-lg space-y-lg">
                             {/* Title */}
                             <div>
-                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                                <label className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-xs">
                                     Page Title
                                 </label>
                                 <Input
                                     value={page.title}
                                     onChange={(e) => updateItem(page.id, { title: e.target.value })}
-                                    className="h-8 text-xs font-semibold rounded-lg bg-[var(--bg-primary)]"
+                                    className="h-8 text-sm font-semibold rounded-lg bg-[var(--bg-primary)]"
                                     placeholder="Page title..."
                                 />
                             </div>
 
                             {/* Description */}
                             <div>
-                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                                <label className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-xs">
                                     Description
                                 </label>
                                 <AutoResizeTextarea
@@ -308,7 +309,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
 
                             {/* AI Intent Blueprint */}
                             <div>
-                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1 flex items-center gap-1">
+                                <label className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-xs flex items-center gap-xs">
                                     <Sparkles className="w-3 h-3 text-[var(--accent-color)]" />
                                     <span>AI Intent / Prompt Blueprint</span>
                                 </label>
@@ -323,22 +324,22 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
 
                             {/* Tags */}
                             <div>
-                                <label className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">
+                                <label className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-xs">
                                     Tags
                                 </label>
-                                <div className="flex items-center gap-2 mb-2">
+                                <div className="flex items-center gap-sm mb-sm">
                                     <Input
                                         value={tagInput}
                                         onChange={(e) => setTagInput(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
                                         placeholder="Add tag..."
-                                        className="h-7 text-xs rounded-lg bg-[var(--bg-primary)]"
+                                        className="h-7 text-sm rounded-lg bg-[var(--bg-primary)]"
                                     />
                                     <Button
                                         size="sm"
                                         onClick={handleAddTag}
                                         disabled={!tagInput.trim()}
-                                        className="h-7 px-2.5 rounded-lg text-xs"
+                                        className="h-7 px-2.5 rounded-lg text-sm"
                                     >
                                         Add
                                     </Button>
@@ -348,10 +349,10 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                     {page.tags?.map((tag) => (
                                         <span
                                             key={tag}
-                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-px-10 font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
+                                            className="inline-flex items-center gap-xs px-sm py-0.5 rounded-md text-2xs font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
                                         >
                                             #{tag}
-                                            <Button variant="bare" onClick={() => handleRemoveTag(tag)} className="hover:text-rose-400 cursor-pointer">
+                                            <Button variant="bare" onClick={() => handleRemoveTag(tag)} className="hover:text-[var(--status-error)] cursor-pointer">
                                                 <X className="w-2.5 h-2.5" />
                                             </Button>
                                         </span>
@@ -360,8 +361,8 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             </div>
 
                             {/* Telemetry card */}
-                            <div className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-xs">
-                                <div className="text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                            <div className="p-md rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-sm">
+                                <div className="text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-xs">
                                     Telemetry
                                 </div>
                                 <div className="flex items-center justify-between text-[var(--text-muted)]">

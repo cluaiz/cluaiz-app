@@ -13,26 +13,26 @@ export const EditorLoadingSkeleton: React.FC<EditorLoadingSkeletonProps> = ({ fi
     ];
 
     return (
-        <div className="h-full w-full bg-[var(--bg-primary)] flex flex-col font-mono text-xs select-none overflow-hidden relative">
+        <div className="h-full w-full bg-[var(--bg-primary)] flex flex-col font-mono text-sm select-none overflow-hidden relative">
             {/* Top Loading Indicator Badge */}
-            <div className="h-7 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 flex items-center justify-between text-[var(--text-muted)]">
-                <div className="flex items-center gap-2">
+            <div className="h-7 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md flex items-center justify-between text-[var(--text-muted)]">
+                <div className="flex items-center gap-sm">
                     <Loader2 className="w-3.5 h-3.5 text-[var(--accent-color)] animate-spin" />
-                    <span className="text-px-11 text-[var(--text-primary)]">
+                    <span className="text-xs text-[var(--text-primary)]">
                         Loading {fileName || 'file'}...
                     </span>
                 </div>
-                <span className="text-px-10 text-[var(--text-muted)] font-mono">Syncing disk</span>
+                <span className="text-2xs text-[var(--text-muted)] font-mono">Syncing disk</span>
             </div>
 
             {/* Shimmer Lines */}
-            <div className="p-4 space-y-2.5 overflow-hidden animate-pulse">
+            <div className="p-lg space-y-2.5 overflow-hidden animate-pulse">
                 {skeletonLines.map((widthClass, idx) => (
-                    <div key={idx} className="flex items-center gap-4">
-                        <span className="w-6 text-right text-px-11 text-[var(--text-muted)]/50 select-none">
+                    <div key={idx} className="flex items-center gap-lg">
+                        <span className="w-6 text-right text-xs text-[var(--text-muted)]/50 select-none">
                             {idx + 1}
                         </span>
-                        <div className={`h-3.5 rounded bg-[var(--border-color)]/60 ${widthClass}`} />
+                        <div className={`h-3.5 rounded-sm bg-[var(--border-color)]/60 ${widthClass}`} />
                     </div>
                 ))}
             </div>

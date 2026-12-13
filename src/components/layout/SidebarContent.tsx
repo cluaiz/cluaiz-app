@@ -13,13 +13,13 @@ import { useNotebookStore } from '../../store/notebook/useNotebookStore';
 import { modeForWorkView } from '../../features/notebook/projectModes';
 import { ProjectIcon } from '../../features/projects/ProjectIcons';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
-import { Tooltip } from '../ui/tooltip';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon, X } from '../../../packages/sdk/src/icons/animated/named';
 import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
 import { useToolkitNavStore } from '../../features/extensions/toolkitStore';
-import { Tabs } from '../ui/Tabs';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { ChatRibbon } from '../ui/ChatRibbon';
 import { SwipeableChatCard } from './SwipeableChatCard';
 import { APP_DESTINATIONS } from './appsIcons';
@@ -462,7 +462,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 key={chat.id}
                 chat={chat}
                 footer={!projectChatsId && project && <button type="button" title="Open project in Work"
-                    className="mt-0.5 w-fit max-w-full cursor-pointer truncate text-left text-px-10 text-[var(--text-muted)] hover:text-[var(--accent-color)]"
+                    className="mt-0.5 w-fit max-w-full cursor-pointer truncate text-left text-2xs text-[var(--text-muted)] hover:text-[var(--accent-color)]"
                     onClick={(event) => { event.stopPropagation(); openInWork(project.id); }}>{project.name}</button>}
                 isSelected={isSelected}
                 selectMode={selectMode}
@@ -508,7 +508,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const renderGroups = (groups: typeof groupedChats, inFlyout: boolean, scope: string) => groups.map((group) => (
     <div key={group.title} className="space-y-0.5">
         {/* Section Header */}
-        <div className="px-2.5 pt-2 pb-1 text-px-11 font-semibold text-[var(--text-muted)] tracking-wide select-none flex items-center gap-1.5">
+        <div className="px-2.5 pt-sm pb-xs text-xs font-semibold text-[var(--text-muted)] tracking-wide select-none flex items-center gap-1.5">
             {group.title === 'Pinned' && <PinIcon className="w-3 h-3 text-[var(--accent-color)]" />}
             <span>{group.title}</span>
         </div>
@@ -541,9 +541,9 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const renderChatDirectory = (inFlyout: boolean = false) => (
         <nav aria-label={projectChatsId ? 'Project chats' : 'Chats'} className="flex min-h-0 flex-1 flex-col">
             {/* Search Bar */}
-            <div className={`shrink-0 ${inFlyout ? "px-3 py-2" : "px-4 py-2"}`}>
+            <div className={`shrink-0 ${inFlyout ? "px-md py-sm" : "px-lg py-sm"}`}>
                 <div
-                    className="flex items-center gap-2 px-3 py-2 bg-[var(--bg-primary)] themed-border rounded-lg focus-within:border-[var(--accent-color)] transition-all duration-200 relative"
+                    className="flex items-center gap-sm px-md py-sm bg-[var(--bg-primary)] themed-border rounded-lg focus-within:border-[var(--accent-color)] transition-all duration-normal relative"
                     style={{ borderStyle: 'var(--border-style)' }}
                 >
                     <SearchIcon className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" size={16} />
@@ -551,7 +551,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         type="text"
                         aria-label={projectChatsId ? 'Search project chats' : 'Search chats'}
                         placeholder={activeFilter !== 'All' ? `Filtered by ${activeFilter}...` : "Search chats..."}
-                        className="bg-transparent border-0 outline-none w-full text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] font-medium"
+                        className="bg-transparent border-0 outline-none w-full text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] font-medium"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         autoFocus={inFlyout}
@@ -570,19 +570,19 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             </div>
 
             {historyError && (
-                <div role="alert" className={`${inFlyout ? 'mx-3' : 'mx-4'} mb-2 shrink-0 rounded-lg border border-[var(--border-color)] p-2 text-xs text-[var(--status-error)]`}>
+                <div role="alert" className={`${inFlyout ? 'mx-md' : 'mx-lg'} mb-sm shrink-0 rounded-lg border border-[var(--border-color)] p-sm text-sm text-[var(--status-error)]`}>
                     <p>Chat history could not be read from the Engine: {historyError}</p>
-                    <button type="button" className="mt-1 underline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</button>
+                    <button type="button" className="mt-xs underline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</button>
                 </div>
             )}
 
             {/* Horizontal Filter Tabs: All, Project, Pinned, Old, Archive + User custom labels */}
             {/* shrink-0 keeps the filter row visible however long the Projects section and chat list get */}
-            <div className="mb-1 shrink-0">
+            <div className="mb-xs shrink-0">
                 <Tabs
                     variant="tags"
                     bordered={false}
-                    trackPadding={inFlyout ? 'px-3' : 'px-4'}
+                    trackPadding={inFlyout ? 'px-md' : 'px-lg'}
                     items={filterTabs}
                     value={activeFilter}
                     onChange={(tab) => {
@@ -597,31 +597,31 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             </div>
 
             {/* Project picker or selected project above the chat list */}
-            <div className={`flex-1 min-h-0 overflow-y-auto py-1 space-y-3 custom-scrollbar ${inFlyout ? 'px-1' : 'px-2'}`}>
+            <div className={`flex-1 min-h-0 overflow-y-auto py-xs space-y-md custom-scrollbar ${inFlyout ? 'px-xs' : 'px-sm'}`}>
                 {showProjectsSection && (
-                    <div aria-label="Work projects" className="space-y-1 px-2">
+                    <div aria-label="Work projects" className="space-y-xs px-sm">
                         {workProjects.filter((project) => project.name.toLowerCase().includes(searchQuery.trim().toLowerCase())).map((project) => (
                             <button key={project.id} type="button"
-                                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-[var(--bg-tertiary)]"
+                                className="flex w-full cursor-pointer items-center gap-sm rounded-lg px-sm py-sm text-left text-sm hover:bg-[var(--state-hover)]"
                                 onClick={() => { setProjectFilter(project.id); setSearchQuery(''); }}>
                                 <ProjectIcon name={typeof project.app?.icon === 'string' ? project.app.icon : 'Folder'} size={14} />
                                 <span className="truncate">{project.name}</span>
                             </button>
                         ))}
-                        {projectError && <p role="alert" className="px-2 text-xs text-[var(--text-muted)]">Work projects could not be loaded.</p>}
+                        {projectError && <p role="alert" className="px-sm text-sm text-[var(--text-muted)]">Work projects could not be loaded.</p>}
                     </div>
                 )}
-                {(projectChatsId || (activeFilter === 'Project' && projectFilter)) && <div className="flex items-center gap-2 px-2 text-xs">
+                {(projectChatsId || (activeFilter === 'Project' && projectFilter)) && <div className="flex items-center gap-sm px-sm text-sm">
                     <button type="button" aria-label={projectChatsId ? 'Back to Work' : 'Back to project list'} onClick={() => {
                         if (projectChatsId) openWorkRoute({ ...workRoute, area: modeForWorkView(workRoute.viewId) === 'study' && scopedProject?.modes?.includes('study') ? 'study' : undefined });
                         else { setProjectFilter(null); setSearchQuery(''); }
                     }}
-                        className="cursor-pointer rounded p-1 hover:bg-[var(--bg-tertiary)]"><ArrowLeft size={14} /></button>
+                        className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><ArrowLeft size={14} /></button>
                     {projectChatsId ? <span className="min-w-0 truncate">{scopedProject?.title ?? 'Work'}</span>
                         : projectFilter && <button type="button" onClick={() => openInWork(projectFilter)}
                             className="min-w-0 cursor-pointer truncate hover:text-[var(--accent-color)]">{workById.get(projectFilter)?.name ?? 'Open project in Work'}</button>}
                     <button type="button" onClick={startSidebarChat}
-                        className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 font-medium text-[var(--accent-color)] transition-colors hover:bg-[var(--bg-tertiary)]">
+                        className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-xs whitespace-nowrap rounded-lg px-sm py-1.5 font-medium text-[var(--accent-color)] transition-colors hover:bg-[var(--state-hover)]">
                         <LucidePlus size={14} aria-hidden="true" />
                         New chat
                     </button>
@@ -629,9 +629,9 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 <>
                         {renderGroups(groupedChats, inFlyout, 'sidebar')}
                         {filteredChats.length === 0 && !showProjectsSection && (
-                            <div className={`py-8 flex flex-col items-center justify-center text-[var(--text-muted)] ${inFlyout ? 'px-2' : 'px-4'}`}>
-                                <MessageCircleWarning className="w-8 h-8 opacity-20 mb-3" />
-                                <span className="text-center text-px-11 font-medium uppercase tracking-wider opacity-60">
+                            <div className={`py-2xl flex flex-col items-center justify-center text-[var(--text-muted)] ${inFlyout ? 'px-sm' : 'px-lg'}`}>
+                                <MessageCircleWarning className="w-8 h-8 opacity-20 mb-md" />
+                                <span className="text-center text-xs font-medium uppercase tracking-wider opacity-60">
                                     {((projectChatsId && activeFilter === 'All') || (activeFilter === 'Project' && projectFilter)) && !searchQuery.trim()
                                         ? 'No chats in this project yet'
                                         : 'No active chats found'}
@@ -652,7 +652,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 it (chats, APIs, Toolkit, Automation) opens and closes; when it is closed, hovering
                 the rail's Search shows the same panel as a flyout. */}
             <div
-                className={`flex h-full font-[family-name:var(--font-family)] select-none relative ${islands ? 'gap-2' : 'bg-[var(--bg-secondary)] overflow-hidden'} ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
+                className={`flex h-full font-[family-name:var(--font-family)] select-none relative ${islands ? 'gap-sm' : 'bg-[var(--bg-secondary)] overflow-hidden'} ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
                 style={{ fontFamily: 'var(--font-family)' }}
             >
                 <SidebarIconRail
@@ -679,30 +679,30 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
                 {!sidebarCollapsed && (
                 <div className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
-                    <div className="px-4 py-3 flex items-center justify-between">
+                    <div className="px-lg py-md flex items-center justify-between">
                         {activeView === 'toolkit' && !toolkitShowHub ? (
                             <button
                                 type="button"
                                 onClick={() => toolkitBackToHub()}
-                                className="flex items-center gap-1.5 text-lg font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
+                                className="flex items-center gap-1.5 text-xl font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
                                 title="Back to Models & Tools"
                             >
                                 <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
                                 <span>Models & Tools</span>
                             </button>
                         ) : (
-                            <h2 className="flex items-end gap-1 text-xl font-extrabold tracking-wide text-[var(--text-primary)]">
+                            <h2 className="flex items-end gap-xs text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">
                                 {sidebarTitle}
                                 {activeView === 'notebook' && !projectChatsId && <WorkspaceCount />}
                             </h2>
                         )}
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-xs">
                             {!appsView && activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         ref={plusBtnRef}
                                         onClick={startSidebarChat}
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
                                     >
                                         <LucidePlus className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={2.2} />
                                     </button>

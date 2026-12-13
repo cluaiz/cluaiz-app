@@ -4,7 +4,7 @@ import * as NotebookIcons from '../icons';
 import hljs from 'highlight.js';
 // Highlight colours come from ThemeProvider (Settings > Theme > Code blocks); a second global highlight.js
 // stylesheet here used to override the chosen one.
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 const { Check, Copy } = NotebookIcons;
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" ");
@@ -35,10 +35,10 @@ export const CodeBlockComponent = ({ node, updateAttributes, extension }: any) =
     };
 
     return (
-        <NodeViewWrapper className="relative group my-2 rounded-lg overflow-hidden bg-[var(--code-bg,var(--bg-primary))] border border-[var(--border-color)] shadow-sm transition-all hover:shadow-md">
+        <NodeViewWrapper className="relative group my-sm rounded-lg overflow-hidden bg-[var(--code-bg,var(--bg-primary))] border border-[var(--border-color)] shadow-[var(--shadow-sm)] transition-all hover:shadow-[var(--shadow-md)]">
             {/* Header / Actions */}
-            <div className="flex items-center justify-between px-4 py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
-                <span className="text-px-11 font-bold tracking-widest text-neutral-400 uppercase select-none">
+            <div className="flex items-center justify-between px-lg py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
+                <span className="text-xs font-bold tracking-widest text-neutral-400 uppercase select-none">
                     {finalLangName}
                 </span>
                 <Button
@@ -55,14 +55,14 @@ export const CodeBlockComponent = ({ node, updateAttributes, extension }: any) =
             {/* Code Content with Line Numbers */}
             <div className="flex items-stretch overflow-hidden bg-[var(--code-bg,var(--bg-primary))]">
                 {/* Line Numbers Column */}
-                <div className="flex flex-col text-right px-3 py-3 select-none border-r border-[var(--border-color)] text-[var(--code-fg,var(--text-muted))]/45 bg-[var(--code-bg,var(--bg-primary))] font-mono text-px-13 leading-[1.5rem]">
+                <div className="flex flex-col text-right px-md py-md select-none border-r border-[var(--border-color)] text-[var(--code-fg,var(--text-muted))]/45 bg-[var(--code-bg,var(--bg-primary))] font-mono text-px-13 leading-[1.5rem]">
                     {lineNumbers.map((n) => (
                         <span key={n} className="inline-block">{n}</span>
                     ))}
                 </div>
 
                 {/* Actual Code content */}
-                <pre className="m-0 py-3 px-4 overflow-x-auto text-[var(--code-fg,var(--text-primary))] !bg-transparent custom-scrollbar !border-none font-mono text-px-13 leading-[1.5rem] flex-1">
+                <pre className="m-0 py-md px-lg overflow-x-auto text-[var(--code-fg,var(--text-primary))] !bg-transparent custom-scrollbar !border-none font-mono text-px-13 leading-[1.5rem] flex-1">
                     <NodeViewContent as="code" className={cn(displayLanguage ? `language-${displayLanguage}` : '')} />
                 </pre>
             </div>

@@ -3,7 +3,7 @@ import type { Document } from 'yaml';
 import { errorMessage } from '../../../api/client/errors';
 import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowScope, type FlowSummary,
     type MissingPermissions } from '../../../api/engine/automation';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { editFlow, readFlow } from '../model/flowDoc';
 
 const VALIDATE_MS = 500;

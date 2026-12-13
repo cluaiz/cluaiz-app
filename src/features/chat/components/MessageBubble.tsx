@@ -1,6 +1,6 @@
 import React from 'react';
 import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
-import { TypingDots } from '../../../components/ui/TypingDots';
+import { TypingDots } from '@cluaiz/ui/feedback';
 import { ChevronDown, ChevronUp, FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 import { LottieEmoji } from '../../../components/ui/context-menu/LottieEmoji';
@@ -23,7 +23,7 @@ import { extractToolSources } from '../utils/toolSources';
 import { PermissionApprovalCard } from './PermissionApprovalCard';
 import { messageApprovals } from '../approvals';
 import { AttachmentStagingDeck, AttachmentCard } from './AttachmentStagingDeck';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 interface CollapsibleUserMessageProps {
     text: string;
@@ -64,7 +64,7 @@ const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
             <div
                 ref={contentRef}
                 dir="auto"
-                className={`font-medium select-text break-words [overflow-wrap:anywhere] leading-relaxed font-[family-name:var(--font-family)] transition-all duration-200 ${isOverflowing && !isExpanded ? 'max-h-[170px] overflow-hidden' : ''
+                className={`font-medium select-text break-words [overflow-wrap:anywhere] leading-relaxed font-[family-name:var(--font-family)] transition-all duration-normal ${isOverflowing && !isExpanded ? 'max-h-[170px] overflow-hidden' : ''
                     }`}
                 style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
                 onMouseUp={onMouseUp}
@@ -90,7 +90,7 @@ const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
                         e.stopPropagation();
                         setIsExpanded(prev => !prev);
                     }}
-                    className="relative z-10 mt-1.5 flex items-center gap-1 text-px-11.5 font-semibold text-[var(--text-primary)] hover:text-[var(--text-primary)] underline underline-offset-2 opacity-90 hover:opacity-100 cursor-pointer select-none transition-opacity"
+                    className="relative z-sticky mt-1.5 flex items-center gap-xs text-px-11.5 font-semibold text-[var(--text-primary)] hover:text-[var(--text-primary)] underline underline-offset-2 opacity-90 hover:opacity-100 cursor-pointer select-none transition-opacity"
                 >
                     {isExpanded ? (
                         <>
@@ -211,7 +211,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 return (
                     <mark
                         key={i}
-                        className="relative inline-block text-inherit bg-transparent group/mark cursor-pointer z-0"
+                        className="relative inline-block text-inherit bg-transparent group/mark cursor-pointer z-base"
                         onMouseDown={(e) => {
                             e.stopPropagation();
                             const rect = (e.target as HTMLElement).getBoundingClientRect();
@@ -224,14 +224,14 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                         }}
                     >
                         <span
-                            className="absolute inset-0 bg-[var(--accent-color)] opacity-40 rounded-sm transition-all duration-300 group-hover/mark:opacity-60"
+                            className="absolute inset-0 bg-[var(--accent-color)] opacity-40 rounded-sm transition-all duration-slow group-hover/mark:opacity-60"
                             style={{
                                 borderRadius: '4px 10px 3px 8px / 8px 3px 12px 5px',
                                 transform: 'rotate(-1.5deg) scale(1.04) skew(-3deg, 1deg)',
                                 zIndex: -1
                             }}
                         />
-                        <span className="relative z-10 px-1 font-bold text-[var(--text-primary)] drop-shadow-md mix-blend-plus-lighter">{part}</span>
+                        <span className="relative z-sticky px-xs font-bold text-[var(--text-primary)] drop-shadow-md mix-blend-plus-lighter">{part}</span>
                     </mark>
                 );
             }
@@ -303,7 +303,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                 content={text}
                 allowWorkspaceOpen={true}
                 onPreviewReference={previewReference}
-                className="user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:text-inherit [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-1 [&_blockquote]:pl-2 [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-2 [&_pre]:rounded-md"
+                className="user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md"
             />
         );
     };
@@ -312,7 +312,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         <div
             id={`msg-turn-${msg.id || index}`}
             data-message-index={index}
-            className={`flex relative w-full gap-3 group group/turn ${isUser ? 'justify-end items-end' : 'justify-start items-start'}`}
+            className={`flex relative w-full gap-md group group/turn ${isUser ? 'justify-end items-end' : 'justify-start items-start'}`}
             onClick={() => {
                 if (isSelectionMode && onToggleSelect) {
                     onToggleSelect();
@@ -321,7 +321,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         >
             {isSelectionMode && (
                 <div
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer mt-1 ${isSelected
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer mt-xs ${isSelected
                             ? 'bg-[var(--accent-color)] border-[var(--accent-color)]'
                             : 'border-[var(--border-color)] group-hover:border-[var(--text-muted)]'
                         }`}
@@ -396,7 +396,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                     handleMessageContextMenu(e, index);
                                 }
                             }}
-                            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-3 shadow-xs border border-[var(--border-color)] relative transition-all duration-300 self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn:shadow-[0_0_12px_color-mix(in_srgb,var(--accent-color)_35%,transparent)] ${isSelectionMode ? 'cursor-pointer hover:scale-[1.01]' : ''
+                            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-md shadow-xs border border-[var(--border-color)] relative transition-all duration-slow self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn:shadow-[0_0_12px_color-mix(in_srgb,var(--accent-color)_35%,transparent)] ${isSelectionMode ? 'cursor-pointer hover:scale-[1.01]' : ''
                                 }`}
                             style={{
                                 backgroundColor: 'var(--bg-secondary)',
@@ -405,7 +405,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                         >
                             {/* Subtle Protruding Top-Right Speech Bubble Tail (Flush with top border) */}
                             <svg
-                                className="absolute pointer-events-none z-10"
+                                className="absolute pointer-events-none z-sticky"
                                 style={{ right: '-4px', top: '-1px' }}
                                 width="7"
                                 height="10"
@@ -420,23 +420,23 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                     the message is highlighted (else the top-right corner stayed grey) */}
                                 <path
                                     d="M0 0.5H5.5C6.2 0.5 6.7 1.0 6.6 1.8C6.3 3.5 3.5 6.5 3.5 8.5"
-                                    className="stroke-[var(--border-color)] transition-[stroke] duration-300 group-[.chat-turn-focused]/turn:stroke-[var(--accent-color)]"
+                                    className="stroke-[var(--border-color)] transition-[stroke] duration-slow group-[.chat-turn-focused]/turn:stroke-[var(--accent-color)]"
                                     strokeWidth="1"
                                 />
                             </svg>
                             {msg.isStarred && (
-                                <div className="absolute -top-2 -left-2 bg-yellow-500/20 text-yellow-500 p-0.5 rounded-full z-10 shadow-sm backdrop-blur-sm">
+                                <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky shadow-[var(--shadow-sm)] backdrop-blur-sm">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
                                 </div>
                             )}
 
                             {/* Reply to Context Quote Banner */}
                             {msg.replyTo?.text && (
-                                <div className="mb-2 px-2.5 py-1.5 rounded-lg bg-[var(--bg-tertiary)] border-l-2 border-[var(--border-color)] text-xs text-[var(--text-secondary)] text-left select-none">
-                                    <div className="font-semibold text-px-10 opacity-75 uppercase tracking-wider mb-0.5">
+                                <div className="mb-sm px-2.5 py-1.5 rounded-lg bg-[var(--bg-tertiary)] border-l-2 border-[var(--border-color)] text-sm text-[var(--text-secondary)] text-left select-none">
+                                    <div className="font-semibold text-2xs opacity-75 uppercase tracking-wider mb-0.5">
                                         Replying to {msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Assistant')}
                                     </div>
-                                    <div className="line-clamp-2 italic text-px-11 leading-snug">{msg.replyTo.text}</div>
+                                    <div className="line-clamp-2 italic text-xs leading-snug">{msg.replyTo.text}</div>
                                 </div>
                             )}
 
@@ -448,7 +448,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                             />
 
                             <div
-                                className="flex items-center justify-end gap-1 mt-1 font-[family-name:var(--font-family)] select-none text-[var(--text-muted)] ml-auto"
+                                className="flex items-center justify-end gap-xs mt-xs font-[family-name:var(--font-family)] select-none text-[var(--text-muted)] ml-auto"
                                 style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14px) * 0.78)', fontFamily: 'var(--font-family)' }}
                             >
                                 <span>{formatDisplayTime(msg.time)}</span>
@@ -456,7 +456,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
                             {/* Reactions for user - clean and borderless */}
                             {msg.reactions && msg.reactions.length > 0 && (
-                                <div className="absolute -bottom-3 right-2 flex items-center gap-1 z-10">
+                                <div className="absolute -bottom-3 right-2 flex items-center gap-xs z-sticky">
                                     {msg.reactions.map((r, ri) => {
                                         const codepoint = getEmojiCodepoint(r);
                                         const meta = EmojiMeta[codepoint];
@@ -469,7 +469,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                                 {meta?.path ? (
                                                     <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
                                                 ) : (
-                                                    <span className="text-xs leading-none">{r}</span>
+                                                    <span className="text-sm leading-none">{r}</span>
                                                 )}
                                             </span>
                                         );
@@ -480,7 +480,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     ) : (
                         /* Only attachments sent without text: show clean timestamp pill below slider */
                         <div
-                            className="flex items-center justify-end gap-1 px-2 py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] font-[family-name:var(--font-family)] text-px-10 text-[var(--text-muted)] select-none ml-auto"
+                            className="flex items-center justify-end gap-xs px-sm py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] font-[family-name:var(--font-family)] text-2xs text-[var(--text-muted)] select-none ml-auto"
                             style={{ fontFamily: 'var(--font-family)' }}
                         >
                             <span>{formatDisplayTime(msg.time)}</span>
@@ -495,22 +495,22 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                             handleMessageContextMenu(e, index);
                         }
                     }}
-                    className={`flex flex-col w-full max-w-full bg-transparent border-0 p-0 shadow-none text-[var(--text-primary)] relative group/bubble transition-opacity duration-200 select-text ${isSelectionMode ? 'cursor-pointer hover:opacity-90' : ''
+                    className={`flex flex-col w-full max-w-full bg-transparent border-0 p-0 shadow-none text-[var(--text-primary)] relative group/bubble transition-opacity duration-normal select-text ${isSelectionMode ? 'cursor-pointer hover:opacity-90' : ''
                         }`}
                 >
                     {msg.isStarred && (
-                        <div className="absolute -top-2 -left-2 bg-yellow-500/20 text-yellow-500 p-0.5 rounded-full z-10 shadow-sm backdrop-blur-sm">
+                        <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky shadow-[var(--shadow-sm)] backdrop-blur-sm">
                             <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
                         </div>
                     )}
 
                     {/* Reply to Context Quote Banner for Assistant */}
                     {msg.replyTo?.text && (
-                        <div className="mb-2 px-3 py-1.5 rounded-lg bg-[var(--bg-secondary)] border-l-2 border-[var(--accent-color)] text-xs text-[var(--text-muted)] text-left select-none max-w-xl">
-                            <div className="font-semibold text-px-10 text-[var(--accent-color)] uppercase tracking-wider mb-0.5">
+                        <div className="mb-sm px-md py-1.5 rounded-lg bg-[var(--bg-secondary)] border-l-2 border-[var(--accent-color)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
+                            <div className="font-semibold text-2xs text-[var(--accent-color)] uppercase tracking-wider mb-0.5">
                                 In reply to {msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Context')}
                             </div>
-                            <div className="line-clamp-2 italic text-px-11 leading-snug">{msg.replyTo.text}</div>
+                            <div className="line-clamp-2 italic text-xs leading-snug">{msg.replyTo.text}</div>
                         </div>
                     )}
 
@@ -521,7 +521,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
                     {/* 1. Initial Thought Process if present */}
                     {msg.thinking && (
-                        <div className="w-full mb-1">
+                        <div className="w-full mb-xs">
                             <ThoughtProcessCard
                                 thinking={msg.thinking}
                                 isStreaming={Boolean(isStreaming && msg.thinking && !msg.toolCalls?.length && !msg.text?.trim() && !msg.telemetry)}
@@ -551,7 +551,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
                     {/* 3. Post-Tool Thought Process (Turn 2 reasoning) */}
                     {msg.postToolThinking && (
-                        <div className="w-full mb-1">
+                        <div className="w-full mb-xs">
                             <ThoughtProcessCard
                                 thinking={msg.postToolThinking}
                                 isStreaming={Boolean(isStreaming && msg.postToolThinking && !msg.text?.trim() && !msg.telemetry)}
@@ -575,7 +575,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                     // The answer text the sound bar reads; components/ui/speechHighlight.ts marks the spoken word here
                                     data-speech-root
                                     onMouseUp={handleMouseUp}
-                                    className="w-full max-w-full overflow-hidden select-text text-[var(--text-primary)] font-[family-name:var(--font-family)] break-words [overflow-wrap:anywhere] min-w-0 transition-all duration-300 group-[.chat-turn-focused]/turn:brightness-125"
+                                    className="w-full max-w-full overflow-hidden select-text text-[var(--text-primary)] font-[family-name:var(--font-family)] break-words [overflow-wrap:anywhere] min-w-0 transition-all duration-slow group-[.chat-turn-focused]/turn:brightness-125"
                                     style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
                                 >
                                     <MarkdownRenderer
@@ -602,7 +602,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                 {partialText ? (
                                     <div
                                         onMouseUp={handleMouseUp}
-                                        className="w-full max-w-full overflow-hidden select-text text-[var(--text-primary)] font-[family-name:var(--font-family)] break-words [overflow-wrap:anywhere] min-w-0 transition-all duration-300 mb-2"
+                                        className="w-full max-w-full overflow-hidden select-text text-[var(--text-primary)] font-[family-name:var(--font-family)] break-words [overflow-wrap:anywhere] min-w-0 transition-all duration-slow mb-sm"
                                         style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
                                     >
                                         <MarkdownRenderer
@@ -629,18 +629,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                     {isStreaming && !(msg.modelLoad?.status === 'loading' && msg.modelLoad.steps.length)
                         && !msg.text && !msg.toolCalls?.some(tc => tc.status === 'running')
                         && !msg.thinking && !msg.postToolThinking && !msg.telemetry && (
-                        <div className="flex items-center gap-1.5 py-2 px-1 text-[var(--text-muted)]">
+                        <div className="flex items-center gap-1.5 py-sm px-xs text-[var(--text-muted)]">
                             <TypingDots className="gap-1.5" />
-                            <span role="status" className="ml-2 text-xs">{processingLabel || 'Waiting for response'}</span>
+                            <span role="status" className="ml-sm text-sm">{processingLabel || 'Waiting for response'}</span>
                         </div>
                     )}
 
                     {/* 6. Telemetry & Time Footer */}
                     <div
-                        className="flex items-center justify-between gap-3 mt-2.5 pt-1.5 font-[family-name:var(--font-family)] text-[var(--text-muted)] select-none w-full border-t border-[var(--border-color)]/10"
+                        className="flex items-center justify-between gap-md mt-2.5 pt-1.5 font-[family-name:var(--font-family)] text-[var(--text-muted)] select-none w-full border-t border-[var(--border-color)]/10"
                         style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14px) * 0.78)', fontFamily: 'var(--font-family)' }}
                     >
-                        <div className="flex items-center gap-2 flex-wrap min-w-0" style={{ fontSize: 'inherit' }}>
+                        <div className="flex items-center gap-sm flex-wrap min-w-0" style={{ fontSize: 'inherit' }}>
                             {msg.telemetry && (
                                 <>
                                     <span><b className="text-[var(--text-primary)] font-semibold">{msg.telemetry.tps}</b> TPS</span>
@@ -654,7 +654,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                             )}
                             {/* Reactions for AI - placed directly side-by-side with tokens, clean and borderless */}
                             {msg.reactions && msg.reactions.length > 0 && (
-                                <div className="flex items-center gap-1 ml-1.5">
+                                <div className="flex items-center gap-xs ml-1.5">
                                     {msg.reactions.map((r, ri) => {
                                         const codepoint = getEmojiCodepoint(r);
                                         const meta = EmojiMeta[codepoint];
@@ -667,7 +667,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                                 {meta?.path ? (
                                                     <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
                                                 ) : (
-                                                    <span className="text-xs leading-none">{r}</span>
+                                                    <span className="text-sm leading-none">{r}</span>
                                                 )}
                                             </span>
                                         );
@@ -676,7 +676,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                             )}
                         </div>
 
-                        <div className="flex items-center gap-2 ml-auto shrink-0" style={{ fontSize: 'inherit' }}>
+                        <div className="flex items-center gap-sm ml-auto shrink-0" style={{ fontSize: 'inherit' }}>
                             {msg.text && !msg.finishReason?.includes('error') && !msg.text.startsWith('Request failed:') && (
                                 <Button variant="bare"
                                     type="button"
@@ -691,10 +691,10 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                             });
                                         }
                                     }}
-                                    className={`p-1 rounded-md transition-colors cursor-pointer flex items-center justify-center ${
+                                    className={`p-xs rounded-md transition-colors cursor-pointer flex items-center justify-center ${
                                         isThisDeckOpen
                                             ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]'
-                                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                     }`}
                                     title={isThisDeckOpen ? 'Close audio player' : 'Read aloud'}
                                 >

@@ -74,7 +74,7 @@ flowchart LR
   session id and active project root to the dialog. Private mode blocks durable
   notes reads/writes. Extension-bound chat surfaces do not expose this owner UI.
 - **components/AiMemoryPanel.tsx:** theme-aware existing Dialog, Button, Input,
-  Badge, AlertBanner and dropdown primitives; no notebook state or parallel store.
+  Badge, toasts (useToastWhen) and dropdown primitives; no notebook state or parallel store.
   Add in chat/workspace/global scope; list/search/filter; proposed confirmation;
   pin/unpin; explicit inactive confirmation; status/origin/time/source details.
   Search/filter typing is local, not polling. Escape closes; keyboard focus wraps

@@ -3,7 +3,7 @@ import type { ExtensionChatBinding } from '../../extensions/ExtensionChatWorkspa
 import type { ExtensionJob } from '../../../extensions/jobs';
 import type { SendChatOptions } from '../../../core/engine';
 import type { useChatTelemetry } from './useChatTelemetry';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../../api/client/errors';
 import { extensionTextPayload } from '../../../extensions/requests';
 import { useChatStore } from '../../../store/chat/useChatStore';

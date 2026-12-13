@@ -1,10 +1,10 @@
 import React from 'react';
-import { Button } from '../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { packagesUnknown, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { CatalogueLogo } from './CatalogueUI';
 import { cleanModelDescription, isModelInstalled } from './catalogueView';
-import { Card } from '../../components/ui/Card';
+import { Card } from '@cluaiz/ui/display';
 import { useRepoDownload, useRepoPaused, type ModelDownload } from './modelDownloadStore';
 import { CheckCircle2, Circle, Download } from '../../../packages/sdk/src/icons/animated/named';
 
@@ -55,8 +55,8 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
     : 'border-2 border-[var(--border-color)] hover:border-[var(--accent-color)]/60';
 
   const containerClasses = className
-    ? `group relative flex flex-col justify-between gap-3 p-3 sm:p-5 ${borderClasses} bg-[var(--bg-secondary)] transition-all text-left rounded-lg select-none overflow-hidden cursor-pointer ${className}`
-    : `group relative flex flex-col justify-between gap-3 p-3 sm:p-5 mx-0.5 sm:mx-1 ${borderClasses} bg-[var(--bg-secondary)] transition-all w-[270px] sm:w-[350px] md:w-[380px] max-w-[calc(100vw-2.5rem)] shrink-0 text-left rounded-lg select-none overflow-hidden cursor-pointer`;
+    ? `group relative flex flex-col justify-between gap-md p-md sm:p-5 ${borderClasses} bg-[var(--bg-secondary)] transition-all text-left rounded-lg select-none overflow-hidden cursor-pointer ${className}`
+    : `group relative flex flex-col justify-between gap-md p-md sm:p-5 mx-0.5 sm:mx-xs ${borderClasses} bg-[var(--bg-secondary)] transition-all w-[270px] sm:w-[350px] md:w-[380px] max-w-[calc(100vw-2.5rem)] shrink-0 text-left rounded-lg select-none overflow-hidden cursor-pointer`;
 
   return (
     <Card
@@ -73,10 +73,10 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
     >
       {onToggleMark ? <Button variant="bare" type="button" aria-pressed={Boolean(mark)} title={mark ? `${mark} · click to remove` : toggleLabel}
         onClick={event => { event.stopPropagation(); onToggleMark(); }} onKeyDown={event => event.stopPropagation()}
-        className={`absolute top-2 right-2 p-0.5 rounded-full cursor-pointer transition-colors ${mark ? 'text-emerald-400' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}>
+        className={`absolute top-2 right-2 p-0.5 rounded-full cursor-pointer transition-colors ${mark ? 'text-[var(--status-success)]' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}>
         {mark ? <CheckCircle2 size={16} /> : <Circle size={16} />}
       </Button>
-        : mark && <CheckCircle2 size={16} role="img" aria-label={mark} className="absolute top-2.5 right-2.5 text-emerald-400"><title>{mark}</title></CheckCircle2>}
+        : mark && <CheckCircle2 size={16} role="img" aria-label={mark} className="absolute top-2.5 right-2.5 text-[var(--status-success)]"><title>{mark}</title></CheckCircle2>}
 
       {/* Top Section: Logo + Header Details */}
       <div
@@ -89,25 +89,25 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
         <div className="flex flex-col gap-0.5 w-full min-w-0 overflow-hidden">
           {/* Top Header Badge & Provider */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] font-bold text-px-10 sm:text-px-11 px-1.5 py-0.2 tracking-wider uppercase font-mono rounded">
+            <span className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] font-bold text-2xs sm:text-xs px-1.5 py-0.2 tracking-wider uppercase font-mono rounded-sm">
               {badge}
             </span>
-            <span className="text-px-10 sm:text-px-11 font-mono text-[var(--text-muted)] font-bold uppercase tracking-wider truncate">
+            <span className="text-2xs sm:text-xs font-mono text-[var(--text-muted)] font-bold uppercase tracking-wider truncate">
               {provider}
             </span>
           </div>
 
           {/* Title (Fluid text scaling down to 300px viewports) */}
-          <span className="font-bold text-sm sm:text-lg font-mono uppercase text-[var(--text-primary)] group-hover/cardheader:text-[var(--accent-color)] transition-colors leading-tight tracking-tight truncate">
+          <span className="font-bold text-base sm:text-xl font-mono uppercase text-[var(--text-primary)] group-hover/cardheader:text-[var(--accent-color)] transition-colors leading-tight tracking-tight truncate">
             {title}
           </span>
 
           {/* Capabilities Tags */}
-          <div className="flex flex-wrap items-center gap-1 mt-0.5 overflow-hidden">
+          <div className="flex flex-wrap items-center gap-xs mt-0.5 overflow-hidden">
             {tags.map((tag, i) => (
               <span
                 key={i}
-                className="text-px-9 font-mono font-bold border border-[var(--border-color)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] px-1.5 py-0.2 uppercase whitespace-nowrap rounded"
+                className="text-px-9 font-mono font-bold border border-[var(--border-color)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] px-1.5 py-0.2 uppercase whitespace-nowrap rounded-sm"
               >
                 {tag}
               </span>
@@ -120,13 +120,13 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
       {description && (
         <p
           onClick={onSelect}
-          className="text-xs text-[var(--text-secondary)] line-clamp-1 truncate cursor-pointer hover:text-[var(--text-primary)] transition-colors"
+          className="text-sm text-[var(--text-secondary)] line-clamp-1 truncate cursor-pointer hover:text-[var(--text-primary)] transition-colors"
         >
           {description}
         </p>
       )}
 
-      <div className="pt-2 border-t border-[var(--border-color)] flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+      <div className="pt-sm border-t border-[var(--border-color)] flex items-center justify-between gap-sm text-sm text-[var(--text-secondary)]">
         {downloading ? <span className="flex items-center gap-1.5 text-[var(--accent-color)] font-semibold">
           <Download size={13} className={paused ? undefined : 'animate-pulse'} /> {paused ? 'Paused' : 'Downloading'}{downloading.percent === undefined ? (paused ? '' : '…') : ` · ${downloading.percent}%`}
         </span> : <span>{footerStart}</span>}
@@ -134,7 +134,7 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
       </div>
       {downloading && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-[var(--bg-tertiary)]">
         <div style={downloading.percent === undefined ? undefined : { width: `${downloading.percent}%` }}
-          className={`h-full bg-[var(--accent-color)] transition-[width] duration-500 ${downloading.percent === undefined ? (paused ? 'w-0' : 'w-1/3 animate-pulse') : ''}`} />
+          className={`h-full bg-[var(--accent-color)] transition-[width] duration-slow ${downloading.percent === undefined ? (paused ? 'w-0' : 'w-1/3 animate-pulse') : ''}`} />
       </div>}
     </Card>
   );

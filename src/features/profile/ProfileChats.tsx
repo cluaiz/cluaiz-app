@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 import { chatRecordsApi, type SessionHeader, type SessionSharing } from '../../api/engine/chat/chatHistory.api';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { Card } from '../../components/ui/Card';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Card } from '@cluaiz/ui/display';
 import { useIconHover } from '@animateicons/react';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { navigateTo, pushChatRoute } from '../../core/router';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
@@ -35,13 +35,13 @@ export function ProfileChats({ orgId, orgName, userId, isPersonal, canManage, re
     const refresh = () => setRevision(current => current + 1);
 
     return (
-        <section className="space-y-4" aria-label="Organization chats">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <section className="space-y-lg" aria-label="Organization chats">
+            <div className="flex flex-wrap items-center justify-between gap-md">
                 <div>
-                    <h2 className="text-xl font-bold">Chats</h2>
-                    <p className="mt-1 text-sm text-[var(--text-secondary)]">Saved AI conversations in {orgName}.</p>
+                    <h2 className="text-2xl font-bold">Chats</h2>
+                    <p className="mt-xs text-base text-[var(--text-secondary)]">Saved AI conversations in {orgName}.</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-sm">
                     <Button variant="outline" onClick={refresh} disabled={busy}>Refresh</Button>
                     {!readOnly && <Button onClick={() => onNewChat(orgId)} disabled={busy} {...triggerProps}>
                         <Icons.MessageSquarePlus ref={newChatIcon} size={16} /> New chat
@@ -53,9 +53,9 @@ export function ProfileChats({ orgId, orgName, userId, isPersonal, canManage, re
             ) : (
                 <>
                     <Card className="divide-y divide-[var(--border-color)]">
-                        {!chats?.length && <p className="p-5 text-sm text-[var(--text-secondary)]">No saved chats yet.</p>}
+                        {!chats?.length && <p className="p-5 text-base text-[var(--text-secondary)]">No saved chats yet.</p>}
                         {chats?.slice(0, visible).map(session => (
-                            <div key={session.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
+                            <div key={session.id} className="flex flex-wrap items-center justify-between gap-md px-md py-sm">
                                 <Button variant="ghost" className="min-w-0 flex-1" disabled={busy} onClick={() => run(async () => {
                                     await useChatStore.getState().openSavedSession(session.id);
                                     if (useLayoutStore.getState().activeView !== 'profile' || useChatStore.getState().activeSessionId !== session.id) return;

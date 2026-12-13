@@ -154,11 +154,11 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
     return (
         <div className="h-full w-full flex flex-col bg-[var(--bg-primary)] select-none font-sans overflow-hidden">
             {/* Top Toolbar */}
-            <div className="h-10 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 flex items-center justify-between flex-shrink-0">
-                <div className="flex items-center gap-2">
+            <div className="h-10 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-lg flex items-center justify-between flex-shrink-0">
+                <div className="flex items-center gap-sm">
                     <Music className="w-4 h-4 text-[var(--accent-color)]" />
-                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
-                    <span className="text-px-10 font-mono font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20">
+                    <span className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
+                    <span className="text-2xs font-mono font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-sm py-0.5 rounded-sm border border-[var(--accent-color)]/20">
                         {ext}
                     </span>
                 </div>
@@ -167,30 +167,30 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
             </div>
 
             {/* Central Graphic Area */}
-            <div className="flex-1 flex flex-col items-center justify-center p-8 relative bg-[var(--bg-primary)]">
+            <div className="flex-1 flex flex-col items-center justify-center p-2xl relative bg-[var(--bg-primary)]">
                 {isLoading && !src && (
-                    <div className="flex flex-col items-center justify-center gap-2 text-[var(--text-muted)] mb-6">
+                    <div className="flex flex-col items-center justify-center gap-sm text-[var(--text-muted)] mb-xl">
                         <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-color)]" />
-                        <span className="text-xs font-mono">Loading audio stream...</span>
+                        <span className="text-sm font-mono">Loading audio stream...</span>
                     </div>
                 )}
 
                 {hasError && (
-                    <div className="flex flex-col items-center justify-center gap-2 text-amber-500 mb-6">
+                    <div className="flex flex-col items-center justify-center gap-sm text-[var(--status-warning)] mb-xl">
                         <AlertCircle className="w-8 h-8 opacity-80" />
-                        <span className="text-xs font-mono">Unable to play audio format</span>
+                        <span className="text-sm font-mono">Unable to play audio format</span>
                     </div>
                 )}
 
                 {/* Vinyl / Disc Visualizer */}
-                <div className={`w-48 h-48 rounded-full border-4 border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-2xl flex items-center justify-center relative transition-all duration-700 ${isPlaying ? 'scale-105 shadow-[var(--accent-color)]/10' : 'scale-100'}`}>
+                <div className={`w-48 h-48 rounded-full border-4 border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] flex items-center justify-center relative transition-all duration-slow ${isPlaying ? 'scale-105 shadow-[color:var(--accent-color)]/10' : 'scale-100'}`}>
                     {/* Accent Ring */}
-                    <div className={`absolute inset-0 rounded-full bg-[var(--accent-color)]/5 transition-opacity duration-500 ${isPlaying ? 'opacity-100' : 'opacity-40'}`} />
+                    <div className={`absolute inset-0 rounded-full bg-[var(--accent-color)]/5 transition-opacity duration-slow ${isPlaying ? 'opacity-100' : 'opacity-40'}`} />
                     
                     {/* Ring grooves */}
                     <div className="w-40 h-40 rounded-full border border-[var(--border-color)]/40 flex items-center justify-center">
                         <div className="w-32 h-32 rounded-full border border-[var(--border-color)]/60 flex items-center justify-center">
-                            <div className="w-20 h-20 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 flex items-center justify-center shadow-inner">
+                            <div className="w-20 h-20 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 flex items-center justify-center shadow-[var(--shadow-inset)]">
                                 <Music className={`w-9 h-9 text-[var(--accent-color)] transition-transform ${isPlaying ? 'animate-pulse' : ''}`} />
                             </div>
                         </div>
@@ -198,9 +198,9 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                 </div>
 
                 {/* Track Title */}
-                <div className="mt-8 text-center max-w-md">
-                    <h3 className="text-sm font-semibold text-[var(--text-primary)] truncate">{fileName}</h3>
-                    <p className="text-xs font-mono text-[var(--text-muted)] mt-1 flex items-center justify-center gap-1.5">
+                <div className="mt-2xl text-center max-w-md">
+                    <h3 className="text-base font-semibold text-[var(--text-primary)] truncate">{fileName}</h3>
+                    <p className="text-sm font-mono text-[var(--text-muted)] mt-xs flex items-center justify-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)] inline-block animate-ping" />
                         Native Audio Stream
                     </p>
@@ -222,17 +222,17 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
             </div>
 
             {/* Bottom Playback Control Bar */}
-            <div className="h-16 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-6 flex items-center gap-4 flex-shrink-0">
+            <div className="h-16 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-xl flex items-center gap-lg flex-shrink-0">
                 <button
                     type="button"
                     onClick={togglePlay}
                     disabled={hasError}
-                    className="p-3 rounded-lg bg-[var(--accent-color)] text-white hover:opacity-90 shadow-md transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="p-md rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-[var(--shadow-md)] transition-all active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed cursor-pointer"
                 >
                     {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
                 </button>
 
-                <span className="text-xs font-mono text-[var(--text-muted)] min-w-[45px] text-right">
+                <span className="text-sm font-mono text-[var(--text-muted)] min-w-[45px] text-right">
                     {formatTime(currentTime)}
                 </span>
 
@@ -247,7 +247,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                     className="flex-1 h-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)] transition-all"
                 />
 
-                <span className="text-xs font-mono text-[var(--text-muted)] min-w-[45px]">
+                <span className="text-sm font-mono text-[var(--text-muted)] min-w-[45px]">
                     {formatTime(duration)}
                 </span>
 
@@ -255,7 +255,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                 <button
                     type="button"
                     onClick={toggleLoop}
-                    className={`p-2 rounded-lg transition-colors cursor-pointer ${isLooping ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                    className={`p-sm rounded-lg transition-colors cursor-pointer ${isLooping ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
                     title={isLooping ? 'Loop Enabled' : 'Loop Disabled'}
                 >
                     <Repeat className="w-4 h-4" />
@@ -266,7 +266,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                     <button
                         type="button"
                         onClick={toggleMute}
-                        className="p-1.5 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     >
                         {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     </button>

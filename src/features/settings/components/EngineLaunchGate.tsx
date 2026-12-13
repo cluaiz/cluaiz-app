@@ -54,18 +54,18 @@ export function EngineLaunchGate({ children }: { children: ReactNode }) {
 
     if (ready) return children;
     return <AppShell mainContent={
-        <main className="flex h-full flex-1 items-center justify-center p-6 text-[var(--text-primary)]">
-            <div className="w-full max-w-lg space-y-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5">
-                <h1 className="text-base font-semibold">{command ? 'Install the Cluaiz Engine' : 'Connect to the Cluaiz Engine'}</h1>
+        <main className="flex h-full flex-1 items-center justify-center p-xl text-[var(--text-primary)]">
+            <div className="w-full max-w-lg space-y-lg rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-5">
+                <h1 className="text-lg font-semibold">{command ? 'Install the Cluaiz Engine' : 'Connect to the Cluaiz Engine'}</h1>
                 {command && <>
-                    <p className="text-sm text-[var(--text-secondary)]">Run the official install command or let the App run it for you.</p>
-                    <pre className="select-text whitespace-pre-wrap break-all rounded bg-[var(--bg-primary)] p-3 text-xs">{command}</pre>
+                    <p className="text-base text-[var(--text-secondary)]">Run the official install command or let the App run it for you.</p>
+                    <pre className="select-text whitespace-pre-wrap break-all rounded-sm bg-[var(--bg-primary)] p-md text-sm">{command}</pre>
                 </>}
-                {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
-                {busy ? <p role="status" className="text-sm text-[var(--text-secondary)]">{command ? 'Waiting for the installer or Engine…' : 'Checking the Engine…'}</p> :
-                    <div className="flex flex-wrap gap-2">
-                        {command && <button type="button" className="rounded-lg bg-[var(--accent-color)] px-3 py-2 text-sm text-black" onClick={() => void retry(true)}>Install for me</button>}
-                        <button type="button" className="rounded-lg border border-[var(--border-color)] px-3 py-2 text-sm" onClick={() => void retry(false)}>Check again</button>
+                {error && <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>}
+                {busy ? <p role="status" className="text-base text-[var(--text-secondary)]">{command ? 'Waiting for the installer or Engine…' : 'Checking the Engine…'}</p> :
+                    <div className="flex flex-wrap gap-sm">
+                        {command && <button type="button" className="rounded-lg bg-[var(--accent-color)] px-md py-sm text-base text-black" onClick={() => void retry(true)}>Install for me</button>}
+                        <button type="button" className="rounded-lg border border-[var(--border-color)] px-md py-sm text-base" onClick={() => void retry(false)}>Check again</button>
                     </div>}
             </div>
         </main>

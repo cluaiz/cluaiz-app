@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { RegistryKind } from '../../api/catalogue/tools';
 import { installTool, resumeToolInstall } from '../../api/engine/tools/lifecycle';
 import type { ToolKind } from '../../api/engine/tools/catalog';
-import { MultiLevelDropdown, type MultiLevelCategory } from '../../components/ui/dropdown';
+import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
 import { CatalogueStickyHeader } from './CatalogueUI';
 import { PackageLogo } from './ToolSidebarDirectory';
 import { ToolPackagePanel } from './ToolPackagePanel';
@@ -83,25 +83,25 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
       searchQuery={query} onSearchChange={setQuery}
       searchPlaceholder={listing === 'installed' ? 'Search installed tools, skills, or triggers…' : 'Search packages…'}
       filterElement={initialKind ? undefined : <MultiLevelDropdown categories={categories} activeCount={kind ? 1 : 0} onClearAll={() => setKind('')} />} />}
-    <div className="mx-auto w-full max-w-7xl p-3 sm:p-6 space-y-4">
-      {catalogue.error && !catalogue.reply && <p role="alert" className="text-xs text-[var(--status-error)]">The package list could not be loaded. Check your internet connection.</p>}
-      {engineError && <p role="alert" className="text-xs text-[var(--status-error)]">{engineError}</p>}
+    <div className="mx-auto w-full max-w-7xl p-md sm:p-xl space-y-lg">
+      {catalogue.error && !catalogue.reply && <p role="alert" className="text-sm text-[var(--status-error)]">The package list could not be loaded. Check your internet connection.</p>}
+      {engineError && <p role="alert" className="text-sm text-[var(--status-error)]">{engineError}</p>}
       {installation.error && <CatalogueTaskStatus {...installation} />}
       {selected ? <ToolPackagePanel item={selected}
         installing={running === `${selected.tool?.kind}:${selected.id}` ? { step, label, cancel: () => void installation.cancel(),
           approval: installation.task?.stage === 'approval' ? installation.task.stageEvent : undefined } : undefined}
         canInstall={Boolean(selected.tool) && selected.tool!.kind !== 'extension' && installation.canStart && inventoryReady && ENGINE_ID.test(selected.id)}
         onInstall={() => void install(selected)} /> : <>
-        {catalogue.busy && !packages.length && <p role="status" className="text-xs text-[var(--text-secondary)]">Loading packages…</p>}
+        {catalogue.busy && !packages.length && <p role="status" className="text-sm text-[var(--text-secondary)]">Loading packages…</p>}
         {listing === 'installed' ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">
-          <p className="text-xs font-mono text-[var(--text-muted)]">{packages.some(item => item.installed)
+          <p className="text-sm font-mono text-[var(--text-muted)]">{packages.some(item => item.installed)
             ? 'Pick an installed package in the sidebar to manage it.' : 'Nothing installed here yet. Open Browse to install a package.'}</p>
         </div> : <>
-          <p className="text-xs text-[var(--text-muted)]">{shown.length} packages · open one for its details</p>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <p className="text-sm text-[var(--text-muted)]">{shown.length} packages · open one for its details</p>
+          <div className="grid gap-md sm:grid-cols-2 xl:grid-cols-3">
             {shown.map(item => <ToolPackageCard key={`${item.tool!.kind}:${item.id}`} item={item} active={false} />)}
           </div>
-          {!catalogue.busy && catalogue.reply && !shown.length && <p className="text-xs text-[var(--text-muted)]">No packages match these filters.</p>}
+          {!catalogue.busy && catalogue.reply && !shown.length && <p className="text-sm text-[var(--text-muted)]">No packages match these filters.</p>}
         </>}
       </>}
     </div>

@@ -74,7 +74,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
         { id: 'pin', label: isPinned ? 'Unpin Message' : 'Pin Message', icon: isPinned ? PinOff : Pin },
         { id: 'star', label: isStarred ? 'Unstar' : 'Star', icon: isStarred ? StarOff : Star },
         { id: 'select', label: 'Select', icon: CheckSquare },
-        { id: 'delete', label: 'Delete', icon: Trash2, color: 'text-rose-400' },
+        { id: 'delete', label: 'Delete', icon: Trash2, color: 'text-[var(--status-error)]' },
     ].filter(action => !readOnly || action.id === 'copy' || action.id === 'select');
 
     // Adjust coordinates to fit view
@@ -102,7 +102,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 }}
                 className={cn(
                     "flex flex-col select-none",
-                    showPicker ? "bg-transparent shadow-none border-none animate-fade-in" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-[var(--popup-shadow)] px-1 py-1 w-64"
+                    showPicker ? "bg-transparent shadow-none border-none animate-fade" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] px-xs py-xs w-64"
                 )}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -110,7 +110,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                     <>
                         {/* reactions row */}
                         {!readOnly && !isDeleted && (
-                            <div className="flex items-center gap-2 px-2.5 py-2 bg-transparent rounded-t-xl">
+                            <div className="flex items-center gap-sm px-2.5 py-sm bg-transparent rounded-t-xl">
                                 <div className="flex items-center gap-0.5">
                                     {reactions.map((r) => {
                                         const codepoint = [...r.emoji].map(c => c.codePointAt(0)?.toString(16)).filter(Boolean).join('_');
@@ -123,7 +123,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                                                     onReact(r.emoji);
                                                     onClose();
                                                 }}
-                                                className="flex items-center justify-center rounded-full transition-all hover:scale-125 p-1 w-7 h-7 shrink-0 cursor-pointer"
+                                                className="flex items-center justify-center rounded-full transition-all hover:scale-125 p-xs w-7 h-7 shrink-0 cursor-pointer"
                                                 title={r.label}
                                             >
                                                 {meta?.path ? (
@@ -137,7 +137,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                                                         style={{ width: 20, height: 20 }}
                                                     />
                                                 ) : (
-                                                    <span className="text-sm">{r.emoji}</span>
+                                                    <span className="text-base">{r.emoji}</span>
                                                 )}
                                             </button>
                                         );
@@ -150,7 +150,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                                             e.stopPropagation();
                                             setShowPicker(true);
                                         }}
-                                        className="flex items-center justify-center bg-transparent rounded-full transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] w-7 h-7 shrink-0 cursor-pointer"
+                                        className="flex items-center justify-center bg-transparent rounded-full transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] w-7 h-7 shrink-0 cursor-pointer"
                                     >
                                         <Plus size={14} />
                                     </button>
@@ -158,22 +158,22 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                             </div>
                         )}
 
-                        <div className="h-[1px] bg-[var(--border-color)] mx-2" />
+                        <div className="h-[1px] bg-[var(--border-color)] mx-sm" />
 
                         {/* actions list */}
-                        <div className="flex flex-col py-1">
+                        <div className="flex flex-col py-xs">
                             {actions
                                 .filter(act => !isDeleted || ['delete', 'select'].includes(act.id))
                                 .map((act, index) => (
                                     <React.Fragment key={act.id}>
-                                        {index > 0 && (act.id === 'pin' || act.id === 'delete') && !isDeleted && <div className="h-[1px] bg-[var(--border-color)] mx-2 my-1" />}
+                                        {index > 0 && (act.id === 'pin' || act.id === 'delete') && !isDeleted && <div className="h-[1px] bg-[var(--border-color)] mx-sm my-xs" />}
                                         <button
                                             onClick={() => {
                                                 onAction(act.id);
                                                 onClose();
                                             }}
                                             className={cn(
-                                                "w-full flex items-center gap-3 px-3 py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:rounded-lg hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer",
+                                                "w-full flex items-center gap-md px-md py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:rounded-lg hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer",
                                                 act.color
                                             )}
                                         >
@@ -192,7 +192,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className="shadow-2xl rounded-lg overflow-hidden"
+                        className="shadow-[var(--shadow-overlay)] rounded-lg overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <EmojiPicker

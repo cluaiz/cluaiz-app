@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '../../../src/core/ThemeProvider';
 import { useThemeStore } from '../../../src/store/ui/useThemeStore';
-import { Button } from '../../../src/components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { GuestWorkspaceHost } from '../../../src/features/extensions/GuestWorkspaceHost';
 import { readDeveloperDocument, type DeveloperDocument } from '../../../src/extensions/surfaces/document';
 import { ExtensionState, documentStateStorage } from '../../../src/extensions/storage';

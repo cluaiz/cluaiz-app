@@ -30,12 +30,12 @@ export function ToolkitWorkspace() {
             <div className="flex-1 min-h-0 overflow-auto">
                 {section === 'models' && modelPlace === 'cloud' && <ProviderPanel />}
                 {section === 'models' && modelPlace !== 'cloud' && (
-                    <Suspense fallback={<p className="p-5 text-xs text-[var(--text-secondary)]">Opening models catalogue…</p>}>
+                    <Suspense fallback={<p className="p-5 text-sm text-[var(--text-secondary)]">Opening models catalogue…</p>}>
                         <Models />
                     </Suspense>
                 )}
                 {isToolSection(section) && (
-                    <Suspense fallback={<p className="p-5 text-xs text-[var(--text-secondary)]">Opening tools catalogue…</p>}>
+                    <Suspense fallback={<p className="p-5 text-sm text-[var(--text-secondary)]">Opening tools catalogue…</p>}>
                         <Tools key={section} initialKind={SECTION_KIND[section]} />
                     </Suspense>
                 )}

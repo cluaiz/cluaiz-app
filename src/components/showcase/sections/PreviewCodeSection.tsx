@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
-import { Tabs } from '../../ui/Tabs';
-import { Button } from '../../ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Tabs } from '@cluaiz/ui/navigation';
+import { Button } from '@cluaiz/ui/button';
 
 interface PreviewCodeSectionProps {
     title?: string;
@@ -30,12 +30,12 @@ export function PreviewCodeSection({
 
     return (
         <Card>
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-md pb-md">
                 <div>
-                    {title && <CardTitle className="text-sm">{title}</CardTitle>}
-                    {description && <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{description}</p>}
+                    {title && <CardTitle className="text-base">{title}</CardTitle>}
+                    {description && <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{description}</p>}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-sm">
                     <Tabs
                         variant="tags"
                         bordered={false}
@@ -48,13 +48,13 @@ export function PreviewCodeSection({
                     </Button>
                 </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-lg">
                 {mode === 'preview' ? (
-                    <div className="flex min-h-[180px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-6">
+                    <div className="flex min-h-[180px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-xl">
                         {preview}
                     </div>
                 ) : (
-                    <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-4 font-mono text-xs leading-relaxed">
+                    <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-lg font-mono text-sm leading-relaxed">
                         <code>{code}</code>
                     </pre>
                 )}

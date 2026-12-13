@@ -74,9 +74,9 @@ export function ResizableSidebar({ children, hidden }: ResizableSidebarProps) {
     const desktopClasses = sidebarPeeked
         ? `absolute inset-y-0 ${
               sidebarPosition === 'left' ? 'left-0 border-r shadow-[5px_0_25px_rgba(0,0,0,0.5)]' : 'right-0 border-l shadow-[-5px_0_25px_rgba(0,0,0,0.5)]'
-          } z-50 bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'}`
-        : `relative flex-shrink-0 text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-300 ease-in-out'} ${
-            islands ? `my-2 ${sidebarPosition === 'left' ? 'ml-2' : 'mr-2'}` : 'h-full bg-[var(--bg-secondary)]'}`;
+          } z-dropdown bg-[var(--bg-secondary)] text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-slow ease-standard'}`
+        : `relative flex-shrink-0 text-[var(--text-primary)] flex flex-col overflow-visible ${isResizing ? '' : 'transition-all duration-slow ease-standard'} ${
+            islands ? `my-sm ${sidebarPosition === 'left' ? 'ml-sm' : 'mr-sm'}` : 'h-full bg-[var(--bg-secondary)]'}`;
 
     if (viewport === 'phone') {
         return (
@@ -94,8 +94,8 @@ export function ResizableSidebar({ children, hidden }: ResizableSidebarProps) {
         return (
             <div className="relative shrink-0 h-full" style={{ width: railBox }}>
                 <div
-                    className={`absolute inset-y-0 ${left ? 'left-0' : 'right-0'} z-40 flex flex-col text-[var(--text-primary)] transition-[width] duration-200 ease-out ${
-                        islands ? `py-2 ${left ? 'pl-2' : 'pr-2'}` : 'bg-[var(--bg-secondary)]'} ${
+                    className={`absolute inset-y-0 ${left ? 'left-0' : 'right-0'} z-40 flex flex-col text-[var(--text-primary)] transition-[width] duration-normal ease-standard ${
+                        islands ? `py-sm ${left ? 'pl-sm' : 'pr-sm'}` : 'bg-[var(--bg-secondary)]'} ${
                         !sidebarCollapsed && !islands ? (left ? 'shadow-[5px_0_25px_rgba(0,0,0,0.35)]' : 'shadow-[-5px_0_25px_rgba(0,0,0,0.35)]') : ''}`}
                     style={{
                         width: sidebarCollapsed ? railBox : `min(${sidebarWidth}px, calc(100vw - 3rem))`,
@@ -139,7 +139,7 @@ export function ResizableSidebar({ children, hidden }: ResizableSidebarProps) {
                     title="Drag to resize sidebar"
                 >
                     {/* Subtle Accent Line Indicator directly on the single 1px border without harsh shadows */}
-                    <div className={`absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1.5px] transition-all duration-150 pointer-events-none ${
+                    <div className={`absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1.5px] transition-all duration-fast pointer-events-none ${
                         isResizing 
                             ? 'opacity-100 bg-[var(--accent-color)]/80' 
                             : 'opacity-0 group-hover:opacity-100 group-hover:bg-[var(--accent-color)]/70'

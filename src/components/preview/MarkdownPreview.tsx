@@ -77,11 +77,11 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
             style={{ fontFamily: 'var(--font-family)' }}
         >
             {/* Top Toolbar */}
-            {!hideHeader && <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-4 flex items-center justify-between flex-shrink-0 select-none">
-                <div className="flex items-center gap-2">
+            {!hideHeader && <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-lg flex items-center justify-between flex-shrink-0 select-none">
+                <div className="flex items-center gap-sm">
                     <BookOpen className="w-4 h-4 text-[var(--accent-color)]" />
-                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[250px]">{fileName}</span>
-                    <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1.5 py-0.5 rounded border border-[var(--accent-color)]/20">
+                    <span className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[250px]">{fileName}</span>
+                    <span className="text-2xs font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1.5 py-0.5 rounded-sm border border-[var(--accent-color)]/20">
                         {viewMode === 'preview' ? 'Preview' : 'Code'}
                     </span>
                 </div>
@@ -91,7 +91,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
                         <button
                             type="button"
                             onClick={() => setViewMode('preview')}
-                            className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1.5 px-md py-xs rounded-sm text-sm transition-colors cursor-pointer ${
                                 viewMode === 'preview' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] font-semibold shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             }`}
                         >
@@ -102,7 +102,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
                         <button
                             type="button"
                             onClick={() => setViewMode('code')}
-                            className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
+                            className={`flex items-center gap-1.5 px-md py-xs rounded-sm text-sm transition-colors cursor-pointer ${
                                 viewMode === 'code' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] font-semibold shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                             }`}
                         >
@@ -116,7 +116,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
             {/* Rendered View or Live Monaco Code Editor */}
             <div className="flex-1 overflow-hidden relative select-text" onMouseUp={handleMouseUp}>
                 {viewMode === 'preview' || !allowCode ? (
-                    <div className="h-full w-full overflow-y-auto custom-scrollbar p-6 bg-[var(--bg-primary)] select-text">
+                    <div className="h-full w-full overflow-y-auto custom-scrollbar p-xl bg-[var(--bg-primary)] select-text">
                         <div className="max-w-7xl mx-auto select-text">
                             <MarkdownRenderer content={content} />
                         </div>
@@ -139,13 +139,13 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
             {/* Floating Selection "Ask AI" Popover */}
             {floatingAction && (
                 <div
-                    className="ask-ai-floating-popover fixed z-[100] -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 flex items-center gap-1 backdrop-blur-md"
+                    className="ask-ai-floating-popover fixed z-overlay -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs flex items-center gap-xs backdrop-blur-md"
                     style={{ left: floatingAction.x, top: floatingAction.y }}
                 >
                     <button
                         type="button"
                         onClick={handleAskAi}
-                        className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--accent-color)] text-white hover:opacity-90 transition-all cursor-pointer shadow-xs"
+                        className="flex items-center gap-1.5 px-2.5 py-xs text-sm font-semibold rounded-md bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all cursor-pointer shadow-xs"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Ask AI</span>

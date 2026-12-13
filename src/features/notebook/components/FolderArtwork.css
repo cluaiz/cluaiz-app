@@ -51,7 +51,7 @@
     position: absolute;
     inset: 0.35rem 0.35rem auto;
     opacity: 0;
-    transition: opacity 180ms ease;
+    transition: opacity var(--motion-normal) var(--ease-standard);
 }
 
 .work-folder-paper {
@@ -64,7 +64,7 @@
     color: var(--text-primary);
     font-size: 0.625rem;
     transform: translateY(1rem);
-    transition: transform 240ms ease;
+    transition: transform var(--motion-slow) var(--ease-standard);
     transition-delay: calc((var(--sheet) + 1.5) * 28ms);
 }
 
@@ -79,7 +79,7 @@
     top: 30%;
     background: color-mix(in srgb, var(--folder-color) 84%, var(--text-primary));
     transform-origin: bottom;
-    transition: transform 200ms ease;
+    transition: transform var(--motion-normal) var(--ease-standard);
 }
 
 .group:is(:hover, :focus-within) .work-folder-flap {

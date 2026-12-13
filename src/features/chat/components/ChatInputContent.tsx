@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Send, Square, Plus } from '../../../../packages/sdk/src/icons/animated/named';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, type VoiceMode } from '../../../components/ui/VoiceInputControl';
 import { AttachmentStagingDeck, type StagedAttachment } from './AttachmentStagingDeck';
@@ -10,7 +10,7 @@ import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
 import { cloudAccepts } from '../utils/cloudAttachments';
 import { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from './chatInputHelpers';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 
 interface ChatInputContentProps {
@@ -123,8 +123,8 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
             />
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-1 @lg/chat:gap-1.5 min-w-0">
+        <div className="flex items-center justify-between pt-xs">
+            <div className="flex items-center gap-xs @lg/chat:gap-1.5 min-w-0">
                 <div className="relative">
                     {!textOnly && isAttachOpen && attachmentMenu}
                     <Button variant="bare"
@@ -135,7 +135,7 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                         className={`transition-colors p-1.5 rounded-full cursor-pointer disabled:opacity-100 ${isAttachOpen ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent-color)]'}`}
                         title={textOnly ? 'Files and tools are not connected to extension chat yet' : 'Add context, files, or skills'}
                     >
-                        <Plus className={`w-5 h-5 transition-transform duration-300 ${isAttachOpen ? 'rotate-45' : 'rotate-0'}`} />
+                        <Plus className={`w-5 h-5 transition-transform duration-slow ${isAttachOpen ? 'rotate-45' : 'rotate-0'}`} />
                     </Button>
                 </div>
 
@@ -174,7 +174,7 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={onStopStreaming}
-                            className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-sm transition-transform active:scale-95 cursor-pointer"
+                            className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-[var(--shadow-sm)] transition-transform active:scale-95 cursor-pointer"
                             title="Stop generating"
                         >
                             <Square className="w-2.5 h-2.5 fill-current" />
@@ -184,9 +184,9 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                             type="button"
                             onClick={onSendWithAttachments}
                             disabled={!isEngineOnline || !(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
-                            className={`w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95 ${
+                            className={`w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center motion-safe:transition-transform motion-safe:duration-fast motion-safe:active:scale-95 ${
                                 (inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) && isEngineOnline
-                                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer shadow-sm'
+                                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer shadow-[var(--shadow-sm)]'
                                     : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] opacity-35 border border-[var(--border-color)]/30 cursor-not-allowed'
                             }`}
                             title={(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) ? "Send message" : "Type a message to send"}

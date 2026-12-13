@@ -2,6 +2,7 @@
 @plugin "@tailwindcss/typography";
 @source "..";
 @source "../../packages/sdk/src";
+@source "../../packages/ui/src";
 @source "../../packages/sdk-showcase/src";
 
 /* ==========================================================================
@@ -9,7 +10,7 @@
    Modular Architecture — Zero Khichdi
    ========================================================================== */
 
-@import "./tokens.css";
+@import "@cluaiz/ui/theme/tokens.css";
 @import "./base.css";
 @import "./components.css";
 @import "./editor.css";

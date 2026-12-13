@@ -29,7 +29,7 @@ export function ChatRibbon({ tags }: ChatRibbonProps) {
     const colors = TAG_COLORS[colorName.toLowerCase()] || TAG_COLORS.success;
 
     return (
-        <div className="absolute left-0 top-0 z-10 pointer-events-none">
+        <div className="absolute left-0 top-0 z-sticky pointer-events-none">
             <div
                 style={{
                     backgroundColor: colors.bg,
@@ -37,7 +37,7 @@ export function ChatRibbon({ tags }: ChatRibbonProps) {
                     clipPath: 'polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%)',
                     paddingRight: '8px',
                 }}
-                className="h-[12px] pl-1 flex items-center"
+                className="h-[12px] pl-xs flex items-center"
             >
                 <span className="text-px-7 font-black uppercase tracking-[0.08em] whitespace-nowrap leading-none">
                     {name}

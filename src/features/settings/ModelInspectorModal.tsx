@@ -5,8 +5,8 @@ import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { modelsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { Input } from '@cluaiz/ui/input';
+import { Button } from '@cluaiz/ui/button';
 import { LoadHistoryPanel } from './LoadHistoryPanel';
 
 interface ModelInspectorModalProps {
@@ -51,7 +51,7 @@ function VirtualCodeViewer({ code, searchQuery }: { code: string; searchQuery: s
         <div
             ref={containerRef}
             onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-            className="flex-1 overflow-auto bg-[var(--bg-primary)] font-mono text-xs leading-relaxed select-text relative custom-scrollbar"
+            className="flex-1 overflow-auto bg-[var(--bg-primary)] font-mono text-sm leading-relaxed select-text relative custom-scrollbar"
         >
             <div style={{ height: `${totalHeight}px`, width: '100%', position: 'relative' }}>
                 <div style={{ transform: `translateY(${topSpacer}px)`, width: '100%' }}>
@@ -62,11 +62,11 @@ function VirtualCodeViewer({ code, searchQuery }: { code: string; searchQuery: s
                             <div
                                 key={lineIdx}
                                 style={{ height: `${LINE_HEIGHT}px` }}
-                                className={`flex items-center px-4 hover:bg-[var(--bg-secondary)]/50 transition-colors ${
+                                className={`flex items-center px-lg hover:bg-[var(--bg-secondary)]/50 transition-colors ${
                                     isMatch ? 'bg-[var(--accent-color)]/20 border-l-2 border-[var(--accent-color)] font-semibold' : ''
                                 }`}
                             >
-                                <span className="select-none pr-4 text-right text-[var(--text-muted)] text-px-11 w-12 shrink-0 font-mono">
+                                <span className="select-none pr-lg text-right text-[var(--text-muted)] text-xs w-12 shrink-0 font-mono">
                                     {lineIdx + 1}
                                 </span>
                                 <span className="whitespace-pre text-[var(--text-primary)] font-mono truncate">
@@ -205,7 +205,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg">
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -219,37 +219,37 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.95, opacity: 0, y: 15 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-4xl h-[82vh] flex flex-col overflow-hidden shadow-2xl z-10"
+                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-4xl h-[82vh] flex flex-col overflow-hidden shadow-[var(--shadow-overlay)] z-sticky"
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/50">
-                        <div className="flex items-center gap-3">
-                            <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
+                    <div className="flex items-center justify-between px-xl py-lg border-b border-[var(--border-color)] bg-[var(--bg-primary)]/50">
+                        <div className="flex items-center gap-md">
+                            <span className="font-mono text-base font-bold text-[var(--text-primary)]">
                                 {primaryFile}
                             </span>
-                            <span className="text-px-10 font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                            <span className="text-2xs font-mono font-bold uppercase tracking-wider px-sm py-0.5 rounded-sm border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                                 {model.format_type?.toUpperCase()}
                             </span>
                         </div>
                         <Button variant="bare"
                             type="button"
                             onClick={onClose}
-                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
                             <X size={18} />
                         </Button>
                     </div>
 
                     {/* Top Tab Bar */}
-                    <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/30 gap-4 flex-nowrap min-w-0">
-                        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none flex-nowrap shrink min-w-0">
+                    <div className="flex items-center justify-between px-xl py-md border-b border-[var(--border-color)] bg-[var(--bg-primary)]/30 gap-lg flex-nowrap min-w-0">
+                        <div className="flex items-center gap-sm overflow-x-auto scrollbar-none flex-nowrap shrink min-w-0">
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('probe')}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                     activeTab === 'probe'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-sm'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                 }`}
                             >
                                 <Zap size={13} />
@@ -261,10 +261,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 onClick={() => handleTabSwitch('raw_header')}
                                 disabled={!canInspectHeader}
                                 title={canInspectHeader ? 'Inspect raw GGUF header' : 'Raw header inspection currently requires GGUF'}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                     activeTab === 'raw_header'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-sm'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                 }`}
                             >
                                 <FileCode size={13} />
@@ -275,10 +275,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => handleTabSwitch('template')}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                    className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                         activeTab === 'template'
-                                            ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-sm'
-                                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                            ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
+                                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                     }`}
                                 >
                                     <MessageSquare size={13} />
@@ -289,10 +289,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('manifest')}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                     activeTab === 'manifest'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-sm'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                 }`}
                             >
                                 <FileText size={13} />
@@ -302,10 +302,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('dna')}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                     activeTab === 'dna'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-sm'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                 }`}
                             >
                                 <Dna size={13} />
@@ -315,10 +315,10 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => handleTabSwitch('load_history')}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                                     activeTab === 'load_history'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-sm'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                 }`}
                             >
                                 <History size={13} />
@@ -327,7 +327,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                         </div>
 
                         {/* Right Actions: Reload, Copy, Export */}
-                        <div className="flex items-center gap-2 shrink-0 flex-nowrap">
+                        <div className="flex items-center gap-sm shrink-0 flex-nowrap">
                             {isReadTab(activeTab) && (
                                 <Button
                                     type="button"
@@ -349,7 +349,7 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                                 onClick={handleCopy}
                                 title="Copy JSON"
                             >
-                                {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                                {copied ? <Check size={12} className="text-[var(--status-success)]" /> : <Copy size={12} />}
                                 <span>{copied ? 'Copied' : 'Copy'}</span>
                             </Button>
 
@@ -366,14 +366,14 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                     </div>
 
                     {/* Search Bar */}
-                    <div className="px-6 py-2 border-b border-[var(--border-color)]/60 bg-[var(--bg-primary)]/20 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono">
+                    <div className="px-xl py-sm border-b border-[var(--border-color)]/60 bg-[var(--bg-primary)]/20 flex items-center justify-between">
+                        <div className="flex items-center gap-sm text-sm text-[var(--text-muted)] font-mono">
                             <span>
                                 {activeTab === 'probe' && 'Hardware Probe & Binary Structure Details'}
                                 {activeTab === 'raw_header' && (
                                     <>
                                         Zero-load Binary Parse — Raw{' '}
-                                        <span className="px-1.5 py-0.5 rounded-[var(--radius-sm)] text-px-10 font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                                        <span className="px-1.5 py-0.5 rounded-sm text-2xs font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
                                             {model.format_type?.toUpperCase()}
                                         </span>{' '}
                                         header read directly from local storage
@@ -411,13 +411,13 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
 
                     {/* Code Display Area with Zero-Hang Virtualization */}
                     {activeTab === 'load_history' ? (
-                        <div className="flex-1 overflow-auto p-6 bg-[var(--bg-primary)] custom-scrollbar">
+                        <div className="flex-1 overflow-auto p-xl bg-[var(--bg-primary)] custom-scrollbar">
                             <LoadHistoryPanel modelId={model.id} autoLoad />
                         </div>
                     ) : isLoading ? (
-                        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-[var(--accent-color)] bg-[var(--bg-primary)]">
+                        <div className="flex-1 flex flex-col items-center justify-center gap-md text-[var(--accent-color)] bg-[var(--bg-primary)]">
                             <div className="w-7 h-7 border-2 border-[var(--accent-color)] border-t-transparent rounded-full animate-spin" />
-                            <span className="text-xs text-[var(--text-muted)] font-mono">Reading model data...</span>
+                            <span className="text-sm text-[var(--text-muted)] font-mono">Reading model data...</span>
                         </div>
                     ) : (
                         <VirtualCodeViewer code={rawCode} searchQuery={searchQuery} />

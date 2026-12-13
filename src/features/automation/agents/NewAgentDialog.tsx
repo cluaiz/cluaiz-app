@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
-import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../../api/client/errors';
 import { flowsApi, type FlowSummary } from '../../../api/engine/automation';
 import { useFlowCatalog } from '../studio/useFlowCatalog';
@@ -52,29 +52,29 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
     };
 
     return createPortal(<Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}>
-        <DialogContent className="max-w-lg p-6">
+        <DialogContent className="max-w-lg p-xl">
             <DialogHeader><DialogTitle>New agent</DialogTitle></DialogHeader>
-            <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (ready) void create(); }}>
-                <p className="text-xs text-[var(--text-muted)]">An agent is a workflow your chats can call as a tool. Turn it on and ask for it in any chat.</p>
-                <label className="block space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">Name</span>
+            <form className="space-y-lg" onSubmit={event => { event.preventDefault(); if (ready) void create(); }}>
+                <p className="text-sm text-[var(--text-muted)]">An agent is a workflow your chats can call as a tool. Turn it on and ask for it in any chat.</p>
+                <label className="block space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">Name</span>
                     <Input autoFocus value={title} onChange={event => { setTitle(event.target.value); setAsks(''); }} placeholder="Release notes writer" />
-                    {name && <span className="text-px-11 text-[var(--text-muted)]">In chats: flow_{name.replace(/-/g, '_')}</span>}
+                    {name && <span className="text-xs text-[var(--text-muted)]">In chats: flow_{name.replace(/-/g, '_')}</span>}
                 </label>
-                <label className="block space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">What it does (the chat model reads this to decide when to call it)</span>
+                <label className="block space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">What it does (the chat model reads this to decide when to call it)</span>
                     <Input value={description} onChange={event => setDescription(event.target.value)} placeholder="Writes release notes from the commits since the last tag" />
                 </label>
-                <label className="block space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">How it works</span>
+                <label className="block space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">How it works</span>
                     <textarea value={instructions} onChange={event => setInstructions(event.target.value)} rows={4} placeholder="Read the commits, group them by feature and fix, and write short notes in plain English."
-                        className="w-full resize-y rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]" />
+                        className="w-full resize-y rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm text-base text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]" />
                 </label>
-                <div className="space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">Tools it may use</span>
+                <div className="space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">Tools it may use</span>
                     <CustomDropdown options={toolOptions} selectedValues={tools} onValuesChange={setTools} placeholder={catalogError ? 'Tools could not be read' : catalog ? (toolOptions.length ? 'None: it only answers with the model' : 'No tools installed') : 'Reading tools…'} />
                 </div>
-                <div className="space-y-1"><span className="text-xs font-medium text-[var(--text-secondary)]">When a chat calls it</span>
+                <div className="space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">When a chat calls it</span>
                     <CustomDropdown options={CONFIRM} value={confirm} onChange={value => setConfirm(value as AgentDraft['confirm'])} />
                 </div>
-                {asks && <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-[var(--text-secondary)]">{asks} Press Confirm to allow it and create the agent.</p>}
-                {problem && <p role="alert" className="text-xs text-red-400">{problem}</p>}
+                {asks && <p className="rounded-lg border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-md py-sm text-sm text-[var(--text-secondary)]">{asks} Press Confirm to allow it and create the agent.</p>}
+                {problem && <p role="alert" className="text-sm text-[var(--status-error)]">{problem}</p>}
                 <DialogFooter>
                     <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button>
                     <Button type="submit" disabled={!ready || busy}>{busy ? 'Creating…' : asks ? 'Confirm and create' : 'Create agent'}</Button>

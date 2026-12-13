@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
-import { AccordionGroup, AccordionItem } from '../../../components/ui/Accordion';
-import { Input } from '../../../components/ui/Input';
+import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
 import type { FlowNodeRef } from '../../../api/engine/automation';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { DRAG_TYPE } from '../canvas/FlowCanvas';
@@ -40,9 +40,9 @@ export function NodePalette({ nodes, descriptions, inserting, onPick, onClose }:
                 entries: Object.entries(TRIGGER_KINDS).map(([kind, view]) => kindEntry('trigger', kind, view, descriptions[`trigger:${kind}`])) },
             { id: 'models', title: 'Models and code', icon: <Sparkles className="w-3.5 h-3.5 text-purple-400" />,
                 entries: MODEL.map(kind => kindEntry('step', kind, STEP_KINDS[kind], descriptions[`step:${kind}`])) },
-            { id: 'logic', title: 'Logic and flow', icon: <GitBranch className="w-3.5 h-3.5 text-amber-400" />,
+            { id: 'logic', title: 'Logic and flow', icon: <GitBranch className="w-3.5 h-3.5 text-[var(--status-warning)]" />,
                 entries: LOGIC.map(kind => kindEntry('step', kind, STEP_KINDS[kind], descriptions[`step:${kind}`])) },
-            { id: 'tools', title: 'Installed tools', icon: <Wrench className="w-3.5 h-3.5 text-blue-400" />,
+            { id: 'tools', title: 'Installed tools', icon: <Wrench className="w-3.5 h-3.5 text-[var(--accent-color)]" />,
                 entries: nodes.filter(node => node.step === 'tool').map(nodeEntry) },
             { id: 'methods', title: 'Engine methods', icon: <Braces className="w-3.5 h-3.5 text-cyan-400" />,
                 entries: nodes.filter(node => node.step === 'call').map(nodeEntry) },
@@ -54,33 +54,33 @@ export function NodePalette({ nodes, descriptions, inserting, onPick, onClose }:
     }, [nodes, descriptions, query]);
     const searching = query.trim().length > 0;
 
-    return <aside className="absolute left-3 top-3 bottom-3 z-20 w-72 flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-3 pt-3 pb-2">
+    return <aside className="absolute left-3 top-3 bottom-3 z-20 w-72 flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-[var(--shadow-overlay)] overflow-hidden">
+        <div className="flex items-center justify-between px-md pt-md pb-sm">
             <div>
-                <h3 className="text-xs font-semibold text-[var(--text-primary)]">Add to the flow</h3>
-                <p className="text-px-10 text-[var(--text-muted)]">{inserting ? 'Goes where you pressed +' : 'Goes after the selected step, or at the end'}</p>
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">Add to the flow</h3>
+                <p className="text-2xs text-[var(--text-muted)]">{inserting ? 'Goes where you pressed +' : 'Goes after the selected step, or at the end'}</p>
             </div>
             <button type="button" onClick={onClose} title="Close" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><X className="w-4 h-4" /></button>
         </div>
-        <div className="px-3 pb-2">
+        <div className="px-md pb-sm">
             <Input sizeVariant="sm" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Search steps, tools, methods…"
                 leftIcon={<Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />} wrapperClassName="w-full" />
         </div>
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-2 pb-2 space-y-1.5">
+        <div className="flex-1 overflow-y-auto custom-scrollbar px-sm pb-sm space-y-1.5">
             {groups.map(group => <AccordionGroup key={group.id} icon={group.icon} title={group.title} count={group.entries.length}
                 open={searching || Boolean(open[group.id])} onToggle={() => setOpen(state => ({ ...state, [group.id]: !state[group.id] }))}>
                 {group.entries.map(entry => <AccordionItem key={entry.key} selected={false} title={entry.description} onClick={() => onPick(entry.item)}>
-                    <span draggable className="flex items-center gap-2 min-w-0 w-full"
+                    <span draggable className="flex items-center gap-sm min-w-0 w-full"
                         onDragStart={event => { event.dataTransfer.setData(DRAG_TYPE, JSON.stringify(entry.item)); event.dataTransfer.effectAllowed = 'copy'; }}>
                         {entry.icon}
                         <span className="min-w-0 flex-1">
                             <span className="block truncate text-[var(--text-primary)]">{entry.title}</span>
-                            {entry.description && entry.description !== entry.title && <span className="block truncate text-px-10 text-[var(--text-muted)]">{entry.description}</span>}
+                            {entry.description && entry.description !== entry.title && <span className="block truncate text-2xs text-[var(--text-muted)]">{entry.description}</span>}
                         </span>
                     </span>
                 </AccordionItem>)}
             </AccordionGroup>)}
-            {!groups.length && <p className="p-4 text-center text-xs text-[var(--text-muted)]">Nothing matches &ldquo;{query}&rdquo;</p>}
+            {!groups.length && <p className="p-lg text-center text-sm text-[var(--text-muted)]">Nothing matches &ldquo;{query}&rdquo;</p>}
         </div>
     </aside>;
 }

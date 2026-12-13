@@ -10,7 +10,7 @@ import { chatApi } from '../../../src/api/engine/chat/chat.api';
 import { chatRecordsApi } from '../../../src/api/engine/chat/chatHistory.api';
 import { modelsApi } from '../../../src/api/engine/models/models.api';
 import { cluaizEngine } from '../../../src/core/engine';
-import { ToastContainer } from '../../../src/components/ui/toast';
+import { ToastContainer } from '@cluaiz/ui/feedback';
 import '../../../src/styles/index.css';
 
 // Browser acceptance: real host/SDK/chat store/UI; only model, filesystem and server boundaries replaced.

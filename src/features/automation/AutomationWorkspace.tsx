@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bot, History, LayoutDashboard, RefreshCw, ShieldCheck, Workflow } from '../../../packages/sdk/src/icons/animated/named';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
-import { Button } from '../../components/ui/Button';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
 import { EngineOfflineGuard } from '../settings/EngineOfflineGuard';
 import { flowsApi, type FlowSummary } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { FlowStudio } from './studio/FlowStudio';
 import { AutomationHome, type Section } from './home/AutomationHome';
 import { isAgent } from './home/WorkflowRow';
@@ -119,7 +119,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         onOpen: setEditing, onRemove: (flow: FlowSummary) => setRemoving([flow]), onMove: setMoving };
 
     const activeSection = editing === undefined ? section : section === 'agents' ? 'agents' : 'workflows';
-    const navigation = <nav aria-label="Automation" className="flex flex-col gap-1 p-3">
+    const navigation = <nav aria-label="Automation" className="flex flex-col gap-xs p-md">
                 {nav.map(item => <button key={item.id} type="button" aria-label={item.label} onClick={() => {
                     if (editorDirty.current && !window.confirm('Leave this workflow and discard unsaved changes?')) return;
                     setEditing(undefined);
@@ -127,10 +127,10 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                     setSection(item.id);
                     void refresh();
                 }} aria-current={activeSection === item.id ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors cursor-pointer ${activeSection === item.id
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-sm text-base transition-colors cursor-pointer ${activeSection === item.id
                         ? 'bg-[var(--bg-tertiary)] font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/50 hover:text-[var(--text-primary)]'}`}>
                     <item.icon className="h-4 w-4 shrink-0" /><span className="flex-1 text-left">{item.label}</span>
-                    {item.count !== undefined && <span className={`text-xs tabular-nums ${item.id === 'approvals' ? 'rounded-full bg-amber-400/15 px-1.5 text-amber-400' : 'text-[var(--text-muted)]'}`}>{item.count}</span>}
+                    {item.count !== undefined && <span className={`text-sm tabular-nums ${item.id === 'approvals' ? 'rounded-full bg-[var(--status-warning)]/15 px-1.5 text-[var(--status-warning)]' : 'text-[var(--text-muted)]'}`}>{item.count}</span>}
                 </button>)}
             </nav>;
 
@@ -146,17 +146,17 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             }} /> : <>
         <input ref={file} type="file" accept=".yaml,.yml,.json" hidden onChange={event => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) void importFile(picked); }} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-color)]/80 px-6">
-                    <div className="flex min-w-0 items-baseline gap-3">
-                        <h1 className="text-base font-semibold text-[var(--text-primary)]">{TITLES[section].title}</h1>
-                        <p className="hidden truncate text-xs text-[var(--text-muted)] sm:block">{TITLES[section].text}</p>
+                <header className="flex h-14 shrink-0 items-center justify-between gap-md border-b border-[var(--border-color)]/80 px-xl">
+                    <div className="flex min-w-0 items-baseline gap-md">
+                        <h1 className="text-lg font-semibold text-[var(--text-primary)]">{TITLES[section].title}</h1>
+                        <p className="hidden truncate text-sm text-[var(--text-muted)] sm:block">{TITLES[section].text}</p>
                     </div>
                     <Button size="icon" variant="ghost" title="Refresh" aria-label="Refresh" onClick={() => void refresh()}><RefreshCw className="h-4 w-4" /></Button>
                 </header>
                 <main className="flex-1 overflow-y-auto custom-scrollbar">
-                    <div className="mx-auto w-full max-w-[1400px] px-6 py-6">
-                        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-                        {!error && !ready && <p role="status" className="text-sm text-[var(--text-secondary)]">Reading workflows…</p>}
+                    <div className="mx-auto w-full max-w-[1400px] px-xl py-xl">
+                        {error && <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>}
+                        {!error && !ready && <p role="status" className="text-base text-[var(--text-secondary)]">Reading workflows…</p>}
                         {ready && section === 'home' && <AutomationHome flows={flows!} runs={runs!} onGo={setSection} onOpen={setEditing}
                             onNew={() => setEditing(null)} onNewAgent={() => setNewAgent(true)} onImport={() => file.current?.click()} />}
                         {ready && section === 'workflows' && <WorkflowsPage flows={flows!} runs={runs!} folders={folders} reading={reading} actions={actions}

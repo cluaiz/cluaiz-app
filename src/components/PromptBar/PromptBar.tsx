@@ -561,7 +561,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
   return (
     <div
       ref={rootRef}
-      className={`group relative text-px-14 leading-[22px] [width:min(var(--pb-w),100%)] [color:var(--pb-ink)]${className ? ` ${className}` : ''}`}
+      className={`group relative text-base leading-[22px] [width:min(var(--pb-w),100%)] [color:var(--pb-ink)]${className ? ` ${className}` : ''}`}
       data-busy={busy ? '' : undefined}
       data-max={maxed ? '' : undefined}
       style={
@@ -579,7 +579,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
       <style>{STYLE}</style>
       {open ? (
         <div
-          className="absolute inset-x-0 bottom-[calc(100%+8px)] z-[2] origin-bottom rounded-lg p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35),0_1px_2px_rgba(0,0,0,0.08)] [animation:prompt-bar-pop_180ms_cubic-bezier(0.23,1,0.32,1)_both] [background:var(--pb-menu)] data-[kind=model]:right-auto data-[kind=model]:w-[200px] data-[kind=model]:origin-bottom-left data-[kind=effort]:right-auto data-[kind=effort]:w-[248px] data-[kind=effort]:origin-bottom-left data-[kind=effort]:px-3.5 data-[kind=effort]:pt-3 data-[kind=effort]:pb-3.5 motion-reduce:[animation:none]"
+          className="absolute inset-x-0 bottom-[calc(100%+8px)] z-[2] origin-bottom rounded-lg p-xs shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35),0_1px_2px_rgba(0,0,0,0.08)] [animation:prompt-bar-pop_180ms_cubic-bezier(0.23,1,0.32,1)_both] [background:var(--pb-menu)] data-[kind=model]:right-auto data-[kind=model]:w-[200px] data-[kind=model]:origin-bottom-left data-[kind=effort]:right-auto data-[kind=effort]:w-[248px] data-[kind=effort]:origin-bottom-left data-[kind=effort]:px-3.5 data-[kind=effort]:pt-md data-[kind=effort]:pb-3.5 motion-reduce:[animation:none]"
           role={open === 'effort' ? 'dialog' : 'listbox'}
           aria-label={
             open === 'at' ? 'Sources' : open === 'slash' ? 'Commands' : open === 'model' ? 'Models' : 'Effort'
@@ -588,7 +588,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
         >
           {open === 'effort' ? (
             <>
-              <div className="flex items-center gap-2 text-px-13 leading-[18px]">
+              <div className="flex items-center gap-sm text-px-13 leading-[18px]">
                 <span className="[color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">Effort</span>
                 <span className="font-medium">{level}</span>
                 <span
@@ -598,12 +598,12 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   <HugeiconsIcon icon={HelpCircleIcon} size={14} strokeWidth={1.8} />
                 </span>
               </div>
-              <div className="mt-3 flex justify-between text-px-12 leading-4 [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+              <div className="mt-md flex justify-between text-sm leading-4 [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
                 <span>Faster</span>
                 <span>Smarter</span>
               </div>
               <div
-                className="relative mt-2 h-[22px] cursor-pointer touch-none rounded-[11px] outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)]"
+                className="relative mt-sm h-[22px] cursor-pointer touch-none rounded-[11px] outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)]"
                 role="slider"
                 tabIndex={0}
                 aria-label="Effort"
@@ -654,7 +654,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   type="button"
                   role="option"
                   aria-selected={i === cursor}
-                  className="relative z-[1] flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2 text-left text-inherit outline-none [font:inherit] [-webkit-tap-highlight-color:transparent]"
+                  className="relative z-[1] flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-sm text-left text-inherit outline-none [font:inherit] [-webkit-tap-highlight-color:transparent]"
                   onMouseDown={e => e.preventDefault()}
                   onPointerEnter={() => setActive(i)}
                   onClick={() => pick(row)}
@@ -666,13 +666,13 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   ) : null}
                   <span className="flex-none text-px-13 font-medium">{row.name}</span>
                   {row.description ? (
-                    <span className="min-w-0 flex-auto truncate text-px-12 [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+                    <span className="min-w-0 flex-auto truncate text-sm [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
                       {row.description}
                     </span>
                   ) : null}
                   {open === 'model' ? (
                     <>
-                      <span className="ml-auto flex-none text-px-11 [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+                      <span className="ml-auto flex-none text-xs [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
                         {row.tag}
                       </span>
                       <span
@@ -686,7 +686,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 </button>
               ))}
               {list.length === 0 ? (
-                <div className="flex h-9 items-center px-2 text-px-12 [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+                <div className="flex h-9 items-center px-sm text-sm [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
                   No matches for “{query}”
                 </div>
               ) : null}
@@ -696,7 +696,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
       ) : null}
 
       <div
-        className="relative isolate flex cursor-text flex-col gap-2 p-3 [background:var(--pb-bg)] [border-radius:var(--pb-radius)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:content-[''] before:[background:radial-gradient(140%_120%_at_0%_100%,color-mix(in_srgb,var(--pb-spark)_26%,transparent),transparent_62%)] before:[transition:opacity_500ms_ease] data-[max]:before:opacity-100"
+        className="relative isolate flex cursor-text flex-col gap-sm p-md [background:var(--pb-bg)] [border-radius:var(--pb-radius)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:content-[''] before:[background:radial-gradient(140%_120%_at_0%_100%,color-mix(in_srgb,var(--pb-spark)_26%,transparent),transparent_62%)] before:[transition:opacity_500ms_ease] data-[max]:before:opacity-100"
         role="presentation"
         data-max={maxed ? '' : undefined}
         onPointerDown={e => {
@@ -714,7 +714,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
             {attachments.map((file, i) => (
               <span
                 key={`${file}-${i}`}
-                className="inline-flex h-[26px] items-center gap-1.5 rounded-lg pr-1 pl-2 text-px-12 [animation:prompt-bar-pop_200ms_cubic-bezier(0.23,1,0.32,1)_both] [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] motion-reduce:[animation:none]"
+                className="inline-flex h-[26px] items-center gap-1.5 rounded-lg pr-xs pl-sm text-sm [animation:prompt-bar-pop_200ms_cubic-bezier(0.23,1,0.32,1)_both] [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] motion-reduce:[animation:none]"
               >
                 <HugeiconsIcon icon={File02Icon} size={12} strokeWidth={2} />
                 <span className="max-w-[144px] truncate">{file}</span>
@@ -733,7 +733,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
 
         <textarea
           ref={inputRef}
-          className="block w-full resize-none border-0 bg-transparent p-0 text-px-14 leading-[22px] text-inherit outline-none [font:inherit] [overflow-wrap:anywhere] placeholder:[color:color-mix(in_srgb,var(--pb-ink)_45%,transparent)] [@media(pointer:coarse)]:text-px-16"
+          className="block w-full resize-none border-0 bg-transparent p-0 text-base leading-[22px] text-inherit outline-none [font:inherit] [overflow-wrap:anywhere] placeholder:[color:color-mix(in_srgb,var(--pb-ink)_45%,transparent)] [@media(pointer:coarse)]:text-lg"
           rows={1}
           value={draft}
           placeholder={listening ? 'Listening…' : placeholder}
@@ -750,7 +750,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
           onKeyDown={onKeyDown}
         />
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-xs">
           <button
             type="button"
             className="inline-grid h-7 w-7 flex-none cursor-pointer touch-manipulation place-items-center rounded-lg border-0 bg-transparent p-0 outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_60%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] active:[transform:scale(0.94)] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)]"
@@ -771,7 +771,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
           {models.length > 0 ? (
             <button
               type="button"
-              className="inline-flex h-7 flex-none cursor-pointer touch-manipulation items-center gap-1 rounded-lg border-0 bg-transparent px-2 text-px-12 font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_70%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] data-[max]:[color:var(--pb-spark)]! "
+              className="inline-flex h-7 flex-none cursor-pointer touch-manipulation items-center gap-xs rounded-lg border-0 bg-transparent px-sm text-sm font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_70%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] data-[max]:[color:var(--pb-spark)]! "
               aria-label="Choose model"
               aria-expanded={modelOpen}
               data-on={modelOpen ? '' : undefined}
@@ -791,7 +791,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
           {efforts.length > 0 ? (
             <button
               type="button"
-              className="inline-flex h-7 flex-none cursor-pointer touch-manipulation items-center gap-1 rounded-lg border-0 bg-transparent px-2 text-px-12 font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_70%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] data-[max]:[color:var(--pb-spark)]! "
+              className="inline-flex h-7 flex-none cursor-pointer touch-manipulation items-center gap-xs rounded-lg border-0 bg-transparent px-sm text-sm font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_70%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] data-[max]:[color:var(--pb-spark)]! "
               aria-label="Choose effort"
               aria-expanded={effortOpen}
               data-on={effortOpen ? '' : undefined}

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { componentsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
 import { AlertTriangle, Blocks, Check, ChevronRight, Code, Copy, Cpu, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, Trash2, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { openToolFile } from '../../api/engine/tools/files';
@@ -12,7 +12,7 @@ import { getFileExtension } from '../workspace/components/WorkspaceFileTree';
 import { detectLanguageFromPath } from '../../store/workspace/useProjectStore';
 import { BINARY_FILE } from '../../utils/binaryFiles';
 import { BinaryFileNotice } from './BinaryFileNotice';
-import { Button } from '../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 export interface ToolComponent {
     id: string;
@@ -385,11 +385,11 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                         type="button"
                         onClick={() => toggleFolder(node.path)}
                         style={{ paddingLeft: `${depth * 14 + 10}px` }}
-                        className="w-full flex items-center gap-2 py-1.5 pr-2 rounded-lg text-left text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 transition-all cursor-pointer"
+                        className="w-full flex items-center gap-sm py-1.5 pr-sm rounded-lg text-left text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 transition-all cursor-pointer"
                     >
                         <ChevronRight
                             size={13}
-                            className={`shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+                            className={`shrink-0 text-[var(--text-muted)] transition-transform duration-normal ${isExpanded ? 'rotate-90' : ''}`}
                         />
                         <FolderIcon folderName={node.name} isOpen={isExpanded} size={15} />
                         <span className="truncate">{node.name}</span>
@@ -409,16 +409,16 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                 type="button"
                 onClick={() => loadFileContent(node)}
                 style={{ paddingLeft: `${depth * 14 + 14}px` }}
-                className={`w-full flex items-center gap-2 py-1.5 pr-2 rounded-lg text-left text-xs transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-sm py-1.5 pr-sm rounded-lg text-left text-sm transition-all cursor-pointer ${
                     isSelected
-                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] font-bold shadow-sm'
+                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] font-bold shadow-[var(--shadow-sm)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5'
                 }`}
             >
                 <FileIcon fileName={node.name} fileExtension={getFileExtension(node.name)} languageId={getFileExtension(node.name)} size={15} />
                 <span className="truncate">{node.name}</span>
                 {isSkillMd && (
-                    <span className="ml-auto text-px-8 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                    <span className="ml-auto text-px-8 font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[var(--status-success)]/10 text-[var(--status-success)] border border-[var(--status-success)]/20 shrink-0">
                         DOC
                     </span>
                 )}
@@ -431,20 +431,20 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
     <div className="flex-1 flex overflow-hidden">
         {/* Source Tree */}
         <div className="w-72 border-r border-[var(--border-color)] bg-[var(--bg-secondary)]/60 flex flex-col shrink-0">
-            <div className="p-3 border-b border-[var(--border-color)]/60 flex items-center justify-between">
-                <span className="text-px-10 font-black text-[var(--text-muted)] uppercase tracking-wider">Source Tree</span>
-                <span className="text-px-10 text-[var(--text-muted)] font-mono">{files.filter(f => !f.is_dir).length} files</span>
+            <div className="p-md border-b border-[var(--border-color)]/60 flex items-center justify-between">
+                <span className="text-2xs font-black text-[var(--text-muted)] uppercase tracking-wider">Source Tree</span>
+                <span className="text-2xs text-[var(--text-muted)] font-mono">{files.filter(f => !f.is_dir).length} files</span>
             </div>
-            <div className="flex-1 overflow-y-auto p-2 space-y-0.5 custom-scrollbar">
-                {fileListingMessage && <p role="status" className="p-2 text-xs text-[var(--text-muted)]">{fileListingMessage}</p>}
+            <div className="flex-1 overflow-y-auto p-sm space-y-0.5 custom-scrollbar">
+                {fileListingMessage && <p role="status" className="p-sm text-sm text-[var(--text-muted)]">{fileListingMessage}</p>}
                 {isLoadingFiles ? (
-                    <div className="flex items-center justify-center p-8 text-[var(--text-muted)] gap-2 text-xs">
+                    <div className="flex items-center justify-center p-2xl text-[var(--text-muted)] gap-sm text-sm">
                         <Loader2 size={15} className="animate-spin text-[var(--accent-color)]" /> Scanning directory...
                     </div>
                 ) : files.length === 0 && !fileListingMessage ? (
-                    <div className="flex flex-col items-center justify-center p-8 text-[var(--text-muted)] gap-2">
+                    <div className="flex flex-col items-center justify-center p-2xl text-[var(--text-muted)] gap-sm">
                         <Folder size={24} className="opacity-30" />
-                        <span className="text-xs">No files found.</span>
+                        <span className="text-sm">No files found.</span>
                     </div>
                 ) : (
                     fileHierarchy.map(node => renderTreeNode(node))
@@ -454,21 +454,21 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
 
         {/* File Content Preview */}
         <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-primary)]">
-            <div className="px-6 py-2.5 border-b border-[var(--border-color)]/60 flex items-center justify-between bg-[var(--bg-secondary)]/30 shrink-0">
-                <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] font-mono truncate">
+            <div className="px-xl py-2.5 border-b border-[var(--border-color)]/60 flex items-center justify-between bg-[var(--bg-secondary)]/30 shrink-0">
+                <div className="flex items-center gap-sm text-sm text-[var(--text-secondary)] font-mono truncate">
                     <FileCode size={14} className="text-[var(--text-muted)] shrink-0" />
                     <span className="truncate">{selectedFile?.path || 'No file selected'}</span>
                 </div>
                 {selectedFile && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-sm">
                         {(isCurrentFileMarkdown || isCurrentFileSvg || isCurrentFileImage) && (
                             <div className="flex items-center bg-[var(--bg-tertiary)]/70 p-0.5 rounded-lg border border-[var(--border-color)]">
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setViewMode('preview')}
-                                    className={`px-2.5 py-1 rounded-md text-px-10 font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                    className={`px-2.5 py-xs rounded-md text-2xs font-bold uppercase transition-all cursor-pointer flex items-center gap-xs ${
                                         viewMode === 'preview'
-                                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
+                                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
@@ -477,9 +477,9 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setViewMode('raw')}
-                                    className={`px-2.5 py-1 rounded-md text-px-10 font-bold uppercase transition-all cursor-pointer flex items-center gap-1 ${
+                                    className={`px-2.5 py-xs rounded-md text-2xs font-bold uppercase transition-all cursor-pointer flex items-center gap-xs ${
                                         viewMode === 'raw'
-                                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
+                                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
@@ -491,70 +491,70 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             type="button"
                             title="Open this file in the editor of the Engine's computer"
                             onClick={() => openToolFile(toolCategory, toolId, selectedFile.path).catch(reason => toast.error(errorMessage(reason)))}
-                            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                            className="flex items-center gap-1.5 px-md py-xs bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                         >
                             <ExternalLink size={12} /> Open
                         </Button>}
                         {!isBinary && <Button variant="bare"
                             type="button"
                             onClick={handleCopyContent}
-                            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                            className="flex items-center gap-1.5 px-md py-xs bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                         >
-                            {hasCopied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                            {hasCopied ? <Check size={12} className="text-[var(--status-success)]" /> : <Copy size={12} />}
                             {hasCopied ? 'Copied' : 'Copy'}
                         </Button>}
                     </div>
                 )}
             </div>
 
-            <div className={`flex-1 custom-scrollbar ${showsCode ? 'overflow-hidden' : 'overflow-y-auto p-6'}`}>
+            <div className={`flex-1 custom-scrollbar ${showsCode ? 'overflow-hidden' : 'overflow-y-auto p-xl'}`}>
                 {isLoadingContent ? (
-                    <div className="flex items-center justify-center h-full text-[var(--text-muted)] gap-2 text-xs">
+                    <div className="flex items-center justify-center h-full text-[var(--text-muted)] gap-sm text-sm">
                         <Loader2 size={16} className="animate-spin text-[var(--accent-color)]" /> Loading content...
                     </div>
                 ) : selectedFile && isBinary ? <BinaryFileNotice name={selectedFile.name} /> : selectedFile ? (
                     isCurrentFileMarkdown && viewMode === 'preview' ? (
-                        <div className="space-y-6">
+                        <div className="space-y-xl">
                             {(() => {
                                 const { metadata, cleanBody } = parseMarkdownWithFrontmatter(fileContent);
                                 return (
                                     <>
                                         {metadata && (
-                                            <div className="p-4 rounded-lg bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] space-y-3 select-text shadow-sm">
-                                                <div className="flex items-center justify-between gap-2 border-b border-[var(--border-color)]/60 pb-2.5">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="text-xs font-bold text-[var(--text-primary)]">
+                                            <div className="p-lg rounded-lg bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] space-y-md select-text shadow-[var(--shadow-sm)]">
+                                                <div className="flex items-center justify-between gap-sm border-b border-[var(--border-color)]/60 pb-2.5">
+                                                    <div className="flex items-center gap-sm">
+                                                        <span className="text-sm font-bold text-[var(--text-primary)]">
                                                             {metadata.name || tool.name}
                                                         </span>
                                                         {metadata.version && (
-                                                            <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded border border-[var(--accent-color)]/20 font-bold">
+                                                            <span className="text-2xs font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-sm py-0.5 rounded-sm border border-[var(--accent-color)]/20 font-bold">
                                                                 v{metadata.version}
                                                             </span>
                                                         )}
                                                     </div>
                                                     {metadata.author && (
-                                                        <span className="text-px-10 text-[var(--text-muted)] font-mono">
+                                                        <span className="text-2xs text-[var(--text-muted)] font-mono">
                                                             author: {metadata.author}
                                                         </span>
                                                     )}
                                                 </div>
 
                                                 {metadata.description && (
-                                                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                                                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                                                         {metadata.description}
                                                     </p>
                                                 )}
 
                                                 {metadata.triggers && Array.isArray(metadata.triggers) && metadata.triggers.length > 0 && (
-                                                    <div className="space-y-1.5 pt-1">
-                                                        <span className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                                    <div className="space-y-1.5 pt-xs">
+                                                        <span className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                                             Semantic Triggers ({metadata.triggers.length})
                                                         </span>
                                                         <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar">
                                                             {metadata.triggers.map((t: string, idx: number) => (
                                                                 <span 
                                                                     key={idx} 
-                                                                    className="text-px-10 font-mono px-2 py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
+                                                                    className="text-2xs font-mono px-sm py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
                                                                 >
                                                                     {t}
                                                                 </span>
@@ -564,15 +564,15 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                                 )}
 
                                                 {metadata.allowedTools && Array.isArray(metadata.allowedTools) && metadata.allowedTools.length > 0 && (
-                                                    <div className="space-y-1.5 pt-1 border-t border-[var(--border-color)]/40">
-                                                        <span className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                                    <div className="space-y-1.5 pt-xs border-t border-[var(--border-color)]/40">
+                                                        <span className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                                             Allowed Capabilities
                                                         </span>
                                                         <div className="flex flex-wrap gap-1.5">
                                                             {metadata.allowedTools.map((t: string, idx: number) => (
                                                                 <span 
                                                                     key={idx} 
-                                                                    className="text-px-10 font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
+                                                                    className="text-2xs font-mono px-sm py-0.5 rounded-md bg-[var(--status-success)]/10 text-[var(--status-success)] border border-[var(--status-success)]/20 font-semibold"
                                                                 >
                                                                     ✓ {t}
                                                                 </span>
@@ -589,26 +589,26 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             })()}
                         </div>
                     ) : isCurrentFileSvg && viewMode === 'preview' ? (
-                        <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-xl border border-[var(--border-color)] text-center">
+                        <div className="flex flex-col items-center justify-center min-h-[360px] p-2xl bg-[var(--bg-secondary)]/30 rounded-xl border border-[var(--border-color)] text-center">
                             <img 
                                 src={`data:image/svg+xml;utf8,${encodeURIComponent(fileContent)}`}
                                 alt={selectedFile.name}
-                                className="w-40 h-40 object-contain filter drop-shadow-lg p-2"
+                                className="w-40 h-40 object-contain filter drop-shadow-lg p-sm"
                             />
-                            <div className="mt-4 flex items-center gap-2">
-                                <span className="text-xs font-mono font-bold text-[var(--text-primary)]">{selectedFile.name}</span>
-                                <span className="text-px-10 font-mono text-[var(--text-muted)]">({formatBytes(new Blob([fileContent]).size)})</span>
+                            <div className="mt-lg flex items-center gap-sm">
+                                <span className="text-sm font-mono font-bold text-[var(--text-primary)]">{selectedFile.name}</span>
+                                <span className="text-2xs font-mono text-[var(--text-muted)]">({formatBytes(new Blob([fileContent]).size)})</span>
                             </div>
-                            <span className="text-px-10 font-mono text-[var(--text-muted)] mt-1">{selectedFile.path}</span>
+                            <span className="text-2xs font-mono text-[var(--text-muted)] mt-xs">{selectedFile.path}</span>
                         </div>
                     ) : isCurrentFileImage && viewMode === 'preview' ? (
-                        <div className="flex flex-col items-center justify-center min-h-[360px] p-8 bg-[var(--bg-secondary)]/30 rounded-xl border border-[var(--border-color)] text-center">
+                        <div className="flex flex-col items-center justify-center min-h-[360px] p-2xl bg-[var(--bg-secondary)]/30 rounded-xl border border-[var(--border-color)] text-center">
                             <img 
                                 src={fileContent.startsWith('data:') ? fileContent : `data:image/png;base64,${fileContent}`} 
                                 alt={selectedFile.name} 
-                                className="max-h-64 object-contain rounded-lg shadow-md" 
+                                className="max-h-64 object-contain rounded-lg shadow-[var(--shadow-md)]" 
                             />
-                            <span className="text-px-11 font-mono text-[var(--text-muted)] mt-4">{selectedFile.path}</span>
+                            <span className="text-xs font-mono text-[var(--text-muted)] mt-lg">{selectedFile.path}</span>
                         </div>
                     ) : (
                         <CodeEditor value={fileContent} readOnly language={detectLanguageFromPath(selectedFile.name)}
@@ -616,9 +616,9 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             className="h-full border-0 rounded-none shadow-none" showToolbar={false} />
                     )
                 ) : (
-                    <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)] gap-2">
+                    <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)] gap-sm">
                         <FileText size={32} className="opacity-40" />
-                        <span className="text-xs">Select a file from the directory tree to inspect.</span>
+                        <span className="text-sm">Select a file from the directory tree to inspect.</span>
                     </div>
                 )}
             </div>
@@ -630,7 +630,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-6 overflow-hidden">
+            <div className="fixed inset-0 z-dropdown flex items-center justify-center p-xl overflow-hidden">
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -644,12 +644,12 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.95, opacity: 0, y: 15 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-5xl h-[82vh] flex flex-col overflow-hidden z-10 shadow-2xl"
+                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-5xl h-[82vh] flex flex-col overflow-hidden z-sticky shadow-[var(--shadow-overlay)]"
                 >
                     {/* Header */}
-                    <div className="px-6 py-4 border-b border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-tertiary)]/40 shrink-0">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 overflow-hidden p-1.5 shadow-sm">
+                    <div className="px-xl py-lg border-b border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-tertiary)]/40 shrink-0">
+                        <div className="flex items-center gap-md">
+                            <div className="w-10 h-10 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 overflow-hidden p-1.5 shadow-[var(--shadow-sm)]">
                                 {(realIconSvg || tool.icon_svg) ? (
                                     <img 
                                         src={`data:image/svg+xml;utf8,${encodeURIComponent((realIconSvg || tool.icon_svg)!)}`}
@@ -665,16 +665,16 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 )}
                             </div>
                             <div>
-                                <div className="flex items-center gap-2">
-                                    <h3 className="text-sm font-bold text-[var(--text-primary)]">{tool.name}</h3>
-                                    <span className="text-px-9 font-black uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-color)]">
+                                <div className="flex items-center gap-sm">
+                                    <h3 className="text-base font-bold text-[var(--text-primary)]">{tool.name}</h3>
+                                    <span className="text-px-9 font-black uppercase tracking-wider px-sm py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-color)]">
                                         {tool.category}
                                     </span>
-                                    <span className="text-px-9 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded border border-[var(--border-color)]/50">
+                                    <span className="text-px-9 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-sm border border-[var(--border-color)]/50">
                                         v{tool.version || '1.0.0'}
                                     </span>
                                 </div>
-                                <p className="text-px-11 text-[var(--text-muted)] line-clamp-1">{tool.description}</p>
+                                <p className="text-xs text-[var(--text-muted)] line-clamp-1">{tool.description}</p>
                             </div>
                         </div>
 
@@ -684,7 +684,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                     type="button"
                                     disabled={isClearingCache}
                                     onClick={handleClearCache}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 text-xs font-semibold transition-all cursor-pointer"
+                                    className="flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--status-warning)]/10 hover:bg-[var(--status-warning)]/20 text-[var(--status-warning)] border border-[var(--status-warning)]/20 text-sm font-semibold transition-all cursor-pointer"
                                 >
                                     <Trash2 size={13} /> Clear Cache ({formatBytes(cacheInfo.all_bytes)})
                                 </Button>
@@ -695,7 +695,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                     type="button"
                                     disabled={isDeleting}
                                     onClick={() => setShowDeleteConfirm(true)}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+                                    className="flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--status-error)]/10 hover:bg-[var(--status-error)]/20 text-[var(--status-error)] border border-[var(--status-error)]/20 text-sm font-semibold transition-all cursor-pointer disabled:opacity-disabled"
                                     title={`Uninstall ${tool.name}`}
                                 >
                                     {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
@@ -706,7 +706,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                             <Button variant="bare"
                                 type="button"
                                 onClick={onClose}
-                                className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-all cursor-pointer"
+                                className="p-sm rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-all cursor-pointer"
                             >
                                 <X size={18} />
                             </Button>
@@ -720,19 +720,19 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: 'auto', opacity: 1 }}
                                 exit={{ height: 0, opacity: 0 }}
-                                className="bg-rose-950/40 border-b border-rose-500/30 px-6 py-3 flex items-center justify-between gap-4 overflow-hidden shrink-0"
+                                className="bg-rose-950/40 border-b border-[var(--status-error)]/30 px-xl py-md flex items-center justify-between gap-lg overflow-hidden shrink-0"
                             >
-                                <div className="flex items-center gap-2.5 text-xs text-rose-200">
-                                    <AlertTriangle size={16} className="text-rose-400 shrink-0" />
+                                <div className="flex items-center gap-2.5 text-sm text-rose-200">
+                                    <AlertTriangle size={16} className="text-[var(--status-error)] shrink-0" />
                                     <span>
                                         Are you sure you want to uninstall <strong>{tool.name}</strong>? This will remove its files from the system.
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-2 shrink-0">
+                                <div className="flex items-center gap-sm shrink-0">
                                     <Button variant="bare"
                                         type="button"
                                         onClick={() => setShowDeleteConfirm(false)}
-                                        className="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)] transition-all cursor-pointer"
+                                        className="px-md py-xs rounded-lg text-sm font-semibold bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)] transition-all cursor-pointer"
                                     >
                                         Cancel
                                     </Button>
@@ -740,7 +740,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
                                         type="button"
                                         disabled={isDeleting}
                                         onClick={handleConfirmDelete}
-                                        className="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
+                                        className="px-md py-xs rounded-lg text-sm font-bold bg-[var(--status-error)] hover:bg-rose-700 text-white transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-disabled shadow-[var(--shadow-sm)]"
                                     >
                                         {isDeleting && <Loader2 size={12} className="animate-spin" />}
                                         Confirm Uninstall

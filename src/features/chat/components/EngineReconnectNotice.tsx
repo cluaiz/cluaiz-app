@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { RotateCw } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 
 /** Reuse settings initialization: native boot for FFI, reconnect for HTTP. */
@@ -33,7 +33,7 @@ export function EngineReconnectNotice() {
     };
 
     return (
-        <div className="flex items-center gap-1 text-sm font-medium text-[var(--text-muted)]">
+        <div className="flex items-center gap-xs text-base font-medium text-[var(--text-muted)]">
             <span role="status" aria-live="polite" className="min-w-0 break-words">
                 {loading ? 'Connecting to Cluaiz Engine...' : (message ?? 'Cluaiz Engine is offline...')}
             </span>

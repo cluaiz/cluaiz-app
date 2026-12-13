@@ -2,9 +2,9 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
-import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { ApiArchitectureCanvas } from './ApiArchitectureCanvas';
 import { appendArchitectureReveal, architecturePathContains, architectureView, availableArchitectureScenarios, buildArchitectureGraph, type ArchitectureReveal } from '../utils/architectureGraph';
 import type { ApiEndpoint } from '../types';
@@ -80,11 +80,11 @@ export const ApiArchitectureLanding: React.FC = () => {
             {view.breadcrumbs.map((crumb, i) => <React.Fragment key={JSON.stringify(crumb.path)}>
                 {i > 0 && <ChevronRight size={11} className="shrink-0 text-[var(--text-muted)]" />}
                 <button type="button" title={crumb.title} onClick={() => reveal(crumb.path)}
-                    className="max-w-36 shrink-0 truncate rounded px-1.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-color)] focus-visible:outline focus-visible:outline-[var(--accent-color)]">{crumb.title}</button>
+                    className="max-w-36 shrink-0 truncate rounded-sm px-1.5 py-xs text-sm text-[var(--text-secondary)] hover:text-[var(--accent-color)] focus-visible:outline focus-visible:outline-[var(--accent-color)]">{crumb.title}</button>
             </React.Fragment>)}
         </nav>
-        <span role="status" className="text-px-10 text-[var(--text-muted)]">{isLoadingData ? 'Loading…' : graph.count + ' APIs'}</span>
-        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 pr-4" data-architecture-search-controls>
+        <span role="status" className="text-2xs text-[var(--text-muted)]">{isLoadingData ? 'Loading…' : graph.count + ' APIs'}</span>
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 pr-lg" data-architecture-search-controls>
             <div className="min-w-0 shrink-0" style={{ width: 'clamp(180px, 22vw, 260px)', maxWidth: '100%' }}>
                 <Input aria-label="Search architecture APIs" value={query}
                     onChange={event => { setQuery(event.target.value); setMatchIndex(-1); setScenarioId(''); }}
@@ -92,7 +92,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                     placeholder="Search APIs · Enter to reveal" leftIcon={<Search size={13} />} sizeVariant="sm" />
             </div>
             {query && <>
-                <span role="status" className="text-px-10 text-[var(--text-secondary)]">{view.matches} matches</span>
+                <span role="status" className="text-2xs text-[var(--text-secondary)]">{view.matches} matches</span>
                 <Button variant="ghost" size="icon" aria-label="Previous API match" disabled={!view.matches} onClick={() => nextMatch(-1)}><ArrowLeft size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Next API match" disabled={!view.matches} onClick={() => nextMatch(1)}><ArrowRight size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Clear graph search" onClick={() => { setQuery(''); setMatchIndex(-1); }}><X size={13} /></Button>
@@ -101,7 +101,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                 placeholder="Examples" options={[{ value: '', label: 'Examples' }, ...scenarios.map(item => ({ value: item.id,
                     label: item.title + (item.available ? '' : ' · unavailable'), description: 'Explanation only · no request executes' }))]} /></div>
             {scenario && <>
-                <span className="text-px-10 text-[var(--text-secondary)]">{scenario.available ? 'Example ' + (stepIndex + 1) + '/' + scenario.steps.length : 'APIs unavailable'}</span>
+                <span className="text-2xs text-[var(--text-secondary)]">{scenario.available ? 'Example ' + (stepIndex + 1) + '/' + scenario.steps.length : 'APIs unavailable'}</span>
                 <Button variant="ghost" size="icon" aria-label="Previous example step" disabled={!scenario.available || !stepIndex} onClick={() => showStep(scenarioId, stepIndex - 1)}><ArrowLeft size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Next example step" disabled={!scenario.available || stepIndex === scenario.steps.length - 1} onClick={() => showStep(scenarioId, stepIndex + 1)}><ArrowRight size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Exit example" onClick={() => chooseScenario('')}><X size={13} /></Button>
@@ -113,7 +113,7 @@ export const ApiArchitectureLanding: React.FC = () => {
         <ApiArchitectureCanvas key={resetKey} onReset={resetGraph} view={view} ready={graph.count > 0} highlighted={currentStep ? [currentStep.node] : []} modelLabel={modelLabel} toolbar={toolbar}
             model={model} selectedModel={selectedModel} connection={protocol === 'ffi' ? 'Native Engine transport (configured)' : connection}
             onNavigate={toggle} onCollapse={collapse} onOpen={openEndpoint} />
-        {!isLoadingData && !graph.count && <div role="status" className="absolute left-4 top-24 flex items-center gap-2 bg-[var(--bg-primary)] p-2 text-xs text-[var(--text-secondary)]">
+        {!isLoadingData && !graph.count && <div role="status" className="absolute left-4 top-24 flex items-center gap-sm bg-[var(--bg-primary)] p-sm text-sm text-[var(--text-secondary)]">
             Catalog unavailable. No endpoints invented.<Button size="sm" variant="outline" onClick={() => { void loadApiData(); }}>Retry catalog</Button>
         </div>}
     </div>;

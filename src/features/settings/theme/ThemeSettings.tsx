@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { useThemeStore, isThemeDark, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { ALargeSmall, AppWindow, Clock, CodeXml, Contrast, FoldVertical, Layers, PanelLeft, PanelRight, Pause, Sparkles, SunDim, SunMoon, Type, ZoomIn } from '../../../../packages/sdk/src/icons/animated/named';
-import { SettingSection, CustomDropdown } from '../SharedComponents';
-import { ElasticSlider } from '../../../components/ui/cursor/ElasticSlider';
+import { SettingSection } from '../SharedComponents';
+import { CustomDropdown } from '@cluaiz/ui/select';
+import { ElasticSlider } from '@cluaiz/ui/choice';
 import { ZoomControl } from '../../../components/ui/ZoomControl';
-import { THEME_CHOICES, THEME_ACCENTS } from '../../../config/themes';
+import { THEME_CHOICES, THEME_ACCENTS } from '@cluaiz/ui/theme';
 import { codeThemesFor, resolveCodeTheme } from '../../../config/codeThemes';
 import { FONTS, loadAllFonts } from '../../../config/fonts';
-import { ThemePreviewCard } from './ThemePreviewCard';
+import { ThemePreviewCard } from '@cluaiz/ui/theme';
 import { ThemeRows, ThemeRow, Switch, Segmented, ValueBadge, ResetChip, OptionTile, PanelPreview, CodeSample, CONTROL_FRAME, cn } from './themeControls';
 // Row icons. ALargeSmall has no animated version, so the proxy gives the static Lucide icon (same artwork style).
 
@@ -88,11 +89,11 @@ export function ThemeSettings() {
     const { custom: customCode } = resolveCodeTheme(codeTheme, isDark);
 
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             <SettingSection title="Appearance Theme">
                 {/* Each card is a small picture of the App drawn in that theme's own colours, so the choice is
                     seen before it is made (the way ChatGPT and Claude show Light / Dark), not only an icon. */}
-                <div className="p-5 max-sm:p-3 grid grid-cols-2 lg:grid-cols-4 gap-4 max-sm:gap-2.5">
+                <div className="p-5 max-sm:p-md grid grid-cols-2 lg:grid-cols-4 gap-lg max-sm:gap-2.5">
                     {THEME_CHOICES.map(id => (
                         <ThemePreviewCard
                             key={id}
@@ -182,7 +183,7 @@ export function ThemeSettings() {
                         description="Size of all text in the App, chat included. Spacing and icons stay the same."
                         control={<><ValueBadge>{localFontSize}px</ValueBadge><ResetChip label="Default" active={localFontSize === TEXT_SIZE_DEFAULT} onClick={() => setLocalFontSize(TEXT_SIZE_DEFAULT)} /></>}
                     >
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-lg">
                             <span className="shrink-0 font-semibold text-[var(--text-muted)]" style={{ fontSize: TEXT_SIZE_MIN }} aria-hidden>A</span>
                             <ElasticSlider className="flex-1" min={TEXT_SIZE_MIN} max={TEXT_SIZE_MAX} step={1} value={localFontSize} onChange={setLocalFontSize} />
                             <span className="shrink-0 font-semibold text-[var(--text-muted)]" style={{ fontSize: TEXT_SIZE_MAX + 4 }} aria-hidden>A</span>
@@ -199,7 +200,7 @@ export function ThemeSettings() {
                         description="How the sidebar and the main area sit in the window."
                     >
                         {/* Full row width, like the theme cards above (owner, 2026-11-29: the tiles were too small) */}
-                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-lg">
                             {PANEL_STYLES.map(option => (
                                 <OptionTile key={option.id} label={option.label} active={panelStyle === option.id} onClick={() => setPanelStyle(option.id)}>
                                     <PanelPreview variant={option.id} />
@@ -259,7 +260,7 @@ export function ThemeSettings() {
                         icon={ZoomIn}
                         title="Zoom"
                         description="Size of the whole App, 50% to 150%. Shortcuts: Ctrl +, Ctrl -, Ctrl 0."
-                        control={<ZoomControl className={cn(CONTROL_FRAME, 'px-1')} />}
+                        control={<ZoomControl className={cn(CONTROL_FRAME, 'px-xs')} />}
                     />
                 </ThemeRows>
             </SettingSection>
@@ -280,7 +281,7 @@ export function ThemeSettings() {
                         control={<><ValueBadge>{borderLabel(borderStrength)}</ValueBadge><ResetChip label="Default" active={borderStrength === 50} onClick={() => setBorderStrength(50)} /></>}
                     >
                         <ElasticSlider min={0} max={100} step={5} value={borderStrength} onChange={setBorderStrength} />
-                        <div className="mt-1.5 flex justify-between text-px-10 text-[var(--text-muted)] select-none">
+                        <div className="mt-1.5 flex justify-between text-2xs text-[var(--text-muted)] select-none">
                             <span>None</span><span>Default</span><span>High contrast</span>
                         </div>
                     </ThemeRow>

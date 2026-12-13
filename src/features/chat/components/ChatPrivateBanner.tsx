@@ -3,19 +3,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
-import { Tooltip } from '../../../components/ui/tooltip';
-import { TypingDots } from '../../../components/ui/TypingDots';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Tooltip } from '@cluaiz/ui/feedback';
+import { TypingDots } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 
 
 /** Empty-chat heading shown in private mode instead of the normal greeting. */
 export const PrivateGreeting: React.FC = () => (
-    <div className="flex flex-col items-center text-center gap-2 mb-6 @lg/chat:mb-8 px-4 select-none">
+    <div className="flex flex-col items-center text-center gap-sm mb-xl @lg/chat:mb-2xl px-lg select-none">
         <div className="w-11 h-11 rounded-full border border-dashed border-[var(--text-muted)] flex items-center justify-center text-[var(--text-primary)]">
             <Icons.Ghost className="w-5 h-5" size={20} />
         </div>
-        <h2 className="text-xl @lg/chat:text-2xl font-semibold text-[var(--text-primary)]">Private chat</h2>
-        <p className="max-w-md text-xs @lg/chat:text-sm text-[var(--text-muted)]">
+        <h2 className="text-2xl @lg/chat:text-3xl font-semibold text-[var(--text-primary)]">Private chat</h2>
+        <p className="max-w-md text-sm @lg/chat:text-base text-[var(--text-muted)]">
             This chat is not saved to disk and does not appear in your chat list or history.
         </p>
     </div>
@@ -38,7 +38,7 @@ export const PrivateModeToggleButton: React.FC<{
                 onClick={onClick}
                 onMouseEnter={triggerProps.onMouseEnter}
                 onMouseLeave={triggerProps.onMouseLeave}
-                className={`flex items-center justify-center w-8 h-8 rounded-full border transition-colors shadow-sm cursor-pointer ${
+                className={`flex items-center justify-center w-8 h-8 rounded-full border transition-colors shadow-[var(--shadow-sm)] cursor-pointer ${
                     isIncognito
                         ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)]'
@@ -65,14 +65,14 @@ export const ChatScrollToBottomButton: React.FC<{
                 exit={{ opacity: 0, y: 10, scale: 0.8 }}
                 onClick={onClick}
                 title={streamingHere ? 'The answer is still being written below' : 'Go to the latest message'}
-                className="group absolute right-6 -top-12 z-50 w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--popup-shadow)] border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                className="group absolute right-6 -top-12 z-dropdown w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--shadow-overlay)] border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
                 style={{ borderStyle: 'var(--border-style)' }}
             >
                 {streamingHere && <span className="flex h-5 w-5 items-center justify-center group-hover:hidden"><TypingDots size="w-1 h-1" className="gap-0.5" /></span>}
                 <ChevronDown size={18} className={streamingHere ? 'hidden group-hover:block' : undefined} />
                 {unreadCount > 0 && (
                     <span
-                        className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-px-10 font-bold min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full shadow-md pointer-events-none select-none"
+                        className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-2xs font-bold min-w-[1.25rem] h-5 px-xs flex items-center justify-center rounded-full shadow-[var(--shadow-md)] pointer-events-none select-none"
                     >
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>

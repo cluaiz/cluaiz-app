@@ -8,7 +8,7 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useTerminalHost } from '../hooks/useTerminalHost';
 import { useTerminalExecution } from '../hooks/useTerminalExecution';
 import { terminalPath, changeTerminalDirectory, completeTerminalPath, terminalCommand } from '../hooks/terminalPaths';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
@@ -520,7 +520,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
     return (
         <div 
             style={{ height: isMaximized ? '80%' : `${terminalHeight}px`, backgroundColor: 'var(--bg-primary)' }}
-            className="w-full border-t border-[var(--border-color)]/80 flex flex-col font-mono text-xs flex-shrink-0 z-30 select-none shadow-2xl transition-all duration-150"
+            className="w-full border-t border-[var(--border-color)]/80 flex flex-col font-mono text-sm flex-shrink-0 z-30 select-none shadow-[var(--shadow-overlay)] transition-all duration-fast"
         >
             {/* Top Resize Dragger */}
             <div 
@@ -530,10 +530,10 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
             />
 
             {/* UNIFIED TOP HEADER: Tabs on Left + Controls on Right */}
-            <div className="h-8 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-2 flex items-center justify-between flex-shrink-0">
+            <div className="h-8 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-sm flex items-center justify-between flex-shrink-0">
                 {/* Left Zone: Title + Inline Tabs + Add Button */}
-                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 mr-2">
-                    <span className="flex items-center gap-1.5 text-px-11 font-semibold text-[var(--text-primary)] pr-1 shrink-0">
+                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 mr-sm">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] pr-xs shrink-0">
                         <TerminalIcon className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                         TERMINAL
                     </span>
@@ -541,7 +541,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                     <div className="h-3.5 w-px bg-[var(--border-color)]/60 shrink-0 mx-0.5" />
 
                     {/* Inline Terminal Session Tabs with Code-Editor Style Icons */}
-                    <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar">
+                    <div className="flex items-center gap-xs overflow-x-auto custom-scrollbar">
                         {sessions.map((sess) => {
                             const isActive = sess.id === activeSessionId;
                             const isFile = sess.targetType === 'file';
@@ -550,10 +550,10 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                                 <div
                                     key={sess.id}
                                     onClick={() => setActiveSessionId(sess.id)}
-                                    className={`group flex items-center gap-1.5 px-2.5 py-1 rounded text-px-11 cursor-pointer transition-all shrink-0 ${
+                                    className={`group flex items-center gap-1.5 px-2.5 py-xs rounded-sm text-xs cursor-pointer transition-all shrink-0 ${
                                         isActive
                                             ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] font-medium border border-[var(--accent-color)]/30'
-                                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'
+                                            : 'text-[var(--text-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     {isFile ? (
@@ -566,7 +566,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                                         type="button"
                                         onClick={(e) => handleCloseSession(e, sess.id)}
                                         title="Close Terminal"
-                                        className="opacity-0 group-hover:opacity-100 hover:bg-[var(--bg-primary)] p-0.5 rounded text-[var(--text-muted)] hover:text-rose-400 transition-all shrink-0 cursor-pointer"
+                                        className="opacity-0 group-hover:opacity-100 hover:bg-[var(--bg-primary)] p-0.5 rounded-sm text-[var(--text-muted)] hover:text-[var(--status-error)] transition-all shrink-0 cursor-pointer"
                                     >
                                         <X className="w-2.5 h-2.5" />
                                     </button>
@@ -577,13 +577,13 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
 
                     {/* New session uses the Engine's actual platform shell. */}
                     <div className="relative shrink-0">
-                        <div className="flex items-center rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+                        <div className="flex items-center rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
                             <button
                                 type="button"
                                 onClick={handleAddSession}
                                 disabled={!host.ready}
                                 title={`New Terminal (${defaultShell})`}
-                                className="p-1 cursor-pointer"
+                                className="p-xs cursor-pointer"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -597,7 +597,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                 {/* Right Zone: Running indicator + Window Controls */}
                 <div className="flex items-center gap-1.5 shrink-0">
                     {isExecuting && (
-                        <span className="flex items-center gap-1.5 text-px-11 text-[var(--accent-color)] font-mono animate-pulse mr-1">
+                        <span className="flex items-center gap-1.5 text-xs text-[var(--accent-color)] font-mono animate-pulse mr-xs">
                             <Loader2 className="w-3 h-3 animate-spin" />
                             {execution.approval ? 'Awaiting approval...' : 'Waiting for result...'}
                         </span>
@@ -611,7 +611,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                             setTimeout(() => fitAddonRef.current?.fit(), 160);
                         }}
                         title={isMaximized ? "Restore" : "Maximize"}
-                        className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     >
                         {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                     </button>
@@ -619,22 +619,22 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                         type="button"
                         onClick={onClose}
                         title="Close Terminal"
-                        className="p-1 rounded hover:bg-rose-500/20 text-[var(--text-muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                        className="p-xs rounded-sm hover:bg-[var(--status-error)]/20 text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer"
                     >
                         <X className="w-3.5 h-3.5" />
                     </button>
                 </div>
             </div>
 
-            {!host.ready && <p role={host.error ? 'alert' : 'status'} className="p-2 text-xs text-[var(--text-secondary)]">
+            {!host.ready && <p role={host.error ? 'alert' : 'status'} className="p-sm text-sm text-[var(--text-secondary)]">
                 {host.error || 'Reading Engine workspace...'}
             </p>}
-            {execution.approval && <div className="flex items-center gap-2 p-2 text-xs border-b border-[var(--border-color)] text-[var(--text-primary)]">
+            {execution.approval && <div className="flex items-center gap-sm p-sm text-sm border-b border-[var(--border-color)] text-[var(--text-primary)]">
                 <span className="min-w-0 flex-1">Command approval: <code className="break-all">{execution.approval.target}</code></span>
                 <Button size="sm" disabled={execution.deciding} onClick={() => void execution.decide(false)}>Reject</Button>
                 <Button size="sm" disabled={execution.deciding} onClick={() => void execution.decide(true)}>Approve</Button>
             </div>}
-            {execution.error && <p role="alert" className="p-2 text-xs text-[var(--text-danger)]">{execution.error}</p>}
+            {execution.error && <p role="alert" className="p-sm text-sm text-[var(--text-danger)]">{execution.error}</p>}
             {/* Full-width xterm canvas; clipboard behavior stays in the existing view. */}
             <div 
                 ref={terminalContainerRef}

@@ -164,12 +164,12 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     return (
         <div ref={containerRef} className="h-full w-full flex flex-col bg-[var(--bg-primary)] select-none font-sans overflow-hidden group">
             {/* Top Header */}
-            <div className="h-10 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 flex items-center justify-between flex-shrink-0 z-10">
-                <div className="flex items-center gap-2">
+            <div className="h-10 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-lg flex items-center justify-between flex-shrink-0 z-sticky">
+                <div className="flex items-center gap-sm">
                     <VideoIcon className="w-4 h-4 text-[var(--accent-color)]" />
-                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
+                    <span className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
                     {videoDimensions && (
-                        <span className="text-px-11 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
+                        <span className="text-xs font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-sm py-0.5 rounded-sm border border-[var(--border-color)]">
                             {videoDimensions.width} × {videoDimensions.height} px
                         </span>
                     )}
@@ -179,16 +179,16 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             </div>
 
             {/* Video Viewport */}
-            <div className="flex-1 overflow-hidden flex items-center justify-center p-4 relative bg-[var(--bg-primary)]">
+            <div className="flex-1 overflow-hidden flex items-center justify-center p-lg relative bg-[var(--bg-primary)]">
                 {isLoading && !src && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--text-muted)] bg-[var(--bg-primary)]/80 z-20">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-sm text-[var(--text-muted)] bg-[var(--bg-primary)]/80 z-20">
                         <Loader2 className="w-7 h-7 animate-spin text-[var(--accent-color)]" />
-                        <span className="text-xs font-mono">Streaming media bytes...</span>
+                        <span className="text-sm font-mono">Streaming media bytes...</span>
                     </div>
                 )}
 
                 {hasError && (
-                    <div className="flex flex-col items-center justify-center gap-2 text-amber-500 font-mono text-xs z-10">
+                    <div className="flex flex-col items-center justify-center gap-sm text-[var(--status-warning)] font-mono text-sm z-sticky">
                         <AlertCircle className="w-9 h-9 opacity-80" />
                         <span>Unable to decode video format</span>
                     </div>
@@ -205,24 +205,24 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                         onLoadedMetadata={handleLoadedMetadata}
                         onError={handleVideoError}
                         onEnded={() => setIsPlaying(false)}
-                        className="max-w-full max-h-full rounded-lg shadow-2xl cursor-pointer"
+                        className="max-w-full max-h-full rounded-lg shadow-[var(--shadow-overlay)] cursor-pointer"
                         playsInline
                     />
                 )}
             </div>
 
             {/* Bottom Control Bar */}
-            <div className="h-12 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 flex items-center gap-3 flex-shrink-0">
+            <div className="h-12 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-lg flex items-center gap-md flex-shrink-0">
                 <button
                     type="button"
                     onClick={togglePlay}
                     disabled={hasError}
-                    className="p-2 rounded-lg bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 text-[var(--accent-color)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="p-sm rounded-lg bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 text-[var(--accent-color)] transition-colors disabled:opacity-disabled disabled:cursor-not-allowed cursor-pointer"
                 >
                     {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                 </button>
 
-                <span className="text-px-11 font-mono text-[var(--text-muted)] min-w-[85px]">
+                <span className="text-xs font-mono text-[var(--text-muted)] min-w-[85px]">
                     {formatTime(currentTime)} / {formatTime(duration)}
                 </span>
 
@@ -242,7 +242,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     <button
                         type="button"
                         onClick={toggleMute}
-                        className="p-1.5 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     >
                         {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     </button>
@@ -261,7 +261,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 <button
                     type="button"
                     onClick={toggleFullscreen}
-                    className="p-1.5 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                     title="Fullscreen"
                 >
                     <Maximize className="w-4 h-4" />

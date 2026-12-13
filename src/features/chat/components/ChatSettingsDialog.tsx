@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Brain, RotateCcw, Settings2, SlidersHorizontal, X } from '../../../../packages/sdk/src/icons/animated/named';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
-import { Button } from '../../../components/ui/Button';
-import { Input, TextArea } from '../../../../packages/sdk/src/ui';
-import { Slider } from '../../../components/ui/Slider';
-import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
-import { AccordionGroup } from '../../../components/ui/Accordion';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
+import { Input, TextArea } from '@cluaiz/ui/input';
+import { ElasticSlider as Slider } from '@cluaiz/ui/choice';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { AccordionGroup } from '@cluaiz/ui/display';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { controlsFor, useChatControlsStore, type SamplingKey } from '../../../store/chat/useChatControlsStore';
 
@@ -52,18 +52,18 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
 
     const row = (key: SliderKey) => {
         const item = SLIDERS[key], value = controls[key];
-        return <div key={key} className="space-y-1">
-            <div className="flex items-center justify-between gap-2 text-sm">
+        return <div key={key} className="space-y-xs">
+            <div className="flex items-center justify-between gap-sm text-base">
                 <span><span className="font-semibold text-[var(--text-primary)]">{item.label}</span>
-                    <span className="block text-px-11 text-[var(--text-muted)]">{item.help}</span></span>
-                <span className="flex items-center gap-1">
-                    <span className={`font-mono text-xs ${value === undefined ? 'text-[var(--text-muted)]' : 'text-[var(--accent-color)]'}`}>{value ?? 'Auto'}</span>
+                    <span className="block text-xs text-[var(--text-muted)]">{item.help}</span></span>
+                <span className="flex items-center gap-xs">
+                    <span className={`font-mono text-sm ${value === undefined ? 'text-[var(--text-muted)]' : 'text-[var(--accent-color)]'}`}>{value ?? 'Auto'}</span>
                     {value !== undefined && <Button variant="bare" type="button" aria-label={`${item.label}: back to Auto`} title="Back to Auto"
                         onClick={() => update(chatId, { [key]: undefined })}
-                        className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></Button>}
+                        className="rounded-sm p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></Button>}
                 </span>
             </div>
-            <Slider min={item.min} max={item.max} step={item.step} value={value ?? item.start} height={28}
+            <Slider min={item.min} max={item.max} step={item.step} value={value ?? item.start}
                 onChange={next => update(chatId, { [key]: Number(next.toFixed(2)) })} />
         </div>;
     };
@@ -71,49 +71,49 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
     // On the page body: the input sits in a moving (transformed) box, which would trap a fixed window inside it
     return createPortal(<Dialog open onOpenChange={value => setOpen(value)}>
         <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)]">
-            <DialogHeader className="!mb-0 !flex-row shrink-0 items-center justify-between gap-2 border-b border-[var(--border-color)] !px-4 !py-3 !text-left">
-                <DialogTitle><span className="flex items-center gap-2 text-base"><SlidersHorizontal size={16} /> Chat settings</span></DialogTitle>
-                <div className="flex items-center gap-1">
+            <DialogHeader className="!mb-0 !flex-row shrink-0 items-center justify-between gap-sm border-b border-[var(--border-color)] !px-lg !py-md !text-left">
+                <DialogTitle><span className="flex items-center gap-sm text-lg"><SlidersHorizontal size={16} /> Chat settings</span></DialogTitle>
+                <div className="flex items-center gap-xs">
                     <Button variant="ghost" size="sm" onClick={() => reset(chatId)} title="Everything back to Auto"><RotateCcw size={13} /> Reset</Button>
                     <Button variant="ghost" size="icon" aria-label="Close chat settings" onClick={() => setOpen(false)}><X size={16} /></Button>
                 </div>
             </DialogHeader>
-            <div className="flex-1 space-y-5 overflow-y-auto p-4 custom-scrollbar">
-                <p className="text-xs text-[var(--text-muted)]">{chatId ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.</p>
-                <label className="block space-y-1">
-                    <span className="text-sm font-semibold text-[var(--text-primary)]">Instructions</span>
+            <div className="flex-1 space-y-5 overflow-y-auto p-lg custom-scrollbar">
+                <p className="text-sm text-[var(--text-muted)]">{chatId ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.</p>
+                <label className="block space-y-xs">
+                    <span className="text-base font-semibold text-[var(--text-primary)]">Instructions</span>
                     <TextArea variant="bare" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
                         onChange={event => update(chatId, { systemPrompt: event.target.value })}
-                        className="ui-input w-full resize-y py-2 text-sm" />
+                        className="ui-input w-full resize-y py-sm text-base" />
                 </label>
                 {MAIN.map(row)}
-                <div className="space-y-3 rounded-lg border border-[var(--border-color)] p-3">
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                        <span className="flex items-center gap-2 font-semibold text-[var(--text-primary)]"><Brain size={14} /> Thinking budget</span>
-                        <span className="flex items-center gap-1">
-                            <span className="font-mono text-xs text-[var(--accent-color)]">{typeof thinking.effort === 'number' ? `${thinking.effort} tokens` : String(thinking.effort)}</span>
+                <div className="space-y-md rounded-lg border border-[var(--border-color)] p-md">
+                    <div className="flex items-center justify-between gap-sm text-base">
+                        <span className="flex items-center gap-sm font-semibold text-[var(--text-primary)]"><Brain size={14} /> Thinking budget</span>
+                        <span className="flex items-center gap-xs">
+                            <span className="font-mono text-sm text-[var(--accent-color)]">{typeof thinking.effort === 'number' ? `${thinking.effort} tokens` : String(thinking.effort)}</span>
                             {typeof thinking.effort === 'number' && <Button variant="bare" type="button" aria-label="Thinking budget: back to Auto" title="Back to Auto"
-                                onClick={() => thinking.chooseEffort('auto')} className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></Button>}
+                                onClick={() => thinking.chooseEffort('auto')} className="rounded-sm p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><RotateCcw size={12} /></Button>}
                         </span>
                     </div>
-                    <p className="text-px-11 text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>
-                    <Slider min={0} max={32768} step={256} height={28} value={typeof thinking.effort === 'number' ? thinking.effort : 4096}
+                    <p className="text-xs text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>
+                    <Slider min={0} max={32768} step={256} value={typeof thinking.effort === 'number' ? thinking.effort : 4096}
                         onChange={next => thinking.chooseEffort(Math.round(next))} />
-                    <label className="block space-y-1">
-                        <span className="text-xs font-semibold text-[var(--text-primary)]">When thinking runs out, write</span>
+                    <label className="block space-y-xs">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">When thinking runs out, write</span>
                         <Input variant="bare" value={thinking.budgetMessage} placeholder="For example: I have to answer now."
                             onChange={event => thinking.setBudgetMessage(event.target.value)} onBlur={thinking.saveBudgetMessage}
-                            className="ui-input h-9 w-full text-sm" />
+                            className="ui-input h-9 w-full text-base" />
                     </label>
                 </div>
                 <AccordionGroup icon={<Settings2 size={13} />} title="Advanced" count={changed ? `${changed} changed` : ''}
                     open={advanced} onToggle={() => setAdvanced(value => !value)}>
-                    <div className="space-y-5 p-3">
+                    <div className="space-y-5 p-md">
                         {ADVANCED.map(row)}
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center justify-between gap-md">
                             <div>
-                                <div className="text-sm font-semibold text-[var(--text-primary)]">Same answer every time</div>
-                                <p className="text-px-11 text-[var(--text-muted)]">The same question gets the same answer.</p>
+                                <div className="text-base font-semibold text-[var(--text-primary)]">Same answer every time</div>
+                                <p className="text-xs text-[var(--text-muted)]">The same question gets the same answer.</p>
                             </div>
                             <ToggleSwitch active={controls.seed !== undefined} aria-label="Same answer every time"
                                 onToggle={() => update(chatId, { seed: controls.seed === undefined ? FIXED_SEED : undefined })} />

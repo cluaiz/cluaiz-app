@@ -28,7 +28,7 @@ function setup(initialStatus = 'error') {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'lucide-react': { RotateCw: 'RotateCw' },
     '../../../../packages/sdk/src/icons/animated/named': namedIcons({ RotateCw: 'RotateCw' }),
-    '../../../components/ui/Button': { Button: 'Button' },
+    '@cluaiz/ui/button': { Button: 'Button' },
     '../../../store/engine/useEngineStore': { useEngineStore },
   });
   const render = () => {

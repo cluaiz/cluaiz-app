@@ -3,7 +3,7 @@ import { listenToEngineStream, isTauri } from '../../core/tauri-api';
 import { UnlistenFn } from '@tauri-apps/api/event';
 import { useConnectionStore, saveFallbackConnection, effectiveEngineHost } from './useConnectionStore';
 import { http, systemApi, optimizationApi, modelsApi, nativeApi, type PermissionSchema, type OptimizationControl, client, usePermissionStore } from '../../api';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 export type { PermissionSchema, OptimizationControl } from '../../api';
 export type BoosterControl = OptimizationControl;
 

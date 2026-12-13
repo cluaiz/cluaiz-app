@@ -30,7 +30,7 @@ const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({ content, c
         ? <ContextChip id={ref.path} rawPath={ref.path} type={ref.isFolder ? 'folder' : 'file'} lineRange={ref.lineRange}
             onPreview={onPreviewReference ? () => onPreviewReference(ref.path, ref.isFolder) : undefined} />
         : <ContextChip id={ref.path} rawPath={ref.path} name={ref.name} lineRange={ref.lineRange}
-            className="inline-flex align-middle mx-1 my-0.5 shadow-xs" />, [onPreviewReference]);
+            className="inline-flex align-middle mx-xs my-0.5 shadow-xs" />, [onPreviewReference]);
     return <SdkMarkdownRenderer content={content} className={className} renderCodeBlock={renderCodeBlock}
         renderMermaid={renderMermaid} renderReference={renderReference} isKnownFile={isKnownFile} />;
 };

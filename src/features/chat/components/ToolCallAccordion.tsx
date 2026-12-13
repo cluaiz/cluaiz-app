@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Terminal, Check, Loader2, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { formatDuration } from '../hooks/useChatTelemetry';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 export interface ToolCallData {
     id: string;
@@ -77,7 +77,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
     };
 
     return (
-        <div className="w-full my-1 select-none font-mono text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.88)' }}>
+        <div className="w-full my-xs select-none font-mono text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.88)' }}>
             <Button variant="bare"
                 type="button"
                 aria-expanded={isOpen}
@@ -85,7 +85,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     userInteractedRef.current = true;
                     setIsOpen(prev => !prev);
                 }}
-                className="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1 cursor-pointer group/tool"
+                className="inline-flex items-center gap-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-xs cursor-pointer group/tool"
                 style={{ fontSize: 'inherit' }}
             >
                 {renderIcon()}
@@ -96,41 +96,41 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     </span>
                 )}
                 {toolCall.status === 'running' ? (
-                    <span className="inline-flex items-center gap-1 text-[var(--accent-color)] animate-pulse ml-1" style={{ fontSize: '0.85em' }}>
+                    <span className="inline-flex items-center gap-xs text-[var(--accent-color)] animate-pulse ml-xs" style={{ fontSize: '0.85em' }}>
                         <Loader2 className="w-3 h-3 animate-spin" />
                         <span>Running...</span>
                     </span>
                 ) : toolCall.status === 'completed' ? (
-                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)] ml-1" style={{ fontSize: '0.85em' }}>
+                    <span className="inline-flex items-center gap-xs text-[var(--text-muted)] ml-xs" style={{ fontSize: '0.85em' }}>
                         <Check className="w-3 h-3" />
                         {toolCall.latencyMs ? <span>{formatDuration(toolCall.latencyMs)}</span> : null}
                     </span>
                 ) : (
-                    <span className="text-rose-500 ml-1" style={{ fontSize: '0.85em' }}>Failed</span>
+                    <span className="text-[var(--status-error)] ml-xs" style={{ fontSize: '0.85em' }}>Failed</span>
                 )}
-                <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/tool:text-[var(--text-primary)] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/tool:text-[var(--text-primary)] transition-transform duration-normal ${isOpen ? 'rotate-180' : ''}`} />
             </Button>
 
             {/* Live running execution indicator */}
             {toolCall.status === 'running' && (
-                <div className="border-l-2 border-[var(--accent-color)]/40 pl-3.5 my-1.5 py-1 font-mono text-[var(--accent-color)] flex items-center gap-2 animate-pulse" style={{ fontSize: '0.9em' }}>
+                <div className="border-l-2 border-[var(--accent-color)]/40 pl-3.5 my-1.5 py-xs font-mono text-[var(--accent-color)] flex items-center gap-sm animate-pulse" style={{ fontSize: '0.9em' }}>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-color)]" />
                     <span>Executing {toolCall.name}...</span>
                 </div>
             )}
 
             {isOpen && (
-                <div className="border-l-2 border-[var(--border-color)] pl-3.5 my-2 flex flex-col gap-2 font-mono select-text" style={{ fontSize: 'inherit' }}>
+                <div className="border-l-2 border-[var(--border-color)] pl-3.5 my-sm flex flex-col gap-sm font-mono select-text" style={{ fontSize: 'inherit' }}>
                     {terminal && (
                         <section aria-label="Terminal output" dir="ltr" className="overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]">
-                            <header className="flex items-center justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2">
-                                <span className="inline-flex items-center gap-2"><Terminal className="h-4 w-4" /> Terminal</span>
-                                <span className={terminal.exitCode === 0 ? 'text-[var(--text-muted)]' : 'text-rose-500'}>Exit {terminal.exitCode}</span>
+                            <header className="flex items-center justify-between gap-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm">
+                                <span className="inline-flex items-center gap-sm"><Terminal className="h-4 w-4" /> Terminal</span>
+                                <span className={terminal.exitCode === 0 ? 'text-[var(--text-muted)]' : 'text-[var(--status-error)]'}>Exit {terminal.exitCode}</span>
                             </header>
-                            <div className="max-h-64 overflow-auto p-3">
-                                {terminal.command && <pre className="mb-2 whitespace-pre-wrap break-words text-[var(--accent-color)]">{terminal.command}</pre>}
+                            <div className="max-h-64 overflow-auto p-md">
+                                {terminal.command && <pre className="mb-sm whitespace-pre-wrap break-words text-[var(--accent-color)]">{terminal.command}</pre>}
                                 {terminal.stdout && <pre aria-label="Standard output" className="whitespace-pre text-[var(--text-primary)]">{terminal.stdout}</pre>}
-                                {terminal.stderr && <pre aria-label="Standard error" className="whitespace-pre text-rose-500">{terminal.stderr}</pre>}
+                                {terminal.stderr && <pre aria-label="Standard error" className="whitespace-pre text-[var(--status-error)]">{terminal.stderr}</pre>}
                                 {!terminal.stdout && !terminal.stderr && <p className="text-[var(--text-muted)]">No output</p>}
                             </div>
                         </section>
@@ -138,10 +138,10 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     {/* Request Arguments */}
                     {toolCall.arguments && (
                         <div>
-                            <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1" style={{ fontSize: '0.8em' }}>
+                            <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Arguments
                             </div>
-                            <pre className="bg-[var(--bg-primary)] p-2 rounded border border-[var(--border-color)] text-[var(--text-primary)] max-h-40 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
+                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm border border-[var(--border-color)] text-[var(--text-primary)] max-h-40 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
                                 {toolCall.arguments}
                             </pre>
                         </div>
@@ -150,10 +150,10 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     {/* Execution Trace Logs */}
                     {toolCall.logs && toolCall.logs.length > 0 && (
                         <div>
-                            <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1" style={{ fontSize: '0.8em' }}>
+                            <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Trace
                             </div>
-                            <div className="bg-[var(--bg-primary)] p-2 rounded border border-[var(--border-color)] text-[var(--text-secondary)] font-mono flex flex-col gap-0.5 max-h-32 overflow-y-auto" style={{ fontSize: '0.9em' }}>
+                            <div className="bg-[var(--bg-primary)] p-sm rounded-sm border border-[var(--border-color)] text-[var(--text-secondary)] font-mono flex flex-col gap-0.5 max-h-32 overflow-y-auto" style={{ fontSize: '0.9em' }}>
                                 {toolCall.logs.map((log, i) => (
                                     <div key={i}>{log}</div>
                                 ))}
@@ -164,10 +164,10 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                     {/* Output Result */}
                     {toolCall.result && !terminal && (
                         <div>
-                            <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-1" style={{ fontSize: '0.8em' }}>
+                            <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Result
                             </div>
-                            <pre className="bg-[var(--bg-primary)] p-2 rounded border border-[var(--border-color)] text-[var(--text-primary)] max-h-48 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
+                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm border border-[var(--border-color)] text-[var(--text-primary)] max-h-48 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
                                 {toolCall.result}
                             </pre>
                         </div>

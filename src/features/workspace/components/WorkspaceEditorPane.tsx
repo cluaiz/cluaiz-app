@@ -7,9 +7,9 @@ import { WorkspaceTerminal } from './WorkspaceTerminal';
 import { EditorContextMenu } from './EditorContextMenu';
 import { EditorTabContextMenu } from './EditorTabContextMenu';
 import { CodeEditor } from '../../../components/ui/CodeEditor/CodeEditor';
-import { ResizableDivider } from '../../../components/ui/ResizableDivider';
+import { ResizableDivider } from '@cluaiz/ui/layout';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-import { Tooltip } from '../../../components/ui/tooltip';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { FileIcon } from 'react-material-icon-theme';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { EditorLoadingSkeleton } from '../../../components/preview/EditorLoadingSkeleton';
@@ -376,16 +376,16 @@ export const WorkspaceEditorPane: React.FC = () => {
                 />
 
                 {/* Top Workspace Header Bar (Theme Matched) */}
-                <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] flex items-center justify-between px-3 flex-shrink-0">
-                    <div className="flex items-center gap-2">
+                <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] flex items-center justify-between px-md flex-shrink-0">
+                    <div className="flex items-center gap-sm">
                         <CluaizLogo size={16} alt="Workspace Logo" />
-                        <span className="text-xs font-semibold text-[var(--text-primary)]">Workspace</span>
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">Workspace</span>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-xs">
                         <button
                             type="button"
                             onClick={toggleMaximize}
-                            className="p-1.5 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                             title={isMaximized ? "Restore split" : "Maximize editor"}
                         >
                             {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -393,7 +393,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="p-1.5 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-rose-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer"
                             title="Close workspace"
                         >
                             <X className="w-3.5 h-3.5" />
@@ -402,17 +402,17 @@ export const WorkspaceEditorPane: React.FC = () => {
                 </div>
 
                 {/* Empty Workspace Hero Area */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col p-6 text-[var(--text-secondary)] font-sans">
-                    <div className="max-w-sm w-full mx-auto my-auto flex flex-col items-center text-center py-6">
+                <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col p-xl text-[var(--text-secondary)] font-sans">
+                    <div className="max-w-sm w-full mx-auto my-auto flex flex-col items-center text-center py-xl">
                         {/* Centered Cluaiz Logo */}
                         <CluaizLogo
                             size={56}
                             glow
                             interactive
-                            className="mb-3"
+                            className="mb-md"
                             alt="Cluaiz Logo"
                         />
-                        <h2 className="text-base font-semibold text-[var(--text-primary)] tracking-wide mb-6">
+                        <h2 className="text-lg font-semibold text-[var(--text-primary)] tracking-wide mb-xl">
                             Cluaiz
                         </h2>
 
@@ -420,7 +420,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                             type="button" 
                             disabled={isOpeningFolder || !!openingWorkspacePath}
                             onClick={handleOpenFolder} 
-                            className="w-full py-2.5 px-4 rounded-lg ui-btn-primary font-medium text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
+                            className="w-full py-2.5 px-lg rounded-lg ui-btn-primary font-medium text-sm flex items-center justify-center gap-sm shadow-[var(--shadow-md)] cursor-pointer disabled:opacity-disabled"
                         >
                             {isOpeningFolder ? (
                                 <>
@@ -437,7 +437,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <button 
                             type="button" 
                             onClick={() => setIsTerminalOpen(true)} 
-                            className="w-full mt-2.5 py-2.5 px-4 rounded-lg ui-btn-secondary font-medium text-xs flex items-center justify-center gap-2 cursor-pointer"
+                            className="w-full mt-2.5 py-2.5 px-lg rounded-lg ui-btn-secondary font-medium text-sm flex items-center justify-center gap-sm cursor-pointer"
                         >
                             <Terminal className="w-4 h-4 text-[var(--accent-color)]" />
                             <span>Open Terminal</span>
@@ -468,15 +468,15 @@ export const WorkspaceEditorPane: React.FC = () => {
     return (
         <div className="h-full w-full flex flex-col bg-[var(--bg-primary)] overflow-hidden font-mono select-none">
             {/* Top Workspace Header Bar */}
-            <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] flex items-center justify-between px-2 flex-shrink-0">
+            <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] flex items-center justify-between px-sm flex-shrink-0">
                 {/* Zone 1: FIXED LEFT CONTROLS (Never scroll) */}
-                <div className="flex items-center gap-1 flex-shrink-0 mr-1.5">
+                <div className="flex items-center gap-xs flex-shrink-0 mr-1.5">
                     {/* File Menu Dropdown */}
                     <div className="relative">
                         <button
                             type="button"
                             onClick={() => setFileMenuOpen((prev) => !prev)}
-                            className={`px-2 py-1 text-xs font-medium rounded transition-colors flex items-center gap-1 ${
+                            className={`px-sm py-xs text-sm font-medium rounded-sm transition-colors flex items-center gap-xs ${
                                 fileMenuOpen 
                                     ? 'bg-black/10 dark:bg-white/10 text-[var(--text-primary)]' 
                                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/[0.06]'
@@ -489,30 +489,30 @@ export const WorkspaceEditorPane: React.FC = () => {
                         {fileMenuOpen && (
                             <>
                                 <div className="fixed inset-0 z-40" onClick={() => setFileMenuOpen(false)} />
-                                <div className="absolute left-0 top-full mt-1 w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-1 z-50 font-mono text-xs backdrop-blur-md">
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); const name = prompt('Enter new file name:'); if (name?.trim()) createFile(name.trim(), ''); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                                        <FilePlus className="w-3.5 h-3.5 text-blue-400" /><span>New File</span>
+                                <div className="absolute left-0 top-full mt-xs w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs z-dropdown font-mono text-sm backdrop-blur-md">
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); const name = prompt('Enter new file name:'); if (name?.trim()) createFile(name.trim(), ''); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                        <FilePlus className="w-3.5 h-3.5 text-[var(--accent-color)]" /><span>New File</span>
                                     </button>
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); const name = prompt('Enter new folder name:'); if (name?.trim()) createFolder(name.trim()); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                                        <FolderPlus className="w-3.5 h-3.5 text-amber-400" /><span>New Folder</span>
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); const name = prompt('Enter new folder name:'); if (name?.trim()) createFolder(name.trim()); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                        <FolderPlus className="w-3.5 h-3.5 text-[var(--status-warning)]" /><span>New Folder</span>
                                     </button>
-                                    <div className="my-1 border-t border-[var(--border-color)]/60" />
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); fileInputRef.current?.click(); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                                        <FileUp className="w-3.5 h-3.5 text-emerald-400" /><span>Open File...</span>
+                                    <div className="my-xs border-t border-[var(--border-color)]/60" />
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); fileInputRef.current?.click(); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                        <FileUp className="w-3.5 h-3.5 text-[var(--status-success)]" /><span>Open File...</span>
                                     </button>
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); handleOpenFolder(); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); handleOpenFolder(); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <FolderUp className="w-3.5 h-3.5 text-indigo-400" /><span>Open Folder...</span>
                                     </button>
-                                    <div className="my-1 border-t border-[var(--border-color)]/60" />
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); handleOpenTerminal(''); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                    <div className="my-xs border-t border-[var(--border-color)]/60" />
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); handleOpenTerminal(''); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <Terminal className="w-3.5 h-3.5 text-cyan-400" /><span>Open Terminal</span>
                                     </button>
-                                    <div className="my-1 border-t border-[var(--border-color)]/60" />
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); setActiveProject(null); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                    <div className="my-xs border-t border-[var(--border-color)]/60" />
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); setActiveProject(null); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <LayoutGrid className="w-3.5 h-3.5 text-indigo-400" /><span>Open Workspace</span>
                                     </button>
-                                    <div className="my-1 border-t border-[var(--border-color)]/60" />
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); handleClose(); }} className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-rose-500/20 text-left text-rose-400 hover:text-rose-300 transition-colors">
+                                    <div className="my-xs border-t border-[var(--border-color)]/60" />
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); handleClose(); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-[var(--status-error)]/20 text-left text-[var(--status-error)] hover:brightness-125 transition-colors">
                                         <LogOut className="w-3.5 h-3.5" /><span>Close Workspace</span>
                                     </button>
                                 </div>
@@ -531,11 +531,11 @@ export const WorkspaceEditorPane: React.FC = () => {
                         </button>
                     </Tooltip>
 
-                    <div className="h-4 w-px bg-[var(--border-color)]/60 mx-1 flex-shrink-0" />
+                    <div className="h-4 w-px bg-[var(--border-color)]/60 mx-xs flex-shrink-0" />
                 </div>
 
                 {/* Zone 2: SCROLLABLE OPEN FILE TABS (Only tabs scroll horizontally!) */}
-                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 mr-2 px-0.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 mr-sm px-0.5">
                     {sortedOpenFilePaths.map((filePath) => {
                         const file = activeProject.files[filePath];
                         if (!file) return null;
@@ -556,14 +556,14 @@ export const WorkspaceEditorPane: React.FC = () => {
                                         fileName: file.name
                                     });
                                 }}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-t text-xs font-mono transition-colors cursor-pointer flex-shrink-0 group/tab select-none ${
+                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-t-sm text-sm font-mono transition-colors cursor-pointer flex-shrink-0 group/tab select-none ${
                                     isActive ? 'ui-tab-active' : 'ui-tab-inactive'
                                 }`}
                             >
                                 <FileIcon fileName={file.name} fileExtension={getFileExtension(file.name)} languageId={getFileExtension(file.name)} size={13} />
                                 <span className="truncate max-w-[130px]">{file.name}</span>
                                 {isPinned && (
-                                    <Pin className="w-2.5 h-2.5 text-amber-400/80 -rotate-45 shrink-0" />
+                                    <Pin className="w-2.5 h-2.5 text-[var(--status-warning)]/80 -rotate-45 shrink-0" />
                                 )}
                                 {file.isModified && (
                                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]" />
@@ -575,10 +575,10 @@ export const WorkspaceEditorPane: React.FC = () => {
                                             e.stopPropagation();
                                             closeFile(filePath);
                                         }}
-                                        className={`p-0.5 rounded transition-all ${
+                                        className={`p-0.5 rounded-sm transition-all ${
                                             isActive
-                                                ? 'hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-70 group-hover/tab:opacity-100'
-                                                : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 group-hover/tab:opacity-100'
+                                                ? 'hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-70 group-hover/tab:opacity-100'
+                                                : 'hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 group-hover/tab:opacity-100'
                                         }`}
                                     >
                                         <X className="w-3 h-3" />
@@ -590,7 +590,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                 </div>
 
                 {/* Right: Actions */}
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex items-center gap-xs flex-shrink-0">
                     {/* Hidden Native File Pickers */}
                     <input
                         type="file"
@@ -619,7 +619,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <button
                             type="button"
                             onClick={handleClose}
-                            className="ui-icon-btn hover:text-rose-400"
+                            className="ui-icon-btn hover:text-[var(--status-error)]"
                         >
                             <X className="w-3.5 h-3.5" />
                         </button>
@@ -676,8 +676,8 @@ export const WorkspaceEditorPane: React.FC = () => {
                     {activeFile ? (
                         <>
                             {/* VS Code Style Breadcrumbs Bar */}
-                            <div className="h-6 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/40 flex items-center px-3 text-px-11 font-mono text-[var(--text-muted)] gap-1.5 flex-shrink-0 select-none overflow-x-auto custom-scrollbar">
-                                <span className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1">
+                            <div className="h-6 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/40 flex items-center px-md text-xs font-mono text-[var(--text-muted)] gap-1.5 flex-shrink-0 select-none overflow-x-auto custom-scrollbar">
+                                <span className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-xs">
                                     <FolderGit2 className="w-3 h-3 text-[var(--accent-color)]" />
                                     {activeProject.name || 'Workspace'}
                                 </span>
@@ -686,7 +686,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                     return (
                                         <React.Fragment key={idx}>
                                             <span className="text-[var(--text-muted)]/50">/</span>
-                                            <span className={isLast ? 'text-[var(--text-primary)] font-medium flex items-center gap-1' : 'text-[var(--text-muted)]'}>
+                                            <span className={isLast ? 'text-[var(--text-primary)] font-medium flex items-center gap-xs' : 'text-[var(--text-muted)]'}>
                                                 {isLast && <FileIcon fileName={seg} fileExtension={getFileExtension(seg)} languageId={getFileExtension(seg)} size={12} />}
                                                 {seg}
                                             </span>
@@ -745,7 +745,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                             </div>
                         </>
                     ) : (
-                        <div className="h-full w-full flex items-center justify-center text-[var(--text-muted)] font-mono text-xs">
+                        <div className="h-full w-full flex items-center justify-center text-[var(--text-muted)] font-mono text-sm">
                             Select a file from the explorer to view and edit
                         </div>
                     )}

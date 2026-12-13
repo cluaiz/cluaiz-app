@@ -44,11 +44,11 @@ export function TitleBar() {
     const isMac = navigator.userAgent.includes('Mac OS') || navigator.userAgent.includes('Macintosh');
 
     const WindowControls = () => (
-        <div className="flex h-full z-50">
+        <div className="flex h-full z-dropdown">
             {isMac && (
                 <button 
                     onClick={closeWindow}
-                    className="h-full px-3 text-[var(--text-muted)] hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-50"
+                    className="h-full px-md text-[var(--text-muted)] hover:bg-[var(--status-error)] hover:text-white flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-dropdown"
                     title="Close"
                 >
                     <X size={14} />
@@ -56,7 +56,7 @@ export function TitleBar() {
             )}
             <button 
                 onClick={minimizeWindow}
-                className="h-full px-3 text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-50"
+                className="h-full px-md text-[var(--text-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-dropdown"
                 title="Minimize"
             >
                 <Minus size={14} />
@@ -66,18 +66,18 @@ export function TitleBar() {
                     await toggleMaximizeWindow();
                     setIsMaximized(await getCurrentWindow().isMaximized());
                 }}
-                className="group h-full px-3 text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-50"
+                className="group h-full px-md text-[var(--text-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-dropdown"
                 title={isMaximized ? "Restore Down" : "Maximize"}
             >
                 {/* The animated icon set has no plain Square, so this one grows a little on hover. */}
                 {isMaximized
                     ? <Copy size={12} className="rotate-180" />
-                    : <span className="flex transition-transform duration-200 ease-out group-hover:scale-125"><Square size={12} /></span>}
+                    : <span className="flex transition-transform duration-normal ease-standard group-hover:scale-125"><Square size={12} /></span>}
             </button>
             {!isMac && (
                 <button 
                     onClick={closeWindow}
-                    className="h-full px-3 text-[var(--text-muted)] hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-50"
+                    className="h-full px-md text-[var(--text-muted)] hover:bg-[var(--status-error)] hover:text-white flex items-center justify-center transition-colors focus:outline-none cursor-pointer z-dropdown"
                     title="Close"
                 >
                     <X size={14} />
@@ -87,25 +87,25 @@ export function TitleBar() {
     );
 
     const LogoSection = () => (
-        <div className="flex items-center px-3 h-full">
-            <div data-tauri-drag-region className="flex items-center h-full cursor-default pr-3">
-                <CluaizLogo size={16} alt="Cluaiz Logo" className="mr-2" />
+        <div className="flex items-center px-md h-full">
+            <div data-tauri-drag-region className="flex items-center h-full cursor-default pr-md">
+                <CluaizLogo size={16} alt="Cluaiz Logo" className="mr-sm" />
                 {/* Baseline row: "Preview" sits on the bottom line of "Cluaiz", not in the middle. */}
                 <span className="flex items-baseline pointer-events-none">
-                    <span className="text-xs font-bold text-[var(--text-primary)] tracking-widest">
+                    <span className="text-sm font-bold text-[var(--text-primary)] tracking-widest">
                         Cluaiz
                     </span>
                 </span>
             </div>
 
             {!sidebarOpen && (
-                <div className="flex items-center gap-1 border-l border-[var(--border-color)] pl-2 h-4 z-50">
+                <div className="flex items-center gap-xs border-l border-[var(--border-color)] pl-sm h-4 z-dropdown">
                     {<button
                         onClick={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
                             document.dispatchEvent(new CustomEvent('open-launcher', { detail: { x: rect.left, y: rect.bottom + 8, toggle: true } }));
                         }}
-                        className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                        className="p-xs rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         title="Menu"
                     >
                         <MoreVertical size={14} />
@@ -117,7 +117,7 @@ export function TitleBar() {
                             }
                             setSidebarCollapsed(false);
                         }}
-                        className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                        className="p-xs rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         title="Expand Sidebar"
                     >
                         <SidebarToggleIcon side={sidebarPosition} open={false} size={14} />
@@ -128,9 +128,9 @@ export function TitleBar() {
     );
 
     return (
-        <div className={`h-8 bg-[var(--frame-bg,var(--bg-secondary))] ${floating ? '' : 'border-b border-[var(--border-color)]'} flex ${isMac ? 'flex-row' : 'justify-between'} items-center select-none w-full flex-shrink-0 z-[9999] transition-colors duration-300`}>
+        <div className={`h-8 bg-[var(--frame-bg,var(--bg-secondary))] ${floating ? '' : 'border-b border-[var(--border-color)]'} flex ${isMac ? 'flex-row' : 'justify-between'} items-center select-none w-full flex-shrink-0 z-toast transition-colors duration-slow`}>
             {isMac && <WindowControls />}
-            {isMac && <div className="mx-2" />}
+            {isMac && <div className="mx-sm" />}
             
             <LogoSection />
             

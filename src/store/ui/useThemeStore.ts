@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 export type PanelStyle = 'flat' | 'floating' | 'islands' | 'bordered';
 export type PanelShadow = 'none' | 'outside' | 'inside';
 
-import type { AppTheme } from '../../../packages/sdk/src/theme/themes';
+import type { AppTheme } from '@cluaiz/ui/theme';
 export type { AppTheme };
 export type FontFamily = string;
 

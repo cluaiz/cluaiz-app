@@ -69,36 +69,36 @@ const updatedImage = UpdatedImage.configure({
 
 const taskList = TaskList.configure({
     HTMLAttributes: {
-        class: cx("not-prose pl-2"),
+        class: cx("not-prose pl-sm"),
     },
 });
 const taskItem = TaskItem.configure({
     HTMLAttributes: {
-        class: cx("flex items-start my-4"),
+        class: cx("flex items-start my-lg"),
     },
     nested: true,
 });
 
 const horizontalRule = HorizontalRule.configure({
     HTMLAttributes: {
-        class: cx("mt-4 mb-6 border-t border-muted-foreground"),
+        class: cx("mt-lg mb-xl border-t border-muted-foreground"),
     },
 });
 
 const starterKit = StarterKit.configure({
     bulletList: {
         HTMLAttributes: {
-            class: cx("list-disc list-outside leading-3 -mt-2"),
+            class: cx("list-disc list-outside leading-3 -mt-sm"),
         },
     },
     orderedList: {
         HTMLAttributes: {
-            class: cx("list-decimal list-outside leading-3 -mt-2"),
+            class: cx("list-decimal list-outside leading-3 -mt-sm"),
         },
     },
     listItem: {
         HTMLAttributes: {
-            class: cx("leading-normal -mb-2"),
+            class: cx("leading-normal -mb-sm"),
         },
     },
     blockquote: {
@@ -113,7 +113,7 @@ const starterKit = StarterKit.configure({
     },
     code: {
         HTMLAttributes: {
-            class: cx("rounded-md bg-muted px-1.5 py-1 font-mono font-medium"),
+            class: cx("rounded-md bg-muted px-1.5 py-xs font-mono font-medium"),
             spellcheck: "false",
         },
     },

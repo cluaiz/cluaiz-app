@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import * as NotebookIcons from '../icons';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { DiskFolder } from '../disk/DiskFolder';
 import { errorText, listFolder } from '../disk/diskApi';
 import type { WorkRoute } from '../workNavigation';
@@ -35,20 +35,20 @@ export function ProjectAgentPage({ path, title, onBack, route }: { path?: string
     }, [path]);
 
     return (
-        <section data-work-scroll aria-label="Project agent files" className="flex min-h-0 flex-1 flex-col overflow-clip pb-3">
-            <div className="mx-auto w-full px-3 pt-6 flex min-h-0 flex-1 flex-col">
-                <header className="mb-6 flex shrink-0 items-center gap-3">
+        <section data-work-scroll aria-label="Project agent files" className="flex min-h-0 flex-1 flex-col overflow-clip pb-md">
+            <div className="mx-auto w-full px-md pt-xl flex min-h-0 flex-1 flex-col">
+                <header className="mb-xl flex shrink-0 items-center gap-md">
                     <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back to project">
                         <NotebookIcons.ArrowLeft size="sm" />
                     </Button>
                     <div className="min-w-0">
-                        <h1 className="text-lg font-bold">Agent</h1>
-                        <p className="truncate text-xs text-[var(--text-muted)]">{title}</p>
+                        <h1 className="text-xl font-bold">Agent</h1>
+                        <p className="truncate text-sm text-[var(--text-muted)]">{title}</p>
                     </div>
                 </header>
                 {folder.status === 'ready'
                     ? <DiskFolder root={folder.path} rootName={folder.name} route={route} />
-                    : <p role="status" className="text-sm text-[var(--text-muted)]">
+                    : <p role="status" className="text-base text-[var(--text-muted)]">
                         {folder.status === 'loading' ? 'Looking for agent files…' : folder.message}
                     </p>}
             </div>

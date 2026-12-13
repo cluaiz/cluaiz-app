@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 interface ChatErrorCardProps {
     errorText: string;
@@ -41,38 +41,38 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
 
     return (
         <div
-            className={`w-full max-w-xl my-2 p-0 bg-transparent select-text text-left transition-all duration-200 ${className}`}
+            className={`w-full max-w-xl my-sm p-0 bg-transparent select-text text-left transition-all duration-normal ${className}`}
         >
-            <div className="flex items-start gap-3">
-                <div className="p-1.5 rounded-lg bg-red-500/10 text-red-400 shrink-0 mt-0.5">
+            <div className="flex items-start gap-md">
+                <div className="p-1.5 rounded-lg bg-[var(--status-error)]/10 text-[var(--status-error)] shrink-0 mt-0.5">
                     {isConnectionError ? <WifiOff className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-xs font-semibold text-[var(--text-primary)]">
+                    <div className="flex items-center justify-between gap-sm">
+                        <h4 className="text-sm font-semibold text-[var(--text-primary)]">
                             {title}
                         </h4>
                     </div>
 
-                    <p className="mt-1 text-xs text-[var(--text-muted)] leading-relaxed">
+                    <p className="mt-xs text-sm text-[var(--text-muted)] leading-relaxed">
                         {summary}
                     </p>
 
                     {/* Expandable Technical Diagnostics (zero URL exposure) */}
                     {sanitizedError && (
-                        <div className="mt-2">
+                        <div className="mt-sm">
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => setShowDetails(!showDetails)}
-                                className="flex items-center gap-1 text-px-11 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none font-mono"
+                                className="flex items-center gap-xs text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer select-none font-mono"
                             >
                                 {showDetails ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                                 <span>{showDetails ? 'Hide details' : 'View diagnostics'}</span>
                             </Button>
 
                             {showDetails && (
-                                <div className="mt-1.5 p-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]/50 text-px-11 font-mono text-red-400/90 break-words break-all leading-tight">
+                                <div className="mt-1.5 p-sm rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]/50 text-xs font-mono text-[var(--status-error)]/90 break-words break-all leading-tight">
                                     {sanitizedError}
                                 </div>
                             )}
@@ -81,11 +81,11 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
 
                     {/* Action Bar with Sidebar Tab Style Button */}
                     {onRetry && (
-                        <div className="mt-3 flex items-center gap-2">
+                        <div className="mt-md flex items-center gap-sm">
                             <Button variant="bare"
                                 type="button"
                                 onClick={onRetry}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 active:scale-95 text-xs font-semibold transition-all cursor-pointer shadow-[0_0_12px_var(--accent-color)]/10"
+                                className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 active:scale-95 text-sm font-semibold transition-all cursor-pointer shadow-[0_0_12px_var(--accent-color)]/10"
                             >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>{hasPartialContent ? 'Resume Generating' : 'Retry Request'}</span>

@@ -42,7 +42,7 @@ body {
   /* --app-zoom is the CSS zoom on <html> (src/core/appZoom.ts); dividing keeps the App the size of the window */
   height: calc(100vh / var(--app-zoom, 1));
   width: calc(100vw / var(--app-zoom, 1));
-  transition: background-color 0.3s ease, color 0.3s ease, font-family 0.3s ease;
+  transition: background-color var(--motion-slow) var(--ease-standard), color var(--motion-slow) var(--ease-standard), font-family var(--motion-slow) var(--ease-standard);
 }
 
 /*
@@ -88,7 +88,7 @@ body {
 ::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--border-color, rgba(255, 255, 255, 0.2)) 28%, transparent);
   border-radius: 9999px;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-normal) var(--ease-standard);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -216,9 +216,9 @@ body {
 
 /* Custom transitions */
 .transition-all-theme {
-  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color var(--motion-slow) var(--ease-standard),
+    color var(--motion-slow) var(--ease-standard),
+    border-color var(--motion-slow) var(--ease-standard);
 }
 
 /* Grid overlay patterns */
@@ -243,7 +243,7 @@ body {
   transform: translateX(-50%);
   width: 1.5px;
   background-color: var(--border-color);
-  transition: background-color 0.2s, box-shadow 0.2s;
+  transition: background-color var(--motion-normal) var(--ease-standard), box-shadow var(--motion-normal) var(--ease-standard);
 }
 
 .resizer-hover:hover::after {
@@ -256,9 +256,16 @@ input[type="range"] {
 }
 
 /* Dropdown focus & option custom colors */
+/* Fields keep a 1px border on focus (FOUNDATION.md, Border): only the colour changes, no ring around it. */
 select:focus {
   border-color: var(--accent-color) !important;
-  box-shadow: 0 0 0 1px var(--accent-color) !important;
+  outline: none;
+}
+
+/* Native checkboxes and radios take the accent colour. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent-color);
 }
 
 /* Dynamic accent utility classes */

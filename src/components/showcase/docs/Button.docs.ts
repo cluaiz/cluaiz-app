@@ -91,7 +91,7 @@ export const BUTTON_DOCS: ComponentPageDoc = {
         const iconNode = withIcon
             ? size === 'icon'
                 ? '<Sparkles className="h-4 w-4" />'
-                : '<Sparkles className="mr-2 h-4 w-4" />'
+                : '<Sparkles className="mr-sm h-4 w-4" />'
             : '';
         const content = size === 'icon' ? (iconNode || '★') : `${iconNode}${label}`;
 
@@ -109,7 +109,7 @@ const { Sparkles } = Icons;
 
 export function ButtonSizes() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-md">
       <Button size="sm" variant="outline">Small</Button>
       <Button size="default" variant="outline">Default</Button>
       <Button size="lg" variant="outline">Large</Button>
@@ -129,7 +129,7 @@ export function ButtonSizes() {
 
 export function ButtonStates() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-md">
       <Button variant="default">Primary</Button>
       <Button variant="secondary">Secondary</Button>
       <Button variant="destructive">Destructive</Button>
@@ -149,14 +149,14 @@ const { Sparkles, ArrowRight } = Icons;
 
 export function ButtonWithIcon() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-md">
       <Button variant="default">
-        <Sparkles className="mr-2 h-4 w-4" />
+        <Sparkles className="mr-sm h-4 w-4" />
         Generate
       </Button>
       <Button variant="outline">
         Continue
-        <ArrowRight className="ml-2 h-4 w-4" />
+        <ArrowRight className="ml-sm h-4 w-4" />
       </Button>
     </div>
   );
@@ -171,9 +171,9 @@ export function ButtonWithIcon() {
 
 export function ButtonInForm() {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-md">
       <Input placeholder="Project name..." />
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-sm">
         <Button variant="outline">Cancel</Button>
         <Button variant="default">Create Project</Button>
       </div>

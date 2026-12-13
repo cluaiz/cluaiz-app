@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FilePlus, FolderPlus, Pencil, Trash2, Copy, Folder, FileCode, Terminal, X, Scissors, Clipboard, Link2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 export interface FileTreeContextTarget {
     type: 'file' | 'folder' | 'root';
@@ -77,7 +78,7 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
         { id: 'copy_path', label: 'Copy Path', icon: Link2, shortcut: 'Shift+Alt+C' },
         { id: 'copy_relative_path', label: 'Copy Relative Path', icon: Copy },
         { id: 'divider-3', isDivider: true },
-        { id: 'delete', label: 'Delete Folder', icon: Trash2, color: 'text-rose-400 hover:text-rose-300' },
+        { id: 'delete', label: 'Delete Folder', icon: Trash2, color: 'text-[var(--status-error)] hover:brightness-125' },
     ];
 
     const fileActions: ContextMenuItem[] = [
@@ -90,7 +91,7 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
         { id: 'copy_path', label: 'Copy Path', icon: Link2, shortcut: 'Shift+Alt+C' },
         { id: 'copy_relative_path', label: 'Copy Relative Path', icon: Copy },
         { id: 'divider-2', isDivider: true },
-        { id: 'delete', label: 'Delete File', icon: Trash2, color: 'text-rose-400 hover:text-rose-300' },
+        { id: 'delete', label: 'Delete File', icon: Trash2, color: 'text-[var(--status-error)] hover:brightness-125' },
     ];
 
     const rootActions: ContextMenuItem[] = [
@@ -122,22 +123,22 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                 initial={{ opacity: 0, scale: 0.96, y: -6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: -6 }}
-                transition={{ duration: 0.12, ease: 'easeOut' }}
+                transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                 style={{
                     position: 'fixed',
                     top: adjustedY,
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-64 min-w-[260px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-xs"
+                className="w-64 min-w-[260px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-sm"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-3 py-1.5 mb-1 border-b border-white/5">
-                    <span className="text-px-10 font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
+                <div className="flex items-center justify-between px-md py-1.5 mb-xs border-b border-[var(--text-primary)]/5">
+                    <span className="text-2xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                         {target.type === 'folder' ? (
-                            <Folder className="w-3 h-3 text-amber-400 shrink-0" />
+                            <Folder className="w-3 h-3 text-[var(--status-warning)] shrink-0" />
                         ) : target.type === 'file' ? (
                             <FileCode className="w-3 h-3 text-[var(--accent-color)] shrink-0" />
                         ) : null}
@@ -145,17 +146,17 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                     </span>
                     <button
                         onClick={onClose}
-                        className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded hover:bg-white/5 shrink-0"
+                        className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded-sm hover:bg-[var(--state-hover)] shrink-0"
                     >
                         <X className="w-3 h-3" />
                     </button>
                 </div>
 
                 {/* Items */}
-                <div className="space-y-0.5 px-1">
+                <div className="space-y-0.5 px-xs">
                     {actions.map((act) => {
                         if (act.isDivider) {
-                            return <div key={act.id} className="h-px bg-white/5 my-1 mx-2" />;
+                            return <div key={act.id} className="h-px bg-[var(--text-primary)]/5 my-xs mx-sm" />;
                         }
 
                         const Icon = act.icon!;
@@ -166,14 +167,14 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                                     onAction(act.id, target);
                                     onClose();
                                 }}
-                                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer group ${
+                                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-[var(--state-hover)] text-left cursor-pointer group ${
                                     act.color || 'text-zinc-300 hover:text-white'
                                 }`}
                             >
                                 <Icon className={`w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity shrink-0 ${act.color || 'text-zinc-400 group-hover:text-white'}`} />
                                 <span className="flex-1 truncate">{act.label}</span>
                                 {act.shortcut && (
-                                    <span className="text-px-10 text-zinc-500 font-mono tracking-wider ml-auto shrink-0 bg-white/[0.03] px-1 py-0.5 rounded border border-white/5">
+                                    <span className="text-2xs text-zinc-500 font-mono tracking-wider ml-auto shrink-0 bg-[var(--text-primary)]/[0.03] px-xs py-0.5 rounded-sm border border-[var(--text-primary)]/5">
                                         {act.shortcut}
                                     </span>
                                 )}

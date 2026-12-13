@@ -4,7 +4,7 @@ import { rememberWorkProject } from '../notebook/workProjects';
 import { Project, ProjectFile, RecentWorkspace } from '../../features/workspace/types';
 import { normalizeLanguage } from '../../components/ui/CodeEditor/languages';
 import { systemApi, fsApi, nativeApi } from '../../api';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { 
     readDiskFileFast,  
     writeDiskFileFast, 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 
 interface AppApiItem {
     id: string;
@@ -233,13 +233,13 @@ export function AppStudioAppTab() {
     return (
         <div className="flex h-full min-h-0 flex-col lg:flex-row">
             <aside className="flex w-full shrink-0 flex-col border-b border-[var(--border-color)] lg:w-64 lg:border-r lg:border-b-0">
-                <div className="space-y-3 border-b border-[var(--border-color)] p-4">
-                    <div className="flex items-center justify-between gap-2">
+                <div className="space-y-md border-b border-[var(--border-color)] p-lg">
+                    <div className="flex items-center justify-between gap-sm">
                         <div>
-                            <span className="block text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">Cluaiz App API</span>
-                            <span className="font-mono text-px-10 text-[var(--text-muted)]">@cluaiz/app</span>
+                            <span className="block text-sm font-black uppercase tracking-wider text-[var(--text-primary)]">Cluaiz App API</span>
+                            <span className="font-mono text-2xs text-[var(--text-muted)]">@cluaiz/app</span>
                         </div>
-                        <span className="rounded-full bg-[var(--accent-color)]/15 px-2 py-0.5 font-mono text-px-10 font-bold text-[var(--accent-color)]">
+                        <span className="rounded-full bg-[var(--accent-color)]/15 px-sm py-0.5 font-mono text-2xs font-bold text-[var(--accent-color)]">
                             {APP_API_ITEMS.length} modules
                         </span>
                     </div>
@@ -250,28 +250,28 @@ export function AppStudioAppTab() {
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             placeholder="Search App APIs..."
-                            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] py-1.5 pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent-color)] focus:outline-none"
+                            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] py-1.5 pl-2xl pr-md text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent-color)] focus:outline-none"
                         />
                     </div>
                 </div>
-                <div className="flex-1 space-y-4 overflow-y-auto p-3">
+                <div className="flex-1 space-y-lg overflow-y-auto p-md">
                     {groups.map(([group, items]) => (
-                        <div key={group} className="space-y-1">
-                            <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{group}</p>
+                        <div key={group} className="space-y-xs">
+                            <p className="px-sm text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{group}</p>
                             {items.map(item => (
                                 <Button variant="bare"
                                     key={item.id}
                                     type="button"
                                     onClick={() => setSelectedId(item.id)}
-                                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
                                         item.id === active.id
                                             ? 'bg-[var(--bg-tertiary)] font-semibold text-[var(--text-primary)]'
-                                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'
+                                            : 'text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     <span className="truncate">{item.label}</span>
                                     {item.tag && (
-                                        <span className="rounded bg-[var(--accent-color)]/15 px-1.5 py-0.5 text-[10px] text-[var(--accent-color)]">{item.tag}</span>
+                                        <span className="rounded-sm bg-[var(--accent-color)]/15 px-1.5 py-0.5 text-[10px] text-[var(--accent-color)]">{item.tag}</span>
                                     )}
                                 </Button>
                             ))}
@@ -281,43 +281,43 @@ export function AppStudioAppTab() {
             </aside>
 
             <main className="min-w-0 flex-1 overflow-y-auto bg-[var(--bg-primary)]">
-                <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/20 px-8 py-5 md:flex-row md:items-center">
+                <div className="flex flex-col justify-between gap-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/20 px-2xl py-5 md:flex-row md:items-center">
                     <div>
                         <div className="flex items-center gap-2.5">
-                            <h2 className="text-xl font-black tracking-tight text-[var(--text-primary)]">{active.label}</h2>
-                            <span className="rounded-md border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/10 px-2 py-0.5 font-mono text-px-10 text-[var(--accent-color)]">
+                            <h2 className="text-2xl font-black tracking-tight text-[var(--text-primary)]">{active.label}</h2>
+                            <span className="rounded-md border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/10 px-sm py-0.5 font-mono text-2xs text-[var(--accent-color)]">
                                 {active.pkg}
                             </span>
                         </div>
-                        <p className="mt-1 text-xs text-[var(--text-muted)]">{active.description}</p>
+                        <p className="mt-xs text-sm text-[var(--text-muted)]">{active.description}</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => copy(active.example)}>
                         {copiedText === active.example ? 'Copied code' : 'Copy code'}
                     </Button>
                 </div>
 
-                <div className="max-w-4xl space-y-5 p-6">
-                    <div className="space-y-2">
-                        <h3 className="text-sm font-semibold">Import & Usage</h3>
-                        <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 font-mono text-xs leading-relaxed">
+                <div className="max-w-4xl space-y-5 p-xl">
+                    <div className="space-y-sm">
+                        <h3 className="text-base font-semibold">Import & Usage</h3>
+                        <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg font-mono text-sm leading-relaxed">
                             <code>{active.example}</code>
                         </pre>
                     </div>
 
-                    <div className="space-y-2">
-                        <h3 className="text-sm font-semibold">Methods & Contracts</h3>
-                        <table className="w-full text-left text-sm">
+                    <div className="space-y-sm">
+                        <h3 className="text-base font-semibold">Methods & Contracts</h3>
+                        <table className="w-full text-left text-base">
                             <thead>
-                                <tr className="border-b border-[var(--border-color)] text-xs text-[var(--text-muted)]">
-                                    <th className="py-2 pr-4">Symbol</th>
-                                    <th className="py-2">Description</th>
+                                <tr className="border-b border-[var(--border-color)] text-sm text-[var(--text-muted)]">
+                                    <th className="py-sm pr-lg">Symbol</th>
+                                    <th className="py-sm">Description</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {active.methods.map(([name, desc]) => (
                                     <tr key={name} className="border-t border-[var(--border-color)]">
-                                        <td className="py-2 pr-4 font-mono text-xs text-[var(--accent-color)]">{name}</td>
-                                        <td className="py-2 text-xs text-[var(--text-secondary)]">{desc}</td>
+                                        <td className="py-sm pr-lg font-mono text-sm text-[var(--accent-color)]">{name}</td>
+                                        <td className="py-sm text-sm text-[var(--text-secondary)]">{desc}</td>
                                     </tr>
                                 ))}
                             </tbody>

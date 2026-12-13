@@ -1,4 +1,4 @@
-import { Badge, type BadgeProps } from '../../components/ui/Badge';
+import { Badge, type BadgeProps } from '@cluaiz/ui/display';
 
 const variants: Record<string, BadgeProps['variant']> = {
     succeeded: 'default', failed: 'destructive', cancelled: 'outline',

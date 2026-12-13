@@ -2,7 +2,7 @@ import React from 'react';
 import { SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { getEffortColor, type EffortVisualConfig } from './chatInputHelpers';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 const PROMPT_EFFORTS = ['Low', 'Medium', 'High', 'Max'] as const;
 const CELESTIAL_STARS = [
@@ -70,26 +70,26 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
             <Button variant="bare"
                 type="button"
                 onClick={onToggle}
-                className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium border border-transparent cursor-pointer select-none ${
+                className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-lg transition-colors text-xs @lg/chat:text-sm font-medium border border-transparent cursor-pointer select-none ${
                     isOpen
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
-                        : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                        : 'hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 } ${isMaxEffort ? 'font-semibold' : ''}`}
                 title={`Reasoning Effort: ${displayEffortLabel} (default for all chats)`}
                 aria-label="Reasoning Effort"
                 aria-expanded={isOpen}
             >
-                <ActiveEffortIcon className="w-3.5 h-3.5 flex-shrink-0 transition-colors duration-200 text-current" />
+                <ActiveEffortIcon className="w-3.5 h-3.5 flex-shrink-0 transition-colors duration-normal text-current" />
                 <span className="hidden @sm/chat:inline capitalize">{displayEffortLabel}</span>
             </Button>
 
             {isOpen && (
                 <div
-                    className="absolute bottom-full left-0 mb-2 w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl p-3 z-50 flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-150"
+                    className="absolute bottom-full left-0 mb-sm w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-md z-dropdown flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-fast"
                     role="dialog"
                     aria-label="Reasoning Effort Control"
                 >
-                    <div className="flex items-center gap-1.5 text-xs">
+                    <div className="flex items-center gap-1.5 text-sm">
                         <span className="text-[var(--text-muted)]" title="Saved as the default for all chats">Effort</span>
                         <span className="font-semibold capitalize" style={{ color: effortConfig.levelColor }}>
                             {displayEffortLabel}
@@ -106,19 +106,19 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={() => onChooseEffort(effort === 'auto' ? 'medium' : 'auto')}
-                            className={`ml-auto px-2 py-0.5 text-px-10 font-medium rounded-full transition-colors cursor-pointer border ${
+                            className={`ml-auto px-sm py-0.5 text-2xs font-medium rounded-full transition-colors cursor-pointer border ${
                                 effort === 'auto'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border-[var(--accent-color)]/40 font-semibold'
-                                    : 'text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                    : 'text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                             }`}
                         >
                             Auto
                         </Button>
                     </div>
 
-                    <div className="mt-1 text-px-10 leading-4 text-[var(--text-muted)]">Default for all chats</div>
+                    <div className="mt-xs text-2xs leading-4 text-[var(--text-muted)]">Default for all chats</div>
 
-                    <div className="mt-2.5 flex justify-between text-px-11 leading-4 text-[var(--text-muted)]">
+                    <div className="mt-2.5 flex justify-between text-xs leading-4 text-[var(--text-muted)]">
                         <span>Faster</span>
                         <span>Smarter</span>
                     </div>
@@ -162,7 +162,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         {PROMPT_EFFORTS.map((label, i) => (
                             <i
                                 key={label}
-                                className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-200 ${
+                                className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-normal ${
                                     sliderIdx >= i
                                         ? 'w-2 h-2 bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] opacity-100 ring-1 ring-white/50'
                                         : 'w-1.5 h-1.5 bg-white/40 opacity-70'
@@ -172,12 +172,12 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         ))}
 
                         <span
-                            className="absolute top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.8)] transition-all duration-150 pointer-events-none ring-2 ring-white/80 active:scale-95"
+                            className="absolute top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.8)] transition-all duration-fast pointer-events-none ring-2 ring-white/80 active:scale-95"
                             style={{ left: thumbLeft(sliderIdx, PROMPT_EFFORTS.length) }}
                         />
                     </div>
 
-                    <div className="mt-2 flex justify-between px-1 text-px-10 font-mono">
+                    <div className="mt-sm flex justify-between px-xs text-2xs font-mono">
                         {PROMPT_EFFORTS.map((label, i) => {
                             const isCurrent = sliderIdx === i && effort !== 'auto';
                             return (

@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useIconHover } from '@animateicons/react';
 import { chatStorageApi, type StoreSpec } from '../../api/engine/chat/chatStorage.api';
 import { ArrowLeft, Cloud, Database, Layers, Plug, Plus, X } from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/Dialog';
-import { Input } from '../../components/ui/Input';
-import { CustomDropdown } from '../../components/ui/dropdown/CustomDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Input } from '@cluaiz/ui/input';
+import { CustomDropdown } from '@cluaiz/ui/select';
 
 const sqlEngines = [
     { value: 'postgres:', label: 'Postgres' },
@@ -35,7 +35,7 @@ export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; 
         <Dialog open={visible} onOpenChange={open => { if (!open && !busy) close(); }}>
             <DialogContent>
                 <section role="dialog" aria-modal="true" aria-labelledby="add-database-title" className="flex max-h-[calc(100dvh-2rem)] flex-col">
-                    <div className="flex shrink-0 items-center gap-3 border-b border-[var(--border-color)] px-4 py-4 sm:px-6">
+                    <div className="flex shrink-0 items-center gap-md border-b border-[var(--border-color)] px-lg py-lg sm:px-xl">
                         {choice && <Button type="button" size="icon" variant="ghost" aria-label="Back to database types"
                             disabled={busy} onClick={() => setChoice(undefined)}><ArrowLeft size={16} /></Button>}
                         <div id="add-database-title" className="min-w-0 flex-1">
@@ -46,7 +46,7 @@ export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; 
                     </div>
                     {choice ? <StoreEditor choice={choice} existing={existing} busy={busy} setBusy={setBusy} onClose={close}
                         onSaved={() => { close(); onSaved(); }} />
-                        : <div className="grid min-h-0 gap-2 overflow-y-auto p-4 sm:grid-cols-2 sm:p-6">
+                        : <div className="grid min-h-0 gap-sm overflow-y-auto p-lg sm:grid-cols-2 sm:p-xl">
                             {cards.map(item => <StoreChoice key={item.kind} item={item} onClick={() => setChoice(item)} />)}
                         </div>}
                 </section>
@@ -58,13 +58,13 @@ export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; 
 function StoreChoice({ item, onClick }: { item: Choice; onClick: () => void }) {
     const { ref, triggerProps } = useIconHover();
     return <Button type="button" variant="outline" {...triggerProps} onClick={onClick}
-        className="!h-auto min-h-24 !items-start !justify-start !gap-3 !whitespace-normal !p-3 text-left">
+        className="!h-auto min-h-24 !items-start !justify-start !gap-md !whitespace-normal !p-md text-left">
         <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-[var(--bg-tertiary)] text-[var(--accent-color)]">
             <item.icon ref={ref} size={17} />
         </span>
         <span className="min-w-0">
             <span className="block leading-5">{item.label}</span>
-            <span className="mt-1 block text-xs font-normal leading-4 text-[var(--text-secondary)]">{item.detail}</span>
+            <span className="mt-xs block text-sm font-normal leading-4 text-[var(--text-secondary)]">{item.detail}</span>
         </span>
     </Button>;
 }
@@ -84,7 +84,7 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
     const [secret, setSecret] = useState('');
     const [error, setError] = useState('');
     const field = (label: string, value: string, change: (value: string) => void, options: { required?: boolean; secret?: boolean; placeholder?: string } = {}) =>
-        <label className="block space-y-1 text-sm"><span>{label}</span>
+        <label className="block space-y-xs text-base"><span>{label}</span>
             <Input value={value} onChange={event => { change(event.target.value); setError(''); }}
                 type={options.secret ? 'password' : 'text'} required={options.required}
                 autoComplete={options.secret ? 'new-password' : undefined} placeholder={options.placeholder} />
@@ -120,11 +120,11 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
             setError('Connection or save failed. Check the details and try again.');
         } finally { setBusy(false); }
     }}>
-        <fieldset disabled={busy} className="min-h-0 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
-            <label className="block space-y-1 text-sm"><span>Store name</span>
+        <fieldset disabled={busy} className="min-h-0 space-y-lg overflow-y-auto px-lg py-lg sm:px-xl">
+            <label className="block space-y-xs text-base"><span>Store name</span>
                 <Input value={name} onChange={event => setName(event.target.value)} pattern="[A-Za-z0-9_-]+" maxLength={64} required />
             </label>
-            {choice.kind === 'sql' && <div className="space-y-1 text-sm">
+            {choice.kind === 'sql' && <div className="space-y-xs text-base">
                 <p id="storage-sql-engine">Database engine</p>
                 <div role="group" aria-labelledby="storage-sql-engine">
                     <CustomDropdown options={sqlEngines} value={sql} onChange={setSql} disabled={busy} floating />
@@ -135,15 +135,15 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
                     placeholder: choice.kind === 'objects' ? 's3://bucket/prefix' : choice.kind === 'sql' ? sql : undefined })}
             {choice.kind === 'document' && field('Database name', database, setDatabase, { placeholder: 'cluaiz' })}
             {choice.kind === 'plugin' && field('Token', token, setToken, { secret: true })}
-            {choice.kind === 'objects' && <div className="grid gap-4 sm:grid-cols-2">
+            {choice.kind === 'objects' && <div className="grid gap-lg sm:grid-cols-2">
                 {field('Region', region, setRegion)}
                 {field('S3 endpoint (optional)', endpoint, setEndpoint)}
                 {field('Access key ID', accessKey, setAccessKey, { secret: true })}
                 {field('Secret access key', secret, setSecret, { secret: true })}
             </div>}
-            {error && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-3 text-sm">{error}</p>}
+            {error && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-md text-base">{error}</p>}
         </fieldset>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--border-color)] px-4 py-3 sm:px-6">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-sm border-t border-[var(--border-color)] px-lg py-md sm:px-xl">
             <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? 'Testing connection…' : 'Test and save'}</Button>
         </div>

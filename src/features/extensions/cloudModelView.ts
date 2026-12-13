@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { MultiLevelCategory } from '../../components/ui/dropdown';
+import type { MultiLevelCategory } from '@cluaiz/ui/select';
 import type { CloudModel, CloudModelKind } from '../../api/catalogue/providers';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 import { Search, X } from '../../../packages/sdk/src/icons/animated/named';
 
 export interface CatalogueStickyHeaderProps {
@@ -29,21 +29,21 @@ export const CatalogueStickyHeader: React.FC<CatalogueStickyHeaderProps> = ({
   chips,
 }) => {
   return (
-    <header className="sticky top-0 z-20 w-full px-6 py-3.5 bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border-color)] transition-all">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-w-7xl mx-auto">
+    <header className="sticky top-0 z-20 w-full px-xl py-3.5 bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border-color)] transition-all">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md max-w-7xl mx-auto">
         {/* Left: Breadcrumbs ONLY when active, or Title & Subtitle on root */}
         <div className="min-w-0 flex-1">
           {breadcrumbs ? (
-            <div className="flex items-center gap-1.5 text-sm select-none">
+            <div className="flex items-center gap-1.5 text-base select-none">
               {breadcrumbs}
             </div>
           ) : (
             <>
-              <h1 className="text-base font-bold text-[var(--text-primary)] tracking-tight truncate">
+              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight truncate">
                 {title}
               </h1>
               {subtitle && (
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)] truncate">
+                <p className="mt-0.5 text-sm text-[var(--text-secondary)] truncate">
                   {subtitle}
                 </p>
               )}
@@ -74,7 +74,7 @@ export const CatalogueStickyHeader: React.FC<CatalogueStickyHeaderProps> = ({
                   </Button>
                 ) : undefined
               }
-              className="h-8 text-xs bg-[var(--bg-secondary)] border-[var(--border-color)]"
+              className="h-8 text-sm bg-[var(--bg-secondary)] border-[var(--border-color)]"
             />
           </div>
 

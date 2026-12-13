@@ -5,7 +5,7 @@ import { useConnectionStore } from '../store/engine/useConnectionStore';
 import { client, chatApi } from '../api';
 import type { ProcessingEvent } from '../api/engine/chat/chat.types';
 import { isTauri } from '../api/client/ipc';
-import { toast } from '../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 
 export interface EngineStatus {
     status: 'offline' | 'booting' | 'online' | 'error';

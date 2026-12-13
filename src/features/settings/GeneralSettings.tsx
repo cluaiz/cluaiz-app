@@ -3,10 +3,9 @@ import { SettingSection, SettingItem } from './SharedComponents';
 import { useConnectionStore, ConnectionProtocol } from '../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../store/engine/useEngineStore';
 import { systemApi, storageApi } from '../../api';
-import { AlertBanner } from '../../components/ui/AlertBanner';
 import { PortConfirmModal } from '../../components/ui/modal/PortConfirmModal';
-import { toast } from '../../components/ui/toast';
-import { Button } from '../../../packages/sdk/src/ui';
+import { toast } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import { DesktopBackgroundSetting } from './DesktopBackgroundSetting';
 
 export function GeneralSettings() {
@@ -241,13 +240,9 @@ export function GeneralSettings() {
     };
 
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             {isOffline && (
-                <AlertBanner
-                    variant="warning"
-                    title="Engine Offline"
-                    message="Engine is currently offline. Some settings will apply when the engine boots."
-                />
+                <p className="text-sm text-[var(--text-secondary)]"><strong className="font-semibold text-[var(--text-primary)]">Engine Offline.</strong> Engine is currently offline. Some settings will apply when the engine boots.</p>
             )}
 
             {/* Login & Startup */}
@@ -326,13 +321,13 @@ export function GeneralSettings() {
 
             {/* Temp Media & Storage */}
             <SettingSection title="Temp Media & Storage">
-                <div className="flex items-center justify-between p-6 hover:bg-[var(--text-primary)]/5 transition-all border-b border-[var(--border-color)] last:border-none">
+                <div className="flex items-center justify-between p-xl hover:bg-[var(--text-primary)]/5 transition-all border-b border-[var(--border-color)] last:border-none">
                     <div className="flex flex-col max-w-sm">
-                        <span className="text-sm font-bold text-[var(--text-primary)]">Current Usage</span>
-                        <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                        <span className="text-base font-bold text-[var(--text-primary)]">Current Usage</span>
+                        <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                             Temporary cache files, generated charts, and media assets.
                         </span>
-                        <span className="text-px-10 text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90">
+                        <span className="text-2xs text-[var(--accent-color)] mt-1.5 font-medium italic opacity-90">
                             ↳ {storageUsage} used ({fileCount} files)
                         </span>
                     </div>
@@ -341,10 +336,10 @@ export function GeneralSettings() {
                         variant="bare"
                         onClick={handleCleanStorage}
                         disabled={isCleaning}
-                        className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                        className={`px-lg py-sm rounded-lg text-sm font-bold transition-all ${
                             cleanSuccess
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/20 hover:border-red-500/40'
+                                ? 'bg-[var(--status-success)]/20 text-[var(--status-success)] border border-[var(--status-success)]/30'
+                                : 'bg-[var(--status-error)]/15 hover:bg-[var(--status-error)]/25 text-[var(--status-error)] border border-[var(--status-error)]/20 hover:border-[var(--status-error)]/40'
                         } cursor-pointer`}
                     >
                         {isCleaning ? 'Cleaning...' : cleanSuccess ? 'Cleaned!' : 'Clean Now'}

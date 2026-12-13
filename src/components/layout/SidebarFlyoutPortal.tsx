@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Plus as LucidePlus } from '../../../packages/sdk/src/icons/animated/named';
-import { Tooltip } from '../ui/tooltip';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
 import { LabelModal } from '../ui/LabelModal';
 import { CloseSidebarButton } from './SidebarButtons';
@@ -98,7 +98,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                     ref={flyoutRef}
                     onMouseEnter={handleFlyoutOpen}
                     onMouseLeave={handleFlyoutLeave}
-                    className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--popup-shadow)] z-[9999] flex flex-col overflow-hidden backdrop-blur-2xl animate-fade-in"
+                    className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] z-toast flex flex-col overflow-hidden backdrop-blur-2xl animate-fade"
                     style={{
                         left: sidebarPosition === 'left' ? '60px' : 'auto',
                         right: sidebarPosition === 'right' ? '60px' : 'auto',
@@ -106,34 +106,34 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                     }}
                 >
                     <div className="p-3.5 pb-2.5 flex items-center justify-between border-b border-[var(--border-color)]" style={{ borderStyle: 'var(--border-style)' }}>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-sm">
                             {activeView === 'toolkit' && !toolkitShowHub ? (
                                 <button
                                     type="button"
                                     onClick={() => toolkitBackToHub()}
-                                    className="flex items-center gap-1.5 text-sm font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
+                                    className="flex items-center gap-1.5 text-base font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
                                     title="Back to Models & Tools"
                                 >
                                     <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
                                     <span>Models & Tools</span>
                                 </button>
                             ) : (
-                                <h3 className="text-sm font-extrabold tracking-wide text-[var(--text-primary)]">
+                                <h3 className="text-base font-extrabold tracking-wide text-[var(--text-primary)]">
                                     {sidebarTitle}
                                 </h3>
                             )}
                             {!appsView && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
-                                <span className="text-px-10 px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                                <span className="text-2xs px-sm py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                     {activeView === 'apis' || activeView === 'toolkit' ? '' : filteredChatsCount}
                                 </span>
                             )}
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-xs">
                             {!appsView && activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         onClick={startSidebarChat}
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
                                     >
                                         <LucidePlus className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={2.2} />
                                     </button>

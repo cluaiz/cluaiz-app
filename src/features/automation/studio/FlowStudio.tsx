@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { ArrowDown, ArrowUp, Copy, Play, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FlowProblem, FlowSummary, RunStep } from '../../../api/engine/automation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
-import { ActionListMenu } from '../../../components/ui/context-menu/ActionListMenu';
-import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
+import { ActionListMenu } from '@cluaiz/ui/menu';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { FlowCanvas } from '../canvas/FlowCanvas';
 import type { StepStatus } from '../canvas/canvasContext';
 import { readFlow, setValue, type InsertAt } from '../model/flowDoc';
 import { useFlowApplyTarget } from '../applyTarget';
 import { ReviewBanner } from './ReviewBanner';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { flowGraph, reviewChanges, type GraphNode, type Review } from '../model/flowGraph';
 import { describePermissions } from '../useFlows';
 import { addItem, connect, duplicate, insertPlace, move, paletteValue, pinnedPositions, removeNeed, removeNodes, tidy } from './flowActions';
@@ -141,7 +141,7 @@ export function FlowStudio({ target, onClose, onSaved, dirtyRef }: { target?: Fl
         { id: 'duplicate', label: 'Duplicate', icon: Copy, hint: 'Ctrl+D', divider: true },
         { id: 'up', label: 'Move up', icon: ArrowUp },
         { id: 'down', label: 'Move down', icon: ArrowDown },
-        { id: 'delete', label: 'Delete', icon: Trash2, hint: 'Del', color: 'text-red-500', divider: true },
+        { id: 'delete', label: 'Delete', icon: Trash2, hint: 'Del', color: 'text-[var(--status-error)]', divider: true },
     ];
     const onMenu = (action: string) => {
         if (!menuNode || !doc.value) return;
@@ -161,10 +161,10 @@ export function FlowStudio({ target, onClose, onSaved, dirtyRef }: { target?: Fl
             onRun={() => void run()} onSave={() => void save()} onFlowSettings={() => setSelected('flow')}
             onProblem={problem => { const id = Object.entries(problems).find(([, list]) => list.includes(problem))?.[0]; setSelected(id ?? 'flow'); setYamlView(false); }} />
         <div className="relative flex-1 min-h-0">
-            {doc.error && <p role="alert" className="p-6 text-sm text-red-400">{doc.error}</p>}
-            {!doc.error && doc.text === null && <p role="status" className="p-6 text-sm text-[var(--text-secondary)]">Reading the flow…</p>}
+            {doc.error && <p role="alert" className="p-xl text-base text-[var(--status-error)]">{doc.error}</p>}
+            {!doc.error && doc.text === null && <p role="status" className="p-xl text-base text-[var(--text-secondary)]">Reading the flow…</p>}
             {doc.text !== null && (yamlView || doc.parseError) && <div className="absolute inset-0 flex flex-col">
-                {doc.parseError && <p role="alert" className="px-4 py-2 text-xs text-red-400 border-b border-[var(--border-color)]">The file does not read as YAML: {doc.parseError}</p>}
+                {doc.parseError && <p role="alert" className="px-lg py-sm text-sm text-[var(--status-error)] border-b border-[var(--border-color)]">The file does not read as YAML: {doc.parseError}</p>}
                 <CodeEditor value={doc.text} onChange={value => doc.replace(value, 'yaml')} language={doc.format} height="100%" showToolbar={false}
                     filePath={doc.summary?.path} fileName={doc.summary?.path?.split(/[\\/]/).pop()} />
             </div>}
@@ -183,7 +183,7 @@ export function FlowStudio({ target, onClose, onSaved, dirtyRef }: { target?: Fl
                     onDropItem={raw => { try { pick(JSON.parse(raw) as PaletteItem); } catch { /* not ours */ } }} />
                 {paletteOpen && <NodePalette nodes={catalog?.nodes.nodes ?? []} descriptions={descriptions} inserting={Boolean(insertTarget)}
                     onPick={pick} onClose={() => { setPaletteOpen(false); setInsertTarget(null); }} />}
-                {catalogError && <p className="absolute left-3 bottom-14 z-10 text-px-11 text-red-400">{catalogError}</p>}
+                {catalogError && <p className="absolute left-3 bottom-14 z-sticky text-xs text-[var(--status-error)]">{catalogError}</p>}
                 {inspected && catalog && !paletteOpen && <Inspector key={selected ?? ''} doc={doc} node={inspected} schema={catalog.schema} nodes={catalog.nodes.nodes}
                     problems={problems[selected ?? ''] ?? []} records={records} onClose={() => setSelected(null)} />}
             </>}

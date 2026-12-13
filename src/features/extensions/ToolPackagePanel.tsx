@@ -4,12 +4,12 @@ import { toolCatalogue, type RegistryKind } from '../../api/catalogue/tools';
 import { setToolSettings } from '../../api/engine/tools/settings';
 import { decideApproval } from '../../api/engine/permission/approvals';
 import { errorMessage } from '../../api/client/errors';
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
+import { Badge } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/ui/MarkdownRenderer';
-import { ToggleSwitch } from '../../components/ui/ToggleSwitch';
-import { toast } from '../../components/ui/toast';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { toast } from '@cluaiz/ui/feedback';
 import type { PackageFiles, ToolComponent } from '../settings/ToolInspectorModal';
 import { useToolSettingsSummary } from '../settings/ToolPermissionsPanel';
 import type { ToolPermission, ToolUserSetting } from '../../api/engine/tools/settings';
@@ -30,9 +30,9 @@ function PackageReadme({ item }: { item: ToolPackage }) {
     const load = useCallback((refresh?: boolean) => tool ? toolCatalogue.readme(tool, refresh) : Promise.resolve({ data: '', saved: 0 }), [tool?.manifest]);
     const readme = useCatalogue(load);
     const body = parseMarkdownWithFrontmatter(readme.reply?.data ?? '').cleanBody.trim();
-    if (readme.busy) return <p role="status" className="text-xs text-[var(--text-secondary)]">Loading README…</p>;
+    if (readme.busy) return <p role="status" className="text-sm text-[var(--text-secondary)]">Loading README…</p>;
     if (!body) return null;
-    return <Card><CardHeader><CardTitle className="flex items-center gap-2"><FileText size={15} /> README</CardTitle></CardHeader>
+    return <Card><CardHeader><CardTitle className="flex items-center gap-sm"><FileText size={15} /> README</CardTitle></CardHeader>
         <CardContent><MarkdownRenderer content={body} /></CardContent>
     </Card>;
 }
@@ -47,16 +47,16 @@ const PERMISSION_ICONS: Record<string, LucideIcon> = {
 };
 
 function ApprovalLine({ icon: Icon, title, info }: { icon: LucideIcon; title: string; info: string }) {
-    return <li className="flex items-start gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-3 py-2">
+    return <li className="flex items-start gap-md rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/60 px-md py-sm">
         <Icon size={16} className="mt-0.5 shrink-0 text-[var(--accent-color)]" />
         <div className="min-w-0">
-            <p className="text-xs font-semibold text-[var(--text-primary)]">{title}</p>
-            {info && <p className="text-px-11 leading-relaxed text-[var(--text-secondary)]">{info}</p>}
+            <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+            {info && <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{info}</p>}
         </div>
     </li>;
 }
 
-const chip = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer';
+const chip = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-sm py-xs text-sm transition-colors hover:bg-[var(--state-hover)] cursor-pointer';
 
 /**
  * What an installed tool uses, in plain words under its name: each permission with its icon (or "blocked"),
@@ -68,7 +68,7 @@ function ToolAccessLine({ permissions, settings, open }: {
     const set = settings.filter(setting => setting.set).length;
     const missing = settings.some(setting => setting.required && !setting.set);
     const keys = !settings.length ? null : missing ? 'API key needed' : set ? `${set} API ${set === 1 ? 'key' : 'keys'} added` : 'No API key yet';
-    return <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-[var(--border-color)] pt-3 text-[var(--text-secondary)]">
+    return <div className="flex flex-wrap items-center gap-x-xs gap-y-xs border-t border-[var(--border-color)] pt-md text-[var(--text-secondary)]">
         {permissions.length ? permissions.map(permission => {
             const Icon = PERMISSION_ICONS[permission.kind] ?? ShieldCheck;
             return <Button variant="bare" key={permission.kind} type="button" className={chip} onClick={() => open('access')}
@@ -80,7 +80,7 @@ function ToolAccessLine({ permissions, settings, open }: {
         }) : <span className={`${chip} cursor-default hover:bg-transparent`}><ShieldCheck size={13} /> Uses nothing on this computer</span>}
         {keys && <Button variant="bare" type="button" className={chip} onClick={() => open('keys')}
             title={missing ? 'This tool needs a key to work' : 'Optional keys for outside services, for better results'}>
-            <KeyRound size={13} className={missing ? 'text-amber-400' : 'text-[var(--text-muted)]'} />{keys}
+            <KeyRound size={13} className={missing ? 'text-[var(--status-warning)]' : 'text-[var(--text-muted)]'} />{keys}
             {!set && <span className="font-semibold text-[var(--accent-color)]">Add key</span>}
         </Button>}
     </div>;
@@ -106,10 +106,10 @@ function InstallApproval({ event, toolName }: { event: Record<string, unknown>; 
         finally { setBusy(false); }
     };
     if (!id) return null;
-    return <div role="alert" className="space-y-3 rounded-xl border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 p-4">
-        <div className="flex items-center gap-2">
+    return <div role="alert" className="space-y-md rounded-xl border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 p-lg">
+        <div className="flex items-center gap-sm">
             <ShieldAlert size={16} className="text-[var(--accent-color)]" />
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{toolName} asks before it installs</p>
+            <p className="text-base font-semibold text-[var(--text-primary)]">{toolName} asks before it installs</p>
         </div>
         <ul className="space-y-1.5">
             {tools.map(tool => <ApprovalLine key={`${words(tool.kind)}:${words(tool.id)}`} icon={Package}
@@ -118,10 +118,10 @@ function InstallApproval({ event, toolName }: { event: Record<string, unknown>; 
                 icon={PERMISSION_ICONS[words(entry.kind)] ?? ShieldCheck}
                 title={words(entry.title) || words(entry.kind)} info={words(entry.info)} />)}
         </ul>
-        {answered ? <p className="text-xs text-[var(--text-muted)]">{answered}. The install continues.</p> : <div className="flex flex-wrap items-center gap-2">
+        {answered ? <p className="text-sm text-[var(--text-muted)]">{answered}. The install continues.</p> : <div className="flex flex-wrap items-center gap-sm">
             <Button size="sm" disabled={busy} onClick={() => void answer(true)}><CheckCircle2 size={14} /> Allow</Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => void answer(false)}>Deny</Button>
-            <span className="text-px-11 text-[var(--text-muted)]">Without an answer the Engine installs it with these refused.</span>
+            <span className="text-xs text-[var(--text-muted)]">Without an answer the Engine installs it with these refused.</span>
         </div>}
     </div>;
 }
@@ -176,16 +176,16 @@ export function ToolPackagePanel({ item, installing, canInstall, onInstall }: {
             description={details?.description || installed?.description} tags={details?.tags ?? []}
             logo={logo && <HeroLogo url={logo} />} />
 
-        <Card><CardContent className="p-4 sm:p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <Card><CardContent className="p-lg sm:p-5 space-y-md">
+            <div className="flex flex-wrap items-center justify-between gap-md">
                 <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{item.name}</p>
-                    <p className="text-xs font-mono text-[var(--text-secondary)] truncate">{[kind, item.id, version && `v${version}`].filter(Boolean).join(' · ')}</p>
+                    <p className="text-base font-semibold text-[var(--text-primary)] truncate">{item.name}</p>
+                    <p className="text-sm font-mono text-[var(--text-secondary)] truncate">{[kind, item.id, version && `v${version}`].filter(Boolean).join(' · ')}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-sm">
                     {installed ? <>
-                        <Badge variant="outline"><CheckCircle2 size={14} className="text-emerald-400" /> Installed</Badge>
-                        <span className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                        <Badge variant="outline"><CheckCircle2 size={14} className="text-[var(--status-success)]" /> Installed</Badge>
+                        <span className="flex items-center gap-sm text-sm text-[var(--text-secondary)]">
                             {installed.enabled ? 'On' : 'Off'}
                             <ToggleSwitch active={installed.enabled} onToggle={toggle} loading={busy} disabled={busy} aria-label={`Turn ${item.name} on or off`} />
                         </span>
@@ -199,10 +199,10 @@ export function ToolPackagePanel({ item, installing, canInstall, onInstall }: {
             </div>
             {installed && summary && <ToolAccessLine permissions={summary.permissions} settings={summary.settings} open={setManaging} />}
             {installing?.approval && <InstallApproval event={installing.approval} toolName={item.name} />}
-            {!installed && kind === 'extension' && <p className="text-xs text-[var(--text-secondary)]">
+            {!installed && kind === 'extension' && <p className="text-sm text-[var(--text-secondary)]">
                 App extensions are imported from the Extensions section; they are not installed into the Engine.
             </p>}
-            {!installed && kind !== 'extension' && <p className="text-xs text-[var(--text-muted)]">
+            {!installed && kind !== 'extension' && <p className="text-sm text-[var(--text-muted)]">
                 Install asks your connected Engine for this release. It may download what the package needs; the Engine's permissions still apply.
             </p>}
         </CardContent></Card>

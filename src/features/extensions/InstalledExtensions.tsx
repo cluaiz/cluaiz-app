@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { ExtensionPackageImport } from './ExtensionPackageImport';
@@ -37,16 +37,16 @@ export function InstalledExtensions() {
     async function configure(record: InstalledExtensionRecord, enabled: boolean) {
         await installedExtensions.configure(record.id, record.revision, record.grants, enabled);
     }
-    return <section className="space-y-4" aria-label="Installed extensions">
+    return <section className="space-y-lg" aria-label="Installed extensions">
         <ExtensionPackageImport />
         <h3 className="font-semibold">Installed packages</h3>
         {error && <p role="alert">{error} <Button variant="ghost" onClick={() => setRefresh(value => value + 1)}>Refresh</Button></p>}
         {!records && !error && <p role="status">Reading installed extensions…</p>}
-        {records?.length === 0 && <p className="text-sm text-[var(--text-secondary)]">No imported extensions yet.</p>}
+        {records?.length === 0 && <p className="text-base text-[var(--text-secondary)]">No imported extensions yet.</p>}
         {records?.map(record => <Card key={record.id}><CardHeader><CardTitle>{record.name}</CardTitle></CardHeader>
-            <CardContent className="space-y-3">
-                <p className="text-xs">{record.id} · {record.version} · {record.enabled ? 'Enabled' : 'Disabled'}</p>
-                <div className="flex flex-wrap gap-2">
+            <CardContent className="space-y-md">
+                <p className="text-sm">{record.id} · {record.version} · {record.enabled ? 'Enabled' : 'Disabled'}</p>
+                <div className="flex flex-wrap gap-sm">
                     <Button disabled={busy || !record.enabled} onClick={() => void run(async () => {
                         const value = await installedExtensions.read(record.id);
                         const view = value?.document.contract.contributes.views[0];
@@ -67,13 +67,13 @@ export function InstalledExtensions() {
                     })}>Permissions</Button>
                     <Button variant="ghost" disabled={busy} onClick={() => setRemoving(record)}>Uninstall</Button>
                 </div>
-                {activities.filter(entry => entry.extensionId === record.id).map(entry => <div key={entry.id} className="flex items-center gap-2 text-sm">
+                {activities.filter(entry => entry.extensionId === record.id).map(entry => <div key={entry.id} className="flex items-center gap-sm text-base">
                     <span>{entry.status === 'running' ? 'Floating activity running' : `Stopped: ${entry.error}`}</span>
                     <Button size="sm" variant="ghost" onClick={() => extensionActivities.stop(entry.id)}>Stop floating</Button>
                 </div>)}
-                {editing?.record.id === record.id && <div className="space-y-3">
+                {editing?.record.id === record.id && <div className="space-y-md">
                     <ExtensionPermissions document={editing.document} grants={grants} onChange={setGrants} disabled={busy} />
-                    {editing.document.contract.engine && editing.record.grants.includes('cep.call') && <div className="flex gap-2">
+                    {editing.document.contract.engine && editing.record.grants.includes('cep.call') && <div className="flex gap-sm">
                         <Button disabled={busy} onClick={() => void run(() => connectExtensionEngine(editing.document.contract))}>Create Engine access key</Button>
                         <Button variant="outline" disabled={busy} onClick={() => void run(() => revokeExtensionEngine(record.id))}>Revoke Engine access</Button>
                     </div>}

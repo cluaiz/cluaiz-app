@@ -18,12 +18,12 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ icon: Icon, ti
     };
 
     return (
-        <header className="h-14 border-b border-[var(--border-color)]/80 bg-[var(--bg-secondary)]/60 backdrop-blur-md px-6 flex items-center justify-between flex-shrink-0 z-10">
-            <div className="flex items-center gap-3">
+        <header className="h-14 border-b border-[var(--border-color)]/80 bg-[var(--bg-secondary)]/60 backdrop-blur-md px-xl flex items-center justify-between flex-shrink-0 z-sticky">
+            <div className="flex items-center gap-md">
                 <button
                     type="button"
                     onClick={backToChat}
-                    className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                     title="Back to Chat"
                 >
                     <ArrowLeft className="w-4 h-4" />
@@ -34,17 +34,17 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ icon: Icon, ti
                         <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                        <div className="flex items-center gap-2">
-                            <h1 className="text-sm font-bold text-[var(--text-primary)] tracking-tight">{title}</h1>
-                            <span className="text-px-10 font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 uppercase tracking-wider">
+                        <div className="flex items-center gap-sm">
+                            <h1 className="text-base font-bold text-[var(--text-primary)] tracking-tight">{title}</h1>
+                            <span className="text-2xs font-mono font-bold px-1.5 py-0.5 rounded-sm bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 uppercase tracking-wider">
                                 Workspace
                             </span>
                         </div>
-                        <p className="text-px-11 text-[var(--text-muted)] line-clamp-1">{description}</p>
+                        <p className="text-xs text-[var(--text-muted)] line-clamp-1">{description}</p>
                     </div>
                 </div>
             </div>
-            {actions && <div className="flex items-center gap-2">{actions}</div>}
+            {actions && <div className="flex items-center gap-sm">{actions}</div>}
         </header>
     );
 };

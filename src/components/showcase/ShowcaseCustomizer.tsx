@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Button } from '../ui/Button';
-import { Badge } from '../ui/Badge';
-import { Tag } from '../ui/Tag';
-import { Input } from '../ui/Input';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
-import { ToggleSwitch } from '../ui/ToggleSwitch';
-import { AlertBanner, type AlertBannerVariant } from '../ui/AlertBanner';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Tag } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
 import type { ComponentId } from './types';
 
 export interface CustomizerState {
@@ -17,7 +16,7 @@ export interface CustomizerState {
 }
 
 const CUSTOMIZABLE_IDS = new Set<ComponentId>([
-    'button', 'badge', 'tag', 'input', 'toggleswitch', 'alertbanner', 'card',
+    'button', 'badge', 'tag', 'input', 'toggleswitch', 'card',
 ]);
 
 export function isCustomizableComponent(id: ComponentId): boolean {
@@ -37,10 +36,6 @@ export function buildCustomizedCode(id: ComponentId, state: CustomizerState): st
             return `import { useState } from 'react';\nimport { Input } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  const [value, setValue] = useState('');\n  return (\n    <Input\n      value={value}\n      onChange={(e) => setValue(e.target.value)}\n      placeholder="${state.label || 'Type something...'}"${state.disabled ? '\n      disabled' : ''}\n    />\n  );\n}`;
         case 'toggleswitch':
             return `import { useState } from 'react';\nimport { ToggleSwitch } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  const [active, setActive] = useState(${state.active});\n  return <ToggleSwitch active={active} size="${state.size === 'sm' ? 'sm' : 'md'}"${state.disabled ? ' disabled' : ''} onToggle={() => setActive(!active)} />;\n}`;
-        case 'alertbanner': {
-            const v = (['warning', 'error', 'info', 'success'].includes(state.variant) ? state.variant : 'info') as AlertBannerVariant;
-            return `import { AlertBanner } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return <AlertBanner variant="${v}" title="Status" message="${state.label || 'Ready to run.'}" />;\n}`;
-        }
         case 'card':
             return `import { Card, CardHeader, CardTitle, CardContent } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return (\n    <Card${state.active ? ' hover' : ''}>\n      <CardHeader><CardTitle>${state.label || 'My Extension'}</CardTitle></CardHeader>\n      <CardContent>Uses Cluaiz surface and text tokens.</CardContent>\n    </Card>\n  );\n}`;
         default:
@@ -50,7 +45,6 @@ export function buildCustomizedCode(id: ComponentId, state: CustomizerState): st
 
 const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'cyber', 'pixel', 'link'] as const;
 const BADGE_VARIANTS = ['default', 'secondary', 'outline', 'destructive', 'cyber', 'pixel'] as const;
-const ALERT_VARIANTS = ['info', 'success', 'warning', 'error'] as const;
 const BUTTON_SIZES = ['sm', 'default', 'lg'] as const;
 
 /** React Bits-inspired interactive stage + bottom Customize bar for live prop experimentation. */
@@ -65,17 +59,17 @@ export function ShowcaseCustomizer({
 }) {
     const [resetKey, setResetKey] = useState(0);
 
-    const variantList = id === 'button' ? BUTTON_VARIANTS : id === 'badge' ? BADGE_VARIANTS : id === 'alertbanner' ? ALERT_VARIANTS : null;
+    const variantList = id === 'button' ? BUTTON_VARIANTS : id === 'badge' ? BADGE_VARIANTS : null;
     const activeVariant = variantList && (variantList as readonly string[]).includes(state.variant) ? state.variant : variantList?.[0] ?? 'default';
 
     return (
-        <div className="space-y-4">
-            <div key={resetKey} className="relative flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-8">
+        <div className="space-y-lg">
+            <div key={resetKey} className="relative flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-2xl">
                 <button
                     type="button"
                     title="Reset preview"
                     onClick={() => setResetKey(k => k + 1)}
-                    className="absolute right-3 top-3 cursor-pointer rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1 text-px-10 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    className="absolute right-3 top-3 cursor-pointer rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-xs text-2xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
                     Reset
                 </button>
@@ -106,29 +100,24 @@ export function ShowcaseCustomizer({
                         onToggle={() => onChange({ ...state, active: !state.active })}
                     />
                 )}
-                {id === 'alertbanner' && (
-                    <div className="w-full max-w-md">
-                        <AlertBanner variant={activeVariant as AlertBannerVariant} title="Status" message={state.label || 'Ready to run.'} />
-                    </div>
-                )}
                 {id === 'card' && (
                     <Card hover={state.active} className="w-full max-w-sm">
                         <CardHeader><CardTitle>{state.label || 'My Extension'}</CardTitle></CardHeader>
-                        <CardContent className="text-xs text-[var(--text-secondary)]">Uses Cluaiz surface and text tokens.</CardContent>
+                        <CardContent className="text-sm text-[var(--text-secondary)]">Uses Cluaiz surface and text tokens.</CardContent>
                     </Card>
                 )}
             </div>
 
-            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-4">
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Customize</p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-lg">
+                <p className="mb-md text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">Customize</p>
+                <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4">
                     {variantList && (
-                        <div className="space-y-1">
-                            <span className="block text-px-11 text-[var(--text-muted)]">Variant</span>
+                        <div className="space-y-xs">
+                            <span className="block text-xs text-[var(--text-muted)]">Variant</span>
                             <select
                                 value={activeVariant}
                                 onChange={e => onChange({ ...state, variant: e.target.value })}
-                                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+                                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)]"
                             >
                                 {variantList.map(v => <option key={v} value={v}>{v}</option>)}
                             </select>
@@ -136,15 +125,15 @@ export function ShowcaseCustomizer({
                     )}
 
                     {(id === 'button' || id === 'toggleswitch') && (
-                        <div className="space-y-1">
-                            <span className="block text-px-11 text-[var(--text-muted)]">Size</span>
-                            <div className="flex gap-1">
+                        <div className="space-y-xs">
+                            <span className="block text-xs text-[var(--text-muted)]">Size</span>
+                            <div className="flex gap-xs">
                                 {(id === 'button' ? BUTTON_SIZES : ['sm', 'md'] as const).map(s => (
                                     <button
                                         key={s}
                                         type="button"
                                         onClick={() => onChange({ ...state, size: s })}
-                                        className={`flex-1 cursor-pointer rounded-lg border px-2 py-1 text-xs ${
+                                        className={`flex-1 cursor-pointer rounded-lg border px-sm py-xs text-sm ${
                                             state.size === s
                                                 ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/15 text-[var(--text-primary)]'
                                                 : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]'
@@ -157,26 +146,26 @@ export function ShowcaseCustomizer({
                         </div>
                     )}
 
-                    <div className="space-y-1">
-                        <span className="block text-px-11 text-[var(--text-muted)]">{id === 'input' ? 'Placeholder' : 'Label / Text'}</span>
+                    <div className="space-y-xs">
+                        <span className="block text-xs text-[var(--text-muted)]">{id === 'input' ? 'Placeholder' : 'Label / Text'}</span>
                         <input
                             type="text"
                             value={state.label}
                             onChange={e => onChange({ ...state, label: e.target.value })}
                             placeholder="Custom text..."
-                            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+                            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)]"
                         />
                     </div>
 
                     {(id === 'button' || id === 'input' || id === 'toggleswitch') && (
-                        <label className="flex cursor-pointer items-center gap-2 self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs">
+                        <label className="flex cursor-pointer items-center gap-sm self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
                             <input type="checkbox" checked={state.disabled} onChange={e => onChange({ ...state, disabled: e.target.checked })} className="accent-[var(--accent-color)]" />
                             <span>Disabled</span>
                         </label>
                     )}
 
                     {(id === 'tag' || id === 'toggleswitch' || id === 'card') && (
-                        <label className="flex cursor-pointer items-center gap-2 self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs">
+                        <label className="flex cursor-pointer items-center gap-sm self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
                             <input type="checkbox" checked={state.active} onChange={e => onChange({ ...state, active: e.target.checked })} className="accent-[var(--accent-color)]" />
                             <span>{id === 'card' ? 'Hover Effect' : 'Active'}</span>
                         </label>

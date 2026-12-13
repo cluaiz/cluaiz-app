@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { RegistryKind } from '../../api/catalogue/tools';
-import { Card, CardContent, CardHeader } from '../../components/ui/Card';
-import { Tabs } from '../../components/ui/Tabs';
+import { Card, CardContent, CardHeader } from '@cluaiz/ui/display';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { ToolInspectorModal, type PackageFiles, type ToolComponent } from '../settings/ToolInspectorModal';
 import { DetailChips, DetailRows } from './CatalogueUI';
 import type { ToolPackage } from './toolPackages';
@@ -34,7 +34,7 @@ function detailRows(item: ToolPackage, kind: RegistryKind, version: string): [st
         ['API keys it can use', details?.env.length ? <DetailChips mono values={details.env.map(env => `${env.name}${env.need === 'required' ? '' : ' (optional)'}`)} /> : ''],
         ['Used when you ask', details?.triggers.length ? <DetailChips values={details.triggers} /> : ''],
         ['Works on', systems.join(', ')],
-        ['Command', details?.command ? <code className="font-mono text-xs break-all">{details.command}</code> : ''],
+        ['Command', details?.command ? <code className="font-mono text-sm break-all">{details.command}</code> : ''],
     ];
     return rows;
 }
@@ -54,7 +54,7 @@ export function ToolPackageDetails({ item, kind, version, inspected, published }
             <Tabs<DetailsTab> variant="underline" bordered={false} value={tab} onChange={setTab}
                 items={[{ id: 'details', label: 'Details', icon: Info }, ...(hasFiles ? [{ id: 'files' as const, label: 'Files', icon: FolderOpen }] : [])]} />
         </CardHeader>
-        <CardContent className="pt-4">
+        <CardContent className="pt-lg">
             {tab === 'files' && hasFiles
                 ? <ToolInspectorModal embedded tool={inspected} source={item.installed ? undefined : published} onClose={() => {}} />
                 : <DetailRows rows={rows} />}

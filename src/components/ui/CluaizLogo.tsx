@@ -25,7 +25,7 @@ export const CluaizLogo: React.FC<CluaizLogoProps> = ({
     return (
         <div
             className={`relative inline-flex items-center justify-center shrink-0 ${
-                interactive ? 'transition-transform duration-300 hover:scale-105 active:scale-95' : ''
+                interactive ? 'transition-transform duration-slow hover:scale-105 active:scale-95' : ''
             } ${className}`}
             style={{ width: dim, height: dim }}
         >

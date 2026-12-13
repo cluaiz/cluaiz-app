@@ -4,8 +4,8 @@ import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiEndpoint, HttpMethod } from '../types';
 import { Search, X, ChevronsDownUp, ChevronsUpDown } from '../../../../packages/sdk/src/icons/animated/named';
-import { Input } from '../../../components/ui/Input';
-import { AccordionGroup, AccordionItem } from '../../../components/ui/Accordion';
+import { Input } from '@cluaiz/ui/input';
+import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 
 // Storage keys for persistent state across page reloads
 const LS_PILLARS_COLLAPSED = 'cluaiz_api_collapsed_pillars';
@@ -198,13 +198,13 @@ export const ApiSidebar: React.FC = () => {
     const getMethodBadgeStyle = (method: HttpMethod) => {
         switch (method) {
             case 'GET':
-                return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+                return 'text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/20';
             case 'POST':
-                return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
+                return 'text-[var(--accent-color)] bg-[var(--accent-color)]/10 border-[var(--accent-color)]/20';
             case 'PUT':
-                return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+                return 'text-[var(--status-warning)] bg-[var(--status-warning)]/10 border-[var(--status-warning)]/20';
             case 'DELETE':
-                return 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+                return 'text-[var(--status-error)] bg-[var(--status-error)]/10 border-[var(--status-error)]/20';
             default:
                 return 'text-gray-400 bg-gray-500/10 border-gray-500/20';
         }
@@ -218,18 +218,18 @@ export const ApiSidebar: React.FC = () => {
         <div className="flex flex-col h-full w-full bg-transparent select-none">
             {/* Header / Search Controls */}
             <div
-                className="p-3 border-b border-[var(--border-color)] space-y-2"
+                className="p-md border-b border-[var(--border-color)] space-y-sm"
                 style={{ borderStyle: 'var(--border-style)' }}
             >
                 <div className="flex items-center justify-between">
                     <button
                         type="button"
                         onClick={() => { selectEndpoint(null); showPage(); }}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
+                        className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
                         title="Switch to Architecture Overview"
                     >
                         <span className="group-hover:underline">API Explorer</span>
-                        <span className="text-px-10 px-1.5 py-0.2 rounded-full bg-white/[0.06] text-[var(--text-muted)] font-mono">
+                        <span className="text-2xs px-1.5 py-0.2 rounded-full bg-[var(--text-primary)]/[0.06] text-[var(--text-muted)] font-mono">
                             {totalEndpointsCount}
                         </span>
                     </button>
@@ -237,7 +237,7 @@ export const ApiSidebar: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleToggleAll}
-                        className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.05] border border-white/[0.06] transition-colors cursor-pointer text-px-10 font-mono"
+                        className="flex items-center gap-1.5 px-sm py-0.5 rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--text-primary)]/[0.06] transition-colors cursor-pointer text-2xs font-mono"
                         title={isAllCollapsed ? 'Expand all pillars' : 'Collapse all pillars'}
                     >
                         {isAllCollapsed ? (
@@ -276,15 +276,15 @@ export const ApiSidebar: React.FC = () => {
             </div>
 
             {/* Endpoints Nested Tree List */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-2">
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-sm">
                 {isLoadingData && (
-                    <div className="p-4 text-center text-xs text-[var(--text-muted)] animate-pulse">
+                    <div className="p-lg text-center text-sm text-[var(--text-muted)] animate-pulse">
                         Loading API Specifications...
                     </div>
                 )}
 
                 {!isLoadingData && filteredPillars.length === 0 && (
-                    <div className="p-6 text-center text-xs text-[var(--text-muted)]">
+                    <div className="p-xl text-center text-sm text-[var(--text-muted)]">
                         No endpoints match &quot;{searchQuery}&quot;
                     </div>
                 )}
@@ -333,10 +333,10 @@ export const ApiSidebar: React.FC = () => {
                                                 onClick={() => handleSelectEndpoint(ep)}
                                                 title={ep.desc || ep.path}
                                             >
-                                                <span className={`px-1.5 py-0.5 text-px-9 font-mono font-bold uppercase rounded border shrink-0 ${getMethodBadgeStyle(ep.method)}`}>
+                                                <span className={`px-1.5 py-0.5 text-px-9 font-mono font-bold uppercase rounded-sm border shrink-0 ${getMethodBadgeStyle(ep.method)}`}>
                                                     {ep.method}
                                                 </span>
-                                                <span className="truncate font-mono text-px-11 leading-tight">{ep.path}</span>
+                                                <span className="truncate font-mono text-xs leading-tight">{ep.path}</span>
                                             </AccordionItem>
                                         ))}
                                     </AccordionGroup>

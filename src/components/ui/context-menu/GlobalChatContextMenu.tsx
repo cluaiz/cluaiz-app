@@ -1,7 +1,7 @@
 import React from 'react';
 import { Archive, Brain, Cpu, History, Home, Moon, Sun, Volume2, VolumeX } from '../../../../packages/sdk/src/icons/animated/named';
 import { X as AnimatedX } from '../../animate-ui/icons/x';
-import { ActionListMenu } from './ActionListMenu';
+import { ActionListMenu } from '@cluaiz/ui/menu';
 
 interface GlobalChatContextMenuProps {
     x: number;
@@ -37,14 +37,14 @@ export const GlobalChatContextMenu: React.FC<GlobalChatContextMenuProps> = ({
         { id: 'conversation_memory', label: 'Conversation Memory', icon: History },
         { id: 'context_diagnostics', label: 'Context Diagnostics', icon: Cpu },
         ...(allowArchive && !isPrivateChat ? [{ id: 'archive', label: isArchived ? 'Unarchive' : 'Archive', icon: Archive }] : []),
-        { id: 'close', label: 'Close chat', icon: AnimatedX, color: 'text-red-500' },
+        { id: 'close', label: 'Close chat', icon: AnimatedX, color: 'text-[var(--status-error)]' },
     ];
 
     const widgetActions = [
         { id: 'back_home', label: 'Back to Home', icon: Home, color: 'text-zinc-400' },
-        { id: 'toggle_mute', label: isMuted ? 'Unmute Sounds' : 'Mute Sounds', icon: isMuted ? Volume2 : VolumeX, color: 'text-red-500' },
-        { id: 'toggle_theme', label: isDark ? 'Light Mode' : 'Dark Mode', icon: isDark ? Sun : Moon, color: 'text-amber-500' },
-        { id: 'close_widget', label: 'Close Chat', icon: AnimatedX, color: 'text-rose-600' },
+        { id: 'toggle_mute', label: isMuted ? 'Unmute Sounds' : 'Mute Sounds', icon: isMuted ? Volume2 : VolumeX, color: 'text-[var(--status-error)]' },
+        { id: 'toggle_theme', label: isDark ? 'Light Mode' : 'Dark Mode', icon: isDark ? Sun : Moon, color: 'text-[var(--status-warning)]' },
+        { id: 'close_widget', label: 'Close Chat', icon: AnimatedX, color: 'text-[var(--status-error)]' },
     ];
 
     const actions = viewMode === 'widget' ? widgetActions : dashboardActions;

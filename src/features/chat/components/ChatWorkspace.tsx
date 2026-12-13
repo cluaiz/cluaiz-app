@@ -9,11 +9,11 @@ import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
 import { ChevronDown, WifiOff, ArrowLeftRight } from '../../../../packages/sdk/src/icons/animated/named';
-import { TypingDots } from '../../../components/ui/TypingDots';
+import { TypingDots } from '@cluaiz/ui/feedback';
 import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { DynamicGreeting } from './DynamicGreeting';
 import { ChatInput } from './ChatInput';
 import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
@@ -25,15 +25,15 @@ import { ChatScrollbarMinimap } from './ChatScrollbarMinimap';
 import { DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
 import { useChatScroll } from '../hooks/useChatScroll';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useScrollReveal } from '../../../hooks/useScrollReveal';
-import { Tooltip } from '../../../components/ui/tooltip';
+import { useScrollReveal } from '@cluaiz/ui/hooks';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { LiveTelemetryBar } from './LiveTelemetryBar';
 import { CompactionCard } from './CompactionCard';
 import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useChatTelemetry } from '../hooks/useChatTelemetry';
 import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
-import { ResizableDivider } from '../../../components/ui/ResizableDivider';
+import { ResizableDivider } from '@cluaiz/ui/layout';
 import { useChatSend } from '../hooks/useChatSend';
 import { cluaizEngine } from '../../../core/engine';
 import { PersistentAudioDeck } from '../../../components/ui/PersistentAudioPlayer';
@@ -45,6 +45,7 @@ import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
 import { ChatTopBar } from './ChatTopBar';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 /** The chat side of a split never gets narrower than this; its contents switch to their compact form below 384px */
 const CHAT_MIN_PX = 300;
@@ -541,7 +542,7 @@ main().catch(console.error);`);
                 className="@container/chat h-full flex flex-col bg-[var(--bg-primary)] overflow-hidden relative"
             >
                 {!isBoundChat && !projectChat && messages.length === 0 && (
-                    <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
+                    <div className="absolute top-4 right-4 z-40 flex items-center gap-sm">
                         <PrivateModeToggleButton
                             isIncognito={isIncognito}
                             onClick={async () => {
@@ -573,18 +574,18 @@ main().catch(console.error);`);
 
 
                 {isBoundChat && !activeSession ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div> : messages.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center p-2 @lg/chat:p-4 @2xl/chat:p-8 z-20 relative">
+                    <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
 
                         {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
 
                         {/* Background offline watermark when engine is not connected */}
                         {!isEngineOnline && (
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
                                 <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
                             </div>
                         )}
-                        <motion.div layout layoutId="chat-input-wrapper" className="w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
-                            {readOnly ? <p role="status" className="text-sm text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
+                        <motion.div layout layoutId="chat-input-wrapper" className="w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl">
+                            {readOnly ? <p role="status" className="text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
                                 previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                 key={isBoundChat ? activeSessionId : composerVersion}
                                 textOnly={isBoundChat}
@@ -612,9 +613,9 @@ main().catch(console.error);`);
                                         initial={{ opacity: 0, y: -10, scale: 0.98 }}
                                         animate={{ opacity: 1, y: 0, scale: 1 }}
                                         exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                                        transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                                         // z-40: above the chat header (z-30), so no part of the sound bar can be covered by it
-                                        className="relative z-40 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-4 @4xl/chat:px-0 pt-2 pb-1 flex-shrink-0"
+                                        className="relative z-40 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0"
                                     >
                                         <PersistentAudioDeck
                                             messageId={activeAudioDeck.messageId}
@@ -629,10 +630,10 @@ main().catch(console.error);`);
 
                             {/* Full-width top smoke fade-out mask */}
                             {/* Short (24px) so it only softens the edge and never covers the first message */}
-                            <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-10" />
+                            <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-sticky" />
 
                             <div
-                                className="flex-1 overflow-y-auto p-4 font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-0 @4xl/chat:px-14"
+                                className="flex-1 overflow-y-auto p-lg font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-base @4xl/chat:px-14"
                                 style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
                                 onContextMenu={handleGlobalContextMenu}
                                 ref={viewportRef}
@@ -643,7 +644,7 @@ main().catch(console.error);`);
                                     }
                                 }}
                             >
-                                <div className="flex flex-col space-y-4 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto pb-6">
+                                <div className="flex flex-col space-y-lg w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto pb-xl">
 
                                     {(() => {
                                         let absoluteIndex = 0;
@@ -658,7 +659,7 @@ main().catch(console.error);`);
                                         return Object.entries(grouped).map(([dateStr, groupMsgs]) => (
                                             <div key={dateStr} className="relative flex flex-col">
 
-                                                <div className="flex flex-col gap-4">
+                                                <div className="flex flex-col gap-lg">
                                                     {groupMsgs.map((msg) => {
                                                         const currentIndex = absoluteIndex++;
                                                         const isLatestMessage = currentIndex === messages.length - 1;
@@ -696,7 +697,7 @@ main().catch(console.error);`);
 
                         <div className="relative">
                             {/* Full-width bottom fade-out shadow */}
-                            <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-10" />
+                            <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-sticky" />
                             <ChatScrollToBottomButton
                                 show={showScrollButton}
                                 streamingHere={streamingHere}
@@ -714,8 +715,8 @@ main().catch(console.error);`);
                                     }}
                                 />
                             ) : (
-                                <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-10 px-2 @lg/chat:px-4 @2xl/chat:px-8">
-                                    {readOnly ? <p role="status" className="pb-3 text-center text-sm text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
+                                <motion.div layout layoutId="chat-input-wrapper" className="relative w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl">
+                                    {readOnly ? <p role="status" className="pb-md text-center text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
                                         previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
                                         key={isBoundChat ? activeSessionId : undefined}
                                         textOnly={isBoundChat}

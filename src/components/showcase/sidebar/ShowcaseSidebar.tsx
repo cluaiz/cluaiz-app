@@ -1,7 +1,7 @@
 import { Box, Maximize2, Palette, Type, X } from '../../../../packages/sdk/src/icons/animated/named';
-import { Badge } from '../../ui/Badge';
-import { Button } from '../../ui/Button';
-import { Input } from '../../ui/Input';
+import { Badge } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 import { COMPONENT_GROUPS } from '../catalog';
 import { filterGroups, useShowcaseSelection } from '../selection';
 
@@ -13,13 +13,13 @@ export function ShowcaseSidebar({ className = '' }: { className?: string }) {
 
     return (
         <aside className={`flex h-full min-h-0 flex-col select-none ${className}`}>
-            <div className="space-y-3 border-b border-[var(--border-color)] p-4">
-                <div className="flex items-center justify-between gap-2">
+            <div className="space-y-md border-b border-[var(--border-color)] p-lg">
+                <div className="flex items-center justify-between gap-sm">
                     <div>
-                        <span className="block text-xs font-black uppercase tracking-wider text-[var(--text-primary)]">
+                        <span className="block text-sm font-black uppercase tracking-wider text-[var(--text-primary)]">
                             @cluaiz/sdk
                         </span>
-                        <span className="font-mono text-px-10 text-[var(--text-muted)]">UI Components</span>
+                        <span className="font-mono text-2xs text-[var(--text-muted)]">UI Components</span>
                     </div>
                     <Badge variant="outline">{COMPONENT_GROUPS.flatMap(g => g.items).length}</Badge>
                 </div>
@@ -46,10 +46,10 @@ export function ShowcaseSidebar({ className = '' }: { className?: string }) {
                 </div>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto p-3 scrollbar-thin">
+            <div className="flex-1 space-y-5 overflow-y-auto p-md scrollbar-thin">
                 {filteredGroups.map((group) => (
-                    <div key={group.group} className="space-y-1">
-                        <div className="flex items-center justify-between px-2.5 pb-1 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    <div key={group.group} className="space-y-xs">
+                        <div className="flex items-center justify-between px-2.5 pb-xs text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                             <span>{group.group}</span>
                             <span className="font-mono text-[10px]">{group.items.length}</span>
                         </div>
@@ -62,13 +62,13 @@ export function ShowcaseSidebar({ className = '' }: { className?: string }) {
                                     variant={isActive ? 'secondary' : 'ghost'}
                                     size="sm"
                                     onClick={() => setSelectedId(item.id)}
-                                    className={`w-full justify-between px-2.5 py-2 text-xs ${
+                                    className={`w-full justify-between px-2.5 py-sm text-sm ${
                                         isActive
                                             ? 'border border-[var(--accent-color)]/30 bg-[var(--accent-color)]/15 font-bold text-[var(--accent-color)]'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
-                                    <span className="flex items-center gap-2 truncate">
+                                    <span className="flex items-center gap-sm truncate">
                                         {item.id === 'typography' ? <Type className="h-3.5 w-3.5 shrink-0" /> :
                                          item.id === 'colors' ? <Palette className="h-3.5 w-3.5 shrink-0" /> :
                                          item.id === 'radius' ? <Maximize2 className="h-3.5 w-3.5 shrink-0" /> :
@@ -76,7 +76,7 @@ export function ShowcaseSidebar({ className = '' }: { className?: string }) {
                                         <span className="truncate">{item.label}</span>
                                     </span>
                                     {item.tag && (
-                                        <Badge variant={isActive ? 'default' : 'outline'} className="ml-2 text-[10px]">
+                                        <Badge variant={isActive ? 'default' : 'outline'} className="ml-sm text-[10px]">
                                             {item.tag}
                                         </Badge>
                                     )}

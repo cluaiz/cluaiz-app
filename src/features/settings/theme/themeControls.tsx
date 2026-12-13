@@ -2,7 +2,7 @@ import { isThemeDark, useThemeStore, type PanelStyle } from '../../../store/ui/u
 import { islandsFrame } from '../../../core/panelStyle';
 import React from 'react';
 import { Check } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 /*
  * Building blocks for Settings > Theme only. They follow the theme cards' look (rounded-lg tiles, a
@@ -43,22 +43,22 @@ export function ThemeRow({ icon: Icon, title, description, control, children, on
     return (
         <div
             onClick={onClick}
-            className={cn('group px-5 max-sm:px-4 py-4 transition-colors hover:bg-[var(--text-primary)]/[0.03]', onClick && 'cursor-pointer')}
+            className={cn('group px-5 max-sm:px-lg py-lg transition-colors hover:bg-[var(--text-primary)]/[0.03]', onClick && 'cursor-pointer')}
         >
             {/* Phone: the control moves under the text when both do not fit on one line */}
-            <div className="flex items-center justify-between gap-4 max-sm:flex-wrap max-sm:gap-y-3">
-                <div className="flex items-center gap-3 min-w-0 max-sm:flex-1 max-sm:basis-40">
+            <div className="flex items-center justify-between gap-lg max-sm:flex-wrap max-sm:gap-y-md">
+                <div className="flex items-center gap-md min-w-0 max-sm:flex-1 max-sm:basis-40">
                     <div className="w-8 h-8 shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
                         <Icon size={16} />
                     </div>
                     <div className="flex flex-col min-w-0">
                         <span className="text-px-13 font-semibold text-[var(--text-primary)] leading-tight">{title}</span>
-                        <span className="text-px-11 text-[var(--text-muted)] leading-snug mt-0.5">{description}</span>
+                        <span className="text-xs text-[var(--text-muted)] leading-snug mt-0.5">{description}</span>
                     </div>
                 </div>
-                {control && <div className="shrink-0 flex items-center gap-2 max-sm:ml-auto max-sm:max-w-full" onClick={event => event.stopPropagation()}>{control}</div>}
+                {control && <div className="shrink-0 flex items-center gap-sm max-sm:ml-auto max-sm:max-w-full" onClick={event => event.stopPropagation()}>{control}</div>}
             </div>
-            {children && <div className="mt-3 pl-11 max-sm:pl-0" onClick={event => event.stopPropagation()}>{children}</div>}
+            {children && <div className="mt-md pl-11 max-sm:pl-0" onClick={event => event.stopPropagation()}>{children}</div>}
         </div>
     );
 }
@@ -81,7 +81,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
         >
             <span
                 className={cn(
-                    'absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full shadow-sm transition-all',
+                    'absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full shadow-[var(--shadow-sm)] transition-all',
                     checked ? 'left-[18px] bg-[var(--accent-contrast)]' : 'left-[2px] bg-[var(--text-muted)]'
                 )}
             />
@@ -110,10 +110,10 @@ export function Segmented<T extends string | number>({ options, value, onChange,
                         onClick={() => onChange(option.value)}
                         style={option.style}
                         className={cn(
-                            'flex-1 h-7 px-3 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer',
+                            'flex-1 h-7 px-md rounded-md text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer',
                             active
-                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-sm'
-                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                         )}
                     >
                         {option.label}
@@ -126,7 +126,7 @@ export function Segmented<T extends string | number>({ options, value, onChange,
 
 /** Current value of a slider, in the shared control frame */
 export const ValueBadge = ({ children }: { children: React.ReactNode }) => (
-    <span className={cn(CONTROL_FRAME, 'min-w-[3.25rem] px-2 flex items-center justify-center text-xs font-semibold tabular-nums text-[var(--text-primary)]')}>
+    <span className={cn(CONTROL_FRAME, 'min-w-[3.25rem] px-sm flex items-center justify-center text-sm font-semibold tabular-nums text-[var(--text-primary)]')}>
         {children}
     </span>
 );
@@ -140,7 +140,7 @@ export function ResetChip({ label, active, onClick }: { label: string; active: b
             onClick={onClick}
             className={cn(
                 CONTROL_FRAME,
-                'px-3 text-xs font-semibold transition-colors cursor-pointer',
+                'px-md text-sm font-semibold transition-colors cursor-pointer',
                 active
                     ? '!bg-[var(--accent-color)] !border-[var(--accent-color)] text-[var(--accent-contrast)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)]'
@@ -159,17 +159,17 @@ export function OptionTile({ label, active, onClick, children }: {
     label: string; active: boolean; onClick: () => void; children: React.ReactNode;
 }) {
     return (
-        <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group/tile flex flex-col gap-2 text-left cursor-pointer">
+        <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group/tile flex flex-col gap-sm text-left cursor-pointer">
             <div
                 className={cn(
                     'relative w-full aspect-[16/9] rounded-lg overflow-hidden bg-[var(--bg-primary)] transition-all',
-                    active ? 'border-2 border-[var(--accent-color)]' : 'border border-[var(--border-color)] group-hover/tile:-translate-y-0.5 group-hover/tile:shadow-lg'
+                    active ? 'border-2 border-[var(--accent-color)]' : 'border border-[var(--border-color)] group-hover/tile:-translate-y-0.5 group-hover/tile:shadow-[var(--shadow-lg)]'
                 )}
             >
                 {children}
             </div>
             <div className="flex items-center justify-between px-0.5">
-                <span className={cn('text-xs font-semibold', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>{label}</span>
+                <span className={cn('text-sm font-semibold', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>{label}</span>
                 {active && <Check className="w-3.5 h-3.5 text-[var(--text-primary)]" />}
             </div>
         </Button>
@@ -196,13 +196,13 @@ export function PanelPreview({ variant }: { variant: PanelStyle }) {
                     {[0, 1, 2].map(i => <div key={i} className="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]/60" />)}
                 </div>
             )}
-            <div className={cn(islands ? 'w-[24%]' : 'w-[28%]', 'p-1.5 flex flex-col gap-1',
+            <div className={cn(islands ? 'w-[24%]' : 'w-[28%]', 'p-1.5 flex flex-col gap-xs',
                 islands ? cn('bg-[var(--bg-secondary)]', edge) : rounded ? '' : 'bg-[var(--bg-secondary)] border-r border-[var(--border-color)]')}>
                 {line('80%')}{line('60%')}{line('70%')}
             </div>
-            <div className={cn('flex-1 p-2 flex flex-col gap-1 bg-[var(--bg-primary)]', rounded && edge)}>
+            <div className={cn('flex-1 p-sm flex flex-col gap-xs bg-[var(--bg-primary)]', rounded && edge)}>
                 {line('70%')}{line('50%')}
-                <div className="mt-auto h-2.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)]" />
+                <div className="mt-auto h-2.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)]" />
             </div>
         </div>
     );
@@ -213,7 +213,7 @@ export function PanelPreview({ variant }: { variant: PanelStyle }) {
  * ThemeProvider writes, so this sample shows exactly what chat answers will use.
  */
 export const CodeSample = () => (
-    <pre className="hljs rounded-lg border border-[var(--border-color)] !bg-[var(--code-bg)] !text-[var(--code-fg)] !px-3 !py-2 text-px-11 leading-relaxed font-mono overflow-hidden select-none">
+    <pre className="hljs rounded-lg border border-[var(--border-color)] !bg-[var(--code-bg)] !text-[var(--code-fg)] !px-md !py-sm text-xs leading-relaxed font-mono overflow-hidden select-none">
         <code>
             <span className="hljs-comment">{'// sample'}</span>{'\n'}
             <span className="hljs-keyword">const</span> <span className="hljs-variable">total</span> = <span className="hljs-title function_">sum</span>(<span className="hljs-number">2</span>, <span className="hljs-number">40</span>);{'\n'}

@@ -26,7 +26,7 @@ export function LaunchSplash() {
                     key="launch-splash"
                     role="status"
                     aria-label="Cluaiz is starting"
-                    className="fixed inset-0 z-[2147483646] flex flex-col items-center justify-center gap-4 bg-[var(--bg-primary)]"
+                    className="fixed inset-0 z-[2147483646] flex flex-col items-center justify-center gap-lg bg-[var(--bg-primary)]"
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0, transition: { duration: 0.35, ease: 'easeOut' } }}
                 >
@@ -57,7 +57,7 @@ export function LaunchSplash() {
                         />
                     </motion.div>
                     <motion.div
-                        className="relative text-2xl font-bold tracking-[0.3em] pl-[0.3em] text-[var(--text-primary)]"
+                        className="relative text-3xl font-bold tracking-[0.3em] pl-[0.3em] text-[var(--text-primary)]"
                         initial={{ y: 10, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         transition={{ delay: 0.2, duration: 0.4, ease: 'easeOut' }}

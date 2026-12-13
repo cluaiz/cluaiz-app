@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Code } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import type { ApiEndpoint, InstalledModel } from '../types';
 import type { ArchitectureItem } from '../utils/architectureGraph';
-import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { ApiDiagram, documentationParts } from './ApiDocumentation';
 
 interface Props { item: ArchitectureItem; model?: InstalledModel; selectedModel: string; connection: string;
@@ -31,11 +31,11 @@ function Example({ title, source, choices }: { title: string; source?: string; c
     const [choice, setChoice] = useState('');
     const content = choices?.find(item => item.id === choice)?.payload || source;
     if (!content) return null;
-    return <details className="mt-2">
+    return <details className="mt-sm">
         <summary className="cursor-pointer text-[var(--accent-color)]">{title} · documented example</summary>
-        {choices?.length ? <div className="mt-2"><CustomDropdown floating value={choice} onChange={setChoice} placeholder="Choose input example"
+        {choices?.length ? <div className="mt-sm"><CustomDropdown floating value={choice} onChange={setChoice} placeholder="Choose input example"
             options={[{ value: '', label: 'Default request' }, ...choices.map(item => ({ value: item.id, label: item.title }))]} /></div> : null}
-        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-all bg-[var(--bg-primary)] p-2 text-px-11">{content.slice(0, 4000)}</pre>
+        <pre className="mt-sm max-h-40 overflow-auto whitespace-pre-wrap break-all bg-[var(--bg-primary)] p-sm text-xs">{content.slice(0, 4000)}</pre>
         {content.length > 4000 && <p>Preview shortened; open Docs for the full example.</p>}
     </details>;
 }
@@ -48,21 +48,21 @@ export function ApiArchitectureInspector({ item, model, selectedModel, connectio
         const diagrams = documentationParts(endpoint.docs_content || '').filter(part => part.kind === 'diagram');
         return (diagrams.find(part => /^(?:flowchart|graph|sequenceDiagram)\b/.test(part.content.trimStart())) || diagrams[0])?.content;
     }, [endpoint, owner.id, group?.title]);
-    return <div className="cursor-auto px-4 pb-4 text-xs leading-5 text-[var(--text-secondary)] [&_figure]:overflow-visible [&_figure_svg]:h-auto [&_figure_svg]:max-w-full">
+    return <div className="cursor-auto px-lg pb-lg text-sm leading-5 text-[var(--text-secondary)] [&_figure]:overflow-visible [&_figure_svg]:h-auto [&_figure_svg]:max-w-full">
         <p className="text-[var(--text-primary)]">{endpoint?.desc || owner.purpose}</p>
-        <p className="mt-1 text-px-10 text-[var(--text-muted)]">{endpoint ? 'Process from this endpoint reference · not live execution' : 'Component explanation · applicable paths depend on the request'}</p>
-        {diagram ? <ApiDiagram content={diagram} compact /> : <p role="status" className="mt-3">No process diagram is documented for this node. Open its reference for details.</p>}
+        <p className="mt-xs text-2xs text-[var(--text-muted)]">{endpoint ? 'Process from this endpoint reference · not live execution' : 'Component explanation · applicable paths depend on the request'}</p>
+        {diagram ? <ApiDiagram content={diagram} compact /> : <p role="status" className="mt-md">No process diagram is documented for this node. Open its reference for details.</p>}
         {endpoint && <>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-md flex flex-wrap gap-sm">
                 <Button size="sm" variant="ghost" onClick={() => onOpen(endpoint, false)} aria-label={'Open payload for ' + endpoint.method + ' ' + endpoint.path}><Code size={13} /> Payload</Button>
                 <Button size="sm" variant="ghost" onClick={() => onOpen(endpoint, true)} aria-label={'Read documentation for ' + endpoint.method + ' ' + endpoint.path}><BookOpen size={13} /> Docs</Button>
             </div>
             <Example title="Request" source={endpoint.request_payload} choices={endpoint.payload_examples} />
             <Example title="Response" source={endpoint.response} />
         </>}
-        <details className="mt-3"><summary className="cursor-pointer text-[var(--text-muted)]">Storage, model and connection context</summary>
-            <p>{owner.state}</p><p className="mt-2">{owner.model}</p><p className="mt-2">{owner.caution}</p>
-            <p className="mt-2 break-all">Configured connection: {connection}. Selected model: {selectedModel || 'Automatic'}.</p>
+        <details className="mt-md"><summary className="cursor-pointer text-[var(--text-muted)]">Storage, model and connection context</summary>
+            <p>{owner.state}</p><p className="mt-sm">{owner.model}</p><p className="mt-sm">{owner.caution}</p>
+            <p className="mt-sm break-all">Configured connection: {connection}. Selected model: {selectedModel || 'Automatic'}.</p>
             {model && <p>Inventory snapshot: {model.format_type || 'Format not reported'} · {model.supported_tasks?.join(', ') || 'Tasks not reported'}.</p>}
             <p>Loaded model, device and context are not measured here.</p>
         </details>

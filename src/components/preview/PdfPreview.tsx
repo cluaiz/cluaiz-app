@@ -61,14 +61,14 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
 
     return (
         <div className={`h-full w-full flex flex-col bg-[var(--bg-primary)] select-none font-sans overflow-hidden ${
-            isFullscreen ? 'fixed inset-0 z-50' : 'relative'
+            isFullscreen ? 'fixed inset-0 z-dropdown' : 'relative'
         }`}>
             {/* Top Toolbar */}
-            {!hideHeader && <div className="h-10 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-4 flex items-center justify-between flex-shrink-0">
-                <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-rose-400" />
-                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[250px]">{fileName}</span>
-                    <span className="text-px-10 font-mono bg-rose-500/10 text-rose-400 px-1.5 py-0.5 rounded border border-rose-500/20">
+            {!hideHeader && <div className="h-10 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-lg flex items-center justify-between flex-shrink-0">
+                <div className="flex items-center gap-sm">
+                    <FileText className="w-4 h-4 text-[var(--status-error)]" />
+                    <span className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[250px]">{fileName}</span>
+                    <span className="text-2xs font-mono bg-[var(--status-error)]/10 text-[var(--status-error)] px-1.5 py-0.5 rounded-sm border border-[var(--status-error)]/20">
                         PDF
                     </span>
                 </div>
@@ -77,7 +77,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     <button
                         type="button"
                         onClick={handleOpenExternal}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--bg-tertiary)] hover:bg-[var(--border-color)] text-xs text-[var(--text-primary)] transition-colors border border-[var(--border-color)] cursor-pointer"
+                        className="flex items-center gap-xs px-2.5 py-xs rounded-sm bg-[var(--bg-tertiary)] hover:bg-[var(--border-color)] text-sm text-[var(--text-primary)] transition-colors border border-[var(--border-color)] cursor-pointer"
                         title="Open in Browser Tab"
                     >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -87,7 +87,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                     <button
                         type="button"
                         onClick={() => setIsFullscreen(prev => !prev)}
-                        className="p-1.5 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                     >
                         {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -104,7 +104,7 @@ export const PdfPreview: React.FC<PdfPreviewProps> = ({
                         className="w-full h-full border-0"
                     />
                 ) : (
-                    <div className="h-full w-full flex items-center justify-center text-[var(--text-muted)] text-xs font-mono">
+                    <div className="h-full w-full flex items-center justify-center text-[var(--text-muted)] text-sm font-mono">
                         {isLoading ? 'Loading PDF content...' : 'This PDF could not be opened here.'}
                     </div>
                 )}

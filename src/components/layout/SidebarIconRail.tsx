@@ -4,7 +4,7 @@ import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/u
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
 import { Boxes, CircleUserRound, Code2, FolderGit2, Image, Layers, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '../../../packages/sdk/src/icons/animated/named';
-import { Tooltip } from '../ui/tooltip';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
 import { AppsGridIcon } from './appsIcons';
@@ -54,7 +54,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                 onMouseEnter={() => setIsLogoHovered(true)}
                 onMouseLeave={() => setIsLogoHovered(false)}
                 onClick={viewport === 'tablet' && sidebarCollapsed ? () => setSidebarCollapsed(false) : undefined}
-                className="py-3 flex items-center justify-center"
+                className="py-md flex items-center justify-center"
             >
                 <div className={`w-9 h-9 flex items-center justify-center select-none flex-shrink-0 ${sidebarCollapsed ? '' : 'cursor-default'}`}>
                     {sidebarCollapsed ? (
@@ -70,8 +70,8 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     )}
                 </div>
             </div>
-            <div className="flex-1 flex flex-col justify-between items-center py-2 w-full min-h-0 select-none">
-                <div className="flex flex-col items-center gap-2 w-full">
+            <div className="flex-1 flex flex-col justify-between items-center py-sm w-full min-h-0 select-none">
+                <div className="flex flex-col items-center gap-sm w-full">
                     <DockIconButton tooltip="New Chat" icon={Plus} onClick={onNewChatClick} />
 
                     <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
@@ -192,7 +192,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     />
                 </div>
 
-                <div className="flex flex-col items-center gap-2 w-full pb-1">
+                <div className="flex flex-col items-center gap-sm w-full pb-xs">
                     <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
                     <AppUpdateNotice />
                     <div data-rail-settings>

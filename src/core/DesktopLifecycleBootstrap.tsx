@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { ipc, isTauri } from '../api/client/ipc';
-import { Button } from '../components/ui/Button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/Dialog';
+import { Button } from '@cluaiz/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { desktopLifecycle, desktopLifecycleAPI } from './desktopLifecycle';
 import { effectiveEngineHost, useConnectionStore } from '../store/engine/useConnectionStore';
-import { toast } from '../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 
 /** Native stays close-normally until this existing preference synchronizes. */
 export function DesktopLifecycleBootstrap() {
@@ -62,13 +62,13 @@ export function DesktopLifecycleBootstrap() {
     }
     return <Dialog open={action !== null} onOpenChange={open => { if (!open && !busy) setAction(null); }}>
         <DialogContent className="mx-auto max-w-md">
-            <div className="space-y-3 px-5 pt-5 sm:px-6 sm:pt-6">
+            <div className="space-y-md px-5 pt-5 sm:px-xl sm:pt-xl">
                 <DialogHeader className="!text-left"><DialogTitle>{action === 'quit' ? 'Quit Cluaiz?' : 'Stop Engine?'}</DialogTitle></DialogHeader>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{action === 'quit'
+                <p className="text-base leading-relaxed text-[var(--text-secondary)]">{action === 'quit'
                 ? 'Quitting interrupts background tasks and closes open extension windows.'
                 : 'Stopping the Engine interrupts chats and background tasks that use it. Extension windows stay open.'}</p>
             </div>
-            <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+            <div className="px-5 pb-5 sm:px-xl sm:pb-xl">
                 <DialogFooter className="flex-wrap">
                     <Button variant="secondary" disabled={busy} onClick={() => setAction(null)}>Cancel</Button>
                     <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>{action === 'quit' ? 'Quit Cluaiz' : 'Stop Engine'}</Button>

@@ -3,7 +3,7 @@ import { useApiStore, fetchActiveBearerToken } from '../../../store/api/useApiSt
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { ApiProtocol } from '../types';
 import { executeApiRequest } from '../services/apiTransport';
-import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } from '../utils/modelFilter';
 import { Play, RotateCcw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { audioApi } from '../../../api/engine/audio/audio.api';
@@ -42,13 +42,13 @@ export const RequestHeader: React.FC = () => {
     const getMethodBadgeStyle = (method: string) => {
         switch (method.toUpperCase()) {
             case 'GET':
-                return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+                return 'text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/30';
             case 'POST':
-                return 'text-blue-400 bg-blue-500/10 border-blue-500/30';
+                return 'text-[var(--accent-color)] bg-[var(--accent-color)]/10 border-[var(--accent-color)]/30';
             case 'PUT':
-                return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+                return 'text-[var(--status-warning)] bg-[var(--status-warning)]/10 border-[var(--status-warning)]/30';
             case 'DELETE':
-                return 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+                return 'text-[var(--status-error)] bg-[var(--status-error)]/10 border-[var(--status-error)]/30';
             default:
                 return 'text-gray-400 bg-gray-500/10 border-gray-500/30';
         }
@@ -186,12 +186,12 @@ export const RequestHeader: React.FC = () => {
 
 
     return (
-        <div className="flex flex-col gap-2 p-3 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
+        <div className="flex flex-col gap-sm p-md bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
             {/* Top Controls Row */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-sm flex-wrap">
                 {/* Fixed HTTP Method Badge (Matches Sidebar Style) */}
                 <span
-                    className={`h-8 px-3 flex items-center justify-center text-xs font-mono font-bold uppercase rounded-lg border select-none ${getMethodBadgeStyle(
+                    className={`h-8 px-md flex items-center justify-center text-sm font-mono font-bold uppercase rounded-lg border select-none ${getMethodBadgeStyle(
                         reqMethod
                     )}`}
                     title={`Endpoint HTTP Method: ${reqMethod}`}
@@ -225,7 +225,7 @@ export const RequestHeader: React.FC = () => {
                 <button
                     type="button"
                     onClick={resetPayload}
-                    className="ml-auto h-8 px-3 flex items-center gap-1.5 text-xs font-medium rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="ml-auto h-8 px-md flex items-center gap-1.5 text-sm font-medium rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                     title="Restore default payload schema"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -234,19 +234,19 @@ export const RequestHeader: React.FC = () => {
             </div>
 
             {/* URL Bar & Send Button Row */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-sm">
                 <input
                     type="text"
                     value={reqUrl}
                     onChange={(e) => setReqUrl(e.target.value)}
                     placeholder="http://localhost:8000/v1/..."
-                    className="flex-1 h-9 px-3 text-xs font-mono rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-color)] transition-colors shadow-inner"
+                    className="flex-1 h-9 px-md text-sm font-mono rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-color)] transition-colors shadow-[var(--shadow-inset)]"
                 />
                 <button
                     type="button"
                     onClick={handleSend}
                     disabled={isExecuting || !activeEndpoint}
-                    className="h-9 px-5 flex items-center gap-2 text-xs font-semibold rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-[var(--accent-color)]/20 cursor-pointer"
+                    className="h-9 px-5 flex items-center gap-sm text-sm font-semibold rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
                 >
                     {isExecuting ? (
                         <>

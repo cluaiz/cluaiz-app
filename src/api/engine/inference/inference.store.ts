@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { inferenceApi } from './inference.api';
 import { errorMessage } from '../../client/errors';
 import type { Status } from '../../client/status';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import type {
   GgufConfig,
   OnnxConfig,

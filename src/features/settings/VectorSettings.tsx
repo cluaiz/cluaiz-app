@@ -7,7 +7,7 @@ import { EngineContractSettings } from './EngineContractSettings';
 // UNUSED_FIELDS), and Settings > Security & Access already shows them as not used yet.
 export function VectorSettings() {
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             <EmbeddingRoomSection />
             <EngineContractSettings section="embeddings" />
         </div>

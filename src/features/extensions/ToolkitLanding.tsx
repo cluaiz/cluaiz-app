@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
 import { CatalogueCard, CatalogueLogo, CatalogueSearch } from './CatalogueUI';
 import { useToolkitSummary } from './useToolkitSummary';
 import { openExtensionWorkspace } from '../../extensions/navigation';
@@ -18,27 +18,27 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
   const filterQuery = search.trim().toLowerCase();
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-5 sm:p-6 space-y-8">
+    <div className="mx-auto w-full max-w-7xl p-5 sm:p-xl space-y-2xl">
       {/* 1. Hero Overview Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[var(--border-color)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-lg pb-sm border-b border-[var(--border-color)]">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)]">
               <LayoutGrid className="w-4 h-4" />
             </div>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Toolkit Hub
             </h1>
-            <Badge variant="outline" className="text-px-10 uppercase font-mono">
+            <Badge variant="outline" className="text-2xs uppercase font-mono">
               Unified
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-xs text-sm text-[var(--text-secondary)]">
             Explore, install, and manage AI Models, Connectors (MCP servers), Agent Skills, Extensions, and UI SDK in one place.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-sm shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -56,35 +56,35 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
       {!summary.engineConnected && summary.engineError && (
         <div
           role="alert"
-          className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-amber-300 text-xs flex items-center justify-between gap-3"
+          className="p-3.5 rounded-lg border border-[var(--status-warning)]/30 bg-[var(--status-warning)]/5 text-[var(--status-warning)] text-sm flex items-center justify-between gap-md"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+          <div className="flex items-center gap-sm min-w-0">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[var(--status-warning)]" />
             <span className="truncate">
               Engine connection offline. Catalogue items are available for browsing; local installation requires the Engine.
             </span>
           </div>
-          <Badge variant="secondary" className="text-px-10 shrink-0">Offline Mode</Badge>
+          <Badge variant="secondary" className="text-2xs shrink-0">Offline Mode</Badge>
         </div>
       )}
 
       {/* 2. Quick KPI Statistics Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-md">
         <Button variant="bare"
           type="button"
           onClick={() => onSelectSection('models')}
           className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-px-11 font-medium text-[var(--text-secondary)]">AI Models</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)]">AI Models</span>
             <Sparkles className="w-3.5 h-3.5 text-purple-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[var(--text-primary)]">{summary.models.totalCount}</span>
-            <span className="text-px-10 text-[var(--text-muted)]">avail</span>
+            <span className="text-xl font-bold text-[var(--text-primary)]">{summary.models.totalCount}</span>
+            <span className="text-2xs text-[var(--text-muted)]">avail</span>
           </div>
-          <div className="text-px-10 text-[var(--text-muted)] truncate flex items-center gap-1">
-            <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
+          <div className="text-2xs text-[var(--text-muted)] truncate flex items-center gap-xs">
+            <CheckCircle2 className="w-2.5 h-2.5 text-[var(--status-success)]" />
             <span>{summary.models.installedCount} installed</span>
           </div>
         </Button>
@@ -95,15 +95,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-px-11 font-medium text-[var(--text-secondary)]">Connectors</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Connectors</span>
             <Cpu className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[var(--text-primary)]">{summary.mcp.totalCount}</span>
-            <span className="text-px-10 text-[var(--text-muted)]">avail</span>
+            <span className="text-xl font-bold text-[var(--text-primary)]">{summary.mcp.totalCount}</span>
+            <span className="text-2xs text-[var(--text-muted)]">avail</span>
           </div>
-          <div className="text-px-10 text-[var(--text-muted)] truncate flex items-center gap-1">
-            <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
+          <div className="text-2xs text-[var(--text-muted)] truncate flex items-center gap-xs">
+            <CheckCircle2 className="w-2.5 h-2.5 text-[var(--status-success)]" />
             <span>{summary.mcp.installedCount} active</span>
           </div>
         </Button>
@@ -114,15 +114,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-px-11 font-medium text-[var(--text-secondary)]">Agent Skills</span>
-            <Zap className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Agent Skills</span>
+            <Zap className="w-3.5 h-3.5 text-[var(--status-warning)] group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[var(--text-primary)]">{summary.skills.totalCount}</span>
-            <span className="text-px-10 text-[var(--text-muted)]">avail</span>
+            <span className="text-xl font-bold text-[var(--text-primary)]">{summary.skills.totalCount}</span>
+            <span className="text-2xs text-[var(--text-muted)]">avail</span>
           </div>
-          <div className="text-px-10 text-[var(--text-muted)] truncate flex items-center gap-1">
-            <CheckCircle2 className="w-2.5 h-2.5 text-emerald-400" />
+          <div className="text-2xs text-[var(--text-muted)] truncate flex items-center gap-xs">
+            <CheckCircle2 className="w-2.5 h-2.5 text-[var(--status-success)]" />
             <span>{summary.skills.installedCount} active</span>
           </div>
         </Button>
@@ -133,14 +133,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-px-11 font-medium text-[var(--text-secondary)]">Extensions</span>
-            <Blocks className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">Extensions</span>
+            <Blocks className="w-3.5 h-3.5 text-[var(--status-success)] group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[var(--text-primary)]">{summary.extensions.totalCount}</span>
-            <span className="text-px-10 text-[var(--text-muted)]">bundled</span>
+            <span className="text-xl font-bold text-[var(--text-primary)]">{summary.extensions.totalCount}</span>
+            <span className="text-2xs text-[var(--text-muted)]">bundled</span>
           </div>
-          <div className="text-px-10 text-[var(--text-muted)] truncate">Integrated</div>
+          <div className="text-2xs text-[var(--text-muted)] truncate">Integrated</div>
         </Button>
 
         <Button variant="bare"
@@ -149,19 +149,19 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
           className="col-span-2 sm:col-span-1 text-left p-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex flex-col gap-1.5 cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-px-11 font-medium text-[var(--text-secondary)]">UI SDK</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)]">UI SDK</span>
             <Boxes className="w-3.5 h-3.5 text-pink-400 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-1.5">
-            <span className="text-lg font-bold text-[var(--text-primary)]">{summary.components.totalCount}</span>
-            <span className="text-px-10 text-[var(--text-muted)]">suites</span>
+            <span className="text-xl font-bold text-[var(--text-primary)]">{summary.components.totalCount}</span>
+            <span className="text-2xs text-[var(--text-muted)]">suites</span>
           </div>
-          <div className="text-px-10 text-[var(--text-muted)] truncate">Components</div>
+          <div className="text-2xs text-[var(--text-muted)] truncate">Components</div>
         </Button>
       </div>
 
       {/* 3. Global Filter Input */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-md">
         <CatalogueSearch
           value={search}
           onChange={setSearch}
@@ -175,15 +175,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
       </div>
 
       {/* 4. Section 1: AI Inference Models */}
-      <section className="space-y-3.5 pt-2">
-        <div className="flex items-center justify-between gap-3">
+      <section className="space-y-3.5 pt-sm">
+        <div className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 rounded-md bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">AI Models</h2>
-              <p className="text-px-11 text-[var(--text-muted)]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">AI Models</h2>
+              <p className="text-xs text-[var(--text-muted)]">
                 Local GGUF & ONNX neural weights with zero-latency execution.
               </p>
             </div>
@@ -192,14 +192,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             variant="ghost"
             size="sm"
             onClick={() => onSelectSection('models')}
-            className="text-xs text-[var(--accent-color)] flex items-center gap-1 hover:gap-1.5 transition-all"
+            className="text-sm text-[var(--accent-color)] flex items-center gap-xs hover:gap-1.5 transition-all"
           >
             <span>View all ({summary.models.totalCount})</span>
             <ArrowRight className="w-3 h-3" />
           </Button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
           {summary.models.featured
             .filter(m => !filterQuery || m.name.toLowerCase().includes(filterQuery) || m.family.toLowerCase().includes(filterQuery) || m.provider.toLowerCase().includes(filterQuery))
             .map(model => (
@@ -221,15 +221,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
       </section>
 
       {/* 5. Section 2: MCP Servers */}
-      <section className="space-y-3.5 pt-2">
-        <div className="flex items-center justify-between gap-3">
+      <section className="space-y-3.5 pt-sm">
+        <div className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 rounded-md bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
               <Cpu className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Connectors (MCP)</h2>
-              <p className="text-px-11 text-[var(--text-muted)]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Connectors (MCP)</h2>
+              <p className="text-xs text-[var(--text-muted)]">
                 Standard protocol bridging the engine to external databases, APIs, and runtime environments.
               </p>
             </div>
@@ -238,14 +238,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             variant="ghost"
             size="sm"
             onClick={() => onSelectSection('tools', { kind: 'mcp' })}
-            className="text-xs text-[var(--accent-color)] flex items-center gap-1 hover:gap-1.5 transition-all"
+            className="text-sm text-[var(--accent-color)] flex items-center gap-xs hover:gap-1.5 transition-all"
           >
             <span>Explore MCP ({summary.mcp.totalCount})</span>
             <ArrowRight className="w-3 h-3" />
           </Button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
           {summary.mcp.featured
             .filter(t => !filterQuery || t.id.toLowerCase().includes(filterQuery))
             .map(tool => (
@@ -265,15 +265,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
       </section>
 
       {/* 6. Section 3: Agent Skills */}
-      <section className="space-y-3.5 pt-2">
-        <div className="flex items-center justify-between gap-3">
+      <section className="space-y-3.5 pt-sm">
+        <div className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <div className="w-6 h-6 rounded-md bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 flex items-center justify-center text-[var(--status-warning)]">
               <Zap className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Agent Skills</h2>
-              <p className="text-px-11 text-[var(--text-muted)]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Agent Skills</h2>
+              <p className="text-xs text-[var(--text-muted)]">
                 Structured domain instructions and workflows executing deterministically.
               </p>
             </div>
@@ -282,14 +282,14 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             variant="ghost"
             size="sm"
             onClick={() => onSelectSection('tools', { kind: 'skill' })}
-            className="text-xs text-[var(--accent-color)] flex items-center gap-1 hover:gap-1.5 transition-all"
+            className="text-sm text-[var(--accent-color)] flex items-center gap-xs hover:gap-1.5 transition-all"
           >
             <span>View all skills ({summary.skills.totalCount})</span>
             <ArrowRight className="w-3 h-3" />
           </Button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-md sm:grid-cols-2 xl:grid-cols-4">
           {summary.skills.featured
             .filter(t => !filterQuery || t.id.toLowerCase().includes(filterQuery))
             .map(tool => (
@@ -309,15 +309,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
       </section>
 
       {/* 7. Section 4: System Plugins & Extensions */}
-      <section className="space-y-3.5 pt-2">
-        <div className="flex items-center justify-between gap-3">
+      <section className="space-y-3.5 pt-sm">
+        <div className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-6 h-6 rounded-md bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 flex items-center justify-center text-[var(--status-success)]">
               <Blocks className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Plugins & Extensions</h2>
-              <p className="text-px-11 text-[var(--text-muted)]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Plugins & Extensions</h2>
+              <p className="text-xs text-[var(--text-muted)]">
                 Bundled workspace applications and native sandboxed extensions.
               </p>
             </div>
@@ -326,42 +326,42 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             variant="ghost"
             size="sm"
             onClick={() => onSelectSection('extensions')}
-            className="text-xs text-[var(--accent-color)] flex items-center gap-1 hover:gap-1.5 transition-all"
+            className="text-sm text-[var(--accent-color)] flex items-center gap-xs hover:gap-1.5 transition-all"
           >
             <span>Manage extensions ({summary.extensions.totalCount})</span>
             <ArrowRight className="w-3 h-3" />
           </Button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-md sm:grid-cols-2">
           {summary.extensions.items
             .filter(ext => !filterQuery || ext.name.toLowerCase().includes(filterQuery) || ext.id.toLowerCase().includes(filterQuery))
             .map(entry => (
               <Card key={entry.id} className="min-w-0" style={{ padding: 16 }}>
                 <CardHeader>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-md">
                     <div className="flex items-center gap-2.5">
                       <CatalogueLogo name={entry.name} icon={Blocks} />
                       <div>
-                        <CardTitle className="text-sm font-semibold">{entry.name}</CardTitle>
-                        <CardDescription className="text-px-10">{entry.id} · v{entry.version}</CardDescription>
+                        <CardTitle className="text-base font-semibold">{entry.name}</CardTitle>
+                        <CardDescription className="text-2xs">{entry.id} · v{entry.version}</CardDescription>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-px-10">Bundled</Badge>
+                    <Badge variant="outline" className="text-2xs">Bundled</Badge>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-3 pt-2">
-                  <p className="text-xs text-[var(--text-secondary)]">
+                <CardContent className="space-y-md pt-sm">
+                  <p className="text-sm text-[var(--text-secondary)]">
                     Native application extension integrated into Cluaiz workspace.
                   </p>
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap gap-sm pt-xs">
                     {entry.contributes.views.map(view => (
                       <Button
                         key={view.id}
                         variant="outline"
                         size="sm"
                         onClick={() => openExtensionWorkspace({ extensionId: entry.id, viewId: view.id })}
-                        className="text-xs"
+                        className="text-sm"
                       >
                         Open {view.title}
                       </Button>
@@ -374,15 +374,15 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
       </section>
 
       {/* 8. Section 5: Generative UI Components & SDK */}
-      <section className="space-y-3.5 pt-2">
-        <div className="flex items-center justify-between gap-3">
+      <section className="space-y-3.5 pt-sm">
+        <div className="flex items-center justify-between gap-md">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 rounded-md bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400">
               <Boxes className="w-3.5 h-3.5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">UI Components & SDK</h2>
-              <p className="text-px-11 text-[var(--text-muted)]">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">UI Components & SDK</h2>
+              <p className="text-xs text-[var(--text-muted)]">
                 Reusable design primitives, generative widgets, code editors, and charts.
               </p>
             </div>
@@ -391,25 +391,25 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
             variant="ghost"
             size="sm"
             onClick={() => onSelectSection('components')}
-            className="text-xs text-[var(--accent-color)] flex items-center gap-1 hover:gap-1.5 transition-all"
+            className="text-sm text-[var(--accent-color)] flex items-center gap-xs hover:gap-1.5 transition-all"
           >
             <span>Open UI Showcase →</span>
           </Button>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
           {summary.components.categories.map((category, idx) => (
             <Button variant="bare"
               key={category}
               type="button"
               onClick={() => onSelectSection('components')}
-              className="text-left p-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex items-center justify-between gap-3 cursor-pointer group"
+              className="text-left p-lg rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-color)]/40 transition-all flex items-center justify-between gap-md cursor-pointer group"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="text-xs font-mono font-bold text-[var(--accent-color)] w-5 h-5 rounded-full bg-[var(--accent-color)]/10 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-md min-w-0">
+                <span className="text-sm font-mono font-bold text-[var(--accent-color)] w-5 h-5 rounded-full bg-[var(--accent-color)]/10 flex items-center justify-center shrink-0">
                   {idx + 1}
                 </span>
-                <span className="text-xs font-medium text-[var(--text-primary)] truncate">
+                <span className="text-sm font-medium text-[var(--text-primary)] truncate">
                   {category}
                 </span>
               </div>

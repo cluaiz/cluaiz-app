@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Lucide } from '../../../../packages/sdk/src/icons';
 import * as NotebookIcons from '../icons';
-import { Button } from '../../../components/ui/Button';
-import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
-import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
+import { Button } from '@cluaiz/ui/button';
+import { ActionDropdown } from '@cluaiz/ui/select';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { useViewport } from '../../../core/viewport';
 import { type DiskEntry, listFolder } from './diskApi';
 import { DiskFilePreview } from './DiskFilePreview';
@@ -18,13 +18,13 @@ const views = [
 ] as const;
 export const folderLayout = {
     list: 'grid gap-0.5 overflow-x-auto',
-    large: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4',
-    medium: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,126px),1fr))] gap-3',
+    large: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-lg',
+    medium: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,126px),1fr))] gap-md',
 };
 export const folderPreviewSize = { large: 'h-32', medium: 'work-preview-compact h-24' };
 export function folderBrowserLayout(details: boolean) {
     return details
-        ? '-mr-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(13.5rem,27%)] grid-rows-[minmax(0,1fr)] overflow-hidden'
+        ? '-mr-md grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(13.5rem,27%)] grid-rows-[minmax(0,1fr)] overflow-hidden'
         : 'grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]';
 }
 
@@ -62,13 +62,13 @@ export function useFolderDetailsLayout() {
 
 export function FolderItemName({ name, folder, label = name }: { name: string; folder: boolean; label?: string }) {
     return (
-        <span className="flex min-w-0 items-center justify-center gap-0.5 px-1 pt-1 text-xs text-[var(--text-primary)]" title={label}>
+        <span className="flex min-w-0 items-center justify-center gap-0.5 px-xs pt-xs text-sm text-[var(--text-primary)]" title={label}>
             <span className="flex shrink-0"><WorkItemIcon name={name} folder={folder} size={12} /></span>
             <span className="truncate">{label}</span>
         </span>
     );
 }
-const listColumns = 'grid min-w-[26rem] grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem] items-center gap-2 px-2 text-xs';
+const listColumns = 'grid min-w-[26rem] grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem] items-center gap-sm px-sm text-sm';
 export function FolderListHeader() {
     return <div className={`${listColumns} border-b border-[var(--border-color)] py-1.5 text-[var(--text-muted)]`}>
         <span>Name</span><span>Date modified</span><span>Type</span><span className="text-right">Size</span>
@@ -80,7 +80,7 @@ export function FolderListCells({ name, modified, kind, bytes, folder }: {
 }) {
     const date = new Date(modified);
     return <>
-        <span className="flex min-w-0 items-center gap-1" title={name}>
+        <span className="flex min-w-0 items-center gap-xs" title={name}>
             <span className="shrink-0"><WorkItemIcon name={name} folder={folder} size={15} /></span>
             <span className="truncate">{name}</span>
         </span>
@@ -99,7 +99,7 @@ function formatFolderBytes(bytes: number) {
 }
 export function folderItemClass(view: DiskView, selected: boolean) {
     return `group relative min-w-0 cursor-pointer rounded-md transition-colors focus-visible:outline
-        ${view === 'list' ? `${listColumns} py-1` : 'px-1.5 pb-2 pt-1.5 text-center'}
+        ${view === 'list' ? `${listColumns} py-xs` : 'px-1.5 pb-sm pt-1.5 text-center'}
         ${selected ? 'bg-[var(--accent-color)]/15' : 'hover:bg-[var(--bg-tertiary)]'}`;
 }
 type ListContents = (path: string) => Promise<DiskEntry[]>;
@@ -137,20 +137,20 @@ function FolderOverviewContent({ overview, read, showPath }: { overview: FolderO
     }, [path, loadTotals, entries, loading]);
     const present = totals ?? getFolderTotals(entries);
     return <>
-        <div className="mb-3"><WorkItemIcon name={overview.name} folder size={32} /></div>
+        <div className="mb-md"><WorkItemIcon name={overview.name} folder size={32} /></div>
         {overview.description}
-        {showPath && <p className="mt-1 break-all text-[var(--text-muted)]">{path}</p>}
-        <dl className="my-4 grid grid-cols-[1fr_auto] gap-2 text-[var(--text-muted)]">
+        {showPath && <p className="mt-xs break-all text-[var(--text-muted)]">{path}</p>}
+        <dl className="my-lg grid grid-cols-[1fr_auto] gap-sm text-[var(--text-muted)]">
             <dt>Files</dt><dd>{present.files}</dd>
             <dt>Folders</dt><dd>{present.folders}</dd>
             <dt>Size</dt><dd title={`${present.bytes.toLocaleString()} bytes`}>{formatFolderBytes(present.bytes)}</dd>
         </dl>
-        <p role="status" className="mb-3 text-[var(--text-muted)]">
+        <p role="status" className="mb-md text-[var(--text-muted)]">
             {totals ? (totals.partial ? 'Partial totals. Some contents could not be counted.' : 'Includes subfolders.')
                 : (failed ? 'Showing this folder only. Subfolder totals are unavailable.' : 'Counting files in subfolders…')}
         </p>
         <div aria-label="Folder contents">
-            <h3 className="mb-2 font-semibold">Contents</h3>
+            <h3 className="mb-sm font-semibold">Contents</h3>
             <FolderTree entries={entries} read={read} />
         </div>
     </>;
@@ -162,7 +162,7 @@ export function DiskViewMenu({ view, details, onView, onDetails }: {
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
     const ViewIcon = views.find((option) => option.id === view)?.icon ?? NotebookIcons.LayoutGrid;
-    const row = 'flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-[var(--bg-tertiary)]';
+    const row = 'flex w-full cursor-pointer items-center gap-sm rounded-lg px-md py-sm text-sm hover:bg-[var(--state-hover)]';
     const iconSize = '!size-[1em] shrink-0 [&>span]:!size-full [&_svg]:!size-full';
     return <>
         <Button ref={trigger} variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -179,7 +179,7 @@ export function DiskViewMenu({ view, details, onView, onDetails }: {
                 ))}
             </div>
             {onDetails && <>
-                <div className="my-1 h-px bg-[var(--border-color)]" />
+                <div className="my-xs h-px bg-[var(--border-color)]" />
                 <div className={`${row} justify-between`} onClick={onDetails}>
                     <span className="whitespace-nowrap">Details preview</span>
                     <ToggleSwitch active={details} onToggle={onDetails} size="sm" aria-label="Details preview" />
@@ -205,7 +205,7 @@ function FolderContents({ path, read }: { path: string; read: ListContents }) {
 
 function FolderTree({ entries, read }: { entries: DiskEntry[]; read: ListContents }) {
     if (!entries.length) return <p>No items to show</p>;
-    return <ul className="space-y-1">
+    return <ul className="space-y-xs">
         {entries.map((entry) => <li key={entry.path}><TreeEntry entry={entry} read={read} /></li>)}
     </ul>;
 }
@@ -216,15 +216,15 @@ function TreeEntry({ entry, read }: { entry: DiskEntry; read: ListContents }) {
         <span className="shrink-0"><WorkItemIcon name={entry.name} folder={entry.isFolder} size={15} /></span>
         <span className="truncate" title={entry.name}>{entry.name}</span>
     </>;
-    if (!entry.isFolder) return <div className="flex min-w-0 items-center gap-2 py-1">{name}</div>;
+    if (!entry.isFolder) return <div className="flex min-w-0 items-center gap-sm py-xs">{name}</div>;
     return <>
-        <Button variant="bare" type="button" aria-expanded={expanded} className="group/folder flex max-w-full cursor-pointer items-center gap-2 py-1 hover:text-[var(--text-primary)]"
+        <Button variant="bare" type="button" aria-expanded={expanded} className="group/folder flex max-w-full cursor-pointer items-center gap-sm py-xs hover:text-[var(--text-primary)]"
             onClick={() => setExpanded(!expanded)}>
             {name}
             <Lucide.ChevronRight aria-hidden="true" size={12}
-                className="shrink-0 motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out group-aria-expanded/folder:rotate-90 motion-safe:group-aria-[expanded=false]/folder:group-hover/folder:translate-x-0.5" />
+                className="shrink-0 motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard group-aria-expanded/folder:rotate-90 motion-safe:group-aria-[expanded=false]/folder:group-hover/folder:translate-x-0.5" />
         </Button>
-        {expanded && <div className="ml-2 border-l border-[var(--border-color)] pl-3"><FolderContents path={entry.path} read={read} /></div>}
+        {expanded && <div className="ml-sm border-l border-[var(--border-color)] pl-md"><FolderContents path={entry.path} read={read} /></div>}
     </>;
 }
 
@@ -233,23 +233,23 @@ export function DiskDetails({ entry, onOpen, read = listFolder, preview, showPat
     preview?: ReactNode; showPath?: boolean; overview: FolderOverview;
 }) {
     return <aside data-work-details aria-label="Item details"
-        className="no-scrollbar min-h-0 min-w-0 overflow-y-auto overscroll-contain border-l border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 text-xs">
+        className="no-scrollbar min-h-0 min-w-0 overflow-y-auto overscroll-contain border-l border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg text-sm">
         {!entry ? <FolderOverviewContent key={overview.path} overview={overview} read={read} showPath={showPath} /> : <>
-            <h2 className="flex items-center gap-2 break-all text-sm font-semibold">
+            <h2 className="flex items-center gap-sm break-all text-base font-semibold">
                 <span className="shrink-0"><WorkItemIcon name={entry.name} folder={entry.isFolder} size={20} /></span>
                 {entry.name}
             </h2>
-            <dl className="my-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[var(--text-muted)]">
+            <dl className="my-md grid grid-cols-[auto_1fr] gap-x-md gap-y-xs text-[var(--text-muted)]">
                 <dt>Type</dt><dd>{entry.isFolder ? 'Folder' : 'File'}</dd>
                 <dt>Modified</dt><dd>{Number.isNaN(Date.parse(entry.modified)) ? 'Unavailable' : new Date(entry.modified).toLocaleString()}</dd>
                 <dt>Created</dt><dd>{entry.created && !Number.isNaN(Date.parse(entry.created)) ? new Date(entry.created).toLocaleString() : 'Unavailable'}</dd>
                 {!entry.isFolder && (showPath || entry.length > 0) && <><dt>Size</dt><dd>{entry.length.toLocaleString()} bytes</dd></>}
                 {showPath && <><dt>Path</dt><dd className="break-all">{entry.path}</dd></>}
             </dl>
-            {entry.isFolder ? <div className="mb-3 text-[var(--text-muted)]" aria-label="Folder contents">
-                <h3 className="mb-2 font-semibold text-[var(--text-primary)]">Contents</h3>
+            {entry.isFolder ? <div className="mb-md text-[var(--text-muted)]" aria-label="Folder contents">
+                <h3 className="mb-sm font-semibold text-[var(--text-primary)]">Contents</h3>
                 <FolderContents key={entry.path} path={entry.path} read={read} />
-            </div> : <div className="mb-3 overflow-hidden rounded-lg">{preview ?? <DiskFilePreview entry={entry} />}</div>}
+            </div> : <div className="mb-md overflow-hidden rounded-lg">{preview ?? <DiskFilePreview entry={entry} />}</div>}
             <Button size="sm" variant="secondary" onClick={() => onOpen(entry)}>Open</Button>
         </>}
     </aside>;

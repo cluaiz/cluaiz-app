@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { SettingSection } from './SharedComponents';
 import { ThemeRows, ThemeRow, Switch, ValueBadge, CONTROL_FRAME } from './theme/themeControls';
 import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Play, Send, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
-import { ElasticSlider } from '../../components/ui/cursor/ElasticSlider';
-import { CustomDropdown, type DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
+import { ElasticSlider } from '@cluaiz/ui/choice';
+import { CustomDropdown, type DropdownOption } from '@cluaiz/ui/select';
 import {
     useNotificationStore,
     TRANSMISSION_SOUNDS,
@@ -77,7 +77,7 @@ export function NotificationsSettings() {
         : permission === 'unsupported' ? 'Not supported here' : 'Not allowed yet';
 
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             <SettingSection title="Desktop notifications">
                 <ThemeRows>
                     <ThemeRow
@@ -95,7 +95,7 @@ export function NotificationsSettings() {
                             <button
                                 type="button"
                                 onClick={sendTest}
-                                className={`${CONTROL_FRAME} px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors`}
+                                className={`${CONTROL_FRAME} px-md text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--state-hover)] cursor-pointer transition-colors`}
                             >
                                 Send a test
                             </button>

@@ -3,7 +3,7 @@ import { SettingSection, SettingItem, SettingSlider } from './SharedComponents';
 import { useInferenceStore } from '../../api/engine/inference';
 import type { GgufSamplers } from '../../api/engine/inference';
 import { AlertCircle, Check, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
-import { SegmentedControl } from '../../../packages/sdk/src/ui';
+import { SegmentedControl } from '@cluaiz/ui/choice';
 
 export function InferenceSettings() {
     const [activeSubTab, setActiveSubTab] = useState<'gguf' | 'onnx'>('gguf');
@@ -29,7 +29,7 @@ export function InferenceSettings() {
     const isLoading = status === 'pending' && !ggufConfig;
 
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             {/* Sub-tabs header & Auto-save Status */}
             <div className="flex items-center justify-between">
                 <SegmentedControl
@@ -39,7 +39,7 @@ export function InferenceSettings() {
                     options={[{ value: 'gguf', label: 'GGUF Schemas' }, { value: 'onnx', label: 'ONNX Schemas' }]}
                 />
 
-                <div className="flex items-center gap-2 text-xs font-medium">
+                <div className="flex items-center gap-sm text-sm font-medium">
                     {isSaving && (
                         <span className="flex items-center gap-1.5 text-[var(--text-muted)] animate-pulse">
                             <Loader2 size={13} className="animate-spin text-[var(--accent-color)]" />
@@ -53,7 +53,7 @@ export function InferenceSettings() {
                         </span>
                     )}
                     {error && (
-                        <span className="flex items-center gap-1.5 text-red-400 font-semibold">
+                        <span className="flex items-center gap-1.5 text-[var(--status-error)] font-semibold">
                             <AlertCircle size={14} />
                             {error}
                         </span>
@@ -62,7 +62,7 @@ export function InferenceSettings() {
             </div>
 
             {isLoading ? (
-                <div className="flex items-center justify-center p-12 text-[var(--text-muted)] gap-3 text-sm">
+                <div className="flex items-center justify-center p-12 text-[var(--text-muted)] gap-md text-base">
                     <Loader2 size={18} className="animate-spin text-[var(--accent-color)]" />
                     Loading inference configurations...
                 </div>

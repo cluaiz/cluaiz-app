@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { ApiArchitectureInspector } from './ApiArchitectureInspector';
 import { architectureEdgePath, architectureLayout } from '../utils/architectureLayout';
 import { architectureTransport, type ArchitectureView } from '../utils/architectureGraph';
@@ -66,42 +66,42 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                 const title = item.title;
                 const expanded = view.items.some(child => child.parentId === item.id);
                 return <div key={item.id} ref={item.kind === 'detail' ? process : undefined} data-architecture-item={item.id} data-architecture-active={active} data-architecture-card={item.kind}
-                    className={'absolute flex flex-col transition-opacity duration-150 motion-reduce:transition-none ' + (item.kind === 'detail' ? '' : 'rounded-lg border bg-[var(--bg-secondary)] shadow-sm ') + (active ? 'opacity-100' : 'opacity-40 hover:opacity-100 focus-within:opacity-100')}
+                    className={'absolute flex flex-col transition-opacity duration-fast motion-reduce:transition-none ' + (item.kind === 'detail' ? '' : 'rounded-lg border bg-[var(--bg-secondary)] shadow-[var(--shadow-sm)] ') + (active ? 'opacity-100' : 'opacity-40 hover:opacity-100 focus-within:opacity-100')}
                     style={{ left: box.x, top: box.y, width: box.width, height: item.kind === 'detail' ? 'auto' : box.height,
                         borderColor: engaged && active ? 'var(--accent-color)' : 'var(--border-color)' }}>
                     {item.kind === 'detail' ? <>
-                        <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3">
-                            <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
+                        <div className="flex items-center justify-between gap-sm px-lg pb-sm pt-md">
+                            <h3 className="text-base font-semibold text-[var(--text-primary)]">{title}</h3>
                             <Button size="icon" variant="ghost" aria-label={'Close ' + title} onClick={() => onCollapse(item.path)}><X size={14} /></Button>
                         </div>
                         <ApiArchitectureInspector item={item} model={model} selectedModel={selectedModel} connection={connection} onOpen={onOpen} />
                     </> : <button type="button" data-architecture-node={item.owner.id} data-architecture-kind={item.kind}
                         aria-label={'Expand ' + title} aria-expanded={expanded} onClick={() => onNavigate(item.path)}
                         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) viewport.reveal(box); }}
-                        className="flex h-full w-full cursor-pointer flex-col rounded-lg p-4 text-left outline-none transition-colors hover:bg-[var(--bg-tertiary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
-                        <span className="mb-2 flex w-full items-center justify-between gap-2 text-px-10 uppercase tracking-wider text-[var(--text-muted)]">
+                        className="flex h-full w-full cursor-pointer flex-col rounded-lg p-lg text-left outline-none transition-colors hover:bg-[var(--state-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
+                        <span className="mb-sm flex w-full items-center justify-between gap-sm text-2xs uppercase tracking-wider text-[var(--text-muted)]">
                             <Icon size={17} className="text-[var(--accent-color)]" />
                             {item.matchCount ? item.matchCount + ' matches' : item.endpoint ? architectureTransport(item.endpoint) : item.kind === 'group' ? 'API group' : count ? count + ' APIs' : item.owner.lane}
                             {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                         </span>
-                        <span className={'block w-full truncate text-sm font-semibold text-[var(--text-primary)] ' + (item.kind === 'api' ? 'font-mono' : '')} title={title}>{title}</span>
-                        <span className="mt-1 line-clamp-2 text-xs leading-5 text-[var(--text-secondary)]">{item.owner.id === 'runtime' && item.kind === 'component' ? modelLabel : item.subtitle}</span>
+                        <span className={'block w-full truncate text-base font-semibold text-[var(--text-primary)] ' + (item.kind === 'api' ? 'font-mono' : '')} title={title}>{title}</span>
+                        <span className="mt-xs line-clamp-2 text-sm leading-5 text-[var(--text-secondary)]">{item.owner.id === 'runtime' && item.kind === 'component' ? modelLabel : item.subtitle}</span>
                     </button>}
                 </div>;
             })}
         </div>
-        <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-1.5 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 px-5 py-2 shadow-sm" data-architecture-interactive data-architecture-toolbar>
+        <div className="absolute inset-x-0 top-0 z-sticky flex flex-wrap items-center gap-1.5 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 px-5 py-sm shadow-[var(--shadow-sm)]" data-architecture-interactive data-architecture-toolbar>
             {toolbar}
         </div>
-        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-1 shadow-sm" data-architecture-interactive>
+        <div className="absolute bottom-3 right-3 z-sticky flex items-center gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-xs shadow-[var(--shadow-sm)]" data-architecture-interactive>
             <Button size="icon" variant="ghost" aria-label="Reset graph" title="Reset graph to initial overview" onClick={onReset}><RotateCcw size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Zoom out" onClick={() => viewport.zoom(1 / 1.2)}><ZoomOut size={15} /></Button>
-            <span ref={viewport.label} aria-label="Graph zoom" className="min-w-9 text-center text-px-10 text-[var(--text-secondary)]">100%</span>
+            <span ref={viewport.label} aria-label="Graph zoom" className="min-w-9 text-center text-2xs text-[var(--text-secondary)]">100%</span>
             <Button size="icon" variant="ghost" aria-label="Zoom in" onClick={() => viewport.zoom(1.2)}><ZoomIn size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Fit visible graph" onClick={() => viewport.fit(true)}><Maximize2 size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Focus selected graph node" disabled={!view.focusId} onClick={() => viewport.fit(false)}><Crosshair size={15} /></Button>
         </div>
-        {view.matches === 0 && <p role="status" className="absolute left-6 top-24 text-sm text-[var(--text-secondary)]">No APIs match. The graph is preserved.</p>}
-        <span className="pointer-events-none absolute bottom-3 left-3 max-w-[50%] text-px-10 text-[var(--text-muted)]">Click to expand · drag to move · explanation, not live activity</span>
+        {view.matches === 0 && <p role="status" className="absolute left-6 top-24 text-base text-[var(--text-secondary)]">No APIs match. The graph is preserved.</p>}
+        <span className="pointer-events-none absolute bottom-3 left-3 max-w-[50%] text-2xs text-[var(--text-muted)]">Click to expand · drag to move · explanation, not live activity</span>
     </section>;
 }

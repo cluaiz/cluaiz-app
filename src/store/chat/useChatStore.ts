@@ -3,7 +3,7 @@ import { currentChatPrefs } from './useChatPrefsStore';
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { parseCurrentRoute, pushChatRoute } from '../../core/router';
 import { createSessionDeleter } from './deletion';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
 import { sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta } from './sessionStorageSync';

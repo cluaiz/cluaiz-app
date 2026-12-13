@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Button } from '../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { CloudModelsTab } from './CloudModelsTab';
 import { InstalledFamilies } from './InstalledFamilies';
 import { ToolSidebarDirectory } from './ToolSidebarDirectory';
@@ -10,7 +10,7 @@ import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { downloadRepo, useModelDownloadStore } from './modelDownloadStore';
-import { Input } from '../../components/ui/Input';
+import { Input } from '@cluaiz/ui/input';
 import { useToolkitSummary } from './useToolkitSummary';
 import { toolkitSection, type ToolkitSectionId } from './toolkitNavigation';
 import { useToolkitNavStore } from './toolkitStore';
@@ -21,7 +21,7 @@ import { modelCatalogue, type PublicModel } from '../../api/catalogue/models';
 import { catalogueImage, catalogueModelFor } from './catalogueView';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { ListingTabs, PlaceTab } from './ModelListingTabs';
-import { MultiLevelDropdown, type MultiLevelCategory } from '../../components/ui/dropdown';
+import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
 import { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive } from '../../../packages/sdk/src/icons/animated/named';
 
 interface NavItem {
@@ -61,7 +61,7 @@ const NAV_ITEMS: NavItem[] = [
     title: 'Agent Skills',
     subtitle: 'Autonomous workflows',
     icon: Zap,
-    iconColor: 'text-amber-400',
+    iconColor: 'text-[var(--status-warning)]',
     getCount: summary => ({
       label: 'skills',
       count: summary.skills.totalCount,
@@ -72,7 +72,7 @@ const NAV_ITEMS: NavItem[] = [
     title: 'Plugins & Tools',
     subtitle: 'Runtime plugins & tools',
     icon: Wrench,
-    iconColor: 'text-emerald-400',
+    iconColor: 'text-[var(--status-success)]',
     getCount: summary => ({
       label: 'plugins',
       count: summary.plugins.totalCount,
@@ -84,7 +84,7 @@ const NAV_ITEMS: NavItem[] = [
     title: 'App Extensions',
     subtitle: 'Bundled applications',
     icon: Blocks,
-    iconColor: 'text-blue-400',
+    iconColor: 'text-[var(--accent-color)]',
     getCount: summary => ({
       label: 'ext',
       count: summary.extensions.totalCount,
@@ -247,20 +247,20 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
       {/* 1. Section Header: Title & Subtitle */}
       <div className="p-3.5 pb-2.5 border-b border-[var(--border-color)] space-y-0.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[var(--text-primary)] tracking-tight">
+          <h2 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">
             AI Models
           </h2>
           {download && (
             <ActivityPill>Downloading{download.percent === undefined ? '' : ` ${download.percent}%`}</ActivityPill>
           )}
         </div>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-sm text-[var(--text-muted)]">
           Find, run, or connect AI models for your Engine.
         </p>
       </div>
 
       {/* 2. Where models run: Local | Cloud */}
-      <div className="p-2 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] flex items-center gap-1">
+      <div className="p-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)] flex items-center gap-xs">
         <PlaceTab icon={HardDrive} label="Local" active={place === 'local'} onClick={() => setPlace('local')} />
         <PlaceTab icon={Cloud} label="Cloud" active={place === 'cloud'} onClick={() => setPlace('cloud')} />
       </div>
@@ -284,25 +284,25 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                 />
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1.5">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-1.5">
                 {installedLoading && (
-                  <div className="p-4 text-center text-xs text-[var(--text-muted)] flex items-center justify-center gap-2">
+                  <div className="p-lg text-center text-sm text-[var(--text-muted)] flex items-center justify-center gap-sm">
                     <Loader2 size={13} className="animate-spin" />
                     <span>Checking installed models…</span>
                   </div>
                 )}
 
                 {!installedLoading && installedList.length === 0 && (
-                  <div className="p-6 text-center space-y-2">
+                  <div className="p-xl text-center space-y-sm">
                     <HardDrive size={24} className="mx-auto text-[var(--text-muted)] opacity-50" />
-                    <p className="text-xs font-semibold text-[var(--text-primary)]">No local models installed</p>
-                    <p className="text-px-11 text-[var(--text-muted)]">
+                    <p className="text-sm font-semibold text-[var(--text-primary)]">No local models installed</p>
+                    <p className="text-xs text-[var(--text-muted)]">
                       Browse the catalogue in the &ldquo;Browse&rdquo; tab to download and install local weights.
                     </p>
                     <Button variant="bare"
                       type="button"
                       onClick={() => setListing('browse')}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer"
+                      className="px-md py-1.5 rounded-lg text-sm font-semibold bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer"
                     >
                       Browse Catalogue
                     </Button>
@@ -315,7 +315,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
           ) : (
             <>
               {/* Browse Search & Filters Bar */}
-              <div className="p-2.5 flex items-center gap-2 border-b border-[var(--border-color)]">
+              <div className="p-2.5 flex items-center gap-sm border-b border-[var(--border-color)]">
                 <div className="flex-1 min-w-0">
                   <Input
                     value={query}
@@ -334,7 +334,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
               </div>
 
               {/* Families Directory List */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-xs">
                 {filteredFamilies.map((item) => {
                   const resolvedLogo = catalogueImage(item.logo || '');
                   return (
@@ -356,7 +356,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
                 })}
 
                 {filteredFamilies.length === 0 && (
-                  <div className="p-4 text-center text-xs text-[var(--text-muted)]">
+                  <div className="p-lg text-center text-sm text-[var(--text-muted)]">
                     {query ? <>No families match &ldquo;{query}&rdquo;</> : catalogue.busy ? 'Loading families…' : 'The model list could not be loaded.'}
                   </div>
                 )}
@@ -367,9 +367,9 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
       )}
 
       {/* 4. Footer Status Indicator */}
-      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
+      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-xs text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="w-2 h-2 rounded-full bg-[var(--status-success)]" />
           <span>
             {place === 'cloud'
               ? 'Model providers'
@@ -378,7 +378,7 @@ function ModelsSidebarDirectory({ onBack }: { onBack?: () => void }) {
               : `${families.length} Families`}
           </span>
         </span>
-        <span className="text-px-10 font-mono">
+        <span className="text-2xs font-mono">
           {place === 'cloud' ? 'models.dev' : `${models.length} models`}
         </span>
       </div>
@@ -454,7 +454,7 @@ export const ToolkitSidebar: React.FC = () => {
   return (
     <div className="flex-1 overflow-hidden flex flex-col min-h-0 bg-[var(--bg-secondary)] font-sans">
       {/* 1. Quick Search Box */}
-      <div className="p-3 border-b border-[var(--border-color)]">
+      <div className="p-md border-b border-[var(--border-color)]">
         <Input
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -464,8 +464,8 @@ export const ToolkitSidebar: React.FC = () => {
       </div>
 
       {/* 2. Categorized Navigation List */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
-        <div className="px-2 py-1 text-px-10 font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-xs">
+        <div className="px-sm py-xs text-2xs font-semibold tracking-wider text-[var(--text-muted)] uppercase">
           Capabilities & Assets
         </div>
 
@@ -477,23 +477,23 @@ export const ToolkitSidebar: React.FC = () => {
         })}
 
         {filteredItems.length === 0 && (
-          <div className="p-4 text-center text-xs text-[var(--text-muted)]">
+          <div className="p-lg text-center text-sm text-[var(--text-muted)]">
             No toolkit items match &ldquo;{search}&rdquo;
           </div>
         )}
       </div>
 
       {/* 3. Footer Status Indicator */}
-      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-px-11 text-[var(--text-muted)]">
+      <div className="p-2.5 border-t border-[var(--border-color)] flex items-center justify-between text-xs text-[var(--text-muted)]">
         <span className="flex items-center gap-1.5">
           <span
             className={`w-2 h-2 rounded-full ${
-              summary.engineConnected ? 'bg-emerald-400' : 'bg-amber-400'
+              summary.engineConnected ? 'bg-[var(--status-success)]' : 'bg-[var(--status-warning)]'
             }`}
           />
           <span>{summary.engineConnected ? 'Engine Ready' : 'Engine Offline'}</span>
         </span>
-        <span className="text-px-10 font-mono">{summary.models.totalCount} models</span>
+        <span className="text-2xs font-mono">{summary.models.totalCount} models</span>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import React from 'react';
 import { ArrowLeftRight } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
-import { ResizableDivider } from '../../../components/ui/ResizableDivider';
+import { ResizableDivider } from '@cluaiz/ui/layout';
 import { WorkspaceEditorPane } from '../../workspace';
 
 const WORKSPACE_MIN_PX = 320;
@@ -54,13 +54,13 @@ export const ChatSplitSidePane: React.FC<ChatSplitSidePaneProps> = ({
                 style={overlayProjectFiles ? undefined : { width: `${100 - visibleSplitPaneWidth}%`, minWidth: WORKSPACE_MIN_PX }}
                 className={projectFilesOpen ? `flex h-full min-h-0 flex-col overflow-hidden bg-[var(--bg-secondary)] ${overlayProjectFiles ? 'absolute inset-0 z-40' : ''}` : undefined}
             >
-                <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-color)] px-3 py-1.5">
-                    <h2 className="text-sm font-semibold">Project files</h2>
+                <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-color)] px-md py-1.5">
+                    <h2 className="text-base font-semibold">Project files</h2>
                     <Button variant="ghost" size="icon" aria-label="Hide project files" onClick={onHideProjectFiles}>
                         <SidebarToggleIcon side={splitReversed ? 'left' : 'right'} open size={16} />
                     </Button>
                 </div>
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">{projectFiles}</div>
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-md">{projectFiles}</div>
             </aside>
         ) : visibleSplitPaneWidth < 100 && (
             <div

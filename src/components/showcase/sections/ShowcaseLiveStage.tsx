@@ -1,11 +1,10 @@
 import { Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../ui/Button';
-import { Badge } from '../../ui/Badge';
-import { Tag } from '../../ui/Tag';
-import { Input } from '../../ui/Input';
-import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
-import { ToggleSwitch } from '../../ui/ToggleSwitch';
-import { AlertBanner, type AlertBannerVariant } from '../../ui/AlertBanner';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Tag } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
 import type { ComponentId } from '../types';
 import type { VariableValues } from '../variables/variableSchema';
 
@@ -32,7 +31,7 @@ export function ShowcaseLiveStage({
                     disabled={Boolean(values.disabled)}
                     aria-label={size === 'icon' ? label : undefined}
                 >
-                    {withIcon && <Sparkles className={size === 'icon' ? 'h-4 w-4' : 'mr-2 h-4 w-4'} />}
+                    {withIcon && <Sparkles className={size === 'icon' ? 'h-4 w-4' : 'mr-sm h-4 w-4'} />}
                     {size === 'icon' ? (!withIcon ? label.slice(0, 1) : null) : label}
                 </Button>
             );
@@ -71,21 +70,11 @@ export function ShowcaseLiveStage({
                     onToggle={() => onChange({ ...values, active: !values.active })}
                 />
             );
-        case 'alertbanner':
-            return (
-                <div className="w-full max-w-md">
-                    <AlertBanner
-                        variant={(String(values.variant || 'info')) as AlertBannerVariant}
-                        title="Status"
-                        message={String(values.label || 'Engine is connected and ready.')}
-                    />
-                </div>
-            );
         case 'card':
             return (
                 <Card hover={Boolean(values.active)} className="w-full max-w-sm">
                     <CardHeader><CardTitle>{String(values.label || 'Extension Card')}</CardTitle></CardHeader>
-                    <CardContent className="text-xs text-[var(--text-secondary)]">
+                    <CardContent className="text-sm text-[var(--text-secondary)]">
                         Uses Cluaiz surface and text tokens.
                     </CardContent>
                 </Card>

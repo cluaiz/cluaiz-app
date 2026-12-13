@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flowsApi, missingPermissions, type FlowRef, type FlowRun, type FlowSummary, type MissingPermissions } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 
 export const flowKey = (ref: FlowRef) => `${ref.scope}:${ref.name}`;
 const refOf = (flow: FlowSummary): FlowRef => ({ name: flow.name, scope: flow.scope });

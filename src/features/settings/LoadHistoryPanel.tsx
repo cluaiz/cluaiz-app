@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
 import { errorMessage } from '../../api/client/errors';
 import { modelsApi } from '../../api/engine/models/models.api';
 import type { LoadHistoryRecord } from '../../api/engine/models/models.types';
@@ -47,8 +47,8 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
 
     return (
         <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between gap-sm">
+                <p className="text-sm text-[var(--text-secondary)]">
                     {records
                         ? `Showing ${records.length} of ${total} recorded chat-model loads, refusals, failures, and unloads.`
                         : 'Placement, VRAM planned/taken, retry attempts, and wall time from Engine load_history.'}
@@ -58,15 +58,15 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
                     <span>{records ? 'Refresh' : 'Show'}</span>
                 </Button>
             </div>
-            {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
             {records && records.length === 0 && (
-                <p className="text-xs text-[var(--text-muted)]">No load history recorded{modelId ? ` for ${modelId}` : ''} yet.</p>
+                <p className="text-sm text-[var(--text-muted)]">No load history recorded{modelId ? ` for ${modelId}` : ''} yet.</p>
             )}
             {records && records.length > 0 && (
                 <div className="max-h-80 overflow-y-auto custom-scrollbar space-y-1.5">
                     {records.map(record => (
-                        <div key={record.seq} className="rounded-lg border border-[var(--border-color)]/60 bg-[var(--bg-primary)]/40 px-3 py-2 text-xs space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                        <div key={record.seq} className="rounded-lg border border-[var(--border-color)]/60 bg-[var(--bg-primary)]/40 px-md py-sm text-sm space-y-xs">
+                            <div className="flex flex-wrap items-center gap-sm">
                                 <Badge variant={record.outcome === 'ok' ? 'secondary' : 'destructive'}>
                                     {record.action ?? 'load'} · {record.outcome ?? 'ok'}
                                 </Badge>
@@ -78,9 +78,9 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
                                 {record.cause && record.cause !== 'requested' && (
                                     <Badge variant="outline">{record.cause}</Badge>
                                 )}
-                                <span className="ml-auto font-mono text-px-11 text-[var(--text-muted)]">{formatMs(record.ms)}</span>
+                                <span className="ml-auto font-mono text-xs text-[var(--text-muted)]">{formatMs(record.ms)}</span>
                             </div>
-                            <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-px-11 text-[var(--text-muted)]">
+                            <div className="flex flex-wrap gap-x-md gap-y-0.5 font-mono text-xs text-[var(--text-muted)]">
                                 <span>#{record.seq}</span>
                                 <span>{new Date(record.at).toLocaleString()}</span>
                                 {record.n_ctx !== undefined && <span>ctx {record.n_ctx}</span>}
@@ -90,7 +90,7 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
                                 {record.vram_taken_gb !== undefined && <span>vram taken {record.vram_taken_gb.toFixed(2)} GB</span>}
                             </div>
                             {record.error && (
-                                <p className="font-mono text-px-11 text-amber-400 break-words">{record.error}</p>
+                                <p className="font-mono text-xs text-[var(--status-warning)] break-words">{record.error}</p>
                             )}
                         </div>
                     ))}

@@ -1,14 +1,14 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Check, Globe, Languages, Search, X } from '../../../packages/sdk/src/icons/animated/named';
 import { audioApi } from '../../api/engine/audio/audio.api';
-import { Input } from '../../../packages/sdk/src/ui';
+import { Input } from '@cluaiz/ui/input';
 import {
     getSpeakerLanguages,
     saveSpeakerLanguages,
     languageLabel,
     MAX_SPEAKER_LANGUAGES,
 } from '../../services/audio/speakerLanguages';
-import { Button } from '../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 interface SttLanguageSelectorProps {
     modelId: string;
@@ -81,21 +81,21 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
     }, [available, labels, query]);
 
     return (
-        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-lg space-y-3 transition-all">
+        <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-lg space-y-md transition-all">
             {/* Header info */}
-            <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-lg">
+                <div className="flex items-center gap-sm">
                     <div className="p-1.5 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)]">
                         <Languages size={15} />
                     </div>
                     <div>
-                        <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                        <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                             <span>Recognized Spoken Languages</span>
-                            <span className="text-px-10 font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                            <span className="text-2xs font-mono px-1.5 py-0.2 rounded-sm bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                 {chosen.length === 0 ? 'All (Auto-Detect)' : `${chosen.length}/${MAX_SPEAKER_LANGUAGES} selected`}
                             </span>
                         </div>
-                        <p className="text-px-11 text-[var(--text-muted)]">
+                        <p className="text-xs text-[var(--text-muted)]">
                             Microphone prioritizes these languages during speech recognition. Leave empty for all.
                         </p>
                     </div>
@@ -105,7 +105,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                     <Button variant="bare"
                         type="button"
                         onClick={() => update([])}
-                        className="text-px-11 text-[var(--text-muted)] hover:text-red-400 transition-colors cursor-pointer"
+                        className="text-xs text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer"
                     >
                         Clear All
                     </Button>
@@ -114,17 +114,17 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
 
             {/* Chosen language chips */}
             {chosen.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--border-color)]/50">
+                <div className="flex flex-wrap gap-1.5 pt-xs border-t border-[var(--border-color)]/50">
                     {chosen.map((code) => (
                         <span
                             key={code}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 transition-all"
+                            className="inline-flex items-center gap-xs px-2.5 py-xs rounded-lg text-sm font-medium bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 transition-all"
                         >
                             <span>{labels.get(code) || code}</span>
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => toggle(code)}
-                                className="p-0.5 hover:bg-black/20 rounded cursor-pointer transition-colors"
+                                className="p-0.5 hover:bg-black/20 rounded-sm cursor-pointer transition-colors"
                                 title={`Remove ${labels.get(code) || code}`}
                             >
                                 <X size={11} />
@@ -136,7 +136,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
 
             {/* Search and picker box if model has languages */}
             {available.length > 0 && (
-                <div className="space-y-2 pt-1 border-t border-[var(--border-color)]/40">
+                <div className="space-y-sm pt-xs border-t border-[var(--border-color)]/40">
                     <Input
                         type="text"
                         sizeVariant="sm"
@@ -147,7 +147,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                         placeholder={`Search ${available.length} languages (e.g. Hindi, English, Spanish)...`}
                     />
 
-                    <div className="max-h-36 overflow-y-auto pr-1 flex flex-wrap gap-1.5 custom-scrollbar">
+                    <div className="max-h-36 overflow-y-auto pr-xs flex flex-wrap gap-1.5 custom-scrollbar">
                         {matches.slice(0, 40).map((code) => {
                             const isSelected = chosen.includes(code);
                             return (
@@ -155,9 +155,9 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                                     key={code}
                                     type="button"
                                     onClick={() => toggle(code)}
-                                    className={`px-2 py-1 rounded-md text-px-11 font-medium transition-all flex items-center gap-1 cursor-pointer border ${
+                                    className={`px-sm py-xs rounded-md text-xs font-medium transition-all flex items-center gap-xs cursor-pointer border ${
                                         isSelected
-                                            ? 'bg-[var(--accent-color)] text-white border-[var(--accent-color)] shadow-sm'
+                                            ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                             : 'bg-[var(--bg-primary)]/70 text-[var(--text-secondary)] border-[var(--border-color)] hover:border-[var(--accent-color)]/50 hover:bg-[var(--bg-tertiary)]'
                                     }`}
                                 >
@@ -167,7 +167,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
                             );
                         })}
                         {matches.length === 0 && (
-                            <p className="text-xs text-[var(--text-muted)] py-2 px-1">
+                            <p className="text-sm text-[var(--text-muted)] py-sm px-xs">
                                 No matching languages found for "{query}".
                             </p>
                         )}
@@ -176,7 +176,7 @@ export function SttLanguageSelector({ modelId }: SttLanguageSelectorProps) {
             )}
 
             {error && (
-                <div className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2">
+                <div className="text-sm text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 rounded-lg p-sm">
                     ⚠️ {error}
                 </div>
             )}

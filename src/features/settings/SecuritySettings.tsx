@@ -4,10 +4,10 @@ import { SettingSection, SettingItem } from './SharedComponents';
 import { useEngineStore } from '../../store/engine/useEngineStore';
 import { Box, Check, Copy, Eye, EyeOff, Key, Loader2, Lock, LockOpen, Shield, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 
-import { AlertBanner } from '../../components/ui/AlertBanner';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { AuditLogSection } from './EngineMaintenance';
-import { Button } from '../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 /** One icon per agent security mode: open lock = full access, box = sandbox, closed lock = strict */
 const MODE_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
@@ -158,33 +158,29 @@ export function SecuritySettings() {
     };
 
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             {!isEngineOnline && (
-                <AlertBanner
-                    variant="warning"
-                    title="Engine is offline or unreachable"
-                    message="Please ensure the Cluaiz Engine is running to sync and persist settings to disk. Changes cannot be saved while offline."
-                />
+                <p className="text-sm text-[var(--text-secondary)]"><strong className="font-semibold text-[var(--text-primary)]">Engine is offline or unreachable.</strong> Please ensure the Cluaiz Engine is running to sync and persist settings to disk. Changes cannot be saved while offline.</p>
             )}
 
             {/* 0. Agent Security Mode (HITL) */}
-            <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-xl p-6 space-y-4">
-                <div className="flex items-center gap-3">
+            <div className="bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] rounded-xl p-xl space-y-lg">
+                <div className="flex items-center gap-md">
                     <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)] flex items-center justify-center font-bold">
                         <Shield size={20} />
                     </div>
                     <div>
-                        <h3 className="text-sm font-bold text-[var(--text-primary)]">Agent Execution Security Mode</h3>
-                        <p className="text-xs text-[var(--text-secondary)]">Controls how the AI Agent executes system tools, scripts, and file modifications.</p>
+                        <h3 className="text-base font-bold text-[var(--text-primary)]">Agent Execution Security Mode</h3>
+                        <p className="text-sm text-[var(--text-secondary)]">Controls how the AI Agent executes system tools, scripts, and file modifications.</p>
                     </div>
                 </div>
 
                 {modes.length === 0 && isEngineOnline && (
-                    <p className="text-px-11 text-[var(--text-muted)]">
+                    <p className="text-xs text-[var(--text-muted)]">
                         This Engine does not describe its modes. Update the Engine to choose one here.
                     </p>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-md pt-sm">
                     {modes.map((item) => {
                         const isSelected = permissions?.agent_security_mode === item.id;
                         const isCardPending = pendingMode === item.id || (isSelected && Boolean(pendingKeys['agent_security_mode']));
@@ -196,14 +192,14 @@ export function SecuritySettings() {
                                 type="button"
                                 disabled={isAnyModePending || !isEngineOnline}
                                 onClick={() => handleSelectSecurityMode(item.id)}
-                                className={`p-4 rounded-lg border text-left flex flex-col justify-start gap-2 min-w-0 transition-all cursor-pointer disabled:opacity-60 ${
+                                className={`p-lg rounded-lg border text-left flex flex-col justify-start gap-sm min-w-0 transition-all cursor-pointer disabled:opacity-disabled ${
                                     isSelected
-                                        ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] shadow-sm'
+                                        ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                         : 'bg-[var(--bg-primary)]/40 border-[var(--border-color)] hover:border-[var(--accent-color)]/40'
                                 }`}
                             >
-                                <div className="flex items-center justify-between gap-2 w-full min-w-0">
-                                    <span className={`text-xs font-bold flex items-center gap-2 min-w-0 ${isSelected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>
+                                <div className="flex items-center justify-between gap-sm w-full min-w-0">
+                                    <span className={`text-sm font-bold flex items-center gap-sm min-w-0 ${isSelected ? 'text-[var(--accent-color)]' : 'text-[var(--text-primary)]'}`}>
                                         <span className={`w-7 h-7 shrink-0 rounded-lg flex items-center justify-center ${isSelected ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'}`}>
                                             <ModeIcon size={15} />
                                         </span>
@@ -213,12 +209,12 @@ export function SecuritySettings() {
                                         )}
                                     </span>
                                     {item.default && (
-                                        <span className="shrink-0 text-px-9 font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
+                                        <span className="shrink-0 text-px-9 font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]">
                                             Default
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-px-11 text-[var(--text-muted)] leading-relaxed line-clamp-3" title={item.summary}>
+                                <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3" title={item.summary}>
                                     {item.summary}
                                 </p>
                             </Button>
@@ -270,7 +266,7 @@ export function SecuritySettings() {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.2 }}
+                            transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                             className="overflow-hidden border-t border-[var(--border-color)]"
                         >
                             <SettingItem
@@ -284,7 +280,7 @@ export function SecuritySettings() {
                                 <Button variant="bare"
                                     onClick={handleGenerateKey}
                                     disabled={isMaxKeysReached || Boolean(pendingKeys['generate_token']) || !isEngineOnline}
-                                    className="px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2 transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-md py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-sm font-semibold text-[var(--text-primary)] flex items-center gap-sm transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed"
                                     title={isMaxKeysReached ? `Maximum limit of ${MAX_API_KEYS} keys reached` : undefined}
                                 >
                                     {Boolean(pendingKeys['generate_token']) ? (
@@ -299,11 +295,11 @@ export function SecuritySettings() {
                             {/* Token List / Empty State */}
                             <div className="border-t border-[var(--border-color)]">
                                 {tokens.length === 0 ? (
-                                    <div className="px-6 py-4 text-xs text-[var(--text-muted)] italic">
+                                    <div className="px-xl py-lg text-sm text-[var(--text-muted)] italic">
                                         No API keys generated yet.
                                     </div>
                                 ) : (
-                                    <div className="p-4 max-h-[240px] overflow-y-auto space-y-2 custom-scrollbar pr-2">
+                                    <div className="p-lg max-h-[240px] overflow-y-auto space-y-sm custom-scrollbar pr-sm">
                                         {tokens.map((token) => {
                                             const isVisible = visibleTokens[token] === true;
                                             const masked = token.length > 16
@@ -312,9 +308,9 @@ export function SecuritySettings() {
                                             return (
                                                 <div
                                                     key={token}
-                                                    className="flex items-center justify-between px-4 py-3 bg-[var(--bg-primary)]/70 border border-[var(--border-color)] rounded-lg transition-all hover:border-[var(--accent-color)]/30 group"
+                                                    className="flex items-center justify-between px-lg py-md bg-[var(--bg-primary)]/70 border border-[var(--border-color)] rounded-lg transition-all hover:border-[var(--accent-color)]/30 group"
                                                 >
-                                                    <span className="font-mono text-xs text-[var(--text-primary)] tracking-wide select-all">
+                                                    <span className="font-mono text-sm text-[var(--text-primary)] tracking-wide select-all">
                                                         {isVisible ? token : masked}
                                                     </span>
                                                     <div className="flex items-center gap-1.5">
@@ -331,7 +327,7 @@ export function SecuritySettings() {
                                                             title="Copy Token"
                                                         >
                                                             {copiedToken === token ? (
-                                                                <Check size={14} className="text-emerald-400" />
+                                                                <Check size={14} className="text-[var(--status-success)]" />
                                                             ) : (
                                                                 <Copy size={14} />
                                                             )}
@@ -339,11 +335,11 @@ export function SecuritySettings() {
                                                         <Button variant="bare"
                                                             onClick={() => handleRevokeKey(token)}
                                                             disabled={Boolean(pendingKeys[`revoke_token_${token}`]) || !isEngineOnline}
-                                                            className="p-1.5 rounded-lg hover:bg-rose-500/10 text-[var(--text-muted)] hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-50"
+                                                            className="p-1.5 rounded-lg hover:bg-[var(--status-error)]/10 text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer disabled:opacity-disabled"
                                                             title="Revoke Token"
                                                         >
                                                             {Boolean(pendingKeys[`revoke_token_${token}`]) ? (
-                                                                <Loader2 size={14} className="animate-spin text-rose-400" />
+                                                                <Loader2 size={14} className="animate-spin text-[var(--status-error)]" />
                                                             ) : (
                                                                 <Trash2 size={14} />
                                                             )}
@@ -415,33 +411,33 @@ export function SecuritySettings() {
             {/* Confirmation / Alert Modal */}
             <AnimatePresence>
                 {modalConfig && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg bg-black/60 backdrop-blur-sm animate-fade">
                         <motion.div
                             initial={{ scale: 0.95, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
-                            className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-6 rounded-xl max-w-md w-full shadow-2xl space-y-4"
+                            className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-xl rounded-xl max-w-md w-full shadow-[var(--shadow-overlay)] space-y-lg"
                         >
-                            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                            <h3 className="text-base font-bold text-[var(--text-primary)]">
                                 {modalConfig.title}
                             </h3>
-                            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                                 {modalConfig.message}
                             </p>
-                            <div className="flex justify-end gap-3 pt-2">
+                            <div className="flex justify-end gap-md pt-sm">
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setModalConfig(null)}
-                                    className="px-4 py-2 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer"
+                                    className="px-lg py-sm rounded-lg text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </Button>
                                 <Button variant="bare"
                                     type="button"
                                     onClick={modalConfig.onConfirm}
-                                    className={`px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition-all cursor-pointer ${
+                                    className={`px-lg py-sm rounded-lg text-sm font-semibold shadow-[var(--shadow-sm)] transition-all cursor-pointer ${
                                         modalConfig.isDestructive
-                                            ? 'bg-rose-500 hover:bg-rose-600 text-white'
+                                            ? 'bg-[var(--status-error)] hover:brightness-90 text-white'
                                             : 'ui-btn-primary'
                                     }`}
                                 >

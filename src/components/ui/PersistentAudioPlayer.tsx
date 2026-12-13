@@ -7,7 +7,7 @@ import { speechTurns } from '../../services/audio/speechTurns';
 import { speechPreferenceKey, subscribeTtsSettings } from '../../services/audio/ttsSettings';
 import { useSpeechHighlightStore } from '../../store/chat/useSpeechHighlightStore';
 import { useSpeechHighlightPainter, scrollToSpeechHighlight } from './speechHighlight';
-import { toast } from './toast';
+import { toast } from '@cluaiz/ui/feedback';
 import {
     getStoredTtsSettings,
     saveStoredTtsSettings,
@@ -976,11 +976,11 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
 
             {/* Sound bar card wrapper with attached close button */}
             <div className="relative">
-                <div className="relative flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 shadow-lg backdrop-blur-md transition-all duration-200 overflow-hidden">
+                <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 shadow-[var(--shadow-lg)] backdrop-blur-md transition-all duration-normal overflow-hidden">
                     <button
                         type="button"
                         onClick={togglePlay}
-                        className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors active:scale-90 cursor-pointer flex-shrink-0 z-10 p-1"
+                        className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors active:scale-90 cursor-pointer flex-shrink-0 z-sticky p-xs"
                         title={status === 'playing' ? 'Pause' : 'Play'}
                     >
                         {status === 'loading' ? (
@@ -1015,7 +1015,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                         onMouseLeave={() => {
                             setHoverFraction(null);
                         }}
-                        className={`flex-1 relative flex items-center justify-between gap-[2px] h-7 px-1 mx-2 select-none ${
+                        className={`flex-1 relative flex items-center justify-between gap-[2px] h-7 px-xs mx-sm select-none ${
                             isLiveStream ? 'cursor-default' : 'cursor-pointer group/wave'
                         }`}
                         title={isLiveStream ? 'Streaming audio…' : 'Click or drag across waveform to seek'}
@@ -1042,7 +1042,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                                         height: isLoading ? undefined : `${currentHeight}px`,
                                         animationDelay: (isLoading || isLiveStream) ? sweepDelay : undefined,
                                     }}
-                                    className={`w-[2.5px] rounded-full transition-all duration-75 flex-shrink-0 ${
+                                    className={`w-[2.5px] rounded-full transition-all duration-fast flex-shrink-0 ${
                                         isLoading
                                             ? 'cluaiz-loading-bar bg-[var(--accent-color)]/80'
                                             : isLiveStream
@@ -1061,7 +1061,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                     </div>
 
                     {/* Right controls: Timer, Speed pill */}
-                    <div className="flex items-center gap-2 flex-shrink-0 z-10">
+                    <div className="flex items-center gap-sm flex-shrink-0 z-sticky">
                         {/* Clickable Timer to jump directly to currently spoken word in chat */}
                         <button
                             type="button"
@@ -1091,7 +1091,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                                 }
                             }}
                             title="Click to cycle playback speed"
-                            className="px-1.5 py-0.5 text-px-10.5 font-mono font-semibold rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all select-none cursor-pointer"
+                            className="px-1.5 py-0.5 text-px-10.5 font-mono font-semibold rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all select-none cursor-pointer"
                         >
                             {(ttsSettings.playbackSpeed || 1.0)}x
                         </button>
@@ -1107,15 +1107,15 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
                         if (onClose) onClose();
                         else useSpeechHighlightStore.getState().closeDeck();
                     }}
-                    className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] hover:scale-110 active:scale-95 shadow-md opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-150 cursor-pointer"
+                    className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] hover:scale-110 active:scale-95 shadow-[var(--shadow-md)] opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-fast cursor-pointer"
                     title="Close audio player"
                 >
                     <X className="w-3 h-3" />
                 </button>
             </div>
 
-            {/* mt-3 keeps the text clear of the close button that sits on the bar's bottom edge */}
-            {error && <p role="alert" className="mt-3 px-1 text-xs text-[var(--text-secondary)]">{error.replace(/\.?\s*$/, '.')} Press Play to retry.</p>}
+            {/* mt-md keeps the text clear of the close button that sits on the bar's bottom edge */}
+            {error && <p role="alert" className="mt-md px-xs text-sm text-[var(--text-secondary)]">{error.replace(/\.?\s*$/, '.')} Press Play to retry.</p>}
         </div>
     );
 };

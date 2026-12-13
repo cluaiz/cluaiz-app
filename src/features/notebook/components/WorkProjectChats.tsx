@@ -29,10 +29,10 @@ export function WorkProjectChatContent({ projectId, chatId, root, projectName, r
         if (useChatStore.getState().draftProjectId === projectId) useChatStore.setState({ draftProjectId: undefined });
     }, [projectId]);
 
-    if (historyError) return <p role="alert" className="p-4 text-sm">Could not load this chat.</p>;
-    if (isHydrated && !belongs) return <p role="status" className="p-4 text-sm">This chat is unavailable in this project.</p>;
+    if (historyError) return <p role="alert" className="p-lg text-base">Could not load this chat.</p>;
+    if (isHydrated && !belongs) return <p role="status" className="p-lg text-base">This chat is unavailable in this project.</p>;
     if (!isHydrated || activeSessionId !== chatId || (chatId === null && draftProjectId !== projectId)) {
-        return <p role="status" className="p-4 text-sm">Opening chat…</p>;
+        return <p role="status" className="p-lg text-base">Opening chat…</p>;
     }
     const addToChat = (entry: Pick<DiskEntry, 'path' | 'name' | 'isFolder'>) => {
         document.dispatchEvent(new CustomEvent('insert-chat-context', { detail: entry }));

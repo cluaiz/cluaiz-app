@@ -116,14 +116,14 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
     if (!audioBase64) return null;
 
     return (
-        <div className="flex flex-col gap-3 p-4 bg-[var(--bg-secondary)]/60 rounded-lg border border-[var(--border-color)] shadow-sm">
-            <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-color)]">
+        <div className="flex flex-col gap-md p-lg bg-[var(--bg-secondary)]/60 rounded-lg border border-[var(--border-color)] shadow-[var(--shadow-sm)]">
+            <div className="flex items-center justify-between text-sm font-semibold text-[var(--accent-color)]">
                 <div className="flex items-center gap-1.5">
                     <Volume2 className="w-4 h-4" />
                     <span>Live Audio Synthesizer Output</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-px-11 font-mono text-[var(--text-muted)]">
-                    <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                <div className="flex items-center gap-1.5 text-xs font-mono text-[var(--text-muted)]">
+                    <Activity className="w-3.5 h-3.5 text-[var(--status-success)] animate-pulse" />
                     <span>{metadata}</span>
                 </div>
             </div>
@@ -138,8 +138,8 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
             />
 
             {/* Real-time Spectrum / Waveform Canvas */}
-            <div className="flex flex-col gap-1">
-                <div className="text-px-10 uppercase font-bold tracking-wider text-[var(--text-muted)]">
+            <div className="flex flex-col gap-xs">
+                <div className="text-2xs uppercase font-bold tracking-wider text-[var(--text-muted)]">
                     Waveform Frequency Spectrum
                 </div>
                 <canvas

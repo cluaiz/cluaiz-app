@@ -113,11 +113,17 @@ Run from the App repository with the existing Node and esbuild dependencies; no 
 ```powershell
 node --experimental-strip-types --test test/chat_request.test.ts
 node --experimental-strip-types --test test/chat_retention.test.ts
-node_modules/.bin/esbuild.cmd test/sse.test.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/cluaiz-tests/sse.test.mjs
+node_modules/.bin/esbuild.cmd test/sse.test.ts --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --outfile=node_modules/.cache/cluaiz-tests/sse.test.mjs
 node node_modules/.cache/cluaiz-tests/sse.test.mjs
-node_modules/.bin/esbuild.cmd test/chat_send.test.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/cluaiz-tests/chat_send.test.mjs
+node_modules/.bin/esbuild.cmd test/chat_send.test.ts --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --outfile=node_modules/.cache/cluaiz-tests/chat_send.test.mjs
 node node_modules/.cache/cluaiz-tests/chat_send.test.mjs
 ```
+
+`--packages=external` leaves every bare package name unbundled, and `@cluaiz/ui` ships TypeScript source, so
+`--alias:@cluaiz/ui=./packages/ui/src` makes esbuild bundle it. Without the alias Node fails with
+`ERR_MODULE_NOT_FOUND` inside `packages/ui/src`. The same applies to the other tests bundled this way
+(`attachment_serializer`, `extension_chat`, `extension_chat_ui`, `extension_routes_services`, `extension_stream`,
+`tts_response`).
 
 History tests preserve successful/current attachments and exclude failed or legacy unanswered turns. Stream tests cover structured errors, one completion notification, HTTP413, premature EOF, cancellation and consumer failures. The React hook test runs the actual hook, engine adapter, SSE reader and store, with storage/network boundaries replaced for isolation. It verifies the visible error message and same-chat retry payload; it does not inspect browser layout or run a model.
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Layers, Pin, RotateCcw, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 import { SettingSection, SettingItem, SelectOption } from './SharedComponents';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { ArchivedActivity, ChatPrefs, currentChatPrefs, useChatPrefsStore } from '../../store/chat/useChatPrefsStore';
 import { planRetention } from '../../services/storage/chatRetention';
@@ -9,8 +9,8 @@ import { applyChatRetention } from '../../services/storage/chatRetentionRunner';
 import type { ChatMemorySettings } from '../../api/engine/chat-memory';
 import { useSavedChatMemory } from './useSavedChatMemory';
 import { deleteSessionBatch } from '../../store/chat/deletion';
-import { toast } from '../../components/ui/toast';
-import { Button } from '../../../packages/sdk/src/ui';
+import { toast } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import { errorMessage } from '../../api/client/errors';
 
 const PERIOD_LABELS: Record<number, string> = { 7: '7 days', 30: '30 days', 90: '3 months', 180: '6 months', 365: '1 year' };
@@ -151,7 +151,7 @@ export function ChatHistorySettings() {
     };
 
     return (
-        <div className="space-y-8 select-none">
+        <div className="space-y-2xl select-none">
             <SettingSection title="Chat History">
                 <SettingItem
                     icon={History}
@@ -230,18 +230,18 @@ export function ChatHistorySettings() {
                     disabled={memoryBusy}
                     onClick={() => void modelMemory.refresh()}
                 />
-                <div className="px-4 py-3 border-t border-border/50 bg-muted/15 space-y-2.5" data-testid="saved-kv-details">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-foreground">Saved KV Caches by Chat</span>
-                        <span className="text-px-11 text-muted-foreground">
+                <div className="px-lg py-md border-t border-border/50 bg-muted/15 space-y-2.5" data-testid="saved-kv-details">
+                    <div className="flex items-center justify-between gap-sm">
+                        <span className="text-sm font-semibold text-foreground">Saved KV Caches by Chat</span>
+                        <span className="text-xs text-muted-foreground">
                             {memory ? `${memory.sessions.length} saved record${memory.sessions.length === 1 ? '' : 's'}` : 'Unavailable'}
                         </span>
                     </div>
-                    <p className="text-px-11 text-muted-foreground leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                         Saved disk KV caches are separate from chat transcripts, durable notes, and models currently loaded in RAM/VRAM. Not every ONNX model supports disk KV caching.
                     </p>
                     {memory && memory.sessions.length > 0 ? (
-                        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1" data-testid="saved-kv-record-list">
+                        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-xs" data-testid="saved-kv-record-list">
                             {memory.sessions.map(record => {
                                 const title = sessions[record.session_id]?.title;
                                 const lastUsedDate = new Date(record.last_used * 1000).toLocaleString();
@@ -249,16 +249,16 @@ export function ChatHistorySettings() {
                                     <div
                                         key={record.session_id}
                                         data-testid={`saved-kv-row-${record.session_id}`}
-                                        className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-background/80 px-3 py-2 text-xs"
+                                        className="flex items-center justify-between gap-md rounded-lg border border-border/60 bg-background/80 px-md py-sm text-sm"
                                     >
                                         <div className="min-w-0 flex-1 space-y-0.5">
-                                            <div className="flex items-center gap-2 truncate font-medium text-foreground">
+                                            <div className="flex items-center gap-sm truncate font-medium text-foreground">
                                                 <span className="truncate">{title ? `${title} (${record.session_id})` : record.session_id}</span>
-                                                <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-px-10 font-mono text-muted-foreground">
+                                                <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 text-2xs font-mono text-muted-foreground">
                                                     {record.model}
                                                 </span>
                                             </div>
-                                            <div className="text-px-11 text-muted-foreground truncate">
+                                            <div className="text-xs text-muted-foreground truncate">
                                                 {formatBytes(record.bytes)} · {record.tokens.toLocaleString()} tokens · {record.positions.toLocaleString()} positions · Last used {lastUsedDate}
                                             </div>
                                         </div>
@@ -267,7 +267,7 @@ export function ChatHistorySettings() {
                                             data-testid={`saved-kv-delete-${record.session_id}`}
                                             disabled={memoryBusy || Boolean(memoryError)}
                                             onClick={() => deleteSingleCache(record.session_id, record.model, record.bytes)}
-                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 text-px-11 font-medium text-destructive hover:bg-destructive/20 cursor-pointer"
+                                            className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-xs text-xs font-medium text-destructive hover:bg-destructive/20 cursor-pointer"
                                         >
                                             Remove Cache
                                         </Button>
@@ -276,7 +276,7 @@ export function ChatHistorySettings() {
                             })}
                         </div>
                     ) : (
-                        <div className="text-px-11 text-muted-foreground italic" data-testid="saved-kv-empty">
+                        <div className="text-xs text-muted-foreground italic" data-testid="saved-kv-empty">
                             {memory ? 'No saved chat KV caches are stored on disk.' : 'Saved KV cache details are unavailable until status loads.'}
                         </div>
                     )}

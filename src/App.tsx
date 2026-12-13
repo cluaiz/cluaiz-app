@@ -26,16 +26,16 @@ import { ProfilePage } from './features/profile/ProfilePage';
 import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
 import { isProfileViewer, useProfileAccess } from './features/profile/ProfileAccessState';
 import { openAttachmentInWorkspace } from './features/chat/utils/workspaceAttachmentOpener';
-import { ElasticSlider } from './components/ui/cursor/ElasticSlider';
+import { ElasticSlider } from '@cluaiz/ui/choice';
 import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId, VALID_SETTINGS_TABS } from './core/router';
 import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
 import { startApprovalExpiry } from './features/chat/approvals';
-import { ToastContainer, toast } from './components/ui/toast';
+import { ToastContainer, toast } from '@cluaiz/ui/feedback';
 import { ZoomPopup } from './components/ui/ZoomControl';
 import { LaunchSplash } from './components/ui/LaunchSplash';
-import { closeTopDialog } from './components/ui/Dialog';
+import { closeTopDialog } from '@cluaiz/ui/overlay';
 
 function MainAppContent() {
     useEffect(() => { startChatHistory(); }, []);

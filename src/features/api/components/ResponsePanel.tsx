@@ -34,33 +34,33 @@ export const ResponsePanel: React.FC = () => {
 
     const getStatusStyle = (status: number) => {
         if (status >= 200 && status < 300) {
-            return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+            return 'text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/20';
         }
         if (status >= 400 && status < 500) {
-            return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+            return 'text-[var(--status-warning)] bg-[var(--status-warning)]/10 border-[var(--status-warning)]/20';
         }
         if (status >= 500) {
-            return 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+            return 'text-[var(--status-error)] bg-[var(--status-error)]/10 border-[var(--status-error)]/20';
         }
-        return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
+        return 'text-[var(--accent-color)] bg-[var(--accent-color)]/10 border-[var(--accent-color)]/20';
     };
 
     return (
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)] overflow-hidden">
             {/* Header / Metrics Bar */}
-            <div className="flex items-center justify-between px-3 py-2 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none flex-wrap gap-2">
+            <div className="flex items-center justify-between px-md py-sm bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none flex-wrap gap-sm">
                 {/* Left: Title & Subtabs */}
-                <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="flex items-center gap-sm">
+                    <div className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">
                         <Terminal className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                         <span>Response Output</span>
                     </div>
 
-                    <div className="flex items-center gap-1 ml-2 bg-[var(--bg-primary)] p-0.5 rounded-md border border-[var(--border-color)]">
+                    <div className="flex items-center gap-xs ml-sm bg-[var(--bg-primary)] p-0.5 rounded-md border border-[var(--border-color)]">
                         <button
                             type="button"
                             onClick={() => setActiveResTab('json')}
-                            className={`px-2 py-0.5 text-px-11 font-medium rounded transition-colors cursor-pointer ${
+                            className={`px-sm py-0.5 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
                                 activeResTab === 'json'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-semibold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -72,7 +72,7 @@ export const ResponsePanel: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => setActiveResTab('preview')}
-                            className={`flex items-center gap-1 px-2 py-0.5 text-px-11 font-medium rounded transition-colors cursor-pointer ${
+                            className={`flex items-center gap-xs px-sm py-0.5 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
                                 activeResTab === 'preview'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-semibold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -86,7 +86,7 @@ export const ResponsePanel: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => setActiveResTab('audio')}
-                                className={`flex items-center gap-1 px-2 py-0.5 text-px-11 font-medium rounded transition-colors cursor-pointer ${
+                                className={`flex items-center gap-xs px-sm py-0.5 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
                                     activeResTab === 'audio'
                                         ? 'bg-purple-500/20 text-purple-400 font-semibold'
                                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -100,17 +100,17 @@ export const ResponsePanel: React.FC = () => {
                 </div>
 
                 {/* Right: Metrics, Layout Controls & Actions */}
-                <div className="flex items-center gap-2 text-xs font-mono">
+                <div className="flex items-center gap-sm text-sm font-mono">
                     {/* Layout Orientation Controls (Bottom vs Right Side-by-Side) */}
                     <div 
-                        className="flex items-center gap-0.5 bg-[var(--bg-primary)] p-0.5 rounded border border-[var(--border-color)]"
+                        className="flex items-center gap-0.5 bg-[var(--bg-primary)] p-0.5 rounded-sm border border-[var(--border-color)]"
                         title="Toggle layout orientation (Right vs Bottom split)"
                     >
                         <button
                             type="button"
                             onClick={() => setLayoutOrientation('bottom')}
                             title="Bottom Split (Top Editor / Bottom Response)"
-                            className={`p-1 rounded cursor-pointer transition-colors ${
+                            className={`p-xs rounded-sm cursor-pointer transition-colors ${
                                 layoutOrientation === 'bottom'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-bold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -122,7 +122,7 @@ export const ResponsePanel: React.FC = () => {
                             type="button"
                             onClick={() => setLayoutOrientation('right')}
                             title="Right Split (Left Editor / Right Response Side-by-side)"
-                            className={`p-1 rounded cursor-pointer transition-colors ${
+                            className={`p-xs rounded-sm cursor-pointer transition-colors ${
                                 layoutOrientation === 'right'
                                     ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-bold'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -136,7 +136,7 @@ export const ResponsePanel: React.FC = () => {
                         <>
                             {/* Status Code */}
                             <span
-                                className={`px-2 py-0.5 rounded border text-px-11 font-bold ${getStatusStyle(
+                                className={`px-sm py-0.5 rounded-sm border text-xs font-bold ${getStatusStyle(
                                     responseMetrics.status
                                 )}`}
                             >
@@ -144,7 +144,7 @@ export const ResponsePanel: React.FC = () => {
                             </span>
 
                             {/* Latency / TTFT */}
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-px-11">
+                            <div className="flex items-center gap-xs px-sm py-0.5 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-xs">
                                 <Clock className="w-3 h-3 text-[var(--accent-color)]" />
                                 <span>
                                     {responseMetrics.ttft
@@ -154,7 +154,7 @@ export const ResponsePanel: React.FC = () => {
                             </div>
 
                             {/* Size */}
-                            <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-px-11">
+                            <div className="flex items-center gap-xs px-sm py-0.5 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] text-xs">
                                 <HardDrive className="w-3 h-3 text-[var(--accent-color)]" />
                                 <span>
                                     {responseMetrics.sizeBytes < 1024
@@ -169,18 +169,18 @@ export const ResponsePanel: React.FC = () => {
                     <button
                         type="button"
                         onClick={handleCopy}
-                        className="flex items-center gap-1 px-2 py-1 rounded bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        className="flex items-center gap-xs px-sm py-xs rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         title="Copy response body"
                     >
                         {copied ? (
                             <>
-                                <Check className="w-3 h-3 text-emerald-400" />
-                                <span className="text-px-10 text-emerald-400 font-sans">Copied</span>
+                                <Check className="w-3 h-3 text-[var(--status-success)]" />
+                                <span className="text-2xs text-[var(--status-success)] font-sans">Copied</span>
                             </>
                         ) : (
                             <>
                                 <Copy className="w-3 h-3" />
-                                <span className="text-px-10 font-sans">Copy</span>
+                                <span className="text-2xs font-sans">Copy</span>
                             </>
                         )}
                     </button>
@@ -190,7 +190,7 @@ export const ResponsePanel: React.FC = () => {
             {/* Body View */}
             <div className="flex-1 overflow-hidden bg-[var(--bg-primary)]">
                 {activeResTab === 'audio' && audioData ? (
-                    <div className="h-full p-3 overflow-auto custom-scrollbar">
+                    <div className="h-full p-md overflow-auto custom-scrollbar">
                         <AudioVisualizer audioBase64={audioData} autoPlay={!audioPlayedLive} />
                     </div>
                 ) : activeResTab === 'preview' ? (
@@ -198,7 +198,7 @@ export const ResponsePanel: React.FC = () => {
                 ) : (
                     // The request body's editor, read only: JSON is highlighted, folds and wraps; a stream or a
                     // non-JSON reply is shown as plain text in the same editor
-                    <div className="h-full p-3 min-h-0">
+                    <div className="h-full p-md min-h-0">
                         <CodeEditor value={responseBody} readOnly allowLanguageChange={false} language={responseLanguage(responseBody)} />
                     </div>
                 )}

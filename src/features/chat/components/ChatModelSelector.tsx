@@ -1,10 +1,10 @@
 import React from 'react';
 import { ChevronDown, Plus, Cloud } from '../../../../packages/sdk/src/icons/animated/named';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { ModelPickerList } from './ModelPickerList';
 import { formatModelName } from './chatInputHelpers';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 
 interface ChatModelSelectorProps {
@@ -41,7 +41,7 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
         <Button variant="bare"
             type="button"
             onClick={onToggleOpen}
-            className={`flex items-center gap-1 @lg/chat:gap-1.5 px-2 py-1.5 rounded-lg transition-colors text-px-11 @lg/chat:text-xs font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+            className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-lg transition-colors text-xs @lg/chat:text-sm font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
             title={currentModel.fullName}
         >
             {currentModel.isCloud
@@ -52,10 +52,10 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
         </Button>
 
         {isModelOpen && (
-            <div className={`absolute left-0 w-72 max-w-[calc(100cqw-1rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-2xl overflow-hidden z-50 flex flex-col max-h-[min(30rem,70vh)] ${modelSlot ? 'top-full mt-2' : 'bottom-full mb-2'}`}>
+            <div className={`absolute left-0 w-72 max-w-[calc(100cqw-1rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] overflow-hidden z-dropdown flex flex-col max-h-[min(30rem,70vh)] ${modelSlot ? 'top-full mt-sm' : 'bottom-full mb-sm'}`}>
                 <ModelPickerList
                     listRef={modelListRef}
-                    rowText="text-px-11 @lg/chat:text-xs"
+                    rowText="text-xs @lg/chat:text-sm"
                     disabled={chatModels.selecting}
                     local={chatModels.models.map(entry => ({ id: entry.id, label: formatModelName(entry.id).fullName, entry }))}
                     cloud={cloudModels.map(model => ({ model: model.model, id: model.id, provider: model.provider }))}
@@ -74,38 +74,38 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
                             <Button variant="bare"
                                 type="button"
                                 onClick={chatModels.retry}
-                                className="px-2 py-1 text-xs text-[var(--text-muted)] text-left"
+                                className="px-sm py-xs text-sm text-[var(--text-muted)] text-left"
                                 title={chatModels.error}
                             >
                                 Model list failed. Retry
                             </Button>
                         )}
                         {!chatModels.loading && !chatModels.error && chatModels.models.length === 0 && (
-                            <p className="px-2 py-1 text-xs text-[var(--text-muted)]">No local models installed.</p>
+                            <p className="px-sm py-xs text-sm text-[var(--text-muted)]">No local models installed.</p>
                         )}
                     </>}
                     cloudNotice={cloudModels.length === 0 && (
                         <Button variant="bare"
                             type="button"
                             onClick={() => onOpenModelsPage('cloud')}
-                            className="w-full px-2 py-1 text-xs text-left text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                            className="w-full px-sm py-xs text-sm text-left text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                         >
                             Add a provider in Toolkit → AI Models → Cloud
                         </Button>
                     )}
                 />
-                <div className="flex shrink-0 gap-1 border-t border-[var(--border-color)]/60 p-1.5">
+                <div className="flex shrink-0 gap-xs border-t border-[var(--border-color)]/60 p-1.5">
                     <Button variant="bare"
                         type="button"
                         onClick={() => onOpenModelsPage('local')}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-sm py-1.5 text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
                         <Plus className="w-3.5 h-3.5" /> Install models
                     </Button>
                     <Button variant="bare"
                         type="button"
                         onClick={() => onOpenModelsPage('cloud')}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-px-11 font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-sm py-1.5 text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
                         <Cloud className="w-3.5 h-3.5 shrink-0" /> Add provider
                     </Button>

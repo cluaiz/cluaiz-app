@@ -12,10 +12,9 @@ function card(readOnly) {
         react: hooks,
         'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'fragment' },
         'framer-motion': { motion: { div: 'motion' }, useMotionValue: () => ({ get: () => 0 }), animate: () => {} },
-        '../../hooks/useScrollReveal': { useScrollReveal: () => ({}) },
+        '@cluaiz/ui/hooks': { useScrollReveal: () => ({}) },
         '../../../packages/sdk/src/icons/animated/named': new Proxy({}, { get: (_, key) => key }),
-        '../HoldButton/HoldButton': { HoldButton: 'hold' },
-        '../HoldButton/dangerHold': { DANGER_HOLD: {} },
+        '@cluaiz/ui/button': { HoldButton: 'hold' },
         '../ui/ChatRibbon': { ChatRibbon: 'ribbon' },
     };
     const source = fs.readFileSync('src/components/layout/SwipeableChatCard.tsx', 'utf8');

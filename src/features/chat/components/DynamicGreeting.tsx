@@ -185,7 +185,7 @@ const ControlledLottie: React.FC<{ path: string; alt: string }> = ({ path, alt }
     return (
         <div
             style={{ width: 40, height: 40, minWidth: 40, minHeight: 40 }}
-            className="flex items-center justify-center cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95 flex-shrink-0"
+            className="flex items-center justify-center cursor-pointer transition-transform duration-normal hover:scale-110 active:scale-95 flex-shrink-0"
             onMouseEnter={handleMouseEnter}
             title={alt}
         >
@@ -264,13 +264,13 @@ export const DynamicGreeting: React.FC = () => {
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-center justify-center gap-2.5 mb-8 select-none"
+                className="flex items-center justify-center gap-2.5 mb-2xl select-none"
             >
                 <ControlledLottie
                     path={greetingEmojiPath}
                     alt={greetingAlt}
                 />
-                <h1 className="text-xl @lg/chat:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
+                <h1 className="text-2xl @lg/chat:text-3xl font-semibold text-[var(--text-primary)] tracking-tight">
                     {greetingText}
                 </h1>
             </motion.div>

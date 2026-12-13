@@ -1,16 +1,16 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
-import { ActionDropdown } from '../../../components/ui/dropdown/ActionDropdown';
-import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
-import { MultiLevelDropdown, type MultiLevelCategory } from '../../../components/ui/dropdown';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { ActionDropdown } from '@cluaiz/ui/select';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { type Notebook, useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { readWorkFile } from '../../../store/notebook/workFiles';
-import { toCssPx } from '../../../core/appZoom';
+import { toCssPx } from '@cluaiz/ui/utils';
 import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
 import { FolderArtwork } from './FolderArtwork';
 import { WorkItemIcon } from './WorkItemIcon';
@@ -68,7 +68,7 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
     const [at, setAt] = useState<{ x: number; y: number } | null>(null);
     const [confirm, setConfirm] = useState(false);
     const point = useRef<HTMLSpanElement>(null);
-    const item_ = 'w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 cursor-pointer whitespace-nowrap';
+    const item_ = 'w-full text-left px-md py-1.5 rounded-lg text-sm font-medium flex items-center gap-sm cursor-pointer whitespace-nowrap';
     const children = item.itemType === 'book' ? getChildren(item.id) : [];
     const files = children.filter((child) => child.itemType === 'page');
     const recentFiles = files.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
@@ -97,14 +97,14 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
         </div>
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
         <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} triggerRef={point} floating align="left" className="w-44 p-1.5">
-            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onOpen(); }}>
+            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} onClick={() => { setMenu(false); onOpen(); }}>
                 <NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open
             </Button>
-            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]`} onClick={() => { setMenu(false); onRename(); }}>
+            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} onClick={() => { setMenu(false); onRename(); }}>
                 <NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename
             </Button>
-            <div className="my-1 h-px bg-[var(--border-color)]" />
-            <Button variant="bare" type="button" className={`${item_} text-rose-400 hover:bg-rose-500/10`} onClick={() => { setMenu(false); setConfirm(true); }}>
+            <div className="my-xs h-px bg-[var(--border-color)]" />
+            <Button variant="bare" type="button" className={`${item_} text-[var(--status-error)] hover:bg-[var(--status-error)]/10`} onClick={() => { setMenu(false); setConfirm(true); }}>
                 <NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete
             </Button>
         </ActionDropdown>
@@ -128,15 +128,15 @@ export function ItemDialog({ value, onClose, onSave }: {
     const isFile = Boolean(value?.item?.file);
     const word = value?.kind === 'folder' ? 'folder' : 'page';
     return <Dialog open={value !== null} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="p-6 max-w-sm bg-[var(--bg-secondary)]">
+        <DialogContent className="p-xl max-w-sm bg-[var(--bg-secondary)]">
             <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) { onSave(title.trim(), fromPickerValue(icon)); onClose(); } }}
                 onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
-                <DialogHeader><DialogTitle className="text-sm font-bold">{value?.item ? `Rename ${word}` : `New ${word}`}</DialogTitle></DialogHeader>
-                <div className="flex items-center gap-3">
+                <DialogHeader><DialogTitle className="text-base font-bold">{value?.item ? `Rename ${word}` : `New ${word}`}</DialogTitle></DialogHeader>
+                <div className="flex items-center gap-md">
                     {!isFile && <ProjectIconPicker value={icon} onChange={setIcon} size="md" />}
                     <Input autoFocus required aria-label={`${word} name`} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={`${word[0].toUpperCase()}${word.slice(1)} name`} />
                 </div>
-                <DialogFooter className="mt-5 flex items-center justify-end gap-2">
+                <DialogFooter className="mt-5 flex items-center justify-end gap-sm">
                     <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
                     <Button type="submit" disabled={!title.trim()}>{value?.item ? 'Save' : 'Create'}</Button>
                 </DialogFooter>
@@ -179,7 +179,7 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
 }) {
     const [addOpen, setAddOpen] = useState(false);
     const addRef = useRef<HTMLButtonElement>(null);
-    const addItem = 'w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 cursor-pointer whitespace-nowrap text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]';
+    const addItem = 'w-full text-left px-md py-1.5 rounded-lg text-sm font-medium flex items-center gap-sm cursor-pointer whitespace-nowrap text-[var(--text-primary)] hover:bg-[var(--state-hover)]';
     const [query, setQuery] = useState('');
     const { view, details, sort, kinds, sizes, setView, toggleDetails, setSort, toggleFilter, clearFilters } =
         useFolderPreferences(`notebook:${folder.id}`);
@@ -217,9 +217,9 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
 
     return <div ref={containerRef} data-work-split={showDetails ? '' : undefined} className={folderBrowserLayout(showDetails)}>
         <div className="flex min-h-0 min-w-0 flex-col">
-        <div className={showDetails ? "shrink-0 pr-3" : "shrink-0"}>
+        <div className={showDetails ? "shrink-0 pr-md" : "shrink-0"}>
         {header}
-        <div className="mb-4 flex items-center gap-2">
+        <div className="mb-lg flex items-center gap-sm">
             <div className="min-w-0 flex-1 max-w-md">
                 <Input sizeVariant="sm" className="!h-8" placeholder="Search in this folder..." value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
             </div>
@@ -227,7 +227,7 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
                 toggleDetails();
                 setSelection(null);
             } : undefined} />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-sm">
                 <MultiLevelDropdown categories={categories} activeCount={active} onClearAll={clearFilters} iconOnly />
                 {/* One "+" for everything that adds: a page, a folder, or uploaded files */}
                 <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label="Add" aria-expanded={addOpen} disabled={uploading > 0} onClick={() => setAddOpen(!addOpen)}>
@@ -241,9 +241,9 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
             </div>
         </div>
         </div>
-        <div data-work-files className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3">
+        <div data-work-files className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-md">
         {shown.length === 0
-            ? <p className="py-12 text-center text-sm text-[var(--text-muted)]">{items.length ? 'Nothing here matches the search or filters.' : 'This folder is empty. Use + to write a page, make a folder or upload a document.'}</p>
+            ? <p className="py-12 text-center text-base text-[var(--text-muted)]">{items.length ? 'Nothing here matches the search or filters.' : 'This folder is empty. Use + to write a page, make a folder or upload a document.'}</p>
             : <div className={`min-w-0 ${folderLayout[view]}`}>
                 {view === 'list' && <FolderListHeader />}
                 {shown.map((item) => <Row key={item.id} item={item} view={view} selected={selection === item.id}

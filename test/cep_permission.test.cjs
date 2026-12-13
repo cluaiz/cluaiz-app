@@ -158,7 +158,7 @@ test('settings token actions reuse permission store and propagate errors rather 
     const engine=load('src/store/engine/useEngineStore.ts',{
         zustand:{create},'../../core/tauri-api':{isTauri:()=>false},'@tauri-apps/api/event':{},
         './useConnectionStore':{useConnectionStore:{}},'../../api':{usePermissionStore:{getState:()=>permission}},
-        '../../components/ui/toast':{toast:{promise:fn=>fn()}},
+        '@cluaiz/ui/feedback':{toast:{promise:fn=>fn()}},
     }).useEngineStore;
     engine.setState({initEngineSettings:async()=>{calls.push('refresh');}});
     assert.equal(await engine.getState().generateApiKey(),'created');
@@ -185,7 +185,7 @@ test('legacy authentication toggle never creates keys and preserves the existing
                 },
             },
         },
-        '../../components/ui/toast': { toast: { promise: fn => fn() } },
+        '@cluaiz/ui/feedback': { toast: { promise: fn => fn() } },
     });
     store.setState({ permissions: { api_auth: auth }, initEngineSettings: async () => {
         calls.push('refresh');

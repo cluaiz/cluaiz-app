@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { profileApi } from '../../api/engine/profile/profile.api';
 import { securityApi, type AuthConfig, type KeyStorage } from '../../api/engine/profile/security.api';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { Checkbox } from '../../components/ui/Checkbox';
-import { Input } from '../../components/ui/Input';
-import { Select } from '../../../packages/sdk/src/ui';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { Button } from '@cluaiz/ui/button';
+import { Card } from '@cluaiz/ui/display';
+import { Checkbox } from '@cluaiz/ui/choice';
+import { Input } from '@cluaiz/ui/input';
+import { Select } from '@cluaiz/ui/select';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { RateWindowFields, readRateWindows } from '../profile/ApiKeyRules';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
 import { SecurityAccessLog } from './SecurityAccessLog';
@@ -33,10 +33,10 @@ export function ApiSecuritySettings() {
             setBusy(false);
         }
     }
-    return <div className="space-y-4">
-        <Card className="space-y-4 p-5">
+    return <div className="space-y-lg">
+        <Card className="space-y-lg p-5">
             <h3 className="font-semibold">API key policy</h3>
-            {notice && <p role="status" className="break-all text-sm">{notice}</p>}
+            {notice && <p role="status" className="break-all text-base">{notice}</p>}
             {(error || settings.error) && <p role="alert">{error || settings.error}</p>}
             {config ? <form onSubmit={event => {
                 event.preventDefault();
@@ -87,28 +87,28 @@ function PolicyFields({ config, busy }: { config: AuthConfig; busy: boolean }) {
         { key: 'alert_bad_keys_per_minute', label: 'Wrong keys per minute before alert' },
         { key: 'alert_expiry_days', label: 'Days before expiry alert' },
     ] as const;
-    return <fieldset disabled={busy} className="space-y-4">
-        <div className="grid gap-3 text-sm sm:grid-cols-2">
-            {fields.map(({ key, label }) => config[key] !== undefined && <label className="space-y-1" key={key}>
+    return <fieldset disabled={busy} className="space-y-lg">
+        <div className="grid gap-md text-base sm:grid-cols-2">
+            {fields.map(({ key, label }) => config[key] !== undefined && <label className="space-y-xs" key={key}>
                 {label}<Input name={key} type="number" min={0} step={1} defaultValue={config[key]} required />
             </label>)}
-            {config.key_storage && <label className="grid gap-1">Key storage
+            {config.key_storage && <label className="grid gap-xs">Key storage
                 <Select name="key_storage" aria-label="Key storage" defaultValue={config.key_storage}
                     options={[{ value: 'plain', label: 'Plain' }, { value: 'hash', label: 'Hash' }]} />
             </label>}
-            {config.access_log && <label className="grid gap-1">Access logging
+            {config.access_log && <label className="grid gap-xs">Access logging
                 <Select name="access_log" aria-label="Access logging" defaultValue={config.access_log}
                     options={[{ value: 'off', label: 'Off' }, { value: 'denials', label: 'Denials' }, { value: 'all', label: 'All requests' }]} />
             </label>}
         </div>
-        {config.app_access !== undefined && <label className="flex items-center gap-2 text-sm">
+        {config.app_access !== undefined && <label className="flex items-center gap-sm text-base">
             <Checkbox name="app_access" checked={appAccess} onChange={event => setAppAccess(event.target.checked)} />Allow desktop App access
         </label>}
         {config.rate_limit && <>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-sm text-base">
                 <Checkbox name="enabled" checked={enabled} onChange={event => setEnabled(event.target.checked)} />Enforce default API request limits
             </label>
-            <label className="block space-y-1 text-sm">Failed sign-ins allowed per minute
+            <label className="block space-y-xs text-base">Failed sign-ins allowed per minute
                 <Input type="number" min={0} step={1} name="failed_auth_per_minute" defaultValue={config.rate_limit.failed_auth_per_minute} required />
             </label>
             <RateWindowFields initial={config.rate_limit.limits} disabled={busy} />

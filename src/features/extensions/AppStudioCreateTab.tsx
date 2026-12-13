@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
+import { Button } from '@cluaiz/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
 
 interface TemplateSpec {
     id: string;
@@ -66,10 +66,10 @@ export function App() {
   return (
     <Card>
       <CardHeader><CardTitle>${appName}</CardTitle></CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-md">
         <Input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Ask Cluaiz Engine..." />
         <Button onClick={() => void askEngine()}>Send to Engine</Button>
-        {reply && <pre className="text-xs">{reply}</pre>}
+        {reply && <pre className="text-sm">{reply}</pre>}
       </CardContent>
     </Card>
   );
@@ -98,9 +98,9 @@ export function App() {
   return (
     <Card>
       <CardHeader><CardTitle>${appName}</CardTitle></CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-md">
         <Button onClick={() => void loadTools()}>Load Engine Skills</Button>
-        <p className="text-xs">{tools.length} skills loaded</p>
+        <p className="text-sm">{tools.length} skills loaded</p>
       </CardContent>
     </Card>
   );
@@ -129,7 +129,7 @@ export function App() {
   return (
     <Card>
       <CardHeader><CardTitle>${appName}</CardTitle></CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-md">
         <Input value={note} onChange={e => setNote(e.target.value)} placeholder="Saved note..." />
         <Button onClick={() => void cluaiz.app.storage.set('note', note)}>Save Note</Button>
       </CardContent>
@@ -156,13 +156,13 @@ function CopyBlock({ label, code }: { label: string; code: string }) {
     }
     return (
         <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <div className="flex items-center justify-between text-sm text-[var(--text-muted)]">
                 <span className="font-medium">{label}</span>
-                <Button size="sm" variant="ghost" onClick={copy} className="h-7 px-2 text-xs">
-                    {copied ? <><Icons.Check className="mr-1 h-3.5 w-3.5" />Copied</> : <><Icons.Copy className="mr-1 h-3.5 w-3.5" />Copy</>}
+                <Button size="sm" variant="ghost" onClick={copy} className="h-7 px-sm text-sm">
+                    {copied ? <><Icons.Check className="mr-xs h-3.5 w-3.5" />Copied</> : <><Icons.Copy className="mr-xs h-3.5 w-3.5" />Copy</>}
                 </Button>
             </div>
-            <pre className="max-h-64 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-3 font-mono text-xs leading-relaxed">
+            <pre className="max-h-64 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
                 <code>{code}</code>
             </pre>
         </div>
@@ -197,11 +197,11 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
     }, null, 2);
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-6 p-6">
+        <div className="mx-auto w-full max-w-5xl space-y-xl p-xl">
             <div>
-                <h2 className="text-base font-semibold">1. Choose a Template</h2>
-                <p className="text-xs text-[var(--text-secondary)]">Pick a starting layout. Each template wires @cluaiz/ui and @cluaiz/sdk for you.</p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <h2 className="text-lg font-semibold">1. Choose a Template</h2>
+                <p className="text-sm text-[var(--text-secondary)]">Pick a starting layout. Each template wires @cluaiz/ui and @cluaiz/sdk for you.</p>
+                <div className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-4">
                     {TEMPLATES.map(item => {
                         const active = item.id === templateId;
                         return (
@@ -215,11 +215,11 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                                         : 'border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)]'
                                 }`}
                             >
-                                <span className="rounded-full border border-[var(--border-color)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                                <span className="rounded-full border border-[var(--border-color)] px-sm py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
                                     {item.badge}
                                 </span>
-                                <span className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</span>
-                                <span className="text-xs text-[var(--text-secondary)]">{item.summary}</span>
+                                <span className="text-base font-semibold text-[var(--text-primary)]">{item.name}</span>
+                                <span className="text-sm text-[var(--text-secondary)]">{item.summary}</span>
                             </Button>
                         );
                     })}
@@ -229,20 +229,20 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
             <div className="grid gap-5 lg:grid-cols-2">
                 <Card>
                     <CardHeader><CardTitle>2. Configure App & Permissions</CardTitle></CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-lg">
                         <div className="space-y-1.5">
-                            <label className="text-xs font-medium text-[var(--text-secondary)]">App Name</label>
+                            <label className="text-sm font-medium text-[var(--text-secondary)]">App Name</label>
                             <Input value={appName} onChange={e => setAppName(e.target.value)} placeholder="My Cluaiz App" />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-xs font-medium text-[var(--text-secondary)]">Extension ID (reverse-domain)</label>
+                            <label className="text-sm font-medium text-[var(--text-secondary)]">Extension ID (reverse-domain)</label>
                             <Input value={appId} onChange={e => setAppId(e.target.value)} placeholder="author.my-app" />
                         </div>
-                        <div className="space-y-2">
-                            <p className="text-xs font-medium text-[var(--text-secondary)]">Permissions (Capabilities)</p>
+                        <div className="space-y-sm">
+                            <p className="text-sm font-medium text-[var(--text-secondary)]">Permissions (Capabilities)</p>
                             <div className="space-y-1.5">
                                 {CAPABILITY_OPTIONS.map(cap => (
-                                    <label key={cap.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border-color)] p-2.5 text-xs hover:bg-[var(--bg-tertiary)]">
+                                    <label key={cap.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border-color)] p-2.5 text-sm hover:bg-[var(--state-hover)]">
                                         <input
                                             type="checkbox"
                                             checked={caps.includes(cap.id)}
@@ -265,7 +265,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                         <CardTitle>3. Scaffold & Starter Code</CardTitle>
                         <Button size="sm" variant="outline" onClick={onGoToLaunch}>Go to Build & Launch →</Button>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-lg">
                         <CopyBlock label="Run in terminal to create & preview" code={cliCommand} />
                         <CopyBlock label="manifest (required capabilities)" code={manifestPreview} />
                         <CopyBlock label={`Starter src/App.tsx (${template.name})`} code={template.starterCode(appName || 'My Cluaiz App')} />

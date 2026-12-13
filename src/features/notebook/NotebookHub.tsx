@@ -1,10 +1,10 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import * as NotebookIcons from './icons';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
-import { ActionDropdown } from '../../components/ui/dropdown/ActionDropdown';
-import { Tooltip } from '../../components/ui/tooltip';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { ActionDropdown } from '@cluaiz/ui/select';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import {
     useNotebookStore,
     Notebook,
@@ -21,7 +21,7 @@ import { NotebookIcon } from './components/NotebookIcon';
 import { WorkspaceDialogs } from './components/WorkspaceParts';
 import { AddProjectMenu } from './disk/AddProjectMenu';
 import { errorText } from './disk/diskApi';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { loadWorkProjects, rememberWorkProject, updateWorkProject } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
@@ -179,9 +179,9 @@ export const NotebookHub: React.FC = () => {
             {/* 💎 Reusable Header (Identical structure to LibraryHub) */}
             {/* Only the project list has this bar; inside a project its own page header is enough */}
             {!currentFolderId && !activePageId && (
-            <header className="flex-none h-14 bg-[var(--bg-primary)]/85 backdrop-blur-xl border-b border-[var(--border-color)] px-4 sm:px-6 flex items-center justify-between gap-4 z-40 sticky top-0">
+            <header className="flex-none h-14 bg-[var(--bg-primary)]/85 backdrop-blur-xl border-b border-[var(--border-color)] px-lg sm:px-xl flex items-center justify-between gap-lg z-40 sticky top-0">
                 {/* Left: Back button + Title / Breadcrumbs */}
-                <div className="flex items-center gap-3 min-w-0 shrink-0">
+                <div className="flex items-center gap-md min-w-0 shrink-0">
                     <span className={currentFolderId || activePageId ? "md:hidden" : "hidden"}><Tooltip title="Go Back" position="bottom">
                         <Button
                             variant="ghost"
@@ -196,7 +196,7 @@ export const NotebookHub: React.FC = () => {
                     <div className={`h-4 w-[1px] bg-[var(--border-color)] shrink-0 hidden ${currentFolderId || activePageId ? "sm:block md:hidden" : ""}`} />
 
                     {/* Breadcrumbs Navigation */}
-                    <nav className="flex items-center gap-1.5 min-w-0 text-sm font-semibold overflow-hidden">
+                    <nav className="flex items-center gap-1.5 min-w-0 text-base font-semibold overflow-hidden">
                         <Button variant="bare"
                             onClick={() => {
                                 setCurrentFolderId(null);
@@ -217,7 +217,7 @@ export const NotebookHub: React.FC = () => {
 
                         {/* How many projects the cards show right now, small at the bottom right of the title */}
                         {!currentFolderId && !activePageId && (
-                            <span className="-ml-0.5 hidden sm:inline self-end text-px-10 font-medium tabular-nums text-[var(--text-muted)]">
+                            <span className="-ml-0.5 hidden sm:inline self-end text-2xs font-medium tabular-nums text-[var(--text-muted)]">
                                 {rootItems.length}
                             </span>
                         )}
@@ -238,13 +238,13 @@ export const NotebookHub: React.FC = () => {
                                             }
                                         }}
                                         className={cn(
-                                            'truncate max-w-[120px] sm:max-w-[180px] transition-colors cursor-pointer flex items-center gap-1',
+                                            'truncate max-w-[120px] sm:max-w-[180px] transition-colors cursor-pointer flex items-center gap-xs',
                                             isLast
                                                 ? 'text-[var(--text-primary)] font-bold'
                                                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                                         )}
                                     >
-                                        <span className="text-xs"><NotebookIcon icon={crumb.icon} /></span>
+                                        <span className="text-sm"><NotebookIcon icon={crumb.icon} /></span>
                                         <span className="truncate">{crumb.title}</span>
                                     </Button>
                                 </React.Fragment>
@@ -254,7 +254,7 @@ export const NotebookHub: React.FC = () => {
                 </div>
 
                 {/* Center / Right: Search Bar + Controls */}
-                <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+                <div className="flex min-w-0 flex-1 items-center justify-end gap-sm">
                     {/* Search Bar (Only shown on Shelf or Book Contents) */}
                     {!activePageId && (
                         <div className="min-w-0 flex-1 max-w-[18rem]">
@@ -307,13 +307,13 @@ export const NotebookHub: React.FC = () => {
                                             setIsSortDropdownOpen(false);
                                         }}
                                         className={cn(
-                                            'w-full text-left px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between transition-colors cursor-pointer',
+                                            'w-full text-left px-md py-sm rounded-lg text-sm font-medium flex items-center justify-between transition-colors cursor-pointer',
                                             sortOption === opt
                                                 ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] font-semibold'
-                                                : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                                : 'text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                                         )}
                                     >
-                                        <span className="flex items-center gap-2 whitespace-nowrap">{React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' })}{sortLabels[opt]}</span>
+                                        <span className="flex items-center gap-sm whitespace-nowrap">{React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' })}{sortLabels[opt]}</span>
                                         {sortOption === opt && <NotebookIcons.Check size="sm" />}
                                     </Button>
                                 ))}
@@ -347,29 +347,29 @@ export const NotebookHub: React.FC = () => {
                     // 2. INSIDE BOOK WORKSPACE VIEW
                     <BookWorkspace key={currentBook.id} book={currentBook} route={route} />
                 ) : currentFolderId && !loading && !loadError ? (
-                    <div role="status" className="space-y-3 p-4 text-sm">
+                    <div role="status" className="space-y-md p-lg text-base">
                         <p>This project is no longer in Work.</p>
                         <Button size="sm" onClick={() => openWorkRoute({ viewId: workspaceId })}>Back to projects</Button>
                     </div>
                 ) : (
                     // 3. ROOT SHELF VIEW (Notion-Style Shelf Hub)
-                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full pb-28">
+                    <div className="flex-1 overflow-y-auto p-lg sm:p-xl max-w-7xl mx-auto w-full pb-28">
 
                         {/* Items Presentation (Grid vs List) */}
                         {loading ? <p role="status">Loading projects…</p> : loadError ? (
-                            <div role="alert" className="space-y-3 text-sm">
+                            <div role="alert" className="space-y-md text-base">
                                 <p>{loadError}</p>
                                 <Button size="sm" onClick={() => void reload()}>Try again</Button>
                             </div>
                         ) : rootItems.length === 0 && !isCreatingInline ? (
-                            <div className="text-center py-20 px-4 rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
-                                <div className="w-14 h-14 rounded-xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-4 text-[var(--text-muted)]">
+                            <div className="text-center py-20 px-lg rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
+                                <div className="w-14 h-14 rounded-xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-lg text-[var(--text-muted)]">
                                     <NotebookIcons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
-                                <h3 className="text-base font-bold text-[var(--text-primary)] mb-1">
+                                <h3 className="text-lg font-bold text-[var(--text-primary)] mb-xs">
                                     {searchQuery ? 'No matching projects' : modeLabel ? `No ${modeLabel} projects yet` : 'No projects here yet'}
                                 </h3>
-                                <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto mb-5 leading-relaxed">
+                                <p className="text-sm text-[var(--text-muted)] max-w-sm mx-auto mb-5 leading-relaxed">
                                     {searchQuery
                                         ? `No projects match "${searchQuery}". Try a different keyword.`
                                         : modeLabel ? 'Create a project here, or add this mode to an existing project.' : 'Create a project or link an existing folder.'}
@@ -384,7 +384,7 @@ export const NotebookHub: React.FC = () => {
                                 </Button>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-4">
+                            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-lg">
                                 {isCreatingInline && (
                                     <NotebookCard
                                         initialEditing={true}

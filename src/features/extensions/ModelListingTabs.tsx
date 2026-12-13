@@ -1,6 +1,6 @@
 import React from 'react';
-import { Button } from '../../components/ui/Button';
-import { Tabs } from '../../components/ui/Tabs';
+import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
 import type { ModelListing } from './modelCatalogueStore';
 import { Boxes, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
 
@@ -10,7 +10,7 @@ export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.C
     <Button variant="bare"
       type="button"
       onClick={onClick}
-      className={`flex-1 py-1.5 px-2 rounded-lg text-px-11 font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+      className={`flex-1 py-1.5 px-sm rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
         active
           ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-2xs'
           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]/50 border border-transparent'
@@ -27,7 +27,7 @@ export function ListingTabs({ value, onChange, browse, installed, installedLabel
   value: ModelListing; onChange: (value: ModelListing) => void; browse: number; installed: number; installedLabel?: string;
 }) {
   return (
-    <Tabs<ModelListing> variant="underline" className="px-2" value={value} onChange={onChange}
+    <Tabs<ModelListing> variant="underline" className="px-sm" value={value} onChange={onChange}
       items={[{ id: 'browse', label: 'Browse', icon: Sparkles, count: browse }, { id: 'installed', label: installedLabel, icon: Boxes, count: installed }]} />
   );
 }

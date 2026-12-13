@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SettingSection } from './SharedComponents';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { Input } from '../../components/ui/Input';
-import { TextArea } from '../../../packages/sdk/src/ui';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { TextArea } from '@cluaiz/ui/input';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
-import { toast } from '../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { FACT_MAX_CHARS, projectAgentApi, type ProjectFact, type ProjectIndex, type ProjectItem } from '../../api/engine/fs/projectAgent';
 
-const muted = 'text-xs text-[var(--text-secondary)]';
+const muted = 'text-sm text-[var(--text-secondary)]';
 
 /** A name, a description and its text on demand. */
 function ItemRow({ item, kind, label }: { item: ProjectItem | { name: string; path: string }; kind?: string; label?: string }) {
@@ -21,14 +21,14 @@ function ItemRow({ item, kind, label }: { item: ProjectItem | { name: string; pa
     };
     const description = 'description' in item ? item.description : undefined;
     const trigger = 'trigger' in item ? item.trigger : undefined;
-    return <div className="p-4 space-y-2 border-b border-[var(--border-color)] last:border-b-0">
-        <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs text-[var(--text-primary)]">{label ?? item.name}</span>
+    return <div className="p-lg space-y-sm border-b border-[var(--border-color)] last:border-b-0">
+        <div className="flex flex-wrap items-center gap-sm">
+            <span className="font-mono text-sm text-[var(--text-primary)]">{label ?? item.name}</span>
             {trigger && <Badge variant="outline">{trigger}</Badge>}
             <Button size="sm" variant="ghost" className="ml-auto" onClick={() => void toggle()}>{text === null ? 'Show' : 'Hide'}</Button>
         </div>
         {description && <p className={muted}>{description}</p>}
-        {text !== null && <div className="rounded-lg border border-[var(--border-color)] p-3 text-sm"><MarkdownRenderer content={text} /></div>}
+        {text !== null && <div className="rounded-lg border border-[var(--border-color)] p-md text-base"><MarkdownRenderer content={text} /></div>}
     </div>;
 }
 
@@ -65,26 +65,26 @@ function Facts({ facts, onChanged }: { facts: ProjectFact[]; onChanged: () => vo
     };
 
     return <SettingSection title="Project Memory Facts">
-        {live.length === 0 && <p className={`p-4 ${muted}`}>No facts yet. Facts are files in the project's .agents/memory folder that every chat in this project reads.</p>}
-        {live.map(item => <div key={item.path} className="p-4 space-y-1 border-b border-[var(--border-color)]">
-            <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs text-[var(--text-primary)]">{item.name}</span>
+        {live.length === 0 && <p className={`p-lg ${muted}`}>No facts yet. Facts are files in the project's .agents/memory folder that every chat in this project reads.</p>}
+        {live.map(item => <div key={item.path} className="p-lg space-y-xs border-b border-[var(--border-color)]">
+            <div className="flex flex-wrap items-center gap-sm">
+                <span className="font-mono text-sm text-[var(--text-primary)]">{item.name}</span>
                 {item.status && <Badge variant="outline">{item.status}</Badge>}
-                <span className="ml-auto flex gap-1">
+                <span className="ml-auto flex gap-xs">
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setName(item.name); setFact(item.text); setReplaces(item.name); }}>Edit</Button>
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => setForgetting(item.name)}>Forget</Button>
                 </span>
             </div>
-            <p className="text-sm text-[var(--text-secondary)] whitespace-pre-wrap">{item.text}</p>
+            <p className="text-base text-[var(--text-secondary)] whitespace-pre-wrap">{item.text}</p>
         </div>)}
-        <div className="p-4 space-y-2">
-            <p className="text-xs font-semibold text-[var(--text-primary)]">{replaces ? `Change ${replaces}` : 'Remember a fact'}</p>
+        <div className="p-lg space-y-sm">
+            <p className="text-sm font-semibold text-[var(--text-primary)]">{replaces ? `Change ${replaces}` : 'Remember a fact'}</p>
             <Input placeholder="Short name, e.g. deploy-port" value={name} disabled={Boolean(replaces) || busy} onChange={event => setName(event.target.value)} />
             <TextArea variant="bare" value={fact} maxLength={FACT_MAX_CHARS} disabled={busy} onChange={event => setFact(event.target.value)} rows={3}
                 placeholder="The fact, in one or two sentences"
-                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-2 text-sm text-[var(--text-primary)]" />
+                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-sm text-base text-[var(--text-primary)]" />
             {similar.length > 0 && <p className={muted}>Facts that may be about the same thing: {similar.join(', ')}. Edit one of them to replace it.</p>}
-            <div className="flex gap-2">
+            <div className="flex gap-sm">
                 <Button size="sm" disabled={busy || !name.trim() || !fact.trim()} onClick={() => void save()}>Save fact</Button>
                 {replaces && <Button size="sm" variant="ghost" onClick={() => { setName(''); setFact(''); setReplaces(null); }}>Cancel</Button>}
             </div>
@@ -112,9 +112,9 @@ export function ProjectMemorySettings() {
         return () => controller.abort();
     }, [load]);
 
-    if (error) return <p role="alert" className="text-sm text-red-400">{error}</p>;
+    if (error) return <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>;
     if (!index || !facts) return <p role="status" className={muted}>Reading the project…</p>;
-    return <div className="space-y-8">
+    return <div className="space-y-2xl">
         <p className={muted}>Project folder: <span className="font-mono break-all">{index.root}</span></p>
         {index.instructions.length > 0 && <SettingSection title="Instructions">
             {index.instructions.map(item => <ItemRow key={item.path} item={{ name: item.label, path: item.path }} label={`${item.label} · ${item.chars} characters`} />)}

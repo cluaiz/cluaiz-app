@@ -25,7 +25,6 @@ export type ComponentId =
     | 'backlight'
     | 'tooltip'
     | 'toast'
-    | 'alertbanner'
     | 'animatedicons'
     | 'binarypreview'
     | 'card';

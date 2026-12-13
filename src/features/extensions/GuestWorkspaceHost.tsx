@@ -58,6 +58,6 @@ export function GuestWorkspaceHost({ document: source, grants, services, stateSt
         return () => { active = false; closeSurface?.(); session.dispose(); };
     }, [source, grants, services, stateStorage, floating, onClosed, onError]);
     return <div className="relative flex-1 min-h-0 h-full" ref={container} aria-label="Extension workspace">
-        {error && <div role="alert" className="p-4 text-[var(--text-primary)]">Extension stopped: {error}</div>}
+        {error && <div role="alert" className="p-lg text-[var(--text-primary)]">Extension stopped: {error}</div>}
     </div>;
 }

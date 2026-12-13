@@ -84,7 +84,7 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
         '../../store/chat/useSpeechHighlightStore': { useSpeechHighlightStore: { getState: () => highlight } },
         // The word painter marks DOM text ranges; there is no DOM here.
         './speechHighlight': { useSpeechHighlightPainter() {}, scrollToSpeechHighlight: () => false },
-        './toast': { toast: { error: message => errors.push(message) } },
+        '@cluaiz/ui/feedback': { toast: { error: message => errors.push(message) } },
         './AudioControlSettingsModal': { getStoredTtsSettings: () => settings, saveStoredTtsSettings() {} },
     }, { Audio: AudioBoundary, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, URL: {
         createObjectURL: () => `blob:part-${calls.length}`, revokeObjectURL: url => revoked.push(url),

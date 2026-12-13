@@ -17,7 +17,7 @@
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform var(--motion-normal) var(--ease-standard), box-shadow var(--motion-normal) var(--ease-standard), border-color var(--motion-normal) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
   user-select: none;
 }
 
@@ -76,7 +76,7 @@
   white-space: nowrap;
   font-weight: 700;
   letter-spacing: 0.025em;
-  transition: all 0.15s ease;
+  transition: all var(--motion-fast) var(--ease-standard);
   outline: none;
   user-select: none;
   cursor: pointer;
@@ -90,7 +90,7 @@
 }
 
 .ui-btn:active:not(:disabled) {
-  transform: scale(0.98);
+  scale: var(--press-scale);
 }
 
 .ui-btn:focus-visible {
@@ -236,7 +236,7 @@
   background-color: transparent;
   border: none;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 
 .ui-icon-btn:hover {
@@ -252,42 +252,47 @@
 /* ==========================================================================
    3. INPUT & FORM CONTROLS SUITE
    ========================================================================== */
+/* The field border follows the foundation (FOUNDATION.md section 5, motion-border): always 1px, only the colour
+   changes, over --motion-fast. Pointer: strong. Focus: accent. Error: --border-error. Disabled: subtle. No ring
+   and no second line, so the field does not look 2px or move. */
 .ui-input {
   display: flex;
   height: var(--control-h);
   width: 100%;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  border-style: var(--border-style, solid);
+  border: var(--border-w-1) var(--border-style, solid) var(--border-color);
   background-color: var(--bg-secondary);
   color: var(--text-primary);
-  padding: 0.25rem 0.75rem;
-  font-size: 0.875rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-base);
+  transition: border-color var(--motion-fast) var(--ease-standard);
 }
 
 .ui-input::placeholder {
   color: var(--text-muted);
 }
 
-.ui-input:focus-visible {
+.ui-input:hover {
+  border-color: var(--border-strong);
+}
+
+.ui-input:focus-visible,
+.ui-input:focus-within {
   outline: none;
   border-color: var(--accent-color);
-  box-shadow: 0 0 0 1px var(--accent-color);
 }
 
 .ui-input:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--opacity-disabled);
+  border-color: var(--border-subtle);
 }
 
-.ui-input-error {
-  border-color: #ef4444 !important;
-}
-
-.ui-input-error:focus-visible {
-  box-shadow: 0 0 0 1px #ef4444 !important;
+.ui-input-error,
+.ui-input-error:hover,
+.ui-input-error:focus-visible,
+.ui-input[aria-invalid='true'] {
+  border-color: var(--border-error);
 }
 
 /* ==========================================================================
@@ -359,7 +364,7 @@
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--motion-normal) var(--ease-standard);
 }
 
 .ui-tag:hover {
@@ -385,12 +390,14 @@
   overflow: hidden;
 }
 
+/* The dialog backdrop (FOUNDATION.md section 9, layer-scrim). It stays on --z-dropdown (50), the layer it had
+   before the z names; moving dialogs to --z-modal is open in the Pending table. */
 .ui-modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
-  z-index: 50;
+  background-color: var(--scrim);
+  backdrop-filter: blur(var(--blur-backdrop));
+  z-index: var(--z-dropdown);
 }
 
 .ui-modal-header {
@@ -437,7 +444,7 @@
   gap: 0.5rem;
   font-size: 0.75rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 
 .ui-dropdown-item:hover {
@@ -538,7 +545,7 @@
   background-color: transparent;
   color: var(--text-muted);
   border: none !important;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 
 .ui-tab-inactive:hover {
@@ -572,7 +579,7 @@
   position: relative;
   color: var(--text-secondary);
   border: none !important;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 
 .ui-tree-item-inactive:hover {

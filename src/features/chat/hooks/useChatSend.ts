@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import type { Dispatch, SetStateAction } from 'react';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';

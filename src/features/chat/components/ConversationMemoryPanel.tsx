@@ -1,11 +1,11 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Cpu, Download, History, RefreshCw, Search, ShieldAlert, X } from '../../../../packages/sdk/src/icons/animated/named';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
-import { Badge } from '../../../components/ui/Badge';
-import { AlertBanner } from '../../../components/ui/AlertBanner';
-import { CustomDropdown, FLOATING_MENU_ATTR } from '../../../components/ui/dropdown/CustomDropdown';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { Badge } from '@cluaiz/ui/display';
+import { useToastWhen } from '@cluaiz/ui/feedback';
+import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import type { ConversationSearchScope } from '../../../api/engine/chat';
 import { useConversationMemory } from '../hooks/useConversationMemory';
 
@@ -22,6 +22,8 @@ type TabKey = 'search' | 'map' | 'events' | 'grants';
 /** Inspects Engine conversation memory (`sessions.*`): search, source item, chat map, event log, tool grants, and export. */
 export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = false, onOpenContextDiagnostics }: Props) {
   const conv = useConversationMemory({ open, chatId, privateChat });
+  useToastWhen(conv.error);
+  useToastWhen(conv.searchError, 'error', { title: 'Search failed' });
   const [tab, setTab] = useState<TabKey>('search');
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<ConversationSearchScope>('chat');
@@ -107,13 +109,13 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
     <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
       <div ref={surface} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={keyDown}>
         <DialogContent className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)]">
-          <DialogHeader className="!mb-0 !flex-row shrink-0 items-center justify-between gap-2 border-b border-[var(--border-color)] !px-4 !py-3 !text-left">
+          <DialogHeader className="!mb-0 !flex-row shrink-0 items-center justify-between gap-sm border-b border-[var(--border-color)] !px-lg !py-md !text-left">
             <DialogTitle>
-              <span id={titleId} className="flex items-center gap-2">
+              <span id={titleId} className="flex items-center gap-sm">
                 <History size={18} /> Conversation Memory
               </span>
             </DialogTitle>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-xs">
               {onOpenContextDiagnostics && (
                 <Button
                   type="button"
@@ -123,7 +125,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                   title="Context & Indexer Diagnostics"
                   onClick={onOpenContextDiagnostics}
                 >
-                  <Cpu size={14} className="mr-1" /> Context
+                  <Cpu size={14} className="mr-xs" /> Context
                 </Button>
               )}
               <Button
@@ -143,22 +145,14 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 space-y-4 overflow-y-auto p-4 text-sm">
+          <div className="min-h-0 space-y-lg overflow-y-auto p-lg text-base">
             {privateChat ? (
-              <AlertBanner
-                variant="info"
-                title="Private chat"
-                message="Engine conversation memory, event logs, and exports are disabled in private chats."
-              />
+              <p className="text-sm text-[var(--text-secondary)]"><strong className="font-semibold text-[var(--text-primary)]">Private chat.</strong> Engine conversation memory, event logs, and exports are disabled in private chats.</p>
             ) : !chatId ? (
-              <AlertBanner
-                variant="info"
-                title="No active saved chat"
-                message="Send a message in a saved chat to inspect its Engine conversation map, search history, tool permissions, or export."
-              />
+              <p className="text-sm text-[var(--text-secondary)]"><strong className="font-semibold text-[var(--text-primary)]">No active saved chat.</strong> Send a message in a saved chat to inspect its Engine conversation map, search history, tool permissions, or export.</p>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                <div className="flex flex-wrap items-center justify-between gap-sm text-sm text-[var(--text-secondary)]">
                   <span>Chat ID: <code className="font-mono text-[var(--text-primary)]">{chatId}</code></span>
                   <span>
                     {conv.index
@@ -167,18 +161,13 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                   </span>
                 </div>
 
-                {conv.error && (
-                  <div role="alert">
-                    <AlertBanner variant="error" message={conv.error} />
-                  </div>
-                )}
                 {conv.message && (
-                  <p role="status" className="text-xs text-[var(--accent-color)]">
+                  <p role="status" className="text-sm text-[var(--accent-color)]">
                     {conv.message}
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-color)] pb-2" role="tablist" aria-label="Conversation memory sections">
+                <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-color)] pb-sm" role="tablist" aria-label="Conversation memory sections">
                   {([
                     ['search', 'Search & Source'],
                     ['map', 'Chat Map'],
@@ -200,9 +189,9 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                 </div>
 
                 {tab === 'search' && (
-                  <div className="space-y-3" data-testid="conv-tab-search">
+                  <div className="space-y-md" data-testid="conv-tab-search">
                     <form
-                      className="space-y-2 rounded-lg border border-[var(--border-color)] p-3"
+                      className="space-y-sm rounded-lg border border-[var(--border-color)] p-md"
                       onSubmit={event => {
                         event.preventDefault();
                         if (!query.trim()) return;
@@ -214,10 +203,10 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         });
                       }}
                     >
-                      <label className="block text-xs font-semibold" htmlFor={titleId + '-search'}>
+                      <label className="block text-sm font-semibold" htmlFor={titleId + '-search'}>
                         Search Engine conversation recall
                       </label>
-                      <div className="flex gap-2">
+                      <div className="flex gap-sm">
                         <Input
                           id={titleId + '-search'}
                           aria-label="Conversation search query"
@@ -227,11 +216,11 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           sizeVariant="sm"
                         />
                         <Button type="submit" size="sm" disabled={conv.searching || !query.trim()}>
-                          <Search size={14} className="mr-1" />
+                          <Search size={14} className="mr-xs" />
                           {conv.searching ? 'Searching…' : 'Search'}
                         </Button>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-sm pt-xs">
                         <div role="group" aria-label="Conversation search scope">
                           <CustomDropdown
                             floating
@@ -258,65 +247,60 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           />
                         </div>
                       </div>
-                      <p className="text-px-11 text-[var(--text-muted)]">
+                      <p className="text-xs text-[var(--text-muted)]">
                         References like <code>m:0</code> are Engine message positions in this chat, not local UI message IDs. Engine hits show BM25 scores; extra keyword matches show local scores. Neither is a confidence percentage.
                       </p>
                     </form>
 
-                    {conv.searchError && (
-                      <div role="alert">
-                        <AlertBanner variant="error" message={conv.searchError} />
-                      </div>
-                    )}
 
                     {conv.activeItem && (
-                      <div className="space-y-2 rounded-lg border border-[var(--accent-color)]/50 bg-[var(--bg-secondary)] p-3" data-testid="conv-active-item">
-                        <div className="flex items-center justify-between gap-2">
+                      <div className="space-y-sm rounded-lg border border-[var(--accent-color)]/50 bg-[var(--bg-secondary)] p-md" data-testid="conv-active-item">
+                        <div className="flex items-center justify-between gap-sm">
                           <div className="flex items-center gap-1.5">
                             <Badge variant="secondary">{conv.activeItem.ref}</Badge>
                             <Badge variant="outline">{conv.activeItem.card.role}</Badge>
                             {conv.activeItem.card.tokens !== undefined && (
-                              <span className="text-xs text-[var(--text-muted)]">{conv.activeItem.card.tokens} tokens</span>
+                              <span className="text-sm text-[var(--text-muted)]">{conv.activeItem.card.tokens} tokens</span>
                             )}
                           </div>
                           <Button type="button" size="sm" variant="ghost" onClick={conv.clearActiveItem}>
                             Close source
                           </Button>
                         </div>
-                        <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded border border-[var(--border-color)] bg-[var(--bg-primary)] p-2.5 text-xs">
+                        <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-sm border border-[var(--border-color)] bg-[var(--bg-primary)] p-2.5 text-sm">
                           {conv.activeItem.text}
                         </pre>
                       </div>
                     )}
 
                     {conv.searchResult ? (
-                      <div className="space-y-2" data-testid="conv-search-results">
+                      <div className="space-y-sm" data-testid="conv-search-results">
                         {conv.searchResult.scope !== 'chat' ? (
-                          <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3">
-                            <p className="mb-1 text-xs font-semibold">
+                          <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md">
+                            <p className="mb-xs text-sm font-semibold">
                               Cross-chat recall ({conv.searchResult.scope})
                             </p>
-                            <pre className="whitespace-pre-wrap break-words text-xs text-[var(--text-secondary)]">
+                            <pre className="whitespace-pre-wrap break-words text-sm text-[var(--text-secondary)]">
                               {conv.searchResult.text || 'No matching messages found across chats.'}
                             </pre>
                           </div>
                         ) : conv.searchResult.results.length === 0 ? (
-                          <p role="status" className="text-xs text-[var(--text-secondary)]">
+                          <p role="status" className="text-sm text-[var(--text-secondary)]">
                             No messages in this chat matched "{conv.searchResult.query}".
                           </p>
                         ) : (
-                          <ul className="space-y-2" aria-label="Conversation search hits">
+                          <ul className="space-y-sm" aria-label="Conversation search hits">
                             {conv.searchResult.results.map(hit => (
                               <li
                                 key={hit.ref}
                                 data-testid={`conv-search-hit-${hit.ref}`}
-                                className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-3 space-y-1.5"
+                                className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-1.5"
                               >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center justify-between gap-sm">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <Badge variant="secondary">{hit.ref}</Badge>
                                     <Badge variant="outline">{hit.card.role}</Badge>
-                                    <span className="text-xs text-[var(--text-muted)]">
+                                    <span className="text-sm text-[var(--text-muted)]">
                                       {hit.scoreKind === 'keyword' ? 'Local keyword score' : 'BM25 score'}: {hit.score.toFixed(2)}
                                     </span>
                                   </div>
@@ -331,18 +315,18 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                                   </Button>
                                 </div>
                                 {hit.card.keywords?.length ? (
-                                  <p className="text-xs font-medium text-[var(--text-primary)]">
+                                  <p className="text-sm font-medium text-[var(--text-primary)]">
                                     Keywords: {hit.card.keywords.join(', ')}
                                   </p>
                                 ) : null}
                                 {hit.card.enrichment?.title && (
-                                  <p className="text-xs font-semibold">{hit.card.enrichment.title}</p>
+                                  <p className="text-sm font-semibold">{hit.card.enrichment.title}</p>
                                 )}
                                 {hit.card.enrichment?.summary && (
-                                  <p className="text-xs text-[var(--text-secondary)]">{hit.card.enrichment.summary}</p>
+                                  <p className="text-sm text-[var(--text-secondary)]">{hit.card.enrichment.summary}</p>
                                 )}
                                 {hit.why.length > 0 && (
-                                  <p className="text-px-11 text-[var(--text-muted)]">
+                                  <p className="text-xs text-[var(--text-muted)]">
                                     Matched: {hit.why.join(', ')}
                                   </p>
                                 )}
@@ -352,15 +336,15 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         )}
                       </div>
                     ) : conv.index && conv.index.cards.length > 0 ? (
-                      <div className="space-y-2" data-testid="conv-recent-cards">
-                        <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      <div className="space-y-sm" data-testid="conv-recent-cards">
+                        <h4 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                           Indexed Messages ({conv.index.cards.length})
                         </h4>
-                        <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                        <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-xs">
                           {conv.index.cards.map(card => {
                             const ref = `m:${card.pos}`;
                             return (
-                              <li key={ref} className="flex items-center justify-between gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-xs">
+                              <li key={ref} className="flex items-center justify-between gap-sm rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-sm">
                                 <div className="min-w-0 flex-1 truncate">
                                   <span className="font-mono font-semibold">{ref}</span> · <span className="capitalize">{card.role}</span>
                                   {card.tokens !== undefined ? ` · ${card.tokens} tok` : ''}
@@ -386,30 +370,30 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                 )}
 
                 {tab === 'map' && (
-                  <div className="space-y-4" data-testid="conv-tab-map">
+                  <div className="space-y-lg" data-testid="conv-tab-map">
                     {conv.loading ? (
                       <p role="status">Reading conversation index…</p>
                     ) : !conv.index ? (
-                      <p className="text-xs text-[var(--text-secondary)]">Conversation index is unavailable.</p>
+                      <p className="text-sm text-[var(--text-secondary)]">Conversation index is unavailable.</p>
                     ) : (
                       <>
-                        <div className="space-y-2">
-                          <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                        <div className="space-y-sm">
+                          <h4 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                             Tasks ({conv.index.tasks.length})
                           </h4>
                           {conv.index.tasks.length === 0 ? (
-                            <p className="text-xs text-[var(--text-secondary)]">No indexed tasks yet.</p>
+                            <p className="text-sm text-[var(--text-secondary)]">No indexed tasks yet.</p>
                           ) : (
-                            <ul className="space-y-2">
+                            <ul className="space-y-sm">
                               {conv.index.tasks.map(task => (
-                                <li key={task.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-xs space-y-1">
+                                <li key={task.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <Badge variant="secondary">{task.stage}</Badge>
                                     <Badge variant="outline">m:{task.from_pos}–m:{task.to_pos}</Badge>
                                     <span className="font-semibold">{task.title}</span>
                                   </div>
                                   {task.checkpoint && <p className="text-[var(--text-secondary)]">Checkpoint: {task.checkpoint}</p>}
-                                  <p className="text-px-11 text-[var(--text-muted)]">
+                                  <p className="text-xs text-[var(--text-muted)]">
                                     Source: {task.source}
                                     {task.files.length ? ` · Files: ${task.files.join(', ')}` : ''}
                                     {task.tools.length ? ` · Tools: ${task.tools.join(', ')}` : ''}
@@ -420,16 +404,16 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           )}
                         </div>
 
-                        <div className="space-y-2">
-                          <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                        <div className="space-y-sm">
+                          <h4 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                             Episodes ({conv.index.episodes.length})
                           </h4>
                           {conv.index.episodes.length === 0 ? (
-                            <p className="text-xs text-[var(--text-secondary)]">No episodes grouped yet.</p>
+                            <p className="text-sm text-[var(--text-secondary)]">No episodes grouped yet.</p>
                           ) : (
-                            <ul className="space-y-2">
+                            <ul className="space-y-sm">
                               {conv.index.episodes.map(ep => (
-                                <li key={ep.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-xs space-y-1">
+                                <li key={ep.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <Badge variant="secondary">{ep.id}</Badge>
                                     <Badge variant="outline">m:{ep.first_pos}–m:{ep.last_pos} ({ep.messages} msgs)</Badge>
@@ -437,7 +421,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                                   </div>
                                   {ep.summary?.summary && <p className="text-[var(--text-secondary)]">{ep.summary.summary}</p>}
                                   {ep.keywords.length > 0 && (
-                                    <p className="text-px-11 text-[var(--text-muted)]">Keywords: {ep.keywords.join(', ')}</p>
+                                    <p className="text-xs text-[var(--text-muted)]">Keywords: {ep.keywords.join(', ')}</p>
                                   )}
                                 </li>
                               ))}
@@ -445,18 +429,18 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           )}
                         </div>
 
-                        <div className="space-y-2">
-                          <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                        <div className="space-y-sm">
+                          <h4 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                             Message Cards ({conv.index.cards.length}) · Graph ({conv.index.graph.nodes?.length ?? 0} nodes, {conv.index.graph.edges?.length ?? 0} edges)
                           </h4>
                           {conv.index.cards.length === 0 ? (
-                            <p className="text-xs text-[var(--text-secondary)]">No message cards indexed yet.</p>
+                            <p className="text-sm text-[var(--text-secondary)]">No message cards indexed yet.</p>
                           ) : (
-                            <ul className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                            <ul className="space-y-1.5 max-h-56 overflow-y-auto pr-xs">
                               {conv.index.cards.map(card => {
                                 const ref = `m:${card.pos}`;
                                 return (
-                                  <li key={ref} className="flex items-center justify-between gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-xs">
+                                  <li key={ref} className="flex items-center justify-between gap-sm rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-sm">
                                     <div className="min-w-0 flex-1 truncate">
                                       <span className="font-mono font-semibold">{ref}</span> · <span className="capitalize">{card.role}</span>
                                       {card.tokens !== undefined ? ` · ${card.tokens} tok` : ''}
@@ -486,8 +470,8 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                 )}
 
                 {tab === 'events' && (
-                  <div className="space-y-3" data-testid="conv-tab-events">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                  <div className="space-y-md" data-testid="conv-tab-events">
+                    <div className="flex flex-wrap items-center justify-between gap-sm text-sm text-[var(--text-secondary)]">
                       <span>
                         Showing {conv.events.length} of {conv.eventsTotal} events
                         {conv.skippedLines > 0 ? ` (${conv.skippedLines} corrupted lines skipped)` : ''}
@@ -499,23 +483,23 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                       )}
                     </div>
                     {conv.events.length === 0 ? (
-                      <p className="text-xs text-[var(--text-secondary)]">No events recorded in the Engine log for this chat.</p>
+                      <p className="text-sm text-[var(--text-secondary)]">No events recorded in the Engine log for this chat.</p>
                     ) : (
-                      <ul className="space-y-1.5 max-h-72 overflow-y-auto pr-1" aria-label="Conversation event log">
+                      <ul className="space-y-1.5 max-h-72 overflow-y-auto pr-xs" aria-label="Conversation event log">
                         {conv.events.map(ev => (
                           <li
                             key={ev.seq}
                             data-testid={`conv-event-${ev.seq}`}
-                            className="rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-xs"
+                            className="rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-sm"
                           >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-sm">
                               <div className="flex items-center gap-1.5">
                                 <Badge variant="outline">#{ev.seq}</Badge>
                                 <Badge variant="secondary">{ev.kind}</Badge>
                                 {typeof ev.role === 'string' && <span className="text-[var(--text-secondary)]">{ev.role}</span>}
-                                {typeof ev.tool === 'string' && <code className="font-mono text-px-11">{ev.tool}</code>}
+                                {typeof ev.tool === 'string' && <code className="font-mono text-xs">{ev.tool}</code>}
                               </div>
-                              {ev.ts && <span className="text-px-11 text-[var(--text-muted)]">{new Date(ev.ts).toLocaleTimeString()}</span>}
+                              {ev.ts && <span className="text-xs text-[var(--text-muted)]">{new Date(ev.ts).toLocaleTimeString()}</span>}
                             </div>
                           </li>
                         ))}
@@ -525,10 +509,10 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                 )}
 
                 {tab === 'grants' && (
-                  <div className="space-y-4" data-testid="conv-tab-grants">
-                    <div className="space-y-2 rounded-lg border border-[var(--border-color)] p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="flex items-center gap-1.5 text-xs font-semibold">
+                  <div className="space-y-lg" data-testid="conv-tab-grants">
+                    <div className="space-y-sm rounded-lg border border-[var(--border-color)] p-md">
+                      <div className="flex items-center justify-between gap-sm">
+                        <h4 className="flex items-center gap-1.5 text-sm font-semibold">
                           <ShieldAlert size={14} /> Remembered Tool Approvals ({conv.grants.length})
                         </h4>
                         {conv.grants.length > 0 && !confirmRevokeAll && (
@@ -537,11 +521,11 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           </Button>
                         )}
                       </div>
-                      <p className="text-xs text-[var(--text-secondary)]">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Tools granted temporary "remember in this chat" approval (`sessions.grants`). Revoking forces the Engine to ask again before running the tool.
                       </p>
                       {confirmRevokeAll && (
-                        <div className="flex items-center justify-between gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 text-xs">
+                        <div className="flex items-center justify-between gap-sm rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-sm">
                           <span>Revoke all remembered tool approvals for this chat?</span>
                           <div className="flex gap-1.5">
                             <Button
@@ -562,18 +546,18 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         </div>
                       )}
                       {conv.grants.length === 0 ? (
-                        <p className="text-xs text-[var(--text-muted)] italic">No active remembered tool approvals for this chat.</p>
+                        <p className="text-sm text-[var(--text-muted)] italic">No active remembered tool approvals for this chat.</p>
                       ) : (
                         <ul className="space-y-1.5" aria-label="Remembered tool approvals">
                           {conv.grants.map(grant => (
                             <li
                               key={grant.tool}
                               data-testid={`conv-grant-${grant.tool}`}
-                              className="flex items-center justify-between gap-2 rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-2 text-xs"
+                              className="flex items-center justify-between gap-sm rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-sm"
                             >
                               <div>
                                 <code className="font-mono font-semibold">{grant.tool}</code>
-                                <span className="ml-2 text-[var(--text-muted)]">{grant.minutes_left} min remaining</span>
+                                <span className="ml-sm text-[var(--text-muted)]">{grant.minutes_left} min remaining</span>
                               </div>
                               <Button
                                 type="button"
@@ -590,9 +574,9 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                       )}
                     </div>
 
-                    <div className="space-y-2 rounded-lg border border-[var(--border-color)] p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="flex items-center gap-1.5 text-xs font-semibold">
+                    <div className="space-y-sm rounded-lg border border-[var(--border-color)] p-md">
+                      <div className="flex items-center justify-between gap-sm">
+                        <h4 className="flex items-center gap-1.5 text-sm font-semibold">
                           <Download size={14} /> Export Engine Conversation Log
                         </h4>
                         <Button
@@ -606,11 +590,11 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           {conv.pending ? 'Exporting…' : 'Export JSON'}
                         </Button>
                       </div>
-                      <p className="text-xs text-[var(--text-secondary)]">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Exports the Engine's verified <code>cluaiz-session-export</code> (v1) event log and indexed cards for this chat. External attachment blobs, model weights, saved disk KV caches, and global notes are not included.
                       </p>
                       {conv.lastExport && (
-                        <div className="rounded border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 text-xs" data-testid="conv-export-summary">
+                        <div className="rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-sm" data-testid="conv-export-summary">
                           Exported <code>{conv.lastExport.format}</code> v{conv.lastExport.version} for <code>{conv.lastExport.session_id}</code>: {conv.lastExport.events.length} events and {conv.lastExport.cards.length} cards.
                         </div>
                       )}

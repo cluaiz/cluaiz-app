@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { canManageOrganization, isEngineOwner, profileApi, type ProfileOrganization } from '../../api/engine/profile/profile.api';
 import { systemApi } from '../../api/engine/system/system.api';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { CustomDropdown } from '../../components/ui/dropdown/CustomDropdown';
+import { Badge } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { Card } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { useViewport } from '../../core/viewport';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
@@ -18,7 +18,7 @@ import { ProfileCompanySignIn, ProfileKeys, ProfileUsers } from './ProfileAccoun
 import { ProfileOrganizationSettings } from './ProfileOrganizationSettings';
 import { addProfileNotification, ProfileNotificationButton, ProfileNotifications, useSecurityAlerts, type ProfileAction } from './ProfileNotifications';
 import { useProfileAccess } from './ProfileAccessState';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { profileError, useProfileQuery } from './useProfileQuery';
 
 async function readAuthSupport(signal: AbortSignal) {
@@ -82,23 +82,23 @@ function Profile({ onNewChat, engine }: { onNewChat: (orgId: string) => void; en
 
     return (
         <div className="h-full min-h-0 overflow-y-auto bg-[var(--bg-primary)] text-[var(--text-primary)]">
-            <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-8 sm:py-8">
-                <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-[var(--border-color)] pb-5">
-                    <div className="flex min-w-0 items-center gap-3">
+            <div className="mx-auto max-w-5xl space-y-5 px-lg py-5 sm:px-2xl sm:py-2xl">
+                <header className="flex flex-wrap items-end justify-between gap-x-2xl gap-y-lg border-b border-[var(--border-color)] pb-5">
+                    <div className="flex min-w-0 items-center gap-md">
                         <div className="grid size-11 shrink-0 place-items-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--accent-color)]">
                             <Icons.CircleUserRound size={23} />
                         </div>
                         <div className="min-w-0">
-                            <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
+                            <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
                             {typeof health.data?.chat_queued === 'number' &&
-                                <p className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">
+                                <p className="mt-xs text-sm tabular-nums text-[var(--text-secondary)]">
                                     {health.data.chat_queued} chat requests queued
                                 </p>}
                         </div>
                     </div>
                     {data && data.orgs.length > 0 && (
                         <div className="w-full max-w-full sm:w-60" role="group" aria-label="Active organization">
-                            <p className="mb-1 text-xs text-[var(--text-secondary)]">Active organization</p>
+                            <p className="mb-xs text-sm text-[var(--text-secondary)]">Active organization</p>
                             <CustomDropdown options={data.orgs.filter(org => !organizations.find(item => item.id === org.id)?.deleting_after)
                                 .map(org => ({ value: org.id, label: organizationLabel(org) }))}
                                 value={active?.id} placeholder="Choose organization" disabled={busy} floating
@@ -119,36 +119,36 @@ function Profile({ onNewChat, engine }: { onNewChat: (orgId: string) => void; en
                         onOpen={() => useProfileSection.getState().select('notifications')} />}
                 </header>
                 {showTabs && <ProfileNavigation />}
-                {actionError && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-3 text-sm">{actionError}</p>}
-                {notice && <p role="status" className="text-sm text-[var(--accent-color)]">{notice}</p>}
+                {actionError && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-md text-base">{actionError}</p>}
+                {notice && <p role="status" className="text-base text-[var(--accent-color)]">{notice}</p>}
                 {error || directory.error ? (
-                    <Card className="space-y-3 p-5">
+                    <Card className="space-y-md p-5">
                         <p role="alert">Could not load your profile. {error || directory.error}</p>
                         <Button variant="outline" onClick={refresh}>Retry</Button>
                     </Card>
-                ) : !data || !directory.data ? <p role="status" className="text-sm text-[var(--text-secondary)]">Loading profile…</p> : (
+                ) : !data || !directory.data ? <p role="status" className="text-base text-[var(--text-secondary)]">Loading profile…</p> : (
                     <>
                         {section === 'account' && (
                             <><Card>
-                                <div className="border-b border-[var(--border-color)] px-4 py-3 sm:px-5">
-                                    <h2 className="text-base font-semibold">Account</h2>
+                                <div className="border-b border-[var(--border-color)] px-lg py-md sm:px-5">
+                                    <h2 className="text-lg font-semibold">Account</h2>
                                 </div>
                                 <dl className="grid min-w-0 grid-cols-1 divide-y divide-[var(--border-color)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                                    <div className="min-w-0 space-y-1 px-4 py-3 sm:px-5">
-                                        <dt className="text-xs text-[var(--text-secondary)]">Name</dt>
-                                        <dd className="break-words text-sm font-semibold" dir="auto">{data.user.name || '—'}</dd>
+                                    <div className="min-w-0 space-y-xs px-lg py-md sm:px-5">
+                                        <dt className="text-sm text-[var(--text-secondary)]">Name</dt>
+                                        <dd className="break-words text-base font-semibold" dir="auto">{data.user.name || '—'}</dd>
                                     </div>
-                                    <div className="min-w-0 space-y-1 px-4 py-3 sm:px-5">
-                                        <dt className="text-xs text-[var(--text-secondary)]">User ID</dt>
-                                        <dd className="break-all font-mono text-sm">{data.user.id}</dd>
+                                    <div className="min-w-0 space-y-xs px-lg py-md sm:px-5">
+                                        <dt className="text-sm text-[var(--text-secondary)]">User ID</dt>
+                                        <dd className="break-all font-mono text-base">{data.user.id}</dd>
                                     </div>
-                                    <div className="min-w-0 space-y-1 px-4 py-3 sm:px-5">
-                                        <dt className="text-xs text-[var(--text-secondary)]">Organization role</dt>
+                                    <div className="min-w-0 space-y-xs px-lg py-md sm:px-5">
+                                        <dt className="text-sm text-[var(--text-secondary)]">Organization role</dt>
                                         <dd>{active?.role ? <Badge variant="outline" className="capitalize">{active.role}</Badge> : '—'}</dd>
                                     </div>
                                 </dl>
                             </Card>
-                            <div className="flex flex-wrap gap-2" aria-label="Profile actions" role="group">
+                            <div className="flex flex-wrap gap-sm" aria-label="Profile actions" role="group">
                                 {active?.role !== 'viewer' && <Button variant="outline" onClick={() => useProfileSection.getState().select('organizations')}>
                                     <Icons.Building2 size={16} /> Manage organizations
                                 </Button>}
@@ -206,19 +206,19 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
     const [deleting, setDeleting] = useState<ProfileOrganization>();
 
     return (
-        <section className="space-y-4" aria-label="Organizations">
+        <section className="space-y-lg" aria-label="Organizations">
             <div>
-                <h2 className="text-xl font-bold">Organizations</h2>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">New chats use the active organization.</p>
+                <h2 className="text-2xl font-bold">Organizations</h2>
+                <p className="mt-xs text-base text-[var(--text-secondary)]">New chats use the active organization.</p>
             </div>
             <Card className="divide-y divide-[var(--border-color)]">
                 {organizations.map(org => (
-                    <div key={org.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-                        <div className="flex min-w-0 items-center gap-3">
+                    <div key={org.id} className="flex flex-wrap items-center justify-between gap-sm px-5 py-lg">
+                        <div className="flex min-w-0 items-center gap-md">
                             {org.personal ? <Icons.CircleUserRound size={19} /> : <Icons.Building2 size={19} />}
-                            <span dir="auto" className="min-w-0 break-words text-sm font-medium">{organizationLabel(org)}</span>
+                            <span dir="auto" className="min-w-0 break-words text-base font-medium">{organizationLabel(org)}</span>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-sm">
                             <Badge variant="outline" className="capitalize">{org.role}</Badge>
                             {org.id === activeId && <Badge>Active</Badge>}
                             {org.deleting_after && <Badge variant="outline">Deletion scheduled</Badge>}
@@ -228,10 +228,10 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
                     </div>
                 ))}
             </Card>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-lg lg:grid-cols-2">
                 {!readOnly && <Card className="p-5">
                     <h3 className="font-semibold">Create an organization</h3>
-                    <form className="mt-3 flex flex-wrap gap-2" onSubmit={event => {
+                    <form className="mt-md flex flex-wrap gap-sm" onSubmit={event => {
                         event.preventDefault();
                         if (!newName.trim() || busy) return;
                         run(async () => {
@@ -247,7 +247,7 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
                 {!readOnly && active && !active.personal && canManageOrganization(active.role) && (
                     <Card className="p-5">
                         <h3 className="font-semibold">Rename active organization</h3>
-                        <form className="mt-3 flex flex-wrap gap-2" onSubmit={event => {
+                        <form className="mt-md flex flex-wrap gap-sm" onSubmit={event => {
                             event.preventDefault();
                             if (!name.trim() || name.trim() === active.name || busy) return;
                             run(async () => {

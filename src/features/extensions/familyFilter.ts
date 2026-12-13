@@ -1,6 +1,6 @@
 import type { PublicModel } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
-import type { MultiLevelCategory } from '../../components/ui/dropdown';
+import type { MultiLevelCategory } from '@cluaiz/ui/select';
 import { isModelInstalled } from './catalogueView';
 import { KIND_LABELS } from './cloudModelView';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';

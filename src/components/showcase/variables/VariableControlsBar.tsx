@@ -1,8 +1,8 @@
-import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
-import { CustomDropdown } from '../../ui/dropdown/CustomDropdown';
-import { Input } from '../../ui/Input';
-import { ToggleSwitch } from '../../ui/ToggleSwitch';
-import { Button } from '../../ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { CustomDropdown } from '@cluaiz/ui/select';
+import { Input } from '@cluaiz/ui/input';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { Button } from '@cluaiz/ui/button';
 import type { VariableControl, VariableValues } from './variableSchema';
 
 interface VariableControlsBarProps {
@@ -21,19 +21,19 @@ export function VariableControlsBar({ controls, values, onChange, onReset }: Var
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+            <CardHeader className="flex flex-row items-center justify-between pb-md">
+                <CardTitle className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Customize Variables
                 </CardTitle>
                 <Button size="sm" variant="ghost" onClick={onReset}>Reset</Button>
             </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <CardContent className="grid gap-lg sm:grid-cols-2 lg:grid-cols-4">
                 {controls.map(ctrl => {
                     const current = values[ctrl.key] ?? ctrl.defaultValue;
                     if (ctrl.kind === 'select') {
                         return (
                             <div key={ctrl.key} className="space-y-1.5">
-                                <span className="block text-px-11 font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
+                                <span className="block text-xs font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
                                 <CustomDropdown
                                     value={String(current)}
                                     options={ctrl.options.map(opt => ({ value: opt, label: opt }))}
@@ -45,7 +45,7 @@ export function VariableControlsBar({ controls, values, onChange, onReset }: Var
                     if (ctrl.kind === 'text') {
                         return (
                             <div key={ctrl.key} className="space-y-1.5">
-                                <span className="block text-px-11 font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
+                                <span className="block text-xs font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
                                 <Input
                                     sizeVariant="sm"
                                     value={String(current)}
@@ -56,8 +56,8 @@ export function VariableControlsBar({ controls, values, onChange, onReset }: Var
                         );
                     }
                     return (
-                        <div key={ctrl.key} className="flex items-center justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 self-end">
-                            <span className="text-xs font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
+                        <div key={ctrl.key} className="flex items-center justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm self-end">
+                            <span className="text-sm font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
                             <ToggleSwitch
                                 size="sm"
                                 active={Boolean(current)}

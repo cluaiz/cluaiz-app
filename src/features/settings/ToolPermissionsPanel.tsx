@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { KeyRound, Loader2, ShieldCheck } from '../../../packages/sdk/src/icons/animated/named';
-import { AccordionGroup } from '../../components/ui/Accordion';
-import { ToggleSwitch } from '../../components/ui/ToggleSwitch';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
-import { toast } from '../../components/ui/toast';
+import { AccordionGroup } from '@cluaiz/ui/display';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { Input } from '@cluaiz/ui/input';
+import { Button } from '@cluaiz/ui/button';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import {
     getToolSettings, setToolPermission, setToolUserSetting,
@@ -94,7 +94,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
 
     if (failure) {
         return (
-            <div className="flex items-center justify-between gap-3 p-3 text-px-11 text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between gap-md p-md text-xs text-[var(--text-secondary)]">
                 <span>Permissions could not be read: {failure}</span>
                 <Button type="button" variant="secondary" size="sm" onClick={load}>Try again</Button>
             </div>
@@ -102,7 +102,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
     }
     if (!permissions) {
         return (
-            <div className="flex items-center gap-2 p-3 text-px-11 text-[var(--text-muted)]">
+            <div className="flex items-center gap-sm p-md text-xs text-[var(--text-muted)]">
                 <Loader2 size={13} className="animate-spin text-[var(--accent-color)]" /> Reading permissions...
             </div>
         );
@@ -112,15 +112,15 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
     const set = userSettings.filter(s => s.set).length;
     const permissionRows = <>
                 {permissions.length === 0 ? (
-                    <p className="px-2 py-1.5 text-px-11 text-[var(--text-muted)]">This tool asks for no permissions.</p>
+                    <p className="px-sm py-1.5 text-xs text-[var(--text-muted)]">This tool asks for no permissions.</p>
                 ) : permissions.map(permission => (
-                    <div key={permission.kind} className="flex items-start justify-between gap-3 px-2 py-1.5">
+                    <div key={permission.kind} className="flex items-start justify-between gap-md px-sm py-1.5">
                         <div className="min-w-0 space-y-0.5">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-semibold text-[var(--text-primary)]">{permission.title}</span>
+                                <span className="text-sm font-semibold text-[var(--text-primary)]">{permission.title}</span>
                                 {!part && <span className="text-px-9 font-mono text-[var(--text-muted)]">{permission.kind}</span>}
                                 {permission.sensitive && (
-                                    <span className="text-px-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/30">
+                                    <span className="text-px-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/30">
                                         sensitive
                                     </span>
                                 )}
@@ -130,9 +130,9 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                                     </span>
                                 )}
                             </div>
-                            <p className="text-px-11 text-[var(--text-secondary)] leading-relaxed">{permission.info}</p>
+                            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{permission.info}</p>
                             {Object.keys(permission.options).length > 0 && (
-                                <p className="text-px-10 font-mono text-[var(--text-muted)] break-words">{optionsText(permission.options)}</p>
+                                <p className="text-2xs font-mono text-[var(--text-muted)] break-words">{optionsText(permission.options)}</p>
                             )}
                         </div>
                         <ToggleSwitch
@@ -146,7 +146,7 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                     </div>
                 ))}
                 {permissions.length > 0 && !part && (
-                    <p className="px-2 pt-1 text-px-10 text-[var(--text-muted)] leading-relaxed">
+                    <p className="px-sm pt-xs text-2xs text-[var(--text-muted)] leading-relaxed">
                         {kind === 'plugin'
                             ? 'A refused permission is blocked by the Engine itself.'
                             : 'This tool runs as a normal program: while a permission is refused, the Engine asks you before each call.'}
@@ -158,20 +158,20 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                         const busy = pending === `setting:${setting.name}`;
                         const draft = drafts[setting.name] ?? '';
                         return (
-                            <div key={setting.name} className="px-2 py-1.5 space-y-1">
+                            <div key={setting.name} className="px-sm py-1.5 space-y-xs">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-xs font-mono font-semibold text-[var(--text-primary)]">{setting.name}</span>
+                                    <span className="text-sm font-mono font-semibold text-[var(--text-primary)]">{setting.name}</span>
                                     <span className="text-px-9 font-mono text-[var(--text-muted)]">{setting.required ? 'required' : 'optional'}</span>
-                                    <span className={`text-px-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+                                    <span className={`text-px-9 font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm border ${
                                         setting.set
                                             ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border-[var(--accent-color)]/30'
-                                            : 'bg-white/[0.04] text-[var(--text-muted)] border-[var(--border-color)]/50'
+                                            : 'bg-[var(--text-primary)]/[0.04] text-[var(--text-muted)] border-[var(--border-color)]/50'
                                     }`}>
                                         {setting.in_system ? 'from system environment' : setting.set ? 'saved' : 'not set'}
                                     </span>
                                 </div>
-                                {setting.info && <p className="text-px-11 text-[var(--text-secondary)] leading-relaxed">{setting.info}</p>}
-                                <div className="flex items-center gap-2">
+                                {setting.info && <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{setting.info}</p>}
+                                <div className="flex items-center gap-sm">
                                     <div className="flex-1">
                                         <Input
                                             type="password"
@@ -194,16 +194,16 @@ export function ToolPermissionsPanel({ kind, name, onChange, part }: {
                                     )}
                                 </div>
                                 {setting.in_system && (
-                                    <p className="text-px-10 text-[var(--text-muted)]">The system environment variable comes first; a saved value is used only without it.</p>
+                                    <p className="text-2xs text-[var(--text-muted)]">The system environment variable comes first; a saved value is used only without it.</p>
                                 )}
                             </div>
                         );
                     })}
     </>;
-    if (part === 'permissions') return <div className="space-y-1">{permissionRows}</div>;
-    if (part === 'settings') return <div className="space-y-1">{settingRows}</div>;
+    if (part === 'permissions') return <div className="space-y-xs">{permissionRows}</div>;
+    if (part === 'settings') return <div className="space-y-xs">{settingRows}</div>;
     return (
-        <div className="space-y-2">
+        <div className="space-y-sm">
             <AccordionGroup
                 icon={<ShieldCheck size={13} className="text-[var(--accent-color)]" />}
                 title="Permissions"

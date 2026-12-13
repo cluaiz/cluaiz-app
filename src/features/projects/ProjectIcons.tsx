@@ -2,7 +2,7 @@ import { iconByName } from '../../../packages/sdk/src/icons/iconByName';
 import { AnimatedEmoji } from '../../../packages/sdk/src/ui/pickers/AnimatedEmoji';
 import { IconEmojiPickerButton, type PickerButtonSize } from '../../../packages/sdk/src/ui/pickers/PickerButtons';
 import type { IconEmojiChoice } from '../../../packages/sdk/src/ui/pickers/IconEmojiPicker';
-import { toCssPx } from '../../core/appZoom';
+import { toCssPx } from '@cluaiz/ui/utils';
 
 /** A project icon is either an icon name ("Folder") or an emoji stored as "emoji:🚀". */
 const EMOJI_PREFIX = 'emoji:';

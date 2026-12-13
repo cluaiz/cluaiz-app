@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { callCep } from '../../api/client/cep';
 import { isEngineOwner } from '../../api/engine/profile/profile.api';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Select } from '../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { Card } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Select } from '@cluaiz/ui/select';
 import { isProfileViewer, useProfileAccess } from '../profile/ProfileAccessState';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
 
@@ -49,12 +49,12 @@ function SectionEditor({ section }: { section: Section }) {
         const value = readField(data, path);
         return typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string' ? [{ path, label, value }] : [];
     }) : [];
-    return <Card className="space-y-4 p-5">
+    return <Card className="space-y-lg p-5">
         <h3 className="font-semibold">{definition.title}</h3>
         {(status.error || error) && <p role="alert">{status.error || error}</p>}
         {status.notice && <p role="status">{status.notice}</p>}
         {!data && !error && <p role="status">Loading settings…</p>}
-        {fields.length > 0 && <form key={revision} className="space-y-4" onSubmit={async event => {
+        {fields.length > 0 && <form key={revision} className="space-y-lg" onSubmit={async event => {
             event.preventDefault();
             if (status.busy) return;
             const values = new FormData(event.currentTarget);
@@ -78,8 +78,8 @@ function SectionEditor({ section }: { section: Section }) {
                 setStatus({ error: profileError(reason) });
             }
         }}>
-            <fieldset disabled={status.busy} className="grid gap-3 sm:grid-cols-2">
-                {fields.map(({ path, label, value }) => <label key={path} className="grid gap-1 text-sm">
+            <fieldset disabled={status.busy} className="grid gap-md sm:grid-cols-2">
+                {fields.map(({ path, label, value }) => <label key={path} className="grid gap-xs text-base">
                     {label}
                     {typeof value === 'boolean' ? <Select name={path} aria-label={label} defaultValue={String(value)}
                         options={[{ value: 'true', label: 'On' }, { value: 'false', label: 'Off' }]} /> : <Input name={path} type={typeof value === 'number' ? 'number' : 'text'} min={0}

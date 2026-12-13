@@ -8,7 +8,7 @@ reduce motion, and borders and contrast.
 | File | What it holds |
 |---|---|
 | `ThemeSettings.tsx` | The page. It only reads and writes the theme store; it applies nothing itself. |
-| `ThemePreviewCard.tsx` | One theme card: a small App window drawn in that theme's colours, with its accent dots. |
+| `ThemePreviewCard` (`@cluaiz/ui/theme`, `packages/ui/src/theme/ThemePreviewCard.tsx`) | One theme card: a small App window drawn in that theme's colours, with its accent dots. It lives in the UI package so the showcase Colors page shows the same card. |
 | `themeControls.tsx` | The page's building blocks: `ThemeRow`, `Switch`, `Segmented`, `OptionTile`, `ValueBadge` and others. Settings > Notifications uses them too. |
 
 ## Where each setting takes effect
@@ -20,7 +20,7 @@ The page only changes `useThemeStore` (`src/store/ui/useThemeStore.ts`, saved in
 |---|---|---|
 | Theme, accent, glow, borders and contrast | `src/core/ThemeProvider.tsx` | CSS variables on `<html>` |
 | Font | `ThemeProvider` + `src/config/fonts.ts` | `--font-family`; only the chosen font is downloaded at start |
-| Text size | `ThemeProvider` + `src/styles/tokens.css` | `--text-scale` (size / 14); every Tailwind text size and every `text-px-N` size is multiplied by it. Chat uses `--chat-bubble-font-size` (14.5px x scale) |
+| Text size | `ThemeProvider` + `packages/ui/src/theme/tokens.css` | `--text-scale` (size / 14); every Tailwind text size and every `text-px-N` size is multiplied by it. Chat uses `--chat-bubble-font-size` (14.5px x scale) |
 | Density | `ThemeProvider` | `<html>` font size: 100% or 93.75% |
 | Code blocks | `ThemeProvider` + `src/config/codeThemes.ts` | One `<style id="cluaiz-code-theme">` with the highlight.js style, plus `--code-bg` / `--code-fg` for the block body (`MarkdownCodeBlock`) |
 | Reduce motion | `ThemeProvider` + `src/styles/base.css` | `.reduce-motion` class and framer-motion `MotionConfig` |
@@ -29,7 +29,7 @@ The page only changes `useThemeStore` (`src/store/ui/useThemeStore.ts`, saved in
 | Panel shadow | `src/core/panelStyle.ts` | None, Outside (default) or Inside, for Floating and Islands; soft `--panel-shadow` per light / dark theme; Inside is drawn by an `::after` overlay so content backgrounds cannot cover it |
 | Night light | `src/components/layout/AppShell.tsx` | Warm multiply layer above every popup (light themes only, optional 19:00-07:00) |
 | Body shade, Sidebar shade | `src/core/panelStyle.ts` (AppShell, SettingsOverlay) | `--bg-primary` on the body, `--bg-secondary` on the whole shell (title bar included); stored -30..30, shown 0..100, 0.2% black or white per step; Flat and Floating |
-| Popup shadow | `ThemeProvider` | `--popup-shadow`: strong on dark themes, soft on light ones |
+| Shadows | `ThemeProvider` | `--shadow-sm`, `-md`, `-lg`, `-overlay` from `SHADOW_VALUES` (`packages/ui/src/theme/shadows.ts`): made from the text colour on light themes, black plus a lighter face on dark ones |
 | Zoom | `src/core/appZoom.ts` | WebView zoom, 50% to 150% |
 
 ## Decisions
@@ -38,7 +38,7 @@ The page only changes `useThemeStore` (`src/store/ui/useThemeStore.ts`, saved in
   when both do not fit (ThemeRow, and SettingItem for the other tabs); the theme cards keep two columns with
   smaller accent dots; Panel style is drawn Flat on phones while the chosen style is kept.
 - **One list per thing.** Fonts live only in `config/fonts.ts`, code colour sets only in `config/codeThemes.ts`,
-  themes, the offered order and each theme's accents only in `config/themes.ts`. Before, the font list existed
+  themes, the offered order and each theme's accents only in `packages/ui/src/theme/themes.ts` (`@cluaiz/ui/theme`). Before, the font list existed
   twice (picker and loader) and could drift.
 - **Each theme keeps its own accent** (`themeAccents` in the store). Picking a theme brings its accent back and also
   sets `darkAccent` / `lightAccent`, which the code editor and other older readers still use.

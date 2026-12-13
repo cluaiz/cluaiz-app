@@ -20,15 +20,9 @@ import { defaultExtensions } from "./novel-extensions";
 import { slashCommand, suggestionItems } from "./novel-slash-command";
 import * as NotebookIcons from '../icons';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "../../../components/ui/Dialog";
-import { Input } from "../../../components/ui/Input";
-import { Button } from "../../../components/ui/Button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@cluaiz/ui/overlay';
+import { Input } from '@cluaiz/ui/input';
+import { Button } from '@cluaiz/ui/button';
 import EmojiPicker, { Theme } from "emoji-picker-react";
 import { useThemeStore } from "../../../store/ui/useThemeStore";
 import { AiFillYoutube } from "react-icons/ai";
@@ -91,15 +85,15 @@ function BubbleMenuContent({
   if (!editor) return null;
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-xs">
       {showColorSelector ? (
-        <div className="flex flex-col gap-2  pt-0">
-          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-1 mb-1">
-            <div className="flex gap-1">
+        <div className="flex flex-col gap-sm  pt-0">
+          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-xs mb-xs">
+            <div className="flex gap-xs">
               <Button variant="bare"
                 onClick={() => setColorType("text")}
                 className={cn(
-                  "px-2 py-0.5 text-px-10 font-bold rounded-md transition-all",
+                  "px-sm py-0.5 text-2xs font-bold rounded-md transition-all",
                   colorType === "text"
                     ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
                     : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
@@ -110,7 +104,7 @@ function BubbleMenuContent({
               <Button variant="bare"
                 onClick={() => setColorType("background")}
                 className={cn(
-                  "px-2 py-0.5 text-px-10 font-bold rounded-md transition-all",
+                  "px-sm py-0.5 text-2xs font-bold rounded-md transition-all",
                   colorType === "background"
                     ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
                     : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
@@ -122,12 +116,12 @@ function BubbleMenuContent({
             <Button variant="bare"
               type="button"
               onClick={() => setShowColorSelector(false)}
-              className="text-px-10 font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-white px-1"
+              className="text-2xs font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-white px-xs"
             >
               ✕
             </Button>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-xs">
             {COLORS.map((c) => (
               <Button variant="bare"
                 key={c.name}
@@ -148,7 +142,7 @@ function BubbleMenuContent({
                   }
                   setShowColorSelector(false);
                 }}
-                className="h-6 w-6 rounded-md border border-neutral-200 dark:border-neutral-700 transition-colors hover:scale-110 shadow-sm"
+                className="h-6 w-6 rounded-md border border-neutral-200 dark:border-neutral-700 transition-colors hover:scale-110 shadow-[var(--shadow-sm)]"
                 style={{ backgroundColor: c.color === "inherit" ? "white" : c.color }}
                 title={c.name}
               />
@@ -159,11 +153,11 @@ function BubbleMenuContent({
         <>
           {/* Node Type Switcher Dropdown */}
           <NodeTypeSwitcher editor={editor} />
-          <div className="mx-1 h-5 w-px bg-neutral-700/60" />
+          <div className="mx-xs h-5 w-px bg-neutral-700/60" />
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleBold().run()}
             className={cn(
-              "rounded-lg p-2 text-neutral-300 hover:bg-white/10",
+              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("bold") && "bg-white/10 text-white"
             )}
           >
@@ -172,7 +166,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleItalic().run()}
             className={cn(
-              "rounded-lg p-2 text-neutral-300 hover:bg-white/10",
+              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("italic") && "bg-white/10 text-white"
             )}
           >
@@ -181,7 +175,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleUnderline().run()}
             className={cn(
-              "rounded-lg p-2 text-neutral-300 hover:bg-white/10",
+              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("underline") && "bg-white/10 text-white"
             )}
           >
@@ -190,7 +184,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleStrike().run()}
             className={cn(
-              "rounded-lg p-2 text-neutral-300 hover:bg-white/10",
+              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("strike") && "bg-white/10 text-white"
             )}
           >
@@ -199,7 +193,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleCode().run()}
             className={cn(
-              "rounded-lg p-2 text-neutral-300 hover:bg-white/10",
+              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("code") && "bg-white/10 text-white"
             )}
           >
@@ -208,17 +202,17 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={onOpenLinkModal}
             className={cn(
-              "rounded-lg p-2 text-neutral-300 hover:bg-white/10",
+              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("link") && "bg-white/10 text-white"
             )}
           >
             <LinkIcon className="h-4 w-4" />
           </EditorBubbleItem>
-          <div className="mx-1 h-5 w-px bg-neutral-700/60" />
+          <div className="mx-xs h-5 w-px bg-neutral-700/60" />
           <Button variant="bare"
             type="button"
             onClick={() => setShowColorSelector(true)}
-            className="rounded-lg p-2 text-neutral-300 hover:bg-white/10"
+            className="rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]"
             title="Text Color"
           >
             <Palette className="h-4 w-4" />
@@ -229,7 +223,7 @@ function BubbleMenuContent({
               const event = new CustomEvent("open-emoji-modal", { detail: { editor } });
               document.dispatchEvent(event);
             }}
-            className="rounded-lg p-2 text-neutral-300 hover:bg-white/10"
+            className="rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]"
             title="Insert Emoji"
           >
             <Smile className="h-4 w-4" />
@@ -237,7 +231,7 @@ function BubbleMenuContent({
 
           {editor.isActive("table") && (
             <>
-              <div className="mx-1 h-5 w-px bg-neutral-200 dark:bg-neutral-700/60" />
+              <div className="mx-xs h-5 w-px bg-neutral-200 dark:bg-neutral-700/60" />
               <TableActionMenu editor={editor} />
             </>
           )}
@@ -280,7 +274,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
       <Button variant="bare"
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10 transition-all whitespace-nowrap"
+        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[var(--state-hover)] transition-all whitespace-nowrap"
       >
         {getCurrentLabel()}
         <ChevronDown className="h-3 w-3 opacity-60" />
@@ -288,7 +282,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-dropdown w-44 rounded-lg border border-neutral-200 bg-white dark:border-[var(--text-primary)]/10 dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt) => {
               const isActive = getCurrentLabel() === opt.label;
               return (
@@ -297,15 +291,15 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
                   type="button"
                   onClick={() => { opt.action(); setOpen(false); }}
                   className={cn(
-                    "flex w-full items-center gap-2.5 px-3 py-2 text-xs font-medium transition-all",
+                    "flex w-full items-center gap-2.5 px-md py-sm text-sm font-medium transition-all",
                     isActive
                       ? "bg-neutral-100 text-neutral-900 dark:bg-white/10 dark:text-white"
-                      : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-neutral-100"
+                      : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-[var(--state-hover)] dark:hover:text-neutral-100"
                   )}
                 >
                   <span className="opacity-70">{opt.icon}</span>
                   {opt.label}
-                  {isActive && <span className="ml-auto text-px-10 text-neutral-500">✓</span>}
+                  {isActive && <span className="ml-auto text-2xs text-neutral-500">✓</span>}
                 </Button>
               );
             })}
@@ -335,7 +329,7 @@ function TableActionMenu({ editor }: { editor: any }) {
       <Button variant="bare"
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/10 transition-all whitespace-nowrap"
+        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[var(--state-hover)] transition-all whitespace-nowrap"
       >
         Table
         <ChevronDown className="h-3 w-3 opacity-60" />
@@ -343,23 +337,23 @@ function TableActionMenu({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-50 w-44 rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-dropdown w-44 rounded-lg border border-neutral-200 bg-white dark:border-[var(--text-primary)]/10 dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt, idx) => {
               return (
                 <div key={opt.label}>
-                  {(idx === 4 || idx === 6) && <div className="h-px bg-neutral-200 dark:bg-white/10 my-1 mx-2" />}
+                  {(idx === 4 || idx === 6) && <div className="h-px bg-neutral-200 dark:bg-[var(--text-primary)]/10 my-xs mx-sm" />}
                   <Button variant="bare"
                     type="button"
                     onClick={() => { opt.action(); setOpen(false); }}
                     className={cn(
-                      "flex w-full items-center gap-2.5 px-3 py-2 text-xs font-medium transition-all group",
+                      "flex w-full items-center gap-2.5 px-md py-sm text-sm font-medium transition-all group",
                       opt.danger
-                        ? "text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
-                        : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-neutral-100"
+                        ? "text-[var(--status-error)] hover:bg-red-50 dark:text-[var(--status-error)] dark:hover:bg-[var(--status-error)]/10"
+                        : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-[var(--state-hover)] dark:hover:text-neutral-100"
                     )}
                   >
                     <span className={cn(
-                      opt.danger ? "opacity-70 group-hover:opacity-100 text-red-500 dark:text-red-400" : "opacity-70"
+                      opt.danger ? "opacity-70 group-hover:opacity-100 text-[var(--status-error)] dark:text-[var(--status-error)]" : "opacity-70"
                     )}>{opt.icon}</span>
                     <span className={cn(opt.danger && "font-semibold")}>{opt.label}</span>
                   </Button>
@@ -394,16 +388,16 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-2xl overflow-y-visible">
-        <div className="p-6 space-y-6">
-          <DialogHeader className="space-y-2">
-            <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center mb-2">
-              <ExternalLink className="w-5 h-5 text-blue-500" />
+      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)] overflow-y-visible">
+        <div className="p-xl space-y-xl">
+          <DialogHeader className="space-y-sm">
+            <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-[var(--accent-color)]/10 flex items-center justify-center mb-sm">
+              <ExternalLink className="w-5 h-5 text-[var(--accent-color)]" />
             </div>
-            <DialogTitle className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">Add Web Link</DialogTitle>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 font-medium">Enter the URL to create a hyperlink in your document.</p>
+            <DialogTitle className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">Add Web Link</DialogTitle>
+            <p className="text-base text-neutral-500 dark:text-neutral-400 font-medium">Enter the URL to create a hyperlink in your document.</p>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-lg">
             <Input
               placeholder="https://example.com"
               value={url}
@@ -411,15 +405,15 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSetLink();
               }}
-              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-blue-500 rounded-lg px-4"
+              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-[var(--text-primary)]/5 focus:ring-[var(--accent-color)] rounded-lg px-lg"
               autoFocus
             />
           </div>
-          <DialogFooter className="flex sm:justify-end gap-3 pt-4">
-            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-6 font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
+          <DialogFooter className="flex sm:justify-end gap-md pt-lg">
+            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-xl font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
             <Button
               onClick={handleSetLink}
-              className="rounded-lg h-10 px-8 bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-lg shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
+              className="rounded-lg h-10 px-2xl bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-[var(--shadow-lg)] shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
             >
               Apply Link
             </Button>
@@ -451,16 +445,16 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-2xl overflow-y-visible">
-        <div className="p-6 space-y-6">
-          <DialogHeader className="space-y-2">
-            <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-500/10 flex items-center justify-center mb-2">
-              <AiFillYoutube className="w-5 h-5 text-red-500" />
+      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)] overflow-y-visible">
+        <div className="p-xl space-y-xl">
+          <DialogHeader className="space-y-sm">
+            <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-[var(--status-error)]/10 flex items-center justify-center mb-sm">
+              <AiFillYoutube className="w-5 h-5 text-[var(--status-error)]" />
             </div>
-            <DialogTitle className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">Embed Video</DialogTitle>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400 font-medium">Paste a YouTube video link to embed it directly into your doc.</p>
+            <DialogTitle className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">Embed Video</DialogTitle>
+            <p className="text-base text-neutral-500 dark:text-neutral-400 font-medium">Paste a YouTube video link to embed it directly into your doc.</p>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-lg">
             <Input
               placeholder="https://youtube.com/watch?v=..."
               value={url}
@@ -468,15 +462,15 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleSetYoutube();
               }}
-              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-white/5 focus:ring-red-500 rounded-lg px-4"
+              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-[var(--text-primary)]/5 focus:ring-[var(--status-error)] rounded-lg px-lg"
               autoFocus
             />
           </div>
-          <DialogFooter className="flex sm:justify-end gap-3 pt-4">
-            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-6 font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
+          <DialogFooter className="flex sm:justify-end gap-md pt-lg">
+            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-xl font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
             <Button
               onClick={handleSetYoutube}
-              className="rounded-lg h-10 px-8 bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-lg shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
+              className="rounded-lg h-10 px-2xl bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-[var(--shadow-lg)] shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
             >
               Embed Video
             </Button>
@@ -527,7 +521,7 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-fit bg-white dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-2xl">
+      <DialogContent className="sm:max-w-fit bg-white dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)]">
         <DialogTitle className="sr-only">Choose an Emoji</DialogTitle>
         <EmojiPicker
           theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
@@ -611,15 +605,15 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                 "tiptap prose prose-lg dark:prose-invert max-w-none w-full focus:outline-none",
                 "selection:bg-indigo-500/30",
                 "prose-headings:font-bold prose-headings:text-neutral-900 dark:prose-headings:text-neutral-100",
-                "prose-h1:text-[calc(3.5rem*var(--text-scale,1))] prose-h1:mb-2 prose-h1:mt-0 prose-h1:tracking-tight prose-h1:leading-tight",
-                "prose-h2:text-3xl prose-h2:mb-4 prose-h2:mt-10",
-                "prose-h3:text-2xl prose-h3:mb-3 prose-h3:mt-8",
-                "prose-p:text-neutral-600 dark:prose-p:text-neutral-400 prose-p:my-1 prose-p:leading-relaxed",
+                "prose-h1:text-[calc(3.5rem*var(--text-scale,1))] prose-h1:mb-sm prose-h1:mt-0 prose-h1:tracking-tight prose-h1:leading-tight",
+                "prose-h2:text-4xl prose-h2:mb-lg prose-h2:mt-10",
+                "prose-h3:text-3xl prose-h3:mb-md prose-h3:mt-2xl",
+                "prose-p:text-neutral-600 dark:prose-p:text-neutral-400 prose-p:my-xs prose-p:leading-relaxed",
                 "prose-pre:bg-neutral-100 dark:prose-pre:bg-neutral-900 prose-pre:border prose-pre:border-neutral-200 dark:prose-pre:border-neutral-800",
                 "prose-table:border-collapse prose-table:my-0",
                 "prose-td:border prose-td:border-neutral-200 dark:prose-td:border-neutral-800",
                 "prose-th:border prose-th:border-neutral-200 dark:prose-th:border-neutral-800",
-                "prose-td:p-2 prose-th:p-2 prose-th:bg-neutral-50 dark:prose-th:bg-neutral-900 prose-td:relative",
+                "prose-td:p-sm prose-th:p-sm prose-th:bg-neutral-50 dark:prose-th:bg-neutral-900 prose-td:relative",
                 "prose-td:min-w-[100px]",
                 "[&_p.is-empty]:before:content-[attr(data-placeholder)] [&_h1.is-empty]:before:content-[attr(data-placeholder)]",
                 "[&_table_p.is-empty]:before:content-none",
@@ -637,10 +631,10 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
             }
           }}
         >
-          <EditorCommand className="z-50 h-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-2xl shadow-black/10 overflow-hidden">
+          <EditorCommand className="z-dropdown h-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 overflow-hidden">
             <ScrollArea className="h-[400px] w-full">
-              <div className="flex flex-col p-2">
-                <EditorCommandEmpty className="px-3 py-2 text-xs font-semibold uppercase tracking-widest text-neutral-400">
+              <div className="flex flex-col p-sm">
+                <EditorCommandEmpty className="px-md py-sm text-sm font-semibold uppercase tracking-widest text-neutral-400">
                   No results found
                 </EditorCommandEmpty>
                 <EditorCommandList className="flex flex-col gap-0.5">
@@ -648,17 +642,17 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                     <EditorCommandItem
                       value={item.title}
                       onCommand={({ editor, range }) => item.command?.({ editor, range })}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-all hover:bg-neutral-100 dark:hover:bg-neutral-900 focus:bg-neutral-100 dark:focus:bg-neutral-900 aria-selected:bg-neutral-100 dark:aria-selected:bg-neutral-900 group cursor-pointer"
+                      className="flex w-full items-center gap-md rounded-lg px-md py-sm text-left transition-all hover:bg-neutral-100 dark:hover:bg-neutral-900 focus:bg-neutral-100 dark:focus:bg-neutral-900 aria-selected:bg-neutral-100 dark:aria-selected:bg-neutral-900 group cursor-pointer"
                       key={item.title}
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
                         {item.icon || <Heading1 className="h-4 w-4" />}
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                        <span className="text-base font-bold text-neutral-900 dark:text-neutral-100">
                           {item.title}
                         </span>
-                        <span className="text-px-10 text-neutral-400 font-medium">
+                        <span className="text-2xs text-neutral-400 font-medium">
                           {item.description}
                         </span>
                       </div>
@@ -675,7 +669,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                 placement: "top",
                 onHidden: () => setShowColorSelector(false)
               }}
-              className="flex w-fit items-center gap-0.5 rounded-md border border-neutral-200/50 dark:border-neutral-800/50 bg-white/80 dark:bg-[var(--bg-secondary)]/80 backdrop-blur-xl p-1 shadow-2xl shadow-black/10"
+              className="flex w-fit items-center gap-0.5 rounded-md border border-neutral-200/50 dark:border-neutral-800/50 bg-white/80 dark:bg-[var(--bg-secondary)]/80 backdrop-blur-xl p-xs shadow-[var(--shadow-overlay)] shadow-black/10"
             >
               <BubbleMenuContent
                 showColorSelector={showColorSelector}

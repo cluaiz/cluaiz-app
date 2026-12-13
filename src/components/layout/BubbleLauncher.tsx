@@ -74,14 +74,14 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
                     tabIndex={-1}
                     role="dialog"
                     aria-label={mode === 'apps' ? 'Apps' : 'Launcher'}
-                    className={`fixed inset-0 z-[200] ${!coords ? 'flex items-center justify-center' : ''} font-[family-name:var(--font-family)]`}
+                    className={`fixed inset-0 z-modal ${!coords ? 'flex items-center justify-center' : ''} font-[family-name:var(--font-family)]`}
                     style={{ fontFamily: 'var(--font-family)' }}
                 >
                     <motion.div 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.15 }}
+                        transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                         className={`absolute inset-0 ${!coords ? 'bg-black/40 backdrop-blur-sm' : 'bg-transparent'}`}
                         onClick={onClose}
                     />
@@ -90,8 +90,8 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
                         initial={{ opacity: 0, scale: 0.95, y: coords ? -5 : 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: coords ? -5 : 10 }}
-                        transition={{ duration: 0.15, ease: "easeOut" }}
-                        className={`relative z-10 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl p-3 overflow-hidden grid gap-1 ${coords ? 'absolute' : ''}`}
+                        transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
+                        className={`relative z-sticky bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] p-md overflow-hidden grid gap-xs ${coords ? 'absolute' : ''}`}
                         style={{ width: menuWidth, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...(coords ? {
                             left: getLeftPos(),
                             top: mode === 'apps' ? Math.max(8, Math.min(coords.y, window.innerHeight - 112)) : coords.y,
@@ -111,12 +111,14 @@ function MenuItem({ icon: Icon, label, onClick }: { icon: React.ComponentType<an
     return (
         <button 
             onClick={onClick}
-            className="group flex flex-col items-center justify-center gap-2 w-full py-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] active:bg-[var(--border-color)] rounded-xl transition-colors focus:outline-none cursor-pointer"
+            className="group flex flex-col items-center justify-center gap-sm w-full py-md text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] active:bg-[var(--border-color)] rounded-xl transition-colors focus:outline-none cursor-pointer"
         >
             <span className="w-11 h-11 rounded-full bg-[var(--bg-tertiary)] group-hover:bg-[var(--bg-primary)] flex items-center justify-center transition-colors">
                 <Icon size={22} className="text-[var(--text-primary)] shrink-0" />
             </span>
-            <span className="truncate max-w-full px-1">{label}</span>
+            <span className="truncate max-w-full px-xs">{label}</span>
         </button>
     );
 }
+
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';

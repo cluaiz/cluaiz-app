@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2 } from '../../../packages/sdk/src/icons/animated/named';
 import { CodeEditor } from '../../components/ui/CodeEditor';
-import { Button } from '../../components/ui/Button';
-import { Tabs } from '../../components/ui/Tabs';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
-import { toast } from '../../components/ui/toast';
+import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowScope, type FlowSummary,
     type MissingPermissions } from '../../api/engine/automation';
@@ -21,8 +21,8 @@ interface FlowEditorProps {
 }
 
 function Problems({ problems }: { problems: FlowProblem[] }) {
-    return <ul className="space-y-1 text-xs">
-        {problems.map((problem, index) => <li key={index} className={problem.severity === 'error' ? 'text-red-400' : 'text-[var(--text-secondary)]'}>
+    return <ul className="space-y-xs text-sm">
+        {problems.map((problem, index) => <li key={index} className={problem.severity === 'error' ? 'text-[var(--status-error)]' : 'text-[var(--text-secondary)]'}>
             {problem.line ? `Line ${problem.line}: ` : problem.path ? `${problem.path}: ` : ''}{problem.message}
         </li>)}
     </ul>;
@@ -73,25 +73,25 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         } finally { setBusy(false); }
     };
 
-    return <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-                <Button size="sm" variant="ghost" onClick={() => onClose(false)}><ArrowLeft className="w-3.5 h-3.5 mr-1" /> Flows</Button>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">{target ? target.name : 'New flow'}</h2>
+    return <div className="space-y-lg">
+        <div className="flex flex-wrap items-center justify-between gap-md">
+            <div className="flex items-center gap-md">
+                <Button size="sm" variant="ghost" onClick={() => onClose(false)}><ArrowLeft className="w-3.5 h-3.5 mr-xs" /> Flows</Button>
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">{target ? target.name : 'New flow'}</h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-sm">
                 {!target && <Tabs variant="pill" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]}
                     value={scope} onChange={setScope} />}
                 <Button size="sm" variant="outline" disabled={busy || text === null} onClick={() => void validate()}>
-                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Check
+                    <CheckCircle2 className="w-3.5 h-3.5 mr-xs" /> Check
                 </Button>
                 <Button size="sm" disabled={busy || text === null} onClick={() => void save()}>Save</Button>
             </div>
         </div>
-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-        {text === null && !error && <p role="status" className="text-sm text-[var(--text-secondary)]">Reading the flow…</p>}
+        {error && <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>}
+        {text === null && !error && <p role="status" className="text-base text-[var(--text-secondary)]">Reading the flow…</p>}
         {text !== null && <CodeEditor value={text} onChange={setText} language={format} height="60vh" showToolbar={false} />}
-        {problems && (problems.length ? <Problems problems={problems} /> : <p className="text-xs text-[var(--text-secondary)]">No problems found.</p>)}
+        {problems && (problems.length ? <Problems problems={problems} /> : <p className="text-sm text-[var(--text-secondary)]">No problems found.</p>)}
         <ConfirmationModal open={Boolean(confirming)} title="Confirm what this flow may do"
             message={confirming ? describePermissions(confirming) : ''} confirmText="Confirm and save"
             onCancel={() => setConfirming(null)} onConfirm={() => { setConfirming(null); void save(true); }} />

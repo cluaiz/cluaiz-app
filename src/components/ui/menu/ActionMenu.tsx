@@ -129,7 +129,7 @@ export function ActionMenu({ onClose, onOpenSettings }: ActionMenuProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-10 overflow-hidden pointer-events-auto flex items-center justify-center bg-transparent"
+            className="absolute inset-0 z-sticky overflow-hidden pointer-events-auto flex items-center justify-center bg-transparent"
         >
             <div className="relative overflow-visible" style={dynamicSettings.device}>
                 <motion.div

@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2, ChevronDown } from '../../../../packages/sdk
 
 import type { ChatModelLoadState } from '../../../store/chat/types';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 interface ModelLoadCardProps {
     modelLoad?: ChatModelLoadState;
@@ -21,7 +21,7 @@ function formatMemory(gb: number) {
 function LoadActivity({ steps }: Pick<ChatModelLoadState, 'steps'>) {
     if (!steps.length) return null;
     return (
-        <ol aria-label="Model load activity" className="ml-4 list-decimal space-y-0.5 pl-1 text-[var(--text-secondary)] marker:text-[var(--text-muted)]">
+        <ol aria-label="Model load activity" className="ml-lg list-decimal space-y-0.5 pl-xs text-[var(--text-secondary)] marker:text-[var(--text-muted)]">
             {steps.map((step, index) => (
                 <li key={index}>
                     {step.message || step.detail || [step.step || step.kind, step.percent !== undefined ? `${step.percent}%` : null].filter(Boolean).join(' ')}
@@ -39,7 +39,7 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
     if (!modelLoad || (!modelLoad.steps.length && !modelLoad.plan)) return null;
 
     const { status, steps, plan } = modelLoad;
-    if (status === 'loading') return <div className="my-2"><LoadActivity steps={steps} /></div>;
+    if (status === 'loading') return <div className="my-sm"><LoadActivity steps={steps} /></div>;
 
     const newestFirst = [...steps].reverse();
     const loaded = newestFirst.find(step => step.kind === 'loaded');
@@ -111,9 +111,9 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
         : duration ? `Model loaded in ${duration}` : 'Model loaded';
 
     return (
-        <div className="my-1 w-full select-text text-left text-xs">
+        <div className="my-xs w-full select-text text-left text-sm">
             <Button variant="bare" type="button" aria-expanded={open} onClick={() => setExpanded(!open)}
-                className="inline-flex max-w-full cursor-pointer items-center gap-1.5 py-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                className="inline-flex max-w-full cursor-pointer items-center gap-1.5 py-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
                 {failed || interrupted
                     ? <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--status-error)]" />
                     : <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[var(--accent-color)]" />}
@@ -121,7 +121,7 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
                 <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
             </Button>
             {open && (
-                <div className="mt-1 space-y-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 px-3 py-2.5">
+                <div className="mt-xs space-y-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 px-md py-2.5">
                     {(model || modelFacts || contextFacts) && (
                         <section aria-label="Model and context" className="space-y-0.5">
                             {model && <p className="break-all font-semibold text-[var(--text-primary)]">{model}</p>}
@@ -130,9 +130,9 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
                         </section>
                     )}
                     {((hasGpu && gpuDetail) || ramDetail || hasDiskStreaming || runtimeFacts || plan?.planner) && (
-                        <section aria-label="Placement" className="space-y-1 border-t border-[var(--border-color)] pt-2">
+                        <section aria-label="Placement" className="space-y-xs border-t border-[var(--border-color)] pt-sm">
                             <p className="font-semibold text-[var(--text-primary)]">Placement{placement ? ` · ${placement}` : ''}</p>
-                            <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[var(--text-secondary)]">
+                            <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-md gap-y-0.5 text-[var(--text-secondary)]">
                             {hasGpu && gpuDetail && <><dt className="font-medium text-[var(--accent-color)]">GPU / VRAM</dt><dd>{gpuDetail}</dd></>}
                             {ramDetail && <><dt className="font-medium text-sky-400">RAM</dt><dd>{ramDetail}</dd></>}
                             {hasDiskStreaming && <><dt className="font-medium text-[var(--text-muted)]">SSD</dt><dd>{formatMemory(disk)} planned for streaming</dd></>}
@@ -140,11 +140,11 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
                             {runtimeFacts && <p className="text-[var(--text-muted)]">{runtimeFacts}</p>}
                             {plan?.planner && <details className="text-[var(--text-secondary)]">
                                 <summary className="cursor-pointer">Plan notes</summary>
-                                <p className="mt-1 whitespace-pre-wrap break-words">{plan.planner}</p>
+                                <p className="mt-xs whitespace-pre-wrap break-words">{plan.planner}</p>
                             </details>}
                         </section>
                     )}
-                    {steps.length > 0 && <section className="space-y-1 border-t border-[var(--border-color)] pt-2">
+                    {steps.length > 0 && <section className="space-y-xs border-t border-[var(--border-color)] pt-sm">
                         <p className="font-semibold text-[var(--text-primary)]">Load activity</p>
                         <LoadActivity steps={steps} />
                     </section>}

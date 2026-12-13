@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 import { profileApi, type MemberRole } from '../../api/engine/profile/profile.api';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { CustomDropdown } from '../../components/ui/dropdown/CustomDropdown';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Card } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { CustomDropdown } from '@cluaiz/ui/select';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
 
@@ -33,28 +33,28 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
     const alreadyAdded = org?.owner === id || org?.members.some(member => member.user === id);
 
     return (
-        <section className="space-y-4" aria-label="Team and access">
+        <section className="space-y-lg" aria-label="Team and access">
             {!bootstrap && <div>
-                <h2 className="text-xl font-bold">Team &amp; Access</h2>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">See who has access to this organization and what role they have.</p>
+                <h2 className="text-2xl font-bold">Team &amp; Access</h2>
+                <p className="mt-xs text-base text-[var(--text-secondary)]">See who has access to this organization and what role they have.</p>
             </div>}
             {error ? (
-                <div role="alert" className="flex flex-wrap items-center gap-3">
+                <div role="alert" className="flex flex-wrap items-center gap-md">
                     <p>Could not load the team. {error}</p>
                     <Button variant="outline" onClick={refresh}>Retry</Button>
                 </div>
             ) : !org ? <p role="status">Loading team…</p> : (
                 <>
                     {!bootstrap && <Card className="divide-y divide-[var(--border-color)]" role="table" aria-label="Organization members">
-                        <div role="row" className="flex items-center justify-between gap-3 px-5 py-4">
-                            <span role="cell" className="min-w-0 break-all text-sm">{org.owner}{org.owner === userId && ' (you)'}</span>
+                        <div role="row" className="flex items-center justify-between gap-md px-5 py-lg">
+                            <span role="cell" className="min-w-0 break-all text-base">{org.owner}{org.owner === userId && ' (you)'}</span>
                             <div role="cell"><Badge variant="secondary">Owner</Badge></div>
                         </div>
                         {org.members.filter(member => member.user !== org.owner).map(member => (
-                            <div key={member.user} role="row" className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-                                <span role="cell" className="min-w-0 break-all text-sm">{member.user}{member.user === userId && ' (you)'}</span>
+                            <div key={member.user} role="row" className="flex flex-wrap items-center justify-between gap-md px-5 py-md">
+                                <span role="cell" className="min-w-0 break-all text-base">{member.user}{member.user === userId && ' (you)'}</span>
                                 {canManage && member.user !== userId ? (
-                                    <div role="cell" className="flex items-center gap-2">
+                                    <div role="cell" className="flex items-center gap-sm">
                                         <CustomDropdown options={roles} value={member.role} disabled={busy} floating
                                             onChange={value => run(async () => {
                                                 await profileApi.saveMember(orgId, member.user, toRole(value));
@@ -67,10 +67,10 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                         ))}
                     </Card>}
                     {canManage && (
-                        <Card className="space-y-3 p-5">
+                        <Card className="space-y-md p-5">
                             <h3 className="font-semibold">Add a team member</h3>
-                            <p className="text-sm text-[var(--text-secondary)]">Use the account’s user ID to grant access to this organization.</p>
-                            <form className="flex flex-wrap items-center gap-2" onSubmit={event => {
+                            <p className="text-base text-[var(--text-secondary)]">Use the account’s user ID to grant access to this organization.</p>
+                            <form className="flex flex-wrap items-center gap-sm" onSubmit={event => {
                                 event.preventDefault();
                                 if (!id || alreadyAdded || busy) return;
                                 run(async () => {
@@ -84,7 +84,7 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                                 <CustomDropdown options={roles} value={role} onChange={value => setRole(toRole(value))} disabled={busy} floating />
                                 <Button type="submit" disabled={!id || alreadyAdded || busy}>Add member</Button>
                             </form>
-                            {alreadyAdded && <p className="text-xs text-[var(--text-secondary)]">This user already has access.</p>}
+                            {alreadyAdded && <p className="text-sm text-[var(--text-secondary)]">This user already has access.</p>}
                         </Card>
                     )}
                 </>

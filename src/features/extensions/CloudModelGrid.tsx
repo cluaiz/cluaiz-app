@@ -3,15 +3,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { documentedProviderModel, type CloudModel, type CloudModelKind, type CloudProvider } from '../../api/catalogue/providers';
 import { providersApi, type ModelProvider, type ProviderModelRecord } from '../../api/engine/providers';
 import { errorMessage } from '../../api/client/errors';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { toast } from '../../components/ui/toast';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { toast } from '@cluaiz/ui/feedback';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 import { useProvidersStore } from '../../store/cloud/useProvidersStore';
 import { CatalogueChips, CatalogueToolbar, SpecList } from './CatalogueUI';
-import { MultiLevelDropdown } from '../../components/ui/dropdown';
+import { MultiLevelDropdown } from '@cluaiz/ui/select';
 import { ModelCardTrack } from './FamilyModelSliderRow';
 import { ModelCardFrame } from './ModelSliderCard';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
@@ -46,18 +46,18 @@ function ModelSpecs({ model, fullName, baseUrl, engine, busy, listed, incomplete
 }) {
     const [selectedKind, setSelectedKind] = useState<CloudModelKind>(model.kind);
     const kindToSave = model.kind === 'unknown' ? selectedKind : model.kind;
-    return <section className="space-y-4 border-t border-[var(--border-color)] pt-5" aria-label="Selected model">
-        <Card><CardContent className="p-4 sm:p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+    return <section className="space-y-lg border-t border-[var(--border-color)] pt-5" aria-label="Selected model">
+        <Card><CardContent className="p-lg sm:p-5 space-y-md">
+            <div className="flex flex-wrap items-center justify-between gap-md">
                 <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{model.name || model.id}</p>
-                    <p className="text-xs font-mono text-[var(--text-secondary)] truncate">{fullName}</p>
+                    <p className="text-base font-semibold text-[var(--text-primary)] truncate">{model.name || model.id}</p>
+                    <p className="text-sm font-mono text-[var(--text-secondary)] truncate">{fullName}</p>
                 </div>
-                {model.kind === 'realtime' ? <span className="text-xs text-[var(--text-secondary)]">Realtime session reference</span>
-                    : engine ? <div className="flex flex-wrap items-center gap-2">
+                {model.kind === 'realtime' ? <span className="text-sm text-[var(--text-secondary)]">Realtime session reference</span>
+                    : engine ? <div className="flex flex-wrap items-center gap-sm">
                     <Button variant={listed ? 'secondary' : 'default'} size="sm" disabled={Boolean(busy)} onClick={onToggle} aria-pressed={listed}
                         title={listed ? 'Click to remove from the model picker' : undefined}>
-                        {listed ? <><CheckCircle2 size={14} className="text-emerald-400" /> In model picker</> : <><Plus size={14} /> Add to model picker</>}
+                        {listed ? <><CheckCircle2 size={14} className="text-[var(--status-success)]" /> In model picker</> : <><Plus size={14} /> Add to model picker</>}
                     </Button>
                     <Button variant="secondary" size="sm" disabled={Boolean(busy)} onClick={onTest}>
                         {busy === model.id ? <Loader2 size={14} className="animate-spin" /> : <Plug size={14} />} Test
@@ -69,11 +69,11 @@ function ModelSpecs({ model, fullName, baseUrl, engine, busy, listed, incomplete
                     </select>}
                     {incomplete && <Button variant="secondary" size="sm" disabled={Boolean(busy) || kindToSave === 'unknown'}
                         onClick={() => onSaveDetails(kindToSave)}>Save model details</Button>}
-                    {model.kind === 'chat' && (inChat ? <Badge variant="outline"><CheckCircle2 size={14} className="text-emerald-400" /> In chat</Badge>
+                    {model.kind === 'chat' && (inChat ? <Badge variant="outline"><CheckCircle2 size={14} className="text-[var(--status-success)]" /> In chat</Badge>
                         : <Button variant="secondary" size="sm" disabled={Boolean(busy)} onClick={onUse}><MessageSquare size={14} /> Use in chat</Button>)}
-                </div> : <span className="text-xs text-[var(--text-secondary)]">Add your API key above to use this model</span>}
+                </div> : <span className="text-sm text-[var(--text-secondary)]">Add your API key above to use this model</span>}
             </div>
-            {model.description && <p className="text-xs text-[var(--text-secondary)]">{model.description}</p>}
+            {model.description && <p className="text-sm text-[var(--text-secondary)]">{model.description}</p>}
         </CardContent></Card>
 
         <Card><CardHeader><CardTitle>Specifications</CardTitle></CardHeader>
@@ -112,7 +112,7 @@ function ModelSpecs({ model, fullName, baseUrl, engine, busy, listed, incomplete
                     ['Updated', model.updated || 'Not listed'],
                     ['Status', model.status || 'Not listed'],
                 ]} />
-                <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                <div className="mt-md flex flex-wrap gap-md text-sm">
                     {([
                         ['Model catalogue', model.source], ['Model documentation', model.docs], ['File limits', model.fileInputDocs], ['Pricing', model.pricingDocs],
                         ['OpenAI Realtime guide', model.realtimeDocs], ['OpenAI Realtime release notes', model.realtimeRelease],
@@ -186,14 +186,14 @@ export function CloudModelGrid({ providerId, preset, engine, onSaved }: {
         toast.success(`${result.model} answered in ${result.ms} ms: ${result.answer}`);
     });
 
-    return <div className="space-y-4">
+    return <div className="space-y-lg">
         <CatalogueToolbar query={query} onQuery={setQuery} placeholder={`Search ${preset?.name ?? providerId} models...`}
             sort={sort} sorts={SORTS} onSort={setSort}
             filter={<MultiLevelDropdown categories={filter.categories} activeCount={filter.chips.length} onClearAll={filter.clear} iconOnly />} />
         <CatalogueChips values={filter.chips} clear={filter.clear} />
 
         {shown.length === 0 ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">
-            <p className="text-xs font-mono text-[var(--text-muted)]">{query ? <>No models matched &ldquo;{query}&rdquo;</> : models.length ? 'No models match the selected filters.' : 'No models listed yet.'}</p>
+            <p className="text-sm font-mono text-[var(--text-muted)]">{query ? <>No models matched &ldquo;{query}&rdquo;</> : models.length ? 'No models match the selected filters.' : 'No models listed yet.'}</p>
         </div> : <ModelCardTrack items={shown} keyOf={model => model.id} borderless activeKey={active?.id}
             markOf={model => listedIds.has(model.id) ? 'In model picker' : undefined} renderCard={(model, fill) => (
             <CloudModelCard providerId={providerId} providerName={preset?.name ?? providerId} model={model} fill={fill}

@@ -1,21 +1,21 @@
 import { Smile } from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../ui/Button';
-import { ConfirmationModal } from '../ui/modal/ConfirmationModal';
+import { Button } from '@cluaiz/ui/button';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
 
 import { LabelModal } from '../ui/LabelModal';
 import { EmojiPicker } from '../../../packages/sdk/src/ui/pickers/EmojiPicker';
-import { toast } from '../ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import type { ShowcaseDemoState } from './state';
 export function OverlayDemos(state: ShowcaseDemoState){
 const {selectedId, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, emojiTriggerRef}=state;
 return <>
 {selectedId === 'emojipicker' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-sm">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <h4 className="text-xs font-bold text-[var(--text-primary)]">EmojiPicker</h4>
-                                    <p className="text-px-11 text-[var(--text-muted)]">Selected: <span className="text-lg">{selectedEmoji}</span></p>
+                                    <h4 className="text-sm font-bold text-[var(--text-primary)]">EmojiPicker</h4>
+                                    <p className="text-xs text-[var(--text-muted)]">Selected: <span className="text-xl">{selectedEmoji}</span></p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -28,7 +28,7 @@ return <>
                                         Open Reaction Picker
                                     </Button>
                                     {isEmojiPickerOpen && (
-                                        <div className="absolute bottom-full mb-2 right-0 z-50">
+                                        <div className="absolute bottom-full mb-sm right-0 z-dropdown">
                                             <EmojiPicker
                                                 onSelect={(e) => {
                                                     setSelectedEmoji(e);
@@ -43,10 +43,10 @@ return <>
                         </div>
                     )}
 {selectedId === 'confirmationmodal' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
-                                <h4 className="text-xs font-bold text-[var(--text-primary)]">ConfirmationModal (Destructive)</h4>
-                                <p className="text-px-11 text-[var(--text-muted)]">Triggers a dialog with backdrop dimming and confirmation button.</p>
+                                <h4 className="text-sm font-bold text-[var(--text-primary)]">ConfirmationModal (Destructive)</h4>
+                                <p className="text-xs text-[var(--text-muted)]">Triggers a dialog with backdrop dimming and confirmation button.</p>
                             </div>
                             <Button variant="destructive" size="sm" onClick={() => setIsConfirmOpen(true)}>
                                 Trigger Confirmation Dialog
@@ -66,10 +66,10 @@ return <>
                         </div>
                     )}
 {selectedId === 'portmodal' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
-                                <h4 className="text-xs font-bold text-[var(--text-primary)]">PortConfirmModal</h4>
-                                <p className="text-px-11 text-[var(--text-muted)]">Server daemon port reconfiguration restart warning.</p>
+                                <h4 className="text-sm font-bold text-[var(--text-primary)]">PortConfirmModal</h4>
+                                <p className="text-xs text-[var(--text-muted)]">Server daemon port reconfiguration restart warning.</p>
                             </div>
                             <Button variant="outline" size="sm" onClick={() => setIsPortModalOpen(true)}>
                                 Open Port Modal
@@ -85,10 +85,10 @@ return <>
                         </div>
                     )}
 {selectedId === 'labelmodal' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
-                                <h4 className="text-xs font-bold text-[var(--text-primary)]">LabelModal</h4>
-                                <p className="text-px-11 text-[var(--text-muted)]">Interactive tag ribbons pool manager.</p>
+                                <h4 className="text-sm font-bold text-[var(--text-primary)]">LabelModal</h4>
+                                <p className="text-xs text-[var(--text-muted)]">Interactive tag ribbons pool manager.</p>
                             </div>
                             <Button variant="secondary" size="sm" onClick={() => setIsLabelModalOpen(true)}>
                                 Open Ribbon Manager

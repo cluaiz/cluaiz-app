@@ -98,16 +98,16 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.1 }}
+                transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                 style={{ top: adjustedY, left: adjustedX, borderStyle: 'var(--border-style)' }}
-                className="fixed z-[100000] w-[220px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--popup-shadow)] p-1 backdrop-blur-xl select-none"
+                className="fixed z-[100000] w-[220px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] p-xs backdrop-blur-xl select-none"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex flex-col gap-0.5">
                             {/* Pin / Unpin */}
                             <button
                                 onClick={() => { onPin(); onClose(); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--accent-color)] hover:bg-[var(--accent-color)]/10 transition-colors text-left cursor-pointer"
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--accent-color)] hover:bg-[var(--accent-color)]/10 transition-colors text-left cursor-pointer"
                             >
                                 {isPinned ? <PinOff size={16} /> : <Pin size={16} />}
                                 <span>{isPinned ? `Unpin ${noun}` : `Pin ${noun}`}</span>
@@ -116,7 +116,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             {/* Edit Chat */}
                             <button
                                 onClick={() => { onEdit(); onClose(); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
                             >
                                 <Edit2 size={16} />
                                 <span>{noun === 'Chat' ? 'Edit Chat' : `Rename ${noun}`}</span>
@@ -125,7 +125,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             {onChangeIcon && (
                                 <button
                                     onClick={() => { onChangeIcon(); onClose(); }}
-                                    className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                                    className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
                                 >
                                     <Smile size={16} />
                                     <span>Change Icon</span>
@@ -135,7 +135,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             {/* Select Messages */}
                             {onSelectMessages && <button
                                 onClick={() => { onSelectMessages(); onClose(); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
                             >
                                 <CheckSquare size={16} />
                                 <span>Select Messages</span>
@@ -144,7 +144,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             {/* Add Label */}
                             {onAddLabel && <button
                                 onClick={() => { onAddLabel(); onClose(); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
                             >
                                 <Tag size={16} />
                                 <span>Add Label</span>
@@ -156,21 +156,21 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                                     <button
                                         type="button"
                                         onClick={() => setShowProjectPicker(prev => !prev)}
-                                        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                                        className="w-full flex items-center justify-between gap-sm px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
                                     >
-                                        <span className="flex items-center gap-3">
+                                        <span className="flex items-center gap-md">
                                             <FolderInput size={16} />
                                             <span>Move to Project</span>
                                         </span>
                                         <ChevronRight size={14} className={`transition-transform ${showProjectPicker ? 'rotate-90' : ''}`} />
                                     </button>
                                     {showProjectPicker && (
-                                        <div className="mt-0.5 ml-3 pl-2 border-l border-[var(--border-color)] space-y-0.5 max-h-40 overflow-y-auto custom-scrollbar">
+                                        <div className="mt-0.5 ml-md pl-sm border-l border-[var(--border-color)] space-y-0.5 max-h-40 overflow-y-auto custom-scrollbar">
                                             {currentProjectId && (
                                                 <button
                                                     type="button"
                                                     onClick={() => { onMoveToProject(undefined); onClose(); }}
-                                                    className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs font-semibold rounded-lg text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition-colors text-left cursor-pointer"
+                                                    className="w-full flex items-center gap-sm px-2.5 py-1.5 text-sm font-semibold rounded-lg text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors text-left cursor-pointer"
                                                 >
                                                     <FolderX size={13} />
                                                     <span>Remove from Project</span>
@@ -181,13 +181,13 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                                                     key={p.id}
                                                     type="button"
                                                     onClick={() => { onMoveToProject(p.id); onClose(); }}
-                                                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors text-left cursor-pointer ${
+                                                    className={`w-full flex items-center justify-between gap-sm px-2.5 py-1.5 text-sm font-semibold rounded-lg transition-colors text-left cursor-pointer ${
                                                         currentProjectId === p.id
                                                             ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]'
-                                                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'
+                                                            : 'text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
                                                     }`}
                                                 >
-                                                    <span className="flex items-center gap-2 truncate">
+                                                    <span className="flex items-center gap-sm truncate">
                                                         <ProjectIcon name={p.iconName} className="w-3.5 h-3.5 shrink-0" />
                                                         <span className="truncate">{p.name}</span>
                                                     </span>
@@ -201,14 +201,14 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
 
 
                             {/* Separator */}
-                            <div className="h-[1px] bg-[var(--border-color)] my-0.5 mx-1" />
+                            <div className="h-[1px] bg-[var(--border-color)] my-0.5 mx-xs" />
 
 
 
                             {/* Archive Chat */}
                             <button
                                 onClick={() => { onArchive(); onClose(); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
                             >
                                 {status === 'archived' ? <ArchiveRestore size={16} /> : <Archive size={16} />}
                                 <span>{status === 'archived' ? `Unarchive ${noun}` : `Archive ${noun}`}</span>
@@ -217,7 +217,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             {/* Mute Notifications */}
                             {onToggleMute && <button
                                 onClick={() => { onToggleMute(); onClose(); }}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-rose-400 hover:bg-rose-500/10 transition-colors text-left cursor-pointer"
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors text-left cursor-pointer"
                             >
                                 {isMuted ? <Bell size={16} /> : <BellOff size={16} />}
                                 <span>{isMuted ? "Unmute Notifications" : "Mute Notifications"}</span>
@@ -226,7 +226,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             {onDelete && (
                                 <button
                                     onClick={() => { onDelete(); onClose(); }}
-                                    className="w-full flex items-center gap-3 px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-rose-400 hover:bg-rose-500/10 transition-colors text-left cursor-pointer"
+                                    className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-lg text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors text-left cursor-pointer"
                                 >
                                     <Trash2 size={16} />
                                     <span>Delete {noun}</span>
@@ -237,3 +237,5 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
         </AnimatePresence>
     );
 };
+
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';

@@ -2,7 +2,7 @@ const {test}=require('node:test');const assert=require('node:assert/strict');
 const {harness,load}=require('./cepHarness.cjs');const reply=(body,value)=>({jsonrpc:'2.0',id:body.id,result:value});
 const storeFor=h=>load('src/api/engine/models/models.store.ts',{
     zustand:require('zustand'),'./models.api':h,'../../client/errors':h.errors,
-    '../../../components/ui/toast':{toast:{promise:promise=>promise}},
+    '@cluaiz/ui/feedback':{toast:{promise:promise=>promise}},
 }).useModelsStore;
 
 test('metadata reads resolve current registry paths and share authorized UTF-8 fs.read including empty files',async()=>{

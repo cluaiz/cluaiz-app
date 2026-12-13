@@ -435,7 +435,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                   : { left: (i + 1) * A, background: a.color ?? drawerColor, color: onColor(a.color ?? drawerColor) }
               }
             >
-              <span className="grid justify-items-center gap-1 text-px-11 leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
+              <span className="grid justify-items-center gap-xs text-xs leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
                 {a.icon ? <span className="inline-flex">{a.icon}</span> : null}
                 <span>{a.label}</span>
               </span>
@@ -452,7 +452,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                 style={{ transform: glyphXf }}
                 onClick={e => act(primary, e)}
               >
-                <span className="grid justify-items-center gap-1 text-px-11 leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
+                <span className="grid justify-items-center gap-xs text-xs leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
                   <span className="inline-flex">
                     {primary.icon ?? <HugeiconsIcon icon={Delete02Icon} size={20} strokeWidth={2} />}
                   </span>
@@ -464,14 +464,14 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
         </motion.div>
         <motion.div
           ref={surface}
-          className={`relative z-[1] flex h-full touch-pan-y items-center ${surfaceClassName || 'gap-3 px-4'} [background:var(--sr-row)] [color:var(--sr-text)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [@media(hover:hover)_and_(pointer:fine)]:group-data-[dragging]:cursor-grabbing [@media(pointer:coarse)]:select-none group-data-[dragging]:select-none group-data-[dragging]:[&_*]:select-none`}
+          className={`relative z-[1] flex h-full touch-pan-y items-center ${surfaceClassName || 'gap-md px-lg'} [background:var(--sr-row)] [color:var(--sr-text)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [@media(hover:hover)_and_(pointer:fine)]:group-data-[dragging]:cursor-grabbing [@media(pointer:coarse)]:select-none group-data-[dragging]:select-none group-data-[dragging]:[&_*]:select-none`}
           style={{ transform: surfaceXf }}
           onPointerDown={down}
         >
           {children}
           <button
             type="button"
-            className="absolute top-1/2 m-0 h-px w-px overflow-hidden border-0 bg-transparent p-0 [font:inherit] outline-none [clip-path:inset(50%)] [color:var(--sr-text)] group-data-[direction=left]:right-3 group-data-[direction=right]:left-3 focus-visible:h-6 focus-visible:w-auto focus-visible:-translate-y-1/2 focus-visible:overflow-visible focus-visible:rounded-lg focus-visible:px-2.5 focus-visible:text-xs focus-visible:whitespace-nowrap focus-visible:[clip-path:none] focus-visible:[background:color-mix(in_srgb,var(--sr-text)_12%,transparent)]"
+            className="absolute top-1/2 m-0 h-px w-px overflow-hidden border-0 bg-transparent p-0 [font:inherit] outline-none [clip-path:inset(50%)] [color:var(--sr-text)] group-data-[direction=left]:right-3 group-data-[direction=right]:left-3 focus-visible:h-6 focus-visible:w-auto focus-visible:-translate-y-1/2 focus-visible:overflow-visible focus-visible:rounded-lg focus-visible:px-2.5 focus-visible:text-sm focus-visible:whitespace-nowrap focus-visible:[clip-path:none] focus-visible:[background:color-mix(in_srgb,var(--sr-text)_12%,transparent)]"
             tabIndex={disabled ? -1 : 0}
             aria-expanded={open}
             aria-controls={railId}

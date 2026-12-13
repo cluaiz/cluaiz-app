@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
-import { ToggleSwitch } from '../../../components/ui/ToggleSwitch';
-import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { ago, errorsOf } from './homeText';
@@ -17,13 +17,13 @@ export interface WorkflowActions {
 }
 
 const LAST: Record<string, { icon: typeof CheckCircle2; tone: string; word: string }> = {
-    succeeded: { icon: CheckCircle2, tone: 'text-emerald-400', word: 'Worked' },
-    failed: { icon: XCircle, tone: 'text-red-400', word: 'Failed' },
-    waiting: { icon: Clock3, tone: 'text-amber-400', word: 'Waiting' },
+    succeeded: { icon: CheckCircle2, tone: 'text-[var(--status-success)]', word: 'Worked' },
+    failed: { icon: XCircle, tone: 'text-[var(--status-error)]', word: 'Failed' },
+    waiting: { icon: Clock3, tone: 'text-[var(--status-warning)]', word: 'Waiting' },
 };
 
 /** Shared columns of the header and every row, so they line up */
-export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_auto]';
+export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-md lg:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_auto]';
 
 export const isAgent = (flow: FlowSummary) => Boolean(flow.triggers?.some(item => item.kind === 'tool'));
 
@@ -47,33 +47,33 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
     const last = flow.last_run;
     const look = last ? LAST[last.status] : undefined;
 
-    return <div className={`${ROW_GRID} group border-b border-[var(--border-color)]/60 px-4 py-2.5 transition-colors last:border-b-0 ${selected ? 'bg-[var(--accent-color)]/5' : 'hover:bg-[var(--bg-tertiary)]/40'}`}>
+    return <div className={`${ROW_GRID} group border-b border-[var(--border-color)]/60 px-lg py-2.5 transition-colors last:border-b-0 ${selected ? 'bg-[var(--accent-color)]/5' : 'hover:bg-[var(--bg-tertiary)]/40'}`}>
         <input type="checkbox" checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]" />
-        <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 items-center gap-3 text-left cursor-pointer">
+        <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 items-center gap-md text-left cursor-pointer">
             <FlowIcon flow={flow} />
             <span className="min-w-0">
-                <span className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-color)]">{flow.name}</span>
-                    {folder && <span className="hidden shrink-0 items-center gap-1 text-px-11 text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
+                <span className="flex items-center gap-sm">
+                    <span className="truncate text-base font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-color)]">{flow.name}</span>
+                    {folder && <span className="hidden shrink-0 items-center gap-xs text-xs text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
                 </span>
-                <span className="block truncate text-xs text-[var(--text-muted)]">
-                    {errors.length ? <span className="inline-flex items-center gap-1 text-red-400"><CircleAlert className="h-3 w-3" />{errors[0].message}</span> : flow.description || 'No description'}
+                <span className="block truncate text-sm text-[var(--text-muted)]">
+                    {errors.length ? <span className="inline-flex items-center gap-xs text-[var(--status-error)]"><CircleAlert className="h-3 w-3" />{errors[0].message}</span> : flow.description || 'No description'}
                 </span>
             </span>
         </button>
 
         <div className="hidden min-w-0 flex-wrap items-center gap-1.5 lg:flex">
-            {starts.length === 0 && <span className="text-xs text-[var(--text-muted)]">Not set</span>}
+            {starts.length === 0 && <span className="text-sm text-[var(--text-muted)]">Not set</span>}
             {starts.map(kind => {
                 const view = TRIGGER_KINDS[kind];
                 const Icon = kind === 'tool' ? Bot : view?.icon;
-                return <span key={kind} className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-color)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
+                return <span key={kind} className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-color)] px-sm py-0.5 text-sm text-[var(--text-secondary)]">
                     {Icon && <Icon className="h-3.5 w-3.5" />}{kind === 'tool' ? 'Agent in chat' : view?.label ?? kind}
                 </span>;
             })}
         </div>
 
-        <div className="hidden min-w-0 items-center gap-2 text-xs lg:flex">
+        <div className="hidden min-w-0 items-center gap-sm text-sm lg:flex">
             {look ? <look.icon className={`h-4 w-4 shrink-0 ${look.tone}`} /> : null}
             <span className="min-w-0">
                 <span className="block text-[var(--text-secondary)]">{last ? `${look?.word ?? last.status} ${ago(last.finished_at)}` : 'Never run'}</span>
@@ -81,7 +81,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
             </span>
         </div>
 
-        <div className="hidden text-sm tabular-nums text-[var(--text-primary)] lg:block" title="Runs in the last 24 hours">{today}</div>
+        <div className="hidden text-base tabular-nums text-[var(--text-primary)] lg:block" title="Runs in the last 24 hours">{today}</div>
 
         <div className="flex items-center gap-1.5">
             <ToggleSwitch active={flow.enabled} loading={busy === flowId} disabled={locked || errors.length > 0}

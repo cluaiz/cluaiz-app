@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AudioLines, Mic, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
-import { CustomDropdown, FLOATING_MENU_ATTR } from './dropdown/CustomDropdown';
+import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice } from '../../api/engine/audio/audio.types';
 import { getStoredTtsSettings, saveStoredTtsSettings, type TtsSettings } from '../../services/audio/ttsSettings';
@@ -112,13 +112,13 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
             onClick={(e) => e.stopPropagation()}
             onContextMenu={(e) => e.stopPropagation()}
             className={`absolute right-0 ${
-                placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
-            } w-56 max-h-[85vh] overflow-y-auto p-2 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
+                placement === 'top' ? 'bottom-full mb-sm' : 'top-full mt-sm'
+            } w-56 max-h-[85vh] overflow-y-auto p-sm rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown flex flex-col gap-sm font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-fast`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
             {/* Header */}
-            <div className="flex items-center justify-between pb-1 border-b border-[var(--border-color)]/30">
-                <div className="flex items-center gap-1.5 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="flex items-center justify-between pb-xs border-b border-[var(--border-color)]/30">
+                <div className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     <Mic className="w-3 h-3 text-[var(--accent-color)]" />
                     <span>Microphone</span>
                 </div>
@@ -133,10 +133,10 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
                         key={option.mode}
                         type="button"
                         onClick={() => update({ mode: option.mode })}
-                        className={`w-full flex items-start gap-2 p-2 rounded-lg border text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-start gap-sm p-sm rounded-lg border text-left transition-all cursor-pointer ${
                             selected
                                 ? 'border-[var(--accent-color)]/60 bg-[var(--accent-color)]/10'
-                                : 'border-[var(--border-color)]/30 hover:bg-[var(--bg-secondary)]'
+                                : 'border-[var(--border-color)]/30 hover:bg-[var(--state-hover)]'
                         }`}
                     >
                         <Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${selected ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)]'}`} />
@@ -245,7 +245,7 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             onContextMenu={(e) => e.stopPropagation()}
             className={`absolute right-0 ${
                 placement === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-            } w-64 p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl z-50 flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-100`}
+            } w-64 p-md rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-fast`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
             <div className="flex items-center gap-1.5 pb-1.5 border-b border-[var(--border-color)]/30 text-px-10.5 font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -254,7 +254,7 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             </div>
 
             {/* Voice */}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-xs">
                 <label className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Voice</label>
                 <CustomDropdown
                     floating
@@ -268,7 +268,7 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             </div>
 
             {/* Speed */}
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-xs">
                 <span className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Speed</span>
                 <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-secondary)] p-1.5 rounded-lg border border-[var(--border-color)]/30">
                     {SPEEDS.map((spd) => (
@@ -276,10 +276,10 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
                             key={spd}
                             type="button"
                             onClick={() => update({ playbackSpeed: spd })}
-                            className={`py-1 rounded-lg text-px-10 font-semibold transition-all cursor-pointer text-center ${
+                            className={`py-xs rounded-lg text-2xs font-semibold transition-all cursor-pointer text-center ${
                                 settings.playbackSpeed === spd
-                                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-sm'
-                                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]'
+                                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
                             }`}
                         >
                             {spd}x

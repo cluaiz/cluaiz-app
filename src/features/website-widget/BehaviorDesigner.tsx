@@ -4,7 +4,7 @@ import { ICON_CLICK_BEHAVIORS, ICON_HOVER_BEHAVIORS, ROBOT_CLICK_BEHAVIORS, ROBO
 export function BehaviorDesigner() {
     const { widgetConfig, updateBehavior, isRobot } = useWidgetDesign();
     return (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="space-y-xl animate-in fade-in slide-in-from-bottom-4 duration-slow">
             {(() => {
                 const isRobot = widgetConfig.icon.type === 'robot';
                 const category = isRobot ? 'robot' : 'icon';
@@ -14,21 +14,21 @@ export function BehaviorDesigner() {
                 return (
                     <>
                         {/* Header */}
-                        <div className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-xl p-6">
-                            <div className="flex items-start gap-4">
-                                <div className="text-4xl">{isRobot ? '🧠' : '⚡'}</div>
+                        <div className="bg-gradient-to-r from-purple-500/10 via-blue-500/10 to-cyan-500/10 border border-purple-500/20 rounded-xl p-xl">
+                            <div className="flex items-start gap-lg">
+                                <div className="text-5xl">{isRobot ? '🧠' : '⚡'}</div>
                                 <div className="flex-1">
-                                    <h3 className="text-xl font-bold text-white mb-2">
+                                    <h3 className="text-2xl font-bold text-white mb-sm">
                                         {isRobot ? 'Emotional Intelligence' : 'Energy Physics'}
                                     </h3>
-                                    <p className="text-slate-300 text-sm mb-3">
+                                    <p className="text-slate-300 text-base mb-md">
                                         {isRobot
                                             ? 'Control how your robot reacts to humans'
                                             : 'Define magnetic and light behavior'}
                                     </p>
-                                    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 border border-white/20 rounded-full">
+                                    <div className="inline-flex items-center gap-sm px-md py-1.5 bg-white/10 border border-white/20 rounded-full">
                                         <div className={`w-2 h-2 rounded-full ${isRobot ? 'bg-pink-400' : 'bg-cyan-400'} animate-pulse`}></div>
-                                        <span className="text-xs font-semibold text-white">
+                                        <span className="text-sm font-semibold text-white">
                                             {isRobot ? 'Bio-Digital Mode' : 'Quantum Field Mode'}
                                         </span>
                                     </div>
@@ -38,24 +38,24 @@ export function BehaviorDesigner() {
 
                         {/* Hover Section */}
                         <div>
-                            <h4 className="text-base font-semibold text-white mb-4">
+                            <h4 className="text-lg font-semibold text-white mb-lg">
                                 {isRobot ? '👀 Awareness (Hover)' : '🧲 Field Effect (Hover)'}
                             </h4>
-                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
                                 {hoverBehaviors.map((b) => (
                                     <button
                                         key={b.id}
                                         onClick={() => updateBehavior(category, 'hover', b.id)}
-                                        className={`p-4 rounded-lg text-center transition-all ${
+                                        className={`p-lg rounded-lg text-center transition-all ${
                                             // @ts-ignore
                                             widgetConfig.behavior[category].hover === b.id
-                                                ? 'bg-blue-600/20 border-2 border-blue-500 shadow-lg shadow-blue-500/20'
+                                                ? 'bg-[var(--accent-color)]/20 border-2 border-[var(--accent-color)] shadow-[var(--shadow-lg)] shadow-[color:var(--accent-color)]/20'
                                                 : 'bg-white/5 border border-white/10 hover:bg-white/10'
                                             }`}
                                     >
-                                        <div className="text-3xl mb-2">{b.emoji}</div>
-                                        <div className="font-semibold text-white text-sm">{b.name}</div>
-                                        <div className="text-xs text-slate-400">{b.desc}</div>
+                                        <div className="text-4xl mb-sm">{b.emoji}</div>
+                                        <div className="font-semibold text-white text-base">{b.name}</div>
+                                        <div className="text-sm text-slate-400">{b.desc}</div>
                                     </button>
                                 ))}
                             </div>
@@ -63,24 +63,24 @@ export function BehaviorDesigner() {
 
                         {/* Click Section */}
                         <div>
-                            <h4 className="text-base font-semibold text-white mb-4">
+                            <h4 className="text-lg font-semibold text-white mb-lg">
                                 {isRobot ? '👆 Interaction (Click)' : '💥 Impact (Click)'}
                             </h4>
-                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-lg">
                                 {clickBehaviors.map((b) => (
                                     <button
                                         key={b.id}
                                         onClick={() => updateBehavior(category, 'click', b.id)}
-                                        className={`p-4 rounded-lg text-center transition-all ${
+                                        className={`p-lg rounded-lg text-center transition-all ${
                                             // @ts-ignore
                                             widgetConfig.behavior[category].click === b.id
-                                                ? 'bg-purple-600/20 border-2 border-purple-500 shadow-lg shadow-purple-500/20'
+                                                ? 'bg-purple-600/20 border-2 border-purple-500 shadow-[var(--shadow-lg)] shadow-purple-500/20'
                                                 : 'bg-white/5 border border-white/10 hover:bg-white/10'
                                             }`}
                                     >
-                                        <div className="text-3xl mb-2">{b.emoji}</div>
-                                        <div className="font-semibold text-white text-sm">{b.name}</div>
-                                        <div className="text-xs text-slate-400">{b.desc}</div>
+                                        <div className="text-4xl mb-sm">{b.emoji}</div>
+                                        <div className="font-semibold text-white text-base">{b.name}</div>
+                                        <div className="text-sm text-slate-400">{b.desc}</div>
                                     </button>
                                 ))}
                             </div>

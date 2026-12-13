@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Button } from '../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { motion, useTransform, type MotionValue, useMotionValue } from 'framer-motion';
 import type { PublicModel, PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
-import { Badge } from '../../components/ui/Badge';
+import { Badge } from '@cluaiz/ui/display';
 import { CatalogueLogo, CatalogueTags } from './CatalogueUI';
 import { cleanModelDescription, extractFamilyCapabilities, isModelInstalled } from './catalogueView';
 import { ModelSliderCard } from './ModelSliderCard';
@@ -55,27 +55,27 @@ export interface FamilyRowHeaderProps {
 export const FamilyRowHeader: React.FC<FamilyRowHeaderProps> = ({ logo, name, count, by, description, tags, onOpen }) => (
   <div
     onClick={onOpen}
-    className="group/family-header flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[var(--border-color)] cursor-pointer hover:bg-[var(--bg-tertiary)]/30 -mx-2 px-2 -mt-1 pt-1 rounded-lg transition-colors"
+    className="group/family-header flex flex-col sm:flex-row sm:items-center justify-between gap-md sm:gap-lg pb-md border-b border-[var(--border-color)] cursor-pointer hover:bg-[var(--bg-tertiary)]/30 -mx-sm px-sm -mt-xs pt-xs rounded-lg transition-colors"
     title={`View ${name} details`}
   >
     {/* Left Side: Logo, Name, Publisher, Description, Tags, Count */}
     <div className="flex items-start gap-2.5 sm:gap-3.5 min-w-0 flex-1">
       {logo}
-      <div className="space-y-1 min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <h3 className="text-base sm:text-lg font-bold font-mono uppercase text-[var(--text-primary)] group-hover/family-header:text-[var(--accent-color)] transition-colors tracking-tight">
+      <div className="space-y-xs min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 sm:gap-sm flex-wrap">
+          <h3 className="text-lg sm:text-xl font-bold font-mono uppercase text-[var(--text-primary)] group-hover/family-header:text-[var(--accent-color)] transition-colors tracking-tight">
             {name}
           </h3>
-          <Badge variant="outline" className="text-px-10 font-mono font-bold uppercase tracking-wider">
+          <Badge variant="outline" className="text-2xs font-mono font-bold uppercase tracking-wider">
             {count} {count === 1 ? 'Model' : 'Models'}
           </Badge>
-          <span className="text-xs text-[var(--text-muted)] font-mono">
+          <span className="text-sm text-[var(--text-muted)] font-mono">
             by <span className="text-[var(--text-secondary)] font-bold">{by}</span>
           </span>
         </div>
 
         {description && (
-          <p className="text-xs text-[var(--text-secondary)] line-clamp-1 max-w-2xl">
+          <p className="text-sm text-[var(--text-secondary)] line-clamp-1 max-w-2xl">
             {description}
           </p>
         )}
@@ -210,19 +210,19 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
   if (items.length === 1) return <div className="w-full">{renderCard(items[0], true)}</div>;
   if (items.length === 2) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-md w-full">
         {items.map(item => <React.Fragment key={keyOf(item)}>{renderCard(item, true)}</React.Fragment>)}
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 w-full select-none">
+    <div className="flex flex-col gap-md sm:gap-lg w-full select-none">
       {/* Track Container with Left and Right Edge Fade Shadows */}
       <div className="relative w-full overflow-hidden">
         {/* Left Edge Fade Shadow */}
-        <div className={`absolute top-0 left-0 w-6 sm:w-16 h-full bg-gradient-to-r ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-10 pointer-events-none`} />
+        <div className={`absolute top-0 left-0 w-6 sm:w-16 h-full bg-gradient-to-r ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-sticky pointer-events-none`} />
         {/* Right Edge Fade Shadow */}
-        <div className={`absolute top-0 right-0 w-6 sm:w-16 h-full bg-gradient-to-l ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-10 pointer-events-none`} />
+        <div className={`absolute top-0 right-0 w-6 sm:w-16 h-full bg-gradient-to-l ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-sticky pointer-events-none`} />
 
         {/* Draggable Horizontal Models Track */}
         <div
@@ -232,21 +232,21 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
           onPointerMove={handleTrackPointerMove}
           onPointerUp={handleTrackPointerUp}
           onPointerCancel={handleTrackPointerUp}
-          className="flex w-full overflow-x-auto no-scrollbar py-1.5 sm:py-2 cursor-grab active:cursor-grabbing"
+          className="flex w-full overflow-x-auto no-scrollbar py-1.5 sm:py-sm cursor-grab active:cursor-grabbing"
           style={{ scrollBehavior: 'auto' }}
         >
-          <div className="flex w-max px-1 sm:px-4 gap-2 sm:gap-3.5">
+          <div className="flex w-max px-xs sm:px-lg gap-sm sm:gap-3.5">
             {items.map(item => <React.Fragment key={keyOf(item)}>{renderCard(item, false)}</React.Fragment>)}
           </div>
         </div>
       </div>
 
       {/* EXACT 60-DOT WAVE SCRUBBER TRACK */}
-      <div className="flex items-center justify-center w-full overflow-visible z-10">
+      <div className="flex items-center justify-center w-full overflow-visible z-sticky">
         <div className="relative w-full max-w-4xl">
         <div
           ref={scrubberRef}
-          className="flex items-center justify-between w-full px-2 sm:px-4 py-1.5 sm:py-2 cursor-grab active:cursor-grabbing touch-none"
+          className="flex items-center justify-between w-full px-sm sm:px-lg py-1.5 sm:py-sm cursor-grab active:cursor-grabbing touch-none"
           style={{
             maskImage: 'linear-gradient(to right, transparent, black 15%, black 85%, transparent)',
             WebkitMaskImage: 'linear-gradient(to right, transparent, black 15%, black 85%, transparent)',
@@ -265,13 +265,13 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
           {places.map(place => (
             <Button variant="bare" key={place.key} type="button" onClick={() => jump(place.at)} style={{ left: `${place.at * 100}%` }}
               title={[place.key, place.open && 'Open', place.mark].filter(Boolean).join(' · ')}
-              className="absolute inset-y-0 -translate-x-1/2 px-1 flex items-center cursor-pointer pointer-events-auto">
+              className="absolute inset-y-0 -translate-x-1/2 px-xs flex items-center cursor-pointer pointer-events-auto">
               <span className="relative block w-[2px] h-3 sm:h-5 rounded-[1px] bg-white" style={{
                 opacity: place.open ? 1 : 0.7,
                 boxShadow: place.open ? '0 0 8px 1px rgba(255,255,255,0.85)' : 'none',
                 transition: 'opacity 220ms ease, box-shadow 220ms ease',
               }}>
-                {place.mark && <span className="absolute -top-1 left-0 block w-[2px] h-[2px] rounded-[1px] bg-emerald-400" />}
+                {place.mark && <span className="absolute -top-1 left-0 block w-[2px] h-[2px] rounded-[1px] bg-[var(--status-success)]" />}
               </span>
             </Button>
           ))}
@@ -288,7 +288,7 @@ export const FamilyRow: React.FC<{ borderless?: boolean; header?: FamilyRowHeade
   header,
   children,
 }) => (
-  <div className={`w-full ${borderless ? 'p-0 space-y-4' : 'rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-3 sm:p-5 space-y-3 sm:space-y-4'} text-left`}>
+  <div className={`w-full ${borderless ? 'p-0 space-y-lg' : 'rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] p-md sm:p-5 space-y-md sm:space-y-lg'} text-left`}>
     {header && <FamilyRowHeader {...header} />}
     {children}
   </div>

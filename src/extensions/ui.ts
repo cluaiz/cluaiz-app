@@ -2,24 +2,20 @@
  * Existing components/styles own appearance. Each document applies its shared
  * stylesheet and host theme variables; this entry exports no global theme setter.
  */
-export { Button } from '../components/ui/Button';
-export type { ButtonProps } from '../components/ui/Button';
-export { Input } from '../components/ui/Input';
-export type { InputProps } from '../components/ui/Input';
-export {
-    Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
-} from '../components/ui/Card';
-export type { CardProps } from '../components/ui/Card';
-export { themeTokens } from '../components/ui/themeTokens';
-export { Badge } from '../components/ui/Badge';
-export type { BadgeProps } from '../components/ui/Badge';
-export { Tag } from '../components/ui/Tag';
-export type { TagProps } from '../components/ui/Tag';
-export { ToggleSwitch } from '../components/ui/ToggleSwitch';
-export type { ToggleSwitchProps } from '../components/ui/ToggleSwitch';
-export { AlertBanner } from '../components/ui/AlertBanner';
-export type { AlertBannerProps, AlertBannerVariant } from '../components/ui/AlertBanner';
-export { CustomDropdown } from '../components/ui/dropdown/CustomDropdown';
-export type { CustomDropdownProps, DropdownOption } from '../components/ui/dropdown/CustomDropdown';
-export { Tooltip } from '../components/ui/tooltip';
-export type { TooltipProps } from '../components/ui/tooltip';
+export { Button } from '@cluaiz/ui/button';
+export type { ButtonProps } from '@cluaiz/ui/button';
+export { Input } from '@cluaiz/ui/input';
+export type { InputProps } from '@cluaiz/ui/input';
+export { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@cluaiz/ui/display';
+export type { CardProps } from '@cluaiz/ui/display';
+export { themeTokens } from '@cluaiz/ui/theme';
+export { Badge } from '@cluaiz/ui/display';
+export type { BadgeProps } from '@cluaiz/ui/display';
+export { Tag } from '@cluaiz/ui/display';
+export type { TagProps } from '@cluaiz/ui/display';
+export { ToggleSwitch } from '@cluaiz/ui/choice';
+export type { ToggleSwitchProps } from '@cluaiz/ui/choice';
+export { CustomDropdown } from '@cluaiz/ui/select';
+export type { CustomDropdownProps, DropdownOption } from '@cluaiz/ui/select';
+export { Tooltip } from '@cluaiz/ui/feedback';
+export type { TooltipProps } from '@cluaiz/ui/feedback';

@@ -9,9 +9,9 @@ import { LibraryAsset } from '../types';
 import { CodeEditor } from '../../../components/ui/CodeEditor/CodeEditor';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore';
-import { Tooltip } from '../../../components/ui/tooltip';
-import { toast } from '../../../components/ui/toast';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Tooltip } from '@cluaiz/ui/feedback';
+import { toast } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
 import { X, ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '../../../../packages/sdk/src/icons/animated/named';
 
@@ -172,14 +172,14 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
 
     return (
         <div
-            className={`fixed left-0 top-0 z-50 flex h-[calc(100dvh/var(--app-zoom,1))] w-[calc(100dvw/var(--app-zoom,1))] items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-150 ${expanded ? '' : 'p-4 sm:p-6'}`}
+            className={`fixed left-0 top-0 z-dropdown flex h-[calc(100dvh/var(--app-zoom,1))] w-[calc(100dvw/var(--app-zoom,1))] items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-fast ${expanded ? '' : 'p-lg sm:p-xl'}`}
             onClick={onClose}
         >
             <div
                 role="dialog"
                 aria-modal="true"
                 aria-label={`Preview ${asset.name}`}
-                className={`w-full flex flex-col bg-[var(--bg-secondary)] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 select-text ${expanded
+                className={`w-full flex flex-col bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] overflow-hidden animate-in zoom-in-95 duration-fast select-text ${expanded
                     ? 'h-full'
                     : 'max-w-5xl h-[calc(85dvh/var(--app-zoom,1))] max-h-[900px] rounded-xl border border-[var(--border-color)]'}`}
                 onClick={(e) => e.stopPropagation()}
@@ -187,7 +187,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
             >
                 {/* Modal Header */}
                 <header className="h-14 px-5 border-b border-[var(--border-color)]/70 flex items-center justify-between flex-shrink-0 bg-[var(--bg-tertiary)]/50">
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-md min-w-0">
                         <div className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]">
                             {isFolder ? <FolderIcon folderName={asset.name} size={20} /> : <FileIcon
                                 fileName={asset.name}
@@ -196,16 +196,16 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             />}
                         </div>
                         <div className="min-w-0">
-                            <h2 className="text-sm font-bold text-[var(--text-primary)] truncate" title={asset.name}>
+                            <h2 className="text-base font-bold text-[var(--text-primary)] truncate" title={asset.name}>
                                 {asset.name}
                             </h2>
-                            <div className="flex items-center gap-2 text-px-10.5 font-mono text-[var(--text-muted)]">
+                            <div className="flex items-center gap-sm text-px-10.5 font-mono text-[var(--text-muted)]">
                                 {!asset.reference && <>
                                     <span>{formatBytes(asset.size)}</span>
                                     <span>•</span>
                                     <span>{formatDate(asset.latestTimestamp)}</span>
                                 </>}
-                                <span className="uppercase text-px-9 px-1.5 py-0.2 rounded bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                                <span className="uppercase text-px-9 px-1.5 py-0.2 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)]">
                                     {isFolder ? 'Folder' : asset.extension || asset.category}
                                 </span>
                             </div>
@@ -213,15 +213,15 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                     </div>
 
                     {/* Header Action Buttons */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-sm shrink-0">
                         {resolvedContent && (
                             <Tooltip title="Copy Code" position="bottom">
                                 <Button variant="bare"
                                     type="button"
                                     onClick={handleCopy}
-                                    className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                                 >
-                                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                                    {copied ? <Check className="w-4 h-4 text-[var(--status-success)]" /> : <Copy className="w-4 h-4" />}
                                 </Button>
                             </Tooltip>
                         )}
@@ -237,7 +237,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                     });
                                     onClose();
                                 }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-xs text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
+                                className="flex items-center gap-1.5 px-md py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
                             >
                                 <ExternalLink className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Workspace</span>
@@ -252,7 +252,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                 type="button"
                                 aria-label={expanded ? 'Restore preview size' : 'Expand preview'}
                                 onClick={() => setExpanded(isExpanded => !isExpanded)}
-                                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                             >
                                 {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
                             </Button>
@@ -261,7 +261,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             type="button"
                             aria-label="Close preview"
                             onClick={onClose}
-                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer ml-1"
+                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer ml-xs"
                         >
                             <X className="w-4 h-4" />
                         </Button>
@@ -271,13 +271,13 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                 {/* Modal Body: 100% Reused Existing Components (FilePreviewDispatcher or CodeEditor) */}
                 <div className="flex-1 w-full h-full min-h-0 overflow-hidden bg-[var(--bg-primary)] flex flex-col relative">
                     {asset.reference && !reference ? (
-                        <p role="status" className="p-5 text-sm text-[var(--text-muted)]">Loading preview…</p>
+                        <p role="status" className="p-5 text-base text-[var(--text-muted)]">Loading preview…</p>
                     ) : reference?.error ? (
-                        <p role="alert" className="p-5 text-sm text-[var(--text-muted)]">{reference.error}</p>
+                        <p role="alert" className="p-5 text-base text-[var(--text-muted)]">{reference.error}</p>
                     ) : reference?.entries ? (
-                        <ul aria-label="Folder contents" className="overflow-auto p-4">
-                            {reference.entries.length === 0 && <li className="p-2 text-sm text-[var(--text-muted)]">This folder is empty.</li>}
-                            {reference.entries.map(entry => <li key={entry.path} className="flex items-center gap-2 px-2 py-1.5 text-sm">
+                        <ul aria-label="Folder contents" className="overflow-auto p-lg">
+                            {reference.entries.length === 0 && <li className="p-sm text-base text-[var(--text-muted)]">This folder is empty.</li>}
+                            {reference.entries.map(entry => <li key={entry.path} className="flex items-center gap-sm px-sm py-1.5 text-base">
                                 {entry.isFolder ? <FolderIcon folderName={entry.name} size={17} />
                                     : <FileIcon fileName={entry.name} fileExtension={getFileExtension(entry.name)} size={17} />}
                                 <bdi>{entry.name}</bdi>
@@ -308,8 +308,8 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                 </div>
 
                 {/* Modal Footer: Referenced Chats */}
-                <footer className="px-5 py-3 border-t border-[var(--border-color)]/70 bg-[var(--bg-tertiary)]/50 flex flex-wrap items-center justify-between gap-3 text-xs select-none shrink-0">
-                    <div className="flex items-center gap-2 text-[var(--text-muted)] text-px-11">
+                <footer className="px-5 py-md border-t border-[var(--border-color)]/70 bg-[var(--bg-tertiary)]/50 flex flex-wrap items-center justify-between gap-md text-sm select-none shrink-0">
+                    <div className="flex items-center gap-sm text-[var(--text-muted)] text-xs">
                         {Array.isArray(asset.usages) && asset.usages.length > 0 ? (
                             <>
                                 <span>Referenced in:</span>
@@ -322,7 +322,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                                 onJumpToChat(u.sessionId);
                                                 onClose();
                                             }}
-                                            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-px-11 font-medium transition-colors cursor-pointer"
+                                            className="flex items-center gap-xs px-2.5 py-xs rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-xs font-medium transition-colors cursor-pointer"
                                             title={`Jump to chat: ${u.sessionTitle}`}
                                         >
                                             <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
@@ -337,7 +337,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                         )}
                     </div>
 
-                    <span className="text-px-10 text-[var(--text-muted)] font-mono">
+                    <span className="text-2xs text-[var(--text-muted)] font-mono">
                         Press ESC or click outside to close
                     </span>
                 </footer>

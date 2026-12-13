@@ -4,10 +4,10 @@ import { catalogueErrorText } from '../../api/catalogue/public';
 import { modelsApi } from '../../api/engine/models/models.api';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
 import { useCatalogue } from './useCatalogue';
-import { MultiLevelDropdown } from '../../components/ui/dropdown';
+import { MultiLevelDropdown } from '@cluaiz/ui/select';
 import { CatalogueChips, CatalogueHero, CatalogueImageFilters, CatalogueHeroImage, CatalogueTags, CatalogueToolbar } from './CatalogueUI';
 import {
   catalogueImage, filterModels, cleanModelDescription,
@@ -234,10 +234,10 @@ export function ModelCatalogue() {
 
   return (
     <div className="w-full flex flex-col min-h-full">
-      <div className="mx-auto w-full max-w-7xl p-6 space-y-5">
+      <div className="mx-auto w-full max-w-7xl p-xl space-y-5">
         {/* Navigation Breadcrumb back to Family when inside a Model Detail page */}
         {selectedModel && (
-          <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
+          <div className="flex items-center gap-sm text-sm font-mono text-[var(--text-muted)]">
             <Button variant="bare"
               type="button"
               onClick={() => {
@@ -257,7 +257,7 @@ export function ModelCatalogue() {
 
         {/* Navigation Breadcrumb back to All Families when inside Family Overview (Level 2) */}
         {!selectedModel && family && (
-          <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
+          <div className="flex items-center gap-sm text-sm font-mono text-[var(--text-muted)]">
             <Button variant="bare"
               type="button"
               onClick={() => {
@@ -282,16 +282,16 @@ export function ModelCatalogue() {
         )}
 
         {catalogue.busy && <p role="status">Loading catalogue…</p>}
-        {catalogue.error && !catalogue.reply && !catalogue.busy && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-[var(--status-error)]">
+        {catalogue.error && !catalogue.reply && !catalogue.busy && <div role="alert" className="flex flex-wrap items-center gap-md text-base text-[var(--status-error)]">
           <span>The model list could not be loaded. {catalogueErrorText(catalogue.error)}</span>
           <Button variant="secondary" size="sm" onClick={() => void catalogue.refresh()}>Try again</Button>
         </div>}
 
-        {!inventoryReady && <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)]">
+        {!inventoryReady && <div className="flex flex-wrap items-center gap-md text-base text-[var(--text-secondary)]">
           <p role={engineError ? 'alert' : 'status'}>{cleanEngineError || 'Checking installed models…'}</p>
           {engineError && <Button variant="secondary" size="sm" onClick={() => setConnection(value => value + 1)}>Retry Engine connection</Button>}
         </div>}
-        {installError && <p role="alert" className="text-sm text-[var(--status-error)]">{installError}</p>}
+        {installError && <p role="alert" className="text-base text-[var(--status-error)]">{installError}</p>}
 
         <CatalogueImageFilters />
 
@@ -299,7 +299,7 @@ export function ModelCatalogue() {
         {/* LEVEL 3: Dedicated Model Detail & Quantization Download Page      */}
         {/* ------------------------------------------------------------------ */}
         {!catalogue.reply ? null : selectedModel ? (
-          <div className="space-y-6">
+          <div className="space-y-xl">
 
             {/* Model Hero Info Card */}
             {(() => {
@@ -308,28 +308,28 @@ export function ModelCatalogue() {
               const cleanDesc = cleanModelDescription(selectedModel.description || selectedModel.familyDescription);
 
               return (
-                <div className="relative pt-0 pb-6 min-h-[220px] sm:min-h-[280px] flex items-center text-left">
+                <div className="relative pt-0 pb-xl min-h-[220px] sm:min-h-[280px] flex items-center text-left">
                   {/* Right Side: Seamless Logo (White Background Removed, Uniformly Dimmed) */}
                   {transparentModelLogoUrl && (
-                    <div className="absolute inset-y-0 right-0 w-[40%] pointer-events-none select-none z-0 flex items-center justify-end overflow-hidden" aria-hidden="true">
+                    <div className="absolute inset-y-0 right-0 w-[40%] pointer-events-none select-none z-base flex items-center justify-end overflow-hidden" aria-hidden="true">
                       <CatalogueHeroImage src={transparentModelLogoUrl} />
                     </div>
                   )}
 
                   {/* Left Side: Model Title, Publisher, Specs, Tags, Description */}
-                  <div className="relative z-10 space-y-3 max-w-2xl text-left">
+                  <div className="relative z-sticky space-y-md max-w-2xl text-left">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <h2 className="text-xl sm:text-2xl font-bold font-mono uppercase text-[var(--text-primary)] tracking-tight">
+                      <h2 className="text-2xl sm:text-3xl font-bold font-mono uppercase text-[var(--text-primary)] tracking-tight">
                         {selectedModel.name || selectedModel.id}
                       </h2>
                       {selectedModel.parameters && (
-                        <Badge variant="outline" className="text-xs font-mono font-bold uppercase tracking-wider">
+                        <Badge variant="outline" className="text-sm font-mono font-bold uppercase tracking-wider">
                           {selectedModel.parameters}
                         </Badge>
                       )}
                     </div>
 
-                    <p className="text-xs sm:text-sm text-[var(--text-muted)] font-mono">
+                    <p className="text-sm sm:text-base text-[var(--text-muted)] font-mono">
                       Published by <span className="text-[var(--text-secondary)] font-bold">{selectedModel.provider}</span>
                       {selectedModel.architecture ? ` · Architecture: ${selectedModel.architecture}` : ''}
                       {selectedModel.context ? ` · ${selectedModel.context} context window` : ''}
@@ -340,7 +340,7 @@ export function ModelCatalogue() {
                     </div>
 
                     {cleanDesc && (
-                      <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] pt-1 max-w-xl">
+                      <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] pt-xs max-w-xl">
                         {cleanDesc}
                       </p>
                     )}
@@ -357,7 +357,7 @@ export function ModelCatalogue() {
               hardware={hardwareProfile} />
 
             {/* Technical Metadata Section */}
-            <div className="p-4 rounded-lg border border-[var(--border-color)]/60 bg-[var(--bg-tertiary)]/30 space-y-1.5 text-xs text-[var(--text-muted)]">
+            <div className="p-lg rounded-lg border border-[var(--border-color)]/60 bg-[var(--bg-tertiary)]/30 space-y-1.5 text-sm text-[var(--text-muted)]">
               <p><span className="text-[var(--text-secondary)] font-semibold">Upstream Repository:</span> {selectedModel.repo}</p>
               <p><span className="text-[var(--text-secondary)] font-semibold">Model ID:</span> {selectedModel.id}</p>
               {selectedModel.note && <p><span className="text-[var(--text-secondary)] font-semibold">Notes:</span> {selectedModel.note}</p>}
@@ -367,7 +367,7 @@ export function ModelCatalogue() {
           /* ------------------------------------------------------------------ */
           /* LEVEL 2: Family Overview & Models Explorer                         */
           /* ------------------------------------------------------------------ */
-          <div className="space-y-6">
+          <div className="space-y-xl">
             {/* Family Hero Header - Seamless, No Outer Card / Border */}
             {(() => {
               const familyModels = filtered.filter(m => m.family === family);
@@ -437,7 +437,7 @@ export function ModelCatalogue() {
               };
 
               return (
-                <div className="space-y-4">
+                <div className="space-y-lg">
                   <CatalogueToolbar query={familyModelQuery} onQuery={setFamilyModelQuery} placeholder={`Search ${family} models...`}
                     sort={familySort} sorts={sortLabels} onSort={setFamilySort}
                     filter={<MultiLevelDropdown iconOnly activeCount={familyFilter.chips.length} onClearAll={familyFilter.clear} categories={familyFilter.categories} />} />
@@ -446,17 +446,17 @@ export function ModelCatalogue() {
                   {/* Empty Search State */}
                   {sortedModels.length === 0 ? (
                     <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">
-                      <p className="text-xs font-mono text-[var(--text-muted)]">{familyModelQuery ? <>No models matched &ldquo;{familyModelQuery}&rdquo;</> : 'No models match the selected filters.'}</p>
+                      <p className="text-sm font-mono text-[var(--text-muted)]">{familyModelQuery ? <>No models matched &ldquo;{familyModelQuery}&rdquo;</> : 'No models match the selected filters.'}</p>
                       <Button variant="bare"
                         type="button"
                         onClick={() => { setFamilyModelQuery(''); familyFilter.clear(); }}
-                        className="mt-2 text-xs font-mono text-[var(--accent-color)] hover:underline cursor-pointer"
+                        className="mt-sm text-sm font-mono text-[var(--accent-color)] hover:underline cursor-pointer"
                       >
                         Clear search and filters
                       </Button>
                     </div>
                   ) : (
-                    <div className="space-y-6">
+                    <div className="space-y-xl">
                       <FamilyModelSliderRow
                         family={family}
                         models={sortedModels}
@@ -497,7 +497,7 @@ export function ModelCatalogue() {
           /* ------------------------------------------------------------------ */
           /* LEVEL 1: Family Master Rows with Models Slider & Wave Scrubber     */
           /* ------------------------------------------------------------------ */
-          <div className="space-y-6">
+          <div className="space-y-xl">
             {[...new Set(filtered.map(model => model.family))].map((name) => {
               const members = filtered.filter(model => model.family === name);
 
@@ -527,7 +527,7 @@ export function ModelCatalogue() {
         )}
 
         {!catalogue.busy && catalogue.reply && !filtered.length && (
-          <p className="text-sm text-[var(--text-secondary)] p-6 text-center border border-dashed border-[var(--border-color)] rounded-xl">
+          <p className="text-base text-[var(--text-secondary)] p-xl text-center border border-dashed border-[var(--border-color)] rounded-xl">
             No models match the selected filters.
           </p>
         )}

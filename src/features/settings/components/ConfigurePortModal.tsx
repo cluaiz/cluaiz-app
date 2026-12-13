@@ -4,8 +4,11 @@ import { Check, Loader2, Network, RefreshCw, Server, X } from '../../../../packa
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
-import { toast } from '../../../components/ui/toast';
-import { Button, Input, SelectableCard } from '../../../../packages/sdk/src/ui';
+import { toast } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { SelectableCard } from '@cluaiz/ui/choice';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 interface ConfigurePortModalProps {
     isOpen: boolean;
@@ -110,25 +113,25 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+            <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg bg-black/70 backdrop-blur-sm">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.15 }}
-                    className="relative w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden p-6 text-left"
+                    transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
+                    className="relative w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] overflow-hidden p-xl text-left"
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between pb-4 border-b border-[var(--border-color)] mb-5">
-                        <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between pb-lg border-b border-[var(--border-color)] mb-5">
+                        <div className="flex items-center gap-md">
                             <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 text-[var(--accent-color)] flex items-center justify-center">
                                 <Network className="w-5 h-5" />
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                                <h3 className="text-base font-bold text-[var(--text-primary)]">
                                     Configure Engine Port
                                 </h3>
-                                <p className="text-xs text-[var(--text-secondary)]">
+                                <p className="text-sm text-[var(--text-secondary)]">
                                     Set the local port for Cluaiz Engine communication
                                 </p>
                             </div>
@@ -138,18 +141,18 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             variant="bare"
                             onClick={onClose}
                             aria-label="Close"
-                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-all cursor-pointer"
                         >
                             <X className="w-4 h-4" />
                         </Button>
                     </div>
 
                     {/* Presets */}
-                    <div className="mb-4">
-                        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-2">
+                    <div className="mb-lg">
+                        <label className="block text-sm font-medium text-[var(--text-secondary)] mb-sm">
                             Quick Presets
                         </label>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-sm">
                             {presets.map((preset) => {
                                 const isSelected = selectedPort === preset.port;
                                 return (
@@ -168,7 +171,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
 
                     {/* Custom Port Input */}
                     <form onSubmit={handleTestAndConnect} className="mb-5">
-                        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                        <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
                             Target Port (1024 - 65535)
                         </label>
                         <Input
@@ -178,9 +181,9 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             onChange={handleCustomChange}
                             placeholder="8000"
                             sizeVariant="lg"
-                            className="!text-sm !h-auto !py-2.5 !px-3.5 !rounded-lg !bg-[var(--bg-tertiary)] font-mono"
+                            className="!text-base !h-auto !py-2.5 !px-3.5 !rounded-lg !bg-[var(--bg-tertiary)] font-mono"
                             rightElement={
-                                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] pointer-events-none">
+                                <div className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] pointer-events-none">
                                     <Server className="w-3.5 h-3.5" />
                                     <span>{`http://${host === '0.0.0.0' || !host ? '127.0.0.1' : host}:${customPortInput || '...'}`}</span>
                                 </div>
@@ -190,12 +193,12 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                         {/* Status message */}
                         {statusMessage && (
                             <div
-                                className={`mt-3 p-2.5 rounded-lg text-xs flex items-center gap-2 ${
+                                className={`mt-md p-2.5 rounded-lg text-sm flex items-center gap-sm ${
                                     testStatus === 'success'
-                                        ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
+                                        ? 'bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)]'
                                         : testStatus === 'failed'
-                                        ? 'bg-rose-500/10 border border-rose-500/20 text-rose-400'
-                                        : 'bg-amber-500/10 border border-amber-500/20 text-amber-400'
+                                        ? 'bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 text-[var(--status-error)]'
+                                        : 'bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)]'
                                 }`}
                             >
                                 {isTesting ? (
@@ -215,7 +218,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                                 <Button variant="bare"
                                     type="button"
                                     onClick={handleSaveAnyway}
-                                    className="px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
+                                    className="px-3.5 py-sm rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
                                 >
                                     Save Anyway
                                 </Button>
@@ -224,7 +227,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             <Button variant="bare"
                                 type="button"
                                 onClick={onClose}
-                                className="px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                                className="px-3.5 py-sm rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                             >
                                 Cancel
                             </Button>
@@ -232,7 +235,7 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
                             <Button variant="bare"
                                 type="submit"
                                 disabled={isTesting}
-                                className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold ui-btn-primary shadow-md cursor-pointer"
+                                className="flex items-center gap-sm px-lg py-sm rounded-lg text-sm font-semibold ui-btn-primary shadow-[var(--shadow-md)] cursor-pointer"
                             >
                                 {isTesting ? (
                                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />

@@ -1,4 +1,4 @@
-import type { DropdownOption } from '../../components/ui/dropdown';
+import type { DropdownOption } from '@cluaiz/ui/select';
 
 /** A tool's own approval rule over the Engine's mode (`security_mode` in `tools.set_settings`) */
 export const SECURITY_POLICY_OPTIONS: DropdownOption[] = [

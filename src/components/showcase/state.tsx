@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Contrast, Moon, Sun } from '../../../packages/sdk/src/icons/animated/named';
 import { DateRange } from '../ui/dropdown/CalendarDropdown';
-import { useThemeStore, AppTheme } from '../../store/ui/useThemeStore';
+import { useThemeStore } from '../../store/ui/useThemeStore';
+import { AppTheme } from '@cluaiz/ui/theme';
 import { COMPONENT_GROUPS } from './catalog';
 import { filterGroups, useShowcaseSelection } from './selection';
 export function useShowcaseState(){
@@ -70,7 +71,7 @@ const accentOptions = [
 const themeModes: { id: AppTheme; label: string; icon: React.ReactNode; desc: string }[] = [
         { id: 'dark', label: 'Dark Modern', icon: <Moon className="w-4 h-4 text-violet-400" />, desc: 'Deep zinc surfaces with balanced shadows' },
         { id: 'oled', label: 'OLED Black', icon: <Contrast className="w-4 h-4 text-gray-300" />, desc: 'Pitch #000000 for pure battery & contrast' },
-        { id: 'light', label: 'Light Modern', icon: <Sun className="w-4 h-4 text-amber-500" />, desc: 'Clean white surfaces with high daytime readability' },
+        { id: 'light', label: 'Light Modern', icon: <Sun className="w-4 h-4 text-[var(--status-warning)]" />, desc: 'Clean white surfaces with high daytime readability' },
         { id: 'classic', label: 'Light Classic', icon: <Contrast className="w-4 h-4 text-sky-400" />, desc: 'Warm paper tones, softer than pure white' },
     ];
 return { theme, setTheme, darkAccent, setDarkAccent, lightAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, setSelectedId, searchQuery, setSearchQuery, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isActionDropdownOpen, setIsActionDropdownOpen, isCalendarDropdownOpen, setIsCalendarDropdownOpen, isFilterDropdownOpen, setIsFilterDropdownOpen, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, copiedText, setCopiedText, copyError, actionDropdownRef, calendarDropdownRef, filterDropdownRef, emojiTriggerRef, copyToClipboard, filteredGroups, activeItem, accentOptions, themeModes };

@@ -76,7 +76,7 @@ export function LabelModal({
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-modal flex items-center justify-center p-lg">
                     {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}
@@ -91,11 +91,11 @@ export function LabelModal({
                         initial={{ opacity: 0, scale: 0.95, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                        transition={{ duration: 0.15 }}
-                        className="relative w-full max-w-[340px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl z-10 overflow-hidden"
+                        transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
+                        className="relative w-full max-w-[340px] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] z-sticky overflow-hidden"
                         style={{ borderStyle: 'var(--border-style)' }}
                     >
-                        <div className="p-4 pb-5 space-y-4">
+                        <div className="p-lg pb-5 space-y-lg">
                             {/* Header */}
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2.5">
@@ -105,13 +105,13 @@ export function LabelModal({
                                         className="w-8 h-8 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] transition-colors"
                                         style={view === 'ADD' ? { color: selectedColor.bg } : undefined}
                                     >
-                                        {view === 'ADD' ? <TagIcon size={15} /> : <span className="text-xs font-bold">{uniqueTags.length}</span>}
+                                        {view === 'ADD' ? <TagIcon size={15} /> : <span className="text-sm font-bold">{uniqueTags.length}</span>}
                                     </button>
                                     <div>
-                                        <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                                        <h2 className="text-base font-bold text-[var(--text-primary)]">
                                             {view === 'LIST' ? "Ribbon Pool" : "Create Ribbon"}
                                         </h2>
-                                        <p className="text-px-11 text-[var(--text-muted)] font-medium mt-0.5">
+                                        <p className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
                                             {view === 'LIST' ? "Select or search ribbons" : "A coloured label for chats"}
                                         </p>
                                     </div>
@@ -119,14 +119,14 @@ export function LabelModal({
                                 <button 
                                     type="button"
                                     onClick={onClose} 
-                                    className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors rounded-lg cursor-pointer"
+                                    className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors rounded-lg cursor-pointer"
                                 >
                                     <X size={16} />
                                 </button>
                             </div>
 
                             {view === 'LIST' ? (
-                                <div className="space-y-3">
+                                <div className="space-y-md">
                                     {/* Search Pool */}
                                     <div className="relative group">
                                         <input
@@ -134,14 +134,14 @@ export function LabelModal({
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                             placeholder="Find labels..."
-                                            className="w-full h-9 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)] transition-colors"
+                                            className="w-full h-9 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-md text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)] transition-colors"
                                             style={{ borderStyle: 'var(--border-style)' }}
                                         />
                                         <TagIcon size={12} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
                                     </div>
 
                                     {/* Scrollable Label Pool */}
-                                    <div className="h-[220px] overflow-y-auto pr-1 space-y-1.5 custom-scrollbar">
+                                    <div className="h-[220px] overflow-y-auto pr-xs space-y-1.5 custom-scrollbar">
                                         {filteredTags.length > 0 ? filteredTags.map((tag, idx) => {
                                             const [name, colorName] = tag.includes(':') ? tag.split(':') : [tag, 'success'];
                                             const color = COLORS.find(c => c.name.toLowerCase() === colorName.toLowerCase()) || COLORS[2];
@@ -160,16 +160,16 @@ export function LabelModal({
                                                     className={cn(
                                                         "group relative flex items-center w-full rounded-lg p-2.5 transition-all overflow-hidden cursor-pointer border",
                                                         isActive 
-                                                            ? "bg-[var(--bg-tertiary)] border-[var(--accent-color)] shadow-sm"
+                                                            ? "bg-[var(--bg-tertiary)] border-[var(--accent-color)] shadow-[var(--shadow-sm)]"
                                                             : "bg-[var(--bg-tertiary)]/50 hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
                                                     )}
                                                     onClick={() => handleApplyExisting(tag)}
                                                 >
                                                     {/* Mini Ribbon Indicator */}
-                                                    <div className="w-1.5 h-6 rounded-full mr-3" style={{ background: color.bg }} />
+                                                    <div className="w-1.5 h-6 rounded-full mr-md" style={{ background: color.bg }} />
 
                                                     <div className="text-left flex-1 min-w-0">
-                                                        <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{name}</div>
+                                                        <div className="text-sm font-semibold text-[var(--text-primary)] truncate">{name}</div>
                                                     </div>
 
                                                     <div className="flex items-center gap-1.5">
@@ -186,7 +186,7 @@ export function LabelModal({
                                                                     e.stopPropagation();
                                                                     onDelete(tag);
                                                                 }}
-                                                                className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 rounded-md cursor-pointer"
+                                                                className="opacity-0 group-hover:opacity-100 transition-opacity p-xs text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 rounded-md cursor-pointer"
                                                                 title="Delete from pool"
                                                             >
                                                                 <X size={12} />
@@ -196,14 +196,14 @@ export function LabelModal({
                                                 </motion.div>
                                             );
                                         }) : (
-                                            <div className="py-8 text-center space-y-2">
-                                                <div className="text-[var(--text-muted)] font-medium text-xs">
+                                            <div className="py-2xl text-center space-y-sm">
+                                                <div className="text-[var(--text-muted)] font-medium text-sm">
                                                     {searchTerm ? "No matching ribbons" : "No custom ribbons yet"}
                                                 </div>
                                                 <button
                                                     type="button"
                                                     onClick={() => { setTagName(searchTerm); setView('ADD'); }}
-                                                    className="text-[var(--accent-color)] font-semibold text-xs hover:underline cursor-pointer"
+                                                    className="text-[var(--accent-color)] font-semibold text-sm hover:underline cursor-pointer"
                                                 >
                                                     {searchTerm ? `Create "${searchTerm}"?` : "Create your first label"}
                                                 </button>
@@ -222,7 +222,7 @@ export function LabelModal({
                                             setView('ADD');
                                         }}
                                         className={cn(
-                                            "w-full py-2.5 rounded-lg border border-[var(--border-color)] font-semibold text-xs transition-all flex items-center justify-center gap-2 group mt-2 cursor-pointer",
+                                            "w-full py-2.5 rounded-lg border border-[var(--border-color)] font-semibold text-sm transition-all flex items-center justify-center gap-sm group mt-sm cursor-pointer",
                                             uniqueTags.length >= 30 
                                                 ? "bg-[var(--bg-tertiary)]/30 text-[var(--text-muted)] cursor-not-allowed opacity-50" 
                                                 : "bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--bg-primary)]"
@@ -235,9 +235,9 @@ export function LabelModal({
                                     </button>
                                 </div>
                             ) : (
-                                <div className="space-y-4">
+                                <div className="space-y-lg">
                                     <div className="space-y-1.5">
-                                        <label htmlFor="ribbon-name" className="text-px-11 font-semibold text-[var(--text-secondary)]">Name</label>
+                                        <label htmlFor="ribbon-name" className="text-xs font-semibold text-[var(--text-secondary)]">Name</label>
                                         <input
                                             id="ribbon-name"
                                             autoFocus
@@ -246,14 +246,14 @@ export function LabelModal({
                                             onChange={(e) => setTagName(e.target.value)}
                                             placeholder="Up to 20 characters"
                                             maxLength={20}
-                                            className="w-full h-9 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)] transition-colors"
+                                            className="w-full h-9 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-md text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)] transition-colors"
                                             onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                                         />
                                     </div>
 
                                     {/* Colour dots, the way theme cards show accents; the chosen one has a ring and a check */}
-                                    <div className="space-y-2">
-                                        <span className="text-px-11 font-semibold text-[var(--text-secondary)]">Colour</span>
+                                    <div className="space-y-sm">
+                                        <span className="text-xs font-semibold text-[var(--text-secondary)]">Colour</span>
                                         <div className="flex items-center justify-between" role="radiogroup" aria-label="Ribbon colour">
                                             {COLORS.map((color) => {
                                                 const isSelected = selectedColor.name === color.name;
@@ -279,21 +279,21 @@ export function LabelModal({
                                     </div>
 
                                     {/* Live preview of the ribbon as it will look on a chat */}
-                                    <div className="flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2">
-                                        <span className="text-px-11 text-[var(--text-muted)]">Preview</span>
+                                    <div className="flex items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm">
+                                        <span className="text-xs text-[var(--text-muted)]">Preview</span>
                                         <span
-                                            className="ml-auto max-w-[180px] truncate rounded-md px-2 py-0.5 text-px-11 font-bold uppercase tracking-wide"
+                                            className="ml-auto max-w-[180px] truncate rounded-md px-sm py-0.5 text-xs font-bold uppercase tracking-wide"
                                             style={{ background: selectedColor.bg, color: selectedColor.text }}
                                         >
                                             {tagName.trim() || selectedColor.label}
                                         </span>
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-2 pt-1">
+                                    <div className="grid grid-cols-2 gap-sm pt-xs">
                                         <button
                                             type="button"
                                             onClick={() => uniqueTags.length > 0 ? setView('LIST') : onClose()}
-                                            className="h-9 rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] font-semibold text-xs hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                            className="h-9 rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] font-semibold text-sm hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                                         >
                                             {uniqueTags.length > 0 ? "Back" : "Cancel"}
                                         </button>
@@ -301,7 +301,7 @@ export function LabelModal({
                                             type="button"
                                             onClick={handleSave}
                                             disabled={!tagName.trim()}
-                                            className="h-9 rounded-lg font-semibold text-xs transition-colors bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 cursor-pointer disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:hover:opacity-100"
+                                            className="h-9 rounded-lg font-semibold text-sm transition-colors bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 cursor-pointer disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:hover:opacity-100"
                                         >
                                             Create
                                         </button>
@@ -315,3 +315,5 @@ export function LabelModal({
         </AnimatePresence>
     );
 }
+
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';

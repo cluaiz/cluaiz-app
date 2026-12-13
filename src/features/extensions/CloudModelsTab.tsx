@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
-import { MultiLevelDropdown } from '../../components/ui/dropdown';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { MultiLevelDropdown } from '@cluaiz/ui/select';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { NEW_PROVIDER, useProvidersStore } from '../../store/cloud/useProvidersStore';
-import { AccordionGroup, AccordionItem } from '../../components/ui/Accordion';
+import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 import { DirectoryMarks, DirectoryRow, useFolds } from './DirectoryRow';
 import { tokens } from './cloudModelView';
 import { onToolkitHistory, toolkitParam } from './toolkitNavigation';
@@ -28,18 +28,18 @@ export function CloudModelsTab() {
     const [openModel, setOpenModel] = useState(() => toolkitParam('model'));
     useEffect(() => onToolkitHistory(() => setOpenModel(toolkitParam('model'))), []);
     const folds = useFolds();
-    const status = 'p-4 text-center text-xs text-[var(--text-muted)]';
+    const status = 'p-lg text-center text-sm text-[var(--text-muted)]';
 
     return <>
         <ListingTabs value={listing} onChange={setListing} browse={counts.browse} installed={counts.installed} installedLabel="Connected" />
-        <div className="p-2.5 flex items-center gap-2 border-b border-[var(--border-color)]">
+        <div className="p-2.5 flex items-center gap-sm border-b border-[var(--border-color)]">
             <div className="flex-1 min-w-0">
                 <Input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search providers…"
                     leftIcon={<Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />} wrapperClassName="w-full" />
             </div>
             <MultiLevelDropdown categories={filter.categories} activeCount={filter.chips.length} onClearAll={filter.clear} iconOnly />
         </div>
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-sm space-y-xs">
             <DirectoryRow title="Add custom" subtitle="Your own endpoint or API" icon={<Plus className="w-4 h-4 text-[var(--accent-color)]" />}
                 selected={selected === NEW_PROVIDER} onClick={() => select(NEW_PROVIDER)} />
             {entries.map(({ item, engine, models }) => {
@@ -53,12 +53,12 @@ export function CloudModelsTab() {
                     marks={<DirectoryMarks selected={current} done="Connected" />} onToggle={() => folds.click(item.id, current, row.onClick)}>
                     {engine.models.map(model => <AccordionItem key={model.id} title={model.context ? `${model.id} · ${tokens(model.context)} context` : model.id}
                         selected={selected === item.id && openModel === model.id} onClick={() => select(item.id, model.id)}>
-                        <span className="truncate font-mono text-px-11 leading-tight">{model.id}</span>
+                        <span className="truncate font-mono text-xs leading-tight">{model.id}</span>
                     </AccordionItem>)}
-                    {!engine.models.length && <p className="px-2 py-1 text-px-10 text-[var(--text-muted)]">No models in the picker yet</p>}
+                    {!engine.models.length && <p className="px-sm py-xs text-2xs text-[var(--text-muted)]">No models in the picker yet</p>}
                 </AccordionGroup>;
             })}
-            {(catalogue.busy || loading) && !known.length && <div className={`${status} flex items-center justify-center gap-2`}>
+            {(catalogue.busy || loading) && !known.length && <div className={`${status} flex items-center justify-center gap-sm`}>
                 <Loader2 size={13} className="animate-spin" /> Reading providers…
             </div>}
             {catalogue.error && !known.length && <Button variant="bare" type="button" onClick={() => void catalogue.refresh()} className={`${status} w-full`} title={catalogue.error}>

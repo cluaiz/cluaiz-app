@@ -4,7 +4,7 @@ import { FileIcon } from 'react-material-icon-theme';
 import { openAttachmentInWorkspace } from '../utils/workspaceAttachmentOpener';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import type { LibraryAsset } from '../../library/types';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 export interface StagedAttachment {
     id: string;
@@ -84,11 +84,11 @@ const renderCardBody = (item: {
                     <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="text-px-9 text-[var(--text-muted)] mt-1 font-mono">
+                    <div className="text-px-9 text-[var(--text-muted)] mt-xs font-mono">
                         {formatBytes(item.size)}
                     </div>
                 </div>
-                <div className="z-10 flex items-center justify-between">
+                <div className="z-sticky flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                         <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                             <FileIcon fileName={item.name} fileExtension={ext.toLowerCase() || 'mp4'} languageId="video" size={15} />
@@ -111,11 +111,11 @@ const renderCardBody = (item: {
                     <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="text-px-9 text-[var(--text-muted)] mt-1 font-mono">
+                    <div className="text-px-9 text-[var(--text-muted)] mt-xs font-mono">
                         {formatBytes(item.size)}
                     </div>
                 </div>
-                <div className="z-10 flex items-center justify-between">
+                <div className="z-sticky flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                         <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                             <FileIcon fileName={item.name} fileExtension={ext.toLowerCase() || 'mp3'} languageId="audio" size={15} />
@@ -124,7 +124,7 @@ const renderCardBody = (item: {
                             AUDIO
                         </span>
                     </div>
-                    <Music className="w-3.5 h-3.5 text-amber-400" />
+                    <Music className="w-3.5 h-3.5 text-[var(--status-warning)]" />
                 </div>
             </div>
         );
@@ -142,7 +142,7 @@ const renderCardBody = (item: {
                         {item.lineCount || 1} lines
                     </div>
                 </div>
-                <div className="z-10 flex items-center justify-between">
+                <div className="z-sticky flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
                         <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                             <FileIcon fileName="snippet.txt" fileExtension="txt" languageId="text" size={15} />
@@ -160,11 +160,11 @@ const renderCardBody = (item: {
     // 5. Code, Markdown, JSON, PDF & Other Documents with Material Icons & Color-Coded Badges
     const isPdf = ext.toLowerCase() === 'pdf';
     const badgeColor = isPdf
-        ? 'text-red-400'
+        ? 'text-[var(--status-error)]'
         : ext.toLowerCase() === 'json'
-            ? 'text-amber-300'
+            ? 'text-[var(--status-warning)]'
             : ext.toLowerCase() === 'py'
-                ? 'text-blue-400'
+                ? 'text-[var(--accent-color)]'
                 : ext.toLowerCase() === 'rs'
                     ? 'text-orange-400'
                     : ext.toLowerCase() === 'ts' || ext.toLowerCase() === 'tsx'
@@ -177,21 +177,21 @@ const renderCardBody = (item: {
                 <div className="text-px-10.5 font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words" title={item.name}>
                     {item.name}
                 </div>
-                <div className="text-px-9 text-[var(--text-muted)] mt-1 font-mono">
+                <div className="text-px-9 text-[var(--text-muted)] mt-xs font-mono">
                     {formatBytes(item.size)}
                 </div>
             </div>
 
             {/* Simulated document page skeleton for PDF */}
             {isPdf && (
-                <div className="flex flex-col gap-1 my-auto opacity-30 px-0.5">
-                    <div className="h-1 bg-[var(--text-muted)] rounded w-full" />
-                    <div className="h-1 bg-[var(--text-muted)] rounded w-4/5" />
-                    <div className="h-1 bg-[var(--text-muted)] rounded w-3/5" />
+                <div className="flex flex-col gap-xs my-auto opacity-30 px-0.5">
+                    <div className="h-1 bg-[var(--text-muted)] rounded-sm w-full" />
+                    <div className="h-1 bg-[var(--text-muted)] rounded-sm w-4/5" />
+                    <div className="h-1 bg-[var(--text-muted)] rounded-sm w-3/5" />
                 </div>
             )}
 
-            <div className="z-10 flex items-center justify-between">
+            <div className="z-sticky flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                     <span className="shrink-0 flex items-center justify-center drop-shadow-xs">
                         <FileIcon
@@ -285,7 +285,7 @@ export const AttachmentCard: React.FC<{
 
                 useLayoutStore.getState().setPreviewModalAsset(assetToPreview);
             }}
-            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-xl border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-sm ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-150 cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
+            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-xl border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-[var(--shadow-sm)] ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
         >
             {/* Inner Card Content */}
             <div className="w-full h-full rounded-xl overflow-hidden relative">
@@ -293,14 +293,14 @@ export const AttachmentCard: React.FC<{
             </div>
 
             {/* Floating Rich Tooltip on Hover */}
-            <div className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-150 transform scale-95 group-hover:scale-100 z-50 flex flex-col items-center">
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-2xl rounded-lg px-3 py-2 text-center min-w-max max-w-[240px]">
-                    <div className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[220px]" title={item.name}>
+            <div className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-fast transform scale-95 group-hover:scale-100 z-dropdown flex flex-col items-center">
+                <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] rounded-lg px-md py-sm text-center min-w-max max-w-[240px]">
+                    <div className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[220px]" title={item.name}>
                         {item.name}
                     </div>
-                    <div className="flex items-center justify-center gap-2 text-px-10 text-[var(--text-muted)] mt-1">
+                    <div className="flex items-center justify-center gap-sm text-2xs text-[var(--text-muted)] mt-xs">
                         <span className="font-mono">{formatBytes(item.size)}</span>
-                        <span className="text-px-9 font-mono uppercase bg-[var(--bg-secondary)] border border-[var(--border-color)] px-1 rounded text-[var(--accent-color)] font-bold">
+                        <span className="text-px-9 font-mono uppercase bg-[var(--bg-secondary)] border border-[var(--border-color)] px-xs rounded-sm text-[var(--accent-color)] font-bold">
                             {getFileExt(item.name, item.type).toUpperCase() || 'FILE'}
                         </span>
                         {item.isPastedText && (
@@ -310,7 +310,7 @@ export const AttachmentCard: React.FC<{
                         )}
                     </div>
                 </div>
-                <div className="w-2.5 h-2.5 rotate-45 bg-[var(--bg-primary)] border-r border-b border-[var(--border-color)] -mt-1" />
+                <div className="w-2.5 h-2.5 rotate-45 bg-[var(--bg-primary)] border-r border-b border-[var(--border-color)] -mt-xs" />
             </div>
 
             {/* Expand Pasted Text Action */}
@@ -321,7 +321,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onExpandPastedText();
                     }}
-                    className="absolute bottom-2 right-2 z-20 w-6 h-6 rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:opacity-90 hover:scale-110 active:scale-95 cursor-pointer"
+                    className="absolute bottom-2 right-2 z-20 w-6 h-6 rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-md)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:opacity-90 hover:scale-110 active:scale-95 cursor-pointer"
                     title="Unpack into prompt input"
                 >
                     <CornerDownRight className="w-3.5 h-3.5" />
@@ -336,7 +336,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onRemove();
                     }}
-                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-red-600/95 text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:scale-110 active:scale-95 transition-all cursor-pointer border border-white/25"
+                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white shadow-[var(--shadow-lg)] flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] hover:scale-110 active:scale-95 transition-all cursor-pointer border border-white/25"
                     title="Remove file"
                 >
                     <X className="w-3.5 h-3.5" />
@@ -402,11 +402,11 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
             <div className="relative flex items-center bg-transparent w-full max-w-full min-w-0 overflow-hidden">
                 {/* Left Navigation Arrow with Edge Gradient Fade */}
                 {shouldShowControls && canScrollLeft && (
-                    <div className="absolute left-0 top-0 bottom-0 z-40 flex items-center pr-3 pl-0 bg-gradient-to-r from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent pointer-events-none">
+                    <div className="absolute left-0 top-0 bottom-0 z-40 flex items-center pr-md pl-0 bg-gradient-to-r from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent pointer-events-none">
                         <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('left')}
-                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
+                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-[var(--shadow-md)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
                             title="Previous attachment"
                         >
                             <ChevronLeft className="w-3.5 h-3.5" />
@@ -416,11 +416,11 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
 
                 {/* Right Navigation Arrow with Edge Gradient Fade */}
                 {shouldShowControls && canScrollRight && (
-                    <div className="absolute right-0 top-0 bottom-0 z-40 flex items-center pl-3 pr-0 bg-gradient-to-l from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent pointer-events-none">
+                    <div className="absolute right-0 top-0 bottom-0 z-40 flex items-center pl-md pr-0 bg-gradient-to-l from-[var(--bg-primary)] via-[var(--bg-primary)]/90 to-transparent pointer-events-none">
                         <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('right')}
-                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-md flex items-center justify-center transition-colors duration-150 cursor-pointer"
+                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-[var(--shadow-md)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
                             title="Next attachment"
                         >
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -431,7 +431,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                 {/* Portrait Cards Queue (Tight gap, zero top/left gap, strict max-w-full min-w-0) */}
                 <div
                     ref={scrollContainerRef}
-                    className="flex items-center gap-2 overflow-x-auto pt-0 pb-0.5 px-0 scroll-smooth no-scrollbar w-full max-w-full min-w-0 bg-transparent"
+                    className="flex items-center gap-sm overflow-x-auto pt-0 pb-0.5 px-0 scroll-smooth no-scrollbar w-full max-w-full min-w-0 bg-transparent"
                     style={{
                         scrollbarWidth: 'none',
                         msOverflowStyle: 'none'

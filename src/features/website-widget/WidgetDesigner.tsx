@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button } from '../../extensions/ui';
-import { Tabs } from '../../components/ui/Tabs';
+import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { WidgetDesignContext, type WidgetDesign, type ColorPart, type IconPart } from './designContext';
 import { ROBOT_ANIMATIONS, SIMPLE_ANIMATIONS, type WidgetConfig } from './design';
@@ -55,10 +55,10 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
         currentAnimation: isRobot ? widgetConfig.animation.robot : widgetConfig.animation.simple,
     };
     const View = views[section];
-    return <section className="website-widget-designer space-y-4" aria-label="Widget customization">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">Customize widget</h2>
-            {draft ? <div className="flex items-center gap-2">
+    return <section className="website-widget-designer space-y-lg" aria-label="Widget customization">
+        <div className="flex flex-wrap items-center justify-between gap-md">
+            <h2 className="text-xl font-semibold">Customize widget</h2>
+            {draft ? <div className="flex items-center gap-sm">
                 <Button variant="ghost" disabled={saving} onClick={() => setDraft(undefined)}>Cancel</Button>
                 <Button disabled={saving} onClick={async () => {
                     setSaving(true);
@@ -69,12 +69,12 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
             </div> : !readOnly && <Button variant="outline" onClick={() => setDraft(structuredClone(saved))}>Edit configuration</Button>}
         </div>
         <Tabs items={[...sections]} value={section} onChange={setSection} variant="underline" />
-        <div className={showLauncherPreview ? 'grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
+        <div className={showLauncherPreview ? 'grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
             <WidgetDesignContext.Provider value={design}>
                 <fieldset disabled={!draft || saving} className="min-w-0"><View /></fieldset>
             </WidgetDesignContext.Provider>
-            {showLauncherPreview && <div className="space-y-2">
-                <h3 className="text-sm font-medium">Launcher preview</h3>
+            {showLauncherPreview && <div className="space-y-sm">
+                <h3 className="text-base font-medium">Launcher preview</h3>
                 <WidgetLauncherPreview config={widgetConfig} />
             </div>}
         </div>

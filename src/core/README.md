@@ -77,7 +77,7 @@ screenshots pixel-identical to before; `node test/e2e/theme_settings.e2e.mjs` 35
 | Not run in a real Android or iOS build | No mobile build in this session |
 
 General Settings uses DesktopBackgroundSetting, the existing SettingItem,
-AlertBanner and Button. There is no separate persisted native preference database.
+toasts and Button. There is no separate persisted native preference database.
 Native defaults to ordinary close until initial synchronization succeeds. Browser
 initialization performs no native call and the desktop-only switch is disabled.
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Dialog, DialogContent } from '../Dialog';
-import { Button } from '../Button';
+import { Dialog, DialogContent } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
 import { AlertTriangle, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 interface PortConfirmModalProps {
@@ -22,31 +22,31 @@ export const PortConfirmModal: React.FC<PortConfirmModalProps> = ({
 }) => {
     return (
         <Dialog open={open} onOpenChange={(val) => !val && !isUpdating && onCancel()}>
-            <DialogContent className="p-6 max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden">
-                <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-[var(--radius-md)] bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <DialogContent className="p-xl max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] overflow-hidden">
+                <div className="flex items-start gap-lg">
+                    <div className="w-11 h-11 rounded-md bg-[var(--status-warning)]/15 border border-[var(--status-warning)]/30 flex items-center justify-center text-[var(--status-warning)] shrink-0">
                         <AlertTriangle size={20} />
                     </div>
                     <div className="flex-1 min-w-0 pt-0.5">
-                        <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">
+                        <h3 className="text-base font-bold text-[var(--text-primary)] leading-tight">
                             Restart Required for Port Change
                         </h3>
-                        <p className="text-xs text-[var(--text-muted)] mt-1 font-medium">
+                        <p className="text-sm text-[var(--text-muted)] mt-xs font-medium">
                             Engine Gateway Socket Update
                         </p>
                     </div>
                 </div>
 
-                <div className="space-y-3 mt-4">
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                        Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-px-11">permission.json</code>.
+                <div className="space-y-md mt-lg">
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                        Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-md bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-xs">permission.json</code>.
                     </p>
-                    <div className="text-xs text-amber-300/90 leading-relaxed bg-amber-500/10 border border-amber-500/20 p-3 rounded-[var(--radius-md)] font-medium">
+                    <div className="text-sm text-[var(--status-warning)]/90 leading-relaxed bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 p-md rounded-md font-medium">
                         The running engine daemon will continue on port <span className="font-mono font-bold text-amber-200">{currentPort}</span> until you restart it (`cargo run -- serve`).
                     </div>
                 </div>
 
-                <div className="mt-6 flex items-center justify-end gap-3 pt-4 border-t border-[var(--border-color)]/60">
+                <div className="mt-xl flex items-center justify-end gap-md pt-lg border-t border-[var(--border-color)]/60">
                     <Button
                         type="button"
                         variant="secondary"

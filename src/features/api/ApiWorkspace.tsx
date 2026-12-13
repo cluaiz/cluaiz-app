@@ -144,7 +144,7 @@ export const ApiWorkspace: React.FC = () => {
                         {/* Draggable Resizer Bar */}
                         <div
                             onMouseDown={handleMouseDown}
-                            className={`bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/30 flex items-center justify-center select-none transition-colors group z-10 ${
+                            className={`bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/30 flex items-center justify-center select-none transition-colors group z-sticky ${
                                 isRightLayout
                                     ? 'w-2 h-full cursor-col-resize border-x border-[var(--border-color)]'
                                     : 'w-full h-2 cursor-row-resize border-y border-[var(--border-color)]'

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, SlidersHorizontal, Star, X } from '../../../../packages/sdk/src/icons/animated/named';
 import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
-import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
 import { CalendarDropdown, type DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
 import type { ChatMessage } from '../../../store/chat/types';
 import { messageKinds, type MessageKind } from '../utils/chatExport';
-import { Button, Input } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 
 const KINDS: { id: MessageKind; label: string; icon: typeof ImageIcon }[] = [
     { id: 'image', label: 'Images', icon: ImageIcon }, { id: 'document', label: 'Documents', icon: FileText },
@@ -79,26 +80,26 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
     const clear = () => { setWords(''); setKinds(new Set()); setReactions(new Set()); setStarred(false); setRange(undefined); };
 
     const hide = active ? `[data-message-index]${shown.map(index => `:not([data-message-index="${index}"])`).join('')}{display:none!important}` : '';
-    return <div className="relative flex min-w-0 items-center gap-1">
+    return <div className="relative flex min-w-0 items-center gap-xs">
         <style>{`::highlight(${HIGHLIGHT}){background-color:color-mix(in srgb, var(--accent-color) 40%, transparent);color:inherit}${hide}`}</style>
         {/* The sidebar's "Search chats" field, with the filter button inside it */}
-        <div className="relative flex w-48 items-center gap-2 rounded-lg bg-[var(--bg-primary)] px-3 py-1.5 themed-border transition-all duration-200 focus-within:border-[var(--accent-color)] @lg/chat:w-72"
+        <div className="relative flex w-48 items-center gap-sm rounded-lg bg-[var(--bg-primary)] px-md py-1.5 themed-border transition-all duration-normal focus-within:border-[var(--accent-color)] @lg/chat:w-72"
             style={{ borderStyle: 'var(--border-style)' }}>
             <Icons.Search className="w-4 h-4 shrink-0 text-[var(--text-muted)]" size={16} />
             <Input variant="bare" wrapperClassName="min-w-0" autoFocus type="text" value={words} onChange={event => setWords(event.target.value)} placeholder="Search this chat..."
                 onKeyDown={event => { if (event.key === 'Escape') { clear(); onClose(); } }}
-                className="w-full min-w-0 border-0 bg-transparent text-xs font-medium text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
-            {active && <span className="shrink-0 text-px-10 text-[var(--text-muted)]">{shown.length}</span>}
+                className="w-full min-w-0 border-0 bg-transparent text-sm font-medium text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
+            {active && <span className="shrink-0 text-2xs text-[var(--text-muted)]">{shown.length}</span>}
             <Button variant="bare" ref={trigger} type="button" aria-label="Filters" aria-expanded={menu} onClick={() => setMenu(!menu)} title="Filters"
-                className={`relative shrink-0 rounded p-0.5 transition-colors cursor-pointer ${filterCount ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
+                className={`relative shrink-0 rounded-sm p-0.5 transition-colors cursor-pointer ${filterCount ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                 <SlidersHorizontal size={14} />
-                {filterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--accent-color)] px-1 text-px-9 font-bold text-white">{filterCount}</span>}
+                {filterCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[var(--accent-color)] px-xs text-px-9 font-bold text-[var(--accent-contrast)]">{filterCount}</span>}
             </Button>
             <Button variant="bare" type="button" aria-label="Close search" title="Close search" onClick={() => { clear(); onClose(); }}
                 className="shrink-0 p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"><Icons.X className="w-3.5 h-3.5" /></Button>
         </div>
         <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} floating triggerRef={trigger} className="w-56">
-            <div className="px-3 pb-1 pt-1.5 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Show messages with</div>
+            <div className="px-md pb-xs pt-1.5 text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Show messages with</div>
             {KINDS.map(kind => <ActionDropdownItem key={kind.id} active={kinds.has(kind.id)} icon={<kind.icon size={14} />}
                 onClick={() => setKinds(toggle(kinds, kind.id))}>{kind.label}</ActionDropdownItem>)}
             <ActionDropdownItem active={starred} icon={<Star size={14} />} onClick={() => setStarred(!starred)}>Starred</ActionDropdownItem>
@@ -106,14 +107,14 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
                 {range?.from ? `${range.from.toLocaleDateString()}${range.to ? ` – ${range.to.toLocaleDateString()}` : ''}` : 'Date'}
             </ActionDropdownItem>
             {allReactions.length > 0 && <>
-                <div className="px-3 pb-1 pt-2 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]">Reactions</div>
-                <div className="flex flex-wrap gap-1 px-2 pb-1">
+                <div className="px-md pb-xs pt-sm text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Reactions</div>
+                <div className="flex flex-wrap gap-xs px-sm pb-xs">
                     {allReactions.map(reaction => <Button variant="bare" key={reaction} type="button" aria-pressed={reactions.has(reaction)}
                         onClick={() => setReactions(toggle(reactions, reaction))}
-                        className={`rounded-lg border px-1.5 py-0.5 text-sm cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)]/50 bg-[var(--accent-color)]/15' : 'border-transparent hover:bg-[var(--bg-tertiary)]'}`}>{reaction}</Button>)}
+                        className={`rounded-lg border px-1.5 py-0.5 text-base cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)]/50 bg-[var(--accent-color)]/15' : 'border-transparent hover:bg-[var(--bg-tertiary)]'}`}>{reaction}</Button>)}
                 </div>
             </>}
-            {filterCount > 0 && <><div className="my-1 h-px bg-[var(--border-color)]/60" />
+            {filterCount > 0 && <><div className="my-xs h-px bg-[var(--border-color)]/60" />
                 <ActionDropdownItem icon={<X size={14} />} onClick={() => { setKinds(new Set()); setReactions(new Set()); setStarred(false); setRange(undefined); }}>Clear filters</ActionDropdownItem></>}
         </ActionDropdown>
         <CalendarDropdown isOpen={calendar} onClose={() => setCalendar(false)} dateRange={range} onDateRangeChange={setRange}

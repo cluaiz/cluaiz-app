@@ -24,16 +24,16 @@ export function MobilePageBar() {
     const title = activeView === 'chat' ? chatTitle || 'New chat' : VIEW_TITLES[activeView] ?? 'Cluaiz';
     const backLabel = activeView === 'chat' ? 'Chats' : VIEW_TITLES[activeView] ?? 'Back';
     return (
-        <div className="h-11 shrink-0 flex items-center gap-1 px-1.5 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] select-none">
+        <div className="h-11 shrink-0 flex items-center gap-xs px-1.5 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] select-none">
             <button
                 type="button"
                 onClick={() => useLayoutStore.getState().setMobilePane('list')}
                 aria-label={`Back to ${backLabel}`}
-                className="h-9 min-w-9 px-2 flex items-center gap-1 rounded-lg text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer"
+                className="h-9 min-w-9 px-sm flex items-center gap-xs rounded-lg text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer"
             >
                 <ArrowLeft size={18} />
             </button>
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--text-primary)]">{title}</span>
+            <span className="min-w-0 flex-1 truncate text-base font-semibold text-[var(--text-primary)]">{title}</span>
         </div>
     );
 }

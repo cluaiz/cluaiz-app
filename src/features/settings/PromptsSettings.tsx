@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Bot, Brain, FolderTree, History, ListChecks, MessagesSquare, Minimize2, RotateCcw, Save, Search, Star, TriangleAlert, Workflow, Wrench } from '../../../packages/sdk/src/icons/animated/named';
 import { SettingSection } from './SharedComponents';
 import { CodeEditor } from '../../components/ui/CodeEditor';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { toast } from '../../components/ui/toast';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { promptsApi, type EnginePrompt, type PromptVersion } from '../../api/engine/prompts';
-import { AccordionGroup } from '../../components/ui/Accordion';
+import { AccordionGroup } from '@cluaiz/ui/display';
 
 /**
  * Groups for the 60 prompts, by what they are for (owner, 2026-11-29: one long list of ids was hard to read).
@@ -66,39 +66,39 @@ function PromptRow({ prompt, onSaved }: { prompt: EnginePrompt; onSaved: (prompt
     };
     const missing = prompt.variables.filter(name => !draft.includes(`{{${name}}}`));
 
-    return <div className="p-4 space-y-3 border-b border-[var(--border-color)] last:border-b-0">
-        <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs text-[var(--text-primary)]">{prompt.id}</span>
+    return <div className="p-lg space-y-md border-b border-[var(--border-color)] last:border-b-0">
+        <div className="flex flex-wrap items-center gap-sm">
+            <span className="font-mono text-sm text-[var(--text-primary)]">{prompt.id}</span>
             {prompt.overridden && <Badge variant="secondary">edited</Badge>}
             {prompt.variables.map(name => <Badge key={name} variant="outline">{`{{${name}}}`}</Badge>)}
         </div>
-        <p className="text-xs text-[var(--text-secondary)]">{prompt.description}</p>
-        {FORMAT_CRITICAL[prompt.id] && <p className="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
-            <TriangleAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-500" />{FORMAT_CRITICAL[prompt.id]}
+        <p className="text-sm text-[var(--text-secondary)]">{prompt.description}</p>
+        {FORMAT_CRITICAL[prompt.id] && <p className="flex items-start gap-1.5 rounded-lg border border-[var(--status-warning)]/30 bg-[var(--status-warning)]/10 px-2.5 py-1.5 text-sm text-[var(--text-primary)]">
+            <TriangleAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--status-warning)]" />{FORMAT_CRITICAL[prompt.id]}
         </p>}
         <CodeEditor value={draft} onChange={setDraft} language="markdown" height={140} showToolbar={false} />
-        {missing.length > 0 && <p className="text-xs text-[var(--text-secondary)]">Not used in this text: {missing.map(name => `{{${name}}}`).join(', ')}</p>}
-        <div className="flex flex-wrap items-center gap-2">
+        {missing.length > 0 && <p className="text-sm text-[var(--text-secondary)]">Not used in this text: {missing.map(name => `{{${name}}}`).join(', ')}</p>}
+        <div className="flex flex-wrap items-center gap-sm">
             <Button size="sm" disabled={busy || draft === prompt.text} onClick={() => void act(() => promptsApi.set(prompt.id, draft), `${prompt.id} saved`)}>
-                <Save className="w-3.5 h-3.5 mr-1" /> Save
+                <Save className="w-3.5 h-3.5 mr-xs" /> Save
             </Button>
             {prompt.overridden && <Button size="sm" variant="outline" disabled={busy}
                 onClick={() => void act(() => promptsApi.reset(prompt.id), `${prompt.id} reset`)}>
-                <RotateCcw className="w-3.5 h-3.5 mr-1" /> Reset to default
+                <RotateCcw className="w-3.5 h-3.5 mr-xs" /> Reset to default
             </Button>}
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void toggleHistory()}>
-                <History className="w-3.5 h-3.5 mr-1" /> History
+                <History className="w-3.5 h-3.5 mr-xs" /> History
             </Button>
         </div>
-        {history && (history.length ? <ul className="space-y-2">
-            {history.map((version, index) => <li key={index} className="rounded-lg border border-[var(--border-color)] p-2 text-xs space-y-1">
-                <div className="flex items-center justify-between gap-2 text-[var(--text-muted)]">
+        {history && (history.length ? <ul className="space-y-sm">
+            {history.map((version, index) => <li key={index} className="rounded-lg border border-[var(--border-color)] p-sm text-sm space-y-xs">
+                <div className="flex items-center justify-between gap-sm text-[var(--text-muted)]">
                     <span>Replaced {shown(version.replaced_at)}</span>
                     <Button size="sm" variant="ghost" onClick={() => setDraft(version.text)}>Use this text</Button>
                 </div>
                 <pre className="whitespace-pre-wrap text-[var(--text-secondary)]">{version.text}</pre>
             </li>)}
-        </ul> : <p className="text-xs text-[var(--text-secondary)]">No earlier texts.</p>)}
+        </ul> : <p className="text-sm text-[var(--text-secondary)]">No earlier texts.</p>)}
     </div>;
 }
 
@@ -123,19 +123,19 @@ export function PromptsSettings() {
     const edited = (items: EnginePrompt[]) => items.filter(item => item.overridden).length;
     const section = (id: string, title: string, icon: React.ReactNode, items: EnginePrompt[]) => items.length > 0 &&
         <AccordionGroup key={id} icon={icon} title={title} count={items.length} open={!!open[id]} onToggle={() => toggle(id)}
-            marks={edited(items) > 0 && <span className="text-px-10 text-[var(--accent-color)]">{edited(items)} edited</span>}>
+            marks={edited(items) > 0 && <span className="text-2xs text-[var(--accent-color)]">{edited(items)} edited</span>}>
             {items.map(prompt => <PromptRow key={prompt.id} prompt={prompt} onSaved={replace} />)}
         </AccordionGroup>;
 
-    return <div className="space-y-8">
+    return <div className="space-y-2xl">
         <SettingSection title="Model Prompts">
-            <p className="px-4 pt-4 text-xs text-[var(--text-secondary)]">
+            <p className="px-lg pt-lg text-sm text-[var(--text-secondary)]">
                 Every text the Engine itself sends to a model, grouped by what it is for. A change applies to every later
                 request; History and Reset to default bring an earlier text back.
             </p>
-            {error && <p role="alert" className="p-4 text-sm text-red-400">{error}</p>}
-            {!prompts && !error && <p role="status" className="p-4 text-sm text-[var(--text-secondary)]">Reading prompts…</p>}
-            {prompts && <div className="p-3 space-y-2">
+            {error && <p role="alert" className="p-lg text-base text-[var(--status-error)]">{error}</p>}
+            {!prompts && !error && <p role="status" className="p-lg text-base text-[var(--text-secondary)]">Reading prompts…</p>}
+            {prompts && <div className="p-md space-y-sm">
                 {section('most', 'Most used', <Star className="w-3.5 h-3.5" />, most)}
                 {groups.map(group => section(group.id, group.title, group.icon, group.items))}
             </div>}

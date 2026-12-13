@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { motion, PanInfo, useMotionValue, animate } from 'framer-motion';
-import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { useScrollReveal } from '@cluaiz/ui/hooks';
 import { Archive as ArchiveIcon, CheckCheck, Pin as PinIcon, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
-import { HoldButton } from '../HoldButton/HoldButton';
-import { DANGER_HOLD } from '../HoldButton/dangerHold';
+import { HoldButton } from '@cluaiz/ui/button';
 import { ChatRibbon } from '../ui/ChatRibbon';
 
 export interface ChatItemCardData {
@@ -150,13 +149,13 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
 
     return (
         <motion.div
-            className="relative overflow-hidden rounded-lg my-1 select-none bg-transparent"
+            className="relative overflow-hidden rounded-lg my-xs select-none bg-transparent"
             {...scrollReveal}
         >
             {!readOnly && <>
             {/* Left Drawer (Revealed on Right Swipe): Pin / Unpin (Icon Only, Compact 42px, Dim Theme Accent) */}
             <div
-                className={`absolute inset-y-0 left-0 flex items-stretch z-0 transition-opacity duration-150 ${
+                className={`absolute inset-y-0 left-0 flex items-stretch z-base transition-opacity duration-fast ${
                     isDrawerVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                 }`}
             >
@@ -177,7 +176,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
 
             {/* Right Drawer (Revealed on Left Swipe): Archive + Hold to Delete (Icons Only, Compact 80px Total) */}
             <div
-                className={`absolute inset-y-0 right-0 flex items-stretch z-0 transition-opacity duration-150 ${
+                className={`absolute inset-y-0 right-0 flex items-stretch z-base transition-opacity duration-fast ${
                     isDrawerVisible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
                 }`}
             >
@@ -199,7 +198,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                 {/* Hold to Delete Button (Icon Only, 40px, NO TEXT, Liquid Wave Fill Animation Effect) */}
                 <div onClick={(e) => e.stopPropagation()} className="h-full flex items-stretch w-10">
                     <HoldButton
-                        {...DANGER_HOLD}
+                        tone="danger"
                         radius={0}
                         size="sm"
                         icon={<Trash2 className="w-4 h-4" />}
@@ -232,7 +231,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         onContextMenu(e);
                     }
                 }}
-                className={`group/row relative z-10 flex items-center gap-2.5 px-3 py-2.5 w-full rounded-none cursor-pointer select-none transition-colors duration-150 border-0 ${
+                className={`group/row relative z-sticky flex items-center gap-2.5 px-md py-2.5 w-full rounded-none cursor-pointer select-none transition-colors duration-fast border-0 ${
                     isSelected
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] shadow-xs'
                         : 'bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -248,7 +247,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     <div
                         className={`w-4 h-4 rounded-md flex items-center justify-center border transition-all shrink-0 ${
                             selectedIds.has(chat.id)
-                                ? 'bg-[var(--accent-color)] border-[var(--accent-color)] shadow-sm'
+                                ? 'bg-[var(--accent-color)] border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                 : 'border-[var(--text-muted)]/35 bg-[var(--bg-secondary)]'
                         }`}
                     >
@@ -280,7 +279,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                                 }}
                                 onBlur={handleSaveTitle}
                                 onClick={e => e.stopPropagation()}
-                                className="w-full text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-primary)] border border-[var(--accent-color)] rounded px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-[var(--accent-color)]"
+                                className="w-full text-sm font-semibold text-[var(--text-primary)] bg-[var(--bg-primary)] border border-[var(--accent-color)] rounded-sm px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-[var(--accent-color)]"
                             />
                         ) : (
                             <span className="text-px-13 font-semibold text-[var(--text-primary)] truncate leading-snug">
@@ -289,7 +288,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         )}
                     </div>
                     {!isEditing && (
-                        <span className="text-px-11 text-[var(--text-secondary)] truncate leading-snug font-normal mt-0.5">
+                        <span className="text-xs text-[var(--text-secondary)] truncate leading-snug font-normal mt-0.5">
                             {subtitleText}
                         </span>
                     )}
@@ -318,7 +317,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                     </div>
 
                     {/* Bottom Row: Timestamp (aligned with message preview) */}
-                    <span className="text-px-10 font-medium text-[var(--text-secondary)]/80 font-mono leading-none">
+                    <span className="text-2xs font-medium text-[var(--text-secondary)]/80 font-mono leading-none">
                         {chat.time || ''}
                     </span>
                 </div>

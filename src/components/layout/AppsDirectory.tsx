@@ -15,7 +15,7 @@ const SdkShowcaseNav = lazy(() => import('../../features/extensions/SdkShowcaseN
 export function AppsSidebarBody(props: { activeView: MainViewId; activeExtensionId?: string; onNavigate: () => void }) {
     useToolkitUrl();
     if (props.activeView === 'app-studio' && toolkitParam('panel') === 'sdk') {
-        return <Suspense fallback={<p role="status" className="px-4 text-xs text-[var(--text-muted)]">Loading components…</p>}>
+        return <Suspense fallback={<p role="status" className="px-lg text-sm text-[var(--text-muted)]">Loading components…</p>}>
             <SdkShowcaseNav onNavigate={props.onNavigate} />
         </Suspense>;
     }
@@ -52,22 +52,22 @@ export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
             finish();
         } catch { setError('Could not open installed app.'); }
     };
-    return <nav aria-label="Apps destinations" className="space-y-1 px-2">
+    return <nav aria-label="Apps destinations" className="space-y-xs px-sm">
         {APP_DESTINATIONS.map(({ view, label, icon: Icon }) => <button key={view} type="button"
             aria-current={activeView === view ? 'page' : undefined}
-            className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-[var(--bg-tertiary)] aria-[current=page]:bg-[var(--bg-tertiary)]"
+            className="flex w-full cursor-pointer items-center gap-sm rounded-lg px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
             onClick={() => { navigateTo({ view }); finish(); }}>
             <Icon size={14} aria-hidden="true" />{label}
         </button>)}
-        {installed.length > 0 && <p className="px-3 pt-4 pb-1 text-xs text-[var(--text-muted)]">Installed apps</p>}
+        {installed.length > 0 && <p className="px-md pt-lg pb-xs text-sm text-[var(--text-muted)]">Installed apps</p>}
         {installed.map(record => <button key={record.id} type="button" disabled={!record.enabled}
             aria-current={activeExtensionId === record.id ? 'page' : undefined}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--bg-tertiary)] aria-[current=page]:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-50 enabled:cursor-pointer"
+            className="flex w-full items-center gap-sm rounded-lg px-md py-sm text-left text-base transition-colors hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-disabled enabled:cursor-pointer"
             onClick={() => void openInstalled(record)}>
             <Package size={14} aria-hidden="true" />
             <span className="min-w-0 truncate">{record.name}</span>
-            {!record.enabled && <span className="ml-auto text-xs text-[var(--text-muted)]">Off</span>}
+            {!record.enabled && <span className="ml-auto text-sm text-[var(--text-muted)]">Off</span>}
         </button>)}
-        {error && <p role="alert" className="px-3 py-2 text-xs text-[var(--text-secondary)]">{error}</p>}
+        {error && <p role="alert" className="px-md py-sm text-sm text-[var(--text-secondary)]">{error}</p>}
     </nav>;
 }

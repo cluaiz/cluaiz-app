@@ -24,7 +24,7 @@ export const FlowEdge = memo(({ id, sourceX, sourceY, targetX, targetY, sourcePo
         <BaseEdge id={id} path={path} markerEnd={markerEnd}
             style={{ ...(edge ? STROKE[edge.kind] : {}), ...((selected || active) && { stroke: 'var(--accent-color)' }) }} />
         <EdgeLabelRenderer>
-            <div className="absolute flex items-center gap-1 pointer-events-auto group"
+            <div className="absolute flex items-center gap-xs pointer-events-auto group"
                 style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
                 {edge?.insert && <button type="button" title="Add a step here" onClick={() => onInsert(edge.insert!)}
                     className={`${button} ${active ? 'border-[var(--accent-color)] text-[var(--accent-color)] opacity-100'
@@ -32,7 +32,7 @@ export const FlowEdge = memo(({ id, sourceX, sourceY, targetX, targetY, sourcePo
                     <Plus className="w-3 h-3" />
                 </button>}
                 {edge?.need && <button type="button" title="Stop waiting for this step" onClick={() => onRemoveNeed(edge)}
-                    className={`${button} border-red-500/40 text-red-400 opacity-50 hover:opacity-100`}>
+                    className={`${button} border-[var(--status-error)]/40 text-[var(--status-error)] opacity-50 hover:opacity-100`}>
                     <X className="w-3 h-3" />
                 </button>}
             </div>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
-import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useProfileAccess } from '../../profile/ProfileAccessState';
@@ -11,7 +11,7 @@ import { downloadFile } from '../../workspace/utils/zipExport';
 import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
 import { ChatSearchBar } from './ChatSearchBar';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../components/ui/Dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { UnloadModelButton } from './UnloadModelButton';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 
@@ -55,12 +55,12 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
     }, [chatId, hasMessages]);
 
     // The same gap on both sides; the private-chat lock shows only in an empty chat, where this menu does not
-    return <div className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-2 px-2 @lg/chat:px-4">
+    return <div className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-sm px-sm @lg/chat:px-lg">
         <div className="flex min-w-0 items-center">
             <div id={CHAT_MODEL_SLOT} className="flex min-w-0 items-center" />
             <UnloadModelButton />
         </div>
-        <div className="relative flex shrink-0 items-center gap-1">
+        <div className="relative flex shrink-0 items-center gap-xs">
             {chatId && session && hasMessages && <>
             {searching && <ChatSearchBar key={chatId} messages={session.messages} onClose={() => setSearching(false)} />}
             <Button ref={trigger} variant="ghost" size="icon" aria-label="Chat menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
@@ -69,10 +69,10 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
             <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} floating triggerRef={trigger} className="w-56">
                 <ActionDropdownItem icon={<Search size={14} />} onClick={act(() => setSearching(true))}>Search</ActionDropdownItem>
                 <ActionDropdownItem icon={<CheckSquare size={14} />} onClick={act(onSelectMessages)}>Select messages</ActionDropdownItem>
-                <div className="my-1 h-px bg-[var(--border-color)]/60" />
+                <div className="my-xs h-px bg-[var(--border-color)]/60" />
                 <ActionDropdownItem icon={<FileText size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'md'), chatToMarkdown(session), 'text/markdown;charset=utf-8'))}>Export as Markdown</ActionDropdownItem>
                 <ActionDropdownItem icon={<FileCode size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8'))}>Export as JSON</ActionDropdownItem>
-                <div className="my-1 h-px bg-[var(--border-color)]/60" />
+                <div className="my-xs h-px bg-[var(--border-color)]/60" />
                 {!readOnly && !projectChat && <ActionDropdownItem icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
                     onClick={act(() => updateSession(chatId, chat => ({ ...chat, archived: !chat.archived, archivedAt: chat.archived ? undefined : Date.now() })))}>
                     {session.archived ? 'Unarchive' : 'Archive'}

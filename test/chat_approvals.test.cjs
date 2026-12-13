@@ -52,7 +52,7 @@ function chatStore(){
         // The store's storage sync moved into its own module; load it with the same storage stub.
         './sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage}),
         '../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},'../../core/router':{pushChatRoute:()=>{}},
-        './deletion':{createSessionDeleter:()=>async()=>true},'../../components/ui/toast':{toast:{error:()=>{}}},'../../api/client/errors':{errorMessage:e=>e.message},
+        './deletion':{createSessionDeleter:()=>async()=>true},'@cluaiz/ui/feedback':{toast:{error:()=>{}}},'../../api/client/errors':{errorMessage:e=>e.message},
     });
     useChatStore.setState({sessions:{s1:{id:'s1',title:'t',tags:[],unread:0,messages:[{sender:'assistant',text:'',time:'',date:0}]}},activeSessionId:'s1'});
     return useChatStore;

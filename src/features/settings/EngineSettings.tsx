@@ -6,12 +6,13 @@ import { ModelInfoCard } from './ModelInfoCard';
 import { ModelInspectorModal } from './ModelInspectorModal';
 import { TtsVoiceSelector } from './TtsVoiceSelector';
 import { SttLanguageSelector } from './SttLanguageSelector';
-import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
+import { CustomDropdown, DropdownOption } from '@cluaiz/ui/select';
 import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
 import { EngineContractSettings } from './EngineContractSettings';
-import { Button, RangeSlider } from '../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { ElasticSlider } from '@cluaiz/ui/choice';
 
 const DESC_CONTEXT: Record<string, string> = {
     'auto': 'When a chat outgrows the context, the oldest turns are left out automatically: only as much as needed.',
@@ -66,9 +67,9 @@ export function EngineSettings() {
     if (fetchStatus === 'loading' || fetchStatus === 'idle') {
         return (
             <div className="flex h-full items-center justify-center text-gray-400">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-sm font-medium">Connecting to cluaiz Engine natively...</p>
+                <div className="flex flex-col items-center gap-lg">
+                    <div className="w-8 h-8 border-4 border-[var(--status-success)] border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-base font-medium">Connecting to cluaiz Engine natively...</p>
                 </div>
             </div>
         );
@@ -77,12 +78,12 @@ export function EngineSettings() {
     if (fetchStatus === 'error' || !permissions || !booster) {
         return (
             <div className="flex h-full items-center justify-center">
-                <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-6 rounded-lg max-w-md text-center space-y-4">
-                    <h3 className="text-lg font-bold text-red-300">Engine Disconnected</h3>
-                    <p className="text-sm opacity-80">
+                <div className="bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 text-[var(--status-error)] p-xl rounded-lg max-w-md text-center space-y-lg">
+                    <h3 className="text-xl font-bold text-[var(--status-error)]">Engine Disconnected</h3>
+                    <p className="text-base opacity-80">
                         Could not load engine settings. Ensure the cluaiz Engine background daemon is running or click retry.
                     </p>
-                    <Button variant="bare" onClick={initEngineSettings} className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-sm font-medium transition-colors cursor-pointer">
+                    <Button variant="bare" onClick={initEngineSettings} className="px-lg py-sm bg-[var(--status-error)]/20 hover:bg-[var(--status-error)]/30 rounded-lg text-base font-medium transition-colors cursor-pointer">
                         Retry Connection
                     </Button>
                 </div>
@@ -204,22 +205,22 @@ export function EngineSettings() {
     const currentSttModel = resolveModel(currentSttId);
 
     const healthColors = {
-        green: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', text: 'text-emerald-400', dot: 'bg-emerald-400', label: 'All Systems Nominal' },
-        yellow: { bg: 'bg-amber-500/10', border: 'border-amber-500/30', text: 'text-amber-400', dot: 'bg-amber-400', label: 'Warnings Detected' },
-        red: { bg: 'bg-red-500/10', border: 'border-red-500/30', text: 'text-red-400', dot: 'bg-red-400', label: 'Critical Issues' },
+        green: { bg: 'bg-[var(--status-success)]/10', border: 'border-[var(--status-success)]/30', text: 'text-[var(--status-success)]', dot: 'bg-[var(--status-success)]', label: 'All Systems Nominal' },
+        yellow: { bg: 'bg-[var(--status-warning)]/10', border: 'border-[var(--status-warning)]/30', text: 'text-[var(--status-warning)]', dot: 'bg-[var(--status-warning)]', label: 'Warnings Detected' },
+        red: { bg: 'bg-[var(--status-error)]/10', border: 'border-[var(--status-error)]/30', text: 'text-[var(--status-error)]', dot: 'bg-[var(--status-error)]', label: 'Critical Issues' },
     };
     const hc = healthColors[overallHealth];
 
     return (
-        <div className="space-y-6 select-none pb-12 font-sans">
+        <div className="space-y-xl select-none pb-12 font-sans">
             {/* ── Sub-tabs Header: Models & Paths vs LLM Optimization ── */}
-            <div className="flex gap-2 p-1 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg w-fit">
+            <div className="flex gap-sm p-xs bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg w-fit">
                 <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('models')}
-                    className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-lg py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
                         activeSubTab === 'models'
-                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
+                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                 >
@@ -228,9 +229,9 @@ export function EngineSettings() {
                 <Button variant="bare"
                     type="button"
                     onClick={() => setActiveSubTab('optimization')}
-                    className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-lg py-1.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
                         activeSubTab === 'optimization'
-                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm'
+                            ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                 >
@@ -242,7 +243,7 @@ export function EngineSettings() {
             {/* SUBTAB 1: Models & Paths (Exact Hub Parity)                          */}
             {/* ═══════════════════════════════════════════════════════════════════════ */}
             {activeSubTab === 'models' && (
-                <div className="space-y-6">
+                <div className="space-y-xl">
                     <SettingSection title="Engine Lifecycle & Models">
                         <SettingItem
                             label="Pure Brain Mode (LLM OFF)"
@@ -266,11 +267,11 @@ export function EngineSettings() {
                         />
 
                         {/* 1. Chat Model Slot */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">Chat Model</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg border-b border-[var(--border-color)] space-y-md">
+                            <div className="flex items-center justify-between gap-xl w-full max-sm:flex-wrap max-sm:gap-md">
+                                <div className="flex flex-col flex-1 min-w-0 pr-lg max-sm:pr-0">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">Chat Model</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         Primary conversational LLM & Multimodal Chat VLM loaded into memory.
                                     </span>
                                 </div>
@@ -296,11 +297,11 @@ export function EngineSettings() {
                         </div>
 
                         {/* 2. Embedding & Vector Model Slot */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">Embedding & Vector Model</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg border-b border-[var(--border-color)] space-y-md">
+                            <div className="flex items-center justify-between gap-xl w-full max-sm:flex-wrap max-sm:gap-md">
+                                <div className="flex flex-col flex-1 min-w-0 pr-lg max-sm:pr-0">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">Embedding & Vector Model</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         Unified multimodal dense vector embedding model for semantic retrieval and search.
                                     </span>
                                 </div>
@@ -322,10 +323,10 @@ export function EngineSettings() {
                                     onInspect={() => setInspectingModel(currentVectorModel)}
                                 />
                             )}
-                            {Boolean(permissions.available_cloud_embedding_models?.length) && <div className="flex items-center justify-between gap-6 max-sm:flex-wrap max-sm:gap-3">
+                            {Boolean(permissions.available_cloud_embedding_models?.length) && <div className="flex items-center justify-between gap-xl max-sm:flex-wrap max-sm:gap-md">
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-bold">Cloud Embeddings API Default</span>
-                                    <span className="text-xs text-[var(--text-muted)]">Used for Embeddings API requests without a model.</span>
+                                    <span className="text-base font-bold">Cloud Embeddings API Default</span>
+                                    <span className="text-sm text-[var(--text-muted)]">Used for Embeddings API requests without a model.</span>
                                 </div>
                                 <CustomDropdown options={cloudVectorOptions} className="w-[340px] max-sm:w-full shrink-0"
                                     value={permissions.active_slots?.cloud_embed_slot?.model_id ?? ''}
@@ -335,11 +336,11 @@ export function EngineSettings() {
                         </div>
 
                         {/* 3. Document & Ingest Model Slot */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">Document & Ingest Model</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg border-b border-[var(--border-color)] space-y-md">
+                            <div className="flex items-center justify-between gap-xl w-full max-sm:flex-wrap max-sm:gap-md">
+                                <div className="flex flex-col flex-1 min-w-0 pr-lg max-sm:pr-0">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">Document & Ingest Model</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         Specialized document OCR, table extraction, and spatial vision model.
                                     </span>
                                 </div>
@@ -364,11 +365,11 @@ export function EngineSettings() {
                         </div>
 
                         {/* 4. Text-To-Speech (TTS) Model Slot */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">Text-To-Speech (TTS) Model</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg border-b border-[var(--border-color)] space-y-md">
+                            <div className="flex items-center justify-between gap-xl w-full max-sm:flex-wrap max-sm:gap-md">
+                                <div className="flex flex-col flex-1 min-w-0 pr-lg max-sm:pr-0">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">Text-To-Speech (TTS) Model</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         Neural voice synthesis and speech generation model.
                                     </span>
                                 </div>
@@ -389,11 +390,11 @@ export function EngineSettings() {
                         </div>
 
                         {/* 5. Speech-To-Text (STT) Model Slot */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 last:border-none space-y-3">
-                            <div className="flex items-center justify-between gap-6 w-full max-sm:flex-wrap max-sm:gap-3">
-                                <div className="flex flex-col flex-1 min-w-0 pr-4 max-sm:pr-0">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">Speech-To-Text (STT) Model</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg last:border-none space-y-md">
+                            <div className="flex items-center justify-between gap-xl w-full max-sm:flex-wrap max-sm:gap-md">
+                                <div className="flex flex-col flex-1 min-w-0 pr-lg max-sm:pr-0">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">Speech-To-Text (STT) Model</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         Automatic speech recognition (ASR) and audio transcription model.
                                     </span>
                                 </div>
@@ -425,22 +426,22 @@ export function EngineSettings() {
             {/* SUBTAB 2: LLM Optimization (Exact Hub Parity)                         */}
             {/* ═══════════════════════════════════════════════════════════════════════ */}
             {activeSubTab === 'optimization' && (
-                <div className="space-y-6">
+                <div className="space-y-xl">
                     {/* Hardware Health Status Banner */}
-                    <div className={`${hc.bg} border ${hc.border} rounded-lg p-4`}>
-                        <div className="flex items-center gap-3 mb-1">
+                    <div className={`${hc.bg} border ${hc.border} rounded-lg p-lg`}>
+                        <div className="flex items-center gap-md mb-xs">
                             <div className={`w-2.5 h-2.5 rounded-full ${hc.dot} ${overallHealth !== 'green' ? 'animate-pulse' : ''}`} />
-                            <span className={`text-sm font-semibold ${hc.text}`}>{hc.label}</span>
+                            <span className={`text-base font-semibold ${hc.text}`}>{hc.label}</span>
                             {hardware && (
-                                <span className="ml-auto text-xs text-zinc-400 font-mono">
+                                <span className="ml-auto text-sm text-zinc-400 font-mono">
                                     {hardware.gpu_name?.trim() || 'No GPU'} • {hardware.vram_gb.toFixed(1)} GB VRAM • {hardware.ram_gb.toFixed(0)} GB RAM
                                 </span>
                             )}
                         </div>
                         {alerts.length > 0 ? (
-                            <div className="space-y-1.5 mt-3">
+                            <div className="space-y-1.5 mt-md">
                                 {alerts.map((alert, i) => (
-                                    <div key={i} className={`text-xs flex items-start gap-2 ${alert.level === 'red' ? 'text-red-400' : 'text-amber-400'}`}>
+                                    <div key={i} className={`text-sm flex items-start gap-sm ${alert.level === 'red' ? 'text-[var(--status-error)]' : 'text-[var(--status-warning)]'}`}>
                                         <span>{alert.level === 'red' ? '🔴' : '🟡'}</span>
                                         <span>{alert.message}</span>
                                     </div>
@@ -448,32 +449,32 @@ export function EngineSettings() {
                                 <Button variant="bare"
                                     onClick={resetBooster}
                                     disabled={Boolean(pendingKeys['reset_optimization'])}
-                                    className="mt-2 px-3 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 rounded-lg text-xs font-semibold text-emerald-400 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="mt-sm px-md py-xs bg-[var(--status-success)]/20 hover:bg-[var(--status-success)]/30 border border-[var(--status-success)]/30 rounded-lg text-sm font-semibold text-[var(--status-success)] transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-disabled disabled:cursor-not-allowed"
                                 >
                                     {Boolean(pendingKeys['reset_optimization']) && <Loader2 size={12} className="animate-spin" />}
                                     Reset to Defaults
                                 </Button>
                             </div>
                         ) : (
-                            <p className="text-xs text-emerald-400/70">Your settings are optimally tuned for your hardware configuration.</p>
+                            <p className="text-sm text-[var(--status-success)]/70">Your settings are optimally tuned for your hardware configuration.</p>
                         )}
                     </div>
 
                     <SettingSection title="LLM Optimization & Hardware Governance">
                         {/* 1. VRAM Safety Buffer */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg border-b border-[var(--border-color)] space-y-md">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col max-w-sm">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">VRAM Safety Buffer</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">VRAM Safety Buffer</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         GPU memory the Engine leaves free when it decides how many layers and how much context go on the GPU. A bigger buffer lowers the risk of out-of-memory errors; it cannot rule them out.
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-md">
                                     {Boolean(pendingKeys['custom_vram_buffer_gb']) && (
-                                        <Loader2 size={14} className="animate-spin text-blue-400" />
+                                        <Loader2 size={14} className="animate-spin text-[var(--accent-color)]" />
                                     )}
-                                    <span className="font-mono text-xs font-bold text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-md border border-blue-500/20">
+                                    <span className="font-mono text-sm font-bold text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2.5 py-xs rounded-md border border-[var(--accent-color)]/20">
                                         {booster.custom_vram_buffer_gb !== null && booster.custom_vram_buffer_gb !== undefined
                                             ? `${booster.custom_vram_buffer_gb.toFixed(1)} GB`
                                             : 'Auto (% Dynamic)'}
@@ -487,40 +488,40 @@ export function EngineSettings() {
                                                 booster.custom_vram_buffer_gb !== null && booster.custom_vram_buffer_gb !== undefined ? null : 2.0
                                             )
                                         }
-                                        className="text-xs px-2.5 py-1 rounded border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                                        className="text-sm px-2.5 py-xs rounded-sm border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer disabled:opacity-disabled"
                                     >
                                         Auto
                                     </Button>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-4 pt-1">
-                                <RangeSlider
-                                    accentColor="oklch(62.3% 0.214 259.815)"
-                                    min="0"
-                                    max="16"
-                                    step="0.1"
+                            <div className="flex items-center gap-lg pt-xs">
+                                <ElasticSlider
+                                    label="GPU VRAM buffer"
+                                    min={0}
+                                    max={16}
+                                    step={0.1}
                                     disabled={Boolean(pendingKeys['custom_vram_buffer_gb'])}
                                     value={booster.custom_vram_buffer_gb ?? 0}
-                                    onChange={(e) => updateBoosterBuffer('vram', parseFloat(e.target.value))}
-                                    className="w-full cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none disabled:opacity-50"
+                                    formatValue={(v) => `${v.toFixed(1)} GB`}
+                                    onChange={(v) => updateBoosterBuffer('vram', v)}
                                 />
                             </div>
                         </div>
 
                         {/* 2. CPU RAM Safety Buffer */}
-                        <div className="p-6 max-lg:p-5 max-sm:p-4 border-b border-[var(--border-color)] space-y-3">
+                        <div className="p-xl max-lg:p-5 max-sm:p-lg border-b border-[var(--border-color)] space-y-md">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col max-w-sm">
-                                    <span className="text-sm font-bold text-[var(--text-primary)]">CPU RAM Safety Buffer</span>
-                                    <span className="text-px-11 text-[var(--text-muted)] font-medium leading-relaxed">
+                                    <span className="text-base font-bold text-[var(--text-primary)]">CPU RAM Safety Buffer</span>
+                                    <span className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
                                         Reserved System RAM headroom for OS and background applications.
                                     </span>
                                 </div>
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-md">
                                     {Boolean(pendingKeys['custom_ram_buffer_gb']) && (
                                         <Loader2 size={14} className="animate-spin text-purple-400" />
                                     )}
-                                    <span className="font-mono text-xs font-bold text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-md border border-purple-500/20">
+                                    <span className="font-mono text-sm font-bold text-purple-400 bg-purple-500/10 px-2.5 py-xs rounded-md border border-purple-500/20">
                                         {booster.custom_ram_buffer_gb !== null && booster.custom_ram_buffer_gb !== undefined
                                             ? `${booster.custom_ram_buffer_gb.toFixed(1)} GB`
                                             : 'Auto (% Dynamic)'}
@@ -534,22 +535,22 @@ export function EngineSettings() {
                                                 booster.custom_ram_buffer_gb !== null && booster.custom_ram_buffer_gb !== undefined ? null : 4.0
                                             )
                                         }
-                                        className="text-xs px-2.5 py-1 rounded border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                                        className="text-sm px-2.5 py-xs rounded-sm border border-[var(--border-color)] hover:border-[var(--accent-color)] text-[var(--text-secondary)] hover:text-white transition-colors cursor-pointer disabled:opacity-disabled"
                                     >
                                         Auto
                                     </Button>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-4 pt-1">
-                                <RangeSlider
-                                    accentColor="oklch(62.7% 0.265 303.9)"
-                                    min="0"
-                                    max="32"
-                                    step="0.5"
+                            <div className="flex items-center gap-lg pt-xs">
+                                <ElasticSlider
+                                    label="CPU RAM buffer"
+                                    min={0}
+                                    max={32}
+                                    step={0.5}
                                     disabled={Boolean(pendingKeys['custom_ram_buffer_gb'])}
                                     value={booster.custom_ram_buffer_gb ?? 0}
-                                    onChange={(e) => updateBoosterBuffer('ram', parseFloat(e.target.value))}
-                                    className="w-full cursor-pointer h-1.5 bg-zinc-800 rounded-lg appearance-none disabled:opacity-50"
+                                    formatValue={(v) => `${v.toFixed(1)} GB`}
+                                    onChange={(v) => updateBoosterBuffer('ram', v)}
                                 />
                             </div>
                         </div>

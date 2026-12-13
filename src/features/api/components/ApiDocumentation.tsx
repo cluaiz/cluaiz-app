@@ -29,7 +29,7 @@ export function documentationParts(content: string) {
 
 /** API adapter uses the same Markdown/Mermaid renderer as ordinary App Markdown. */
 export function ApiDiagram({ content, compact = false }: { content: string; compact?: boolean }) {
-    return <MarkdownRenderer content={'```mermaid\n' + content + '\n```'} className={compact ? 'text-xs' : undefined} />;
+    return <MarkdownRenderer content={'```mermaid\n' + content + '\n```'} className={compact ? 'text-sm' : undefined} />;
 }
 
 /** API-only diagram support; ordinary documentation retains the shared renderer. */

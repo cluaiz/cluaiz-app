@@ -1,15 +1,15 @@
 import React, { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '../../../src/core/ThemeProvider';
-import { THEMES } from '../../../src/config/themes';
+import { THEMES } from '@cluaiz/ui/theme';
 import { useThemeStore, isThemeDark } from '../../../src/store/ui/useThemeStore';
-import { Button as AppButton } from '../../../src/components/ui/Button';
+import { Button as AppButton } from '@cluaiz/ui/button';
 import { ExtensionWorkspaceHost } from '../../../src/features/extensions/ExtensionWorkspaceHost';
 import { WorkspaceExtensionRegistry } from '../../../src/extensions/registry';
-import {
-    Button, Input, Card, CardHeader, CardTitle, CardDescription,
-    CardContent, CardFooter, themeTokens,
-} from '../../../src/extensions/ui';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@cluaiz/ui/display';
+import { themeTokens } from '@cluaiz/ui/theme';
 import '../../../src/styles/index.css';
 
 // Own origin: never open this fixture on the user's running App origin.

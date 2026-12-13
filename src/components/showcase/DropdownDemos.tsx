@@ -1,19 +1,19 @@
 import { Calendar, Copy, Filter, Settings, Sparkles, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../ui/Button';
-import { ActionDropdown, ActionDropdownItem } from '../ui/dropdown/ActionDropdown';
-import { CustomDropdown } from '../ui/dropdown/CustomDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { CalendarDropdown } from '../ui/dropdown/CalendarDropdown';
-import { FilterDropdown } from '../ui/dropdown/FilterDropdown';
-import { toast } from '../ui/toast';
+import { FilterDropdown } from '@cluaiz/ui/select';
+import { toast } from '@cluaiz/ui/feedback';
 import type { ShowcaseDemoState } from './state';
 export function DropdownDemos(state: ShowcaseDemoState){
 const {selectedId, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isActionDropdownOpen, setIsActionDropdownOpen, isCalendarDropdownOpen, setIsCalendarDropdownOpen, isFilterDropdownOpen, setIsFilterDropdownOpen, actionDropdownRef, calendarDropdownRef, filterDropdownRef}=state;
 return <>
 {selectedId === 'customdropdown' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-md">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
-                                <h4 className="text-xs font-bold text-[var(--text-primary)]">CustomDropdown (Searchable Floating Portal)</h4>
-                                <p className="text-px-11 text-[var(--text-muted)] mt-1">Searchable options list with custom input support.</p>
+                                <h4 className="text-sm font-bold text-[var(--text-primary)]">CustomDropdown (Searchable Floating Portal)</h4>
+                                <p className="text-xs text-[var(--text-muted)] mt-xs">Searchable options list with custom input support.</p>
                             </div>
                             <CustomDropdown
                                 options={[
@@ -27,15 +27,15 @@ return <>
                                 placeholder="Select Engine Profile..."
                                 floating={true}
                             />
-                            <p className="text-xs text-[var(--text-muted)] font-mono">Selected: <span className="text-[var(--accent-color)]">{customDropdownVal}</span></p>
+                            <p className="text-sm text-[var(--text-muted)] font-mono">Selected: <span className="text-[var(--accent-color)]">{customDropdownVal}</span></p>
                         </div>
                     )}
 {selectedId === 'calendardropdown' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <h4 className="text-xs font-bold text-[var(--text-primary)]">CalendarDropdown</h4>
-                                    <p className="text-px-11 text-[var(--text-muted)]">Interactive drag-to-select calendar range selector.</p>
+                                    <h4 className="text-sm font-bold text-[var(--text-primary)]">CalendarDropdown</h4>
+                                    <p className="text-xs text-[var(--text-muted)]">Interactive drag-to-select calendar range selector.</p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -61,11 +61,11 @@ return <>
                         </div>
                     )}
 {selectedId === 'filterdropdown' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-sm">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <h4 className="text-xs font-bold text-[var(--text-primary)]">FilterDropdown</h4>
-                                    <p className="text-px-11 text-[var(--text-muted)]">Active Filter: <span className="text-[var(--accent-color)] capitalize">{selectedFilter}</span></p>
+                                    <h4 className="text-sm font-bold text-[var(--text-primary)]">FilterDropdown</h4>
+                                    <p className="text-xs text-[var(--text-muted)]">Active Filter: <span className="text-[var(--accent-color)] capitalize">{selectedFilter}</span></p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -92,11 +92,11 @@ return <>
                         </div>
                     )}
 {selectedId === 'actiondropdown' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4 max-w-sm">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-sm">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <h4 className="text-xs font-bold text-[var(--text-primary)]">ActionDropdown</h4>
-                                    <p className="text-px-11 text-[var(--text-muted)]">Anchored floating actions portal.</p>
+                                    <h4 className="text-sm font-bold text-[var(--text-primary)]">ActionDropdown</h4>
+                                    <p className="text-xs text-[var(--text-muted)]">Anchored floating actions portal.</p>
                                 </div>
                                 <div className="relative">
                                     <Button
@@ -126,7 +126,7 @@ return <>
                                             Copy Configuration
                                         </ActionDropdownItem>
                                         <ActionDropdownItem
-                                            icon={<Trash2 className="w-3.5 h-3.5 text-red-500" />}
+                                            icon={<Trash2 className="w-3.5 h-3.5 text-[var(--status-error)]" />}
                                             danger
                                             onClick={() => toast.warning('Cache Purged')}
                                         >

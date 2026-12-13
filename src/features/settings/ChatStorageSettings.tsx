@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { chatStorageApi, type StorageConfig } from '../../api/engine/chat/chatStorage.api';
 import { isEngineOwner } from '../../api/engine/profile/profile.api';
 import { ApiError } from '../../api/client/errors';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { Checkbox } from '../../components/ui/Checkbox';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
-import { CustomDropdown } from '../../components/ui/dropdown/CustomDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Checkbox } from '@cluaiz/ui/choice';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { formatBytes } from '../../utils/formatBytes';
 import { useProfileAccess } from '../profile/ProfileAccessState';
 import { useProfileQuery } from '../profile/useProfileQuery';
@@ -50,19 +50,19 @@ function StorageRuleControl({ level, id }: { level: 'project' | 'session'; id: s
         finally { setBusy(false); }
     };
 
-    return <div className="space-y-2">
+    return <div className="space-y-sm">
         {level === 'project' ? <>
-            <p className="text-sm font-medium">Save this project's data in</p>
+            <p className="text-base font-medium">Save this project's data in</p>
             <CustomDropdown options={[{ value: 'inherit', label: 'Use default storage' }, ...options(sessionStores(config))]}
                 value={saved.primary ?? 'inherit'} disabled={busy} floating
                 onChange={value => void update({ primary: value === 'inherit' ? undefined : value })} />
-        </> : <label className="flex items-center gap-2 text-sm">
+        </> : <label className="flex items-center gap-sm text-base">
             <Checkbox checked={Boolean(saved.never_remote)} disabled={busy}
                 onChange={event => void update({ never_remote: event.target.checked || undefined })} />
             Keep this chat on this computer only
         </label>}
-        {level === 'session' && <p className="text-xs text-[var(--text-secondary)]">This changes the storage rule. Copies already made elsewhere stay there.</p>}
-        {message && <p role="status" className="text-sm">{message}</p>}
+        {level === 'session' && <p className="text-sm text-[var(--text-secondary)]">This changes the storage rule. Copies already made elsewhere stay there.</p>}
+        {message && <p role="status" className="text-base">{message}</p>}
     </div>;
 }
 
@@ -72,7 +72,7 @@ export function ChatStorageSettings() {
     const pending = useProfileAccess(state => state.identityPending);
     const owner = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
     if (pending) return <p role="status">Checking storage access…</p>;
-    return owner ? <OwnerStorageSettings /> : <p className="p-4 text-sm text-[var(--text-secondary)]">The Engine owner manages storage.</p>;
+    return owner ? <OwnerStorageSettings /> : <p className="p-lg text-base text-[var(--text-secondary)]">The Engine owner manages storage.</p>;
 }
 
 function OwnerStorageSettings() {
@@ -95,7 +95,7 @@ function OwnerStorageSettings() {
             setNotice({ text: needsChange ? 'A storage rule still uses this store. Change that rule before removing it.' : failure, error: true });
         } finally { setBusy(false); }
     };
-    if (config.error) return <div className="p-4 space-y-3"><p role="alert">Could not load storage settings.</p><Button onClick={reload}>Retry</Button></div>;
+    if (config.error) return <div className="p-lg space-y-md"><p role="alert">Could not load storage settings.</p><Button onClick={reload}>Retry</Button></div>;
     if (!config.data) return <p role="status">Loading storage settings…</p>;
     const storage = config.data;
     const configuredPrimary = storage.default.primary ?? computer;
@@ -107,9 +107,9 @@ function OwnerStorageSettings() {
         const latest = await chatStorageApi.config();
         return isLocal(latest, destination) || !hasLocalOnly(latest);
     };
-    return <div className="space-y-4">
+    return <div className="space-y-lg">
         <SettingSection title="Storage and sync">
-            <div className="space-y-2 p-3 text-sm">
+            <div className="space-y-sm p-md text-base">
                 <p>Chats are saved by default in <strong>{storeLabel(primary)}</strong>.</p>
                 {storage.default.assets && <p>Files are saved in {storeLabel(storage.default.assets)}.</p>}
                 {media.data && <p>Temporary media on this computer · {media.data.file_count} files · {formatBytes(media.data.total_size_bytes)}</p>}
@@ -128,16 +128,16 @@ function OwnerStorageSettings() {
                 })}>Sync now</Button>
             </div>
         </SettingSection>
-        {notice && <p className="px-3 text-sm" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
+        {notice && <p className="px-md text-base" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
         <SettingSection title="Stores">
-            <div className="space-y-3 p-3">
+            <div className="space-y-md p-md">
                 {hasLocalOnly(storage) && stores.some(name => remoteBlocked(name)) &&
-                    <p className="text-sm text-[var(--text-secondary)]">{localOnlyMessage}</p>}
+                    <p className="text-base text-[var(--text-secondary)]">{localOnlyMessage}</p>}
                 {names(storage).map(name => {
                     const objectStore = storage.stores[name]?.kind === 'objects';
                     const role = name === primary ? 'Main' : objectStore && storage.default.assets === name ? 'Files'
                         : replicas.includes(name) ? 'Backup copy' : 'Available';
-                    return <div key={name} className="flex flex-wrap items-center gap-2 py-1 text-sm">
+                    return <div key={name} className="flex flex-wrap items-center gap-sm py-xs text-base">
                         <span className="mr-auto break-all font-medium">{storeLabel(name)}</span>
                         <Badge variant="outline">{role}</Badge>
                         {name !== computer && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
@@ -176,7 +176,7 @@ function OwnerStorageSettings() {
             </div>
         </SettingSection>
         {stores.length > 1 && <SettingSection title="Copy chats between stores">
-            <div className="flex flex-wrap gap-2 p-3">
+            <div className="flex flex-wrap gap-sm p-md">
                 <CustomDropdown options={options(stores)} value={from} placeholder="From store" onChange={setFrom} disabled={busy} />
                 <CustomDropdown options={options(stores.filter(name => name !== from))} value={to} placeholder="To store" onChange={setTo} disabled={busy} />
                 <Button size="sm" disabled={busy || !stores.includes(from) || !stores.includes(to) || from === to || remoteBlocked(to)}

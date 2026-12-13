@@ -7,7 +7,7 @@ interface PermissionApprovalCardProps {
     permissionRequest: ChatPermissionRequest;
 }
 
-const line = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium my-1.5 w-fit bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]';
+const line = 'flex items-center gap-sm px-md py-1.5 rounded-lg text-sm font-medium my-1.5 w-fit bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]';
 
 /**
  * Where a tool call waited for approval in the chat. The question itself is the card on top of
@@ -21,9 +21,9 @@ export const PermissionApprovalCard: React.FC<PermissionApprovalCardProps> = ({ 
         case 'rejected':
             return (
                 <div className={`${line} flex-col items-start`}>
-                    <span className="flex items-center gap-2"><X size={14} /><span>Rejected: {tool}</span></span>
+                    <span className="flex items-center gap-sm"><X size={14} /><span>Rejected: {tool}</span></span>
                     {permissionRequest.feedback && (
-                        <span className="text-px-11 text-[var(--text-muted)] italic pl-5">Reason: &quot;{permissionRequest.feedback}&quot;</span>
+                        <span className="text-xs text-[var(--text-muted)] italic pl-5">Reason: &quot;{permissionRequest.feedback}&quot;</span>
                     )}
                 </div>
             );

@@ -1,7 +1,7 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {load}=require('./cepHarness.cjs');
 
-const {useToastStore}=load('packages/sdk/src/ui/feedback/toast/useToastStore.ts',{zustand:require('zustand'),'./toastTypes':{}});
+const {useToastStore}=load('packages/ui/src/feedback/toast/useToastStore.ts',{zustand:require('zustand'),'./toastTypes':{}});
 const messages=()=>useToastStore.getState().toasts.map(t=>`${t.type}:${t.message}`);
 
 test('the same message twice shows once, as the newer toast',()=>{

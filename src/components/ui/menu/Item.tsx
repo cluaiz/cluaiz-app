@@ -77,12 +77,12 @@ export function Item({ row, col, planeX, planeY, app, setActiveSkill, settings }
                 {IconComponent ? (
                     <IconComponent size={icon.size * 0.55} color="white" strokeWidth={2.5} />
                 ) : (
-                    <div className="w-1/2 h-1/2 rounded-full bg-white/20" />
+                    <div className="w-1/2 h-1/2 rounded-full bg-[var(--text-primary)]/20" />
                 )}
 
                 {/* Custom Interactive Tooltip (Fitted beautifully over center) */}
                 {isHovered && (
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[300] bg-black/90 border border-white/10 px-2.5 py-1 text-px-10 font-black text-white rounded shadow-md whitespace-nowrap pointer-events-none uppercase tracking-wider animate-fade-in">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-sm z-[300] bg-black/90 border border-white/10 px-2.5 py-xs text-2xs font-black text-white rounded-sm shadow-[var(--shadow-md)] whitespace-nowrap pointer-events-none uppercase tracking-wider animate-fade">
                         {app.label}
                     </div>
                 )}

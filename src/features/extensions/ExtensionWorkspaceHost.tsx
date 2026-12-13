@@ -9,7 +9,7 @@ import type { StateStorage } from '../../extensions/storage';
 import { documentStateStorage } from '../../extensions/storage';
 import type { ExtensionRoute } from '../../extensions/routes';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
-import { Button } from '../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 import { InstalledExtensionWorkspace } from './InstalledExtensionWorkspace';
 
 interface Props extends ExtensionRoute {
@@ -71,9 +71,9 @@ function MountedWorkspace({ extensionId, viewId, registry = workspaceExtensions,
 }
 
 function WorkspaceFailure({ message }: { message: string }) {
-    return <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-[var(--text-primary)]" role="alert">
+    return <div className="flex h-full flex-col items-center justify-center gap-md p-xl text-[var(--text-primary)]" role="alert">
         <p>Workspace could not open.</p>
-        <p className="max-w-lg text-sm text-[var(--text-secondary)]">{message}</p>
+        <p className="max-w-lg text-base text-[var(--text-secondary)]">{message}</p>
         <Button onClick={() => useLayoutStore.getState().setActiveView('chat')}>Back to chat</Button>
     </div>;
 }

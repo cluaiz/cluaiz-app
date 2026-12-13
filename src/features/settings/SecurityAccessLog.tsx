@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 import { accessResults, securityApi, type AccessFilter } from '../../api/engine/profile/security.api';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Select } from '../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { Card } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Select } from '@cluaiz/ui/select';
 import { useProfileQuery } from '../profile/useProfileQuery';
 
 const time = (date: string) => new Date(date).toLocaleString();
@@ -15,9 +15,9 @@ export function SecurityAccessLog() {
     const log = useProfileQuery(read, revision);
     const summary = useProfileQuery(securityApi.summary, revision);
     const error = log.error || summary.error;
-    return <Card className="space-y-4 p-5">
+    return <Card className="space-y-lg p-5">
         <h3 className="font-semibold">API access log</h3>
-        <form className="grid gap-3 sm:grid-cols-3" onSubmit={event => {
+        <form className="grid gap-md sm:grid-cols-3" onSubmit={event => {
             event.preventDefault();
             const values = new FormData(event.currentTarget);
             const text = (key: string) => String(values.get(key) ?? '').trim() || undefined;
@@ -27,31 +27,31 @@ export function SecurityAccessLog() {
                 from: from ? new Date(from).toISOString() : undefined, to: to ? new Date(to).toISOString() : undefined });
             setRevision(value => value + 1);
         }}>
-            <label className="space-y-1 text-sm">Key name<Input name="key" /></label>
-            <label className="space-y-1 text-sm">Client address<Input name="ip" /></label>
-            <label className="grid gap-1 text-sm">Result
+            <label className="space-y-xs text-base">Key name<Input name="key" /></label>
+            <label className="space-y-xs text-base">Client address<Input name="ip" /></label>
+            <label className="grid gap-xs text-base">Result
                 <Select name="result" aria-label="Result" defaultValue="" placeholder="All results"
                     options={[{ value: '', label: 'All results' }, ...accessResults.map(result => ({ value: result, label: result.replace(/_/g, ' ') }))]} />
             </label>
-            <label className="space-y-1 text-sm">From (local time)<Input type="datetime-local" name="from" /></label>
-            <label className="space-y-1 text-sm">Before (local time)<Input type="datetime-local" name="to" /></label>
+            <label className="space-y-xs text-base">From (local time)<Input type="datetime-local" name="from" /></label>
+            <label className="space-y-xs text-base">Before (local time)<Input type="datetime-local" name="to" /></label>
             <Button className="self-end" type="submit">Filter access log</Button>
         </form>
         {error && <p role="alert">{error}</p>}
         {!log.data && !log.error && <p role="status">Loading access log…</p>}
-        {log.data && (log.data.lines.length ? <div className="overflow-auto"><table className="w-full text-left text-sm">
-            <thead><tr>{['Time', 'Key', 'Address', 'Route', 'Result'].map(label => <th scope="col" className="p-2" key={label}>{label}</th>)}</tr></thead>
+        {log.data && (log.data.lines.length ? <div className="overflow-auto"><table className="w-full text-left text-base">
+            <thead><tr>{['Time', 'Key', 'Address', 'Route', 'Result'].map(label => <th scope="col" className="p-sm" key={label}>{label}</th>)}</tr></thead>
             <tbody>{log.data.lines.map((line, index) => <tr key={`${line.ts}-${index}`} className="border-t border-[var(--border-color)]">
-                <td className="p-2">{time(line.ts)}</td><td className="p-2">{line.key}</td>
-                <td className="p-2">{line.ip}</td><td className="p-2">{line.route}</td><td className="p-2">{line.result.replace(/_/g, ' ')}</td>
+                <td className="p-sm">{time(line.ts)}</td><td className="p-sm">{line.key}</td>
+                <td className="p-sm">{line.ip}</td><td className="p-sm">{line.route}</td><td className="p-sm">{line.result.replace(/_/g, ' ')}</td>
             </tr>)}</tbody>
-        </table></div> : <p className="text-sm text-[var(--text-secondary)]">No matching access entries.</p>)}
-        {summary.data && <details className="space-y-2">
-            <summary className="cursor-pointer text-sm font-medium">Access summary</summary>
-            <h4 className="text-sm font-medium">Keys</h4>
-            {Object.entries(summary.data.keys).map(([key, row]) => <p key={key} className="text-sm">{key} · {row.requests} requests · {row.denied} denied</p>)}
-            <h4 className="text-sm font-medium">Client addresses</h4>
-            {Object.entries(summary.data.ips).map(([ip, row]) => <p key={ip} className="text-sm">{ip} · {row.known ? 'Known' : 'Unknown'} · {row.requests} requests · {row.denied} denied</p>)}
+        </table></div> : <p className="text-base text-[var(--text-secondary)]">No matching access entries.</p>)}
+        {summary.data && <details className="space-y-sm">
+            <summary className="cursor-pointer text-base font-medium">Access summary</summary>
+            <h4 className="text-base font-medium">Keys</h4>
+            {Object.entries(summary.data.keys).map(([key, row]) => <p key={key} className="text-base">{key} · {row.requests} requests · {row.denied} denied</p>)}
+            <h4 className="text-base font-medium">Client addresses</h4>
+            {Object.entries(summary.data.ips).map(([ip, row]) => <p key={ip} className="text-base">{ip} · {row.known ? 'Known' : 'Unknown'} · {row.requests} requests · {row.denied} denied</p>)}
         </details>}
     </Card>;
 }

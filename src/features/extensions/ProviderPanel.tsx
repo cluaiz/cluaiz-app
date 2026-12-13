@@ -6,11 +6,11 @@ import { compareModels, providerCapabilities } from './cloudModelView';
 import { FamilyRow, ModelCardTrack } from './FamilyModelSliderRow';
 import { ProviderHeroLogo, ProviderLogo } from './ProviderLogo';
 import { useCloudDirectory } from './useCloudDirectory';
-import { Card, CardContent } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
-import { toast } from '../../components/ui/toast';
+import { Card, CardContent } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import type { CloudProvider } from '../../api/catalogue/providers';
 import { PROVIDER_NAME, providersApi, type ModelProvider } from '../../api/engine/providers';
@@ -26,9 +26,9 @@ const providerHost = (url: string) => host(url) || url;
 function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: (id: string) => ReactNode }) {
     const id = useId();
     return <div className="space-y-1.5">
-        <label className="block text-xs font-semibold text-[var(--text-primary)]" htmlFor={id}>{label}</label>
+        <label className="block text-sm font-semibold text-[var(--text-primary)]" htmlFor={id}>{label}</label>
         {children(id)}
-        {hint && <p className="text-px-11 text-[var(--text-muted)]">{hint}</p>}
+        {hint && <p className="text-xs text-[var(--text-muted)]">{hint}</p>}
     </div>;
 }
 
@@ -58,8 +58,8 @@ function ProviderForm({ preset, current, onSaved }: { preset?: CloudProvider; cu
     const docs = docsHost(preset?.doc) && <>Get a key from <a href={preset!.doc} target="_blank" rel="noreferrer noopener"
         className="text-[var(--accent-color)] hover:underline">{docsHost(preset?.doc)}</a>. </>;
 
-    return <Card><CardContent className="space-y-4 pt-5">
-        <form className="space-y-4" onSubmit={event => { event.preventDefault(); void save(); }}>
+    return <Card><CardContent className="space-y-lg pt-5">
+        <form className="space-y-lg" onSubmit={event => { event.preventDefault(); void save(); }}>
             {custom && <Field label="Name" hint={<>Letters, digits, - and _. Its models are called <code>{name.trim() || 'name'}/&lt;model&gt;</code>.</>}>
                 {id => <Input id={id} value={name} onChange={event => setName(event.target.value)} autoComplete="off" />}
             </Field>}
@@ -68,7 +68,7 @@ function ProviderForm({ preset, current, onSaved }: { preset?: CloudProvider; cu
                 {id => <Input id={id} type="password" value={key} onChange={event => setKey(event.target.value)} autoComplete="off" />}
             </Field>
             {!custom && <Button type="button" size="sm" variant="ghost" onClick={() => setAdvanced(value => !value)}>
-                {advanced ? <ChevronUp className="w-3.5 h-3.5 mr-1" /> : <ChevronDown className="w-3.5 h-3.5 mr-1" />} Advanced
+                {advanced ? <ChevronUp className="w-3.5 h-3.5 mr-xs" /> : <ChevronDown className="w-3.5 h-3.5 mr-xs" />} Advanced
             </Button>}
             {advanced && <>
                 <Field label="Base URL" hint="OpenAI-compatible or Anthropic API address, usually ending in /v1.">
@@ -104,8 +104,8 @@ export function ProviderPanel() {
     const models = preset?.models ?? [];
 
     return <div className="w-full flex flex-col min-h-full">
-        <div className="mx-auto w-full max-w-7xl p-6 space-y-5">
-            {selected && <div className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)]">
+        <div className="mx-auto w-full max-w-7xl p-xl space-y-5">
+            {selected && <div className="flex items-center gap-sm text-sm font-mono text-[var(--text-muted)]">
                 <Button variant="bare" type="button" onClick={() => select(null)} className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors">
                     <ArrowLeft size={14} /> Back to All Providers
                 </Button>
@@ -122,12 +122,12 @@ export function ProviderPanel() {
                 <ProviderForm onSaved={saved} />
             </>}
 
-            {(preset || engine) && <div className="space-y-6">
+            {(preset || engine) && <div className="space-y-xl">
                 <CatalogueHero title={name} by={providerHost(engine?.base_url ?? preset!.api)} count={preset ? models.length : engine!.models.length}
                     description={engine ? `Connected · key: ${engine.key}` : 'Add your API key to use these models.'}
                     tags={[...(preset?.tested ? ['Chat format tested'] : []), ...providerCapabilities(models)]}
                     logo={preset && <ProviderHeroLogo id={preset.id} />} />
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-sm">
                     {preset && docsHost(preset.doc) && <Button size="sm" variant="secondary" onClick={() => window.open(preset.doc, '_blank', 'noopener,noreferrer')}>
                         Docs <ArrowUpRight size={13} />
                     </Button>}
@@ -139,7 +139,7 @@ export function ProviderPanel() {
                 <CloudModelGrid providerId={preset?.id ?? engine!.name} preset={preset} engine={engine} onSaved={saved} />
             </div>}
 
-            {!selected && <div className="space-y-6">
+            {!selected && <div className="space-y-xl">
                 <CatalogueChips values={filter.chips} clear={filter.clear} />
                 {entries.map(({ item, engine: connected, models: matching }) => <FamilyRow key={item.id} header={{
                     logo: <ProviderLogo id={item.id} large />, name: item.name, count: matching.length,
@@ -151,7 +151,7 @@ export function ProviderPanel() {
                         renderCard={(model, fill) => <CloudModelCard providerId={item.id} providerName={item.name} model={model}
                             fill={fill} active={false} onSelect={() => select(item.id)} />} />
                 </FamilyRow>)}
-                {known.length > 0 && !entries.length && <p className="text-sm text-[var(--text-secondary)] p-6 text-center border border-dashed border-[var(--border-color)] rounded-xl">
+                {known.length > 0 && !entries.length && <p className="text-base text-[var(--text-secondary)] p-xl text-center border border-dashed border-[var(--border-color)] rounded-xl">
                     No providers to show here. Pick one in Browse, or clear the filters.
                 </p>}
             </div>}

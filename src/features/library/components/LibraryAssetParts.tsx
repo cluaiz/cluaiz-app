@@ -3,10 +3,10 @@ import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
 import { FileIcon } from 'react-material-icon-theme';
 import { CODE_WORKSPACE_ENABLED } from '../../workspace';
-import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
-import { Tooltip } from '../../../components/ui/tooltip';
-import { toast } from '../../../components/ui/toast';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Tooltip } from '@cluaiz/ui/feedback';
+import { toast } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import type { LibraryAsset, LibraryCategory, LibrarySortOption } from '../types';
 
 // Shared pieces of the Library page: category tabs, sort, view toggle, asset grid and table. The Library page
@@ -102,10 +102,10 @@ export const CategoryTabButton: React.FC<{
             onClick={onClick}
             aria-pressed={isActive}
             {...triggerProps}
-            className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-md sm:px-lg py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-sm cursor-pointer ${
                 isActive
-                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
             }`}
         >
             <IconComponent ref={iconRef} className="w-3.5 h-3.5" />
@@ -128,7 +128,7 @@ export const LibraryCategoryTabs: React.FC<{
     value: LibraryCategory;
     onChange: (category: LibraryCategory) => void;
 }> = ({ counts, value, onChange }) => (
-    <div className="flex items-center p-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
+    <div className="flex items-center p-xs rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
         {(
             [
                 { id: 'all', label: 'All', icon: Icons.Layers },
@@ -149,13 +149,13 @@ export const LibraryCategoryTabs: React.FC<{
 );
 
 export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mode: 'grid' | 'list') => void; className?: string }> = ({ value, onChange, className = '' }) => (
-    <div className={`flex items-center p-0.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
+    <div className={`flex items-center p-0.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
         {([['grid', 'Grid View', Icons.LayoutGrid], ['list', 'List View', Icons.List]] as const).map(([mode, title, ModeIcon]) => (
             <Tooltip key={mode} title={title} position="bottom">
                 <Button variant="bare"
                     type="button"
                     onClick={() => onChange(mode)}
-                    className={`p-1.5 rounded-[var(--radius-md)] transition-all cursor-pointer ${
+                    className={`p-1.5 rounded-md transition-all cursor-pointer ${
                         value === mode
                             ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-xs font-bold'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -178,7 +178,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
             <Button variant="bare"
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
-                className="h-9 px-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-xs text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="h-9 px-md rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 title={`Sort: ${label}`}
             >
                 {/* The selected order's own icon; the old ArrowUpDown (a Lottie animation) drew nothing until hovered */}
@@ -233,7 +233,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
     const triggerButtonClass =
         variant === 'overlay'
             ? 'w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white/90 hover:text-white backdrop-blur-md border border-white/10 transition-colors cursor-pointer shadow-xs'
-            : 'w-7 h-7 rounded-full hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer';
+            : 'w-7 h-7 rounded-full hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer';
 
     return (
         <div className="relative inline-block text-left" onClick={(e) => e.stopPropagation()}>
@@ -289,7 +289,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                     </ActionDropdownItem>
                 ) : hasMultipleUsages ? (
                     <>
-                        <div className="px-2.5 py-1 text-px-10 font-mono text-[var(--text-muted)] uppercase border-t border-[var(--border-color)]/50 mt-1">
+                        <div className="px-2.5 py-xs text-2xs font-mono text-[var(--text-muted)] uppercase border-t border-[var(--border-color)]/50 mt-xs">
                             Referenced Chats ({usages.length})
                         </div>
                         {usages.map((u, uIdx) => (
@@ -304,11 +304,11 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                     </>
                 ) : null}
 
-                <div className="border-t border-[var(--border-color)]/50 my-1" />
+                <div className="border-t border-[var(--border-color)]/50 my-xs" />
 
                 <ActionDropdownItem
                     danger
-                    icon={<Icons.Trash2 className="w-3.5 h-3.5 text-red-500" />}
+                    icon={<Icons.Trash2 className="w-3.5 h-3.5 text-[var(--status-error)]" />}
                     onClick={onDelete}
                 >
                     Delete
@@ -346,8 +346,8 @@ export const AssetCard: React.FC<AssetCardProps> = ({
 
     return (
         <div
-            className={`group rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative ${
-                isActionDropdownOpen ? 'z-50' : 'z-0'
+            className={`group rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-[var(--shadow-overlay)] transition-all duration-normal flex flex-col justify-between relative ${
+                isActionDropdownOpen ? 'z-dropdown' : 'z-base'
             }`}
         >
             {/* Top Right Standard 3-dots Menu */}
@@ -375,53 +375,53 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                     <img
                         src={asset.previewUrl}
                         alt={asset.name}
-                        className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-slow"
                         onError={(e) => {
                             (e.currentTarget as HTMLElement).style.display = 'none';
                         }}
                     />
                 ) : (
-                    <div className="flex flex-col items-center justify-center gap-2 p-3 text-center">
-                        <div className="drop-shadow-md group-hover:scale-110 transition-transform duration-200">
+                    <div className="flex flex-col items-center justify-center gap-sm p-md text-center">
+                        <div className="drop-shadow-md group-hover:scale-110 transition-transform duration-normal">
                             <FileIcon
                                 fileName={asset.name}
                                 fileExtension={asset.extension || 'file'}
                                 size={48}
                             />
                         </div>
-                        <span className="text-px-10 font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        <span className="text-2xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
                             {asset.extension || 'FILE'}
                         </span>
                     </div>
                 )}
 
                 {/* Top Glass Extension Tag */}
-                <div className="absolute top-2 left-2 z-10 pointer-events-none">
-                    <span className="text-px-9 font-mono font-bold uppercase tracking-wider text-white backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded border border-white/15 shadow-xs">
+                <div className="absolute top-2 left-2 z-sticky pointer-events-none">
+                    <span className="text-px-9 font-mono font-bold uppercase tracking-wider text-white backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded-sm border border-white/15 shadow-xs">
                         {asset.extension || (isMedia ? 'IMG' : 'DOC')}
                     </span>
                 </div>
 
                 {/* Bottom Glass Size Tag */}
-                <div className="absolute bottom-2 right-2 z-10 pointer-events-none">
-                    <span className="text-px-9 font-mono text-white/90 backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded border border-white/15 shadow-xs">
+                <div className="absolute bottom-2 right-2 z-sticky pointer-events-none">
+                    <span className="text-px-9 font-mono text-white/90 backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded-sm border border-white/15 shadow-xs">
                         {formatBytes(asset.size)}
                     </span>
                 </div>
             </div>
 
             {/* 2. Compact Clean Metadata Container */}
-            <div className="p-3 flex flex-col gap-1.5 bg-[var(--bg-secondary)] rounded-b-xl">
+            <div className="p-md flex flex-col gap-1.5 bg-[var(--bg-secondary)] rounded-b-xl">
                 <div
-                    className="text-xs font-bold text-[var(--text-primary)] truncate hover:text-[var(--accent-color)] transition-colors cursor-pointer"
+                    className="text-sm font-bold text-[var(--text-primary)] truncate hover:text-[var(--accent-color)] transition-colors cursor-pointer"
                     onClick={onPreview}
                     title={asset.name}
                 >
                     {asset.name}
                 </div>
-                <div className="flex items-center justify-between text-px-10 text-[var(--text-muted)] font-mono">
+                <div className="flex items-center justify-between text-2xs text-[var(--text-muted)] font-mono">
                     <span>{formatDate(asset.latestTimestamp)}</span>
-                    <span className="uppercase text-px-9 px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-medium border border-[var(--border-color)]/50">
+                    <span className="uppercase text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-medium border border-[var(--border-color)]/50">
                         {asset.category}
                     </span>
                 </div>
@@ -443,7 +443,7 @@ export const AssetGrid: React.FC<{ assets: LibraryAsset[]; actions: AssetActions
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     const run = (fn: () => void) => () => { setOpenActionId(null); fn(); };
     return (
-        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
+        <div className="grid gap-lg" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
             {assets.map((asset) => (
                 <AssetCard
                     key={asset.id}
@@ -468,15 +468,15 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     return (
         <div className="border border-[var(--border-color)] rounded-xl bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-sm">
                 <thead className="bg-[var(--bg-tertiary)]/70 text-[var(--text-muted)] border-b border-[var(--border-color)] font-bold">
                     <tr>
-                        <th className="py-3 px-4">Name</th>
-                        <th className="py-3 px-4 hidden sm:table-cell">Category</th>
-                        <th className="py-3 px-4 hidden md:table-cell">Size</th>
-                        {showChatUsage && <th className="py-3 px-4 hidden lg:table-cell">Used in Chat(s)</th>}
-                        <th className="py-3 px-4 hidden md:table-cell">Date</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
+                        <th className="py-md px-lg">Name</th>
+                        <th className="py-md px-lg hidden sm:table-cell">Category</th>
+                        <th className="py-md px-lg hidden md:table-cell">Size</th>
+                        {showChatUsage && <th className="py-md px-lg hidden lg:table-cell">Used in Chat(s)</th>}
+                        <th className="py-md px-lg hidden md:table-cell">Date</th>
+                        <th className="py-md px-lg text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-color)]/40 text-[var(--text-secondary)]">
@@ -494,7 +494,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 className="hover:bg-[var(--bg-tertiary)]/40 transition-colors group"
                             >
                                 {/* 1. Name with Large Prominent Preview Thumbnail */}
-                                <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">
+                                <td className="py-md px-lg font-semibold text-[var(--text-primary)]">
                                     <div className="flex items-center gap-3.5 max-w-xs md:max-w-md truncate">
                                         <div
                                             className="shrink-0 flex items-center justify-center w-12 h-12 rounded-lg bg-[var(--bg-tertiary)] overflow-hidden border border-[var(--border-color)] shadow-xs cursor-pointer group-hover:border-[var(--accent-color)]/50 transition-colors"
@@ -505,7 +505,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                 <img
                                                     src={asset.previewUrl}
                                                     alt={asset.name}
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow"
                                                 />
                                             ) : (
                                                 <FileIcon
@@ -517,13 +517,13 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                         </div>
                                         <div className="flex flex-col min-w-0">
                                             <span
-                                                className="truncate cursor-pointer hover:text-[var(--accent-color)] font-bold text-xs"
+                                                className="truncate cursor-pointer hover:text-[var(--accent-color)] font-bold text-sm"
                                                 onClick={() => actions.onPreview(asset)}
                                                 title={asset.name}
                                             >
                                                 {asset.name}
                                             </span>
-                                            <div className="flex items-center gap-2 mt-0.5 sm:hidden text-px-10 text-[var(--text-muted)] font-mono">
+                                            <div className="flex items-center gap-sm mt-0.5 sm:hidden text-2xs text-[var(--text-muted)] font-mono">
                                                 <span>{formatBytes(asset.size)}</span>
                                                 <span>•</span>
                                                 <span>{formatDate(asset.latestTimestamp)}</span>
@@ -533,19 +533,19 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 </td>
 
                                 {/* 2. Category Pill (hidden on <640px) */}
-                                <td className="py-3 px-4 hidden sm:table-cell">
-                                    <span className="px-2 py-0.5 text-px-10 font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-md font-bold">
+                                <td className="py-md px-lg hidden sm:table-cell">
+                                    <span className="px-sm py-0.5 text-2xs font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-md font-bold">
                                         {asset.category}
                                     </span>
                                 </td>
 
                                 {/* 3. Size (hidden on <768px) */}
-                                <td className="py-3 px-4 font-mono text-px-11 hidden md:table-cell">
+                                <td className="py-md px-lg font-mono text-xs hidden md:table-cell">
                                     {formatBytes(asset.size)}
                                 </td>
 
                                 {/* 4. Chat Link (hidden on <1024px; accessible via 3-dots on smaller screens) */}
-                                {showChatUsage && <td className="py-3 px-4 hidden lg:table-cell">
+                                {showChatUsage && <td className="py-md px-lg hidden lg:table-cell">
                                     <div className="relative">
                                         {hasMultipleUsages ? (
                                             <>
@@ -556,7 +556,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                             isChatDropdownOpen ? null : asset.id
                                                         )
                                                     }
-                                                    className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)]/10 text-[var(--accent-color)] text-xs font-medium cursor-pointer"
+                                                    className="flex items-center gap-1.5 px-sm py-xs rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)]/10 text-[var(--accent-color)] text-sm font-medium cursor-pointer"
                                                 >
                                                     <Icons.Layers className="w-3.5 h-3.5 shrink-0" />
                                                     <span>{usages.length} chats</span>
@@ -585,7 +585,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                             <Button variant="bare"
                                                 type="button"
                                                 onClick={() => actions.onJumpToChat(primaryUsage.sessionId)}
-                                                className="flex items-center gap-1.5 text-xs text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer truncate max-w-[200px]"
+                                                className="flex items-center gap-1.5 text-sm text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer truncate max-w-[200px]"
                                                 title={`Switch to ${primaryUsage.sessionTitle}`}
                                             >
                                                 <Icons.MessageSquare className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
@@ -594,7 +594,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                 </span>
                                             </Button>
                                         ) : (
-                                            <div className="flex items-center gap-1 text-px-11 text-[var(--text-muted)] opacity-60">
+                                            <div className="flex items-center gap-xs text-xs text-[var(--text-muted)] opacity-60">
                                                 <Icons.MessageSquare className="w-3 h-3 shrink-0 opacity-40" />
                                                 <span>No chat</span>
                                             </div>
@@ -603,12 +603,12 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 </td>}
 
                                 {/* 5. Date (hidden on <768px) */}
-                                <td className="py-3 px-4 font-mono text-px-11 text-[var(--text-muted)] hidden md:table-cell">
+                                <td className="py-md px-lg font-mono text-xs text-[var(--text-muted)] hidden md:table-cell">
                                     {formatDate(asset.latestTimestamp)}
                                 </td>
 
                                 {/* 6. Action 3-dots Menu */}
-                                <td className="py-3 px-4 text-right">
+                                <td className="py-md px-lg text-right">
                                     <AssetActionMenu
                                         variant="default"
                                         asset={asset}

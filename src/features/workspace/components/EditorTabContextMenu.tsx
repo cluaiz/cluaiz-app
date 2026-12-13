@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, XCircle, Pin, PinOff, Link2, Copy, FileCode } from '../../../../packages/sdk/src/icons/animated/named';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 interface EditorTabContextMenuProps {
     x: number;
@@ -74,33 +75,33 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                 initial={{ opacity: 0, scale: 0.96, y: -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: -4 }}
-                transition={{ duration: 0.1, ease: 'easeOut' }}
+                transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                 style={{
                     position: 'fixed',
                     top: adjustedY,
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-56 min-w-[220px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--popup-shadow)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-xs"
+                className="w-56 min-w-[220px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-sm"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
                 {/* Tab Header Title */}
-                <div className="flex items-center justify-between px-3 py-1.5 mb-1 border-b border-white/5">
-                    <span className="text-px-10 font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
+                <div className="flex items-center justify-between px-md py-1.5 mb-xs border-b border-white/5">
+                    <span className="text-2xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 truncate">
                         <FileCode className="w-3 h-3 text-[var(--accent-color)] shrink-0" />
                         <span className="truncate">{fileName}</span>
                     </span>
                     <button
                         onClick={onClose}
-                        className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded hover:bg-white/5 shrink-0"
+                        className="text-zinc-500 hover:text-zinc-300 transition-colors p-0.5 rounded-sm hover:bg-white/5 shrink-0"
                     >
                         <X className="w-3 h-3" />
                     </button>
                 </div>
 
                 {/* Actions */}
-                <div className="space-y-0.5 px-1">
+                <div className="space-y-0.5 px-xs">
                     {/* Close Tab */}
                     <button
                         onClick={() => {
@@ -111,7 +112,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                     >
                         <X className="w-3.5 h-3.5 text-zinc-400" />
                         <span className="flex-1 truncate">Close</span>
-                        <span className="text-px-10 text-zinc-500 font-mono tracking-wider ml-auto bg-white/[0.03] px-1 py-0.5 rounded border border-white/5">
+                        <span className="text-2xs text-zinc-500 font-mono tracking-wider ml-auto bg-white/[0.03] px-xs py-0.5 rounded-sm border border-white/5">
                             Ctrl+W
                         </span>
                     </button>
@@ -136,11 +137,11 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                         }}
                         className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
-                        <X className="w-3.5 h-3.5 text-rose-400/80" />
-                        <span className="flex-1 truncate text-rose-400/90">Close All</span>
+                        <X className="w-3.5 h-3.5 text-[var(--status-error)]/80" />
+                        <span className="flex-1 truncate text-[var(--status-error)]/90">Close All</span>
                     </button>
 
-                    <div className="h-px bg-white/5 my-1 mx-2" />
+                    <div className="h-px bg-white/5 my-xs mx-sm" />
 
                     {/* Pin / Unpin Tab */}
                     <button
@@ -152,7 +153,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                     >
                         {isPinned ? (
                             <>
-                                <PinOff className="w-3.5 h-3.5 text-amber-400" />
+                                <PinOff className="w-3.5 h-3.5 text-[var(--status-warning)]" />
                                 <span className="flex-1 truncate">Unpin Tab</span>
                             </>
                         ) : (
@@ -163,7 +164,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                         )}
                     </button>
 
-                    <div className="h-px bg-white/5 my-1 mx-2" />
+                    <div className="h-px bg-white/5 my-xs mx-sm" />
 
                     {/* Copy Path */}
                     <button
@@ -175,7 +176,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                     >
                         <Link2 className="w-3.5 h-3.5 text-zinc-400" />
                         <span className="flex-1 truncate">Copy Path</span>
-                        <span className="text-px-10 text-zinc-500 font-mono tracking-wider ml-auto bg-white/[0.03] px-1 py-0.5 rounded border border-white/5">
+                        <span className="text-2xs text-zinc-500 font-mono tracking-wider ml-auto bg-white/[0.03] px-xs py-0.5 rounded-sm border border-white/5">
                             Shift+Alt+C
                         </span>
                     </button>

@@ -196,7 +196,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
         if (!rightPanelOpen || viewport !== 'desktop') return null;
         return (
             <aside
-                className="w-80 bg-[var(--bg-secondary)] border-[var(--border-color)] flex-shrink-0 flex flex-col transition-all duration-300"
+                className="w-80 bg-[var(--bg-secondary)] border-[var(--border-color)] flex-shrink-0 flex flex-col transition-all duration-slow"
                 style={{
                     borderLeftWidth: sidebarPosition === 'left' ? '1px' : '0px',
                     borderRightWidth: sidebarPosition === 'right' ? '1px' : '0px',
@@ -204,13 +204,13 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
                 }}
             >
                 <header
-                    className="h-14 border-b border-[var(--border-color)] flex items-center px-4 justify-between bg-[var(--bg-tertiary)]"
+                    className="h-14 border-b border-[var(--border-color)] flex items-center px-lg justify-between bg-[var(--bg-tertiary)]"
                     style={{ borderStyle: 'var(--border-style)' }}
                 >
-                    <span className="font-bold text-xs tracking-wider text-[var(--accent-color)] uppercase">System Control</span>
+                    <span className="font-bold text-sm tracking-wider text-[var(--accent-color)] uppercase">System Control</span>
                 </header>
-                <div className="flex-1 overflow-y-auto p-4">
-                    {rightPanelContent || <p className="text-[var(--text-muted)] text-sm">No control data available</p>}
+                <div className="flex-1 overflow-y-auto p-lg">
+                    {rightPanelContent || <p className="text-[var(--text-muted)] text-base">No control data available</p>}
                 </div>
             </aside>
         );
@@ -251,7 +251,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
             {/* Floating: the main area is a rounded panel set into the window (Settings > Theme > Panel style) */}
             {!phoneList && <main
                 className={`flex-1 flex flex-col min-w-0 bg-[var(--bg-primary)] relative overflow-hidden ${
-                    floating ? `my-2 ${panelClass} ${sidebarPosition === 'right' ? 'ml-2' : 'mr-2'} ${islands ? (sidebarPosition === 'right' ? 'mr-2' : 'ml-2') : ''}` : ''
+                    floating ? `my-sm ${panelClass} ${sidebarPosition === 'right' ? 'ml-sm' : 'mr-sm'} ${islands ? (sidebarPosition === 'right' ? 'mr-sm' : 'ml-sm') : ''}` : ''
                 }`}
                 style={panelStyle}
             >

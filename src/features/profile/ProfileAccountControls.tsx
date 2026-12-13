@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { profileApi, type CompanySignIn } from '../../api/engine/profile/profile.api';
 import type { ApiKeyRule, IssuedKey } from '../../api/engine/profile/security.api';
 import { ApiKeyRules, readRateWindows } from './ApiKeyRules';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/Input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/Dialog';
-import { ConfirmationModal } from '../../components/ui/modal/ConfirmationModal';
+import { Button } from '@cluaiz/ui/button';
+import { Card } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
 
@@ -25,14 +25,14 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
     const storage = keys.data?.key_storage;
     const refresh = () => setRevision(value => value + 1);
     const error = keys.error || settings.error;
-    return <Card className="space-y-4 p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-            <h2 className="text-base font-semibold">API keys</h2>
-            {count !== undefined && max !== undefined && <p className="text-xs tabular-nums text-[var(--text-secondary)]">{count} of {max} API keys used</p>}
+    return <Card className="space-y-lg p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-xs">
+            <h2 className="text-lg font-semibold">API keys</h2>
+            {count !== undefined && max !== undefined && <p className="text-sm tabular-nums text-[var(--text-secondary)]">{count} of {max} API keys used</p>}
         </div>
         {error ? <div role="alert"><p>{error}</p><Button variant="outline" onClick={refresh}>Retry</Button></div>
             : count === undefined || max === undefined ? <p role="status">Loading API keys…</p> : <>
-                <form className="space-y-3" onSubmit={event => {
+                <form className="space-y-md" onSubmit={event => {
                     event.preventDefault();
                     if (!name.trim() || busy || count >= max) return;
                     const values = new FormData(event.currentTarget);
@@ -56,7 +56,7 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                         onCreated?.();
                     }, 'API key created.');
                 }}>
-                    <label className="block min-w-0 space-y-1 text-sm">
+                    <label className="block min-w-0 space-y-xs text-base">
                         <span>API key name</span>
                         <Input placeholder="Key name" value={name} pattern="[A-Za-z0-9_-]+" maxLength={40}
                             disabled={busy || count >= max} onChange={event => setName(event.target.value)} required />
@@ -65,19 +65,19 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                     <Button type="submit" disabled={busy || !name.trim() || count >= max}>Create API key</Button>
                 </form>
                 {count > 0 && <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
-                    {keys.data?.tokens.map(key => <li key={key.name} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                        <div className="space-y-1 break-all text-sm">
+                    {keys.data?.tokens.map(key => <li key={key.name} className="flex flex-wrap items-center justify-between gap-md py-md">
+                        <div className="space-y-xs break-all text-base">
                             <p className="font-medium">{key.name} {key.hint && <span className="font-mono text-[var(--text-secondary)]">{key.hint}</span>}</p>
-                            {storage && <p className="text-xs text-[var(--text-secondary)]">
+                            {storage && <p className="text-sm text-[var(--text-secondary)]">
                                 {key.expired ? 'Expired' : key.expires_at ? `Expires ${new Date(key.expires_at).toLocaleString()}` : 'No expiry'}
                                 {' · '}{key.last_used_at ? `Last used ${new Date(key.last_used_at).toLocaleString()}` : 'Never used'}
                             </p>}
-                            {key.limits?.map(limit => <p key={limit.window_seconds} className="text-xs text-[var(--text-secondary)]">
+                            {key.limits?.map(limit => <p key={limit.window_seconds} className="text-sm text-[var(--text-secondary)]">
                                 {limit.remaining} of {limit.max_requests} left per {limit.window_seconds} s
                                 {' · '}Resets {new Date(limit.reset_at * 1000).toLocaleTimeString()}
                             </p>)}
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-sm">
                             {storage === 'plain' && key.stored === 'plain' && <Button variant="outline" size="sm" disabled={busy}
                                 onClick={() => run(async () => setIssued({ key: await profileApi.showKey(key.name), revealed: true }))}>Show key</Button>}
                             {storage && <Button variant="outline" size="sm" disabled={busy} onClick={() => setConfirm({ name: key.name, rotate: true })}>Rotate</Button>}
@@ -87,18 +87,18 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                 </ul>}
             </>}
         {issued && <Dialog open onOpenChange={open => { if (!open) { setIssued(undefined); setCopied(undefined); } }}>
-            <DialogContent className="space-y-4 p-5">
+            <DialogContent className="space-y-lg p-5">
                 <DialogHeader><DialogTitle>{issued.revealed ? 'API key' : 'Copy your new API key'}</DialogTitle></DialogHeader>
                 {!issued.revealed && <p>Copy this key before closing.</p>}
-                {issued.key.user && <div className="space-y-1">
-                    <p className="text-xs text-[var(--text-secondary)]">User ID</p>
-                    <p className="break-all font-mono text-sm">{issued.key.user}</p>
+                {issued.key.user && <div className="space-y-xs">
+                    <p className="text-sm text-[var(--text-secondary)]">User ID</p>
+                    <p className="break-all font-mono text-base">{issued.key.user}</p>
                 </div>}
                 <Input aria-label={issued.revealed ? 'API key' : 'New API key'} value={issued.key.token} readOnly />
                 <Button onClick={() => {
                     void navigator.clipboard.writeText(issued.key.token).then(() => setCopied('Copied'), () => setCopied('Could not copy the key.'));
                 }}>Copy key</Button>
-                {copied && <span role="status" className="ml-2">{copied}</span>}
+                {copied && <span role="status" className="ml-sm">{copied}</span>}
             </DialogContent>
         </Dialog>}
         {confirm && <ConfirmationModal open title={confirm.rotate ? 'Rotate API key' : 'Revoke API key'}
@@ -121,25 +121,25 @@ export function ProfileUsers({ busy, run }: Actions) {
     const [revision, setRevision] = useState(0);
     const { data, error } = useProfileQuery(profileApi.users, revision);
     const refresh = () => setRevision(value => value + 1);
-    return <section aria-label="Users and API keys" className="space-y-4">
+    return <section aria-label="Users and API keys" className="space-y-lg">
         <div>
-            <h2 className="text-xl font-bold">Users &amp; API keys</h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <h2 className="text-2xl font-bold">Users &amp; API keys</h2>
+            <p className="mt-xs text-base text-[var(--text-secondary)]">
                 Create a named API key to issue a user identity. Use its user ID to grant organization access.
             </p>
         </div>
         <ProfileKeys busy={busy} run={run} onCreated={refresh} />
         <Card className="divide-y divide-[var(--border-color)]">
-            <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5">
+            <div className="flex items-center justify-between gap-sm px-lg py-md sm:px-5">
                 <div>
-                    <h3 className="text-base font-semibold">Known users</h3>
-                    <p className="text-xs text-[var(--text-secondary)]">Users are listed after their first connection or when added to an organization.</p>
+                    <h3 className="text-lg font-semibold">Known users</h3>
+                    <p className="text-sm text-[var(--text-secondary)]">Users are listed after their first connection or when added to an organization.</p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={refresh}>Refresh</Button>
             </div>
-            {error ? <p role="alert" className="px-4 py-3 text-sm">{error}</p>
-                : !data ? <p role="status" className="px-4 py-3 text-sm">Loading users…</p>
-                    : data.users.map(user => <div key={user.id} className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-2 sm:px-5">
+            {error ? <p role="alert" className="px-lg py-md text-base">{error}</p>
+                : !data ? <p role="status" className="px-lg py-md text-base">Loading users…</p>
+                    : data.users.map(user => <div key={user.id} className="grid gap-xs px-lg py-md text-base sm:grid-cols-2 sm:px-5">
                         <span dir="auto" className="break-words font-medium">{user.name || user.id}</span>
                         <span className="break-all font-mono text-[var(--text-secondary)]">{user.id}</span>
                     </div>)}
@@ -154,10 +154,10 @@ export function ProfileCompanySignIn({ busy, run }: Actions) {
     const [draft, setDraft] = useState<CompanySignIn>();
     const { data, error } = useProfileQuery(profileApi.authSettings, revision);
     const config = draft ?? data?.auth.oidc;
-    return <Card className="space-y-4 p-5">
+    return <Card className="space-y-lg p-5">
         <h3 className="font-semibold">Company sign-in</h3>
         {error ? <p role="alert">{error}</p> : !config ? <p role="status">Loading sign-in settings…</p> :
-            <form className="space-y-3" onSubmit={event => {
+            <form className="space-y-md" onSubmit={event => {
                 event.preventDefault();
                 if (!draft || busy) return;
                 run(async () => {
@@ -166,9 +166,9 @@ export function ProfileCompanySignIn({ busy, run }: Actions) {
                     setRevision(value => value + 1);
                 }, 'Company sign-in settings saved.');
             }}>
-                {fields.map(({ key, label }) => <label key={key} className="block text-sm">
+                {fields.map(({ key, label }) => <label key={key} className="block text-base">
                     {label}
-                    <Input className="mt-1" value={config[key] ?? ''} disabled={busy}
+                    <Input className="mt-xs" value={config[key] ?? ''} disabled={busy}
                         onChange={event => setDraft({ ...config, [key]: event.target.value })} />
                 </label>)}
                 <Button type="submit" disabled={!draft || busy}>Save sign-in settings</Button>

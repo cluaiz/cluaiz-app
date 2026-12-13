@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '../../src/core/ThemeProvider';
 import { useThemeStore } from '../../src/store/ui/useThemeStore';
-import { THEMES } from '../../src/config/themes';
+import { THEMES } from '@cluaiz/ui/theme';
 import { COMPONENT_GROUPS } from '../../src/components/showcase/catalog';
 import { componentAvailability, SDK_REFERENCES } from '../../src/components/showcase/reference';
 import '../../src/styles/index.css';

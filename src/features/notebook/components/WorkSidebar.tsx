@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { createAnimateIconsIcon } from '../../../../packages/sdk/src/icons/animated/named';
 import * as NotebookIcons from '../icons';
-import { Tooltip } from '../../../components/ui/tooltip';
+import { Tooltip } from '@cluaiz/ui/feedback';
 import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWorkspaceStore';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { showPage } from '../../../store/ui/useLayoutStore';
@@ -9,16 +9,16 @@ import { WorkspaceRow, useWorkspaceUi } from './WorkspaceParts';
 import { openWorkRoute, useWorkRoute } from '../workNavigation';
 import { PROJECT_MODES, projectModeView } from '../projectModes';
 import { ClockIcon, LayoutGridIcon, ListChecksIcon } from '@animateicons/react/lucide';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@cluaiz/ui/button';
 
 const AllProjectsIcon = createAnimateIconsIcon(LayoutGridIcon);
 const RecentlyOpenedIcon = createAnimateIconsIcon(ClockIcon);
 const modeIcons = { code: NotebookIcons.Code, tasks: createAnimateIconsIcon(ListChecksIcon), artifacts: NotebookIcons.Layers, study: NotebookIcons.BookOpen };
 
-const navClass = (active: boolean) => `flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${active
+const navClass = (active: boolean) => `flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium transition-colors cursor-pointer ${active
     ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/60 hover:text-[var(--text-primary)]'}`;
 
-const sectionClass = 'px-2.5 pb-1.5 pt-4 text-px-10 font-semibold uppercase tracking-wider text-[var(--text-muted)]';
+const sectionClass = 'px-2.5 pb-1.5 pt-lg text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]';
 
 /**
  * The Work page's side panel, in the App sidebar where Chats normally is. Views on top (all projects, recently
@@ -37,7 +37,7 @@ export function WorkSidebar() {
     // Picking anything here returns the page to the project cards (on a phone it also switches to the page)
     const go = (id: string) => { openWorkRoute({ viewId: id }); setCurrentFolderId(null); setActivePageId(null); showPage(); };
 
-    return <nav aria-label="Work" className="px-2 pb-4">
+    return <nav aria-label="Work" className="px-sm pb-lg">
         <div className={sectionClass}>Views</div>
         <Button variant="bare" type="button" onClick={() => go('all')} className={navClass(activeId === 'all')}>
             <AllProjectsIcon className="h-4 w-4 shrink-0" /><span className="flex-1">All projects</span>
@@ -51,7 +51,7 @@ export function WorkSidebar() {
             <span className="tabular-nums text-[var(--text-muted)]">{roots.filter((n) => n.favorite).length}</span>
         </Button>
 
-        <div className="mt-2 border-t border-[var(--border-color)]/60">
+        <div className="mt-sm border-t border-[var(--border-color)]/60">
             <div className={sectionClass}>Modes</div>
             {PROJECT_MODES.map(({ id, label }) => {
                 const view = projectModeView(id);
@@ -65,11 +65,11 @@ export function WorkSidebar() {
                 </Button>;
             })}
         </div>
-        <div className="mt-2 flex items-center justify-between border-t border-[var(--border-color)]/60 pr-1">
+        <div className="mt-sm flex items-center justify-between border-t border-[var(--border-color)]/60 pr-xs">
             <div className={sectionClass}>Collections</div>
             {workspaces.length < MAX_WORKSPACES && <Tooltip title="New collection" position="bottom">
                 <Button variant="bare" type="button" aria-label="New collection" onClick={() => edit('new', go)}
-                    className="mt-3 flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors cursor-pointer hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]">
+                    className="mt-md flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors cursor-pointer hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]">
                     <NotebookIcons.Plus className="h-3.5 w-3.5" />
                 </Button>
             </Tooltip>}
@@ -85,5 +85,5 @@ export function WorkSidebar() {
 /** The number of workspaces, small at the bottom right of the sidebar's "Work" title */
 export function WorkspaceCount() {
     const count = useWorkspaceStore((s) => s.workspaces.length);
-    return <span className="pb-0.5 text-px-10 font-medium tabular-nums tracking-normal text-[var(--text-muted)]">{count}</span>;
+    return <span className="pb-0.5 text-2xs font-medium tabular-nums tracking-normal text-[var(--text-muted)]">{count}</span>;
 }

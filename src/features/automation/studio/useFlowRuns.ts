@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '../../../api/client/errors';
 import { flowsApi, type FlowRun, type FlowScope, type RunDetail } from '../../../api/engine/automation';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 
 const WATCH_MS = 1_500;
 const moving = (run?: FlowRun | null) => run?.status === 'queued' || run?.status === 'running' || run?.status === 'waiting';

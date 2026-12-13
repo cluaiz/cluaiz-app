@@ -660,7 +660,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         <div ref={rootRef} className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
             {/* Native placeholder when empty */}
             {isEmpty && (
-                <div className="absolute left-0 top-0.5 pointer-events-none select-none text-sm font-medium text-[var(--text-muted)] truncate max-w-full">
+                <div className="absolute left-0 top-0.5 pointer-events-none select-none text-base font-medium text-[var(--text-muted)] truncate max-w-full">
                     {placeholder}
                 </div>
             )}
@@ -703,7 +703,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                     maxHeight,
                     lineHeight: '24px'
                 }}
-                className="w-full bg-transparent border-0 outline-none text-sm font-medium text-[var(--text-primary)] resize-none overflow-y-auto custom-scrollbar break-words whitespace-pre-wrap focus:outline-none selection:bg-[var(--accent-color)] selection:text-[var(--accent-contrast,#ffffff)]"
+                className="w-full bg-transparent border-0 outline-none text-base font-medium text-[var(--text-primary)] resize-none overflow-y-auto custom-scrollbar break-words whitespace-pre-wrap focus:outline-none selection:bg-[var(--accent-color)] selection:text-[var(--accent-contrast,#ffffff)]"
             />
 
             {/* "@" list above the input: skills, plugins and connectors; click or Enter picks one */}
@@ -711,7 +711,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 <div
                     role="listbox"
                     style={{ left: mention.left }}
-                    className="absolute bottom-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-2xl p-1"
+                    className="absolute bottom-[calc(100%+10px)] z-dropdown w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-overlay)] p-xs"
                     onMouseDown={e => e.preventDefault()}
                 >
                     {mentionMatches.map((item, index) => (
@@ -722,11 +722,11 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                             aria-selected={index === mention.index}
                             onMouseEnter={() => setMention({ ...mention, index })}
                             onClick={() => pickMention(item)}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-left cursor-pointer ${index === mention.index ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-left cursor-pointer ${index === mention.index ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                         >
                             <span className="w-4 h-4 shrink-0 flex items-center justify-center text-[var(--text-muted)]">{item.icon}</span>
                             <span className="flex-1 truncate">{item.name}</span>
-                            <span className="text-px-10 text-[var(--text-muted)] shrink-0">{item.kind}</span>
+                            <span className="text-2xs text-[var(--text-muted)] shrink-0">{item.kind}</span>
                         </button>
                     ))}
                 </div>

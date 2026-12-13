@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
-import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { useScrollReveal } from '@cluaiz/ui/hooks';
 import { CheckCircle2, Download, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 interface DirectoryRowProps {
@@ -22,17 +22,17 @@ interface DirectoryRowProps {
 /** The download in progress, the green check and the open dot beside a sidebar entry */
 export function DirectoryMarks({ selected, done, downloading }: { selected: boolean; done?: string; downloading?: string }) {
     return <>
-        {downloading !== undefined && <span title="Downloading" className="flex items-center gap-0.5 text-px-10 font-mono font-semibold text-[var(--accent-color)] shrink-0">
+        {downloading !== undefined && <span title="Downloading" className="flex items-center gap-0.5 text-2xs font-mono font-semibold text-[var(--accent-color)] shrink-0">
             <Download size={12} className="animate-pulse" />{downloading}
         </span>}
-        {done && <CheckCircle2 size={12} role="img" aria-label={done} className="text-emerald-400 shrink-0"><title>{done}</title></CheckCircle2>}
+        {done && <CheckCircle2 size={12} role="img" aria-label={done} className="text-[var(--status-success)] shrink-0"><title>{done}</title></CheckCircle2>}
         {selected && <span title="Open" className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)] shrink-0" />}
     </>;
 }
 
 /** A sidebar header's pill while something runs in it ('Downloading 42%', 'Installing 2/3') */
 export function ActivityPill({ children }: { children: React.ReactNode }) {
-    return <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 text-px-10 font-mono text-[var(--accent-color)] font-semibold animate-pulse">
+    return <span className="flex items-center gap-1.5 px-sm py-0.5 rounded-full bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/30 text-2xs font-mono text-[var(--accent-color)] font-semibold animate-pulse">
         <Loader2 size={11} className="animate-spin" />{children}
     </span>;
 }
@@ -45,7 +45,7 @@ export function DirectoryRow({ title, subtitle, icon, tag, count, selected, done
             {...scrollReveal}
             type="button"
             onClick={onClick}
-            className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-all cursor-pointer group ${
+            className={`w-full flex items-center justify-between p-sm rounded-lg text-left transition-all cursor-pointer group ${
                 selected
                     ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-xs'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]/60 border border-transparent'
@@ -57,19 +57,19 @@ export function DirectoryRow({ title, subtitle, icon, tag, count, selected, done
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold leading-4 truncate text-[var(--text-primary)]">{title}</span>
+                        <span className="text-sm font-semibold leading-4 truncate text-[var(--text-primary)]">{title}</span>
                         {tag && (
-                            <span className="text-px-9 font-mono px-1 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--accent-color)] border border-[var(--border-color)]">
+                            <span className="text-px-9 font-mono px-xs py-0.2 rounded-sm bg-[var(--bg-tertiary)] text-[var(--accent-color)] border border-[var(--border-color)]">
                                 {tag}
                             </span>
                         )}
                     </div>
-                    {subtitle && <div className="text-px-10 text-[var(--text-muted)] leading-3 truncate mt-0.5">{subtitle}</div>}
+                    {subtitle && <div className="text-2xs text-[var(--text-muted)] leading-3 truncate mt-0.5">{subtitle}</div>}
                 </div>
             </div>
-            <span className="flex items-center gap-1.5 shrink-0 ml-2">
+            <span className="flex items-center gap-1.5 shrink-0 ml-sm">
                 <DirectoryMarks selected={selected} done={done} downloading={downloading} />
-                {count !== undefined && <span className="text-px-11 font-mono font-bold px-1.5 py-0.5 rounded text-[var(--text-muted)]">{count}</span>}
+                {count !== undefined && <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded-sm text-[var(--text-muted)]">{count}</span>}
             </span>
         </motion.button>
     );

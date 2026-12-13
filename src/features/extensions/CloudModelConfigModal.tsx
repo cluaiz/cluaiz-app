@@ -5,9 +5,10 @@ import {
   CLOUD_PROVIDERS,
   useCloudProviderStore,
 } from '../../store/cloud/useCloudProviderStore';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 import { X, Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } from '../../../packages/sdk/src/icons/animated/named';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 interface CloudModelConfigModalProps {
   providerId: CloudProviderId | null;
@@ -57,48 +58,48 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+      <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg bg-black/75 backdrop-blur-xs">
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          transition={{ duration: 0.15 }}
-          className="w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-2xl overflow-hidden flex flex-col"
+          transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
+          className="w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] overflow-hidden flex flex-col"
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-[var(--border-color)]">
+          <div className="flex items-center justify-between p-lg border-b border-[var(--border-color)]">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-color)]">
                 <Key size={16} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
                   Configure {provider.name}
                 </h3>
-                <p className="text-px-11 text-[var(--text-muted)]">{provider.company}</p>
+                <p className="text-xs text-[var(--text-muted)]">{provider.company}</p>
               </div>
             </div>
             <Button variant="bare"
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
             >
               <X size={16} />
             </Button>
           </div>
 
           {/* Form Body */}
-          <form onSubmit={handleSave} className="p-4 space-y-4">
+          <form onSubmit={handleSave} className="p-lg space-y-lg">
             {/* Status notification */}
             {isConfigured && !savedSuccess && (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
+              <div className="flex items-center gap-sm p-2.5 rounded-lg bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)] text-sm">
                 <ShieldCheck size={15} className="shrink-0" />
                 <span>API Key configured & stored securely in local browser vault.</span>
               </div>
             )}
 
             {savedSuccess && (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold animate-pulse">
+              <div className="flex items-center gap-sm p-2.5 rounded-lg bg-[var(--status-success)]/15 border border-[var(--status-success)]/30 text-[var(--status-success)] text-sm font-semibold animate-pulse">
                 <Check size={15} className="shrink-0" />
                 <span>Settings saved successfully!</span>
               </div>
@@ -106,15 +107,15 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
 
             {/* API Key Input */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-sm">
                 <label className="font-semibold text-[var(--text-primary)]">
-                  API Key <span className="text-red-400">*</span>
+                  API Key <span className="text-[var(--status-error)]">*</span>
                 </label>
                 <a
                   href={provider.docsUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex items-center gap-1 text-px-11 text-[var(--accent-color)] hover:underline"
+                  className="flex items-center gap-xs text-xs text-[var(--accent-color)] hover:underline"
                 >
                   <span>Get API Key</span>
                   <ExternalLink size={10} />
@@ -127,43 +128,43 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                   value={keyInput}
                   onChange={e => setKeyInput(e.target.value)}
                   placeholder={provider.apiKeyHelp}
-                  wrapperClassName="w-full pr-9 font-mono text-xs"
+                  wrapperClassName="w-full pr-9 font-mono text-sm"
                 />
                 <Button variant="bare"
                   type="button"
                   onClick={() => setShowKey(!showKey)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-xs cursor-pointer"
                   title={showKey ? 'Hide Key' : 'Show Key'}
                 >
                   {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                 </Button>
               </div>
-              <p className="text-px-10 text-[var(--text-muted)]">
+              <p className="text-2xs text-[var(--text-muted)]">
                 Never sent to any third-party servers. Communicates directly from your device to {provider.name}.
               </p>
             </div>
 
             {/* Custom Endpoint URL (optional) */}
-            <div className="space-y-1.5 pt-1">
-              <label className="block text-xs font-semibold text-[var(--text-primary)]">
-                Base URL <span className="text-px-10 font-normal text-[var(--text-muted)]">(Optional proxy / endpoint)</span>
+            <div className="space-y-1.5 pt-xs">
+              <label className="block text-sm font-semibold text-[var(--text-primary)]">
+                Base URL <span className="text-2xs font-normal text-[var(--text-muted)]">(Optional proxy / endpoint)</span>
               </label>
               <Input
                 type="text"
                 value={baseUrlInput}
                 onChange={e => setBaseUrlInput(e.target.value)}
                 placeholder={provider.defaultBaseUrl || 'https://api.example.com/v1'}
-                wrapperClassName="w-full font-mono text-xs"
+                wrapperClassName="w-full font-mono text-sm"
               />
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-between pt-3 border-t border-[var(--border-color)]">
+            <div className="flex items-center justify-between pt-md border-t border-[var(--border-color)]">
               {isConfigured ? (
                 <Button variant="bare"
                   type="button"
                   onClick={handleRemove}
-                  className="flex items-center gap-1.5 text-xs text-red-400 hover:text-red-300 hover:underline cursor-pointer"
+                  className="flex items-center gap-1.5 text-sm text-[var(--status-error)] hover:brightness-125 hover:underline cursor-pointer"
                 >
                   <Trash2 size={13} />
                   <span>Remove Key</span>
@@ -172,7 +173,7 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
                 <div />
               )}
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-sm">
                 <Button variant="ghost" size="sm" type="button" onClick={onClose}>
                   Cancel
                 </Button>

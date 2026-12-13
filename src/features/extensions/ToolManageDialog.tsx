@@ -4,13 +4,12 @@ import { clearToolCache, listToolCache } from '../../api/engine/tools/cache';
 import { removeTool } from '../../api/engine/tools/lifecycle';
 import { setToolSettings } from '../../api/engine/tools/settings';
 import { errorMessage } from '../../api/client/errors';
-import { HoldButton } from '../../components/HoldButton/HoldButton';
-import { DANGER_HOLD } from '../../components/HoldButton/dangerHold';
-import { Button } from '../../components/ui/Button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../components/ui/Dialog';
-import { Tabs, type TabItem } from '../../components/ui/Tabs';
-import { CustomDropdown } from '../../components/ui/dropdown';
-import { toast } from '../../components/ui/toast';
+import { HoldButton } from '@cluaiz/ui/button';
+import { Button } from '@cluaiz/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Tabs, type TabItem } from '@cluaiz/ui/navigation';
+import { CustomDropdown } from '@cluaiz/ui/select';
+import { toast } from '@cluaiz/ui/feedback';
 import { ToolPermissionsPanel } from '../settings/ToolPermissionsPanel';
 import { SECURITY_POLICY_OPTIONS } from '../settings/toolModes';
 import { formatBytes } from '../../utils/formatBytes';
@@ -25,10 +24,10 @@ const RUN_MODES = [
 
 /** One question of the Advanced tab: the question, a line on what it means, and its control */
 function Row({ title, info, children }: { title: string; info: string; children: React.ReactNode }) {
-    return <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+    return <div className="flex flex-col gap-sm py-md sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-            <p className="text-xs font-semibold text-[var(--text-primary)]">{title}</p>
-            <p className="text-px-11 leading-relaxed text-[var(--text-secondary)]">{info}</p>
+            <p className="text-sm font-semibold text-[var(--text-primary)]">{title}</p>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{info}</p>
         </div>
         <div className="shrink-0">{children}</div>
     </div>;
@@ -73,22 +72,22 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
     return <Dialog open={tab !== null} onOpenChange={value => { if (!value) onClose(); }}>
         <div role="dialog" aria-modal="true" aria-label={`Manage ${title}`}>
             <DialogContent className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)]">
-                <DialogHeader className="!mb-0 shrink-0 gap-3 border-b border-[var(--border-color)] !px-4 !pt-3 !pb-0 !text-left">
-                    <div className="flex items-center justify-between gap-2">
-                        <DialogTitle><span className="flex items-center gap-2 text-base"><Settings2 size={16} /> Manage {title}</span></DialogTitle>
+                <DialogHeader className="!mb-0 shrink-0 gap-md border-b border-[var(--border-color)] !px-lg !pt-md !pb-0 !text-left">
+                    <div className="flex items-center justify-between gap-sm">
+                        <DialogTitle><span className="flex items-center gap-sm text-lg"><Settings2 size={16} /> Manage {title}</span></DialogTitle>
                         <Button type="button" variant="ghost" size="sm" onClick={onClose} aria-label="Close"><X size={16} /></Button>
                     </div>
                     <Tabs items={tabs} value={tab ?? 'access'} onChange={onTab} variant="underline" bordered={false} />
                 </DialogHeader>
 
-                <div className="flex-1 overflow-y-auto p-4">
-                    {tab === 'access' && <div className="space-y-3">
-                        <p className="text-xs text-[var(--text-secondary)]">What {title} may use on this computer. A switch that is off is blocked by the Engine.</p>
+                <div className="flex-1 overflow-y-auto p-lg">
+                    {tab === 'access' && <div className="space-y-md">
+                        <p className="text-sm text-[var(--text-secondary)]">What {title} may use on this computer. A switch that is off is blocked by the Engine.</p>
                         <ToolPermissionsPanel kind={tool.category} name={tool.id} onChange={onChanged} part="permissions" />
                     </div>}
 
-                    {tab === 'keys' && <div className="space-y-3">
-                        <p className="text-xs text-[var(--text-secondary)]">Keys for outside services. A saved key is never shown again; the Engine only says whether one is set.</p>
+                    {tab === 'keys' && <div className="space-y-md">
+                        <p className="text-sm text-[var(--text-secondary)]">Keys for outside services. A saved key is never shown again; the Engine only says whether one is set.</p>
                         <ToolPermissionsPanel kind={tool.category} name={tool.id} onChange={onChanged} part="settings" />
                     </div>}
 
@@ -112,7 +111,7 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
                             </Button>
                         </Row>
                         <Row title="Uninstall" info={`Removes ${title} from the Engine.`}>
-                            <HoldButton {...DANGER_HOLD} size="sm" radius={8} glow={false} icon={<Trash2 size={14} />} doneLabel="Uninstalling…"
+                            <HoldButton tone="danger" size="sm" icon={<Trash2 size={14} />} doneLabel="Uninstalling…"
                                 onHold={() => void run('remove', `${title} uninstalled`, async () => { await removeTool(tool.category, tool.id); onClose(); })}>
                                 Hold to uninstall
                             </HoldButton>

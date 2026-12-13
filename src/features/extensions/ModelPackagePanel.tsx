@@ -2,12 +2,11 @@ import { useCallback, useState } from 'react';
 import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
 import { isCompanion, modelInstallReference, modelReadme, packagesUnknown, variantTag, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
-import { HoldButton } from '../../components/HoldButton/HoldButton';
-import { DANGER_HOLD } from '../../components/HoldButton/dangerHold';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/Card';
-import { CustomDropdown } from '../../components/ui/dropdown';
+import { HoldButton } from '@cluaiz/ui/button';
+import { Button } from '@cluaiz/ui/button';
+import { Badge } from '@cluaiz/ui/display';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/ui/MarkdownRenderer';
 import { chooseModelVariant, installedModelForVariant } from './catalogueView';
 import type { CachedHardwareProfile } from './hardwareRecommendation';
@@ -50,7 +49,7 @@ function quantChoice(model: PublicModel, item: PublicVariant, installed: boolean
 /** A paused download: a click continues it from what arrived, a hold deletes that */
 function PausedButton({ percent, onResume, onDiscard }: { percent: number | null; onResume: () => void; onDiscard: () => void }) {
   return <span className="inline-flex" title="Click to resume, hold to cancel and delete what was downloaded">
-    <HoldButton {...DANGER_HOLD} backgroundColor="var(--bg-tertiary)" textColor="var(--text-primary)" size="sm" radius={8} glow={false}
+    <HoldButton tone="danger" backgroundColor="var(--bg-tertiary)" textColor="var(--text-primary)" size="sm"
       icon={<Play size={14} />} doneLabel="Cancelling…" onTap={onResume} onHold={onDiscard}>
       Resume{percent === null ? '' : ` · ${percent}%`}
     </HoldButton>
@@ -71,7 +70,7 @@ export function DownloadingButton({ percent, label = 'Downloading', progressText
   const offer = Boolean(onCancel) && over;
   if (offer && cancel === 'hold') return <span onMouseLeave={() => setOver(false)} className="inline-flex"
     title={onPause ? 'Click to pause, hold to cancel' : 'Hold to cancel'}>
-    <HoldButton {...DANGER_HOLD} size="sm" radius={8} glow={false} icon={onPause ? <Pause size={14} /> : <X size={14} />} doneLabel="Cancelling…"
+    <HoldButton tone="danger" size="sm" icon={onPause ? <Pause size={14} /> : <X size={14} />} doneLabel="Cancelling…"
       onTap={onPause} onHold={() => onCancel?.()}>
       {/* The pointer is still on the button right after Download, so this face keeps the percent in sight (like Resume · 37%) */}
       {onPause ? `Pause${percent === undefined ? '' : ` · ${percent}%`}` : 'Hold to cancel'}</HoldButton>
@@ -80,7 +79,7 @@ export function DownloadingButton({ percent, label = 'Downloading', progressText
     onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)} onClick={cancel === 'click' ? onCancel : undefined}
     title={onCancel ? (cancel === 'click' ? 'Click to cancel' : 'Hold to cancel') : undefined}>
     <span aria-hidden="true" style={percent === undefined ? undefined : { width: `${percent}%` }}
-      className={`absolute inset-y-0 left-0 bg-[var(--accent-color)]/40 transition-[width] duration-500 ${percent === undefined ? 'w-1/3 animate-pulse' : ''}`} />
+      className={`absolute inset-y-0 left-0 bg-[var(--accent-color)]/40 transition-[width] duration-slow ${percent === undefined ? 'w-1/3 animate-pulse' : ''}`} />
     <span className="relative flex items-center gap-1.5">{offer
       ? <><X size={14} /> Cancel</>
       : <><Loader2 size={14} className="animate-spin" />{label}{progressText ? ` · ${progressText}` : percent === undefined ? '…' : ` · ${percent}%`}</>}</span>
@@ -92,9 +91,9 @@ function ModelReadme({ model }: { model: PublicModel }) {
   const load = useCallback((refresh?: boolean) => modelReadme(model, refresh), [model.familyId, model.id]);
   const readme = useCatalogue(load);
   const body = parseMarkdownWithFrontmatter(readme.reply?.data ?? '').cleanBody.trim();
-  if (readme.busy) return <p role="status" className="text-xs text-[var(--text-secondary)]">Loading README…</p>;
+  if (readme.busy) return <p role="status" className="text-sm text-[var(--text-secondary)]">Loading README…</p>;
   if (!body) return null;
-  return <Card><CardHeader><CardTitle className="flex items-center gap-2"><FileText size={15} /> README</CardTitle></CardHeader>
+  return <Card><CardHeader><CardTitle className="flex items-center gap-sm"><FileText size={15} /> README</CardTitle></CardHeader>
     <CardContent><MarkdownRenderer content={body} /></CardContent>
   </Card>;
 }
@@ -142,21 +141,21 @@ export function ModelPackagePanel(props: Props) {
     }
   };
 
-  return <section className="space-y-3 border-t border-[var(--border-color)] pt-5" aria-label="Selected model package">
+  return <section className="space-y-md border-t border-[var(--border-color)] pt-5" aria-label="Selected model package">
     {/* One bar: which package, its format and size, and what to do with it (none without a package or an install) */}
-    {(variant || installed) && <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2 sm:flex-row sm:items-center sm:gap-3 sm:pl-3">
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    {(variant || installed) && <div className="flex flex-col gap-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm sm:flex-row sm:items-center sm:gap-md sm:pl-md">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-sm">
         {packages.length > 1 ? <div className="w-full sm:w-44">
           <CustomDropdown floating className="w-full [&_button]:min-w-0" value={variant?.id} onChange={choose}
             options={packages.map(item => quantChoice(model, item, installedIds.has(item.id)))} />
-        </div> : variant && <span className="px-1 text-sm font-semibold text-[var(--text-primary)]">{variant.quant}</span>}
-        {variant && <span className="rounded-full border border-[var(--border-color)] px-2 py-0.5 font-mono text-px-11 text-[var(--text-secondary)]">{variant.format.toUpperCase()}</span>}
-        {variant && variant.bytes > 0 && <span className="text-sm text-[var(--text-secondary)]">{size}</span>}
+        </div> : variant && <span className="px-xs text-base font-semibold text-[var(--text-primary)]">{variant.quant}</span>}
+        {variant && <span className="rounded-full border border-[var(--border-color)] px-sm py-0.5 font-mono text-xs text-[var(--text-secondary)]">{variant.format.toUpperCase()}</span>}
+        {variant && variant.bytes > 0 && <span className="text-base text-[var(--text-secondary)]">{size}</span>}
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-[var(--border-color)] sm:border-l sm:pl-3">
+      <div className="flex flex-wrap items-center gap-sm border-[var(--border-color)] sm:border-l sm:pl-md">
         {installed ? <>
-          <Badge variant="outline"><CheckCircle2 size={14} className="text-emerald-400" /> Installed</Badge>
-          <HoldButton {...DANGER_HOLD} size="sm" radius={8} glow={false} icon={<Trash2 size={14} />} doneLabel="Uninstalling…"
+          <Badge variant="outline"><CheckCircle2 size={14} className="text-[var(--status-success)]" /> Installed</Badge>
+          <HoldButton tone="danger" size="sm" icon={<Trash2 size={14} />} doneLabel="Uninstalling…"
             onHold={() => void props.onUninstall(installed)}>Uninstall</HoldButton>
         </> : download?.target === reference && reference ? <DownloadingButton percent={download.percent} cancel="hold" onPause={props.onPause} onCancel={props.onCancel} />
           : reference && Object.prototype.hasOwnProperty.call(paused, reference) ? <PausedButton percent={paused[reference]}
@@ -169,22 +168,22 @@ export function ModelPackagePanel(props: Props) {
       </div>
     </div>}
 
-    {stats.length > 0 && <div className="flex flex-wrap gap-2">
+    {stats.length > 0 && <div className="flex flex-wrap gap-sm">
       {stats.map(([Icon, text, title]) => <span key={title} title={title}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1 text-xs text-[var(--text-secondary)]">
+        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-sm text-[var(--text-secondary)]">
         <Icon size={13} className="text-[var(--text-muted)]" />{text}
       </span>)}
     </div>}
 
-    {command && <div className="flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 py-1.5 pl-3 pr-1.5">
+    {command && <div className="flex items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 py-1.5 pl-md pr-1.5">
       <Terminal size={13} className="shrink-0 text-[var(--text-muted)]" />
-      <code className="min-w-0 flex-1 break-all font-mono text-xs text-[var(--text-primary)] sm:truncate" title={command}>{command}</code>
+      <code className="min-w-0 flex-1 break-all font-mono text-sm text-[var(--text-primary)] sm:truncate" title={command}>{command}</code>
       <Button variant="ghost" size="sm" onClick={() => void copy()} aria-label="Copy the run command">
         {copied ? <Check size={13} /> : <Copy size={13} />}<span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
       </Button>
     </div>}
-    {copyError && <p role="alert" className="text-xs text-[var(--status-error)]">{copyError}</p>}
-    {unavailable && <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
+    {copyError && <p role="alert" className="text-sm text-[var(--status-error)]">{copyError}</p>}
+    {unavailable && <div role="alert" className="flex flex-wrap items-center gap-sm text-base text-[var(--text-secondary)]">
       <span>{unavailable}</span>
       {packagesUnknown(model) && props.onRetry && <Button variant="secondary" size="sm" onClick={props.onRetry}>Try again</Button>}
     </div>}

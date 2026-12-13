@@ -15,11 +15,11 @@ export function MediaDemos(state: ShowcaseDemoState){
 const {selectedId}=state;
 return <>
 {selectedId === 'animatedicons' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                 10 Physics-Driven Micro-Interaction Icons (Hover to Animate)
                             </h3>
-                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-md">
                                 {[
                                     { label: 'Bot', icon: <AnimatedBot size={24} /> },
                                     { label: 'Calendar', icon: <AnimatedCalendar size={24} /> },
@@ -34,21 +34,21 @@ return <>
                                 ].map((item, idx) => (
                                     <div
                                         key={idx}
-                                        className="p-4 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex flex-col items-center justify-center gap-2 hover:border-[var(--accent-color)] transition-colors cursor-pointer group"
+                                        className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex flex-col items-center justify-center gap-sm hover:border-[var(--accent-color)] transition-colors cursor-pointer group"
                                     >
                                         <div className="text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors">
                                             {item.icon}
                                         </div>
-                                        <span className="text-px-10 font-mono text-[var(--text-muted)]">{item.label}</span>
+                                        <span className="text-2xs font-mono text-[var(--text-muted)]">{item.label}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     )}
 {selectedId === 'binarypreview' && (
-                        <div className="p-6 rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-4">
-                            <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Binary File Fallback Previews</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">Binary File Fallback Previews</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
                                 <div className="border border-[var(--border-color)] rounded-lg overflow-hidden bg-[var(--bg-primary)]">
                                     <BinaryFileCard fileName="cluaiz_engine_v1.tar.gz" filePath="/downloads/cluaiz_engine_v1.tar.gz" />
                                 </div>

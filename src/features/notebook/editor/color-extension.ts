@@ -54,7 +54,7 @@ export const InlineStyle = Mark.create({
                     if (!attrs.backgroundColor) return {};
                     return { 
                       style: `background-color: ${attrs.backgroundColor}`,
-                      class: `px-1 py-0.5 rounded text-neutral-900 dark:text-neutral-100 relative group/highlight`
+                      class: `px-xs py-0.5 rounded-sm text-neutral-900 dark:text-neutral-100 relative group/highlight`
                     };
                 },
             },

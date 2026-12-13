@@ -98,7 +98,7 @@ test('models store reports failed inventory and keeps previous inventory instead
     const h=harness((url,body)=>{if(fail)throw Error('Inventory unavailable');return result(body,[{id:'retained'}]);});
     const store=load('src/api/engine/models/models.store.ts',{
         zustand:require('zustand'),'./models.api':h,'../../client/errors':h.errors,
-        '../../../components/ui/toast':{toast:{promise:()=>{throw Error('Unexpected write operation');}}},
+        '@cluaiz/ui/feedback':{toast:{promise:()=>{throw Error('Unexpected write operation');}}},
     }).useModelsStore;
     await store.getState().load();assert.equal(store.getState().installed[0].id,'retained');
     fail=true;await store.getState().load();assert.equal(store.getState().status,'error');

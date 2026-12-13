@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { extractBaseName } from '../../../utils/filePath';
 import type { InlinePromptInputHandle } from '../../../components/ui/InlinePromptInput';
 import type { StagedAttachment } from '../components/AttachmentStagingDeck';

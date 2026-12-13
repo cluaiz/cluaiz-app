@@ -39,7 +39,7 @@
     border-radius: 9999px;
     outline: none;
     -webkit-appearance: none;
-    transition: all 0.3s;
+    transition: all var(--motion-slow) var(--ease-standard);
 }
 
 .website-widget-designer .premium-slider:hover {
@@ -54,7 +54,7 @@
     background: linear-gradient(135deg, #3B82F6, #8B5CF6);
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
-    transition: all 0.3s;
+    transition: all var(--motion-slow) var(--ease-standard);
 }
 
 .website-widget-designer .premium-slider::-webkit-slider-thumb:hover {
@@ -70,7 +70,7 @@
     cursor: pointer;
     border: none;
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);
-    transition: all 0.3s;
+    transition: all var(--motion-slow) var(--ease-standard);
 }
 
 .website-widget-designer .premium-slider::-moz-range-thumb:hover {

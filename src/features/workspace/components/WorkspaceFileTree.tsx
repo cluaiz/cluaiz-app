@@ -5,7 +5,7 @@ import { FileTreeNode, ProjectFile } from '../types';
 import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMenu';
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
-import { Input } from '../../../components/ui/Input';
+import { Input } from '@cluaiz/ui/input';
 
 interface WorkspaceFileTreeProps {
     files: Record<string, ProjectFile>;
@@ -294,7 +294,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                 name: node.name
                             }));
                         }}
-                        className={`flex items-center gap-1.5 py-1 px-2 rounded-md cursor-pointer transition-colors text-xs font-mono group select-none ${
+                        className={`flex items-center gap-1.5 py-xs px-sm rounded-md cursor-pointer transition-colors text-sm font-mono group select-none ${
                             isFolderSelected ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
                         } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
                         style={{ paddingLeft: `${depth * 12 + 8}px` }}
@@ -321,7 +321,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                     else if (e.key === 'Escape') setRenamingPath(null);
                                 }}
                                 onBlur={() => handleRenameSubmit(node.path)}
-                                className="bg-zinc-800 text-xs text-white border border-[var(--accent-color)]/60 rounded px-1 py-0.5 outline-none font-mono flex-1"
+                                className="bg-zinc-800 text-sm text-white border border-[var(--accent-color)]/60 rounded-sm px-xs py-0.5 outline-none font-mono flex-1"
                             />
                         ) : (
                             <span className="truncate flex-1">{node.name}</span>
@@ -329,11 +329,11 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                     </div>
 
                     {isExpanded && (
-                        <div className="border-l border-[var(--border-color)]/50 ml-3">
+                        <div className="border-l border-[var(--border-color)]/50 ml-md">
                             {/* In-tree nested creation directly inside this folder */}
                             {isCreating && creationParentFolder === node.path && (
                                 <div 
-                                    className="my-1 mr-1 flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)]"
+                                    className="my-xs mr-xs flex items-center gap-1.5 px-sm py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)]"
                                     style={{ paddingLeft: `${(depth + 1) * 12 + 6}px` }}
                                 >
                                     {isCreating === 'file' ? (
@@ -362,13 +362,13 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                         }}
                                         onBlur={handleCreateSubmit}
                                         placeholder={isCreating === 'file' ? 'filename.ext' : 'folder-name'}
-                                        className="bg-transparent text-xs text-[var(--text-primary)] outline-none w-full font-mono placeholder:text-[var(--text-muted)]"
+                                        className="bg-transparent text-sm text-[var(--text-primary)] outline-none w-full font-mono placeholder:text-[var(--text-muted)]"
                                     />
                                 </div>
                             )}
                             {isLoading && (!node.children || node.children.length === 0) && (
                                 <div 
-                                    className="flex items-center gap-1.5 py-1 px-2 text-px-11 text-zinc-400 font-mono italic animate-pulse"
+                                    className="flex items-center gap-1.5 py-xs px-sm text-xs text-zinc-400 font-mono italic animate-pulse"
                                     style={{ paddingLeft: `${(depth + 1) * 12 + 6}px` }}
                                 >
                                     <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-color)]" />
@@ -411,7 +411,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         name: node.name
                     }));
                 }}
-                className={`flex items-center gap-1.5 py-1 px-2 rounded-md cursor-pointer transition-colors text-xs font-mono select-none group ${
+                className={`flex items-center gap-1.5 py-xs px-sm rounded-md cursor-pointer transition-colors text-sm font-mono select-none group ${
                     isActive ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
                 } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
                 style={{ paddingLeft: `${depth * 12 + 14}px` }}
@@ -434,7 +434,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                             else if (e.key === 'Escape') setRenamingPath(null);
                         }}
                         onBlur={() => handleRenameSubmit(node.path)}
-                        className="bg-[var(--bg-secondary)] text-xs text-[var(--text-primary)] border border-[var(--border-color)] focus:border-[var(--accent-color)] rounded px-1 py-0.5 outline-none font-mono flex-1"
+                        className="bg-[var(--bg-secondary)] text-sm text-[var(--text-primary)] border border-[var(--border-color)] focus:border-[var(--accent-color)] rounded-sm px-xs py-0.5 outline-none font-mono flex-1"
                     />
                 ) : (
                     <span className="truncate flex-1">{node.name}</span>
@@ -580,7 +580,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
             }}
         >
             {/* Fixed Explorer Header (Never scrolls with file list) */}
-            <div className="px-2.5 py-1.5 text-px-10 font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between border-b border-transparent flex-shrink-0 bg-[var(--bg-secondary)]/80 backdrop-blur-sm">
+            <div className="px-2.5 py-1.5 text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between border-b border-transparent flex-shrink-0 bg-[var(--bg-secondary)]/80 backdrop-blur-sm">
                 <span className="truncate text-[var(--text-primary)] font-semibold" title={workspaceName || 'Explorer'}>
                     {selectedFolderPath 
                         ? `${(workspaceName || 'Explorer').toUpperCase()} · /${selectedFolderPath}` 
@@ -661,7 +661,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
 
             {/* Global Workspace Search Bar */}
             {isSearchOpen && (
-                <div className="p-2 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)] flex flex-col gap-1.5 flex-shrink-0">
+                <div className="p-sm border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)] flex flex-col gap-1.5 flex-shrink-0">
                     <Input
                         autoFocus
                         value={searchQuery}
@@ -670,7 +670,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         sizeVariant="sm"
                         leftIcon={<Search className="w-3 h-3 text-[var(--text-muted)] shrink-0" />}
                         rightElement={
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-xs">
                                 {searchQuery && (
                                     <button
                                         type="button"
@@ -685,7 +685,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                     type="button"
                                     onClick={() => setIsCaseSensitive(prev => !prev)}
                                     title="Match Case"
-                                    className={`p-0.5 rounded-[var(--radius-md)] text-px-10 font-bold ${
+                                    className={`p-0.5 rounded-md text-2xs font-bold ${
                                         isCaseSensitive 
                                             ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/10' 
                                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -698,7 +698,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                     />
 
                     {searchQuery.trim() && (
-                        <div className="text-px-10 text-[var(--text-muted)] font-mono px-0.5">
+                        <div className="text-2xs text-[var(--text-muted)] font-mono px-0.5">
                             {totalMatches === 0 
                                 ? 'No results found' 
                                 : `${totalMatches} match${totalMatches > 1 ? 'es' : ''} across ${searchResults.length} file${searchResults.length > 1 ? 's' : ''}`
@@ -709,9 +709,9 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
             )}
 
             {/* Scrollable File & Folder Tree List OR Search Results */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar py-1">
+            <div className="flex-1 overflow-y-auto custom-scrollbar py-xs">
                 {isSearchOpen && searchQuery.trim() ? (
-                    <div className="space-y-1.5 py-1 px-1 font-mono text-xs">
+                    <div className="space-y-1.5 py-xs px-xs font-mono text-sm">
                         {searchResults.map((result) => {
                             const isFileCollapsed = collapsedSearchFiles[result.filePath];
                             const ext = getFileExtension(result.fileName);
@@ -724,7 +724,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                                 [result.filePath]: !prev[result.filePath]
                                             }));
                                         }}
-                                        className="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white/[0.04] cursor-pointer text-zinc-300 font-medium"
+                                        className="flex items-center gap-1.5 px-sm py-xs rounded-sm hover:bg-[var(--state-hover)] cursor-pointer text-zinc-300 font-medium"
                                     >
                                         {isFileCollapsed ? (
                                             <ChevronRight className="w-3 h-3 text-zinc-500 flex-shrink-0" />
@@ -733,23 +733,23 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                         )}
                                         <FileIcon fileName={result.fileName} fileExtension={ext} languageId={ext} size={14} />
                                         <span className="truncate flex-1">{result.fileName}</span>
-                                        <span className="text-px-10 px-1.5 py-0.2 rounded-full bg-white/10 text-zinc-400">
+                                        <span className="text-2xs px-1.5 py-0.2 rounded-full bg-[var(--text-primary)]/10 text-zinc-400">
                                             {result.matches.length}
                                         </span>
                                     </div>
 
                                     {!isFileCollapsed && (
-                                        <div className="border-l border-white/[0.06] ml-3 pl-1 space-y-0.5 mt-0.5">
+                                        <div className="border-l border-[var(--text-primary)]/[0.06] ml-md pl-xs space-y-0.5 mt-0.5">
                                             {result.matches.map((m, idx) => (
                                                 <div
                                                     key={idx}
                                                     onClick={() => onSelectFile(m.filePath, m.lineNumber)}
-                                                    className="flex items-center gap-2 px-2 py-1 rounded hover:bg-white/10 cursor-pointer text-zinc-400 hover:text-white transition-colors group"
+                                                    className="flex items-center gap-sm px-sm py-xs rounded-sm hover:bg-white/10 cursor-pointer text-zinc-400 hover:text-white transition-colors group"
                                                 >
-                                                    <span className="text-px-10 text-zinc-600 group-hover:text-zinc-400 w-6 text-right flex-shrink-0">
+                                                    <span className="text-2xs text-zinc-600 group-hover:text-zinc-400 w-6 text-right flex-shrink-0">
                                                         {m.lineNumber}
                                                     </span>
-                                                    <span className="truncate text-xs font-mono">
+                                                    <span className="truncate text-sm font-mono">
                                                         {m.lineContent}
                                                     </span>
                                                 </div>
@@ -764,7 +764,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                     <>
                         {/* Inline New File / Folder Input at root */}
                         {isCreating && !creationParentFolder && (
-                            <div className="mx-1 mb-1.5 flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--bg-secondary)] border border-[var(--border-color)]">
+                            <div className="mx-xs mb-1.5 flex items-center gap-1.5 px-sm py-xs rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)]">
                                 {isCreating === 'file' ? (
                                     <FileIcon 
                                         fileName={newItemName || 'file'} 
@@ -791,12 +791,12 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                     }}
                                     onBlur={handleCreateSubmit}
                                     placeholder={isCreating === 'file' ? 'filename.ext' : 'folder-name'}
-                                    className="bg-transparent text-xs text-[var(--text-primary)] outline-none w-full font-mono placeholder:text-[var(--text-muted)]"
+                                    className="bg-transparent text-sm text-[var(--text-primary)] outline-none w-full font-mono placeholder:text-[var(--text-muted)]"
                                 />
                             </div>
                         )}
 
-                        <div className="space-y-0.5 px-1">
+                        <div className="space-y-0.5 px-xs">
                             {treeNodes.map(node => renderNode(node, 0))}
                         </div>
                     </>

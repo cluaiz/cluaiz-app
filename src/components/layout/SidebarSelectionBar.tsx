@@ -21,36 +21,36 @@ export const SidebarSelectionBar: React.FC<SidebarSelectionBarProps> = ({
     onDeleteSelected,
 }) => (
     <div className="flex-shrink-0 bg-[var(--bg-primary)] border-t border-[var(--border-color)] shadow-[0_-4px_24px_rgba(0,0,0,0.3)]">
-        <div className="flex items-center justify-between px-4 py-2.5">
-            <span className="text-xs font-black text-[var(--text-primary)]">
+        <div className="flex items-center justify-between px-lg py-2.5">
+            <span className="text-sm font-black text-[var(--text-primary)]">
                 {selectedIds.size} Selected
             </span>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-md">
                 <button
                     onClick={() => onSelectAll(new Set(items.map(chat => chat.id)))}
-                    className="text-px-10 font-black text-[var(--text-muted)] hover:text-[var(--text-primary)] uppercase tracking-widest transition-colors cursor-pointer"
+                    className="text-2xs font-black text-[var(--text-muted)] hover:text-[var(--text-primary)] uppercase tracking-widest transition-colors cursor-pointer"
                 >
                     SELECT ALL
                 </button>
                 <button
                     onClick={onExit}
-                    className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                     <X className="w-3.5 h-3.5" />
                 </button>
             </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+        <div className="grid grid-cols-2 gap-sm px-md pb-md">
             <button
                 onClick={onArchiveSelected}
-                className="flex items-center justify-center gap-2 py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-px-11 font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-sm py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-xs font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
             >
                 <Archive className="w-3.5 h-3.5" />
                 ARCHIVE
             </button>
             <button
                 onClick={onDeleteSelected}
-                className="flex items-center justify-center gap-2 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-px-11 font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-sm py-2.5 bg-[var(--status-error)]/10 hover:bg-[var(--status-error)]/20 text-[var(--status-error)] border border-[var(--status-error)]/20 text-xs font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
             >
                 <Trash2 className="w-3.5 h-3.5" />
                 DELETE

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ChevronRight, Cloud, Cpu } from '../../../../packages/sdk/src/icons/animated/named';
 import { AUTO_COMPACT_PERCENT } from '../utils/compactChat';
 import { ContextBreakdown, formatTokensK, formatDuration, ComponentTelemetryItem } from '../hooks/useChatTelemetry';
-import { Button } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
 
 /** The model the chat runs on, as the popover explains its context size */
 export interface ContextModelInfo {
@@ -120,13 +120,13 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                 {expandable && <ChevronRight size={13} className={`shrink-0 text-[var(--text-muted)] transition-transform ${open ? 'rotate-90' : ''}`} />}
             </>
         );
-        if (!expandable) return <div className="flex items-center gap-2 px-2 py-1.5 pr-[27px]">{content}</div>;
+        if (!expandable) return <div className="flex items-center gap-sm px-sm py-1.5 pr-[27px]">{content}</div>;
         return (
             <Button variant="bare"
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenCategory(prev => (prev === category ? null : category!))}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                className="w-full flex items-center gap-sm px-sm py-1.5 rounded-lg hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
             >
                 {content}
             </Button>
@@ -136,15 +136,15 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
     const Items = ({ category }: { category: Category }) => {
         const group = groups[category];
         return (
-            <div className="ml-4 mr-1 mb-1 pl-3 border-l border-[var(--border-color)] flex flex-col gap-1 py-1">
-                <span className="text-px-10 text-[var(--text-muted)]">{group.note}</span>
+            <div className="ml-lg mr-xs mb-xs pl-md border-l border-[var(--border-color)] flex flex-col gap-xs py-xs">
+                <span className="text-2xs text-[var(--text-muted)]">{group.note}</span>
                 {group.items.length === 0 ? (
                     <span className="text-px-10.5 text-[var(--text-muted)] italic">None used in this chat yet.</span>
                 ) : group.items.map(item => (
-                    <div key={item.id || item.name} className="flex items-center gap-2 text-px-11">
+                    <div key={item.id || item.name} className="flex items-center gap-sm text-xs">
                         <span className="flex-1 min-w-0 truncate font-medium text-[var(--text-primary)]">{item.name || item.id}</span>
-                        {item.execution_latency_ms ? <span className="text-px-10 text-[var(--text-muted)] tabular-nums">{formatDuration(item.execution_latency_ms)}</span> : null}
-                        {item.tokens ? <span className="text-px-10 text-[var(--text-muted)] tabular-nums">{formatTokensK(item.tokens)} tok</span> : null}
+                        {item.execution_latency_ms ? <span className="text-2xs text-[var(--text-muted)] tabular-nums">{formatDuration(item.execution_latency_ms)}</span> : null}
+                        {item.tokens ? <span className="text-2xs text-[var(--text-muted)] tabular-nums">{formatTokensK(item.tokens)} tok</span> : null}
                         <span className="text-px-9.5 font-semibold px-1.5 py-px rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                             {item.status === 'running' ? 'Running' : item.status === 'failed' ? 'Failed' : 'Used'}
                         </span>
@@ -159,15 +159,15 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
             {isPinned && <div className="fixed inset-0 z-[80]" onClick={onClose} />}
 
             <div
-                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--popup-shadow)] p-3 custom-scrollbar text-px-11 text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
+                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] p-md custom-scrollbar text-xs text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
                 role="dialog"
                 aria-label="Context window"
             >
                 {/* Header: the model and where it runs */}
-                <div className="flex items-center gap-2 mb-2">
-                    <span className="text-px-12 font-bold">Context</span>
+                <div className="flex items-center gap-sm mb-sm">
+                    <span className="text-sm font-bold">Context</span>
                     {model && (
-                        <span className="ml-auto flex min-w-0 items-center gap-1.5 rounded-md bg-[var(--bg-tertiary)] px-1.5 py-0.5 text-px-10 text-[var(--text-secondary)]">
+                        <span className="ml-auto flex min-w-0 items-center gap-1.5 rounded-md bg-[var(--bg-tertiary)] px-1.5 py-0.5 text-2xs text-[var(--text-secondary)]">
                             {model.cloud ? <Cloud size={11} className="shrink-0" /> : <Cpu size={11} className="shrink-0" />}
                             <span className="font-semibold shrink-0">{model.cloud ? 'Cloud' : 'Local'}</span>
                             <span className="truncate max-w-[150px] text-[var(--text-muted)]">{model.label}</span>
@@ -197,10 +197,10 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                         />
                     )}
                 </div>
-                <p className="text-px-10.5 leading-snug text-[var(--text-muted)] mb-2">{sizeLine}</p>
+                <p className="text-px-10.5 leading-snug text-[var(--text-muted)] mb-sm">{sizeLine}</p>
 
                 {/* What fills it; Skills, Plugins and Connectors open to the tools used */}
-                <div className="flex flex-col border-t border-[var(--border-color)] pt-1.5 -mx-1">
+                <div className="flex flex-col border-t border-[var(--border-color)] pt-1.5 -mx-xs">
                     <Row color={SEGMENTS.messages} label="Messages" tokens={messagesTokens} />
                     <Row color={SEGMENTS.system} label="System prompt" tokens={systemTokens} />
                     {(['skills', 'plugins', 'mcp'] as Category[]).map(category => (
@@ -213,14 +213,14 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                 </div>
 
                 {/* Compaction */}
-                <div className="mt-1.5 border-t border-[var(--border-color)] pt-2 flex items-start gap-2">
+                <div className="mt-1.5 border-t border-[var(--border-color)] pt-sm flex items-start gap-sm">
                     <p className="flex-1 text-px-10.5 leading-snug text-[var(--text-muted)]">{compactLine}</p>
                     {onCompact && compact?.canCompact && (
                         <Button variant="bare"
                             type="button"
                             onClick={() => { onClose(); onCompact(); }}
                             title="Replace the chat so far with a short summary; the messages stay visible"
-                            className="shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                            className="shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-xs text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                         >
                             Compact now
                         </Button>
@@ -231,7 +231,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                     <Button variant="bare"
                         type="button"
                         onClick={() => { onClose(); onInspectContext(); }}
-                        className="mt-2 w-full flex items-center justify-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2 py-1.5 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                        className="mt-sm w-full flex items-center justify-center gap-xs rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-1.5 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                     >
                         Inspect reports, preview and jobs
                         <ChevronRight size={12} className="text-[var(--text-muted)]" />

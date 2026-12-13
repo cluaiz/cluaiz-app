@@ -381,7 +381,7 @@ function streamingEngine(streamCompletion) {
     },
     '../api/client/ipc': { isTauri: () => false },
     // The engine shows busy-retry notices through the toast store; these tests read only stream chunks.
-    '../components/ui/toast': { toast: { info: () => {} } },
+    '@cluaiz/ui/feedback': { toast: { info: () => {} } },
   }).cluaizEngine;
 }
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from '../../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../../components/ui/Button';
-import { CustomDropdown } from '../../../components/ui/dropdown/CustomDropdown';
+import { Button } from '@cluaiz/ui/button';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { flowKey } from '../useFlows';
@@ -57,42 +57,42 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                 onPick={pick => { setFolder(pick); setLimit(PAGE); }} />
         </aside>
 
-        <div className="min-w-0 space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-                <label className="flex min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 focus-within:border-[var(--accent-color)]">
+        <div className="min-w-0 space-y-md">
+            <div className="flex flex-wrap items-center gap-sm">
+                <label className="flex min-w-[180px] flex-1 items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm focus-within:border-[var(--accent-color)]">
                     <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                     <input value={query} onChange={event => { setQuery(event.target.value); setLimit(PAGE); }} placeholder="Search name, description, tag or folder" aria-label="Search workflows"
-                        className="w-full min-w-0 border-0 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
+                        className="w-full min-w-0 border-0 bg-transparent text-base text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
                 </label>
                 <CustomDropdown className="w-40" options={STATUS} value={status} onChange={value => setStatus(value as StatusFilter)} />
                 <CustomDropdown className="w-40" options={triggerOptions} value={triggerKind} onChange={setTriggerKind} />
                 <CustomDropdown className="w-44" options={SORT} value={sortBy} onChange={value => setSortBy(value as SortBy)} />
-                <Button size="sm" variant="outline" onClick={onImport}><Upload className="mr-1 h-4 w-4" /> Import</Button>
-                <Button size="sm" onClick={onNew}><Plus className="mr-1 h-4 w-4" /> New workflow</Button>
+                <Button size="sm" variant="outline" onClick={onImport}><Upload className="mr-xs h-4 w-4" /> Import</Button>
+                <Button size="sm" onClick={onNew}><Plus className="mr-xs h-4 w-4" /> New workflow</Button>
             </div>
 
-            {selected.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 px-3 py-2 text-sm">
+            {selected.length > 0 && <div className="flex flex-wrap items-center gap-sm rounded-lg border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 px-md py-sm text-base">
                 <span className="font-medium text-[var(--text-primary)]">{selected.length} selected</span>
-                <span className="mx-1 h-4 w-px bg-[var(--border-color)]" />
-                <Button size="sm" variant="ghost" onClick={() => actions.onMove(selected)}><FolderInput className="mr-1 h-4 w-4" /> Move to folder</Button>
-                <Button size="sm" variant="ghost" onClick={() => bulk('on')}><Power className="mr-1 h-4 w-4" /> Turn on</Button>
-                <Button size="sm" variant="ghost" onClick={() => bulk('off')}><PowerOff className="mr-1 h-4 w-4" /> Turn off</Button>
-                <Button size="sm" variant="ghost" className="text-red-400" onClick={() => bulk('remove')}><Trash2 className="mr-1 h-4 w-4" /> Remove</Button>
+                <span className="mx-xs h-4 w-px bg-[var(--border-color)]" />
+                <Button size="sm" variant="ghost" onClick={() => actions.onMove(selected)}><FolderInput className="mr-xs h-4 w-4" /> Move to folder</Button>
+                <Button size="sm" variant="ghost" onClick={() => bulk('on')}><Power className="mr-xs h-4 w-4" /> Turn on</Button>
+                <Button size="sm" variant="ghost" onClick={() => bulk('off')}><PowerOff className="mr-xs h-4 w-4" /> Turn off</Button>
+                <Button size="sm" variant="ghost" className="text-[var(--status-error)]" onClick={() => bulk('remove')}><Trash2 className="mr-xs h-4 w-4" /> Remove</Button>
                 <Button size="icon" variant="ghost" className="ml-auto" aria-label="Clear selection" onClick={() => setPicked(new Set())}><X className="h-4 w-4" /></Button>
             </div>}
 
             <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
-                <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-4 py-2.5 text-px-11 font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
+                <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-lg py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
                     <input type="checkbox" checked={allShownPicked} aria-label="Select all shown"
                         onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())}
                         className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]" />
                     <span>Workflow · {shown.length}</span><span className="hidden lg:block">Trigger</span><span className="hidden lg:block">Last run</span><span className="hidden lg:block">Runs 24h</span><span className="text-right">Status</span>
                 </div>
                 {shown.length === 0
-                    ? <p className="px-4 py-10 text-center text-sm text-[var(--text-muted)]">{flows.length ? 'No workflow matches these filters.' : 'No workflows yet.'}</p>
+                    ? <p className="px-lg py-10 text-center text-base text-[var(--text-muted)]">{flows.length ? 'No workflow matches these filters.' : 'No workflows yet.'}</p>
                     : shown.slice(0, limit).map(flow => <WorkflowRow key={flowKey(flow)} flow={flow} flowId={flowKey(flow)} folder={folder === null ? folders[flowKey(flow)] ?? '' : ''}
                         today={today.get(flowKey(flow)) ?? 0} selected={picked.has(flowKey(flow))} onSelect={on => toggle(flowKey(flow), on)} {...actions} />)}
-                {shown.length > limit && <div className="border-t border-[var(--border-color)]/60 p-3 text-center">
+                {shown.length > limit && <div className="border-t border-[var(--border-color)]/60 p-md text-center">
                     <Button size="sm" variant="ghost" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, shown.length - limit)} more of {shown.length - limit}</Button>
                 </div>}
             </section>

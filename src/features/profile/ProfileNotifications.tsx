@@ -3,8 +3,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useCallback, useState } from 'react';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
-import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
+import { Button } from '@cluaiz/ui/button';
+import { Card } from '@cluaiz/ui/display';
 import { CepError } from '../../api/client/cep';
 import { securityApi, type SecurityAlert } from '../../api/engine/profile/security.api';
 import { useSystemEventsStore } from '../../store/engine/useSystemEventsStore';
@@ -69,23 +69,23 @@ export function ProfileNotifications({ scope, alerts, alertError, busy, run, ref
     const entries = useInbox(state => state.entries).filter(entry => entry.scope === scope);
     const markRead = useInbox(state => state.markRead);
     const unread = entries.filter(entry => !entry.read).length;
-    return <section aria-labelledby="profile-notifications-title" className="space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-2">
+    return <section aria-labelledby="profile-notifications-title" className="space-y-lg">
+        <header className="flex flex-wrap items-center justify-between gap-sm">
             <div>
-                <h2 id="profile-notifications-title" className="text-xl font-bold">Notifications</h2>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">Profile updates on this device.</p>
+                <h2 id="profile-notifications-title" className="text-2xl font-bold">Notifications</h2>
+                <p className="mt-xs text-base text-[var(--text-secondary)]">Profile updates on this device.</p>
             </div>
             {unread > 0 && <Button variant="outline" size="sm" onClick={() => markRead(scope)}>Mark all as read</Button>}
         </header>
-        {(alerts || alertError) && <Card className="space-y-2 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+        {(alerts || alertError) && <Card className="space-y-sm p-5">
+            <div className="flex flex-wrap items-center justify-between gap-sm">
                 <h3 className="font-semibold">Engine security alerts</h3>
                 {alerts?.some(alert => !alert.read) && <Button variant="outline" size="sm" disabled={busy}
                     onClick={() => run(async () => { await securityApi.markAlertsRead([]); refreshAlerts(); })}>Mark all security alerts as read</Button>}
             </div>
             {alertError && <p role="alert">{alertError}</p>}
-            {alerts?.length === 0 && <p className="text-sm text-[var(--text-secondary)]">No security alerts.</p>}
-            {alerts?.map(alert => <div key={alert.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)] py-2 text-sm">
+            {alerts?.length === 0 && <p className="text-base text-[var(--text-secondary)]">No security alerts.</p>}
+            {alerts?.map(alert => <div key={alert.id} className="flex flex-wrap items-center justify-between gap-sm border-t border-[var(--border-color)] py-sm text-base">
                 <div><p className={alert.read ? '' : 'font-semibold'}>{alert.message}</p>
                     <time dateTime={alert.at}>{new Date(alert.at).toLocaleString()}</time></div>
                 {!alert.read && <Button size="sm" variant="ghost" disabled={busy}
@@ -94,12 +94,12 @@ export function ProfileNotifications({ scope, alerts, alertError, busy, run, ref
         </Card>}
         {entries.length ? <Card className="p-0!">
             <ul className="divide-y divide-[var(--border-color)]">
-                {entries.map(entry => <li key={entry.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
+                {entries.map(entry => <li key={entry.id} className="flex items-start justify-between gap-md px-lg py-md sm:px-5">
                     <div className="min-w-0">
-                        <p className={entry.read ? 'text-sm' : 'text-sm font-semibold'}>
+                        <p className={entry.read ? 'text-base' : 'text-base font-semibold'}>
                             {!entry.read && <span className="sr-only">Unread. </span>}{entry.message}
                         </p>
-                        <time dateTime={new Date(entry.time).toISOString()} className="text-xs text-[var(--text-secondary)]">
+                        <time dateTime={new Date(entry.time).toISOString()} className="text-sm text-[var(--text-secondary)]">
                             {timestamp.format(entry.time)}
                         </time>
                     </div>
@@ -107,6 +107,6 @@ export function ProfileNotifications({ scope, alerts, alertError, busy, run, ref
                         aria-label={`Mark as read: ${entry.message}`} onClick={() => markRead(scope, entry.id)}>Mark as read</Button>}
                 </li>)}
             </ul>
-        </Card> : <Card className="p-5 text-sm text-[var(--text-secondary)]">No profile notifications yet.</Card>}
+        </Card> : <Card className="p-5 text-base text-[var(--text-secondary)]">No profile notifications yet.</Card>}
     </section>;
 }

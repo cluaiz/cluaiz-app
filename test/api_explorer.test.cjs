@@ -161,21 +161,20 @@ test('real Explorer components render native model selection and the payload-typ
         'lucide-react':require('lucide-react'), '../../animate-ui/icons':{Icons:require('lucide-react')},
         '../../../components/animate-ui/icons':{Icons:require('lucide-react')},
         '../../../../packages/sdk/src/icons/animated/named':require('lucide-react')};
-    // The App path re-exports the SDK CustomDropdown; load both so the Explorer gets the real component through the App path.
-    const sdkDropdown = load('packages/sdk/src/ui/select/CustomDropdown.tsx', {
+    // The Explorer imports the real CustomDropdown from @cluaiz/ui/select.
+    const sdkDropdown = load('packages/ui/src/select/CustomDropdown.tsx', {
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
-        '../../icons/animated':{Icons:require('lucide-react')},
-        '../input/Input':load('packages/sdk/src/ui/input/Input.tsx', common),
+        '../../../sdk/src/icons/animated':{Icons:require('lucide-react')},
+        '../input/Input':load('packages/ui/src/input/Input.tsx', common),
+        '../motion':load('packages/ui/src/motion/tokens.ts', {}),
     }, {document:{body:{}}}); // Portal placement is a browser boundary, not this render assertion.
-    const {CustomDropdown} = load('src/components/ui/dropdown/CustomDropdown.tsx', {
-        '../../../../packages/sdk/src/ui/select/CustomDropdown':sdkDropdown,
-    });
+    const {CustomDropdown} = sdkDropdown;
     const {store} = storeHarness();
     const endpoint = ep('/v1/ingest', {source:'document'});
     endpoint.payload_examples = [{id:'pdf',title:'PDF — native',payload:'{"source":"document.pdf"}'}];
     store.getState().selectEndpoint(endpoint);
     const storeHook = Object.assign(()=>store.getState(),store);
-    const dropdown = {'../../../components/ui/dropdown/CustomDropdown':{CustomDropdown}};
+    const dropdown = {'@cluaiz/ui/select':{CustomDropdown}};
     const state = {'../../../store/api/useApiStore':{useApiStore:storeHook,fetchActiveBearerToken:async()=>null}};
     const {RequestHeader} = load('src/features/api/components/RequestHeader.tsx', {
         ...common,...dropdown,...state,'../types':{},

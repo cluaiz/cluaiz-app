@@ -121,12 +121,12 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
     return (
         <div className="h-full w-full flex flex-col bg-[var(--bg-primary)] select-none font-sans overflow-hidden">
             {/* Top Toolbar */}
-            <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-4 flex items-center justify-between flex-shrink-0">
-                <div className="flex items-center gap-2">
+            <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] px-lg flex items-center justify-between flex-shrink-0">
+                <div className="flex items-center gap-sm">
                     <FileImage className="w-4 h-4 text-[var(--accent-color)]" />
-                    <span className="text-xs font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
+                    <span className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[200px]">{fileName}</span>
                     {imageDimensions && (
-                        <span className="text-px-11 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-2 py-0.5 rounded border border-[var(--border-color)]">
+                        <span className="text-xs font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-sm py-0.5 rounded-sm border border-[var(--border-color)]">
                             {imageDimensions.width} × {imageDimensions.height} px
                         </span>
                     )}
@@ -134,11 +134,11 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
 
                 <div className="flex items-center gap-1.5">
                     {isSvg && (
-                        <div className="flex items-center bg-[var(--bg-tertiary)] p-0.5 rounded-lg border border-[var(--border-color)] mr-2">
+                        <div className="flex items-center bg-[var(--bg-tertiary)] p-0.5 rounded-lg border border-[var(--border-color)] mr-sm">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('preview')}
-                                className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs transition-colors cursor-pointer ${
+                                className={`flex items-center gap-xs px-sm py-0.5 rounded-sm text-sm transition-colors cursor-pointer ${
                                     viewMode === 'preview' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] font-semibold shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
@@ -147,7 +147,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                             <button
                                 type="button"
                                 onClick={() => setViewMode('code')}
-                                className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs transition-colors cursor-pointer ${
+                                className={`flex items-center gap-xs px-sm py-0.5 rounded-sm text-sm transition-colors cursor-pointer ${
                                     viewMode === 'code' ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] font-semibold shadow-xs' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
@@ -160,18 +160,18 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         <button
                             type="button"
                             onClick={handleZoomOut}
-                            className="p-1 rounded hover:bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                             title="Zoom Out"
                         >
                             <ZoomOut className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-px-11 font-mono text-[var(--text-primary)] px-2 min-w-[45px] text-center">
+                        <span className="text-xs font-mono text-[var(--text-primary)] px-sm min-w-[45px] text-center">
                             {Math.round(zoom * 100)}%
                         </span>
                         <button
                             type="button"
                             onClick={handleZoomIn}
-                            className="p-1 rounded hover:bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                             title="Zoom In"
                         >
                             <ZoomIn className="w-3.5 h-3.5" />
@@ -179,7 +179,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         <button
                             type="button"
                             onClick={handleResetZoom}
-                            className="p-1 rounded hover:bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors ml-0.5 cursor-pointer"
+                            className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors ml-0.5 cursor-pointer"
                             title="Reset Zoom (100%)"
                         >
                             <RotateCcw className="w-3 h-3" />
@@ -192,21 +192,21 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
             <div 
                 ref={containerRef}
                 onWheel={handleWheel}
-                className="flex-1 overflow-auto flex p-6 relative select-none custom-scrollbar"
+                className="flex-1 overflow-auto flex p-xl relative select-none custom-scrollbar"
             >
                 {viewMode === 'code' && isSvg ? (
-                    <pre className="w-full h-full p-4 font-mono text-xs text-zinc-300 bg-zinc-950/60 overflow-auto rounded-lg select-text border border-white/5">
+                    <pre className="w-full h-full p-lg font-mono text-sm text-zinc-300 bg-zinc-950/60 overflow-auto rounded-lg select-text border border-white/5">
                         {content}
                     </pre>
                 ) : isLoading && !loadedUri ? (
-                    <div className="flex flex-col items-center justify-center gap-3 text-zinc-500 m-auto">
-                        <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
-                        <span className="text-xs font-mono">Loading image binary...</span>
+                    <div className="flex flex-col items-center justify-center gap-md text-zinc-500 m-auto">
+                        <Loader2 className="w-6 h-6 animate-spin text-[var(--status-success)]" />
+                        <span className="text-sm font-mono">Loading image binary...</span>
                     </div>
                 ) : (
                     /* Checkerboard background for transparent PNG/SVG/WebP */
                     <div 
-                        className="relative p-6 rounded-lg shadow-2xl transition-all duration-150 flex items-center justify-center m-auto flex-shrink-0"
+                        className="relative p-xl rounded-lg shadow-[var(--shadow-overlay)] transition-all duration-fast flex items-center justify-center m-auto flex-shrink-0"
                         style={{
                             backgroundImage: `
                                 linear-gradient(45deg, #181c24 25%, transparent 25%), 
@@ -236,11 +236,11 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                                     maxWidth: displayWidth ? undefined : '70vw',
                                     maxHeight: displayHeight ? undefined : '65vh',
                                 }}
-                                className="object-contain drop-shadow-lg select-none transition-all duration-150 rounded"
+                                className="object-contain drop-shadow-lg select-none transition-all duration-fast rounded-sm"
                             />
                         ) : (
-                            <div className="flex flex-col items-center justify-center gap-2 p-8 text-zinc-500 font-mono text-xs">
-                                <FileImage className="w-8 h-8 opacity-40 text-amber-500/80" />
+                            <div className="flex flex-col items-center justify-center gap-sm p-2xl text-zinc-500 font-mono text-sm">
+                                <FileImage className="w-8 h-8 opacity-40 text-[var(--status-warning)]/80" />
                                 <span>{hasError ? 'Failed to decode image binary' : 'Unable to render image'}</span>
                             </div>
                         )}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Globe, Sparkles, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
-import { CustomDropdown, DropdownOption } from '../../components/ui/dropdown/CustomDropdown';
-import { Input } from '../../../packages/sdk/src/ui';
+import { CustomDropdown, DropdownOption } from '@cluaiz/ui/select';
+import { Input } from '@cluaiz/ui/input';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice, TtsCapabilities } from '../../api/engine/audio/audio.types';
 import { settingsForTtsModel } from '../../services/audio/ttsSettings';
@@ -182,30 +182,30 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
     return (
         <div className="w-full mt-2.5 p-3.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/80 rounded-lg space-y-3.5 transition-all">
             {/* Header info */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-sm">
                 <div className="p-1.5 rounded-lg bg-[var(--accent-color)]/10 text-[var(--accent-color)]">
                     <Volume2 size={15} />
                 </div>
                 <div>
-                    <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                    <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                         <span>Voice & Spoken Language Configuration</span>
                         {voices.length > 0 && (
-                            <span className="text-px-10 font-mono px-1.5 py-0.2 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
+                            <span className="text-2xs font-mono px-1.5 py-0.2 rounded-sm bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                 {voices.filter(v => !v.default).length} named voices
                             </span>
                         )}
                     </div>
-                    <p className="text-px-11 text-[var(--text-muted)]">
+                    <p className="text-xs text-[var(--text-muted)]">
                         Select spoken language and voice character for speech generation.
                     </p>
                 </div>
             </div>
 
             {/* Two-Column Responsive Controls: Language & Voice */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-[var(--border-color)]/50">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-md pt-xs border-t border-[var(--border-color)]/50">
                 {/* 1. Language Dropdown */}
                 <div className="space-y-1.5 text-left">
-                    <label className="text-px-11 font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
                         <Globe size={12} className="text-[var(--text-muted)]" />
                         <span>Spoken Language</span>
                     </label>
@@ -216,13 +216,13 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
                         placeholder={loading ? 'Loading languages...' : 'Select language...'}
                         disabled={loading || voices.length === 0 || capabilities?.language_control === 'auto'}
                         loading={loading}
-                        className="w-full text-xs"
+                        className="w-full text-sm"
                     />
                 </div>
 
                 {/* 2. Voice Dropdown */}
                 <div className="space-y-1.5 text-left">
-                    <label className="text-px-11 font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
                         <Sparkles size={12} className="text-[var(--text-muted)]" />
                         <span>Voice Character</span>
                     </label>
@@ -233,18 +233,18 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
                         placeholder={loading ? 'Loading voices...' : 'Select voice...'}
                         disabled={loading || filteredVoices.length === 0}
                         loading={loading}
-                        className="w-full text-xs"
+                        className="w-full text-sm"
                     />
                 </div>
             </div>
 
             {capabilities?.voice_mode === 'reference_source' && (
-                <label className="block text-xs text-[var(--text-secondary)]">
+                <label className="block text-sm text-[var(--text-secondary)]">
                     Reference audio file path or URL (clear speech from the speaker you want)
                     <Input aria-label="Speaker reference audio" value={referenceSource}
                         placeholder="Optional: audio file path or https:// URL"
-                        wrapperClassName="mt-1"
-                        className="!h-auto !rounded !bg-[var(--bg-primary)] !p-2"
+                        wrapperClassName="mt-xs"
+                        className="!h-auto !rounded-sm !bg-[var(--bg-primary)] !p-sm"
                         onChange={event => {
                             const source = event.target.value;
                             setReferenceSource(source);
@@ -253,11 +253,11 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
                 </label>
             )}
             {capabilities?.voice_mode === 'reference_profile' && (
-                <p className="text-xs text-[var(--text-muted)]">Language follows the text. Choose an installed reference profile for a consistent speaker. Without one, the model generates a voice.</p>
+                <p className="text-sm text-[var(--text-muted)]">Language follows the text. Choose an installed reference profile for a consistent speaker. Without one, the model generates a voice.</p>
             )}
 
             {error && (
-                <div className="text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2">
+                <div className="text-sm text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 rounded-lg p-sm">
                     ⚠️ {error}
                 </div>
             )}

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { toCssPx } from '../../../core/appZoom';
+import { toCssPx } from '@cluaiz/ui/utils';
 import { Lucide } from '../../../../packages/sdk/src/icons';
 import * as NotebookIcons from '../icons';
 import {
@@ -9,13 +9,13 @@ import {
     NotebookItemType,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
-import { ActionDropdown, ActionDropdownItem } from '../../../components/ui/dropdown/ActionDropdown';
-import { ConfirmationModal } from '../../../components/ui/modal/ConfirmationModal';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { WorkspacePicker } from './WorkspaceParts';
 import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
-import { Button } from '../../../components/ui/Button';
-import { Input, TextArea } from '../../../../packages/sdk/src/ui';
+import { Button } from '@cluaiz/ui/button';
+import { Input, TextArea } from '@cluaiz/ui/input';
 import { PAGE_DESCRIPTION_LIMIT, PROJECT_DESCRIPTION_LIMIT } from '../description';
 const { Star, BookOpen, FileText, MoreVertical, Trash2, Copy, Edit3, Calendar, ArrowUpRight, Upload, Palette, X, Check } = NotebookIcons;
 
@@ -35,7 +35,7 @@ function formatDate(timestamp: number): string {
 import { updateWorkProject, removeWorkProject } from '../../../store/notebook/workProjects';
 import { openProjectIde } from '../openProjectIde';
 import type { ProjectMode } from '../projectModes';
-import { toast } from '../../../components/ui/toast';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 
 interface NotebookCardProps {
@@ -213,12 +213,12 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                 setMenuAt({ x: e.clientX, y: e.clientY });
                 setIsMenuOpen(true);
             }}
-            className="group relative rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
+            className="group relative rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-normal hover:-translate-y-1 hover:shadow-[var(--shadow-overlay)] hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
         >
             {/* Top Cover Banner */}
             <div
                 style={!editCoverImage ? currentTheme.coverStyle : undefined}
-                className="h-24 w-full relative p-3 overflow-hidden flex items-start justify-end gap-1.5"
+                className="h-24 w-full relative p-md overflow-hidden flex items-start justify-end gap-1.5"
             >
                 {/* No hard line under the cover: it fades into the card's theme background, like the project page */}
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-10 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-secondary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-secondary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-secondary)_75%,transparent)_80%,var(--bg-secondary)_100%)]" />
@@ -227,7 +227,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         <img
                             src={editCoverImage}
                             alt=""
-                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-slow group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-black/30" />
                     </>
@@ -235,7 +235,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 {/* Edit Controls On Banner */}
                 {isEditing ? (
-                    <div className="relative z-10 flex items-center gap-1 bg-[var(--bg-secondary)] rounded-lg p-1 border border-[var(--border-color)] shadow-lg">
+                    <div className="relative z-sticky flex items-center gap-xs bg-[var(--bg-secondary)] rounded-lg p-xs border border-[var(--border-color)] shadow-[var(--shadow-lg)]">
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -249,7 +249,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 fileInputRef.current?.click();
                             }}
-                            className="px-2 py-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-sm py-xs rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors text-2xs font-semibold flex items-center gap-xs cursor-pointer"
                             title="Upload Banner Image"
                         >
                             <Upload className="w-3 h-3" />
@@ -262,7 +262,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 handleCycleTheme();
                             }}
-                            className="px-2 py-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors text-px-10 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="px-sm py-xs rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors text-2xs font-semibold flex items-center gap-xs cursor-pointer"
                             title="Cycle Theme Pattern"
                         >
                             <Palette className="w-3 h-3" />
@@ -276,7 +276,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                     e.stopPropagation();
                                     setEditCoverImage(null);
                                 }}
-                                className="p-1 rounded-lg text-rose-300 hover:text-white hover:bg-rose-500/30 transition-colors cursor-pointer"
+                                className="p-xs rounded-lg text-[var(--status-error)] hover:text-white hover:bg-[var(--status-error)]/30 transition-colors cursor-pointer"
                                 title="Remove Image"
                             >
                                 <X className="w-3 h-3" />
@@ -288,11 +288,11 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     <>
                     {/* A point at the cursor for a right-click menu, on <body> so the card's transform cannot move it */}
                     {menuAt && createPortal(<span ref={pointRef} aria-hidden style={{ position: 'fixed', left: toCssPx(menuAt.x), top: toCssPx(menuAt.y), width: 0, height: 0 }} />, document.body)}
-                    {item?.favorite && <span title="Favorite" className="absolute top-3.5 left-3.5 z-10 flex items-center justify-center drop-shadow">
+                    {item?.favorite && <span title="Favorite" className="absolute top-3.5 left-3.5 z-sticky flex items-center justify-center drop-shadow">
                         {/* One filled star in the fixed rating-star gold, as a hex so no theme recolours it */}
                         <Lucide.Star className="h-4 w-4" color="#FFC107" fill="#FFC107" strokeWidth={1.5} />
                     </span>}
-                    <div className="absolute top-2.5 right-2.5 z-10">
+                    <div className="absolute top-2.5 right-2.5 z-sticky">
                         <Button variant="bare"
                             ref={menuTriggerRef}
                             type="button"
@@ -354,7 +354,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             </ActionDropdownItem>
 
 
-                            <div className="h-[1px] bg-[var(--border-color)] my-1" />
+                            <div className="h-[1px] bg-[var(--border-color)] my-xs" />
 
                             <ActionDropdownItem danger icon={<Trash2 size={14} />} onClick={handleDelete}>
                                 Remove from Work
@@ -366,7 +366,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
             </div>
 
             {/* Elevated Icon - Pure Big Emoji with Zero Background Box */}
-            <div className="pl-4 pr-2.5 -mt-5 flex items-center justify-between relative z-10">
+            <div className="pl-lg pr-2.5 -mt-5 flex items-center justify-between relative z-sticky">
                 {isEditing ? (
                     <Button variant="bare"
                         ref={iconTriggerRef}
@@ -377,13 +377,13 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             setPickerAnchor({ x: rect.left, y: rect.bottom + 4 });
                             setShowEmojiPicker(!showEmojiPicker);
                         }}
-                        className="text-3xl select-none hover:scale-110 transition-transform cursor-pointer leading-none p-0 bg-transparent border-none outline-none drop-shadow-md"
+                        className="text-4xl select-none hover:scale-110 transition-transform cursor-pointer leading-none p-0 bg-transparent border-none outline-none drop-shadow-md"
                         title="Choose an icon or emoji"
                     >
                         <NotebookIcon icon={editIcon} />
                     </Button>
                 ) : (
-                    <div className="text-3xl select-none group-hover:scale-110 transition-transform leading-none drop-shadow-md cursor-pointer">
+                    <div className="text-4xl select-none group-hover:scale-110 transition-transform leading-none drop-shadow-md cursor-pointer">
                         <NotebookIcon icon={item?.icon || (isBook ? '📘' : '📑')} />
                     </div>
                 )}
@@ -397,10 +397,10 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
             </div>
 
             {/* Card Body - In editing mode, zero input borders, exact same native typography */}
-            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div className="p-lg flex-1 flex flex-col justify-between space-y-md">
                 {isEditing ? (
                     <div>
-                        <div className="mb-1">
+                        <div className="mb-xs">
                             <Input variant="bare"
                                 autoFocus={!editDescriptionFirst}
                                 type="text"
@@ -411,7 +411,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                     if (e.key === 'Escape') handleCancel(e as any);
                                 }}
                                 placeholder={isBook ? 'Project name...' : 'Page title...'}
-                                className="w-full text-sm font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-transparent border-none outline-none p-0 focus:ring-0 truncate"
+                                className="w-full text-base font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] bg-transparent border-none outline-none p-0 focus:ring-0 truncate"
                             />
                         </div>
                         <div>
@@ -426,22 +426,22 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                     if (e.key === 'Escape') handleCancel(e as any);
                                 }}
                                 placeholder={isBook ? 'Add a description…' : 'Document notes and technical spec.'}
-                                className="w-full text-xs text-[var(--text-muted)] placeholder:text-[var(--text-muted)]/60 bg-transparent border-none outline-none p-0 focus:ring-0 leading-relaxed"
+                                className="w-full text-sm text-[var(--text-muted)] placeholder:text-[var(--text-muted)]/60 bg-transparent border-none outline-none p-0 focus:ring-0 leading-relaxed"
                             />
                         </div>
                     </div>
                 ) : (
                     <div>
-                        <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate mb-1">
+                        <h3 className="text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-color)] transition-colors truncate mb-xs">
                             {item?.title}
                         </h3>
                         {isBook && !item?.description.trim() ? (
-                            <Button variant="bare" type="button" className="cursor-pointer rounded text-left text-xs leading-relaxed text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-[var(--accent-color)]"
+                            <Button variant="bare" type="button" className="cursor-pointer rounded-sm text-left text-sm leading-relaxed text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-[var(--accent-color)]"
                                 onClick={(event) => { event.stopPropagation(); startEditing(true); }}>
                                 Add a description…
                             </Button>
                         ) : (
-                            <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                            <p className="line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]">
                                 {item?.description || 'Document notes and technical spec.'}
                             </p>
                         )}
@@ -450,13 +450,13 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 {/* Footer Controls: In edit mode shows subtle inline save/cancel, in view mode shows stats */}
                 {isEditing ? (
-                    <div className="pt-2 border-t border-[var(--border-color)]/70 flex items-center justify-between text-px-11 text-[var(--text-muted)]">
-                        <span className="text-px-10 text-[var(--text-muted)]">Enter ↵ save</span>
+                    <div className="pt-sm border-t border-[var(--border-color)]/70 flex items-center justify-between text-xs text-[var(--text-muted)]">
+                        <span className="text-2xs text-[var(--text-muted)]">Enter ↵ save</span>
                         <div className="flex items-center gap-1.5">
                             <Button variant="bare"
                                 type="button"
                                 onClick={handleCancel}
-                                className="px-2 py-0.5 rounded-md text-px-11 font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                                className="px-sm py-0.5 rounded-md text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                             >
                                 Cancel
                             </Button>
@@ -464,7 +464,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 type="button"
                                 onClick={handleSave}
                                 disabled={saving || !editTitle.trim() || invalidDescription}
-                                className="px-2.5 py-0.5 rounded-md text-px-11 font-bold bg-[var(--accent-color)] text-white hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-1 shadow-sm"
+                                className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-xs shadow-[var(--shadow-sm)]"
                             >
                                 <Check className="w-3 h-3" />
                                 <span>{isNew ? 'Create' : 'Save'}</span>
