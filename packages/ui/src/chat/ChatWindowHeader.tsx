@@ -1,5 +1,5 @@
 import React from 'react';
-import { MoreHorizontal, X } from '../icon';
+import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, X } from '../icon';
 import { Button } from '../button';
 import { Dropdown, DropdownItem, type DropdownIcon } from '../select';
 
@@ -18,23 +18,56 @@ export interface ChatWindowHeaderProps {
     /** The open search field (ChatSearchField), drawn before the menu while `searchOpen`. */
     search?: React.ReactNode;
     searchOpen?: boolean;
+    /** Ctrl+F opens and closes the search (not inside a Monaco editor). A function is asked on each key press. */
+    searchShortcut?: boolean | (() => boolean);
+    /** Called by the Ctrl+F shortcut with the new open state. */
+    onSearchOpenChange?(open: boolean): void;
     showMenu?: boolean;
     menuItems?: ChatWindowMenuItem[];
     menuOpen?: boolean;
     onMenuOpenChange?(open: boolean): void;
     /** After the menu (the App puts the project files toggle here). */
     end?: React.ReactNode;
+    /** A side-pane toggle (the App's project files pane), drawn after `end`. */
+    showPaneToggle?: boolean;
+    paneOpen?: boolean;
+    /** The side the pane sits on; the icon mirrors for 'right'. Default 'right'. */
+    paneSide?: 'left' | 'right';
+    paneLabel?: string;
+    onPaneToggle?(): void;
     showClose?: boolean;
     onClose?(): void;
 }
 
 /** The App chat's top bar: the model on the left; search, the "..." menu, extra buttons and close on the right. */
 export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, searchOpen = false, showMenu = true, menuItems = [],
-    menuOpen, onMenuOpenChange, end, showClose = false, onClose }: ChatWindowHeaderProps) {
+    menuOpen, onMenuOpenChange, end, searchShortcut = false, onSearchOpenChange, showPaneToggle = false, paneOpen = false, paneSide = 'right',
+    paneLabel = 'project files', onPaneToggle, showClose = false, onClose }: ChatWindowHeaderProps) {
     const [ownMenu, setOwnMenu] = React.useState(false);
     const menu = menuOpen ?? ownMenu;
     const setMenu = (open: boolean) => { if (menuOpen === undefined) setOwnMenu(open); onMenuOpenChange?.(open); };
     const trigger = React.useRef<HTMLButtonElement>(null);
+    const live = React.useRef({ searchShortcut, searchOpen, onSearchOpenChange, setMenu });
+    live.current = { searchShortcut, searchOpen, onSearchOpenChange, setMenu };
+    const shortcutOn = Boolean(searchShortcut);
+    React.useEffect(() => {
+        if (!shortcutOn) return;
+        const findInChat = (event: KeyboardEvent) => {
+            const { searchShortcut: on, searchOpen: open, onSearchOpenChange: change, setMenu: closeMenu } = live.current;
+            if (event.defaultPrevented || event.isComposing || !event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+                event.key.toLowerCase() !== 'f' || (typeof on === 'function' ? !on() : !on)) return;
+            const target = event.composedPath()[0];
+            if (target instanceof Element && target.closest('.monaco-editor')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.repeat) return;
+            closeMenu(false);
+            change?.(!open);
+        };
+        window.addEventListener('keydown', findInChat, true);
+        return () => window.removeEventListener('keydown', findInChat, true);
+    }, [shortcutOn]);
+    const PaneIcon = paneOpen ? PanelLeftClose : PanelLeftOpen;
     return <div className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-sm px-sm @lg/chat:px-lg" data-chat-header>
         <div className="flex min-w-0 items-center">
             <div id={modelSlotId} className="flex min-w-0 items-center">{modelSelector}</div>
@@ -53,6 +86,10 @@ export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, se
                 </Dropdown>
             </>}
             {end}
+            {showPaneToggle && <Button variant="ghost" size="icon" title={`${paneOpen ? 'Hide' : 'Show'} ${paneLabel}`} aria-label={`Toggle ${paneLabel}`}
+                aria-expanded={paneOpen} onClick={onPaneToggle}>
+                <span aria-hidden="true" className="inline-flex" style={paneSide === 'right' ? { transform: 'scaleX(-1)' } : undefined}><PaneIcon size={18} /></span>
+            </Button>}
             {showClose && <Button variant="ghost" size="icon" aria-label="Close chat" title="Close chat" onClick={onClose}><X size={18} /></Button>}
         </div>
     </div>;

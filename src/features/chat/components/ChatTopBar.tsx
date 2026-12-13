@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, Search, Trash2 } from '@cluaiz/ui/icon';
 import * as Icons from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
 import { ChatWindowHeader, type ChatWindowMenuItem } from '@cluaiz/ui/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -13,7 +12,6 @@ import { ChatSearchBar } from './ChatSearchBar';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { UnloadModelButton } from './UnloadModelButton';
-import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 
 /** The chat input puts its model picker here (a portal), so the input keeps only what is typed */
 export const CHAT_MODEL_SLOT = 'chat-model-slot';
@@ -32,25 +30,6 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
     const [storageChatId, setStorageChatId] = useState<string | null>(null);
     const canManageStorage = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
     const hasMessages = Boolean(session?.messages.length);
-
-    useEffect(() => {
-        if (!chatId || !hasMessages) return;
-        const findInChat = (event: KeyboardEvent) => {
-            if (event.defaultPrevented || event.isComposing || !event.ctrlKey ||
-                event.metaKey || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'f' ||
-                useLayoutStore.getState().settingsOpen) return;
-            const target = event.composedPath()[0];
-            if (target instanceof Element && target.closest('.monaco-editor')) return;
-
-            event.preventDefault();
-            event.stopPropagation();
-            if (event.repeat) return;
-            setMenu(false);
-            setSearching(open => !open);
-        };
-        window.addEventListener('keydown', findInChat, true);
-        return () => window.removeEventListener('keydown', findInChat, true);
-    }, [chatId, hasMessages]);
 
     const items: ChatWindowMenuItem[] = !session ? [] : [
         { id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) },
@@ -74,10 +53,9 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
     return <>
         <ChatWindowHeader modelSlotId={CHAT_MODEL_SLOT} start={<UnloadModelButton />}
             searchOpen={ready && searching} search={ready && session && <ChatSearchBar key={chatId} messages={session.messages} onClose={() => setSearching(false)} />}
+            searchShortcut={ready ? () => !useLayoutStore.getState().settingsOpen : false} onSearchOpenChange={setSearching}
             showMenu={ready} menuItems={items} menuOpen={menu} onMenuOpenChange={setMenu}
-            end={projectPane && <Button variant="ghost" size="icon" title={projectPane.open ? 'Hide project files' : 'Show project files'} aria-label="Toggle project files" aria-expanded={projectPane.open} onClick={projectPane.toggle}>
-                <SidebarToggleIcon side={projectPane.side ?? 'right'} open={projectPane.open} size={18} />
-            </Button>} />
+            showPaneToggle={Boolean(projectPane)} paneOpen={projectPane?.open} paneSide={projectPane?.side} onPaneToggle={projectPane?.toggle} />
         {canManageStorage && storageChatId === chatId && storageChatId && <Dialog open onClose={() => setStorageChatId(null)} size="md" title="Chat storage rule">
             <StorageRulePanel level="session" id={storageChatId} />
         </Dialog>}

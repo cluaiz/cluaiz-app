@@ -41,6 +41,14 @@ export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindow
     /** Rows of the "..." menu; Search is added first while showSearch is on. */
     menuItems?: ChatWindowMenuItem[];
     headerEnd?: React.ReactNode;
+    /** Ctrl+F opens and closes Search this chat while showSearch is on. Default true. */
+    searchShortcut?: boolean;
+    /** A side-pane toggle in the header (the App's project files pane). */
+    showPaneToggle?: boolean;
+    paneOpen?: boolean;
+    paneSide?: 'left' | 'right';
+    paneLabel?: string;
+    onPaneToggle?(): void;
     showClose?: boolean;
     onClose?(): void;
 
@@ -117,6 +125,7 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
+        searchShortcut = true, showPaneToggle = false, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu, selecting = false,
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
@@ -177,7 +186,8 @@ export function ChatWindow(props: ChatWindowProps) {
         style={{ background, ...style }} data-chat-window>
         {showHeader && (header ?? <ChatWindowHeader
             modelSelector={modelPlacement === 'header' ? selector : undefined} start={modelStatus}
-            searchOpen={showSearch && searching}
+            searchOpen={showSearch && searching} searchShortcut={showSearch && searchShortcut} onSearchOpenChange={setSearching}
+            showPaneToggle={showPaneToggle} paneOpen={paneOpen} paneSide={paneSide} paneLabel={paneLabel} onPaneToggle={onPaneToggle}
             search={<ChatSearchField value={words} onChange={setWords} filters={filters} onFiltersChange={setFilters} showFilters={showFilters}
                 count={shown.length} reactions={[...new Set(messages.flatMap(m => m.reactions ?? []))]}
                 dates={messages.flatMap(m => m.date === undefined ? [] : [new Date(m.date)])} onClose={() => setSearching(false)} />}
