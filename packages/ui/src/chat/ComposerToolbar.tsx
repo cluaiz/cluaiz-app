@@ -48,7 +48,7 @@ export function ComposerSendButton({ streaming = false, canSend = false, disable
         <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
             {streaming ? (
                 <Button variant="bare" type="button" onClick={onStop} title="Stop generating"
-                    className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-[var(--shadow-sm)] transition-transform active:scale-95 cursor-pointer"
+                    className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-transform active:scale-95 cursor-pointer"
                 >
                     <Square className="w-2.5 h-2.5 fill-current" />
                 </Button>
@@ -56,7 +56,7 @@ export function ComposerSendButton({ streaming = false, canSend = false, disable
                 <Button variant="bare" type="button" onClick={onSend} disabled={!ready}
                     title={canSend ? 'Send message' : 'Type a message to send'}
                     className={`w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center motion-safe:transition-transform motion-safe:duration-fast motion-safe:active:scale-95 ${ready
-                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer shadow-[var(--shadow-sm)]'
+                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] opacity-35 border border-[var(--border-color)]/30 cursor-not-allowed'}`}
                 >
                     <Send className="w-3 h-3 -ml-0.5" />
