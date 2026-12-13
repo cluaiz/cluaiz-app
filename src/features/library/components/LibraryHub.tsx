@@ -31,7 +31,7 @@ const LibraryHeaderBranding: React.FC<{ count: number }> = ({ count }) => {
     const { ref: iconRef, triggerProps } = useIconHover();
     return (
         <div {...triggerProps} className="flex items-center gap-2.5 shrink-0 group cursor-pointer">
-            <div className="w-9 h-9 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shadow-xs shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shadow-xs shrink-0 group-hover:scale-105 transition-transform">
                 <Icons.Image ref={iconRef} className="w-5 h-5 text-[var(--accent-color)]" />
             </div>
             <div className="flex items-center gap-sm min-w-0">
@@ -201,7 +201,7 @@ export const LibraryHub: React.FC = () => {
                                     ref={headerMenuRef}
                                     type="button"
                                     onClick={() => setIsHeaderMenuOpen((prev) => !prev)}
-                                    className="h-9 w-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                                    className="h-9 w-9 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                                 >
                                     <Icons.MoreVertical className="w-4 h-4 text-[var(--text-muted)]" />
                                 </Button>
@@ -231,7 +231,7 @@ export const LibraryHub: React.FC = () => {
                 <div className="flex-1 overflow-y-auto p-xl">
                     {assets.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full min-h-[380px] text-center p-2xl">
-                            <div className="w-16 h-16 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-color)] mb-lg shadow-[var(--shadow-sm)]">
+                            <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-color)] mb-lg shadow-[var(--shadow-sm)]">
                                 <Icons.Image className="w-8 h-8 opacity-80" />
                             </div>
                             <h2 className="text-lg font-extrabold text-[var(--text-primary)] mb-xs">
@@ -246,7 +246,7 @@ export const LibraryHub: React.FC = () => {
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => setSearchQuery('')}
-                                    className="px-lg py-sm text-sm font-semibold rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors cursor-pointer"
+                                    className="px-lg py-sm text-sm font-semibold rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors cursor-pointer"
                                 >
                                     Clear Search
                                 </Button>
@@ -254,7 +254,7 @@ export const LibraryHub: React.FC = () => {
                                 <Button variant="bare"
                                     type="button"
                                     onClick={handleBackToChat}
-                                    className="px-lg py-sm text-sm font-bold rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                                    className="px-lg py-sm text-sm font-bold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
                                 >
                                     Go to Chat
                                 </Button>

@@ -102,7 +102,7 @@ export const CategoryTabButton: React.FC<{
             onClick={onClick}
             aria-pressed={isActive}
             {...triggerProps}
-            className={`px-md sm:px-lg py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-sm cursor-pointer ${
+            className={`px-md sm:px-lg py-1.5 rounded-[var(--radius-md)] text-sm font-semibold transition-all flex items-center gap-sm cursor-pointer ${
                 isActive
                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-[var(--shadow-sm)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
@@ -128,7 +128,7 @@ export const LibraryCategoryTabs: React.FC<{
     value: LibraryCategory;
     onChange: (category: LibraryCategory) => void;
 }> = ({ counts, value, onChange }) => (
-    <div className="flex items-center p-xs rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
+    <div className="flex items-center p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
         {(
             [
                 { id: 'all', label: 'All', icon: Icons.Layers },
@@ -149,13 +149,13 @@ export const LibraryCategoryTabs: React.FC<{
 );
 
 export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mode: 'grid' | 'list') => void; className?: string }> = ({ value, onChange, className = '' }) => (
-    <div className={`flex items-center p-0.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
+    <div className={`flex items-center p-0.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
         {([['grid', 'Grid View', Icons.LayoutGrid], ['list', 'List View', Icons.List]] as const).map(([mode, title, ModeIcon]) => (
             <Tooltip key={mode} title={title} position="bottom">
                 <Button variant="bare"
                     type="button"
                     onClick={() => onChange(mode)}
-                    className={`p-1.5 rounded-md transition-all cursor-pointer ${
+                    className={`p-1.5 rounded-[var(--radius-md)] transition-all cursor-pointer ${
                         value === mode
                             ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-xs font-bold'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -177,7 +177,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
             <Dropdown align="end" panelClassName="w-44" value={value} onChange={next => onChange(next as LibrarySortOption)}
                 options={options.map(opt => ({ value: opt.id, label: opt.label, icon: opt.icon }))} trigger={<Button variant="bare"
                 type="button"
-                className="h-9 px-md rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="h-9 px-md rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 title={`Sort: ${label}`}
             >
                 {/* The selected order's own icon; the old ArrowUpDown (a Lottie animation) drew nothing until hovered */}
@@ -334,7 +334,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
 
     return (
         <div
-            className={`group rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-[var(--shadow-overlay)] transition-all duration-normal flex flex-col justify-between relative ${
+            className={`group rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-[var(--shadow-overlay)] transition-all duration-normal flex flex-col justify-between relative ${
                 isActionDropdownOpen ? 'z-dropdown' : 'z-base'
             }`}
         >
@@ -455,7 +455,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
     const [openChatId, setOpenChatId] = useState<string | null>(null);
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     return (
-        <div className="border border-[var(--border-color)] rounded-xl bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
+        <div className="border border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
             <table className="w-full text-left text-sm">
                 <thead className="bg-[var(--bg-tertiary)]/70 text-[var(--text-muted)] border-b border-[var(--border-color)] font-bold">
                     <tr>
@@ -485,7 +485,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 <td className="py-md px-lg font-semibold text-[var(--text-primary)]">
                                     <div className="flex items-center gap-3.5 max-w-xs md:max-w-md truncate">
                                         <div
-                                            className="shrink-0 flex items-center justify-center w-12 h-12 rounded-lg bg-[var(--bg-tertiary)] overflow-hidden border border-[var(--border-color)] shadow-xs cursor-pointer group-hover:border-[var(--accent-color)]/50 transition-colors"
+                                            className="shrink-0 flex items-center justify-center w-12 h-12 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] overflow-hidden border border-[var(--border-color)] shadow-xs cursor-pointer group-hover:border-[var(--accent-color)]/50 transition-colors"
                                             onClick={() => actions.onPreview(asset)}
                                             title="Click to preview"
                                         >
@@ -522,7 +522,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
 
                                 {/* 2. Category Pill (hidden on <640px) */}
                                 <td className="py-md px-lg hidden sm:table-cell">
-                                    <span className="px-sm py-0.5 text-2xs font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-md font-bold">
+                                    <span className="px-sm py-0.5 text-2xs font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-[var(--radius-md)] font-bold">
                                         {asset.category}
                                     </span>
                                 </td>
@@ -539,7 +539,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                             <>
                                                 <Dropdown open={isChatDropdownOpen} onOpenChange={open => setOpenChatId(open ? asset.id : null)} align="start" trigger={<Button variant="bare"
                                                     type="button"
-                                                    className="flex items-center gap-1.5 px-sm py-xs rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)]/10 text-[var(--accent-color)] text-sm font-medium cursor-pointer"
+                                                    className="flex items-center gap-1.5 px-sm py-xs rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)]/10 text-[var(--accent-color)] text-sm font-medium cursor-pointer"
                                                 >
                                                     <Icons.Layers className="w-3.5 h-3.5 shrink-0" />
                                                     <span>{usages.length} chats</span>

@@ -198,7 +198,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={handleCopy}
-                            className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
                             {copied ? <Check className="w-4 h-4 text-[var(--status-success)]" /> : <Copy className="w-4 h-4" />}
                         </Button>
@@ -216,7 +216,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             });
                             onClose();
                         }}
-                        className="flex items-center gap-1.5 px-md py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
+                        className="flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
                     >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span className="hidden sm:inline">Workspace</span>
@@ -231,7 +231,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                         type="button"
                         aria-label={expanded ? 'Restore preview size' : 'Expand preview'}
                         onClick={() => setExpanded(isExpanded => !isExpanded)}
-                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                     >
                         {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
                     </Button>
@@ -292,7 +292,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                                             onJumpToChat(u.sessionId);
                                             onClose();
                                         }}
-                                        className="flex items-center gap-xs px-2.5 py-xs rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-xs font-medium transition-colors cursor-pointer"
+                                        className="flex items-center gap-xs px-2.5 py-xs rounded-[var(--radius-md)] bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-xs font-medium transition-colors cursor-pointer"
                                         title={`Jump to chat: ${u.sessionTitle}`}
                                     >
                                         <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
