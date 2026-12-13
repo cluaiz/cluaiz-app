@@ -17,15 +17,21 @@ export interface ComposerFrameProps {
     onDrop?: React.DragEventHandler<HTMLDivElement>;
 }
 
-/** The App chat's input box: glow border on hover and during voice input, drop zone and private-chat style. */
+/**
+ * The App chat's input box. One row (only + and Send, `data-composer-layout="single"` from ChatComposerContent) is a
+ * pill: --composer-r is 0.75 x --control-h, at least half the row height. Split (two rows) eases back to --radius-lg
+ * over --motion-normal. A literal --radius-full (9999px) is not used: a radius animated down from 9999px stays a pill
+ * until the last frame and then snaps.
+ *
+ * The App chat's input box: glow border on hover and during voice input, drop zone and private-chat style. */
 export function ComposerFrame({ children, floating = false, isPrivate = false, draggingOver = false, voiceActive = false, voiceFrequency, onDragOver, onDragLeave, onDrop }: ComposerFrameProps) {
     return (
         <BorderGlow
-            className="w-full min-w-0 max-w-full z-sticky"
+            className="w-full min-w-0 max-w-full z-sticky [--composer-r:var(--radius-lg)] has-[[data-composer-layout=single]]:[--composer-r:calc(var(--control-h)*0.75)]"
             edgeSensitivity={0}
             glowColor="var(--accent-color-rgb)"
             backgroundColor="var(--bg-secondary)"
-            borderRadius={10}
+            borderRadius="var(--composer-r)"
             glowRadius={floating ? 80 : 60}
             glowIntensity={1}
             coneSpread={20}
@@ -38,7 +44,7 @@ export function ComposerFrame({ children, floating = false, isPrivate = false, d
                 onDragOver={onDragOver}
                 onDragLeave={onDragLeave}
                 onDrop={onDrop}
-                className={`relative z-sticky flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[var(--radius-lg)] border p-2.5 @lg/chat:p-md @max-[300px]/chat:p-1.5 transition-all duration-normal ${draggingOver
+                className={`relative z-sticky flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[var(--composer-r)] border p-2.5 @lg/chat:p-md @max-[300px]/chat:p-1.5 transition-all duration-normal ${draggingOver
                     ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
                     : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
                 }`}

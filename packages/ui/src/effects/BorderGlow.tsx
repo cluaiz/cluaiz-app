@@ -6,7 +6,8 @@ interface BorderGlowProps {
     edgeSensitivity?: number;
     glowColor?: string;
     backgroundColor?: string;
-    borderRadius?: number;
+    /** A number is px; a string is any CSS length, e.g. a var(). */
+    borderRadius?: number | string;
     glowRadius?: number;
     glowIntensity?: number;
     coneSpread?: number;
@@ -199,7 +200,8 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
             className={`relative grid isolate w-full min-w-0 max-w-full ${className}`}
             style={{
                 background: backgroundColor,
-                borderRadius: `${borderRadius}px`,
+                borderRadius: typeof borderRadius === 'number' ? `${borderRadius}px` : borderRadius,
+                transition: 'border-radius var(--motion-normal) var(--ease-standard)',
                 transform: 'translate3d(0, 0, 0.01px)',
             }}
         >
