@@ -18,3 +18,7 @@ export * from './formatters';
 export * from './SourcesList';
 export * from './ToolCallAccordion';
 export * from './ThoughtProcessCard';
+export * from './ChatSearchField';
+export * from './ChatScrollToBottomButton';
+export * from './ChatContextMeter';
+export * from './ChatWindowHeader';
