@@ -8,7 +8,7 @@ import {
     DropdownContext, DropdownList, DropdownPanel, isOption, renderIcon, toOption,
     type DropdownEntry, type DropdownIcon, type DropdownOption, type DropdownSelect,
 } from './DropdownMenu';
-const { ChevronDown, Loader2, Search, X } = AnimatedIcons;
+const { ChevronDown, Loader2, Search } = AnimatedIcons;
 
 export type DropdownTrigger = 'button' | 'field' | 'chip' | 'icon';
 
@@ -301,11 +301,9 @@ export function Dropdown(props: DropdownProps) {
                                 placeholder={`Search ${flat.length} options...`}
                                 aria-label="Search options"
                                 leftIcon={<Search size={12} />}
-                                rightElement={query ? (
-                                    <button type="button" className="ui-dd-search-clear" aria-label="Clear search" onClick={() => setQuery('')}>
-                                        <X size={11} />
-                                    </button>
-                                ) : undefined}
+                                clearable
+                                onClear={() => setQuery('')}
+                                clearLabel="Clear search"
                             />
                         </div>
                     )}

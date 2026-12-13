@@ -3,7 +3,7 @@ import { showPage } from '../../../store/ui/useLayoutStore';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiEndpoint, HttpMethod } from '../types';
-import { Search, X, ChevronsDownUp, ChevronsUpDown } from '../../../../packages/sdk/src/icons/animated/named';
+import { Search, ChevronsDownUp, ChevronsUpDown } from '../../../../packages/sdk/src/icons/animated/named';
 import { Input } from '@cluaiz/ui/input';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 
@@ -260,18 +260,9 @@ export const ApiSidebar: React.FC = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sizeVariant="sm"
                     leftIcon={<Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />}
-                    rightElement={
-                        searchQuery ? (
-                            <button
-                                type="button"
-                                onClick={() => setSearchQuery('')}
-                                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                title="Clear search"
-                            >
-                                <X className="w-3.5 h-3.5" />
-                            </button>
-                        ) : undefined
-                    }
+                    clearable
+                    onClear={() => setSearchQuery('')}
+                    clearLabel="Clear search"
                 />
             </div>
 

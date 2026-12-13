@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { componentsApi, skillsApi, pluginsApi, mcpApi } from '../../api';
 import { toast } from '@cluaiz/ui/feedback';
-import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, UserCheck, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, UserCheck, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { ToolPermissionsPanel } from './ToolPermissionsPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';
@@ -263,16 +263,9 @@ export function ToolsSettings({
                                 onChange={(e) => setInternalSearchQuery(e.target.value)}
                                 placeholder="Search tools, skills, or triggers..."
                                 leftIcon={<Search size={14} />}
-                                rightElement={internalSearchQuery ? (
-                                    <Button variant="bare"
-                                        type="button"
-                                        onClick={() => setInternalSearchQuery('')}
-                                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                        title="Clear search"
-                                    >
-                                        <X size={13} />
-                                    </Button>
-                                ) : undefined}
+                                clearable
+                                onClear={() => setInternalSearchQuery('')}
+                                clearLabel="Clear search"
                             />
                         </div>
 

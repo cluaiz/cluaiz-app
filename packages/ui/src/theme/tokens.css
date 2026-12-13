@@ -354,8 +354,6 @@
     transform-origin: top; outline: none;
   }
   .ui-dd-search { position: sticky; top: calc(var(--space-1) * -1); z-index: 1; margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0; padding: var(--space-1); background-color: var(--bg-secondary); }
-  .ui-dd-search-clear { display: inline-flex; padding: 0; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
-  .ui-dd-search-clear:hover { color: var(--text-primary); }
   .ui-dd-custom { padding-top: var(--space-sm); border-top: var(--border-w-1) solid var(--border-color); }
   .ui-dd-empty { padding: var(--space-sm); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
 

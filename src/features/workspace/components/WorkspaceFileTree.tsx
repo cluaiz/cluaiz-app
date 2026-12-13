@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, X, CaseSensitive, RefreshCw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, CaseSensitive, RefreshCw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { FileTreeNode, ProjectFile } from '../types';
 import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMenu';
@@ -669,31 +669,22 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         placeholder="Search across files..."
                         sizeVariant="sm"
                         leftIcon={<Search className="w-3 h-3 text-[var(--text-muted)] shrink-0" />}
+                        clearable
+                        onClear={() => setSearchQuery('')}
+                        clearLabel="Clear search"
                         rightElement={
-                            <div className="flex items-center gap-xs">
-                                {searchQuery && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setSearchQuery('')}
-                                        className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                        title="Clear search"
-                                    >
-                                        <X className="w-2.5 h-2.5" />
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => setIsCaseSensitive(prev => !prev)}
-                                    title="Match Case"
-                                    className={`p-0.5 rounded-md text-2xs font-bold ${
-                                        isCaseSensitive 
-                                            ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/10' 
-                                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                                    }`}
-                                >
-                                    <CaseSensitive className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsCaseSensitive(prev => !prev)}
+                                title="Match Case"
+                                className={`p-0.5 rounded-md text-2xs font-bold ${
+                                    isCaseSensitive 
+                                        ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/10' 
+                                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                                }`}
+                            >
+                                <CaseSensitive className="w-3.5 h-3.5" />
+                            </button>
                         }
                     />
 

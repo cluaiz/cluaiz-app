@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { Check, Copy, Dna, Download, FileCode, FileText, History, MessageSquare, RefreshCw, Search, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Check, Copy, Dna, Download, FileCode, FileText, History, MessageSquare, RefreshCw, Search, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { modelsApi } from '../../api';
@@ -293,16 +293,9 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
                         onChange={(e) => setSearchQuery(e.target.value)}
                         sizeVariant="sm"
                         leftIcon={<Search size={12} />}
-                        rightElement={searchQuery ? (
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => setSearchQuery('')}
-                                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                title="Clear search"
-                            >
-                                <X size={12} />
-                            </Button>
-                        ) : undefined}
+                        clearable
+                        onClear={() => setSearchQuery('')}
+                        clearLabel="Clear search"
                     />
                 </div>
                 )}

@@ -73,8 +73,7 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
   return <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-md pt-xs pb-xs">
     <div className="relative flex-1 max-w-sm">
       <Input value={query} onChange={event => onQuery(event.target.value)} placeholder={placeholder} sizeVariant="sm" leftIcon={<Search size={14} />}
-        rightElement={query ? <Button variant="bare" type="button" onClick={() => onQuery('')} title="Clear search"
-          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer p-0.5"><X size={12} /></Button> : null} />
+        clearable onClear={() => onQuery('')} clearLabel="Clear search" />
     </div>
     <div className="relative flex items-center gap-sm self-end sm:self-auto">
       {filter}

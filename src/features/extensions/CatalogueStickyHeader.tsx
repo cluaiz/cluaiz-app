@@ -1,7 +1,6 @@
 import React from 'react';
-import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { Search, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Search } from '../../../packages/sdk/src/icons/animated/named';
 
 export interface CatalogueStickyHeaderProps {
   title: string;
@@ -62,18 +61,9 @@ export const CatalogueStickyHeader: React.FC<CatalogueStickyHeaderProps> = ({
               onChange={e => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
               leftIcon={<Search size={14} className="text-[var(--text-muted)]" />}
-              rightElement={
-                searchQuery ? (
-                  <Button variant="bare"
-                    type="button"
-                    onClick={() => onSearchChange('')}
-                    className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                    title="Clear search"
-                  >
-                    <X size={12} />
-                  </Button>
-                ) : undefined
-              }
+              clearable
+              onClear={() => onSearchChange('')}
+              clearLabel="Clear search"
               className="h-8 text-sm bg-[var(--bg-secondary)] border-[var(--border-color)]"
             />
           </div>

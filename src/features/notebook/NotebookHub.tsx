@@ -263,16 +263,9 @@ export const NotebookHub: React.FC = () => {
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 leftIcon={<NotebookIcons.Search size="sm" />}
-                                rightElement={searchQuery ? (
-                                    <Button variant="bare"
-                                        type="button"
-                                        onClick={() => setSearchQuery('')}
-                                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                        title="Clear search"
-                                    >
-                                        <NotebookIcons.X size="xs" />
-                                    </Button>
-                                ) : undefined}
+                                clearable
+                                onClear={() => setSearchQuery('')}
+                                clearLabel="Clear search"
                             />
                         </div>
                     )}

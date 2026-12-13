@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Activity, Cat, Clock, Coffee, Flag, Hash, Lightbulb, Plane, Smile, User, X } from '../../icons/animated/named';
+import { Activity, Cat, Clock, Coffee, Flag, Hash, Lightbulb, Plane, Smile, User } from '../../icons/animated/named';
 import { SearchIcon } from '../../icons/animated/search';
 import { EmojiMeta, type EmojiMetadata } from './emojiMeta';
 import { LottieEmoji } from '../overlay/context-menu/LottieEmoji';
@@ -97,16 +97,9 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                     onChange={(e) => setSearch(e.target.value)}
                     sizeVariant="sm"
                     leftIcon={<SearchIcon size={16} className="text-[var(--text-muted)]" />}
-                    rightElement={search ? (
-                        <button
-                            type="button"
-                            onClick={() => setSearch('')}
-                            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                            title="Clear search"
-                        >
-                            <X className="w-4 h-4" />
-                        </button>
-                    ) : undefined}
+                    clearable
+                    onClear={() => setSearch('')}
+                    clearLabel="Clear search"
                 />
 
                 {/* Categories */}

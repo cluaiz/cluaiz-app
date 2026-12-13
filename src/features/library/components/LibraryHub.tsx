@@ -179,16 +179,9 @@ export const LibraryHub: React.FC = () => {
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search media, code, documents..."
                             leftIcon={<Icons.Search className="w-3.5 h-3.5" />}
-                            rightElement={searchQuery ? (
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={() => setSearchQuery('')}
-                                    className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                    title="Clear search"
-                                >
-                                    <Icons.X className="w-3.5 h-3.5" />
-                                </Button>
-                            ) : undefined}
+                            clearable
+                            onClear={() => setSearchQuery('')}
+                            clearLabel="Clear search"
                         />
                     </div>
 
