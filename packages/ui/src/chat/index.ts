@@ -43,3 +43,4 @@ export * from './useBrowserSpeech';
 export * from './MessageContextMenu';
 export * from './GlobalChatContextMenu';
 export * from './ChatSelectionTools';
+export * from './ChatWindowMenus';

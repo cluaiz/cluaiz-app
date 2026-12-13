@@ -11,6 +11,7 @@ import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelec
 import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
 import { ChatSearchField, chatSearchFilterCount, emptyChatSearchFilters, type ChatSearchFilters } from './ChatSearchField';
 import { ChatWindowComposer, type ChatWindowComposerProps } from './ChatWindowComposer';
+import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
 import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts } from './ChatWindowMessages';
 
@@ -19,7 +20,7 @@ export type ChatModelPlacement = 'header' | 'composer' | 'none';
 /** The models for the built-in selector (ChatModelSelector without its open state). */
 export type ChatWindowModels = Pick<ChatModelSelectorProps, 'currentModel' | 'currentLogo' | 'local' | 'cloud' | 'logos' | 'loading' | 'error' | 'onRetry' | 'onPick' | 'onOpenModelsPage'>;
 
-export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindowComposerProps, 'modelSelector' | 'floating'> {
+export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuProps, Omit<ChatWindowComposerProps, 'modelSelector' | 'floating'> {
     /** Any CSS background for the window (colour, gradient, image). Default var(--bg-primary). */
     background?: string;
     className?: string;
@@ -56,7 +57,7 @@ export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindow
     /** Your own message list in place of the built-in one (it then owns scrolling and the scroll button). */
     messageList?: React.ReactNode;
     /** Draw each message yourself (the App maps its store message to ChatMessageBubble here); default ChatWindowMessageView. */
-    renderMessage?(message: ChatWindowMessage, index: number): React.ReactNode;
+    renderMessage?(message: ChatWindowMessage, index: number, row: ChatWindowRowHandlers): React.ReactNode;
     /** Over the top of the list, e.g. the audio player of the message being read aloud. */
     listTop?: React.ReactNode;
     /** The scrolling list element, for your own scroll logic (with scrollButton). */
@@ -65,8 +66,6 @@ export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindow
     listEndRef?: React.Ref<HTMLDivElement>;
     onListScroll?(event: React.UIEvent<HTMLDivElement>): void;
     onListContextMenu?(event: React.MouseEvent<HTMLDivElement>): void;
-    /** Selection mode: messages appear without the reveal animation. */
-    selecting?: boolean;
     /** The minimap rail beside the scrollbar (bookmarks per `minimapId`). */
     showMinimap?: boolean;
     minimapId?: string | null;
@@ -126,7 +125,7 @@ export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
         searchShortcut = true, showPaneToggle = false, paneOpen, paneSide, paneLabel, onPaneToggle,
-        messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu, selecting = false,
+        messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
@@ -148,6 +147,8 @@ export function ChatWindow(props: ChatWindowProps) {
     const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
     const [awayFromBottom, setAwayFromBottom] = React.useState(false);
     const list = React.useRef<HTMLDivElement>(null);
+    const menu = useChatWindowMenus(props, messages);
+    const selecting = menu.selecting;
     const reveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streaming || selecting });
     const setList = (el: HTMLDivElement | null) => {
         list.current = el;
@@ -208,11 +209,11 @@ export function ChatWindow(props: ChatWindowProps) {
                 <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-sticky" />
                 <div ref={setList} className="flex-1 overflow-y-auto p-lg font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-base @4xl/chat:px-14"
                     style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
-                    onContextMenu={onListContextMenu}
+                    onContextMenu={e => { menu.onListContextMenu(e); onListContextMenu?.(e); }}
                     onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); onListScroll?.(e); }}>
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
-                            {renderMessage ? renderMessage(m, i) : <ChatWindowMessageView message={m} index={i} {...parts}
+                            {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={m} index={i} {...parts} row={menu.rowHandlers(i)}
                                 renderMarkdown={renderMarkdown} onSpeak={onSpeak || builtInDeck ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
                         </motion.div>)}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
@@ -227,12 +228,13 @@ export function ChatWindow(props: ChatWindowProps) {
                 {showScrollToBottom && (scrollButton
                     ? <ChatScrollToBottomButton show={scrollButton.show} streamingHere={streaming} unreadCount={scrollButton.unreadCount ?? 0} onClick={scrollButton.onClick} />
                     : !messageList && <ChatScrollToBottomButton show={awayFromBottom} streamingHere={streaming} unreadCount={0} onClick={() => toBottom()} />)}
-                {bottomBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>
+                {bottomBar ?? menu.selectionBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>
                     {composerNode}
                     {contextNode}
                 </div>)}
             </div>
         </>}
         {overlay}
+        {menu.menus}
     </div>;
 }

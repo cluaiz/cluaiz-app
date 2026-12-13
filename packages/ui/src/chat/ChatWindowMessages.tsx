@@ -6,6 +6,7 @@ import type { MessageTelemetryProps } from './MessageTelemetry';
 import type { ToolSource } from './SourcesList';
 import type { ToolCallData } from './ToolCallAccordion';
 import type { ChatSearchKind } from './ChatSearchField';
+import type { ChatWindowRowHandlers } from './ChatWindowMenus';
 
 /** A file sent with a message. `kind` feeds the search filter (Images, Documents, Code, Audio & video). */
 export interface ChatWindowAttachment {
@@ -34,6 +35,8 @@ export interface ChatWindowMessage {
     /** Shown while streaming with no text yet, e.g. "Loading model". */
     waitingLabel?: string;
     starred?: boolean;
+    /** Pinned: the message menu shows Unpin. */
+    pinned?: boolean;
     reactions?: string[];
     replyTo?: { from: string; text: string };
     /** The answer failed: the text after "Request failed:" shows in the error card. */
@@ -65,14 +68,17 @@ export interface ChatWindowMessageViewProps extends ChatWindowMessageParts {
     speaking?: boolean;
     /** A file card was clicked. */
     onPreviewAttachment?: (asset: AttachmentPreviewAsset) => void;
+    /** Right-click menu, text selection and selection mode, from ChatWindow. */
+    row?: ChatWindowRowHandlers;
 }
 
 /** One message as the App draws it: ChatMessageBubble, the same component the App's MessageBubble renders. */
-export function ChatWindowMessageView({ message: m, index, renderMarkdown, onSpeak, speaking = false, onPreviewAttachment,
+export function ChatWindowMessageView({ message: m, index, renderMarkdown, onSpeak, speaking = false, onPreviewAttachment, row,
     showAttachments = true, showThinking = true, showTools = true, showSources = true, showTelemetry = true,
     showTime = true, showReactions = true, showSpeaker = true }: ChatWindowMessageViewProps) {
     const failed = Boolean(m.failed || m.text.startsWith('Request failed:') || m.text.includes('\n\nRequest failed:'));
     return <ChatMessageBubble id={m.id} index={index} role={m.role} text={m.text} time={showTime ? m.time : undefined}
+        selectable={row?.selectable} selected={row?.selected} onToggleSelect={row?.onToggleSelect} onContextMenu={row?.onContextMenu} onMouseUp={row?.onMouseUp}
         starred={m.starred} replyTo={m.replyTo} reactions={showReactions ? m.reactions : undefined}
         attachments={showAttachments ? m.attachments?.map(a => ({ id: a.id, name: a.name, size: a.size ?? 0, type: a.type ?? '', previewUrl: a.previewUrl })) : undefined}
         onPreviewAttachment={onPreviewAttachment}
