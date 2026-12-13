@@ -55,14 +55,14 @@ export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
     return <nav aria-label="Apps destinations" className="space-y-xs px-sm">
         {APP_DESTINATIONS.map(({ view, label, icon: Icon }) => <button key={view} type="button"
             aria-current={activeView === view ? 'page' : undefined}
-            className="flex w-full cursor-pointer items-center gap-sm rounded-lg px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
+            className="flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
             onClick={() => { navigateTo({ view }); finish(); }}>
             <Icon size={14} aria-hidden="true" />{label}
         </button>)}
         {installed.length > 0 && <p className="px-md pt-lg pb-xs text-sm text-[var(--text-muted)]">Installed apps</p>}
         {installed.map(record => <button key={record.id} type="button" disabled={!record.enabled}
             aria-current={activeExtensionId === record.id ? 'page' : undefined}
-            className="flex w-full items-center gap-sm rounded-lg px-md py-sm text-left text-base transition-colors hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-disabled enabled:cursor-pointer"
+            className="flex w-full items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-base transition-colors hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-disabled enabled:cursor-pointer"
             onClick={() => void openInstalled(record)}>
             <Package size={14} aria-hidden="true" />
             <span className="min-w-0 truncate">{record.name}</span>

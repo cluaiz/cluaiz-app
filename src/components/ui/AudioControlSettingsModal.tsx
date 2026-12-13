@@ -113,7 +113,7 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
             onContextMenu={(e) => e.stopPropagation()}
             className={`absolute right-0 ${
                 placement === 'top' ? 'bottom-full mb-sm' : 'top-full mt-sm'
-            } w-56 max-h-[85vh] overflow-y-auto p-sm rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown flex flex-col gap-sm font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-fast`}
+            } w-56 max-h-[85vh] overflow-y-auto p-sm rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown flex flex-col gap-sm font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-fast`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
             {/* Header */}
@@ -133,7 +133,7 @@ export const VoiceControlPopover: React.FC<VoiceControlPopoverProps> = ({
                         key={option.mode}
                         type="button"
                         onClick={() => update({ mode: option.mode })}
-                        className={`w-full flex items-start gap-sm p-sm rounded-lg border text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-start gap-sm p-sm rounded-[var(--radius-md)] border text-left transition-all cursor-pointer ${
                             selected
                                 ? 'border-[var(--accent-color)]/60 bg-[var(--accent-color)]/10'
                                 : 'border-[var(--border-color)]/30 hover:bg-[var(--state-hover)]'
@@ -245,7 +245,7 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             onContextMenu={(e) => e.stopPropagation()}
             className={`absolute right-0 ${
                 placement === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-            } w-64 p-md rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-fast`}
+            } w-64 p-md rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown flex flex-col gap-2.5 font-[family-name:var(--font-family)] animate-in fade-in zoom-in-95 duration-fast`}
             style={{ borderStyle: 'var(--border-style)' }}
         >
             <div className="flex items-center gap-1.5 pb-1.5 border-b border-[var(--border-color)]/30 text-px-10.5 font-semibold uppercase tracking-wider text-[var(--text-muted)]">
@@ -268,13 +268,13 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             {/* Speed */}
             <div className="flex flex-col gap-xs">
                 <span className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Speed</span>
-                <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-secondary)] p-1.5 rounded-lg border border-[var(--border-color)]/30">
+                <div className="grid grid-cols-3 gap-1.5 bg-[var(--bg-secondary)] p-1.5 rounded-[var(--radius-lg)] border border-[var(--border-color)]/30">
                     {SPEEDS.map((spd) => (
                         <button
                             key={spd}
                             type="button"
                             onClick={() => update({ playbackSpeed: spd })}
-                            className={`py-xs rounded-lg text-2xs font-semibold transition-all cursor-pointer text-center ${
+                            className={`py-xs rounded-[var(--radius-md)] text-2xs font-semibold transition-all cursor-pointer text-center ${
                                 settings.playbackSpeed === spd
                                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'

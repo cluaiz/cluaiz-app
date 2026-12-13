@@ -30,9 +30,9 @@ export const PortConfirmModal: React.FC<PortConfirmModalProps> = ({
             ]}>
             <div className="space-y-md">
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                    Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-md bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-xs">permission.json</code>.
+                    Changing the gateway port to <span className="font-bold text-[var(--text-primary)]">{pendingPort}</span> will update <code className="px-1.5 py-0.5 rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono text-xs">permission.json</code>.
                 </p>
-                <div className="text-sm text-[var(--status-warning)] leading-relaxed bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 p-md rounded-md font-medium">
+                <div className="text-sm text-[var(--status-warning)] leading-relaxed bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 p-md rounded-[var(--radius-md)] font-medium">
                     The running engine daemon will continue on port <span className="font-mono font-bold">{currentPort}</span> until you restart it (`cargo run -- serve`).
                 </div>
             </div>

@@ -127,7 +127,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                     setSection(item.id);
                     void refresh();
                 }} aria-current={activeSection === item.id ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-sm text-base transition-colors cursor-pointer ${activeSection === item.id
+                    className={`flex items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-sm text-base transition-colors cursor-pointer ${activeSection === item.id
                         ? 'bg-[var(--bg-tertiary)] font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/50 hover:text-[var(--text-primary)]'}`}>
                     <item.icon className="h-4 w-4 shrink-0" /><span className="flex-1 text-left">{item.label}</span>
                     {item.count !== undefined && <span className={`text-sm tabular-nums ${item.id === 'approvals' ? 'rounded-full bg-[var(--status-warning)]/15 px-1.5 text-[var(--status-warning)]' : 'text-[var(--text-muted)]'}`}>{item.count}</span>}

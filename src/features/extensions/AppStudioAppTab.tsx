@@ -264,7 +264,7 @@ export function AppStudioAppTab() {
                                     key={item.id}
                                     type="button"
                                     onClick={() => setSelectedId(item.id)}
-                                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${
+                                    className={`flex w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 py-1.5 text-left text-sm transition-colors ${
                                         item.id === active.id
                                             ? 'bg-[var(--bg-tertiary)] font-semibold text-[var(--text-primary)]'
                                             : 'text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
@@ -286,7 +286,7 @@ export function AppStudioAppTab() {
                     <div>
                         <div className="flex items-center gap-2.5">
                             <h2 className="text-2xl font-black tracking-tight text-[var(--text-primary)]">{active.label}</h2>
-                            <span className="rounded-md border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/10 px-sm py-0.5 font-mono text-2xs text-[var(--accent-color)]">
+                            <span className="rounded-[var(--radius-md)] border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/10 px-sm py-0.5 font-mono text-2xs text-[var(--accent-color)]">
                                 {active.pkg}
                             </span>
                         </div>
@@ -300,7 +300,7 @@ export function AppStudioAppTab() {
                 <div className="max-w-4xl space-y-5 p-xl">
                     <div className="space-y-sm">
                         <h3 className="text-base font-semibold">Import & Usage</h3>
-                        <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg font-mono text-sm leading-relaxed">
+                        <pre className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg font-mono text-sm leading-relaxed">
                             <code>{active.example}</code>
                         </pre>
                     </div>

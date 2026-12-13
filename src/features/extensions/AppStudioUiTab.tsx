@@ -75,7 +75,7 @@ const DEMOS: UiComponentDemo[] = [
         usageCode: () =>
             `const [tab, setTab] = useState('one');\n\n<Tabs\n  variant="underline"\n  items={[{ id: 'one', label: 'Overview' }, { id: 'two', label: 'Settings' }]}\n  value={tab}\n  onChange={setTab}\n/>`,
         renderPreview: ({ tab, setTab }) => (
-            <div className="w-full max-w-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md pt-sm">
+            <div className="w-full max-w-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-md pt-sm">
                 <Tabs
                     variant="underline"
                     items={[{ id: 'one', label: 'Overview' }, { id: 'two', label: 'Settings' }]}
@@ -173,11 +173,11 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                     <CardTitle className="text-base">{demo.name}</CardTitle>
                                     <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{demo.description}</p>
                                 </div>
-                                <div className="flex shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-0.5 text-sm">
+                                <div className="flex shrink-0 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-0.5 text-sm">
                                     <Button variant="bare"
                                         type="button"
                                         onClick={() => setModeById(prev => ({ ...prev, [demo.id]: 'preview' }))}
-                                        className={`cursor-pointer rounded-md px-2.5 py-xs font-medium transition-colors ${
+                                        className={`cursor-pointer rounded-[var(--radius-md)] px-2.5 py-xs font-medium transition-colors ${
                                             mode === 'preview' ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                                         }`}
                                     >
@@ -186,7 +186,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                     <Button variant="bare"
                                         type="button"
                                         onClick={() => setModeById(prev => ({ ...prev, [demo.id]: 'code' }))}
-                                        className={`cursor-pointer rounded-md px-2.5 py-xs font-medium transition-colors ${
+                                        className={`cursor-pointer rounded-[var(--radius-md)] px-2.5 py-xs font-medium transition-colors ${
                                             mode === 'code' ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                                         }`}
                                     >
@@ -198,7 +198,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                             <CardContent className="space-y-md">
                                 {mode === 'preview' ? (
                                     <div className="space-y-md">
-                                        <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-lg">
+                                        <div className="flex min-h-[120px] items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-lg">
                                             {demo.renderPreview({ variant, disabled, tab, setTab, text, setText })}
                                         </div>
                                         {(demo.hasVariant || demo.id === 'input') && (
@@ -233,7 +233,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                             <span className="font-mono">@cluaiz/ui</span>
                                             <CopySnippetButton text={fullCode} />
                                         </div>
-                                        <pre className="max-h-56 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
+                                        <pre className="max-h-56 overflow-auto rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
                                             <code>{fullCode}</code>
                                         </pre>
                                     </div>

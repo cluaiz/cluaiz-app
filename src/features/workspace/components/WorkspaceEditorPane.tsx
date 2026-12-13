@@ -421,7 +421,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                             type="button" 
                             disabled={isOpeningFolder || !!openingWorkspacePath}
                             onClick={handleOpenFolder} 
-                            className="w-full py-2.5 px-lg rounded-lg ui-btn-primary font-medium text-sm flex items-center justify-center gap-sm shadow-[var(--shadow-md)] cursor-pointer disabled:opacity-disabled"
+                            className="w-full py-2.5 px-lg rounded-[var(--radius-md)] ui-btn-primary font-medium text-sm flex items-center justify-center gap-sm shadow-[var(--shadow-md)] cursor-pointer disabled:opacity-disabled"
                         >
                             {isOpeningFolder ? (
                                 <>
@@ -438,7 +438,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <button 
                             type="button" 
                             onClick={() => setIsTerminalOpen(true)} 
-                            className="w-full mt-2.5 py-2.5 px-lg rounded-lg ui-btn-secondary font-medium text-sm flex items-center justify-center gap-sm cursor-pointer"
+                            className="w-full mt-2.5 py-2.5 px-lg rounded-[var(--radius-md)] ui-btn-secondary font-medium text-sm flex items-center justify-center gap-sm cursor-pointer"
                         >
                             <Terminal className="w-4 h-4 text-[var(--accent-color)]" />
                             <span>Open Terminal</span>
@@ -490,7 +490,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         {fileMenuOpen && (
                             <>
                                 <div className="fixed inset-0 z-40" onClick={() => setFileMenuOpen(false)} />
-                                <div className="absolute left-0 top-full mt-xs w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs z-dropdown font-mono text-sm backdrop-blur-md">
+                                <div className="absolute left-0 top-full mt-xs w-56 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown font-mono text-sm backdrop-blur-md">
                                     <button type="button" onClick={() => { setFileMenuOpen(false); const name = prompt('Enter new file name:'); if (name?.trim()) createFile(name.trim(), ''); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <FilePlus className="w-3.5 h-3.5 text-[var(--accent-color)]" /><span>New File</span>
                                     </button>

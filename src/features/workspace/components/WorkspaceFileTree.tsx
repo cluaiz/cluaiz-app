@@ -294,7 +294,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                 name: node.name
                             }));
                         }}
-                        className={`flex items-center gap-1.5 py-xs px-sm rounded-md cursor-pointer transition-colors text-sm font-mono group select-none ${
+                        className={`flex items-center gap-1.5 py-xs px-sm rounded-[var(--radius-md)] cursor-pointer transition-colors text-sm font-mono group select-none ${
                             isFolderSelected ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
                         } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
                         style={{ paddingLeft: `${depth * 12 + 8}px` }}
@@ -413,7 +413,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         name: node.name
                     }));
                 }}
-                className={`flex items-center gap-1.5 py-xs px-sm rounded-md cursor-pointer transition-colors text-sm font-mono select-none group ${
+                className={`flex items-center gap-1.5 py-xs px-sm rounded-[var(--radius-md)] cursor-pointer transition-colors text-sm font-mono select-none group ${
                     isActive ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
                 } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
                 style={{ paddingLeft: `${depth * 12 + 14}px` }}

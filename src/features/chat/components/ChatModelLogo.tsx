@@ -18,7 +18,7 @@ const title = (word: string) => word ? word[0].toUpperCase() + word.slice(1) : '
 /** First letter of the family in a rounded tile, used when no logo image exists or it fails to load */
 function Monogram({ label }: { label: string }) {
     return (
-        <span aria-hidden="true" className={`${SIZE} rounded-[4px] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-px-9 font-bold leading-none flex items-center justify-center uppercase`}>
+        <span aria-hidden="true" className={`${SIZE} rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] text-px-9 font-bold leading-none flex items-center justify-center uppercase`}>
             {label.slice(0, 1) || '?'}
         </span>
     );

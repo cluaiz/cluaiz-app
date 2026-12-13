@@ -559,7 +559,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             </div>
 
             {historyError && (
-                <div role="alert" className={`${inFlyout ? 'mx-md' : 'mx-lg'} mb-sm shrink-0 rounded-lg border border-[var(--border-color)] p-sm text-sm text-[var(--status-error)]`}>
+                <div role="alert" className={`${inFlyout ? 'mx-md' : 'mx-lg'} mb-sm shrink-0 rounded-[var(--radius-lg)] border border-[var(--border-color)] p-sm text-sm text-[var(--status-error)]`}>
                     <p>Chat history could not be read from the Engine: {historyError}</p>
                     <button type="button" className="mt-xs underline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</button>
                 </div>
@@ -592,7 +592,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     <div aria-label="Work projects" className="space-y-xs px-sm">
                         {workProjects.filter((project) => project.name.toLowerCase().includes(searchQuery.trim().toLowerCase())).map((project) => (
                             <button key={project.id} type="button"
-                                className="flex w-full cursor-pointer items-center gap-sm rounded-lg px-sm py-sm text-left text-sm hover:bg-[var(--state-hover)]"
+                                className="flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-sm py-sm text-left text-sm hover:bg-[var(--state-hover)]"
                                 onClick={() => { setProjectFilter(project.id); setSearchQuery(''); }}>
                                 <ProjectIcon name={typeof project.app?.icon === 'string' ? project.app.icon : 'Folder'} size={14} />
                                 <span className="truncate">{project.name}</span>
@@ -611,7 +611,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         : projectFilter && <button type="button" onClick={() => openInWork(projectFilter)}
                             className="min-w-0 cursor-pointer truncate hover:text-[var(--accent-color)]">{workById.get(projectFilter)?.name ?? 'Open project in Work'}</button>}
                     <button type="button" onClick={startSidebarChat}
-                        className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-xs whitespace-nowrap rounded-lg px-sm py-1.5 font-medium text-[var(--accent-color)] transition-colors hover:bg-[var(--state-hover)]">
+                        className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-xs whitespace-nowrap rounded-[var(--radius-md)] px-sm py-1.5 font-medium text-[var(--accent-color)] transition-colors hover:bg-[var(--state-hover)]">
                         <LucidePlus size={14} aria-hidden="true" />
                         New chat
                     </button>
@@ -692,7 +692,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     <button
                                         ref={plusBtnRef}
                                         onClick={startSidebarChat}
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                                        className="w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
                                     >
                                         <LucidePlus className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={2.2} />
                                     </button>

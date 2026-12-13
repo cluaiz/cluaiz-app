@@ -603,7 +603,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 <span>Smarter</span>
               </div>
               <div
-                className="relative mt-sm h-[22px] cursor-pointer touch-none rounded-[11px] outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)]"
+                className="relative mt-sm h-[22px] cursor-pointer touch-none rounded-[var(--radius-md)] outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)]"
                 role="slider"
                 tabIndex={0}
                 aria-label="Effort"
@@ -627,7 +627,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 }}
                 onKeyDown={onEffortKey}
               >
-                <span className="absolute inset-y-0 left-0 rounded-[11px] [width:var(--pb-effort-fill)] [background:color-mix(in_srgb,var(--pb-ink)_18%,transparent)] [transition:width_220ms_cubic-bezier(0.23,1,0.32,1),background-color_300ms_ease] group-data-[max]:[background:color-mix(in_srgb,var(--pb-spark)_35%,transparent)] motion-reduce:[transition:background-color_300ms_ease]" />
+                <span className="absolute inset-y-0 left-0 rounded-[var(--radius-lg)] [width:var(--pb-effort-fill)] [background:color-mix(in_srgb,var(--pb-ink)_18%,transparent)] [transition:width_220ms_cubic-bezier(0.23,1,0.32,1),background-color_300ms_ease] group-data-[max]:[background:color-mix(in_srgb,var(--pb-spark)_35%,transparent)] motion-reduce:[transition:background-color_300ms_ease]" />
                 {efforts.map((label, i) => (
                   <i
                     key={label}
@@ -635,7 +635,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                     style={{ left: stepAt(i) }}
                   />
                 ))}
-                <span className="absolute -top-[3px] -ml-[7px] h-7 w-3.5 rounded-[7px] shadow-[0_2px_6px_rgba(0,0,0,0.25)] [left:var(--pb-effort-x)] [background:var(--pb-ink)] [transition:left_220ms_cubic-bezier(0.23,1,0.32,1),background-color_300ms_ease] group-data-[max]:[background:var(--pb-spark)] motion-reduce:[transition:background-color_300ms_ease]" />
+                <span className="absolute -top-[3px] -ml-[7px] h-7 w-3.5 rounded-[var(--radius-lg)] shadow-[0_2px_6px_rgba(0,0,0,0.25)] [left:var(--pb-effort-x)] [background:var(--pb-ink)] [transition:left_220ms_cubic-bezier(0.23,1,0.32,1),background-color_300ms_ease] group-data-[max]:[background:var(--pb-spark)] motion-reduce:[transition:background-color_300ms_ease]" />
               </div>
             </>
           ) : (
@@ -720,7 +720,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 <span className="max-w-[144px] truncate">{file}</span>
                 <button
                   type="button"
-                  className="inline-grid h-[18px] w-[18px] cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent p-0 text-inherit opacity-60 outline-none [transition:opacity_120ms_ease,background-color_120ms_ease] hover:opacity-100 hover:[background:color-mix(in_srgb,var(--pb-ink)_10%,transparent)]"
+                  className="inline-grid h-[18px] w-[18px] cursor-pointer place-items-center rounded-[var(--radius-md)] border-0 bg-transparent p-0 text-inherit opacity-60 outline-none [transition:opacity_120ms_ease,background-color_120ms_ease] hover:opacity-100 hover:[background:color-mix(in_srgb,var(--pb-ink)_10%,transparent)]"
                   aria-label={`Remove ${file}`}
                   onClick={() => setAttachments(a => a.filter((_, j) => j !== i))}
                 >

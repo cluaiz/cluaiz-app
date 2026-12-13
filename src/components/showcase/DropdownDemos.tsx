@@ -7,7 +7,7 @@ import type { ShowcaseDemoState } from './state';
 /** The gallery's dropdown entries: each one is the SDK Dropdown with different props. */
 export function DropdownDemos(state: ShowcaseDemoState) {
     const { selectedId, dropdownVal, setDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange } = state;
-    const box = 'p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg';
+    const box = 'p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg';
     return <>
         {selectedId === 'customdropdown' && (
             <div className={`${box} max-w-md`}>

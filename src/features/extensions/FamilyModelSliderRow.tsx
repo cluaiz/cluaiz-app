@@ -32,7 +32,7 @@ const ScrubberDot = ({ index, total, progress }: { index: number; total: number;
 
   return (
     <motion.span
-      className="inline-block w-[1.5px] sm:w-1 h-3 sm:h-5 bg-zinc-400 dark:bg-zinc-600 rounded-[1px] sm:rounded-[2px] shrink-0 origin-center pointer-events-none"
+      className="inline-block w-[1.5px] sm:w-1 h-3 sm:h-5 bg-zinc-400 dark:bg-zinc-600 rounded-[var(--radius-lg)] sm:rounded-[var(--radius-lg)] shrink-0 origin-center pointer-events-none"
       style={{
         scale,
         opacity,
@@ -266,12 +266,12 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
             <Button variant="bare" key={place.key} type="button" onClick={() => jump(place.at)} style={{ left: `${place.at * 100}%` }}
               title={[place.key, place.open && 'Open', place.mark].filter(Boolean).join(' · ')}
               className="absolute inset-y-0 -translate-x-1/2 px-xs flex items-center cursor-pointer pointer-events-auto">
-              <span className="relative block w-[2px] h-3 sm:h-5 rounded-[1px] bg-white" style={{
+              <span className="relative block w-[2px] h-3 sm:h-5 rounded-[var(--radius-md)] bg-white" style={{
                 opacity: place.open ? 1 : 0.7,
                 boxShadow: place.open ? '0 0 8px 1px rgba(255,255,255,0.85)' : 'none',
                 transition: 'opacity 220ms ease, box-shadow 220ms ease',
               }}>
-                {place.mark && <span className="absolute -top-1 left-0 block w-[2px] h-[2px] rounded-[1px] bg-[var(--status-success)]" />}
+                {place.mark && <span className="absolute -top-1 left-0 block w-[2px] h-[2px] rounded-[var(--radius-lg)] bg-[var(--status-success)]" />}
               </span>
             </Button>
           ))}

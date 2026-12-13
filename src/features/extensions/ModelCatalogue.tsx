@@ -357,7 +357,7 @@ export function ModelCatalogue() {
               hardware={hardwareProfile} />
 
             {/* Technical Metadata Section */}
-            <div className="p-lg rounded-lg border border-[var(--border-color)]/60 bg-[var(--bg-tertiary)]/30 space-y-1.5 text-sm text-[var(--text-muted)]">
+            <div className="p-lg rounded-[var(--radius-lg)] border border-[var(--border-color)]/60 bg-[var(--bg-tertiary)]/30 space-y-1.5 text-sm text-[var(--text-muted)]">
               <p><span className="text-[var(--text-secondary)] font-semibold">Upstream Repository:</span> {selectedModel.repo}</p>
               <p><span className="text-[var(--text-secondary)] font-semibold">Model ID:</span> {selectedModel.id}</p>
               {selectedModel.note && <p><span className="text-[var(--text-secondary)] font-semibold">Notes:</span> {selectedModel.note}</p>}
@@ -445,7 +445,7 @@ export function ModelCatalogue() {
 
                   {/* Empty Search State */}
                   {sortedModels.length === 0 ? (
-                    <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-xl bg-[var(--bg-tertiary)]/20">
+                    <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)]/20">
                       <p className="text-sm font-mono text-[var(--text-muted)]">{familyModelQuery ? <>No models matched &ldquo;{familyModelQuery}&rdquo;</> : 'No models match the selected filters.'}</p>
                       <Button variant="bare"
                         type="button"
@@ -527,7 +527,7 @@ export function ModelCatalogue() {
         )}
 
         {!catalogue.busy && catalogue.reply && !filtered.length && (
-          <p className="text-base text-[var(--text-secondary)] p-xl text-center border border-dashed border-[var(--border-color)] rounded-xl">
+          <p className="text-base text-[var(--text-secondary)] p-xl text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)]">
             No models match the selected filters.
           </p>
         )}

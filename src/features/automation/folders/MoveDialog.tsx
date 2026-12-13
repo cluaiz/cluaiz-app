@@ -23,7 +23,7 @@ export function MoveDialog({ count, folders, start, busy, onMove, onClose }: {
             <Input autoFocus value={folder} onChange={event => setFolder(event.target.value)} placeholder="Folder name, or Parent/Child for a subfolder" aria-label="Folder" />
             {matches.length > 0 && <ul className="max-h-48 space-y-0.5 overflow-y-auto">
                 {matches.map(item => <li key={item}><button type="button" onClick={() => setFolder(item)}
-                    className={`flex w-full items-center gap-sm rounded-lg px-sm py-1.5 text-left text-base cursor-pointer ${item === clean ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/50'}`}>
+                    className={`flex w-full items-center gap-sm rounded-[var(--radius-md)] px-sm py-1.5 text-left text-base cursor-pointer ${item === clean ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/50'}`}>
                     <Folder className="h-4 w-4 shrink-0" />{item}</button></li>)}
             </ul>}
             <p className="text-sm text-[var(--text-muted)]">The folder is saved inside each workflow's file, so it stays with the file. Leave empty for no folder.</p>

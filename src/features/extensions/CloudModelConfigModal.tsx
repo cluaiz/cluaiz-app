@@ -67,14 +67,14 @@ export const CloudModelConfigModal: React.FC<CloudModelConfigModalProps> = ({
       <div className="space-y-lg">
         {/* Status notification */}
         {isConfigured && !savedSuccess && (
-          <div className="flex items-center gap-sm p-2.5 rounded-lg bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)] text-sm">
+          <div className="flex items-center gap-sm p-2.5 rounded-[var(--radius-lg)] bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)] text-sm">
             <ShieldCheck size={15} className="shrink-0" />
             <span>API Key configured & stored securely in local browser vault.</span>
           </div>
         )}
 
         {savedSuccess && (
-          <div className="flex items-center gap-sm p-2.5 rounded-lg bg-[var(--status-success)]/15 border border-[var(--status-success)]/30 text-[var(--status-success)] text-sm font-semibold animate-pulse">
+          <div className="flex items-center gap-sm p-2.5 rounded-[var(--radius-lg)] bg-[var(--status-success)]/15 border border-[var(--status-success)]/30 text-[var(--status-success)] text-sm font-semibold animate-pulse">
             <Check size={15} className="shrink-0" />
             <span>Settings saved successfully!</span>
           </div>

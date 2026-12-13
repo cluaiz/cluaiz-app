@@ -114,7 +114,7 @@ export function LabelModal({
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: idx * 0.015 }}
                                     className={cn(
-                                        "group relative flex items-center w-full rounded-lg p-2.5 transition-all overflow-hidden cursor-pointer border",
+                                        "group relative flex items-center w-full rounded-[var(--radius-md)] p-2.5 transition-all overflow-hidden cursor-pointer border",
                                         isActive 
                                             ? "bg-[var(--bg-tertiary)] border-[var(--accent-color)] shadow-[var(--shadow-sm)]"
                                             : "bg-[var(--bg-tertiary)]/50 hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
@@ -142,7 +142,7 @@ export function LabelModal({
                                                     e.stopPropagation();
                                                     onDelete(tag);
                                                 }}
-                                                className="opacity-0 group-hover:opacity-100 transition-opacity p-xs text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 rounded-md cursor-pointer"
+                                                className="opacity-0 group-hover:opacity-100 transition-opacity p-xs text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 rounded-[var(--radius-md)] cursor-pointer"
                                                 title="Delete from pool"
                                             >
                                                 <X size={12} />
@@ -178,13 +178,13 @@ export function LabelModal({
                             setView('ADD');
                         }}
                         className={cn(
-                            "w-full py-2.5 rounded-lg border border-[var(--border-color)] font-semibold text-sm transition-all flex items-center justify-center gap-sm group mt-sm cursor-pointer",
+                            "w-full py-2.5 rounded-[var(--radius-md)] border border-[var(--border-color)] font-semibold text-sm transition-all flex items-center justify-center gap-sm group mt-sm cursor-pointer",
                             uniqueTags.length >= 30 
                                 ? "bg-[var(--bg-tertiary)]/30 text-[var(--text-muted)] cursor-not-allowed opacity-50" 
                                 : "bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--bg-primary)]"
                         )}
                     >
-                        <div className="w-5 h-5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                        <div className="w-5 h-5 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
                             {uniqueTags.length >= 30 ? <X size={12} /> : <Plus size={12} strokeWidth={2.5} />}
                         </div>
                         <span>{uniqueTags.length >= 30 ? "Pool Full (30/30)" : "Add New Ribbon"}</span>
@@ -233,10 +233,10 @@ export function LabelModal({
                     </div>
 
                     {/* Live preview of the ribbon as it will look on a chat */}
-                    <div className="flex items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm">
+                    <div className="flex items-center gap-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm">
                         <span className="text-xs text-[var(--text-muted)]">Preview</span>
                         <span
-                            className="ml-auto max-w-[180px] truncate rounded-md px-sm py-0.5 text-xs font-bold uppercase tracking-wide"
+                            className="ml-auto max-w-[180px] truncate rounded-[var(--radius-md)] px-sm py-0.5 text-xs font-bold uppercase tracking-wide"
                             style={{ background: selectedColor.bg, color: selectedColor.text }}
                         >
                             {tagName.trim() || selectedColor.label}

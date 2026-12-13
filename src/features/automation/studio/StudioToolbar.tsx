@@ -36,7 +36,7 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
     return <div className="@container shrink-0 flex items-center gap-1.5 px-sm py-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
         <IconButton title="All flows" onClick={onBack}><ArrowLeft className={icon} /></IconButton>
         <button type="button" onClick={onFlowSettings} title="Flow settings"
-            className="flex items-center gap-sm min-w-0 shrink rounded-md px-1.5 py-xs hover:bg-[var(--state-hover)] cursor-pointer">
+            className="flex items-center gap-sm min-w-0 shrink rounded-[var(--radius-md)] px-1.5 py-xs hover:bg-[var(--state-hover)] cursor-pointer">
             <Workflow className="w-4 h-4 text-[var(--accent-color)] shrink-0" />
             <span className="text-base font-semibold text-[var(--text-primary)] truncate">{name}</span>
             {doc.dirty && <span title="Not saved" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />}
@@ -49,7 +49,7 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
                 {doc.checking ? <Loader2 className="w-3 h-3 animate-spin" /> : problems.length ? <TriangleAlert className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3 text-[var(--status-success)]" />}
                 {doc.checking ? 'Checking' : problems.length ? `${problems.length} problem${problems.length === 1 ? '' : 's'}` : 'Valid'}
             </button>
-            {listOpen && problems.length > 0 && <ul className="absolute left-0 top-full mt-xs z-30 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] p-xs">
+            {listOpen && problems.length > 0 && <ul className="absolute left-0 top-full mt-xs z-30 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-y-auto custom-scrollbar rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] p-xs">
                 {problems.map((problem, index) => <li key={index}>
                     <button type="button" onClick={() => { setListOpen(false); onProblem(problem); }}
                         className="w-full text-left rounded-sm px-sm py-1.5 hover:bg-[var(--state-hover)] cursor-pointer">

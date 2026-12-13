@@ -8,7 +8,7 @@ import { catalogueImage, cleanModelDescription } from './catalogueView';
 import { ArrowUpDown, ArrowUpRight, Box, Check, Search, X } from '../../../packages/sdk/src/icons/animated/named';
 
 export function LogoBox({ large = false, children }: { large?: boolean; children: ReactNode }) {
-  return <div className={`shrink-0 flex items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] ${large ? 'w-14 h-14' : 'w-10 h-10'}`}>
+  return <div className={`shrink-0 flex items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-tertiary)] ${large ? 'w-14 h-14' : 'w-10 h-10'}`}>
     {children}
   </div>;
 }
@@ -84,7 +84,7 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
       </Button>
       {open && <>
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-        <div className="absolute right-0 top-full mt-1.5 w-44 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] z-40 py-xs font-mono text-sm overflow-hidden animate-in fade-in zoom-in-95 duration-fast">
+        <div className="absolute right-0 top-full mt-1.5 w-44 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] z-40 py-xs font-mono text-sm overflow-hidden animate-in fade-in zoom-in-95 duration-fast">
           {(Object.keys(sorts) as Sort[]).map(option => <Button variant="bare" key={option} type="button" onClick={() => { onSort(option); setOpen(false); }}
             className={`w-full text-left px-md py-sm flex items-center justify-between hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors ${
               sort === option ? 'text-[var(--accent-color)] font-bold bg-[var(--bg-tertiary)]/50' : 'text-[var(--text-secondary)]'}`}>
@@ -100,7 +100,7 @@ export function CatalogueToolbar<Sort extends string>({ query, onQuery, placehol
 /** Quiet chips for a list in a details row (functions, keys, tasks) */
 export function DetailChips({ values, mono = false }: { values: string[]; mono?: boolean }) {
   return <div className="flex flex-wrap gap-1.5">
-    {values.map(value => <span key={value} className={`rounded-md border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-sm py-0.5 text-xs text-[var(--text-secondary)] ${mono ? 'font-mono' : ''}`}>{value}</span>)}
+    {values.map(value => <span key={value} className={`rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)] px-sm py-0.5 text-xs text-[var(--text-secondary)] ${mono ? 'font-mono' : ''}`}>{value}</span>)}
   </div>;
 }
 
@@ -137,7 +137,7 @@ export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker
   );
 
   return <Card className="h-full min-w-0 overflow-hidden" style={{ padding: 0 }}>
-    <Button variant="bare" type="button" aria-label={`View ${title}`} onClick={onOpen} className="w-full h-full text-left p-lg flex flex-col gap-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] rounded-lg hover:bg-[var(--state-hover)] transition-colors cursor-pointer">
+    <Button variant="bare" type="button" aria-label={`View ${title}`} onClick={onOpen} className="w-full h-full text-left p-lg flex flex-col gap-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer">
       <div className="flex items-center gap-md">
         <CatalogueLogo source={source} base={imageBase} name={title} icon={icon} />
         <div className="min-w-0 flex-1">

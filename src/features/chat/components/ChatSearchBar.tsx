@@ -82,7 +82,7 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
     return <div className="relative flex min-w-0 items-center gap-xs">
         <style>{`::highlight(${HIGHLIGHT}){background-color:color-mix(in srgb, var(--accent-color) 40%, transparent);color:inherit}${hide}`}</style>
         {/* The sidebar's "Search chats" field, with the filter button inside it */}
-        <div className="relative flex w-48 items-center gap-sm rounded-lg bg-[var(--bg-primary)] px-md py-1.5 themed-border transition-all duration-normal focus-within:border-[var(--accent-color)] @lg/chat:w-72"
+        <div className="relative flex w-48 items-center gap-sm rounded-[var(--radius-lg)] bg-[var(--bg-primary)] px-md py-1.5 themed-border transition-all duration-normal focus-within:border-[var(--accent-color)] @lg/chat:w-72"
             style={{ borderStyle: 'var(--border-style)' }}>
             <Icons.Search className="w-4 h-4 shrink-0 text-[var(--text-muted)]" size={16} />
             <Input variant="bare" wrapperClassName="min-w-0" autoFocus type="text" value={words} onChange={event => setWords(event.target.value)} placeholder="Search this chat..."
@@ -113,7 +113,7 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
                 <div className="flex flex-wrap gap-xs px-sm pb-xs">
                     {allReactions.map(reaction => <Button variant="bare" key={reaction} type="button" aria-pressed={reactions.has(reaction)}
                         onClick={() => setReactions(toggle(reactions, reaction))}
-                        className={`rounded-md border px-1.5 py-0.5 text-base cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)] bg-[var(--state-selected)]' : 'border-transparent hover:bg-[var(--state-hover)]'}`}>{reaction}</Button>)}
+                        className={`rounded-[var(--radius-md)] border px-1.5 py-0.5 text-base cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)] bg-[var(--state-selected)]' : 'border-transparent hover:bg-[var(--state-hover)]'}`}>{reaction}</Button>)}
                 </div>
             </>}
         </Dropdown>

@@ -87,7 +87,7 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
                 </div>
 
                 {allowCode && <div className="flex items-center gap-1.5">
-                    <div className="flex items-center bg-[var(--bg-tertiary)] p-0.5 rounded-lg border border-[var(--border-color)]">
+                    <div className="flex items-center bg-[var(--bg-tertiary)] p-0.5 rounded-[var(--radius-lg)] border border-[var(--border-color)]">
                         <button
                             type="button"
                             onClick={() => setViewMode('preview')}
@@ -139,13 +139,13 @@ export const MarkdownPreview: React.FC<MarkdownPreviewProps> = ({
             {/* Floating Selection "Ask AI" Popover */}
             {floatingAction && (
                 <div
-                    className="ask-ai-floating-popover fixed z-overlay -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs flex items-center gap-xs backdrop-blur-md"
+                    className="ask-ai-floating-popover fixed z-overlay -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex items-center gap-xs backdrop-blur-md"
                     style={{ left: floatingAction.x, top: floatingAction.y }}
                 >
                     <button
                         type="button"
                         onClick={handleAskAi}
-                        className="flex items-center gap-1.5 px-2.5 py-xs text-sm font-semibold rounded-md bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all cursor-pointer shadow-xs"
+                        className="flex items-center gap-1.5 px-2.5 py-xs text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all cursor-pointer shadow-xs"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Ask AI</span>

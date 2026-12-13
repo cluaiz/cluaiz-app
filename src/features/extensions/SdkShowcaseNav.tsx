@@ -27,7 +27,7 @@ export function SdkShowcaseNav({ onNavigate }: { onNavigate?: () => void }) {
             <p className="px-md pt-sm pb-xs text-sm text-[var(--text-muted)]">{section.title}</p>
             {section.items.map(item => <button key={item.id} type="button"
                 aria-current={activeId === item.id ? 'page' : undefined}
-                className="flex w-full cursor-pointer items-center gap-sm rounded-lg px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
+                className="flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
                 onClick={() => { setToolkitParams({ component: item.id }); onNavigate?.(); }}>
                 <span className="min-w-0 truncate">{item.label}</span>
             </button>)}

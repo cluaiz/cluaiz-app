@@ -114,9 +114,9 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
         </div>;
     };
 
-    return <aside className="absolute right-3 top-3 bottom-3 z-20 w-[340px] max-sm:left-3 max-sm:w-auto flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-[var(--shadow-overlay)] overflow-hidden">
+    return <aside className="absolute right-3 top-3 bottom-3 z-20 w-[340px] max-sm:left-3 max-sm:w-auto flex flex-col rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-md shadow-[var(--shadow-overlay)] overflow-hidden">
         <div className="flex items-start gap-md p-md border-b border-[var(--border-color)]">
-            <div className="w-8 h-8 shrink-0 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center">
                 <Icon className={`w-4 h-4 ${view?.tint ?? 'text-[var(--text-secondary)]'}`} />
             </div>
             <div className="min-w-0 flex-1">

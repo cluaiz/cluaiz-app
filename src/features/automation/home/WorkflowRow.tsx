@@ -31,7 +31,7 @@ export const isAgent = (flow: FlowSummary) => Boolean(flow.triggers?.some(item =
 function FlowIcon({ flow }: { flow: FlowSummary }) {
     const kind = flow.triggers?.[0]?.kind;
     const Icon = isAgent(flow) ? Bot : (kind && TRIGGER_KINDS[kind]?.icon) || Workflow;
-    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>;
+    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>;
 }
 
 /** One workflow: select box, what it is and where it is filed, what starts it, its last run, runs today, controls */
@@ -67,7 +67,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
             {starts.map(kind => {
                 const view = TRIGGER_KINDS[kind];
                 const Icon = kind === 'tool' ? Bot : view?.icon;
-                return <span key={kind} className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-color)] px-sm py-0.5 text-sm text-[var(--text-secondary)]">
+                return <span key={kind} className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] px-sm py-0.5 text-sm text-[var(--text-secondary)]">
                     {Icon && <Icon className="h-3.5 w-3.5" />}{kind === 'tool' ? 'Agent in chat' : view?.label ?? kind}
                 </span>;
             })}

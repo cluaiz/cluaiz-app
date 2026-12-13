@@ -23,7 +23,7 @@ export function RecentWorkspaces({ workspaces, openingPath, onOpen }: RecentWork
                             <div
                                 key={rw.path}
                                 onClick={() => onOpen(rw.id, rw.path)}
-                                className={`group p-2.5 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)]/60 hover:border-[var(--border-color)] cursor-pointer transition-all flex items-center justify-between ${
+                                className={`group p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)]/60 hover:border-[var(--border-color)] cursor-pointer transition-all flex items-center justify-between ${
                                     isThisOpening ? 'opacity-80 border-[var(--accent-color)]/60 bg-[var(--accent-color)]/5' : ''
                                 }`}
                             >
@@ -51,7 +51,7 @@ export function RecentWorkspaces({ workspaces, openingPath, onOpen }: RecentWork
                     })}
                 </div>
             ) : (
-                <div className="p-3.5 rounded-lg border border-dashed border-[var(--border-color)]/60 text-[var(--text-muted)] text-xs text-center font-mono">
+                <div className="p-3.5 rounded-[var(--radius-lg)] border border-dashed border-[var(--border-color)]/60 text-[var(--text-muted)] text-xs text-center font-mono">
                     No recent workspaces. Click Open Folder to start.
                 </div>
             )}

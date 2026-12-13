@@ -119,7 +119,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
               {tab === 'search' && (
                 <div className="space-y-md" data-testid="conv-tab-search">
                   <form
-                    className="space-y-sm rounded-lg border border-[var(--border-color)] p-md"
+                    className="space-y-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md"
                     onSubmit={event => {
                       event.preventDefault();
                       if (!query.trim()) return;
@@ -180,7 +180,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
 
 
                   {conv.activeItem && (
-                    <div className="space-y-sm rounded-lg border border-[var(--accent-color)]/50 bg-[var(--bg-secondary)] p-md" data-testid="conv-active-item">
+                    <div className="space-y-sm rounded-[var(--radius-lg)] border border-[var(--accent-color)]/50 bg-[var(--bg-secondary)] p-md" data-testid="conv-active-item">
                       <div className="flex items-center justify-between gap-sm">
                         <div className="flex items-center gap-1.5">
                           <Badge variant="secondary">{conv.activeItem.ref}</Badge>
@@ -202,7 +202,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                   {conv.searchResult ? (
                     <div className="space-y-sm" data-testid="conv-search-results">
                       {conv.searchResult.scope !== 'chat' ? (
-                        <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md">
+                        <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md">
                           <p className="mb-xs text-sm font-semibold">
                             Cross-chat recall ({conv.searchResult.scope})
                           </p>
@@ -220,7 +220,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                             <li
                               key={hit.ref}
                               data-testid={`conv-search-hit-${hit.ref}`}
-                              className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-1.5"
+                              className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-1.5"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-sm">
                                 <div className="flex flex-wrap items-center gap-1.5">
@@ -312,7 +312,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         ) : (
                           <ul className="space-y-sm">
                             {conv.index.tasks.map(task => (
-                              <li key={task.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
+                              <li key={task.id} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <Badge variant="secondary">{task.stage}</Badge>
                                   <Badge variant="outline">m:{task.from_pos}–m:{task.to_pos}</Badge>
@@ -339,7 +339,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                         ) : (
                           <ul className="space-y-sm">
                             {conv.index.episodes.map(ep => (
-                              <li key={ep.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
+                              <li key={ep.id} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <Badge variant="secondary">{ep.id}</Badge>
                                   <Badge variant="outline">m:{ep.first_pos}–m:{ep.last_pos} ({ep.messages} msgs)</Badge>
@@ -436,7 +436,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
 
               {tab === 'grants' && (
                 <div className="space-y-lg" data-testid="conv-tab-grants">
-                  <div className="space-y-sm rounded-lg border border-[var(--border-color)] p-md">
+                  <div className="space-y-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
                     <div className="flex items-center justify-between gap-sm">
                       <h4 className="flex items-center gap-1.5 text-sm font-semibold">
                         <ShieldAlert size={14} /> Remembered Tool Approvals ({conv.grants.length})
@@ -500,7 +500,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                     )}
                   </div>
 
-                  <div className="space-y-sm rounded-lg border border-[var(--border-color)] p-md">
+                  <div className="space-y-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
                     <div className="flex items-center justify-between gap-sm">
                       <h4 className="flex items-center gap-1.5 text-sm font-semibold">
                         <Download size={14} /> Export Engine Conversation Log

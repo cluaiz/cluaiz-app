@@ -37,7 +37,7 @@ export function AppStudio() {
                         <CardHeader><CardTitle>Build an extension</CardTitle></CardHeader>
                         <CardContent className="space-y-md text-base text-[var(--text-secondary)]">
                             <p>Create a project with the Cluaiz extension devkit. Run these commands from the generated project, then choose the resulting package below.</p>
-                            <pre className="overflow-x-auto rounded-lg bg-[var(--bg-tertiary)] p-md font-mono"><code>{'npm install\nnpm run check\nnpm run build\nnpm run pack'}</code></pre>
+                            <pre className="overflow-x-auto rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] p-md font-mono"><code>{'npm install\nnpm run check\nnpm run build\nnpm run pack'}</code></pre>
                         </CardContent>
                     </Card>
                     <ExtensionPackageImport />

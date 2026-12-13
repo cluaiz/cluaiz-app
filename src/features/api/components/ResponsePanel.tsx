@@ -56,7 +56,7 @@ export const ResponsePanel: React.FC = () => {
                         <span>Response Output</span>
                     </div>
 
-                    <div className="flex items-center gap-xs ml-sm bg-[var(--bg-primary)] p-0.5 rounded-md border border-[var(--border-color)]">
+                    <div className="flex items-center gap-xs ml-sm bg-[var(--bg-primary)] p-0.5 rounded-[var(--radius-md)] border border-[var(--border-color)]">
                         <button
                             type="button"
                             onClick={() => setActiveResTab('json')}

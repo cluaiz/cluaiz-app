@@ -102,7 +102,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 }}
                 className={cn(
                     "flex flex-col select-none",
-                    showPicker ? "bg-transparent shadow-none border-none animate-fade" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] px-xs py-xs w-64"
+                    showPicker ? "bg-transparent shadow-none border-none animate-fade" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] px-xs py-xs w-64"
                 )}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -173,7 +173,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                                                 onClose();
                                             }}
                                             className={cn(
-                                                "w-full flex items-center gap-md px-md py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:rounded-lg hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer",
+                                                "w-full flex items-center gap-md px-md py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:rounded-[var(--radius-md)] hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer",
                                                 act.color
                                             )}
                                         >
@@ -192,7 +192,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
-                        className="shadow-[var(--shadow-overlay)] rounded-lg overflow-hidden"
+                        className="shadow-[var(--shadow-overlay)] rounded-[var(--radius-lg)] overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <EmojiPicker

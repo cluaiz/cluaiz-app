@@ -38,7 +38,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                 <p className="text-sm text-[var(--text-secondary)]">Facts and preferences stored by the Engine. Confirmation and pinning are separate; pinning alone does not approve a proposed note.</p>
                 {memory.workspace && <p className="break-all text-sm text-[var(--text-muted)]">Engine workspace: {memory.workspace}</p>}
                                         {memory.message && <p role="status" className="text-sm text-[var(--accent-color)]">{memory.message}</p>}
-                <form className="space-y-sm rounded-lg border border-[var(--border-color)] p-md" onSubmit={async event => {
+                <form className="space-y-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md" onSubmit={async event => {
                     event.preventDefault();
                     if (writable && bytes > 0 && bytes <= NOTE_TEXT_MAX_BYTES && await memory.create({ text: draft, scope })) setDraft('');
                 }}>
@@ -66,7 +66,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                 <ul className="space-y-md" aria-label="AI memory notes">
                     {notes.map(item => {
                         const current = isCurrentNote(item);
-                        return <li key={item.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md" data-note-id={item.id}>
+                        return <li key={item.id} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md" data-note-id={item.id}>
                             <div className="mb-sm flex flex-wrap items-center gap-1.5"><Badge variant="outline">{item.status === 'invalidated' ? 'Inactive' : item.status}</Badge><Badge variant="secondary">{item.scope}</Badge>{item.pinned && <Badge variant="outline"><Pin size={11} /> Pinned</Badge>}</div>
                             <p className="whitespace-pre-wrap break-words">{item.text}</p>
                             <p className="mt-sm text-xs text-[var(--text-muted)]">By {item.by} · {new Date(item.updated_at).toLocaleString()}</p>

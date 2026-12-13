@@ -121,7 +121,7 @@ export function ModelLoadCard({ modelLoad }: ModelLoadCardProps) {
                 <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
             </Button>
             {open && (
-                <div className="mt-xs space-y-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 px-md py-2.5">
+                <div className="mt-xs space-y-2.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 px-md py-2.5">
                     {(model || modelFacts || contextFacts) && (
                         <section aria-label="Model and context" className="space-y-0.5">
                             {model && <p className="break-all font-semibold text-[var(--text-primary)]">{model}</p>}

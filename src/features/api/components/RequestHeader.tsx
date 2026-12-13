@@ -192,7 +192,7 @@ export const RequestHeader: React.FC = () => {
             <div className="flex items-center gap-sm flex-wrap">
                 {/* Fixed HTTP Method Badge (Matches Sidebar Style) */}
                 <span
-                    className={`h-8 px-md flex items-center justify-center text-sm font-mono font-bold uppercase rounded-lg border select-none ${getMethodBadgeStyle(
+                    className={`h-8 px-md flex items-center justify-center text-sm font-mono font-bold uppercase rounded-[var(--radius-lg)] border select-none ${getMethodBadgeStyle(
                         reqMethod
                     )}`}
                     title={`Endpoint HTTP Method: ${reqMethod}`}
@@ -224,7 +224,7 @@ export const RequestHeader: React.FC = () => {
                 <button
                     type="button"
                     onClick={resetPayload}
-                    className="ml-auto h-8 px-md flex items-center gap-1.5 text-sm font-medium rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                    className="ml-auto h-8 px-md flex items-center gap-1.5 text-sm font-medium rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                     title="Restore default payload schema"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export const RequestHeader: React.FC = () => {
                     type="button"
                     onClick={handleSend}
                     disabled={isExecuting || !activeEndpoint}
-                    className="h-9 px-5 flex items-center gap-sm text-sm font-semibold rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
+                    className="h-9 px-5 flex items-center gap-sm text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
                 >
                     {isExecuting ? (
                         <>

@@ -74,7 +74,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
             <div className="space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">When a chat calls it</span>
                 <Dropdown options={CONFIRM} value={confirm} onChange={value => setConfirm(value as AgentDraft['confirm'])} />
             </div>
-            {asks && <p className="rounded-lg border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-md py-sm text-sm text-[var(--text-secondary)]">{asks} Press Confirm to allow it and create the agent.</p>}
+            {asks && <p className="rounded-[var(--radius-lg)] border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-md py-sm text-sm text-[var(--text-secondary)]">{asks} Press Confirm to allow it and create the agent.</p>}
             {problem && <p role="alert" className="text-sm text-[var(--status-error)]">{problem}</p>}
         </div>
     </Dialog>;

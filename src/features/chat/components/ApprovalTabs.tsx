@@ -43,7 +43,7 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
     const oneLine = args.replace(/\s+/g, ' ');
 
     // Two rows instead of one crowded line (owner, 2026-11-29): what wants to run, then the answer buttons.
-    const button = 'h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-disabled disabled:cursor-default';
+    const button = 'h-7 px-2.5 rounded-[var(--radius-md)] flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-disabled disabled:cursor-default';
     return (
         <ComposerAttachment
             onClick={() => setShowDetails(open => !open)}
@@ -53,7 +53,7 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
                     {(showDetails || showReason || error) && (
                         <div className="space-y-1.5">
                             {showDetails && (
-                                <pre className="p-sm bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg font-mono text-2xs text-[var(--text-primary)] overflow-x-auto max-h-40 select-text">
+                                <pre className="p-sm bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] font-mono text-2xs text-[var(--text-primary)] overflow-x-auto max-h-40 select-text">
                                     {args}
                                 </pre>
                             )}

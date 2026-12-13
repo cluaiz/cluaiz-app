@@ -139,7 +139,7 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                         key={sec.id}
                         type="button"
                         onClick={() => { setActiveId(sec.id); setCopied(false); }}
-                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-md py-sm text-left text-sm font-medium transition-colors ${
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-md py-sm text-left text-sm font-medium transition-colors ${
                             sec.id === active.id
                                 ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
@@ -166,16 +166,16 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                     </CardHeader>
                     <CardContent className="space-y-lg">
                         {active.id === 'architecture' && (
-                            <div className="grid gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-center text-sm sm:grid-cols-3">
-                                <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
+                            <div className="grid gap-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-center text-sm sm:grid-cols-3">
+                                <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
                                     <strong className="block text-[var(--text-primary)]">1. Your Frontend</strong>
                                     <span className="text-[var(--text-muted)]">@cluaiz/ui + React</span>
                                 </div>
-                                <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
+                                <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
                                     <strong className="block text-[var(--text-primary)]">2. Guest Bridge</strong>
                                     <span className="text-[var(--text-muted)]">@cluaiz/sdk (CEP)</span>
                                 </div>
-                                <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
+                                <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
                                     <strong className="block text-[var(--text-primary)]">3. Cluaiz Engine</strong>
                                     <span className="text-[var(--text-muted)]">Models · Tools · Storage</span>
                                 </div>
@@ -198,7 +198,7 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                                     {copied ? <><Icons.Check className="mr-xs h-3.5 w-3.5" />Copied</> : <><Icons.Copy className="mr-xs h-3.5 w-3.5" />Copy</>}
                                 </Button>
                             </div>
-                            <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
+                            <pre className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)] p-md font-mono text-sm leading-relaxed">
                                 <code>{active.code}</code>
                             </pre>
                         </div>

@@ -73,7 +73,7 @@ export function usePanelStyle() {
     const shadowClass = shadow === 'inside' ? INSIDE_SHADOW : shadow === 'outside' ? 'shadow-[var(--panel-shadow)]' : '';
     // Bordered uses its own line, not --border-color, so "Borders: None" cannot make the panel edge vanish
     const card = style === 'bordered'
-        ? 'rounded-xl border border-[color-mix(in_srgb,var(--text-primary)_16%,transparent)]'
+        ? 'rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--text-primary)_16%,transparent)]'
         : `rounded-[var(--radius-lg)] ${shadowClass}`;
     return {
         style,

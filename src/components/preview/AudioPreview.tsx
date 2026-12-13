@@ -226,7 +226,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                     type="button"
                     onClick={togglePlay}
                     disabled={hasError}
-                    className="p-md rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-[var(--shadow-md)] transition-all active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed cursor-pointer"
+                    className="p-md rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-[var(--shadow-md)] transition-all active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed cursor-pointer"
                 >
                     {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
                 </button>
@@ -255,7 +255,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                 <button
                     type="button"
                     onClick={toggleLoop}
-                    className={`p-sm rounded-lg transition-colors cursor-pointer ${isLooping ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+                    className={`p-sm rounded-[var(--radius-md)] transition-colors cursor-pointer ${isLooping ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
                     title={isLooping ? 'Loop Enabled' : 'Loop Disabled'}
                 >
                     <Repeat className="w-4 h-4" />

@@ -46,7 +46,7 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
         <Dropdown open={isModelOpen} onOpenChange={open => (open ? onToggleOpen() : onClose())} side={modelSlot ? 'bottom' : 'top'} align="start"
             panelClassName="w-72 max-w-[calc(100cqw-1rem)] max-h-[min(30rem,70vh)]" trigger={<Button variant="bare"
             type="button"
-            className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-lg transition-colors text-xs @lg/chat:text-sm font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+            className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-[var(--radius-md)] transition-colors text-xs @lg/chat:text-sm font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
             title={currentModel.fullName}
         >
             {currentModel.isCloud

@@ -143,7 +143,7 @@ export function ModelPackagePanel(props: Props) {
 
   return <section className="space-y-md border-t border-[var(--border-color)] pt-5" aria-label="Selected model package">
     {/* One bar: which package, its format and size, and what to do with it (none without a package or an install) */}
-    {(variant || installed) && <div className="flex flex-col gap-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm sm:flex-row sm:items-center sm:gap-md sm:pl-md">
+    {(variant || installed) && <div className="flex flex-col gap-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm sm:flex-row sm:items-center sm:gap-md sm:pl-md">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-sm">
         {packages.length > 1 ? <div className="w-full sm:w-44">
           <Dropdown className="w-full [&_button]:min-w-0" value={variant?.id} onChange={choose}
@@ -175,7 +175,7 @@ export function ModelPackagePanel(props: Props) {
       </span>)}
     </div>}
 
-    {command && <div className="flex items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 py-1.5 pl-md pr-1.5">
+    {command && <div className="flex items-center gap-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 py-1.5 pl-md pr-1.5">
       <Terminal size={13} className="shrink-0 text-[var(--text-muted)]" />
       <code className="min-w-0 flex-1 break-all font-mono text-sm text-[var(--text-primary)] sm:truncate" title={command}>{command}</code>
       <Button variant="ghost" size="sm" onClick={() => void copy()} aria-label="Copy the run command">

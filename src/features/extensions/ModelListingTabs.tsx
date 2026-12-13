@@ -10,7 +10,7 @@ export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.C
     <Button variant="bare"
       type="button"
       onClick={onClick}
-      className={`flex-1 py-1.5 px-sm rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+      className={`flex-1 py-1.5 px-sm rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
         active
           ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] shadow-2xs'
           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]/50 border border-transparent'

@@ -79,7 +79,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                 <Button size="sm" onClick={onNew}><Plus className="mr-xs h-4 w-4" /> New workflow</Button>
             </div>
 
-            {selected.length > 0 && <div className="flex flex-wrap items-center gap-sm rounded-lg border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 px-md py-sm text-base">
+            {selected.length > 0 && <div className="flex flex-wrap items-center gap-sm rounded-[var(--radius-md)] border border-[var(--accent-color)]/40 bg-[var(--accent-color)]/5 px-md py-sm text-base">
                 <span className="font-medium text-[var(--text-primary)]">{selected.length} selected</span>
                 <span className="mx-xs h-4 w-px bg-[var(--border-color)]" />
                 <Button size="sm" variant="ghost" onClick={() => actions.onMove(selected)}><FolderInput className="mr-xs h-4 w-4" /> Move to folder</Button>
@@ -89,7 +89,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                 <Button size="icon" variant="ghost" className="ml-auto" aria-label="Clear selection" onClick={() => setPicked(new Set())}><X className="h-4 w-4" /></Button>
             </div>}
 
-            <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+            <section className="rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)]">
                 <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-lg py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
                     <Checkbox checked={allShownPicked} aria-label="Select all shown"
                         onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())} />

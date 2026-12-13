@@ -40,7 +40,7 @@ function PlanAndToolsSummary({
   return (
     <div className="space-y-md" data-testid={testIdPrefix}>
       {plan && (
-        <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-sm text-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-sm text-sm">
           <div className="flex flex-wrap items-center justify-between gap-sm">
             <span className="font-semibold">Context Plan</span>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -90,7 +90,7 @@ function PlanAndToolsSummary({
       )}
 
       {tools && (
-        <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-sm text-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-sm text-sm">
           <div className="flex flex-wrap items-center justify-between gap-sm">
             <span className="font-semibold">Tool & Token Accounting</span>
             <div className="flex flex-wrap gap-1.5">
@@ -129,7 +129,7 @@ function PlanAndToolsSummary({
       )}
 
       {timing && Object.keys(timing).length > 0 && (
-        <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-1.5 text-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-1.5 text-sm">
           <span className="font-semibold">Preflight Timing (ms)</span>
           <div className="flex flex-wrap gap-sm text-xs text-[var(--text-secondary)]">
             {Object.entries(timing).map(([stage, ms]) => (
@@ -262,7 +262,7 @@ export function ContextDetailsPanel({
                   Open a saved chat session to run a dry-run context preview against its history.
                 </p>
               ) : (
-                <div className="space-y-md rounded-lg border border-[var(--border-color)] p-md">
+                <div className="space-y-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
                   <label className="block text-sm font-semibold" htmlFor={titleId + '-preview-input'}>
                     Optional next user message for preview ({messages.length} existing messages in chat)
                   </label>
@@ -309,7 +309,7 @@ export function ContextDetailsPanel({
                 <p className="text-sm text-[var(--text-secondary)]">Background indexer status is unavailable.</p>
               ) : (
                 <div className="space-y-md">
-                  <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-sm text-sm">
+                  <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md space-y-sm text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-sm">
                       <span className="flex items-center gap-1.5 font-semibold">
                         <Activity size={14} /> Indexer Policy: <code>{ctx.jobs.indexer}</code>

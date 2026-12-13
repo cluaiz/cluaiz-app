@@ -531,7 +531,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                     >
                                         <span
                                             // Text colour, so the lines are dark on light themes and light on dark ones (was always white)
-                                            className="block h-[2px] rounded-[1px] bg-[var(--text-primary)]"
+                                            className="block h-[2px] rounded-[var(--radius-lg)] bg-[var(--text-primary)]"
                                             style={{
                                                 width: `${widthPx}px`,
                                                 opacity,
@@ -542,7 +542,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                             }}
                                         />
                                         {isBookmarked && (
-                                            <span className="ml-[2px] block h-[2px] w-[2px] shrink-0 rounded-[1px] bg-[var(--accent-color)]" />
+                                            <span className="ml-[2px] block h-[2px] w-[2px] shrink-0 rounded-[var(--radius-lg)] bg-[var(--accent-color)]" />
                                         )}
                                     </Button>
                                 </RichHoverCard>

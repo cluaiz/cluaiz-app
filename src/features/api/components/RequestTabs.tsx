@@ -138,7 +138,7 @@ export const RequestTabs: React.FC = () => {
                                         <h4 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-sm">
                                             Parameters
                                         </h4>
-                                        <div className="overflow-x-auto border border-[var(--border-color)] rounded-lg">
+                                        <div className="overflow-x-auto border border-[var(--border-color)] rounded-[var(--radius-lg)]">
                                             <table className="w-full text-left text-sm">
                                                 <thead className="bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-[var(--text-muted)]">
                                                     <tr>
@@ -208,7 +208,7 @@ export const RequestTabs: React.FC = () => {
                                         <button
                                             type="button"
                                             onClick={() => handleCopySnippet(activeSnippet.code)}
-                                            className="ml-auto flex items-center gap-xs px-2.5 py-xs text-sm rounded-md border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                                            className="ml-auto flex items-center gap-xs px-2.5 py-xs text-sm rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                                         >
                                             {copiedSnippet ? (
                                                 <>

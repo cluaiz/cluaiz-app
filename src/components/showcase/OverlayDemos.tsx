@@ -11,7 +11,7 @@ export function OverlayDemos(state: ShowcaseDemoState){
 const {selectedId, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, emojiTriggerRef}=state;
 return <>
 {selectedId === 'emojipicker' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-sm">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-sm">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-sm font-bold text-[var(--text-primary)]">EmojiPicker</h4>
@@ -43,7 +43,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'dialog' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
                                 <h4 className="text-sm font-bold text-[var(--text-primary)]">Dialog (tone danger)</h4>
                                 <p className="text-xs text-[var(--text-muted)]">A destructive confirm: the one Dialog with tone="danger".</p>
@@ -65,7 +65,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'portmodal' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
                                 <h4 className="text-sm font-bold text-[var(--text-primary)]">PortConfirmModal</h4>
                                 <p className="text-xs text-[var(--text-muted)]">Server daemon port reconfiguration restart warning.</p>
@@ -84,7 +84,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'labelmodal' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
                                 <h4 className="text-sm font-bold text-[var(--text-primary)]">LabelModal</h4>
                                 <p className="text-xs text-[var(--text-muted)]">Interactive tag ribbons pool manager.</p>

@@ -74,7 +74,7 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                 <TextArea label="Instructions" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
                     onChange={event => update(chatId, { systemPrompt: event.target.value })} />
                 {MAIN.map(row)}
-                <div className="space-y-md rounded-lg border border-[var(--border-color)] p-md">
+                <div className="space-y-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
                     <div className="flex items-center justify-between gap-sm text-base">
                         <span className="flex items-center gap-sm font-semibold text-[var(--text-primary)]"><Brain size={14} /> Thinking budget</span>
                         <span className="flex items-center gap-xs">

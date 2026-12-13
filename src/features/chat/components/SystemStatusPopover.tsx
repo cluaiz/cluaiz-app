@@ -48,7 +48,7 @@ export function SystemStatusPopover() {
                 {vramTotal > 0 && <b className="hidden font-semibold text-[var(--text-primary)] @md/chat:inline">· VRAM {pct(vramUsed, vramTotal)}%</b>}
             </> : <span>{mode === 'off' ? 'off' : '…'}</span>}
         </Button>
-        {open && <div className="absolute bottom-full right-0 z-[90] mb-1.5 w-[300px] max-w-[calc(100cqw-1rem)] space-y-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-xs text-[var(--text-primary)] shadow-[var(--shadow-overlay)] @lg/chat:w-[340px]">
+        {open && <div className="absolute bottom-full right-0 z-[90] mb-1.5 w-[300px] max-w-[calc(100cqw-1rem)] space-y-2.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-xs text-[var(--text-primary)] shadow-[var(--shadow-overlay)] @lg/chat:w-[340px]">
             <div className="flex items-center justify-between font-semibold">
                 <span className="font-bold">System</span>
                 {live?.cpu && <span className="truncate pl-sm text-2xs text-[var(--text-muted)]">{live.cpu.physical_cores} cores · {(live.cpu.frequency_mhz / 1000).toFixed(2)} GHz</span>}
