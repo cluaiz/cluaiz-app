@@ -161,20 +161,27 @@ test('real Explorer components render native model selection and the payload-typ
         'lucide-react':require('lucide-react'), '../../animate-ui/icons':{Icons:require('lucide-react')},
         '../../../components/animate-ui/icons':{Icons:require('lucide-react')},
         '../../../../packages/sdk/src/icons/animated/named':require('lucide-react')};
-    // The Explorer imports the real CustomDropdown from @cluaiz/ui/select.
-    const sdkDropdown = load('packages/ui/src/select/CustomDropdown.tsx', {
+    // The Explorer imports the real Dropdown from @cluaiz/ui/select.
+    const icons = {Icons:require('lucide-react'), useIconHover:()=>({ref:null,triggerProps:{}})};
+    const place = load('packages/ui/src/select/dropdownPlace.ts', {'../utils/toCssPx':load('packages/ui/src/utils/toCssPx.ts', {})});
+    const dropdownParts = {
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
-        '../../../sdk/src/icons/animated':{Icons:require('lucide-react')},
-        '../input/Input':load('packages/ui/src/input/Input.tsx', common),
+        '../../../sdk/src/icons/animated':icons, './dropdownPlace':place,
         '../motion':load('packages/ui/src/motion/tokens.ts', {}),
+    };
+    const sdkDropdown = load('packages/ui/src/select/Dropdown.tsx', {
+        ...dropdownParts,
+        '../input/Input':load('packages/ui/src/input/Input.tsx', common),
+        '../hooks/useCloseOnOutsideScroll':load('packages/ui/src/hooks/useCloseOnOutsideScroll.ts', common),
+        './DropdownMenu':load('packages/ui/src/select/DropdownMenu.tsx', dropdownParts, {document:{body:{}}}),
     }, {document:{body:{}}}); // Portal placement is a browser boundary, not this render assertion.
-    const {CustomDropdown} = sdkDropdown;
+    const {Dropdown} = sdkDropdown;
     const {store} = storeHarness();
     const endpoint = ep('/v1/ingest', {source:'document'});
     endpoint.payload_examples = [{id:'pdf',title:'PDF — native',payload:'{"source":"document.pdf"}'}];
     store.getState().selectEndpoint(endpoint);
     const storeHook = Object.assign(()=>store.getState(),store);
-    const dropdown = {'@cluaiz/ui/select':{CustomDropdown}};
+    const dropdown = {'@cluaiz/ui/select':{Dropdown}};
     const state = {'../../../store/api/useApiStore':{useApiStore:storeHook,fetchActiveBearerToken:async()=>null}};
     const {RequestHeader} = load('src/features/api/components/RequestHeader.tsx', {
         ...common,...dropdown,...state,'../types':{},

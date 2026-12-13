@@ -3,7 +3,7 @@ import { SettingSection } from './SharedComponents';
 import { ThemeRows, ThemeRow, Switch, ValueBadge, CONTROL_FRAME } from './theme/themeControls';
 import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Play, Send, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
 import { ElasticSlider } from '@cluaiz/ui/choice';
-import { CustomDropdown, type DropdownOption } from '@cluaiz/ui/select';
+import { Dropdown, type DropdownOption } from '@cluaiz/ui/select';
 import {
     useNotificationStore,
     TRANSMISSION_SOUNDS,
@@ -27,7 +27,7 @@ function SoundPicker({ options, value, onChange, enabled, onToggle, playing, onP
     return (
         <>
             <div className="w-[190px]">
-                <CustomDropdown floating options={options} value={value} onChange={onChange} />
+                <Dropdown options={options} value={value} onChange={onChange} />
             </div>
             <button
                 type="button"

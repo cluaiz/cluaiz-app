@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useThemeStore, isThemeDark, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { ALargeSmall, AppWindow, Clock, CodeXml, Contrast, FoldVertical, Layers, PanelLeft, PanelRight, Pause, Sparkles, SunDim, SunMoon, Type, ZoomIn } from '../../../../packages/sdk/src/icons/animated/named';
 import { SettingSection } from '../SharedComponents';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { ZoomControl } from '../../../components/ui/ZoomControl';
 import { THEME_CHOICES, THEME_ACCENTS } from '@cluaiz/ui/theme';
@@ -119,13 +119,11 @@ export function ThemeSettings() {
                         description={isDark ? 'Colours of code in chat answers. Dark themes offer dark sets only.' : 'Colours of code in chat answers.'}
                         control={
                             <div className="w-[220px]">
-                                <CustomDropdown
+                                <Dropdown
                                     options={codeThemesFor(isDark).map(item => ({ value: item.id, label: item.label }))}
                                     value={customCode ? codeTheme : 'auto'}
                                     onChange={setCodeTheme}
-                                    floating
-                                    className="w-full"
-                                />
+                                    className="w-full" />
                             </div>
                         }
                     >
@@ -171,7 +169,7 @@ export function ThemeSettings() {
                         description="Typeface of the whole interface."
                         control={
                             <div className="w-[220px]">
-                                <CustomDropdown options={FONT_CHOICES} value={fontFamily} onChange={setFontFamily} previewFont floating className="w-full" />
+                                <Dropdown options={FONT_CHOICES} value={fontFamily} onChange={setFontFamily} previewFont className="w-full" />
                             </div>
                         }
                     />

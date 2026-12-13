@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AudioLines, Mic, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
-import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
+import { Dropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice } from '../../api/engine/audio/audio.types';
 import { getStoredTtsSettings, saveStoredTtsSettings, type TtsSettings } from '../../services/audio/ttsSettings';
@@ -256,15 +256,13 @@ export const AudioPlayerPopover: React.FC<AudioPlayerPopoverProps> = ({
             {/* Voice */}
             <div className="flex flex-col gap-xs">
                 <label className="text-px-9.5 font-semibold text-[var(--text-muted)] uppercase tracking-wider">Voice</label>
-                <CustomDropdown
-                    floating
+                <Dropdown
                     options={voiceOptions}
                     value={settings.selectedVoice || 'default'}
                     onChange={(val) => update({ selectedVoice: val })}
                     loading={voicesLoading}
                     placeholder="Auto (matches the language)"
-                    className="w-full"
-                />
+                    className="w-full" />
             </div>
 
             {/* Speed */}

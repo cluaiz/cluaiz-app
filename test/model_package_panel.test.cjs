@@ -13,7 +13,7 @@ const shared = {
   'lucide-react': lucide,
   '../../../packages/sdk/src/icons/animated/named':namedIcons(lucide),
   './modelDownloadStore': { useModelDownloadStore: select => select({ download: running, paused }), useRepoDownload: () => null, useRepoPaused: repo => Object.keys(paused).some(key => key.startsWith(repo + ':')) ? Object.values(paused)[0] : undefined },
-  '@cluaiz/ui/select': { CustomDropdown: 'Quantization' },
+  '@cluaiz/ui/select': { Dropdown: 'Quantization' },
   '../../components/ui/MarkdownRenderer': { MarkdownRenderer: 'Markdown', parseMarkdownWithFrontmatter: text => ({ cleanBody: text }) },
   './useCatalogue': { useCatalogue: () => ({ busy: false, reply: { data: '' } }) },
   '../../api/catalogue/models': api,

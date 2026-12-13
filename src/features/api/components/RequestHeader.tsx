@@ -3,7 +3,7 @@ import { useApiStore, fetchActiveBearerToken } from '../../../store/api/useApiSt
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { ApiProtocol } from '../types';
 import { executeApiRequest } from '../services/apiTransport';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } from '../utils/modelFilter';
 import { Play, RotateCcw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { audioApi } from '../../../api/engine/audio/audio.api';
@@ -200,11 +200,10 @@ export const RequestHeader: React.FC = () => {
                 </span>
 
                 {/* Protocol Selector (Custom Dropdown) */}
-                <CustomDropdown
+                <Dropdown
                     value={reqProtocol}
                     onChange={(val) => setReqProtocol(val as ApiProtocol)}
-                    options={protocolOptions}
-                />
+                    options={protocolOptions} />
 
                 {/* Reuse the same selector for every endpoint that accepts a model. */}
                 {isModelEndpoint && (
@@ -214,11 +213,10 @@ export const RequestHeader: React.FC = () => {
 
                 {/* Speaker choices belong only to speech synthesis. */}
                 {isSpeechEndpoint && (
-                    <CustomDropdown
+                    <Dropdown
                         value={selectedVoice}
                         onChange={(val) => setSelectedVoice(val)}
-                        options={voiceOptions}
-                    />
+                        options={voiceOptions} />
                 )}
 
                 {/* Reset Payload Button */}

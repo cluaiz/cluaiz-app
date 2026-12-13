@@ -51,7 +51,7 @@ function previewPanel(privateChat = false) {
     '@cluaiz/ui/display': { Badge: 'Badge' },
     '@cluaiz/ui/navigation': { Tabs: 'Tabs' },
     '@cluaiz/ui/feedback': { useToastWhen: () => {} },
-    '@cluaiz/ui/select': { CustomDropdown: 'CustomDropdown', FLOATING_MENU_ATTR: 'data-floating' },
+    '@cluaiz/ui/select': { Dropdown: 'Dropdown', FLOATING_MENU_ATTR: 'data-floating' },
     '../utils/chatRequest': request,
     '../hooks/useContextDetails': { useContextDetails: () => ({ connection: 'controlled', reportIds: [], runPreview: r => sent.push(r) }) },
   };

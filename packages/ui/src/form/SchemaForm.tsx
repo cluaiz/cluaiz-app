@@ -3,7 +3,7 @@ import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
 import { parse, stringify } from 'yaml';
 import { Input } from '../input/Input';
 import { ToggleSwitch } from '../choice/ToggleSwitch';
-import { CustomDropdown } from '../select/CustomDropdown';
+import { Dropdown } from '../select/Dropdown';
 const { ChevronDown, ChevronRight, RotateCcw } = AnimatedIcons;
 
 export type Schema = Record<string, unknown>;
@@ -29,7 +29,7 @@ function Field({ name, schema, value, required, onChange }: { name: string; sche
     const type = schema.type;
     if (Array.isArray(schema.enum)) {
         const options = schema.enum.map(String);
-        return <CustomDropdown floating value={value === undefined ? '' : String(value)} placeholder="Default"
+        return <Dropdown value={value === undefined ? '' : String(value)} placeholder="Default"
             options={required ? options : [{ value: '', label: 'Default' }, ...options]}
             onChange={next => onChange(next === '' ? undefined : schema.enum && (schema.enum as unknown[]).find(item => String(item) === next))} />;
     }

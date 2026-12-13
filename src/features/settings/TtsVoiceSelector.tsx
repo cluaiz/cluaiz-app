@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Globe, Sparkles, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
-import { CustomDropdown, DropdownOption } from '@cluaiz/ui/select';
+import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice, TtsCapabilities } from '../../api/engine/audio/audio.types';
@@ -209,15 +209,14 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
                         <Globe size={12} className="text-[var(--text-muted)]" />
                         <span>Spoken Language</span>
                     </label>
-                    <CustomDropdown
+                    <Dropdown
                         options={languageOptions}
                         value={selectedLang}
                         onChange={handleLanguageChange}
                         placeholder={loading ? 'Loading languages...' : 'Select language...'}
                         disabled={loading || voices.length === 0 || capabilities?.language_control === 'auto'}
                         loading={loading}
-                        className="w-full text-sm"
-                    />
+                        className="w-full text-sm" />
                 </div>
 
                 {/* 2. Voice Dropdown */}
@@ -226,15 +225,14 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
                         <Sparkles size={12} className="text-[var(--text-muted)]" />
                         <span>Voice Character</span>
                     </label>
-                    <CustomDropdown
+                    <Dropdown
                         options={voiceOptions}
                         value={selectedVoice}
                         onChange={handleVoiceChange}
                         placeholder={loading ? 'Loading voices...' : 'Select voice...'}
                         disabled={loading || filteredVoices.length === 0}
                         loading={loading}
-                        className="w-full text-sm"
-                    />
+                        className="w-full text-sm" />
                 </div>
             </div>
 

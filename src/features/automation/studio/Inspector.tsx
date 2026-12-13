@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Settings2, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { parse } from 'yaml';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { SchemaForm, type Schema } from '@cluaiz/ui/form';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { FlowNodeRef, FlowProblem, JsonSchema, RunStep } from '../../../api/engine/automation';
@@ -90,7 +90,7 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
     const Icon = view?.icon ?? Settings2;
 
     const picker = (step: 'tool' | 'call') => (current: unknown, put: (value: unknown) => void) =>
-        <CustomDropdown floating allowCustomInput value={typeof current === 'string' ? current : ''} placeholder={`Pick a ${step === 'tool' ? 'tool' : 'method'}`}
+        <Dropdown allowCustomInput value={typeof current === 'string' ? current : ''} placeholder={`Pick a ${step === 'tool' ? 'tool' : 'method'}`}
             options={nodes.filter(item => item.step === step).map(item => ({ value: item.ref, label: item.title || item.ref, description: item.ref }))}
             onChange={put} />;
 

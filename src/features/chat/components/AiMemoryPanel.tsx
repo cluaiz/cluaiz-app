@@ -6,7 +6,7 @@ import { Input } from '@cluaiz/ui/input';
 import { TextArea } from '@cluaiz/ui/input';
 import { Badge } from '@cluaiz/ui/display';
 import { useToastWhen } from '@cluaiz/ui/feedback';
-import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
+import { Dropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import { NOTE_TEXT_MAX_BYTES, isCurrentNote, noteTextBytes, type NoteScope } from '../../../api/engine/notes';
 import { useAiMemory } from '../hooks/useAiMemory';
 
@@ -75,7 +75,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                             <TextArea variant="bare" id={titleId + '-text'} aria-label="Memory note text" value={draft} onChange={event => setDraft(event.target.value)} disabled={!writable}
                                 rows={3} className="ui-input !h-24 min-h-24 w-full resize-y" placeholder="What should be remembered?" />
                             <div className="flex flex-wrap items-center justify-between gap-sm">
-                                <div role="group" aria-label="New memory scope"><CustomDropdown floating value={scope} onChange={value => setScope(value as NoteScope)} disabled={!writable}
+                                <div role="group" aria-label="New memory scope"><Dropdown value={scope} onChange={value => setScope(value as NoteScope)} disabled={!writable}
                                     options={[...(chatId ? [{ value: 'chat', label: 'This chat' }] : []), { value: 'workspace', label: 'This workspace' }, { value: 'global', label: 'All chats (global)' }]} /></div>
                                 <Button type="submit" size="sm" disabled={!writable || bytes === 0 || bytes > NOTE_TEXT_MAX_BYTES}>{memory.pending ? 'Saving…' : 'Save note'}</Button>
                             </div>
@@ -85,9 +85,9 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                         <div className="space-y-sm">
                             <Input aria-label="Filter memory notes" value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a note…" sizeVariant="sm" />
                             <div className="flex flex-wrap gap-sm">
-                                <div role="group" aria-label="Filter memory scope"><CustomDropdown floating value={scopeFilter} onChange={setScopeFilter} options={[
+                                <div role="group" aria-label="Filter memory scope"><Dropdown value={scopeFilter} onChange={setScopeFilter} options={[
                                     { value: 'all', label: 'All applicable scopes' }, { value: 'chat', label: 'This chat' }, { value: 'workspace', label: 'Workspace' }, { value: 'global', label: 'Global' }]} /></div>
-                                <div role="group" aria-label="Filter memory status"><CustomDropdown floating value={statusFilter} onChange={setStatusFilter} options={[
+                                <div role="group" aria-label="Filter memory status"><Dropdown value={statusFilter} onChange={setStatusFilter} options={[
                                     { value: 'current', label: 'Current records' }, { value: 'all', label: 'All records' }, { value: 'proposed', label: 'Proposed' },
                                     { value: 'confirmed', label: 'Confirmed' }, { value: 'active', label: 'Active' }, { value: 'invalidated', label: 'Inactive' }, { value: 'superseded', label: 'Superseded' }, { value: 'moved', label: 'Moved to project' }]} /></div>
                             </div>

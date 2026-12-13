@@ -6,7 +6,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { formatBytes } from '../../utils/formatBytes';
 import { useProfileAccess } from '../profile/ProfileAccessState';
 import { useProfileQuery } from '../profile/useProfileQuery';
@@ -53,8 +53,8 @@ function StorageRuleControl({ level, id }: { level: 'project' | 'session'; id: s
     return <div className="space-y-sm">
         {level === 'project' ? <>
             <p className="text-base font-medium">Save this project's data in</p>
-            <CustomDropdown options={[{ value: 'inherit', label: 'Use default storage' }, ...options(sessionStores(config))]}
-                value={saved.primary ?? 'inherit'} disabled={busy} floating
+            <Dropdown options={[{ value: 'inherit', label: 'Use default storage' }, ...options(sessionStores(config))]}
+                value={saved.primary ?? 'inherit'} disabled={busy}
                 onChange={value => void update({ primary: value === 'inherit' ? undefined : value })} />
         </> : <label className="flex items-center gap-sm text-base">
             <Checkbox checked={Boolean(saved.never_remote)} disabled={busy}
@@ -177,8 +177,8 @@ function OwnerStorageSettings() {
         </SettingSection>
         {stores.length > 1 && <SettingSection title="Copy chats between stores">
             <div className="flex flex-wrap gap-sm p-md">
-                <CustomDropdown options={options(stores)} value={from} placeholder="From store" onChange={setFrom} disabled={busy} />
-                <CustomDropdown options={options(stores.filter(name => name !== from))} value={to} placeholder="To store" onChange={setTo} disabled={busy} />
+                <Dropdown options={options(stores)} value={from} placeholder="From store" onChange={setFrom} disabled={busy} />
+                <Dropdown options={options(stores.filter(name => name !== from))} value={to} placeholder="To store" onChange={setTo} disabled={busy} />
                 <Button size="sm" disabled={busy || !stores.includes(from) || !stores.includes(to) || from === to || remoteBlocked(to)}
                     onClick={() => setConfirmation({ title: 'Copy chats', text: `Copy chats from ${storeLabel(from)} to ${storeLabel(to)}?`, label: 'Copy chats',
                         action: async () => {

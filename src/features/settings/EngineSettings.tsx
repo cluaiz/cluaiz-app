@@ -6,7 +6,7 @@ import { ModelInfoCard } from './ModelInfoCard';
 import { ModelInspectorModal } from './ModelInspectorModal';
 import { TtsVoiceSelector } from './TtsVoiceSelector';
 import { SttLanguageSelector } from './SttLanguageSelector';
-import { CustomDropdown, DropdownOption } from '@cluaiz/ui/select';
+import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
 import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
@@ -276,15 +276,14 @@ export function EngineSettings() {
                                     </span>
                                 </div>
                                 <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
-                                    <CustomDropdown
+                                    <Dropdown
                                         options={chatModelOptions}
                                         value={currentChatId}
                                         onChange={(v) => updateModelSlot('chat', v)}
                                         placeholder="Select Chat Model..."
                                         className="w-full"
                                         loading={Boolean(pendingKeys['slot_chat'])}
-                                        disabled={Boolean(pendingKeys['slot_chat'])}
-                                    />
+                                        disabled={Boolean(pendingKeys['slot_chat'])} />
                                 </div>
                             </div>
                             {currentChatId && currentChatModel && (
@@ -306,15 +305,14 @@ export function EngineSettings() {
                                     </span>
                                 </div>
                                 <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
-                                    <CustomDropdown
+                                    <Dropdown
                                         options={vectorModelOptions}
                                         value={currentVectorId}
                                         onChange={(v) => updateModelSlot('vector', v)}
                                         placeholder="Select Vector Model..."
                                         className="w-full"
                                         loading={Boolean(pendingKeys['slot_vector'])}
-                                        disabled={Boolean(pendingKeys['slot_vector'])}
-                                    />
+                                        disabled={Boolean(pendingKeys['slot_vector'])} />
                                 </div>
                             </div>
                             {currentVectorId && currentVectorModel && (
@@ -328,7 +326,7 @@ export function EngineSettings() {
                                     <span className="text-base font-bold">Cloud Embeddings API Default</span>
                                     <span className="text-sm text-[var(--text-muted)]">Used for Embeddings API requests without a model.</span>
                                 </div>
-                                <CustomDropdown options={cloudVectorOptions} className="w-[340px] max-sm:w-full shrink-0"
+                                <Dropdown options={cloudVectorOptions} className="w-[340px] max-sm:w-full shrink-0"
                                     value={permissions.active_slots?.cloud_embed_slot?.model_id ?? ''}
                                     onChange={value => updateModelSlot('cloud_vector', value)}
                                     disabled={Boolean(pendingKeys.slot_cloud_vector)} />
@@ -345,15 +343,14 @@ export function EngineSettings() {
                                     </span>
                                 </div>
                                 <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
-                                    <CustomDropdown
+                                    <Dropdown
                                         options={ingestModelOptions}
                                         value={currentIngestId}
                                         onChange={(v) => updateModelSlot('ingest', v)}
                                         placeholder="Select Document & Ingest Model..."
                                         className="w-full"
                                         loading={Boolean(pendingKeys['slot_ingest'])}
-                                        disabled={Boolean(pendingKeys['slot_ingest'])}
-                                    />
+                                        disabled={Boolean(pendingKeys['slot_ingest'])} />
                                 </div>
                             </div>
                             {currentIngestId && currentIngestModel && (
@@ -374,15 +371,14 @@ export function EngineSettings() {
                                     </span>
                                 </div>
                                 <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
-                                    <CustomDropdown
+                                    <Dropdown
                                         options={[...ttsModelOptions, ...cloudOptions(permissions.available_cloud_tts_models)]}
                                         value={currentTtsId}
                                         onChange={(v) => updateModelSlot('tts', v)}
                                         placeholder="Select Text-to-Speech (TTS) Model..."
                                         className="w-full"
                                         loading={Boolean(pendingKeys['slot_tts'])}
-                                        disabled={Boolean(pendingKeys['slot_tts'])}
-                                    />
+                                        disabled={Boolean(pendingKeys['slot_tts'])} />
                                 </div>
                             </div>
                             {currentTtsModel && <ModelInfoCard model={currentTtsModel} onInspect={() => setInspectingModel(currentTtsModel)} />}
@@ -399,15 +395,14 @@ export function EngineSettings() {
                                     </span>
                                 </div>
                                 <div className="w-[340px] max-sm:w-full shrink-0 flex justify-end">
-                                    <CustomDropdown
+                                    <Dropdown
                                         options={[...sttModelOptions, ...cloudOptions(permissions.available_cloud_stt_models)]}
                                         value={currentSttId}
                                         onChange={(v) => updateModelSlot('stt', v)}
                                         placeholder="Select Speech-to-Text (STT) Model..."
                                         className="w-full"
                                         loading={Boolean(pendingKeys['slot_stt'])}
-                                        disabled={Boolean(pendingKeys['slot_stt'])}
-                                    />
+                                        disabled={Boolean(pendingKeys['slot_stt'])} />
                                 </div>
                             </div>
                             {currentSttModel && <ModelInfoCard model={currentSttModel} onInspect={() => setInspectingModel(currentSttModel)} />}

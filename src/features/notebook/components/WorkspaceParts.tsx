@@ -5,7 +5,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { ActionDropdown } from '@cluaiz/ui/select';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ProjectIcon, ProjectIconPicker } from '../../projects/ProjectIcons';
 import { MAX_WORKSPACES, WORKSPACE_NAME_MAX, useWorkspaceStore, type Workspace } from '../../../store/notebook/useWorkspaceStore';
 import { updateWorkProject, removeWorkProject } from '../../../store/notebook/workProjects';
@@ -195,7 +195,7 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
             </DialogHeader>
             {projects.length > 0 && <div className="space-y-sm">
                 {option('move', 'Move the projects', 'They stay, in the collection you choose.')}
-                {mode === 'move' && <CustomDropdown className="w-full" value={target} onChange={setTarget}
+                {mode === 'move' && <Dropdown className="w-full" value={target} onChange={setTarget}
                     options={[{ value: 'none', label: 'No collection' }, ...others.map((item) => ({ value: item.id, label: item.name }))]} />}
                 {option('delete', 'Remove the projects from Work', projects.length > 1 ? `All ${projects.length} projects are removed from Work. Files stay on disk.` : 'The project is removed from Work. Files stay on disk.')}
             </div>}

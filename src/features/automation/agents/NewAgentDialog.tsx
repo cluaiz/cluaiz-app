@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../../api/client/errors';
 import { flowsApi, type FlowSummary } from '../../../api/engine/automation';
 import { useFlowCatalog } from '../studio/useFlowCatalog';
@@ -68,10 +68,10 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
                         className="w-full resize-y rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm text-base text-[var(--text-primary)] outline-none focus:border-[var(--accent-color)]" />
                 </label>
                 <div className="space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">Tools it may use</span>
-                    <CustomDropdown options={toolOptions} selectedValues={tools} onValuesChange={setTools} placeholder={catalogError ? 'Tools could not be read' : catalog ? (toolOptions.length ? 'None: it only answers with the model' : 'No tools installed') : 'Reading tools…'} />
+                    <Dropdown options={toolOptions} values={tools} onValuesChange={setTools} placeholder={catalogError ? 'Tools could not be read' : catalog ? (toolOptions.length ? 'None: it only answers with the model' : 'No tools installed') : 'Reading tools…'} />
                 </div>
                 <div className="space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">When a chat calls it</span>
-                    <CustomDropdown options={CONFIRM} value={confirm} onChange={value => setConfirm(value as AgentDraft['confirm'])} />
+                    <Dropdown options={CONFIRM} value={confirm} onChange={value => setConfirm(value as AgentDraft['confirm'])} />
                 </div>
                 {asks && <p className="rounded-lg border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-md py-sm text-sm text-[var(--text-secondary)]">{asks} Press Confirm to allow it and create the agent.</p>}
                 {problem && <p role="alert" className="text-sm text-[var(--status-error)]">{problem}</p>}

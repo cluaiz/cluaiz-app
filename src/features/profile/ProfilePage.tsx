@@ -6,7 +6,7 @@ import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { useViewport } from '../../core/viewport';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
@@ -99,9 +99,9 @@ function Profile({ onNewChat, engine }: { onNewChat: (orgId: string) => void; en
                     {data && data.orgs.length > 0 && (
                         <div className="w-full max-w-full sm:w-60" role="group" aria-label="Active organization">
                             <p className="mb-xs text-sm text-[var(--text-secondary)]">Active organization</p>
-                            <CustomDropdown options={data.orgs.filter(org => !organizations.find(item => item.id === org.id)?.deleting_after)
+                            <Dropdown options={data.orgs.filter(org => !organizations.find(item => item.id === org.id)?.deleting_after)
                                 .map(org => ({ value: org.id, label: organizationLabel(org) }))}
-                                value={active?.id} placeholder="Choose organization" disabled={busy} floating
+                                value={active?.id} placeholder="Choose organization" disabled={busy}
                                 onChange={id => {
                                     const selected = data.orgs.find(org => org.id === id);
                                     if (!selected || selected.id === active?.id) return;

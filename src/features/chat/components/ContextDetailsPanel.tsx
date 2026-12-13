@@ -6,7 +6,7 @@ import { Input } from '@cluaiz/ui/input';
 import { Badge } from '@cluaiz/ui/display';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { useToastWhen } from '@cluaiz/ui/feedback';
-import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
+import { Dropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import type { ChatMessage as ApiChatMessage, ContextPlanReport, ContextToolsReport } from '../../../api/engine/chat';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { buildChatHistory, chatHistoryOptions } from '../utils/chatRequest';
@@ -288,15 +288,13 @@ export function ContextDetailsPanel({
                     <div className="flex flex-wrap items-center justify-between gap-sm">
                       <span className="text-sm font-semibold">Select request report</span>
                       <div role="group" aria-label="Retained request report">
-                        <CustomDropdown
-                          floating
+                        <Dropdown
                           value={ctx.selectedReportId || ctx.reportIds[ctx.reportIds.length - 1]}
                           onChange={id => void ctx.selectReport(id)}
                           options={ctx.reportIds.map((id, idx) => ({
                             value: id,
                             label: idx === ctx.reportIds.length - 1 ? `${id} (latest)` : id,
-                          }))}
-                        />
+                          }))} />
                       </div>
                     </div>
                     {ctx.reportLoading ? (

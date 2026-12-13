@@ -1,10 +1,10 @@
 import { ChevronRight, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
-import { CustomDropdown, DropdownOption } from '@cluaiz/ui/select';
+import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { ToggleSwitch, ToggleSwitchProps } from '@cluaiz/ui/choice';
 import { Button } from '@cluaiz/ui/button';
 
-export { ToggleSwitch, CustomDropdown };
+export { ToggleSwitch };
 export type { ToggleSwitchProps, DropdownOption };
 
 function cn(...classes: (string | boolean | undefined | null)[]) {
@@ -119,7 +119,7 @@ export const SettingItem = ({
                     </div>
                 ) : select ? (
                     <div className="w-[250px] max-sm:w-full shrink-0 flex justify-end">
-                        <CustomDropdown
+                        <Dropdown
                             options={select}
                             value={value}
                             onChange={onChange}
@@ -128,9 +128,7 @@ export const SettingItem = ({
                             className="w-full"
                             loading={loading}
                             disabled={disabled}
-                            floating={true}
-                            previewFont={previewFont}
-                        />
+                            previewFont={previewFont} />
                     </div>
                 ) : action ? (
                     <Button variant="bare"

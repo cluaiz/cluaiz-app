@@ -4,7 +4,7 @@ import { useApiStore } from '../../../store/api/useApiStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ApiArchitectureCanvas } from './ApiArchitectureCanvas';
 import { appendArchitectureReveal, architecturePathContains, architectureView, availableArchitectureScenarios, buildArchitectureGraph, type ArchitectureReveal } from '../utils/architectureGraph';
 import type { ApiEndpoint } from '../types';
@@ -97,7 +97,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                 <Button variant="ghost" size="icon" aria-label="Next API match" disabled={!view.matches} onClick={() => nextMatch(1)}><ArrowRight size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Clear graph search" onClick={() => { setQuery(''); setMatchIndex(-1); }}><X size={13} /></Button>
             </>}
-            <div className="shrink-0" style={{ width: 160 }} aria-label="Example walkthrough selection"><CustomDropdown floating value={scenarioId} onChange={chooseScenario}
+            <div className="shrink-0" style={{ width: 160 }} aria-label="Example walkthrough selection"><Dropdown value={scenarioId} onChange={chooseScenario}
                 placeholder="Examples" options={[{ value: '', label: 'Examples' }, ...scenarios.map(item => ({ value: item.id,
                     label: item.title + (item.available ? '' : ' · unavailable'), description: 'Explanation only · no request executes' }))]} /></div>
             {scenario && <>

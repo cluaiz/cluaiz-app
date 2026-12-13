@@ -6,7 +6,7 @@ import { Input } from '@cluaiz/ui/input';
 import { Badge } from '@cluaiz/ui/display';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { useToastWhen } from '@cluaiz/ui/feedback';
-import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
+import { Dropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import type { ConversationSearchScope } from '../../../api/engine/chat';
 import { useConversationMemory } from '../hooks/useConversationMemory';
 
@@ -209,20 +209,17 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                       </div>
                       <div className="flex flex-wrap items-center gap-sm pt-xs">
                         <div role="group" aria-label="Conversation search scope">
-                          <CustomDropdown
-                            floating
+                          <Dropdown
                             value={scope}
                             onChange={val => setScope(val as ConversationSearchScope)}
                             options={[
                               { value: 'chat', label: 'This chat (cards + BM25)' },
                               { value: 'workspace', label: 'This workspace (cross-chat)' },
                               { value: 'all', label: 'All chats (cross-chat)' },
-                            ]}
-                          />
+                            ]} />
                         </div>
                         <div role="group" aria-label="Conversation search time window">
-                          <CustomDropdown
-                            floating
+                          <Dropdown
                             value={withinHours}
                             onChange={setWithinHours}
                             options={[
@@ -230,8 +227,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                               { value: '24', label: 'Last 24 hours' },
                               { value: '168', label: 'Last 7 days' },
                               { value: '720', label: 'Last 30 days' },
-                            ]}
-                          />
+                            ]} />
                         </div>
                       </div>
                       <p className="text-xs text-[var(--text-muted)]">

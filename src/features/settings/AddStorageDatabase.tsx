@@ -5,7 +5,7 @@ import { ArrowLeft, Cloud, Database, Layers, Plug, Plus, X } from '../../../pack
 import { Button } from '@cluaiz/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 
 const sqlEngines = [
     { value: 'postgres:', label: 'Postgres' },
@@ -127,7 +127,7 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
             {choice.kind === 'sql' && <div className="space-y-xs text-base">
                 <p id="storage-sql-engine">Database engine</p>
                 <div role="group" aria-labelledby="storage-sql-engine">
-                    <CustomDropdown options={sqlEngines} value={sql} onChange={setSql} disabled={busy} floating />
+                    <Dropdown options={sqlEngines} value={sql} onChange={setSql} disabled={busy} />
                 </div>
             </div>}
             {field(choice.kind === 'objects' ? 'Bucket URL' : choice.kind === 'plugin' ? 'Plugin URL' : 'Connection URL', url, setUrl,

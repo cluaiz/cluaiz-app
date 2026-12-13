@@ -38,7 +38,7 @@ cluaiz.close();`,
         subtitle: 'Import shared controls and compiled CSS so your app matches Cluaiz light/dark themes.',
         points: [
             'Import @cluaiz/ui/styles.css once in your root entry file.',
-            'Use Button, Card, Input, Tabs, and CustomDropdown directly — see the UI SDK tab for live previews.',
+            'Use Button, Card, Input, Tabs, and Dropdown directly — see the UI SDK tab for live previews.',
             'Never hardcode dark/light colors; CSS variables (--bg-primary, --text-primary, --accent-color) update automatically.',
         ],
         codeLabel: 'UI imports example',

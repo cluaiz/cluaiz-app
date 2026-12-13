@@ -8,7 +8,7 @@ import { HoldButton } from '@cluaiz/ui/button';
 import { Button } from '@cluaiz/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { Tabs, type TabItem } from '@cluaiz/ui/navigation';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { toast } from '@cluaiz/ui/feedback';
 import { ToolPermissionsPanel } from '../settings/ToolPermissionsPanel';
 import { SECURITY_POLICY_OPTIONS } from '../settings/toolModes';
@@ -97,7 +97,7 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
                                 onChange={mode => void setMode({ execution_mode: mode })} />
                         </Row>
                         <Row title="Ask me before each use?" info="Inherit follows the security mode in Settings > Permissions.">
-                            <CustomDropdown value={tool.security_mode || 'inherit'} options={SECURITY_POLICY_OPTIONS} className="w-52"
+                            <Dropdown value={tool.security_mode || 'inherit'} options={SECURITY_POLICY_OPTIONS} className="w-52"
                                 onChange={mode => void setMode({ security_mode: mode })}
                                 loading={pending === 'security_mode'} disabled={pending !== null} />
                         </Row>

@@ -4,7 +4,7 @@ import type { FlowProblem } from '../../../api/engine/automation';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { when } from '../RunStatusBadge';
 import type { FlowDocument } from './useFlowDocument';
 import type { useFlowRuns } from './useFlowRuns';
@@ -69,7 +69,7 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
         <IconButton title="Mini map" active={miniMap} disabled={yamlView} onClick={onMiniMap}><MapIcon className={icon} /></IconButton>
         <IconButton title={yamlView ? 'Back to the canvas' : 'The whole file as YAML'} active={yamlView} onClick={onYaml}><FileCode2 className={icon} /></IconButton>
         {runs.runs.length > 0 && <div className="w-36 hidden @[720px]:block">
-            <CustomDropdown floating value={runs.shown ?? ''} placeholder="Show a run"
+            <Dropdown value={runs.shown ?? ''} placeholder="Show a run"
                 options={[{ value: '', label: 'No run shown' }, ...runs.runs.map(run => ({ value: run.run_id, label: `${run.status} · ${when(run.created_at)}` }))]}
                 onChange={value => runs.setShown(value || null)} />
         </div>}

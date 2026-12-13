@@ -6,7 +6,7 @@ import { HoldButton } from '@cluaiz/ui/button';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/ui/MarkdownRenderer';
 import { chooseModelVariant, installedModelForVariant } from './catalogueView';
 import type { CachedHardwareProfile } from './hardwareRecommendation';
@@ -146,7 +146,7 @@ export function ModelPackagePanel(props: Props) {
     {(variant || installed) && <div className="flex flex-col gap-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm sm:flex-row sm:items-center sm:gap-md sm:pl-md">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-sm">
         {packages.length > 1 ? <div className="w-full sm:w-44">
-          <CustomDropdown floating className="w-full [&_button]:min-w-0" value={variant?.id} onChange={choose}
+          <Dropdown className="w-full [&_button]:min-w-0" value={variant?.id} onChange={choose}
             options={packages.map(item => quantChoice(model, item, installedIds.has(item.id)))} />
         </div> : variant && <span className="px-xs text-base font-semibold text-[var(--text-primary)]">{variant.quant}</span>}
         {variant && <span className="rounded-full border border-[var(--border-color)] px-sm py-0.5 font-mono text-xs text-[var(--text-secondary)]">{variant.format.toUpperCase()}</span>}

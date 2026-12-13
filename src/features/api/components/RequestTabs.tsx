@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiDocumentation } from './ApiDocumentation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '../../../../packages/sdk/src/icons/animated/named';
 
@@ -86,10 +86,9 @@ export const RequestTabs: React.FC = () => {
                         {!!activeEndpoint?.payload_examples?.length && (
                             <div className="flex items-center gap-sm pb-sm">
                                 <span className="text-sm text-[var(--text-muted)]">Payload example</span>
-                                <CustomDropdown value={payloadExample} placeholder="Choose input type..."
+                                <Dropdown value={payloadExample} placeholder="Choose input type..."
                                     options={activeEndpoint.payload_examples.map(example => ({value: example.id, label: example.title}))}
-                                    onChange={id => { useApiStore.getState().applyPayloadExample(id); setPayloadExample(id); }}
-                                    floating />
+                                    onChange={id => { useApiStore.getState().applyPayloadExample(id); setPayloadExample(id); }} />
                             </div>
                         )}
                         <div className="flex-1 min-h-0">

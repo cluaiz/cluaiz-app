@@ -4,7 +4,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
@@ -55,7 +55,7 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                                 <span role="cell" className="min-w-0 break-all text-base">{member.user}{member.user === userId && ' (you)'}</span>
                                 {canManage && member.user !== userId ? (
                                     <div role="cell" className="flex items-center gap-sm">
-                                        <CustomDropdown options={roles} value={member.role} disabled={busy} floating
+                                        <Dropdown options={roles} value={member.role} disabled={busy}
                                             onChange={value => run(async () => {
                                                 await profileApi.saveMember(orgId, member.user, toRole(value));
                                                 changed();
@@ -81,7 +81,7 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                             }}>
                                 <Input aria-label="User ID" className="min-w-36 flex-1" placeholder="User ID" value={memberId}
                                     onChange={event => setMemberId(event.target.value)} disabled={busy} required />
-                                <CustomDropdown options={roles} value={role} onChange={value => setRole(toRole(value))} disabled={busy} floating />
+                                <Dropdown options={roles} value={role} onChange={value => setRole(toRole(value))} disabled={busy} />
                                 <Button type="submit" disabled={!id || alreadyAdded || busy}>Add member</Button>
                             </form>
                             {alreadyAdded && <p className="text-sm text-[var(--text-secondary)]">This user already has access.</p>}

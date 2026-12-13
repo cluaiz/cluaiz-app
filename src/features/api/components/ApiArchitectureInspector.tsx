@@ -3,7 +3,7 @@ import { BookOpen, Code } from '../../../../packages/sdk/src/icons/animated/name
 import { Button } from '@cluaiz/ui/button';
 import type { ApiEndpoint, InstalledModel } from '../types';
 import type { ArchitectureItem } from '../utils/architectureGraph';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ApiDiagram, documentationParts } from './ApiDocumentation';
 
 interface Props { item: ArchitectureItem; model?: InstalledModel; selectedModel: string; connection: string;
@@ -33,7 +33,7 @@ function Example({ title, source, choices }: { title: string; source?: string; c
     if (!content) return null;
     return <details className="mt-sm">
         <summary className="cursor-pointer text-[var(--accent-color)]">{title} · documented example</summary>
-        {choices?.length ? <div className="mt-sm"><CustomDropdown floating value={choice} onChange={setChoice} placeholder="Choose input example"
+        {choices?.length ? <div className="mt-sm"><Dropdown value={choice} onChange={setChoice} placeholder="Choose input example"
             options={[{ value: '', label: 'Default request' }, ...choices.map(item => ({ value: item.id, label: item.title }))]} /></div> : null}
         <pre className="mt-sm max-h-40 overflow-auto whitespace-pre-wrap break-all bg-[var(--bg-primary)] p-sm text-xs">{content.slice(0, 4000)}</pre>
         {content.length > 4000 && <p>Preview shortened; open Docs for the full example.</p>}

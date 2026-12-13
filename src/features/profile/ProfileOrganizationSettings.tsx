@@ -3,7 +3,7 @@ import { profileApi, type Organization, type OrganizationSettings } from '../../
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import type { ProfileAction } from './ProfileNotifications';
 
 const sharingOptions = [
@@ -37,7 +37,7 @@ export function ProfileOrganizationSettings({ organization, busy, run, onSaved }
                 <div className="space-y-xs">
                     <p id="org-default-sharing" className="text-base">Default access for new chats</p>
                     <div role="group" aria-labelledby="org-default-sharing">
-                        <CustomDropdown options={sharingOptions} value={sharing} floating disabled={busy}
+                        <Dropdown options={sharingOptions} value={sharing} disabled={busy}
                             onChange={value => setSharing(value === 'members' || value === 'org' ? value : 'owner')} />
                     </div>
                 </div>

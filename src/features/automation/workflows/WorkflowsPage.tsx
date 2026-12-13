@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { flowKey } from '../useFlows';
@@ -64,9 +64,9 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                     <input value={query} onChange={event => { setQuery(event.target.value); setLimit(PAGE); }} placeholder="Search name, description, tag or folder" aria-label="Search workflows"
                         className="w-full min-w-0 border-0 bg-transparent text-base text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
                 </label>
-                <CustomDropdown className="w-40" options={STATUS} value={status} onChange={value => setStatus(value as StatusFilter)} />
-                <CustomDropdown className="w-40" options={triggerOptions} value={triggerKind} onChange={setTriggerKind} />
-                <CustomDropdown className="w-44" options={SORT} value={sortBy} onChange={value => setSortBy(value as SortBy)} />
+                <Dropdown className="w-40" options={STATUS} value={status} onChange={value => setStatus(value as StatusFilter)} />
+                <Dropdown className="w-40" options={triggerOptions} value={triggerKind} onChange={setTriggerKind} />
+                <Dropdown className="w-44" options={SORT} value={sortBy} onChange={value => setSortBy(value as SortBy)} />
                 <Button size="sm" variant="outline" onClick={onImport}><Upload className="mr-xs h-4 w-4" /> Import</Button>
                 <Button size="sm" onClick={onNew}><Plus className="mr-xs h-4 w-4" /> New workflow</Button>
             </div>

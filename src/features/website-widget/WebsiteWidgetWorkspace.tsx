@@ -7,7 +7,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import type { ExtensionViewProps } from '../../extensions/registry';
 import type { JsonValue } from '../../extensions/storage';
 import { useProfileAccess } from '../profile/ProfileAccessState';
@@ -86,7 +86,7 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
                     <p className="text-base text-[var(--text-secondary)]">Choose where to manage the files and chats for this widget.</p>
                     {projects.error ? <Button variant="outline" onClick={() => setRevision(current => current + 1)}>Retry loading projects</Button>
                         : !projects.data ? <p role="status">Loading projects…</p>
-                        : <CustomDropdown floating disabled={readOnly} value={settings.projectId}
+                        : <Dropdown disabled={readOnly} value={settings.projectId}
                             options={[{ value: '', label: 'No project' }, ...projects.data.projects.map(item => ({ value: item.id, label: item.name }))]}
                             onChange={projectId => { try { save({ projectId }); } catch { /* Error shown above. */ } }} />}
                     {project && <Button variant="outline" onClick={() => openWork()}>Open in Work</Button>}

@@ -6,7 +6,7 @@ import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Searc
 import { ToolPermissionsPanel } from './ToolPermissionsPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -465,15 +465,14 @@ export function ToolsSettings({
                                             </Button>
                                         </div>
 
-                                        {/* Security Policy Override (Market Standard CustomDropdown) */}
-                                        <CustomDropdown
+                                        {/* Security Policy Override */}
+                                        <Dropdown
                                             value={activeSecMode}
                                             options={SECURITY_POLICY_OPTIONS}
                                             onChange={(val) => handleUpdateToolSecurityMode(tool, val as 'inherit' | 'require_approval' | 'always_allow')}
                                             className="w-44"
                                             loading={isSecPending}
-                                            disabled={isSecPending}
-                                        />
+                                            disabled={isSecPending} />
 
                                         {/* On / Off Toggle Switch */}
                                         <ToggleSwitch 

@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { Button } from '@cluaiz/ui/button';
@@ -14,7 +14,7 @@ interface VariableControlsBarProps {
 
 /**
  * Themed customization bar built strictly with Cluaiz's own reusable UI primitives
- * (Card, CustomDropdown, Input, ToggleSwitch, Button).
+ * (Card, Dropdown, Input, ToggleSwitch, Button).
  */
 export function VariableControlsBar({ controls, values, onChange, onReset }: VariableControlsBarProps) {
     if (controls.length === 0) return null;
@@ -34,11 +34,10 @@ export function VariableControlsBar({ controls, values, onChange, onReset }: Var
                         return (
                             <div key={ctrl.key} className="space-y-1.5">
                                 <span className="block text-xs font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
-                                <CustomDropdown
+                                <Dropdown
                                     value={String(current)}
                                     options={ctrl.options.map(opt => ({ value: opt, label: opt }))}
-                                    onChange={(val) => onChange({ ...values, [ctrl.key]: val })}
-                                />
+                                    onChange={(val) => onChange({ ...values, [ctrl.key]: val })} />
                             </div>
                         );
                     }
