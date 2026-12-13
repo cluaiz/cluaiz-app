@@ -103,8 +103,8 @@ function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: 
 
 /**
  * The one dropdown of the SDK: a select, a filter, an action menu, a multi-level menu and a popover for any
- * content are this component with different props. Every panel has the same look (FOUNDATION.md: --radius-xl,
- * --bg-secondary, --border-color, --shadow-md, rows --control-h-sm with --radius-md), the trigger takes the
+ * content are this component with different props. Every panel has the same look (--radius-lg, --space-1
+ * padding, --bg-secondary, --border-color, --shadow-md, rows --control-h-sm with --radius-md), the trigger takes the
  * control height of its size, and keyboard (arrows, Home, End, Enter, Escape, type-ahead) and ARIA (menu or
  * listbox) are built in.
  */

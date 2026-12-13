@@ -91,8 +91,8 @@ export interface DropdownItemProps extends Omit<React.ButtonHTMLAttributes<HTMLB
 }
 
 /**
- * One row of a Dropdown: --control-h-sm tall, --radius-md corners (the panel's --radius-xl less its
- * --space-sm padding), hover --state-hover, selected --state-selected with a check mark. The data rows of
+ * One row of a Dropdown: --control-h-sm tall, --radius-md corners, hover --state-hover, selected
+ * --state-selected with a check mark. The data rows of
  * `options` use it; custom content (`children`) can use it too, so every menu row looks the same.
  */
 export const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(function DropdownItem(
@@ -138,6 +138,22 @@ export const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProp
     );
 });
 
+/**
+ * The layer a panel needs over its anchor: the highest z-index among the anchor's ancestors plus one, or
+ * undefined when that is below --z-dropdown (the panel then uses --z-dropdown). A Dropdown inside a dialog
+ * (--z-modal) or a bar menu would otherwise open under that dialog, because the panel is a portal at
+ * document.body and no longer inside it. A submenu's anchor is a row of its parent panel, so it lands one above it.
+ */
+function layerOver(anchor: Element): number | undefined {
+    const base = Number.parseInt(getComputedStyle(document.documentElement).getPropertyValue('--z-dropdown'), 10) || 0;
+    let top = 0;
+    for (let node: Element | null = anchor; node && node !== document.body; node = node.parentElement) {
+        const z = Number.parseInt(getComputedStyle(node).zIndex, 10);
+        if (!Number.isNaN(z)) top = Math.max(top, z);
+    }
+    return top >= base ? top + 1 : undefined;
+}
+
 /** The focusable rows of one panel, in order, without disabled ones. */
 function rowsOf(panel: HTMLElement): HTMLElement[] {
     return Array.from(panel.querySelectorAll<HTMLElement>('[data-dd-item]:not([aria-disabled="true"])'))
@@ -164,8 +180,11 @@ interface DropdownPanelProps {
 
 /**
  * The floating panel every Dropdown opens (and every submenu): a portal at document.body with fixed
- * coordinates, so no clipping parent cuts it. --bg-secondary, a 1px --border-color border, --radius-xl,
- * --shadow-md, --space-sm padding. Arrow keys, Home, End and type-ahead move between its rows.
+ * coordinates, so no clipping parent cuts it and no parent's stacking context (a `scale` from the press
+ * rule, a transform) puts it under the next control. z-index --z-dropdown, --bg-secondary, a 1px
+ * --border-color border, --radius-lg, --shadow-md, --space-1 padding. It is placed before the first paint
+ * (layout effect), flips to the other side when there is no room, and stays hidden until placed. Arrow keys,
+ * Home, End and type-ahead move between its rows.
  */
 export function DropdownPanel({ anchor, side, align, matchWidth, className = '', role, id, multiselectable, onBack, autoFocus = 'none', children, style }: DropdownPanelProps) {
     const context = useContext(DropdownContext);
@@ -183,8 +202,10 @@ export function DropdownPanel({ anchor, side, align, matchWidth, className = '',
             const rect = target.getBoundingClientRect();
             const { left, top, maxHeight } = placePanel(rect, { width: panel.offsetWidth, height: panel.offsetHeight }, side, align);
             const minWidth = matchWidth ? rect.width : undefined;
+            const layer = layerOver(target);
             setPlace(old => old.left === left && old.top === top && (old as Record<string, unknown>)['--dd-room'] === `${maxHeight}px` && old.minWidth === minWidth
-                ? old : { left, top, minWidth, ['--dd-room' as string]: `${maxHeight}px` });
+                && (old as Record<string, unknown>)['--dd-z'] === layer
+                ? old : { left, top, minWidth, ['--dd-room' as string]: `${maxHeight}px`, ['--dd-z' as string]: layer });
         };
         update();
         // Placed again when the panel changes size (minWidth applied, a search narrowed the list, a submenu
