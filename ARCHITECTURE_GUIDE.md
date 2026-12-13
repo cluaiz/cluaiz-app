@@ -42,7 +42,7 @@ graph TD
     end
 
     subgraph Feature Domains [src/features - Isolated Workspaces]
-        F_Chat[features/chat - ChatWorkspace, MessageList, Composer]
+        F_Chat[features/chat - ChatWorkspace, MessageBubble, ChatInput]
         F_Notebook[features/notebook - NotebookHub, BookWorkspace, PageWorkspace]
         F_Settings[features/settings - HardwareSettings, EngineOfflineGuard]
         F_Media[features/media_gen - ImageStudio, AudioStudio]

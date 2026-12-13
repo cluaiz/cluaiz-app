@@ -36,6 +36,7 @@ that folder only.
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `Sidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
+| `/chat` | `ComposerFrame`, `CollapsibleUserMessage`, `MessageTelemetry`, `WaitingIndicator` (the App chat's own parts; the App keeps stores and Engine calls) |
 | `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
 
 The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extension entry from

@@ -56,8 +56,8 @@ component onto tokens does not change how it looks.
 | Divider | `--divider-line-w` | 1.5px | fixed | Line of the ResizableDivider between split panes |
 | App frame | `--right-panel-w` | 20rem | fixed | Width of the AppFrame right panel (the App's right panel) |
 | Chat message | `--bubble-max-w-sm`, `--bubble-max-w-md`, `--bubble-max-w-lg`, `--chat-error-color` | 92%, 85%, 75%, Tailwind red-400 | fixed | Widest user message in a narrow, medium (32rem) and wide (42rem) chat; colour of the chat error mark and of a failed user message's border |
-| Chat column | `--chat-column-w-sm`, `--chat-column-w-md`, `--chat-column-w-lg` | 42rem, 48rem, 56rem | fixed | Widest message column of the MessageList in a narrow, wide (56rem) and very wide (80rem) chat |
-| Chat composer | `--composer-radius`, `--composer-send-size` | 1.25rem, 1.75rem | fixed | Corner of the Composer box; width and height of its round send and stop button |
+| Chat column | `--chat-column-w-sm`, `--chat-column-w-md`, `--chat-column-w-lg` | 42rem, 48rem, 56rem | fixed | Widest message column of the App chat in a narrow, wide (56rem) and very wide (80rem) chat |
+| Chat composer | `--composer-radius`, `--composer-send-size` | 1.25rem, 1.75rem | fixed | Corner of the App chat input box; width and height of its round send and stop button |
 
 ## Radius rules
 
@@ -244,40 +244,20 @@ import { AppFrame, TitleBar, Sidebar, SplitView } from '@cluaiz/ui/layout';
 - The look is the `ui-frame` rules in `packages/ui/src/theme/tokens.css`, copied from the App's shell
   (`src/components/layout/AppShell.tsx`). The App's shell does not use this component yet.
 
-## Patterns: ChatWindow
+## Chat (`@cluaiz/ui/chat`)
 
-Patterns in `src/patterns` put components together into a whole surface. `src/patterns/chat` has
-`MessageBubble` (one message), `MessageList` (the scrolling log), `Composer` (the input box) and
-`ChatWindow`, which puts the last two under an optional header. All four take props only: the caller owns
-the messages, the input text and what sending does, so an outside app builds a chat on its own data.
+The chat parts are the ones the App's chat renders, moved out of `src/features/chat/components` so the
+App and the SDK use the same code. Each takes props only; the App keeps the stores and Engine calls.
 
-```tsx
-import { useState } from 'react';
-import { ChatWindow, type ChatMessageItem } from '.../packages/sdk/src/patterns';
+- `ComposerFrame`: the input box around the prompt content (border glow, file drop zone, dashed border for a
+  private chat). Used by `ChatInput.tsx`.
+- `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.
+- `MessageTelemetry`: the speed line under an answer (TPS, time, TTFT, tokens).
+- `WaitingIndicator`: `TypingDots` and a status label until the first token. The last three are used by
+  `MessageBubble.tsx`.
 
-export function MyChat() {
-  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
-  const [text, setText] = useState('');
-  const send = (value: string) => {
-    setMessages(list => [...list, { id: String(list.length), role: 'user', content: value, timestamp: Date.now() }]);
-    setText('');
-  };
-  return (
-    <ChatWindow header={<b>My chat</b>} messages={messages} value={text} onChange={setText} onSubmit={send} />
-  );
-}
-```
-
-- `MessageBubble` draws a string with its line breaks kept; pass rendered markdown as a node. With
-  `status="streaming"` and empty content it shows the typing dots; `status="error"` adds the error mark.
-- `MessageList` sticks to the bottom while the reader is at the bottom and shows a "Jump to latest" button
-  after they scroll up. It is `role="log"` with `aria-live="polite"`. `renderMessage` replaces the bubble.
-- `Composer`: Enter sends, Shift+Enter adds a line, Enter never sends while an IME is composing. `busy`
-  swaps send for a stop button that calls `onStop`.
-- The look is the `ui-bubble`, `ui-msglist`, `ui-composer` and `ui-chatwin` rules in `packages/ui/src/theme/tokens.css`,
-  copied from the App's chat (`src/features/chat/components/MessageBubble.tsx`, `ChatWorkspace.tsx`,
-  `ChatInput.tsx`, `ChatInputContent.tsx`, `ChatTopBar.tsx`). The App's own chat does not use these
-  components.
+`ContextChip` and `MarkdownRenderer` (`packages/sdk/src/ui`) and `TypingDots` (`@cluaiz/ui/feedback`)
+were already the App's own: the App wraps them with its workspace actions.
 
 ## Adding or changing a token
 
