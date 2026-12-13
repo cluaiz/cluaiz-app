@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiDocumentation } from './ApiDocumentation';
-import { CodeEditor } from '../../../components/ui/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { Dropdown } from '@cluaiz/ui/select';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '../../../../packages/sdk/src/icons/animated/named';

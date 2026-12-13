@@ -1,7 +1,7 @@
 // Monaco setup: CEL Tokenizer & Dynamic Cluaiz Custom Themes
 // Synchronized 1:1 with app themes (dark, light, oled, cyberpunk, matrix, pixel)
 
-import { THEMES } from '@cluaiz/ui/theme';
+import { THEMES } from '../theme';
 
 export const getMonacoThemeName = (themeKey?: string): string => {
     if (!themeKey || !THEMES[themeKey]) return 'cluaiz-theme-cyberpunk';

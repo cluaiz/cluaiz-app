@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Settings2, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { parse } from 'yaml';
-import { CodeEditor } from '../../../components/ui/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { Dropdown } from '@cluaiz/ui/select';
 import { SchemaForm, type Schema } from '@cluaiz/ui/form';
 import { Tabs } from '@cluaiz/ui/navigation';

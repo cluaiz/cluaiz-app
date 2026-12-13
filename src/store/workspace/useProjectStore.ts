@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { rememberWorkProject } from '../notebook/workProjects';
 import { Project, ProjectFile, RecentWorkspace } from '../../features/workspace/types';
-import { normalizeLanguage } from '../../components/ui/CodeEditor/languages';
+import { normalizeLanguage } from '@cluaiz/ui/code';
 import { systemApi, fsApi, nativeApi } from '../../api';
 import { toast } from '@cluaiz/ui/feedback';
 import { 

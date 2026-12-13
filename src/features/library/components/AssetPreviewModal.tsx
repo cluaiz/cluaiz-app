@@ -6,7 +6,7 @@ import { isMarkdownFile, isMediaOrBinaryFile, isPdfFile } from '../../../utils/m
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
 import { getFileExtension } from '../../../utils/filePath';
 import { LibraryAsset } from '../types';
-import { CodeEditor } from '../../../components/ui/CodeEditor/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore';
 import { Tooltip } from '@cluaiz/ui/feedback';

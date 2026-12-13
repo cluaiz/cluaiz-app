@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2 } from '../../../packages/sdk/src/icons/animated/named';
-import { CodeEditor } from '../../components/ui/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dialog } from '@cluaiz/ui/overlay';

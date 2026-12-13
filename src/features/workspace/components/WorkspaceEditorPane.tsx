@@ -6,7 +6,7 @@ import { WorkspaceFileTree, getFileExtension } from './WorkspaceFileTree';
 import { WorkspaceTerminal } from './WorkspaceTerminal';
 import { EditorContextMenu } from './EditorContextMenu';
 import { EditorTabContextMenu } from './EditorTabContextMenu';
-import { CodeEditor } from '../../../components/ui/CodeEditor/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { Tooltip } from '@cluaiz/ui/feedback';

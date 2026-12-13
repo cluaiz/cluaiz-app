@@ -3,7 +3,7 @@ export * from './overlay/context-menu/LottieEmoji';
 export * from './markdown';
 export * from './hover-card';
 export * from './context-chip';
-export * from './code-editor';
+export * from '@cluaiz/ui/code';
 export * from './pickers/EmojiPicker';
 export * from './pickers/AnimatedEmoji';
 export * from './pickers/IconPicker';

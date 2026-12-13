@@ -7,7 +7,7 @@ import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
 import { Blocks, Check, ChevronRight, Code, Copy, Cpu, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, Trash2, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { openToolFile } from '../../api/engine/tools/files';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
-import { CodeEditor } from '../../components/ui/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { getFileExtension } from '../workspace/components/WorkspaceFileTree';
 import { detectLanguageFromPath } from '../../store/workspace/useProjectStore';
 import { BINARY_FILE } from '../../utils/binaryFiles';

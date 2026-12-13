@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Bot, Brain, FolderTree, History, ListChecks, MessagesSquare, Minimize2, RotateCcw, Save, Search, Star, TriangleAlert, Workflow, Wrench } from '../../../packages/sdk/src/icons/animated/named';
 import { SettingSection } from './SharedComponents';
-import { CodeEditor } from '../../components/ui/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { toast } from '@cluaiz/ui/feedback';

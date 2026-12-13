@@ -3,14 +3,18 @@ import Editor, { OnMount, BeforeMount } from '@monaco-editor/react';
 import { CodeEditorProps, CodeEditorLanguage } from './types';
 import { normalizeLanguage, getMonacoLanguagesWithCategories, DEFAULT_MONACO_LANGUAGES } from './languages';
 import { setupMonacoEnvironment, getMonacoThemeName, defineCluaizThemes } from './monacoSetup';
-import { ErrorDiagnosticsPopover, ErrorMarker } from '@cluaiz/ui/feedback';
-import { StatusBar } from '@cluaiz/ui/layout';
-import { Icons as AnimatedIcons } from '../../icons/animated';
+// Bundles Monaco and its workers with the page instead of loading them from a CDN.
+import './monacoLoader';
+import { ErrorDiagnosticsPopover, type ErrorMarker } from '../feedback';
+import { StatusBar } from '../layout';
+import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { DiffView } from './DiffView';
+import { useEditorTheme } from './useEditorTheme';
 const { Check, Copy, AlignLeft, WrapText, AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Search, Maximize2, Minimize2, Trash2, ZoomIn, ZoomOut, Terminal, Eye, FolderMinus, FolderPlus, Sparkles } = AnimatedIcons;
 
 const NO_LIGHT_THEMES: readonly string[] = [];
 
-export const CodeEditor: React.FC<CodeEditorProps> = ({
+const SingleEditor: React.FC<CodeEditorProps> = ({
     value,
     onChange,
     language = 'json',
@@ -33,7 +37,13 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     fileName,
     theme,
     accentColor,
-    lightThemes = NO_LIGHT_THEMES
+    lightThemes = NO_LIGHT_THEMES,
+    diff: _diff,
+    original: _original,
+    onOriginalChange: _onOriginalChange,
+    originalEditable: _originalEditable,
+    originalLanguage: _originalLanguage,
+    initialRenderSideBySide: _initialRenderSideBySide
 }) => {
 
     const editorRef = useRef<any>(null);
@@ -308,7 +318,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
             className={
                 isFullscreen 
                     ? `fixed inset-0 z-toast flex flex-col w-screen h-screen bg-[var(--bg-primary)] shadow-[var(--shadow-overlay)]`
-                    : `flex flex-col w-full h-full border border-[var(--border-color)] rounded-lg overflow-hidden bg-[var(--bg-primary)] shadow-[var(--shadow-sm)] ${className}`
+                    : `flex flex-col w-full h-full border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--bg-primary)] ${className}`
             }
             style={isFullscreen ? undefined : { minHeight }}
         >
@@ -322,7 +332,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                                    className="flex items-center gap-1.5 px-sm py-0.5 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono font-semibold uppercase text-xs hover:border-[var(--accent-color)] transition-colors cursor-pointer"
+                                    className="flex items-center gap-1.5 px-sm h-[var(--control-h-sm)] rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono font-semibold uppercase text-xs hover:border-[var(--accent-color)] transition-colors cursor-pointer"
                                     title={`Current Language: ${monacoLang} (Click to switch among ${monacoLanguagesList.length}+ languages)`}
                                 >
                                     <span>{monacoLang}</span>
@@ -338,7 +348,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                                                 setLangSearch('');
                                             }} 
                                         />
-                                        <div className="absolute left-0 mt-xs w-64 max-h-80 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)] bg-[var(--bg-primary)] border border-[var(--border-color)] py-xs z-dropdown flex flex-col">
+                                        <div className="absolute left-0 mt-xs w-64 max-h-80 overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] bg-[var(--bg-primary)] border border-[var(--border-color)] py-xs z-dropdown flex flex-col">
                                             <div className="p-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
                                                 <input
                                                     type="text"
@@ -388,7 +398,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                                 )}
                             </div>
                         ) : (
-                            <span className="px-sm py-0.5 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono font-semibold uppercase text-xs">
+                            <span className="inline-flex items-center px-sm h-[var(--control-h-sm)] rounded-[var(--radius-md)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] font-mono font-semibold uppercase text-xs">
                                 {monacoLang}
                             </span>
                         )}
@@ -429,7 +439,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setIsDiagnosticsOpen(!isDiagnosticsOpen)}
-                                    className="flex items-center gap-xs text-[var(--status-success)] bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 px-1.5 py-0.5 rounded-sm text-2xs font-medium opacity-80 cursor-pointer hover:opacity-100"
+                                    className="flex items-center gap-xs text-[var(--status-success)] bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-2xs font-medium opacity-80 cursor-pointer hover:opacity-100"
                                     title="All code syntax is valid"
                                 >
                                     <CheckCircle2 className="w-3 h-3 text-[var(--status-success)]" />
@@ -458,7 +468,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             type="button"
                             onClick={handleCommandPalette}
                             title="Command Palette (F1) - Run any editor command"
-                            className="flex items-center gap-xs px-1.5 py-xs rounded-sm text-xs text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            className="flex items-center gap-xs px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
                             <Terminal className="w-3.5 h-3.5" />
                             <span className="hidden xl:inline">F1 Palette</span>
@@ -469,7 +479,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             type="button"
                             onClick={handleFind}
                             title="Find & Replace (Ctrl+F)"
-                            className="flex items-center gap-xs px-1.5 py-xs rounded-sm text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            className="flex items-center gap-xs px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
                             <Search className="w-3.5 h-3.5" />
                             <span className="hidden md:inline">Find</span>
@@ -481,7 +491,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                                 type="button"
                                 onClick={handleFormat}
                                 title="Format / Prettify Code (Shift+Alt+F)"
-                                className="flex items-center gap-xs px-1.5 py-xs rounded-sm text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                                className="flex items-center gap-xs px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                             >
                                 <AlignLeft className="w-3.5 h-3.5" />
                                 <span className="hidden md:inline">Format</span>
@@ -489,7 +499,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                         )}
 
                         {/* Code Folding Controls */}
-                        <div className="hidden lg:flex items-center border border-[var(--border-color)] rounded-sm bg-[var(--bg-primary)] px-0.5">
+                        <div className="hidden lg:flex items-center border border-[var(--border-color)] rounded-[var(--radius-md)] h-[var(--control-h-sm)] bg-[var(--bg-primary)] px-0.5">
                             <button
                                 type="button"
                                 onClick={handleFoldAll}
@@ -513,7 +523,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             type="button"
                             onClick={toggleMinimap}
                             title={isMinimapEnabled ? 'Hide Minimap' : 'Show Minimap'}
-                            className={`p-xs rounded-sm text-xs transition-colors cursor-pointer ${
+                            className={`p-xs h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs transition-colors cursor-pointer ${
                                 isMinimapEnabled
                                     ? 'text-[var(--accent-color)] bg-[var(--bg-primary)]'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
@@ -527,7 +537,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             type="button"
                             onClick={toggleWordWrap}
                             title={isWordWrap ? 'Disable Word Wrap' : 'Enable Word Wrap (Alt+Z)'}
-                            className={`flex items-center gap-xs px-1.5 py-xs rounded-sm text-xs transition-colors cursor-pointer ${
+                            className={`flex items-center gap-xs px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs transition-colors cursor-pointer ${
                                 isWordWrap
                                     ? 'text-[var(--accent-color)] bg-[var(--bg-primary)] font-medium'
                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
@@ -538,7 +548,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                         </button>
 
                         {/* Zoom In & Out */}
-                        <div className="hidden lg:flex items-center border border-[var(--border-color)] rounded-sm bg-[var(--bg-primary)] px-0.5">
+                        <div className="hidden lg:flex items-center border border-[var(--border-color)] rounded-[var(--radius-md)] h-[var(--control-h-sm)] bg-[var(--bg-primary)] px-0.5">
                             <button
                                 type="button"
                                 onClick={handleZoomOut}
@@ -566,7 +576,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                                 type="button"
                                 onClick={handleClear}
                                 title="Clear Editor Content"
-                                className="flex items-center gap-xs px-1.5 py-xs rounded-sm text-xs text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors cursor-pointer"
+                                className="flex items-center gap-xs px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors cursor-pointer"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -577,7 +587,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             type="button"
                             onClick={handleCopy}
                             title="Copy code to clipboard"
-                            className="flex items-center gap-xs px-sm py-xs rounded-sm text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            className="flex items-center gap-xs px-sm h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
                             {copied ? (
                                 <>
@@ -597,7 +607,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                             type="button"
                             onClick={() => setIsFullscreen(!isFullscreen)}
                             title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Expand Fullscreen'}
-                            className="flex items-center gap-xs px-1.5 py-xs rounded-sm text-xs text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            className="flex items-center gap-xs px-1.5 h-[var(--control-h-sm)] rounded-[var(--radius-md)] text-xs text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
                             {isFullscreen ? (
                                 <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" />
@@ -816,5 +826,43 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
                 </div>
             )}
         </div>
+    );
+};
+
+/**
+ * The one code editor of the App, the SDK and extensions. Plain mode edits `value`; with `diff` it shows
+ * `original` against `value` (side by side or inline) with the diff toolbar, and edits on the right side
+ * come back through `onChange`. Theme and accent follow the page (the theme class and --accent-color that
+ * ThemeProvider sets) unless `theme` / `accentColor` are passed.
+ */
+export const CodeEditor: React.FC<CodeEditorProps> = (props) => {
+    const page = useEditorTheme();
+    const theme = props.theme ?? page.theme;
+    const accentColor = props.accentColor ?? (props.theme ? undefined : page.accentColor);
+    const lightThemes = props.lightThemes ?? page.lightThemes;
+    if (!props.diff) return <SingleEditor {...props} theme={theme} accentColor={accentColor} lightThemes={lightThemes} />;
+    return (
+        <DiffView
+            original={props.original ?? ''}
+            modified={props.value}
+            onOriginalChange={props.onOriginalChange}
+            onModifiedChange={props.onChange}
+            language={props.language}
+            originalLanguage={props.originalLanguage}
+            readOnly={props.readOnly}
+            originalEditable={props.originalEditable}
+            height={props.height}
+            minHeight={props.minHeight}
+            className={props.className}
+            showToolbar={props.showToolbar}
+            initialRenderSideBySide={props.initialRenderSideBySide}
+            allowLanguageChange={props.allowLanguageChange}
+            onLanguageChange={props.onLanguageChange}
+            onMount={props.onMount}
+            extraToolbarActions={props.extraToolbarActions}
+            theme={theme}
+            accentColor={accentColor}
+            lightThemes={lightThemes}
+        />
     );
 };

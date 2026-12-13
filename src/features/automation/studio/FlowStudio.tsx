@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { ArrowDown, ArrowUp, Copy, Play, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import type { FlowProblem, FlowSummary, RunStep } from '../../../api/engine/automation';
-import { CodeEditor } from '../../../components/ui/CodeEditor';
+import { CodeEditor } from '@cluaiz/ui/code';
 import { ActionListMenu } from '@cluaiz/ui/menu';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { FlowCanvas } from '../canvas/FlowCanvas';

@@ -196,7 +196,7 @@ test('real Explorer components render native model selection and the payload-typ
     const {RequestTabs} = load('src/features/api/components/RequestTabs.tsx', {
         ...common,...dropdown,...state,'@cluaiz/ui/navigation':load('packages/ui/src/navigation/Tabs.tsx', common),
         './ApiDocumentation':{ApiDocumentation:()=>null},
-        '../../../components/ui/CodeEditor':{CodeEditor:({value})=>React.createElement('textarea',{readOnly:true,value})},
+        '@cluaiz/ui/code':{CodeEditor:({value})=>React.createElement('textarea',{readOnly:true,value})},
     });
     const body = renderToStaticMarkup(React.createElement(RequestTabs));
     assert.match(body,/Payload example/);

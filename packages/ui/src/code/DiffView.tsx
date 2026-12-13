@@ -1,13 +1,14 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import { DiffEditor as MonacoDiffEditorReact, DiffOnMount, DiffBeforeMount } from '@monaco-editor/react';
-import { DiffEditorProps, CodeEditorLanguage, DiffStats } from './types';
+import { DiffViewProps, CodeEditorLanguage, DiffStats } from './types';
 import { DiffToolbar } from './DiffToolbar';
 import { normalizeLanguage } from './languages';
 import { defineCluaizThemes, registerCelLanguage, getMonacoThemeName } from './monacoSetup';
 
 const NO_LIGHT_THEMES: readonly string[] = [];
 
-export const DiffEditor: React.FC<DiffEditorProps> = ({
+/** The diff view CodeEditor draws when `diff` is set. */
+export const DiffView: React.FC<DiffViewProps> = ({
     original,
     modified,
     onOriginalChange,
@@ -244,7 +245,7 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
 
     return (
         <div
-            className={`flex flex-col bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg overflow-hidden transition-all duration-normal ${
+            className={`flex flex-col bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden transition-all duration-normal ${
                 isFullscreen
                     ? 'fixed inset-0 z-dropdown rounded-none w-screen h-screen'
                     : 'w-full h-full'

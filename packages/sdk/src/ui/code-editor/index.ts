@@ -1,4 +1,0 @@
-export { CodeEditor } from './CodeEditor';
-export { DiffEditor } from './DiffEditor';
-export type { CodeEditorProps, CodeEditorLanguage, DiffEditorProps, DiffStats } from './types';
-export type { LanguageItem } from './languages';
