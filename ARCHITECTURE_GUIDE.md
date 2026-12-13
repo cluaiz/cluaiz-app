@@ -38,7 +38,7 @@ graph TD
         U_Buttons[Button.tsx, Slider.tsx, Toggle.tsx]
         U_Overlays[ActionDropdown.tsx, Dialog.tsx]
         U_Pickers[EmojiPicker.tsx, ContextMenu.tsx]
-        U_Editors[CodeEditor/, Terminal/]
+        U_Editors[Terminal/]
     end
 
     subgraph Feature Domains [src/features - Isolated Workspaces]
@@ -202,8 +202,8 @@ Derived directly from the verified file tree in [Files.md](file:///c:/Users/Arya
     * Automatically calculates viewport bounds and opens directly anchored to the trigger button without clipping or black modal overlays.
   * `context-menu/EmojiPicker.tsx`:
     * Categorized, searchable emoji selector with fast tabs and localized storage for recent emojis.
-  * `CodeEditor/`:
-    * High-performance code view/editor wrapper integrating Monaco and syntax highlighters.
+  * `CodeEditor` (from `@cluaiz/ui/code`, source `packages/ui/src/code/`):
+    * The one Monaco editor of the App and the SDK; `diff` turns it into the diff view (original against value).
   * `Terminal/`:
     * Interactive Xterm.js terminal emulator component for CLI output and interactive shells.
   * `Input.tsx`, `Slider.tsx`, `Toggle.tsx`, `Tooltip.tsx`:

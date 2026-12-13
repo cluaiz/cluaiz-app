@@ -901,16 +901,6 @@
 │   │   │   ├── 📄 PdfPreview.tsx
 │   │   │   └── 📄 VideoPreview.tsx
 │   │   └── 📁 ui
-│   │       ├── 📁 CodeEditor
-│   │       │   ├── 📄 CodeEditor.tsx
-│   │       │   ├── 📄 DiffEditor.tsx
-│   │       │   ├── 📄 DiffToolbar.tsx
-│   │       │   ├── 📄 ErrorDiagnosticsPopover.tsx
-│   │       │   ├── 📄 StatusBar.tsx
-│   │       │   ├── 📄 index.ts
-│   │       │   ├── 📄 languages.ts
-│   │       │   ├── 📄 monacoSetup.ts
-│   │       │   └── 📄 types.ts
 │   │       ├── 📁 context-menu
 │   │       │   ├── 📄 ChatContextMenu.tsx
 │   │       │   ├── 📄 EmojiPicker.tsx

@@ -56,7 +56,10 @@ executing the API described in that diagram.
 
 ## Code editor (Monaco)
 
-`CodeEditor/` wraps `@monaco-editor/react`. `CodeEditor/monacoLoader.ts` passes the bundled `monaco-editor`
+`CodeEditor` lives in `packages/ui/src/code/` and every App screen imports it from `@cluaiz/ui/code` (one
+component for the App, the SDK and the showcase; `diff` with `original` shows the diff view; theme and accent
+are read from the page's theme class and `--accent-color`, so no App wrapper is needed). It wraps
+`@monaco-editor/react`. `packages/ui/src/code/monacoLoader.ts` passes the bundled `monaco-editor`
 package to `loader.config({ monaco })` and sets `MonacoEnvironment.getWorker` to Vite `?worker` bundles
 (editor, JSON, CSS, HTML, TypeScript). Without it, `@monaco-editor/react` downloads Monaco from
 `cdn.jsdelivr.net`, and every editor (Model Prompts included) stayed on "Loading..." offline. The alternative,

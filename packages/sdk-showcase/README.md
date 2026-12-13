@@ -59,7 +59,9 @@ The CodeEditor and MarkdownRenderer pages load their SDK module with `React.lazy
 react-markdown and mermaid are separate chunk files in `dist/` and the page must serve the whole folder.
 Measured on 2026-12-12 with 61 pages: `sdk-showcase.js` 568,212 bytes (166 KB gzip), 104 files in
 `dist/`. Monaco itself comes from the jsDelivr CDN in the standalone page unless the host calls
-`loader.config` (the App does this in `src/components/ui/CodeEditor/monacoLoader.ts`).
+`loader.config`. Since 2026-12-13 `CodeEditor` (`@cluaiz/ui/code`) imports `packages/ui/src/code/monacoLoader.ts`
+itself, so Monaco and its workers are bundled chunks in `dist/` and no CDN request is made. The DiffEditor page
+was folded into the CodeEditor page (the `diff` control and the Diff example).
 
 Manual check used: serve `dist/` with any static server, load a page that imports
 `sdk-showcase.js`, links `sdk-showcase.css` and calls `mountShowcase(document.getElementById('root'))`,
@@ -69,7 +71,7 @@ then open it in a browser.
 
 | Item | Why open |
 |---|---|
-| Docs for LottieEmoji, DiffEditor, the emoji and icon pickers and animated icons | not written yet |
+| Docs for LottieEmoji, the emoji and icon pickers and animated icons | not written yet |
 | Customize controls for the other pages | only 5 pages have `controls` so far |
 | Props table generated from TypeScript | plan 4a, later piece |
 | cluaiz.com route mounts this bundle | later piece |

@@ -31,6 +31,7 @@ that folder only.
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
 | `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider` |
+| `/code` | `CodeEditor` (plain and `diff` mode), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover` |
 | `/menu` | `ActionListMenu` |
@@ -42,6 +43,16 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
 
 ## Decisions
 
+- **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
+  with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
+  come back through `onChange`). Before 2026-12-13 there were a `CodeEditor` and a `DiffEditor` in
+  `packages/sdk/src/ui/code-editor/` plus an App wrapper (`src/components/connected/CodeEditor.tsx`) that passed
+  the theme from the App store; the wrapper is gone because the editor now reads the theme class on `<body>` or
+  `<html>` and `--accent-color` and follows changes with a `MutationObserver` (Monaco themes take hex values, not
+  CSS variables). Light themes are the keys whose `--bg-primary` is light. The frame is `--radius-lg` with no
+  shadow; toolbar controls are `--control-h-sm` high with `--radius-md`. `monacoLoader.ts` bundles Monaco and its
+  workers, so no editor loads from a CDN. Checked on 2026-12-13: the showcase page drew the plain editor and,
+  with the Diff control on, one `.monaco-diff-editor`; the frame measured 14px radius.
 - **One Dialog.** Every modal window in the App, the SDK and the showcase is `Dialog` with props: `size`
   (`sm` / `md` / `lg` / `xl` / `full`, widths `--dialog-w-*` in `tokens.css`), `tone` (`danger` for a
   destructive confirm: `role="alertdialog"`, a warning icon, focus on the safe button), `title`, `description`,
