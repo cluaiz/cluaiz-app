@@ -1,5 +1,5 @@
 import React from 'react';
-import { ComposerToolbar, ComposerAttachButton, ComposerSendButton } from './ComposerToolbar';
+import { ComposerAttachButton, ComposerSendButton } from './ComposerToolbar';
 
 export interface ChatComposerContentProps {
     /** The effort spark canvas behind the box (the App draws particles on it). */
@@ -38,51 +38,81 @@ export interface ChatComposerContentProps {
     onStop?: () => void;
 }
 
+/** One text line of the prompt field (InlinePromptInput uses a 24px line height). */
+const ONE_LINE_PX = 24;
+
 /**
  * The inside of the chat composer, as the App draws it: spark canvas, staged attachments, prompt field and the
  * toolbar (+ menu, settings, model, approvals, effort on the left; voice and Send on the right). It goes inside
  * ComposerFrame. Every part is a prop, so a page shows only the parts it passes; the App passes all of them.
+ *
+ * Layout (owner, 2026-12-13): with only + and Send the composer is one row, [+] [field] [Send], so a widget or a
+ * phone does not lose a whole toolbar row. It splits into two rows (field on top, toolbar under it) when a toolbar
+ * part beyond + and Send is passed (settings, model, approval, effort, voice), or when the text grows past one
+ * line. Once the text has split it, the composer stays split until the text is cleared (canSend false), so the
+ * wider field does not flip it back and forth.
  */
 export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
     sparkCanvasRef, staging, notice, input, inputAreaProps,
     showAttach = true, attachButtonRef, attachOpen = false, attachDisabled, attachTitle, onToggleAttach, attachMenu,
     settings, modelSelector, approval, effort, voice,
     showSend = true, streaming = false, canSend = false, sendDisabled, onSend, onStop,
-}) => (
-    <>
-        <div className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden">
-            <canvas ref={sparkCanvasRef} className="h-full w-full" aria-hidden="true" />
-        </div>
+}) => {
+    const hasExtras = Boolean(settings || modelSelector || approval || effort || voice);
+    const fieldRef = React.useRef<HTMLDivElement>(null);
+    const [textSplit, setTextSplit] = React.useState(false);
 
-        {staging}
+    React.useEffect(() => { if (!canSend) setTextSplit(false); }, [canSend]);
+    React.useLayoutEffect(() => {
+        const el = fieldRef.current;
+        if (!el || hasExtras || typeof ResizeObserver === 'undefined') return;
+        const check = () => { if (el.getBoundingClientRect().height > ONE_LINE_PX * 1.5) setTextSplit(true); };
+        check();
+        const ro = new ResizeObserver(check);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [hasExtras]);
 
-        <div className="contents" {...inputAreaProps}>
-            {notice}
-            {input}
-        </div>
+    const split = hasExtras || textSplit;
 
-        <ComposerToolbar
-            left={<>
-                {showAttach && <div className="relative">
-                    {!attachDisabled && attachOpen && attachMenu}
-                    <ComposerAttachButton ref={attachButtonRef} open={attachOpen} disabled={attachDisabled} onClick={onToggleAttach}
-                        title={attachTitle} />
-                </div>}
-                {settings}
-                {modelSelector}
-                {approval}
-                {effort}
-            </>}
-            right={<>
-                {voice}
-                {showSend && <ComposerSendButton
-                    streaming={streaming}
-                    canSend={canSend}
-                    disabled={sendDisabled}
-                    onSend={onSend ?? (() => {})}
-                    onStop={onStop}
-                />}
-            </>}
-        />
-    </>
-);
+    const attach = showAttach && <div className="relative flex-shrink-0">
+        {!attachDisabled && attachOpen && attachMenu}
+        <ComposerAttachButton ref={attachButtonRef} open={attachOpen} disabled={attachDisabled} onClick={onToggleAttach}
+            title={attachTitle} />
+    </div>;
+    const send = showSend && <ComposerSendButton
+        streaming={streaming}
+        canSend={canSend}
+        disabled={sendDisabled}
+        onSend={onSend ?? (() => {})}
+        onStop={onStop}
+    />;
+    // One grid for both layouts: only the template changes, so the prompt field is never remounted (a remount
+    // would drop the typed text). Single row: "left field right"; split: the field on top, the toolbar under it.
+    const grid: React.CSSProperties = split
+        ? { gridTemplateColumns: 'minmax(0,1fr) auto', gridTemplateAreas: '"field field" "left right"' }
+        : { gridTemplateColumns: 'auto minmax(0,1fr) auto', gridTemplateAreas: '"left field right"', alignItems: 'center' };
+
+    return (
+        <>
+            <div className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden">
+                <canvas ref={sparkCanvasRef} className="h-full w-full" aria-hidden="true" />
+            </div>
+
+            {staging}
+
+            <div className={`grid ${split ? 'gap-y-xs' : 'gap-x-xs'}`} style={grid} data-composer-layout={split ? 'split' : 'single'}>
+                <div ref={fieldRef} className="min-w-0" style={{ gridArea: 'field' }} {...inputAreaProps}>
+                    {notice}
+                    {input}
+                </div>
+                <div className="flex items-center gap-xs @lg/chat:gap-1.5 min-w-0" style={{ gridArea: 'left' }}>
+                    {attach}{settings}{modelSelector}{approval}{effort}
+                </div>
+                <div className="flex items-center justify-end gap-1.5 flex-shrink-0" style={{ gridArea: 'right' }}>
+                    {voice}{send}
+                </div>
+            </div>
+        </>
+    );
+};
