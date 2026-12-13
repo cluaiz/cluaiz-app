@@ -106,6 +106,7 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
 const COLUMN = 'w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto';
 
 function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
+    if (m.compaction) return false;
     if (words && !m.text.toLowerCase().includes(words.toLowerCase())) return false;
     if (f.starred && !m.starred) return false;
     if (f.reactions.size && !(m.reactions ?? []).some(r => f.reactions.has(r))) return false;
@@ -132,7 +133,8 @@ export function ChatWindow(props: ChatWindowProps) {
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
-        showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker };
+        showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker,
+        showModelLoad: rest.showModelLoad, showApprovals: rest.showApprovals, showCompaction: rest.showCompaction };
 
     const speech = useBrowserSpeech();
     const builtInDeck = showAudioDeck && !listTop;
