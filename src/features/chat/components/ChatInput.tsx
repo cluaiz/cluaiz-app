@@ -5,7 +5,7 @@ import { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft,
 
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
-import { BorderGlow } from '@cluaiz/ui/effects';
+import { ComposerFrame } from '@cluaiz/ui/chat';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useToolPackages, type ToolPackage } from '../../extensions/toolPackages';
@@ -739,36 +739,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
                 onRemoveQueued={handleRemoveQueued}
             />
 
-            <BorderGlow
-                className="w-full min-w-0 max-w-full z-sticky"
-                edgeSensitivity={0}
-                glowColor="var(--accent-color-rgb)"
-                backgroundColor="var(--bg-secondary)"
-                borderRadius={20}
-                glowRadius={isFloating ? 80 : 60}
-                glowIntensity={1}
-                coneSpread={20}
-                animated={isFloating}
-                colors={['#c084fc', '#f472b6', '#38bdf8']}
-                active={isVoiceActive}
-                frequency={voiceFrequency}
-            >
-                <div
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    className={`relative z-sticky flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[20px] border p-2.5 @lg/chat:p-md @max-[300px]/chat:p-1.5 transition-all duration-normal ${isDraggingOver
-                        ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
-                        : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
-                    }`}
-                    style={{
-                        borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',
-                        ...(isPrivate && !isDraggingOver ? { borderColor: 'var(--text-muted)' } : {}),
-                    }}
-                >
-                    {renderInputContent()}
-                </div>
-            </BorderGlow>
+            <ComposerFrame floating={isFloating} isPrivate={isPrivate} draggingOver={isDraggingOver}
+                voiceActive={isVoiceActive} voiceFrequency={voiceFrequency}
+                onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+                {renderInputContent()}
+            </ComposerFrame>
         </div>
     );
 };
