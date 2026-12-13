@@ -68,7 +68,7 @@ then open it in a browser.
 
 | Item | Why open |
 |---|---|
-| Docs for SwipeToast, LottieEmoji, DiffEditor, the emoji and icon pickers and animated icons | not written yet |
+| Docs for LottieEmoji, DiffEditor, the emoji and icon pickers and animated icons | not written yet |
 | Customize controls for the other pages | only 5 pages have `controls` so far |
 | Props table generated from TypeScript | plan 4a, later piece |
 | cluaiz.com route mounts this bundle | later piece |
