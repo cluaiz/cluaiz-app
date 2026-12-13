@@ -8,7 +8,7 @@
   --sc-s6: 24px;
   --sc-s8: 32px;
   --sc-r-tile: var(--radius-md);
-  --sc-r-card: 16px;
+  --sc-r-card: calc(var(--radius-md) + var(--sc-s3)); /* tile radius + Customize padding: outer = inner + padding */
   --sc-r-pill: 999px;
   --sc-tile-h: var(--control-h-md); /* one control height: tiles, buttons, triggers and inputs match */
   --sc-surface: var(--bg-primary);

@@ -1389,7 +1389,7 @@
 .ui-tabs-pill > .ui-tabs-item[data-selected] { background-color: var(--bg-tertiary); box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color); color: var(--text-primary); }
 
 /* segment: the App's own switch (model picker Local / Cloud): a --bg-tertiary track padded by --space-1,
-   --radius-lg (one radius: --radius-lg = --radius-md, owner 2026-12-13). The whole track is the size's control height.
+   radius = item radius + padding (--radius-md + --space-1, FOUNDATION.md section 6). The whole track is the size's control height.
    The selected item is lifted to the page colour (--bg-primary) with a 1px --border-color edge and
    --text-primary; the others are --text-muted. */
 .ui-tabs-segment {
@@ -1399,7 +1399,7 @@
   height: var(--tabs-h);
   padding: var(--space-1);
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: calc(var(--radius-md) + var(--space-1));
   background-color: var(--bg-tertiary);
 }
 .ui-tabs-segment.ui-tabs-full { display: flex; width: 100%; }

@@ -106,9 +106,11 @@ strong under the pointer, accent on focus, no halo.
 ## 6. Border radius
 
 One control radius (owner, 2026-12-13): `--radius-md` 10px is the corner of every control: buttons, inputs,
-select and dropdown triggers, tab items (pill included), Customize tiles, slider, HoldButton. `--radius-lg` 14px
-is every box that holds controls (cards, panels, menus, dialogs): it is `--radius-md` plus the `--space-1` inset,
-so a control inside it nests evenly. `--radius-sm` 4px stays for badges and chips, `--radius-full` for switches,
+select and dropdown triggers, tab items (pill included), Customize tiles, slider, HoldButton. `--radius-lg`
+equals `--radius-md` so a trigger and its panel share one corner; the rows inside a panel take
+`--radius-surface-inner` (panel radius minus its padding). Any other box that holds controls with padding takes
+`calc(--radius-md + padding)`: the segment track is `--radius-md + --space-1`, the showcase Customize card is
+`--radius-md + 12px`. `--radius-sm` 4px stays for badges and chips, `--radius-full` for switches,
 avatars and dots. `--radius-xl` is not for new work. Inside a rounded, padded box the two radii differ by exactly
 the padding step: outer set first, inner = `calc(outer - padding)`; inner set first, outer = `calc(inner +
 padding)`. Controls carry no shadow and no glow (the primary button glow was removed), so the corner is drawn by
@@ -202,7 +204,7 @@ hand-built tab rows in the App. Only `variant` changes the look; the item is the
 | Item height and side padding | `sm` `--control-h-sm` / `--control-px-sm`, `md` `--control-h` / `--control-px-md`, `lg` `--control-h-lg` / `--control-px-lg` |
 | Item text | `--text-sm` (sm, md), `--text-base` (lg); `--text-secondary` at rest |
 | Item radius | `--radius-md`, the pill variant included (one control radius, section 6) |
-| Track radius (segment, track) | `--radius-lg`, which equals `--radius-md` (one radius, owner 2026-12-13) |
+| Track radius | segment: `calc(--radius-md + --space-1)` (outer = inner + padding); track: `--radius-full` with full-pill items |
 | Height | the md size is `--control-h-md`, the height of every other md control; a segment or track row is that height including its track |
 | Hover | `--state-hover` background and `--text-primary` text (underline and segment: text only). Never a white fill |
 | Pressed | `--state-pressed`, plus the global press (section 10) |
