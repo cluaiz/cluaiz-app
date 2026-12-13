@@ -5,7 +5,7 @@ import { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft,
 
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
-import { ComposerFrame } from '@cluaiz/ui/chat';
+import { ChatComposer } from '@cluaiz/ui/chat';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useToolPackages, type ToolPackage } from '../../extensions/toolPackages';
@@ -723,29 +723,23 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     );
 
     return (
-        <div className={`group/composer w-full min-w-0 max-w-full @max-[300px]/chat:p-0.5 p-xs pb-0 flex-shrink-0 z-sticky relative ${isFloating ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
-            {/* Top Fade-Out Shadow Effect */}
-
-
-            <ChatComposerTabs
-                approvals={pendingApprovals.length > 0 && <ApprovalTabs approvals={pendingApprovals} />}
-                editing={editing ?? null}
-                replyingTo={replyingTo ?? null}
-                pendingQueue={pendingQueue}
-                onCancelEdit={() => { onCancelEdit?.(); replaceInputText(''); }}
-                onCancelReply={() => setReplyingTo?.(null)}
-                onJumpToReplyTarget={jumpToReplyTarget}
-                onSteer={handleSteer}
-                onEditQueued={handleEditQueued}
-                onRemoveQueued={handleRemoveQueued}
-            />
-
-            <ComposerFrame floating={isFloating} isPrivate={isPrivate} draggingOver={isDraggingOver}
-                voiceActive={isVoiceActive} voiceFrequency={voiceFrequency}
-                onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
-                {renderInputContent()}
-            </ComposerFrame>
-        </div>
+        <ChatComposer floating={isFloating} isPrivate={isPrivate} draggingOver={isDraggingOver}
+            voiceActive={isVoiceActive} voiceFrequency={voiceFrequency}
+            onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}
+            tabs={<ChatComposerTabs
+                    approvals={pendingApprovals.length > 0 && <ApprovalTabs approvals={pendingApprovals} />}
+                    editing={editing ?? null}
+                    replyingTo={replyingTo ?? null}
+                    pendingQueue={pendingQueue}
+                    onCancelEdit={() => { onCancelEdit?.(); replaceInputText(''); }}
+                    onCancelReply={() => setReplyingTo?.(null)}
+                    onJumpToReplyTarget={jumpToReplyTarget}
+                    onSteer={handleSteer}
+                    onEditQueued={handleEditQueued}
+                    onRemoveQueued={handleRemoveQueued}
+                />}>
+            {renderInputContent()}
+        </ChatComposer>
     );
 };
 

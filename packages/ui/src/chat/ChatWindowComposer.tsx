@@ -3,7 +3,9 @@ import { ChatApprovalPicker, type ChatApprovalMode } from './ChatApprovalPicker'
 import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
 import { ChatComposerContent } from './ChatComposerContent';
 import { ChatEffortPopover } from './ChatEffortPopover';
-import { ComposerFrame } from './ComposerFrame';
+import { ChatComposer } from './ChatComposer';
+import { ChatSettingsDialog, type ChatSamplingSettings } from './ChatSettingsDialog';
+import { ChatComposerTabs, type ChatQueuedPrompt } from './ChatComposerTabs';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatVoiceButton } from './ChatVoiceButton';
 import type { VoicePillStopReason } from './VoicePill';
@@ -25,12 +27,16 @@ export interface ChatWindowComposerProps {
     attachMenu?: React.ReactNode;
     tools?: { skills: ChatToolItem[]; plugins: ChatToolItem[]; mcp: ChatToolItem[] };
     onUpload?(): void;
+    /** Your own settings screen; without it "Chat settings" opens the App's ChatSettingsDialog. */
+    onOpenSettings?(): void;
+    /** The chat's run settings in ChatSettingsDialog; without them the dialog keeps its own. */
+    chatSettings?: ChatSamplingSettings;
+    onChatSettingsChange?(patch: Partial<ChatSamplingSettings>): void;
     /** Files waiting to be sent, drawn as the App's staging deck above the field. */
     attachments?: StagedAttachment[];
     onRemoveAttachment?(id: string): void;
     onExpandPastedText?(item: StagedAttachment): void;
     onPreviewAttachment?(asset: AttachmentPreviewAsset): void;
-    onOpenSettings?(): void;
     /** The model selector when the window puts it in the composer. */
     modelSelector?: React.ReactNode;
     showApproval?: boolean;
@@ -49,6 +55,23 @@ export interface ChatWindowComposerProps {
     onVoiceStart?(): void;
     onVoiceStop?(reason: VoicePillStopReason): void;
     showSend?: boolean;
+
+    /** Cards on top of the box: calls waiting for approval (your own node). */
+    approvals?: React.ReactNode;
+    /** Your last message being edited: an Edit card on top. */
+    editing?: { messageIndex: number; text: string } | null;
+    onCancelEdit?(): void;
+    /** The message or selection being answered: a Reply card on top. */
+    replyingTo?: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
+    onCancelReply?(): void;
+    onJumpToReplyTarget?(messageIndex: number, text?: string): void;
+    /** Prompts typed while an answer streams: Steer, edit and remove on each card. */
+    queue?: ChatQueuedPrompt[];
+    onSteer?(item: ChatQueuedPrompt): void;
+    onEditQueued?(item: ChatQueuedPrompt): void;
+    onRemoveQueued?(id: string): void;
+    /** Files dropped on the box (the accent border shows while dragging). */
+    onDropFiles?(files: File[]): void;
 }
 
 /**
@@ -57,9 +80,10 @@ export interface ChatWindowComposerProps {
  * the owner does not control them.
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
-    mentionItems, showAttach = true, attachMenu, tools, onUpload, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
+    mentionItems, showAttach = true, attachMenu, tools, onUpload, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
     showApproval = true, approval, onApprovalChange, showEffort = true, effort, onEffortChange,
-    showVoice = true, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend = true }: ChatWindowComposerProps) {
+    showVoice = true, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend = true,
+    approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
     const [text, setText] = React.useState('');
@@ -68,6 +92,11 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     const [ownEffort, setOwnEffort] = React.useState<string | number>('medium');
     const [thinkMode, setThinkMode] = React.useState('auto');
     const [skills, setSkills] = React.useState<string[]>([]);
+    const [dragging, setDragging] = React.useState(false);
+    const [settingsOpen, setSettingsOpen] = React.useState(false);
+    const [ownSettings, setOwnSettings] = React.useState<ChatSamplingSettings>({});
+    const [budgetMessage, setBudgetMessage] = React.useState('');
+    const openSettings = onOpenSettings ?? (() => setSettingsOpen(true));
 
     React.useEffect(() => {
         if (!attachOpen && !effortOpen) return;
@@ -91,9 +120,18 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         setSkills(s => s.includes(name) ? s.filter(x => x !== name) : [...s, name]);
         setAttachOpen(false);
     };
-    const chooseEffort = (level: string) => { setOwnEffort(level); onEffortChange?.(level); };
+    const chooseEffort = (level: string | number) => { setOwnEffort(level); onEffortChange?.(String(level)); };
 
-    return <ComposerFrame isPrivate={isPrivate} floating={floating} voiceActive={voiceActive}>
+    const drop = onDropFiles && {
+        onDragOver: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(true); },
+        onDragLeave: () => setDragging(false),
+        onDrop: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(false); onDropFiles(Array.from(e.dataTransfer.files)); },
+    };
+
+    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} draggingOver={dragging} {...drop}
+        tabs={<ChatComposerTabs approvals={approvals} editing={editing} replyingTo={replyingTo} pendingQueue={queue}
+            onCancelEdit={() => onCancelEdit?.()} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => onJumpToReplyTarget?.(i, t)}
+            onSteer={item => onSteer?.(item)} onEditQueued={item => onEditQueued?.(item)} onRemoveQueued={id => onRemoveQueued?.(id)} />}>
         <ChatComposerContent
             staging={attachments.length > 0 && <AttachmentStagingDeck attachments={attachments} onRemove={onRemoveAttachment}
                 onExpandPastedText={onExpandPastedText} onPreview={onPreviewAttachment} />}
@@ -105,7 +143,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             attachOpen={attachOpen}
             onToggleAttach={() => { setAttachOpen(o => !o); setEffortOpen(false); }}
             attachMenu={attachMenu ?? <ChatAttachMenu attachMenuRef={attachRef} onUpload={() => { setAttachOpen(false); onUpload?.(); }}
-                onClose={() => setAttachOpen(false)} onOpenSettings={onOpenSettings} showUpload={Boolean(onUpload)}
+                onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(onUpload)}
                 backendTools={tools ?? { skills: [], plugins: [], mcp: [] }} selectedSkills={skills} onToggleSkill={toggleSkill}
                 isWebSearchInstalled={false} isDeepResearchInstalled={false} thinkMode={thinkMode} onChangeThinkMode={setThinkMode} />}
             modelSelector={modelSelector}
@@ -113,7 +151,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
                 onChange={mode => { setOwnApproval(mode); onApprovalChange?.(mode); }} />}
             effort={showEffort && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
-                onChooseEffort={chooseEffort} onOpenSettings={onOpenSettings} />}
+                onChooseEffort={chooseEffort} onOpenSettings={openSettings} />}
             voice={showVoice && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
             showSend={showSend}
@@ -123,5 +161,10 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             onSend={() => send(input.current?.getSerializedContent().text ?? text)}
             onStop={onStop}
         />
-    </ComposerFrame>;
+        {!onOpenSettings && <ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen}
+            controls={chatSettings ?? ownSettings}
+            onChange={patch => { setOwnSettings(c => ({ ...c, ...patch })); onChatSettingsChange?.(patch); }}
+            onReset={() => { setOwnSettings({}); onChatSettingsChange?.(Object.fromEntries(Object.keys(chatSettings ?? ownSettings).map(k => [k, undefined]))); }}
+            thinking={{ effort: effort ?? ownEffort, chooseEffort, budgetMessage, setBudgetMessage, saveBudgetMessage: () => {} }} />}
+    </ChatComposer>;
 }
