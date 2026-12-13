@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { AttachedTab, attachedTabAction } from '../../../sdk/src/layout/tabs/AttachedTab';
+import { AttachedTab, attachedTabAction } from '@cluaiz/ui/display';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -7,7 +7,7 @@ const doc: ComponentDoc = {
     title: 'AttachedTab',
     group: 'Layout',
     description: 'The card that sits on top of the chat input: a queued prompt, a reply target or a call waiting for approval. Content on the left, actions on the right, an optional part below. attachedTabAction and attachedTabIcon are class strings for its buttons.',
-    importLine: "import { AttachedTab, attachedTabAction, attachedTabIcon } from '@cluaiz/sdk';",
+    importLine: "import { AttachedTab, attachedTabAction, attachedTabIcon } from '@cluaiz/ui/display';",
     props: [
         { name: 'children', type: 'ReactNode', description: 'Required. Content on the left.' },
         { name: 'actions', type: 'ReactNode', description: 'Buttons on the right, after a divider.' },

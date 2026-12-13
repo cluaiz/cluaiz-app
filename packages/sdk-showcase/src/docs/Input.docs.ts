@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { Input } from '../../../sdk/src/ui/input/Input';
+import { Input } from '@cluaiz/ui/input';
 import * as Lucide from '../../../sdk/src/icons/lucide';
 import { changedProps, jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
@@ -16,7 +16,7 @@ const doc: ComponentDoc = {
     title: 'Input',
     group: 'Inputs',
     description: 'A one-line text field with sizes, a left icon, a right element and an error state. Accepts every native input attribute.',
-    importLine: "import { Input } from '@cluaiz/sdk';",
+    importLine: "import { Input } from '@cluaiz/ui/input';",
     props: [
         { name: 'sizeVariant', type: "'sm' | 'default' | 'lg'", default: "'default'", description: 'Control height.' },
         { name: 'error', type: 'string', description: 'Error text shown under the field; also sets the error border.' },

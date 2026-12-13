@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { THEMES } from '../../sdk/src/theme/themes';
+import { THEMES } from '@cluaiz/ui/theme';
 import { Showcase } from './Showcase';
 import './showcase.css';
 

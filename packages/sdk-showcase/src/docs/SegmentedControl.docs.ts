@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { SegmentedControl } from '../../../sdk/src/ui/segmented-control/SegmentedControl';
+import { SegmentedControl } from '@cluaiz/ui/choice';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -24,7 +24,7 @@ const doc: ComponentDoc = {
     title: 'SegmentedControl',
     group: 'Inputs',
     description: 'A row of short options where exactly one is picked. Arrow keys, Home and End move the choice.',
-    importLine: "import { SegmentedControl } from '@cluaiz/sdk';",
+    importLine: "import { SegmentedControl } from '@cluaiz/ui/choice';",
     props: [
         { name: 'options', type: '{ value: string; label: ReactNode; icon?: ReactNode; disabled?: boolean }[]', description: 'Required. The choices.' },
         { name: 'value', type: 'string', description: 'Required. The picked value.' },

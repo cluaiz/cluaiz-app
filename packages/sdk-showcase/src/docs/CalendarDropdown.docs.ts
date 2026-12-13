@@ -1,6 +1,6 @@
 import { createElement as h, useRef, useState } from 'react';
 import { CalendarDropdown, type DateRange } from '../../../sdk/src/ui/select/CalendarDropdown';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { Button } from '@cluaiz/ui/button';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 const fields: ControlField[] = [
@@ -20,11 +20,11 @@ function Demo({ values = {} }: { values?: ControlValues }) {
     const base = { isOpen: open, onClose: () => setOpen(false), triggerRef, align };
     const label = values.mode === 'single' ? date.toDateString()
         : range?.from ? `${range.from.toDateString()}${range.to ? ` to ${range.to.toDateString()}` : ''}` : 'Pick dates';
-    return h('div', { className: 'relative w-72 min-h-[20rem]' },
+    return h('div', { className: 'w-72 min-h-[20rem]' }, h('div', { className: 'relative' },
         h(Button, { ref: triggerRef, variant: 'outline', size: 'sm', onClick: () => setOpen(!open) }, label),
         values.mode === 'single'
             ? h(CalendarDropdown, { ...base, mode: 'single', date, maxDate: new Date(), onDateChange: setDate })
-            : h(CalendarDropdown, { ...base, dateRange: range, onDateRangeChange: setRange, bookedDates: BOOKED, filteredChatsCount: 3 }));
+            : h(CalendarDropdown, { ...base, dateRange: range, onDateRangeChange: setRange, bookedDates: BOOKED, filteredChatsCount: 3 })));
 }
 
 const RANGE_CODE = (align: string) => `const [open, setOpen] = useState(false);

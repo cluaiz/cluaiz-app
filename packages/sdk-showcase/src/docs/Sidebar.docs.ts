@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
-import { Sidebar } from '../../../sdk/src/layout/sidebar/Sidebar';
-import type { SidebarProps } from '../../../sdk/src/layout/sidebar/Sidebar';
+import { Sidebar } from '@cluaiz/ui/layout';
+import type { SidebarProps } from '@cluaiz/ui/layout';
 import * as Lucide from '../../../sdk/src/icons/lucide';
 import type { ComponentDoc } from '../types';
 
@@ -20,7 +20,7 @@ const SECTIONS: SidebarProps['sections'] = [
 function Demo({ startCollapsed = false, side = 'left' }: { startCollapsed?: boolean; side?: 'left' | 'right' }) {
     const [active, setActive] = useState('chat');
     const [collapsed, setCollapsed] = useState(startCollapsed);
-    return h('div', { className: 'flex h-80 w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)]' },
+    return h('div', { className: 'flex h-80 w-full overflow-hidden rounded-lg border border-[var(--border-color)]' },
         side === 'right' && h('div', { className: 'flex-1' }),
         h(Sidebar, { sections: SECTIONS, activeId: active, onSelect: setActive, collapsed, onCollapsedChange: setCollapsed, side }),
         side === 'left' && h('div', { className: 'flex-1' }),
@@ -48,7 +48,7 @@ const doc: ComponentDoc = {
     title: 'Sidebar',
     group: 'Layout',
     description: 'App navigation with sections, icons, badges, nested items, a collapsed icon rail and arrow-key movement.',
-    importLine: "import { Sidebar, Lucide } from '@cluaiz/sdk';",
+    importLine: "import { Sidebar } from '@cluaiz/ui/layout';\nimport { Lucide } from '@cluaiz/sdk';",
     props: [
         { name: 'sections', type: 'SidebarSection[]', description: 'Groups of items: { id, title?, items }.' },
         { name: 'activeId', type: 'string | null', default: 'null', description: 'Id of the current item.' },

@@ -1,69 +1,116 @@
 import React, { useMemo, useState } from 'react';
-import { Icon } from '../../../sdk/src/icons/Icon';
-import * as Lucide from '../../../sdk/src/icons/lucide';
 import { ICON_NAMES, iconByName } from '../../../sdk/src/icons/iconByName';
-import { Input } from '../../../sdk/src/ui/input/Input';
-import { Section, TokenRow, useResolved } from './shared';
+import { Tabs, type TabItem } from '@cluaiz/ui/navigation';
+import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
+import { IconInspectorDialog } from './IconInspectorDialog';
 
-const STATIC_NAMES = Object.keys(Lucide).filter(name => /^[A-Z]/.test(name)).sort();
-const SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 const PAGE = 96;
-const COLORS = ['--text-primary', '--text-secondary', '--text-muted', '--accent-color'];
 
-function useCopied() {
-    const [copied, setCopied] = useState('');
-    const copy = (key: string, text: string) => void navigator.clipboard?.writeText(text).then(() => { setCopied(key); setTimeout(() => setCopied(''), 1200); });
-    return { copied, copy };
+type IconCategory = 'all' | 'arrows' | 'files' | 'ui' | 'media' | 'communication' | 'dev' | 'weather';
+
+const CATEGORY_MATCHERS: { id: Exclude<IconCategory, 'all'>; label: string; prefixes: readonly string[] }[] = [
+    { id: 'arrows', label: 'Arrows', prefixes: ['Arrow', 'Chevron', 'Move', 'Corner', 'Undo', 'Redo', 'Refresh', 'Rotate', 'Repeat', 'Log'] },
+    { id: 'files', label: 'Files & Folders', prefixes: ['File', 'Folder', 'Clipboard', 'Book', 'Archive', 'Package', 'Notebook'] },
+    { id: 'ui', label: 'UI & Controls', prefixes: ['Align', 'Layout', 'Panel', 'List', 'Grid', 'Menu', 'Check', 'Plus', 'Minus', 'Search', 'Filter', 'Sliders', 'Settings', 'Lock', 'Key', 'Eye', 'Circle', 'Square', 'Toggle', 'Grip', 'Expand', 'Maximize', 'Minimize'] },
+    { id: 'media', label: 'Media & Audio', prefixes: ['Audio', 'Volume', 'Mic', 'Camera', 'Image', 'Play', 'Pause', 'Music', 'Radio', 'Headphone', 'Headset', 'Clapperboard', 'FastForward', 'Rewind', 'Captions'] },
+    { id: 'communication', label: 'Communication', prefixes: ['Mail', 'Message', 'Bell', 'Phone', 'Send', 'Share', 'User', 'AtSign', 'Inbox', 'Podcast', 'Rss'] },
+    { id: 'dev', label: 'Dev & Data', prefixes: ['Chart', 'Database', 'Cpu', 'HardDrive', 'Code', 'Terminal', 'Git', 'Globe', 'Command', 'Bot', 'Bug', 'Binary', 'Blocks', 'Component', 'Diff', 'Framer', 'Github', 'Gitlab', 'Chrome', 'Figma'] },
+    { id: 'weather', label: 'Weather & Shapes', prefixes: ['Sun', 'Moon', 'Cloud', 'Star', 'Heart', 'Flame', 'Droplet', 'Zap', 'Sparkles', 'Rainbow', 'Leaf', 'Mountain'] },
+];
+
+function matchesCategory(name: string, category: IconCategory): boolean {
+    if (category === 'all') return true;
+    const entry = CATEGORY_MATCHERS.find(c => c.id === category);
+    return entry ? entry.prefixes.some(prefix => name.startsWith(prefix)) : true;
 }
 
-/** The Icon page: every icon in a searchable gallery, the size tokens, the text colours and labels. */
-export function IconPage() {
-    const [query, setQuery] = useState('');
-    const [shown, setShown] = useState(PAGE);
-    const { copied, copy } = useCopied();
-    const sizes = useResolved(SIZES.map(size => `--icon-${size}`), 'width');
-    const q = query.trim().toLowerCase();
-    const animated = useMemo(() => ICON_NAMES.filter(name => name.toLowerCase().includes(q)), [q]);
-    const statics = STATIC_NAMES.filter(name => name.toLowerCase().includes(q));
-    const tile = (key: string, title: string, glyph: React.ReactNode, text: string) => (
-        <button key={key} type="button" title={`Copy: ${text}`} onClick={() => copy(key, text)} className="ui-btn ui-btn-ghost flex h-auto min-w-0 flex-col items-center gap-[var(--sc-s1)] py-[var(--sc-s2)]">
-            {glyph}<span className="sc-muted w-full truncate text-[length:var(--text-xs)]">{copied === key ? 'Copied' : title}</span>
-        </button>
-    );
+interface IconGridTileProps {
+    name: string;
+    onSelect: (name: string) => void;
+}
+
+const IconGridTile = React.memo(function IconGridTile({ name, onSelect }: IconGridTileProps) {
+    const Glyph = iconByName(name);
     return (
-        <div ref={sizes.ref} className="flex flex-col gap-[var(--sc-s8)]">
-            <Section title="Gallery" text="Click an icon to copy how to use it.">
-                <Input sizeVariant="sm" placeholder={`Search ${ICON_NAMES.length + STATIC_NAMES.length} icons`} value={query} onChange={event => { setQuery(event.target.value); setShown(PAGE); }} />
-                <h3 className="sc-h3">Lucide namespace ({statics.length}): use with Icon</h3>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-[var(--sc-s2)]">
-                    {statics.slice(0, shown).map(name => tile(`s-${name}`, name, <Icon icon={(Lucide as unknown as Record<string, Lucide.LucideIcon>)[name]} />, `<Icon icon={Lucide.${name}} />`))}
-                </div>
-                <h3 className="sc-h3">Animated set ({animated.length}): look up by name</h3>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-[var(--sc-s2)]">
-                    {animated.slice(0, shown).map(name => {
-                        const Glyph = iconByName(name);
-                        return tile(`a-${name}`, name, Glyph && <Glyph className="h-[var(--icon-md)] w-[var(--icon-md)]" />, `const ${name}Icon = iconByName('${name}');`);
-                    })}
-                </div>
-                {(animated.length > shown || statics.length > shown) && <button type="button" className="ui-btn ui-btn-outline ui-btn-sm self-start" onClick={() => setShown(shown + PAGE)}>Show more</button>}
-            </Section>
-            <Section title="Sizes" text="size picks an icon token. Values are live, so they follow the theme root.">
-                <div className="sc-trows">
-                    {SIZES.map(size => <TokenRow key={size} name={`--icon-${size}`} value={sizes.values[`--icon-${size}`]} demo={<Icon icon={Lucide.Star} size={size} />} note={<>size="{size}"</>} />)}
-                </div>
-            </Section>
-            <Section title="Colour" text="Icons draw in currentColor, so they take the text colour token of their parent.">
-                <div className="sc-trows">
-                    {COLORS.map(name => <TokenRow key={name} name={name} demo={<span style={{ color: `var(${name})` }}><Icon icon={Lucide.Sparkles} size="lg" /></span>}
-                        note={<>{`<span className="text-[var(${name})]"><Icon icon={Lucide.Sparkles} /></span>`}</>} />)}
-                </div>
-            </Section>
-            <Section title="Label" text="Without label an icon is decorative (aria-hidden). With label it is an image with that name; use it when no text next to the icon says the same.">
-                <div className="sc-trows">
-                    <div className="sc-trow"><span className="flex items-center gap-[var(--sc-s2)]"><Icon icon={Lucide.Moon} />Dark theme</span><code className="sc-token-value">{'<Icon icon={Lucide.Moon} /> Dark theme'}</code></div>
-                    <div className="sc-trow"><Icon icon={Lucide.Moon} label="Dark theme" /><code className="sc-token-value">{'<Icon icon={Lucide.Moon} label="Dark theme" />'}</code></div>
-                </div>
-            </Section>
+        <Button
+            type="button"
+            variant="bare"
+            onClick={() => onSelect(name)}
+            className="flex min-h-[108px] w-full min-w-0 flex-col items-center justify-center gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 px-md py-lg text-center transition-colors hover:border-[var(--accent-color)]/40 hover:bg-[var(--bg-secondary)]"
+        >
+            <span className="flex h-8 w-8 items-center justify-center text-[var(--text-primary)]">
+                {Glyph && <Glyph size={24} />}
+            </span>
+            <span className="w-full truncate text-sm font-medium leading-normal text-[var(--text-secondary)]">
+                {name}
+            </span>
+        </Button>
+    );
+});
+
+/** Searchable, category-filtered animated icon grid; clicking any icon card opens the inspector popup. */
+export function IconPage() {
+    const [activeIcon, setActiveIcon] = useState<string | null>(null);
+    const [query, setQuery] = useState('');
+    const [category, setCategory] = useState<IconCategory>('all');
+    const [shown, setShown] = useState(PAGE);
+
+    const q = query.trim().toLowerCase();
+
+    const searchMatched = useMemo(
+        () => (q ? ICON_NAMES.filter(name => name.toLowerCase().includes(q)) : ICON_NAMES),
+        [q],
+    );
+
+    const categoryTabs: TabItem<IconCategory>[] = useMemo(() => [
+        { id: 'all', label: 'All', count: searchMatched.length },
+        ...CATEGORY_MATCHERS.map(cat => ({
+            id: cat.id,
+            label: cat.label,
+            count: searchMatched.filter(name => matchesCategory(name, cat.id)).length,
+        })),
+    ], [searchMatched]);
+
+    const filtered = useMemo(
+        () => searchMatched.filter(name => matchesCategory(name, category)),
+        [searchMatched, category],
+    );
+
+    return (
+        <div className="flex flex-col gap-5">
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                Animated Icons ({filtered.length})
+            </h2>
+
+            <Input
+                sizeVariant="sm"
+                placeholder={`Search ${ICON_NAMES.length} animated icons...`}
+                value={query}
+                onChange={event => { setQuery(event.target.value); setShown(PAGE); }}
+            />
+
+            <Tabs
+                variant="tags"
+                bordered={false}
+                items={categoryTabs}
+                value={category}
+                onChange={(next) => { setCategory(next); setShown(PAGE); }}
+            />
+
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-md">
+                {filtered.slice(0, shown).map(name => (
+                    <IconGridTile key={name} name={name} onSelect={setActiveIcon} />
+                ))}
+            </div>
+
+            {filtered.length > shown && (
+                <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setShown(shown + PAGE)}>
+                    Show more ({filtered.length - shown} remaining)
+                </Button>
+            )}
+
+            <IconInspectorDialog iconName={activeIcon} onClose={() => setActiveIcon(null)} />
         </div>
     );
 }

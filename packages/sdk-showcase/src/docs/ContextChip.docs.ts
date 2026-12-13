@@ -23,9 +23,9 @@ function Demo({ values = {} }: { values?: ControlValues }) {
             onOpenFolder: (path: string) => setOpened(path),
             loadPreview: () => PREVIEW,
         } as Parameters<typeof ContextChip>[0]);
-    return h('div', { className: 'flex flex-col gap-2 text-sm text-[var(--text-primary)]' },
+    return h('div', { className: 'flex flex-col gap-sm text-base text-[var(--text-primary)]' },
         h('p', null, 'Explain the start-up code in ', chip, ' please.'),
-        h('span', { className: 'text-xs text-[var(--text-secondary)]' }, `Opened: ${opened}`));
+        h('span', { className: 'text-sm text-[var(--text-secondary)]' }, `Opened: ${opened}`));
 }
 
 const USAGE = (attrs: string) => `<p>

@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { SelectableCard } from '../../../sdk/src/ui/selectable-card/SelectableCard';
+import { SelectableCard } from '@cluaiz/ui/choice';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -29,7 +29,7 @@ const doc: ComponentDoc = {
     title: 'SelectableCard',
     group: 'Inputs',
     description: 'A card-shaped button with a selected state and a check mark. Alone it is a toggle; inside a radiogroup pass role="radio".',
-    importLine: "import { SelectableCard } from '@cluaiz/sdk';",
+    importLine: "import { SelectableCard } from '@cluaiz/ui/choice';",
     props: [
         { name: 'selected', type: 'boolean', description: 'Required. Shows the selected look and the check mark.' },
         { name: 'title', type: 'ReactNode', description: 'Required. Main line, bold.' },

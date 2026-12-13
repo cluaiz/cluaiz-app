@@ -1,6 +1,7 @@
 import { createElement as h } from 'react';
-import { toast, ToastContainer } from '../../../sdk/src/ui/feedback/toast';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { toast } from '@cluaiz/ui/feedback';
+import { ToastContainer } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -8,7 +9,7 @@ const doc: ComponentDoc = {
     title: 'toast',
     group: 'Overlays',
     description: 'Short notices in the bottom-right corner. Render one ToastContainer near the app root, then call toast.success, error, warning, info, prompt, loading or promise from anywhere. Each call returns an id for toast.update and toast.dismiss.',
-    importLine: "import { toast, ToastContainer } from '@cluaiz/sdk';",
+    importLine: "import { toast, ToastContainer } from '@cluaiz/ui/feedback';",
     props: [
         { name: 'toast.success / error / warning / info', type: '(message: string, options?: { title?, duration?, action? }) => string', description: 'Shows a toast; duration in ms (default 4000, 0 stays until dismissed).' },
         { name: 'toast.prompt', type: '(message, action: ToastAction, options?) => string', description: 'A toast with an action button; stays by default.' },

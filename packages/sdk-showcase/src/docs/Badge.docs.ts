@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { Badge } from '../../../sdk/src/ui/display/Badge';
+import { Badge } from '@cluaiz/ui/display';
 import { changedProps, jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
 
@@ -15,7 +15,7 @@ const doc: ComponentDoc = {
     title: 'Badge',
     group: 'Display',
     description: 'A small label for a status or count. Accepts every native div attribute.',
-    importLine: "import { Badge } from '@cluaiz/sdk';",
+    importLine: "import { Badge } from '@cluaiz/ui/display';",
     props: [
         { name: 'variant', type: "'default' | 'secondary' | 'outline' | 'destructive' | 'cyber' | 'pixel'", default: "'default'", description: 'Visual style.' },
         { name: 'children', type: 'ReactNode', description: 'Label.' },

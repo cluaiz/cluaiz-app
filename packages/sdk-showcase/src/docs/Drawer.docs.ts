@@ -1,13 +1,13 @@
 import { createElement as h, useState } from 'react';
-import { Drawer } from '../../../sdk/src/ui/drawer/Drawer';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { Drawer } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
 import type { ComponentDoc } from '../types';
 
 function Demo({ side }: { side: 'left' | 'right' | 'bottom' }) {
     const [open, setOpen] = useState(false);
     return h('div', null,
         h(Button, { variant: 'outline', onClick: () => setOpen(true) }, `Open ${side}`),
-        h(Drawer, { open, onClose: () => setOpen(false), side, title: 'Settings' }, h('p', { className: 'text-sm' }, 'Drawer content.')));
+        h(Drawer, { open, onClose: () => setOpen(false), side, title: 'Settings' }, h('p', { className: 'text-base' }, 'Drawer content.')));
 }
 
 const doc: ComponentDoc = {
@@ -15,7 +15,7 @@ const doc: ComponentDoc = {
     title: 'Drawer',
     group: 'Overlays',
     description: 'A panel that slides in from the left, right or bottom edge over a dimmed overlay. It shares the Dialog close stack, closes on Escape and on an overlay click, traps Tab focus inside, and returns focus to the opener. With Reduce motion on it appears without sliding.',
-    importLine: "import { Drawer } from '@cluaiz/sdk';",
+    importLine: "import { Drawer } from '@cluaiz/ui/overlay';",
     props: [
         { name: 'open', type: 'boolean', description: 'Required. Shows the panel.' },
         { name: 'onClose', type: '() => void', description: 'Required. Escape, overlay click or close button.' },
@@ -33,7 +33,7 @@ const doc: ComponentDoc = {
                 'const [open, setOpen] = useState(false);',
                 '<Button variant="outline" onClick={() => setOpen(true)}>Open right</Button>',
                 '<Drawer open={open} onClose={() => setOpen(false)} side="right" title="Settings">',
-                '    <p className="text-sm">Drawer content.</p>',
+                '    <p className="text-base">Drawer content.</p>',
                 '</Drawer>',
                 '// The same with side="left" and side="bottom".',
             ].join('\n'),

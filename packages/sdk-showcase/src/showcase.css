@@ -1,8 +1,9 @@
 /* Styles for the showcase bundle: Tailwind classes used by the SDK and the showcase, plus the App's tokens and component classes. */
 @import "tailwindcss" source(none);
 @source "../../sdk/src";
+@source "../../ui/src";
 @source "./";
-@import "../../sdk/src/theme/tokens.css";
+@import "@cluaiz/ui/theme/tokens.css";
 @import "../../../src/styles/components.css";
 
 .cluaiz-showcase {

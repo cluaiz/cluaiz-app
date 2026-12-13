@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
-import { ConfirmationModal } from '../../../sdk/src/ui/overlay/ConfirmationModal';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Button } from '@cluaiz/ui/button';
 import type { ComponentDoc } from '../types';
 
 function Demo({ destructive }: { destructive?: boolean }) {
@@ -17,7 +17,7 @@ const doc: ComponentDoc = {
     title: 'ConfirmationModal',
     group: 'Overlays',
     description: 'A ready-made Dialog that asks the user to confirm or cancel one action, with an info or warning icon.',
-    importLine: "import { ConfirmationModal } from '@cluaiz/sdk';",
+    importLine: "import { ConfirmationModal } from '@cluaiz/ui/overlay';",
     props: [
         { name: 'open', type: 'boolean', description: 'Required. Shows the modal.' },
         { name: 'title', type: 'string', description: 'Required. Heading.' },

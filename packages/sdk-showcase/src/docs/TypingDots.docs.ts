@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { TypingDots } from '../../../sdk/src/ui/display/TypingDots';
+import { TypingDots } from '@cluaiz/ui/feedback';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -7,7 +7,7 @@ const doc: ComponentDoc = {
     title: 'TypingDots',
     group: 'Display',
     description: 'The chat waiting sign: three accent dots bouncing one after another. Decorative (aria-hidden).',
-    importLine: "import { TypingDots } from '@cluaiz/sdk';",
+    importLine: "import { TypingDots } from '@cluaiz/ui/feedback';",
     props: [
         { name: 'size', type: 'string', default: "'w-2 h-2'", description: 'Tailwind width and height classes of each dot.' },
         { name: 'className', type: 'string', description: 'Extra classes on the wrapper.' },

@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { MultiLevelDropdown } from '../../../sdk/src/ui/select/MultiLevelDropdown';
+import { MultiLevelDropdown } from '@cluaiz/ui/select';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -48,7 +48,7 @@ const doc: ComponentDoc = {
     title: 'MultiLevelDropdown',
     group: 'Inputs',
     description: 'A filter button that opens a list of categories; hovering a category opens its options beside it. Each category is single or multi-select, and the button shows how many filters are on.',
-    importLine: "import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/sdk';",
+    importLine: "import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';",
     props: [
         { name: 'categories', type: 'MultiLevelCategory[]', description: 'Required. { id, label, icon?, options, selectedValue?, isMultiSelect?, onSelect(value) }.' },
         { name: 'activeCount', type: 'number', default: '0', description: 'Count badge on the button; above 0 the button gets the accent look.' },

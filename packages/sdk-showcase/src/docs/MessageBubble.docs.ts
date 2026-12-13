@@ -2,7 +2,7 @@ import { createElement as h } from 'react';
 import { MessageBubble } from '../../../sdk/src/patterns/chat/MessageBubble';
 import type { ComponentDoc } from '../types';
 
-const col = (...children: React.ReactNode[]) => h('div', { className: 'flex flex-col gap-3 w-full' }, ...children);
+const col = (...children: React.ReactNode[]) => h('div', { className: 'flex flex-col gap-md w-full' }, ...children);
 
 const doc: ComponentDoc = {
     id: 'message-bubble',

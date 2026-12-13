@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
-import { Select } from '../../../sdk/src/ui/select/Select';
-import type { SelectProps } from '../../../sdk/src/ui/select/Select';
+import { Select } from '@cluaiz/ui/select';
+import type { SelectProps } from '@cluaiz/ui/select';
 import type { ComponentDoc } from '../types';
 
 const MODELS = [
@@ -30,7 +30,7 @@ const doc: ComponentDoc = {
     title: 'Select',
     group: 'Inputs',
     description: 'A single-value select with sizes, an error state and search when the list has 10 or more options.',
-    importLine: "import { Select } from '@cluaiz/sdk';",
+    importLine: "import { Select } from '@cluaiz/ui/select';",
     props: [
         { name: 'options', type: 'SelectOption[]', description: 'Items: { value, label, disabled? }.' },
         { name: 'value', type: 'string', description: 'Selected value (controlled).' },

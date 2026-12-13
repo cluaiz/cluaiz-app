@@ -1,5 +1,5 @@
 import { createElement as h, lazy, Suspense } from 'react';
-import { Spinner } from '../../../sdk/src/ui/spinner/Spinner';
+import { Spinner } from '@cluaiz/ui/feedback';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 

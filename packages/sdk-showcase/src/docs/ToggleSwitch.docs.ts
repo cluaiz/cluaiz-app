@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { ToggleSwitch } from '../../../sdk/src/ui/choice/ToggleSwitch';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
 import type { ComponentDoc } from '../types';
 
 function Demo({ size }: { size?: 'sm' | 'md' }) {
@@ -12,7 +12,7 @@ const doc: ComponentDoc = {
     title: 'ToggleSwitch',
     group: 'Inputs',
     description: 'An on/off switch with a spring thumb. It is keyboard accessible (Enter and Space) and uses role="switch".',
-    importLine: "import { ToggleSwitch } from '@cluaiz/sdk';",
+    importLine: "import { ToggleSwitch } from '@cluaiz/ui/choice';",
     props: [
         { name: 'active', type: 'boolean', description: 'Required. On or off.' },
         { name: 'onToggle', type: '() => void', description: 'Called on click, Enter or Space.' },

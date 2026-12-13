@@ -1,10 +1,10 @@
 import { createElement as h, useState } from 'react';
-import { Checkbox } from '../../../sdk/src/ui/choice/Checkbox';
+import { Checkbox } from '@cluaiz/ui/choice';
 import type { ComponentDoc } from '../types';
 
 function Demo() {
     const [checked, setChecked] = useState(true);
-    return h('label', { className: 'flex items-center gap-2' },
+    return h('label', { className: 'flex items-center gap-sm' },
         h(Checkbox, { checked, onChange: event => setChecked(event.target.checked) }), 'Remember me');
 }
 
@@ -13,7 +13,7 @@ const doc: ComponentDoc = {
     title: 'Checkbox',
     group: 'Inputs',
     description: 'A controlled checkbox with an animated check mark. Accepts every native input attribute except type and defaultChecked.',
-    importLine: "import { Checkbox } from '@cluaiz/sdk';",
+    importLine: "import { Checkbox } from '@cluaiz/ui/choice';",
     props: [
         { name: 'checked', type: 'boolean', description: 'Required. Whether the box is ticked.' },
         { name: 'onChange', type: '(event: ChangeEvent<HTMLInputElement>) => void', description: 'Called when the user toggles it.' },
@@ -25,7 +25,7 @@ const doc: ComponentDoc = {
             title: 'With label',
             code: [
                 'const [checked, setChecked] = useState(true);',
-                '<label className="flex items-center gap-2">',
+                '<label className="flex items-center gap-sm">',
                 '    <Checkbox checked={checked} onChange={event => setChecked(event.target.checked)} />',
                 '    Remember me',
                 '</label>',

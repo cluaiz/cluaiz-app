@@ -26,34 +26,41 @@
 .sc-root .sc-h1 { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--sc-text); }
 .sc-root .sc-h2 { margin: 0; font-size: 24px; font-weight: 600; color: var(--sc-text); }
 .sc-root .sc-h3 { margin: 0; font-size: 14px; font-weight: 500; color: var(--sc-text); }
+.sc-root .sc-h3.sc-section-title { font-size: 18px; font-weight: 600; }
 .sc-root .sc-muted { margin: 0; font-size: 14px; color: var(--sc-muted); line-height: 1.6; }
 .sc-root .sc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s3); flex-wrap: wrap; }
 .sc-root .sc-stack { display: flex; flex-direction: column; gap: var(--sc-s3); }
 
 /* Pill tabs (SDK SegmentedControl). The active tab is a solid light pill with dark text; nothing fades. */
-.sc-root .ui-segmented.sc-tabs { gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); }
+.sc-root .ui-segmented.sc-tabs { height: auto; align-items: center; gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); }
 .sc-root .sc-tabs .ui-segmented-item {
   height: 32px; padding: 0 var(--sc-s3); gap: var(--sc-s2); border-radius: var(--sc-r-pill);
   font-size: 14px; font-weight: 500; color: var(--sc-muted); background: transparent; opacity: 1; box-shadow: none;
-  transition: color 150ms ease, background-color 150ms ease;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 .sc-root .sc-tabs .ui-segmented-item * { opacity: 1; color: inherit; }
 .sc-root .sc-tabs .ui-segmented-item:hover:not(.ui-segmented-item-active) { color: var(--sc-text); background: var(--sc-tile); }
 .sc-root .sc-tabs .ui-segmented-item.ui-segmented-item-active { background: var(--sc-text); color: var(--sc-surface); }
 
 /* Pill icon buttons (SDK IconButton) */
-.sc-root .ui-icon-btn.sc-icon { width: 32px; height: 32px; border-radius: var(--sc-r-pill); color: var(--sc-muted); background: transparent; opacity: 1; transition: color 150ms ease, background-color 150ms ease; }
+.sc-root .ui-icon-btn.sc-icon { width: 32px; height: 32px; border-radius: var(--sc-r-pill); color: var(--sc-muted); background: transparent; opacity: 1; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
 .sc-root .ui-icon-btn.sc-icon:hover { color: var(--sc-text); background: var(--sc-tile-hover); }
 .sc-root .ui-icon-btn.sc-icon.ui-icon-btn-active { color: var(--sc-surface); background: var(--sc-text); }
 .sc-root .sc-iconbar { display: flex; gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); }
 
 /* Ghost Reset button (SDK Button variant="bare") */
-.sc-root .sc-ghost { display: inline-flex; align-items: center; gap: var(--sc-s2); height: 32px; padding: 0 var(--sc-s3); border: 0; border-radius: var(--sc-r-pill); background: transparent; color: var(--sc-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
+.sc-root .sc-ghost { display: inline-flex; align-items: center; gap: var(--sc-s2); height: 32px; padding: 0 var(--sc-s3); border: 0; border-radius: var(--sc-r-pill); background: transparent; color: var(--sc-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
 .sc-root .sc-ghost:hover { color: var(--sc-text); background: var(--sc-tile); }
 
 /* Cards */
 .sc-root .sc-card { border: 1px solid var(--sc-border); border-radius: var(--sc-r-card); }
 .sc-root .sc-preview { position: relative; display: flex; align-items: center; justify-content: center; min-height: 420px; padding: var(--sc-s8); border: 1px solid var(--sc-border); border-radius: var(--sc-r-card); background: var(--sc-surface); }
+.sc-root .sc-preview-compact { min-height: 0; padding: var(--sc-s8) var(--sc-s6); }
+.sc-root .sc-copy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-s2); }
+.sc-root .sc-copy-label { font-size: 13px; color: var(--sc-muted); }
+.sc-root .sc-copy-chip { display: inline-flex; align-items: center; gap: var(--sc-s2); padding: 6px 10px; border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); color: var(--text-primary); cursor: pointer; }
+.sc-root .sc-copy-chip:hover { border-color: var(--accent-color); color: var(--accent-color); }
+.sc-root .sc-copy-text { font-family: ui-monospace, Consolas, monospace; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
 .sc-root .sc-preview-reset { position: absolute; top: var(--sc-s3); right: var(--sc-s3); }
 .sc-root .sc-customize { padding: var(--sc-s3); display: grid; gap: var(--sc-s2); grid-template-columns: repeat(3, minmax(0, 1fr)); container-type: inline-size; }
 @media (max-width: 1100px) { .sc-root .sc-customize { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -63,9 +70,11 @@
 .sc-root .sc-tile {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s2);
   height: var(--sc-tile-h); padding: 0 var(--sc-s3); border: 1px solid transparent; border-radius: var(--sc-r-tile);
-  background: var(--sc-tile); font-size: 14px; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease;
+  background: var(--sc-tile); font-size: 14px; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 .sc-root .sc-tile:hover { background: var(--sc-tile-hover); }
+/* The tile is a div with cursor: pointer from this file, so the global press rule (tokens.css) does not see it. */
+.sc-root .sc-tile:active { scale: var(--press-scale); }
 .sc-root .sc-tile:focus-within { border-color: var(--sc-muted); }
 .sc-root .sc-tile-label { position: relative; z-index: 1; font-weight: 500; color: var(--sc-text); white-space: nowrap; pointer-events: none; }
 .sc-root .sc-tile-value { position: relative; z-index: 1; color: var(--sc-muted); white-space: nowrap; pointer-events: none; }
@@ -80,18 +89,6 @@
 }
 .sc-root .sc-tile-select .sc-select .ui-select:hover { background: transparent; }
 .sc-root .sc-tile-select .sc-select .ui-select svg { color: var(--sc-muted); }
-
-/* Slider tile: the tile is the track; a native range input on top takes drag and keys. */
-.sc-root .sc-tile-range { overflow: hidden; }
-.sc-root .sc-range-fill { position: absolute; inset: 0 auto 0 0; background: var(--sc-border); pointer-events: none; }
-.sc-root .sc-range-fill::after { content: ''; position: absolute; right: 0; top: 50%; width: 2px; height: var(--sc-s4); transform: translateY(-50%); border-radius: var(--sc-r-pill); background: var(--sc-text); }
-.sc-root .sc-range-ticks {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image: repeating-linear-gradient(to right, var(--sc-border) 0 1px, transparent 1px var(--sc-s3));
-  -webkit-mask-image: linear-gradient(to bottom, transparent 35%, black 35% 65%, transparent 65%);
-          mask-image: linear-gradient(to bottom, transparent 35%, black 35% 65%, transparent 65%);
-}
-.sc-root .sc-range-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 2; }
 
 /* Colour tile: the swatch opens the picker (an SDK Input of type color, hidden under the swatch). */
 .sc-root .sc-swatch { position: relative; width: 16px; height: 16px; border-radius: var(--sc-s1); border: 1px solid var(--sc-border); overflow: hidden; }
@@ -111,7 +108,7 @@
 
 /* Foundations pages: token tiles, swatches, bars and boxes. */
 .sc-root .sc-token-grid { display: grid; gap: var(--sc-s3); grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-.sc-root .sc-token { padding: var(--sc-s3); border: 1px solid var(--border-color); border-radius: var(--sc-r-tile); background: var(--bg-secondary); color: var(--text-primary); transition: background-color 150ms ease; }
+.sc-root .sc-token { padding: var(--sc-s3); border: 1px solid var(--border-color); border-radius: var(--sc-r-tile); background: var(--bg-secondary); color: var(--text-primary); transition: background-color var(--motion-fast) var(--ease-standard); }
 .sc-root .sc-token:hover { background: var(--bg-tertiary); }
 .sc-root .sc-token-name { font-size: 14px; font-weight: 500; color: var(--text-primary); }
 .sc-root .sc-token-value { font-size: 12px; color: var(--text-secondary); font-family: var(--font-sans); overflow-wrap: anywhere; }

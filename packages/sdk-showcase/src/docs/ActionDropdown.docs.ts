@@ -1,6 +1,6 @@
 import { createElement as h, useRef, useState } from 'react';
-import { ActionDropdown, ActionDropdownItem } from '../../../sdk/src/ui/select/ActionDropdown';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Button } from '@cluaiz/ui/button';
 import { Copy, Sparkles, X } from '../../../sdk/src/icons/lucide';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
@@ -15,7 +15,7 @@ function Demo({ values = {} }: { values?: ControlValues }) {
     const [last, setLast] = useState('none');
     const triggerRef = useRef<HTMLButtonElement>(null);
     const pick = (name: string) => () => { setLast(name); setOpen(false); };
-    return h('div', { className: 'flex items-center gap-3' },
+    return h('div', { className: 'flex items-center gap-md' },
         h('div', { className: 'relative' },
             h(Button, { ref: triggerRef, variant: 'outline', size: 'sm', onClick: () => setOpen(!open) }, 'Actions'),
             h(ActionDropdown, {
@@ -25,7 +25,7 @@ function Demo({ values = {} }: { values?: ControlValues }) {
                     h(ActionDropdownItem, { key: 'd', icon: h(X, { size: 14 }), danger: true, onClick: pick('Delete'), children: 'Delete' }),
                 ],
             })),
-        h('span', { className: 'text-xs text-[var(--text-secondary)]' }, `Last action: ${last}`));
+        h('span', { className: 'text-sm text-[var(--text-secondary)]' }, `Last action: ${last}`));
 }
 
 const USAGE = (attrs: string) => `const [open, setOpen] = useState(false);
@@ -44,7 +44,7 @@ const doc: ComponentDoc = {
     title: 'ActionDropdown',
     group: 'Overlays',
     description: 'A menu of actions under a trigger you draw yourself. It closes on Escape and on a click outside the menu and the trigger. ActionDropdownItem is one row.',
-    importLine: "import { ActionDropdown, ActionDropdownItem } from '@cluaiz/sdk';",
+    importLine: "import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';",
     props: [
         { name: 'isOpen', type: 'boolean', description: 'Required. Shows the menu.' },
         { name: 'onClose', type: '() => void', description: 'Required. Escape, a click outside or a scroll outside.' },

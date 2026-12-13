@@ -1,36 +1,45 @@
 import { createElement as h } from 'react';
-import { Icon } from '../../../sdk/src/icons/Icon';
-import { Moon, Star, Sun } from '../../../sdk/src/icons/lucide';
+import { iconByName } from '../../../sdk/src/icons/iconByName';
 import { IconPage } from '../foundations/IconPage';
 import type { ComponentDoc } from '../types';
 
-const sizes = ['xs', 'sm', 'md', 'lg'] as const;
+const sizes = [
+    { key: 'xs', px: 16 },
+    { key: 'sm', px: 20 },
+    { key: 'md', px: 24 },
+    { key: 'lg', px: 32 },
+] as const;
+
+const StarIcon = iconByName('Star');
+const SunIcon = iconByName('Sun');
+const MoonIcon = iconByName('Moon');
 
 const doc: ComponentDoc = {
     id: 'icon',
     title: 'Icon',
     group: 'Icons',
-    description: 'One icon sized from the icon tokens and coloured with the parent text colour. Pass a lucide icon from the Lucide namespace or a local SVG component. Without label it is decorative (aria-hidden); with label it is an image with that name.',
-    importLine: "import { Icon, Lucide } from '@cluaiz/sdk';",
+    description: 'Animated vector icons sized from icon tokens and coloured with currentColor. Test hover, click, or loop triggers and animation patterns directly in the playground.',
+    importLine: "import { StarIcon } from '@cluaiz/icon';",
     props: [
-        { name: 'icon', type: 'IconGlyph', description: 'Required. The icon component, for example Lucide.Sun.' },
-        { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", default: "'md'", description: 'Icon token size.' },
-        { name: 'label', type: 'string', description: 'Name for screen readers; leave out when nearby text says it.' },
+        { name: 'size', type: "number | 'xs' | 'sm' | 'md' | 'lg'", default: '24', description: 'Icon size in pixels or token name.' },
+        { name: 'duration', type: 'number', default: '1', description: 'Animation duration in seconds.' },
+        { name: 'trigger', type: "'hover' | 'click' | 'loop'", default: "'hover'", description: 'When the icon animates.' },
+        { name: 'color', type: 'string', default: "'currentColor'", description: 'Stroke color passed to the vector icon.' },
         { name: 'className', type: 'string', description: 'Extra classes on the svg.' },
     ],
     page: () => h(IconPage),
     examples: [
         {
             title: 'Sizes',
-            code: sizes.map(s => `<Icon icon={Lucide.Star} size="${s}" />`).join('\n'),
-            render: () => sizes.map(s => h(Icon, { key: s, icon: Star, size: s })),
+            code: "import { StarIcon } from '@cluaiz/icon';\n\n" + sizes.map(s => `<StarIcon size={${s.px}} />`).join('\n'),
+            render: () => sizes.map(s => StarIcon ? h(StarIcon, { key: s.key, size: s.px }) : null),
         },
         {
             title: 'Colour and label',
-            code: '<span className="text-amber-400"><Icon icon={Lucide.Sun} label="Light theme" /></span>\n<Icon icon={Lucide.Moon} label="Dark theme" />',
+            code: "import { SunIcon, MoonIcon } from '@cluaiz/icon';\n\n<span className=\"text-[var(--status-warning)]\"><SunIcon size={24} /></span>\n<MoonIcon size={24} />",
             render: () => [
-                h('span', { key: 1, className: 'text-amber-400' }, h(Icon, { icon: Sun, label: 'Light theme' })),
-                h(Icon, { key: 2, icon: Moon, label: 'Dark theme' }),
+                SunIcon ? h('span', { key: 1, className: 'text-[var(--status-warning)]' }, h(SunIcon, { size: 24 })) : null,
+                MoonIcon ? h(MoonIcon, { key: 2, size: 24 }) : null,
             ],
         },
     ],

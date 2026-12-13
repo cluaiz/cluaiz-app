@@ -12,7 +12,7 @@ const fields: ControlField[] = [
     { name: 'previewText', kind: 'text', default: 'Load the model once, keep it warm, and stream tokens to every open chat.' },
 ];
 
-const trigger = (text: string) => h('span', { className: 'underline decoration-dotted cursor-default text-sm text-[var(--text-primary)]' }, text);
+const trigger = (text: string) => h('span', { className: 'underline decoration-dotted cursor-default text-base text-[var(--text-primary)]' }, text);
 
 function Demo({ values = {} }: { values?: ControlValues }) {
     return h('div', { className: 'py-10' },

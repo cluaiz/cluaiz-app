@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { CustomDropdown } from '../../../sdk/src/ui/select/CustomDropdown';
+import { CustomDropdown } from '@cluaiz/ui/select';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -44,7 +44,7 @@ const doc: ComponentDoc = {
     title: 'CustomDropdown',
     group: 'Inputs',
     description: 'The dropdown under Select: options with descriptions, a search box from 10 options, an optional custom value row and an opt-in multi-select. Escape or a click outside closes it.',
-    importLine: "import { CustomDropdown, type DropdownOption } from '@cluaiz/sdk';",
+    importLine: "import { CustomDropdown, type DropdownOption } from '@cluaiz/ui/select';",
     props: [
         { name: 'options', type: '(string | DropdownOption)[]', description: 'Required. Strings, or { value, label, description?, fontFamily?, disabled? }.' },
         { name: 'value', type: 'string', description: 'Picked value (single mode).' },

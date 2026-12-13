@@ -1,18 +1,18 @@
 import { createElement as h } from 'react';
-import { useContextMenu } from '../../../sdk/src/ui/overlay/context-menu/useContextMenu';
-import { ActionListMenu, type MenuAction } from '../../../sdk/src/ui/overlay/context-menu/ActionListMenu';
+import { useContextMenu } from '@cluaiz/ui/hooks';
+import { ActionListMenu, type MenuAction } from '@cluaiz/ui/menu';
 import { Copy, X } from '../../../sdk/src/icons/lucide';
 import type { ComponentDoc } from '../types';
 
 const actions: MenuAction[] = [
     { id: 'copy', label: 'Copy', icon: Copy, hint: 'Ctrl+C' },
-    { id: 'delete', label: 'Delete', icon: X, color: 'text-red-500', divider: true },
+    { id: 'delete', label: 'Delete', icon: X, color: 'text-[var(--status-error)]', divider: true },
 ];
 
 function Demo() {
     const menu = useContextMenu();
     return h('div', null,
-        h('div', { onContextMenu: menu.openMenu, className: 'ui-card p-6 text-sm' }, 'Right-click here'),
+        h('div', { onContextMenu: menu.openMenu, className: 'ui-card p-xl text-base' }, 'Right-click here'),
         h(ActionListMenu, { x: menu.x, y: menu.y, isOpen: menu.isOpen, title: 'Message', actions, onAction: menu.closeMenu, onClose: menu.closeMenu }));
 }
 
@@ -21,7 +21,7 @@ const doc: ComponentDoc = {
     title: 'Context menu',
     group: 'Overlays',
     description: 'useContextMenu keeps the pointer position and open state for a right-click; ActionListMenu draws a titled list of actions at that point and closes on a click outside.',
-    importLine: "import { useContextMenu, ActionListMenu, type MenuAction } from '@cluaiz/sdk';",
+    importLine: "import { useContextMenu } from '@cluaiz/ui/hooks';\nimport { ActionListMenu, type MenuAction } from '@cluaiz/ui/menu';",
     props: [
         { name: 'x, y', type: 'number', description: 'Required. Menu position (from useContextMenu).' },
         { name: 'isOpen', type: 'boolean', description: 'Required. Shows the menu.' },
@@ -37,10 +37,10 @@ const doc: ComponentDoc = {
             code: [
                 'const actions: MenuAction[] = [',
                 "    { id: 'copy', label: 'Copy', icon: Lucide.Copy, hint: 'Ctrl+C' },",
-                "    { id: 'delete', label: 'Delete', icon: Lucide.X, color: 'text-red-500', divider: true },",
+                "    { id: 'delete', label: 'Delete', icon: Lucide.X, color: 'text-[var(--status-error)]', divider: true },",
                 '];',
                 'const menu = useContextMenu();',
-                '<div onContextMenu={menu.openMenu} className="ui-card p-6 text-sm">Right-click here</div>',
+                '<div onContextMenu={menu.openMenu} className="ui-card p-xl text-base">Right-click here</div>',
                 '<ActionListMenu x={menu.x} y={menu.y} isOpen={menu.isOpen} title="Message" actions={actions}',
                 '    onAction={menu.closeMenu} onClose={menu.closeMenu} />',
             ].join('\n'),

@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { DateDivider } from '../../../sdk/src/ui/display/DateDivider';
+import { DateDivider } from '@cluaiz/ui/display';
 import type { DateRange } from '../../../sdk/src/ui/select/CalendarDropdown';
 import type { ComponentDoc } from '../types';
 
@@ -14,7 +14,7 @@ const doc: ComponentDoc = {
     title: 'DateDivider',
     group: 'Display',
     description: 'A sticky day label between chat messages ("Today", "Yesterday" or the date). Clicking it opens a calendar to filter messages by a date range.',
-    importLine: "import { DateDivider } from '@cluaiz/sdk';",
+    importLine: "import { DateDivider } from '@cluaiz/ui/display';",
     props: [
         { name: 'date', type: 'Date', description: 'Required. The day shown.' },
         { name: 'dateRange', type: '{ from: Date | undefined; to?: Date }', description: 'Active filter; replaces the label when set.' },

@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { IconButton } from '../../../sdk/src/ui/icon-button/IconButton';
+import { IconButton } from '@cluaiz/ui/button';
 import { Icon } from '../../../sdk/src/icons/Icon';
 import { Star, X } from '../../../sdk/src/icons/lucide';
 import { changedProps, jsxAttrs } from '../controls';
@@ -22,7 +22,7 @@ const doc: ComponentDoc = {
     title: 'IconButton',
     group: 'Inputs',
     description: 'A square button that shows only an icon. aria-label is required because there is no visible text. Accepts every native button attribute.',
-    importLine: "import { IconButton } from '@cluaiz/sdk';",
+    importLine: "import { IconButton } from '@cluaiz/ui/button';",
     props: [
         { name: 'aria-label', type: 'string', description: 'Required. What the button does, read by screen readers.' },
         { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Width and height from the control height tokens.' },

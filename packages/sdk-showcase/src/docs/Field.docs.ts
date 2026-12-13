@@ -1,7 +1,7 @@
 import { createElement as h } from 'react';
-import { Field } from '../../../sdk/src/ui/field/Field';
-import { Input } from '../../../sdk/src/ui/input/Input';
-import { TextArea } from '../../../sdk/src/ui/textarea/TextArea';
+import { Field } from '@cluaiz/ui/form';
+import { Input } from '@cluaiz/ui/input';
+import { TextArea } from '@cluaiz/ui/input';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -9,7 +9,7 @@ const doc: ComponentDoc = {
     title: 'Field',
     group: 'Inputs',
     description: 'Wraps one form control with a label, an optional description and an error message. It links them to the control with id, htmlFor, aria-describedby, aria-invalid and aria-required.',
-    importLine: "import { Field } from '@cluaiz/sdk';",
+    importLine: "import { Field } from '@cluaiz/ui/form';",
     props: [
         { name: 'label', type: 'ReactNode', description: 'Visible label text.' },
         { name: 'description', type: 'ReactNode', description: 'Help text under the label, linked with aria-describedby.' },

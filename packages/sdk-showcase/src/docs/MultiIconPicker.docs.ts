@@ -14,7 +14,7 @@ const doc: ComponentDoc = {
     title: 'Multi icon picker (modal)',
     group: 'Icons',
     description: 'Pick several icons. Chosen icons show as removable chips with a count; Done saves the draft and Cancel drops it. Opens in a modal Dialog or a popover.',
-    importLine: "import { useState } from 'react';\nimport { Button, MultiIconPicker } from '@cluaiz/sdk';",
+    importLine: "import { useState } from 'react';\nimport { Button } from '@cluaiz/ui/button';\nimport { MultiIconPicker } from '@cluaiz/sdk';",
     props: [
         { name: 'value', type: 'string[]', description: 'Saved icon names.' },
         { name: 'onChange', type: '(names: string[]) => void', description: 'Called on Done with the new list.' },

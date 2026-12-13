@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { Button } from '@cluaiz/ui/button';
 
 /** "rgb(1, 2, 3)", "rgba(...)" or "color(srgb r g b / a)" as #rrggbb or rgba(r, g, b, a). */
 export function toHexColor(css: string): string {

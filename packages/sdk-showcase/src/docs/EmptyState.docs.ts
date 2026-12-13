@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
-import { EmptyState } from '../../../sdk/src/ui/empty-state/EmptyState';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { EmptyState } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import { Sparkles } from '../../../sdk/src/icons/lucide';
 import type { ComponentDoc } from '../types';
 
@@ -9,7 +9,7 @@ const doc: ComponentDoc = {
     title: 'EmptyState',
     group: 'Display',
     description: 'A centred placeholder for a list, panel or page with nothing to show yet: an icon, a title, an optional description and an optional action.',
-    importLine: "import { EmptyState } from '@cluaiz/sdk';",
+    importLine: "import { EmptyState } from '@cluaiz/ui/feedback';",
     props: [
         { name: 'title', type: 'ReactNode', description: 'Required. Main line.' },
         { name: 'description', type: 'ReactNode', description: 'Muted text under the title.' },

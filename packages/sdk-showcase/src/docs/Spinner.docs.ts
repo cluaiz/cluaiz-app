@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { Spinner } from '../../../sdk/src/ui/spinner/Spinner';
+import { Spinner } from '@cluaiz/ui/feedback';
 import { changedProps, jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
 
@@ -14,7 +14,7 @@ const doc: ComponentDoc = {
     title: 'Spinner',
     group: 'Display',
     description: 'A loading spinner. Size comes from the icon tokens, colour from the parent text colour. Screen readers announce its aria-label.',
-    importLine: "import { Spinner } from '@cluaiz/sdk';",
+    importLine: "import { Spinner } from '@cluaiz/ui/feedback';",
     props: [
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", default: "'md'", description: 'Icon token size.' },
         { name: 'aria-label', type: 'string', default: "'Loading'", description: 'Text read by screen readers.' },

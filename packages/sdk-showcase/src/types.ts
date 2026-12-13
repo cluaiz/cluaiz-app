@@ -14,6 +14,20 @@ export interface ExampleDoc {
     description?: string;
     code: string;
     render: () => React.ReactNode;
+    /** When set, the block shows no Code tab: only the preview and, under it, these classes or variables to copy. */
+    copy?: string[];
+}
+
+/**
+ * One block of a Foundations page: its own heading, its preview and, under it, the classes or variables a
+ * developer copies for this one thing. `group` starts a new heading.
+ */
+export interface SectionDoc {
+    group?: string;
+    title: string;
+    description?: string;
+    render: () => React.ReactNode;
+    copy: string[];
 }
 
 /** The content of one `<Name>.docs.ts` file. Each file becomes one page in the showcase sidebar. */
@@ -32,7 +46,9 @@ export interface ComponentDoc {
     controls?: ControlsDoc;
     /** Place in its sidebar group (lower first); pages without it follow in title order. */
     order?: number;
-    /** A free-form page (the Foundations pages): drawn under the title instead of preview, install and props. */
+    /** Separate blocks, one per thing a developer copies (one motion, one shadow), drawn after the main preview. */
+    sections?: SectionDoc[];
+    /** Extra free-form content (the Foundations pages): drawn under the examples, above the props table. */
     page?: () => React.ReactNode;
 }
 
@@ -52,6 +68,9 @@ export type ControlValues = Record<string, ControlValue>;
 /** Optional Customize panel: the fields to edit, plus a live render and the matching code for the chosen values. */
 export interface ControlsDoc {
     fields: ControlField[];
-    render: (values: ControlValues) => React.ReactNode;
+    /** `set` changes Customize values from inside the preview (a click on a theme card picks that theme). */
+    render: (values: ControlValues, set: (next: ControlValues) => void) => React.ReactNode;
     code: (values: ControlValues) => string;
+    /** When set, the main preview shows no Code tab, only these classes or variables to copy for the chosen values. */
+    copy?: (values: ControlValues) => string[];
 }

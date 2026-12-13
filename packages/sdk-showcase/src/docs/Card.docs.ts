@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../../sdk/src/layout/page/Card';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@cluaiz/ui/display';
+import { Button } from '@cluaiz/ui/button';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -8,7 +8,7 @@ const doc: ComponentDoc = {
     title: 'Card',
     group: 'Layout',
     description: 'A framed surface for grouped content. Build it with CardHeader, CardTitle, CardDescription, CardContent and CardFooter; each part accepts native element attributes.',
-    importLine: "import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@cluaiz/sdk';",
+    importLine: "import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@cluaiz/ui/display';",
     props: [
         { name: 'hover', type: 'boolean', default: 'false', description: 'Card: adds the hover lift look.' },
         { name: 'className', type: 'string', description: 'Extra classes on any part.' },

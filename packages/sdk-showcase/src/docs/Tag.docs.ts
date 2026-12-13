@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { Tag } from '../../../sdk/src/ui/display/Tag';
+import { Tag } from '@cluaiz/ui/display';
 import type { ComponentDoc } from '../types';
 
 const tags = ['All', 'Text', 'Vision', 'Voice'];
@@ -14,7 +14,7 @@ const doc: ComponentDoc = {
     title: 'Tag',
     group: 'Display',
     description: 'A clickable chip, often used as a filter. Accepts every native button attribute.',
-    importLine: "import { Tag } from '@cluaiz/sdk';",
+    importLine: "import { Tag } from '@cluaiz/ui/display';",
     props: [
         { name: 'active', type: 'boolean', default: 'false', description: 'Selected look.' },
         { name: 'children', type: 'ReactNode', description: 'Label.' },

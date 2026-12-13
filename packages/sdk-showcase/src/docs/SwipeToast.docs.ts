@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
-import { Button } from '../../../sdk/src/ui/button/Button';
-import SwipeToast from '../../../sdk/src/ui/feedback/toast/SwipeToast';
+import { Button } from '@cluaiz/ui/button';
+import { SwipeToast } from '@cluaiz/ui/feedback';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -28,7 +28,7 @@ const doc: ComponentDoc = {
     title: 'SwipeToast',
     group: 'Overlays',
     description: 'One toast you can swipe away. A fuse line shows the time left, hover pauses it, and onClose tells you why it closed: timeout, swipe, action, close, escape or programmatic.',
-    importLine: "import { useState } from 'react';\nimport { SwipeToast } from '@cluaiz/sdk';",
+    importLine: "import { useState } from 'react';\nimport { SwipeToast } from '@cluaiz/ui/feedback';",
     props: [
         { name: 'title / description / icon', type: 'ReactNode', description: 'Content.' },
         { name: 'actionLabel / onAction', type: 'ReactNode / () => void', description: 'Optional action button; it closes with reason "action".' },

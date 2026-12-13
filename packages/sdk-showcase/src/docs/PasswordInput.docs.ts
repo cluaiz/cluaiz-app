@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { PasswordInput } from '../../../sdk/src/ui/input/PasswordInput';
+import { PasswordInput } from '@cluaiz/ui/input';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -7,7 +7,7 @@ const doc: ComponentDoc = {
     title: 'PasswordInput',
     group: 'Inputs',
     description: 'An Input for secrets with a show and hide button. Takes every Input prop except type and rightElement.',
-    importLine: "import { PasswordInput } from '@cluaiz/sdk';",
+    importLine: "import { PasswordInput } from '@cluaiz/ui/input';",
     props: [
         { name: 'defaultVisible', type: 'boolean', default: 'false', description: 'Start with the value shown.' },
         { name: 'showLabel', type: 'string', default: "'Show password'", description: 'Accessible label of the button while hidden.' },

@@ -1,12 +1,12 @@
 import { createElement as h, useState } from 'react';
-import { SplitView } from '../../../sdk/src/layout/split-view/SplitView';
+import { SplitView } from '@cluaiz/ui/layout';
 import type { ComponentDoc } from '../types';
 
-const pane = (text: string) => h('div', { className: 'p-3 text-sm h-full' }, text);
+const pane = (text: string) => h('div', { className: 'p-md text-base h-full' }, text);
 
 function Controlled() {
     const [size, setSize] = useState(60);
-    return h('div', { className: 'h-48 w-full border border-[var(--border-color)] rounded overflow-hidden' },
+    return h('div', { className: 'h-48 w-full border border-[var(--border-color)] rounded-sm overflow-hidden' },
         h(SplitView, { primary: pane(`Chat (${Math.round(size)}%)`), secondary: pane('Library'), size, onSizeChange: setSize }));
 }
 
@@ -15,7 +15,7 @@ const doc: ComponentDoc = {
     title: 'SplitView',
     group: 'Layout',
     description: 'Two panes with a ResizableDivider between them. Drag the divider, or focus it and use Arrow keys, Home and End. Use size with onSizeChange to keep the state yourself, or defaultSize to let the component keep it.',
-    importLine: "import { SplitView } from '@cluaiz/sdk';",
+    importLine: "import { SplitView } from '@cluaiz/ui/layout';",
     props: [
         { name: 'primary', type: 'ReactNode', description: 'Required. First pane.' },
         { name: 'secondary', type: 'ReactNode', description: 'Required. Second pane.' },
@@ -43,7 +43,7 @@ const doc: ComponentDoc = {
         {
             title: 'Vertical, uncontrolled',
             code: '<SplitView direction="vertical" defaultSize={40} primary={<Top />} secondary={<Bottom />} />',
-            render: () => h('div', { className: 'h-48 w-full border border-[var(--border-color)] rounded overflow-hidden' },
+            render: () => h('div', { className: 'h-48 w-full border border-[var(--border-color)] rounded-sm overflow-hidden' },
                 h(SplitView, { direction: 'vertical', defaultSize: 40, primary: pane('Top'), secondary: pane('Bottom') })),
         },
     ],

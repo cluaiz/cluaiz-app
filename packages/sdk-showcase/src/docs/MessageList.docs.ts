@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
 import { MessageList, type ChatMessageItem } from '../../../sdk/src/patterns/chat/MessageList';
-import { EmptyState } from '../../../sdk/src/ui/empty-state/EmptyState';
+import { EmptyState } from '@cluaiz/ui/feedback';
 import type { ComponentDoc } from '../types';
 
 const messages: ChatMessageItem[] = Array.from({ length: 8 }, (_, i) => ({
@@ -34,12 +34,12 @@ const doc: ComponentDoc = {
                 '];',
                 '<MessageList messages={messages} />',
             ].join('\n'),
-            render: () => h('div', { className: 'h-64 w-full border border-[var(--border-color)] rounded overflow-hidden flex flex-col' }, h(MessageList, { messages })),
+            render: () => h('div', { className: 'h-64 w-full border border-[var(--border-color)] rounded-sm overflow-hidden flex flex-col' }, h(MessageList, { messages })),
         },
         {
             title: 'Empty',
             code: '<MessageList messages={[]} emptyState={<EmptyState title="No messages yet" />} />',
-            render: () => h('div', { className: 'h-40 w-full border border-[var(--border-color)] rounded overflow-hidden flex flex-col' },
+            render: () => h('div', { className: 'h-40 w-full border border-[var(--border-color)] rounded-sm overflow-hidden flex flex-col' },
                 h(MessageList, { messages: [], emptyState: h(EmptyState, { title: 'No messages yet' }) })),
         },
     ],

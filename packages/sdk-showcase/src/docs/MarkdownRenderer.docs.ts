@@ -1,5 +1,5 @@
 import { createElement as h, lazy, Suspense } from 'react';
-import { Spinner } from '../../../sdk/src/ui/spinner/Spinner';
+import { Spinner } from '@cluaiz/ui/feedback';
 import type { MarkdownReference } from '../../../sdk/src/ui/markdown/MarkdownRenderer';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -20,11 +20,11 @@ const fields: ControlField[] = [
 ];
 
 const reference = (ref: MarkdownReference) =>
-    h('code', { className: 'px-1 rounded bg-[var(--bg-tertiary)] text-[var(--accent-color)]' }, ref.name ?? ref.path);
+    h('code', { className: 'px-xs rounded-sm bg-[var(--bg-tertiary)] text-[var(--accent-color)]' }, ref.name ?? ref.path);
 
 function Demo({ values = {} }: { values?: ControlValues }) {
     const content = SAMPLES[String(values.content ?? 'text')];
-    return h('div', { className: 'w-full text-sm text-[var(--text-primary)]' },
+    return h('div', { className: 'w-full text-base text-[var(--text-primary)]' },
         h(Suspense, { fallback: h(Spinner, null) },
             h(MarkdownRenderer, { content, renderReference: values.renderReference === false ? undefined : reference })));
 }
@@ -32,7 +32,7 @@ function Demo({ values = {} }: { values?: ControlValues }) {
 const USAGE = (values: ControlValues) => {
     const sample = SAMPLES[String(values.content)];
     const ref = values.renderReference === false ? '' : `
-    renderReference={ref => <code className="px-1 rounded bg-[var(--bg-tertiary)] text-[var(--accent-color)]">{ref.name ?? ref.path}</code>}`;
+    renderReference={ref => <code className="px-xs rounded-sm bg-[var(--bg-tertiary)] text-[var(--accent-color)]">{ref.name ?? ref.path}</code>}`;
     return `const content = ${JSON.stringify(sample)};\n<MarkdownRenderer content={content}${ref} />`;
 };
 

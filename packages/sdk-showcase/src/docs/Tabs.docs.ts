@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { Tabs } from '../../../sdk/src/layout/tabs/Tabs';
+import { Tabs } from '@cluaiz/ui/navigation';
 import type { ComponentDoc } from '../types';
 
 function Demo({ variant }: { variant: 'pill' | 'underline' | 'tags' }) {
@@ -24,14 +24,14 @@ const doc: ComponentDoc = {
     title: 'Tabs',
     group: 'Layout',
     description: 'A row of tabs with an animated active marker in three looks. Items can be plain ids or objects with an icon, count, badge or disabled flag.',
-    importLine: "import { Tabs, type TabItem } from '@cluaiz/sdk';",
+    importLine: "import { Tabs, type TabItem } from '@cluaiz/ui/navigation';",
     props: [
         { name: 'items', type: '(TabItem | string)[]', description: 'Required. Tabs: { id, label, icon?, count?, badge?, disabled? } or an id string.' },
         { name: 'value', type: 'string', description: 'Required. Active tab id.' },
         { name: 'onChange', type: '(value: string) => void', description: 'Required. A tab was chosen.' },
         { name: 'variant', type: "'pill' | 'underline' | 'tags'", default: "'pill'", description: 'Visual style.' },
         { name: 'bordered', type: 'boolean', default: 'true', description: 'Frame around the row.' },
-        { name: 'trackPadding', type: 'string', default: "'px-2'", description: 'tags variant: side padding inside the scroll track.' },
+        { name: 'trackPadding', type: 'string', default: "'px-sm'", description: 'tags variant: side padding inside the scroll track.' },
         { name: 'id', type: 'string', description: 'Scope id for the active marker animation; generated when left out.' },
         { name: 'className', type: 'string', description: 'Extra classes.' },
     ],

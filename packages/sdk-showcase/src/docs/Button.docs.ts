@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { Button } from '@cluaiz/ui/button';
 import { changedProps, jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
 
@@ -15,7 +15,7 @@ const doc: ComponentDoc = {
     title: 'Button',
     group: 'Inputs',
     description: 'A clickable action with visual variants and sizes. Accepts every native button attribute.',
-    importLine: "import { Button } from '@cluaiz/sdk';",
+    importLine: "import { Button } from '@cluaiz/ui/button';",
     props: [
         { name: 'variant', type: "'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link' | 'cyber' | 'pixel'", default: "'default'", description: 'Visual style.' },
         { name: 'size', type: "'default' | 'sm' | 'lg' | 'icon'", default: "'default'", description: 'Height and padding.' },

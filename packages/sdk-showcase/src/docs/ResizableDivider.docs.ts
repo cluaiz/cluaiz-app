@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { ResizableDivider } from '../../../sdk/src/layout/panel/ResizableDivider';
+import { ResizableDivider } from '@cluaiz/ui/layout';
 import { Columns3 } from '../../../sdk/src/icons/lucide';
 import type { ComponentDoc } from '../types';
 
@@ -8,7 +8,7 @@ const doc: ComponentDoc = {
     title: 'ResizableDivider',
     group: 'Layout',
     description: 'The drag handle between two panes. The caller handles the drag from onMouseDown; SplitView uses it this way. Other div attributes (role, tabIndex, aria-value*, onKeyDown) pass to the handle.',
-    importLine: "import { ResizableDivider } from '@cluaiz/sdk';",
+    importLine: "import { ResizableDivider } from '@cluaiz/ui/layout';",
     props: [
         { name: 'onMouseDown', type: '(e: MouseEvent) => void', description: 'Required. Starts the drag.' },
         { name: 'orientation', type: "'vertical' | 'horizontal'", default: "'vertical'", description: 'Vertical line between side-by-side panes, horizontal between stacked panes.' },
@@ -27,10 +27,10 @@ const doc: ComponentDoc = {
                 '    <div className="flex-1">Right</div>',
                 '</div>',
             ].join('\n'),
-            render: () => h('div', { className: 'flex h-40 w-full border border-[var(--border-color)] rounded' },
-                h('div', { className: 'flex-1 p-2 text-sm' }, 'Left'),
+            render: () => h('div', { className: 'flex h-40 w-full border border-[var(--border-color)] rounded-sm' },
+                h('div', { className: 'flex-1 p-sm text-base' }, 'Left'),
                 h(ResizableDivider, { onMouseDown: () => {}, centerAction: { icon: h(Columns3, { size: 12 }), tooltip: 'Swap layout', onClick: () => {} } }),
-                h('div', { className: 'flex-1 p-2 text-sm' }, 'Right')),
+                h('div', { className: 'flex-1 p-sm text-base' }, 'Right')),
         },
     ],
 };

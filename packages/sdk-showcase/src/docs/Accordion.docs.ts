@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { AccordionGroup, AccordionItem } from '../../../sdk/src/ui/content/Accordion';
+import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 import { Sparkles } from '../../../sdk/src/icons/lucide';
 import type { ComponentDoc } from '../types';
 
@@ -20,7 +20,7 @@ const doc: ComponentDoc = {
     title: 'Accordion',
     group: 'Display',
     description: 'AccordionGroup is a collapsible section with an icon, title and count; AccordionItem is one selectable row inside it. Groups nest with level="subgroup".',
-    importLine: "import { AccordionGroup, AccordionItem } from '@cluaiz/sdk';",
+    importLine: "import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';",
     props: [
         { name: 'icon', type: 'ReactNode', description: 'Required (group). Icon before the title.' },
         { name: 'title', type: 'string', description: 'Required (group). Section name. On AccordionItem: optional native title.' },

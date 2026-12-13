@@ -9,8 +9,8 @@ function Demo() {
         { id: '2', role: 'assistant', content: 'Hi. How can I help?' },
     ]);
     const [value, setValue] = useState('');
-    return h('div', { className: 'h-96 w-full border border-[var(--border-color)] rounded overflow-hidden flex flex-col' }, h(ChatWindow, {
-        header: h('span', { className: 'text-sm font-semibold' }, 'New chat'),
+    return h('div', { className: 'h-96 w-full border border-[var(--border-color)] rounded-sm overflow-hidden flex flex-col' }, h(ChatWindow, {
+        header: h('span', { className: 'text-base font-semibold' }, 'New chat'),
         messages, value, onChange: setValue,
         onSubmit: text => {
             setMessages(list => [...list,
@@ -43,7 +43,7 @@ const doc: ComponentDoc = {
             code: [
                 "const [messages, setMessages] = useState([{ id: '1', role: 'user', content: 'Hello' }, { id: '2', role: 'assistant', content: 'Hi. How can I help?' }]);",
                 "const [value, setValue] = useState('');",
-                '<ChatWindow header={<span className="text-sm font-semibold">New chat</span>}',
+                '<ChatWindow header={<span className="text-base font-semibold">New chat</span>}',
                 '    messages={messages} value={value} onChange={setValue}',
                 '    onSubmit={text => {',
                 '        setMessages(list => [...list,',

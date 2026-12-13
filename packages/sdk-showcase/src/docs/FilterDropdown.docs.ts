@@ -1,6 +1,6 @@
 import { createElement as h, useRef, useState } from 'react';
-import { FilterDropdown } from '../../../sdk/src/ui/select/FilterDropdown';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { FilterDropdown } from '@cluaiz/ui/select';
+import { Button } from '@cluaiz/ui/button';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -31,7 +31,7 @@ const doc: ComponentDoc = {
     title: 'FilterDropdown',
     group: 'Overlays',
     description: 'The chat-list filter menu with four fixed filters: Favourites, Archive, Unread and Assistants. Picking the active filter again sets it back to "All". It closes on a click outside.',
-    importLine: "import { FilterDropdown } from '@cluaiz/sdk';",
+    importLine: "import { FilterDropdown } from '@cluaiz/ui/select';",
     props: [
         { name: 'isOpen', type: 'boolean', description: 'Required. Shows the menu.' },
         { name: 'onClose', type: '() => void', description: 'Required. A pick or a click outside.' },

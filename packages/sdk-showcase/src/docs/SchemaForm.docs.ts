@@ -1,5 +1,5 @@
 import { createElement as h, useState } from 'react';
-import { SchemaForm } from '../../../sdk/src/ui/form/SchemaForm';
+import { SchemaForm } from '@cluaiz/ui/form';
 import type { ComponentDoc } from '../types';
 
 const schema = {
@@ -31,7 +31,7 @@ const doc: ComponentDoc = {
     title: 'SchemaForm',
     group: 'Inputs',
     description: 'A form made from a JSON Schema. Text, numbers, enums and booleans become inputs; structured values are edited as YAML. Required and filled-in fields show first; the rest wait under "more".',
-    importLine: "import { SchemaForm } from '@cluaiz/sdk';",
+    importLine: "import { SchemaForm } from '@cluaiz/ui/form';",
     props: [
         { name: 'schema', type: 'Record<string, unknown>', description: 'Required. An object schema; its properties become the fields.' },
         { name: 'value', type: 'unknown', description: 'Required. The current object.' },

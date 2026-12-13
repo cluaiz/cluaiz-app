@@ -7,7 +7,7 @@ function Demo({ busy = false }: { busy?: boolean }) {
     const [sent, setSent] = useState('');
     return h('div', { className: 'w-full' },
         h(Composer, { value, onChange: setValue, busy, onStop: () => {}, onSubmit: text => { setSent(text); setValue(''); } }),
-        sent && h('p', { className: 'text-xs mt-2' }, `Sent: ${sent}`));
+        sent && h('p', { className: 'text-sm mt-sm' }, `Sent: ${sent}`));
 }
 
 const doc: ComponentDoc = {

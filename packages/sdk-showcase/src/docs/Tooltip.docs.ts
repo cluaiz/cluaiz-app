@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
-import { Tooltip } from '../../../sdk/src/ui/display/Tooltip';
-import { Button } from '../../../sdk/src/ui/button/Button';
+import { Tooltip } from '@cluaiz/ui/feedback';
+import { Button } from '@cluaiz/ui/button';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {
@@ -8,7 +8,7 @@ const doc: ComponentDoc = {
     title: 'Tooltip',
     group: 'Overlays',
     description: 'A hover label with an optional second line, drawn in a portal and kept inside the window.',
-    importLine: "import { Tooltip } from '@cluaiz/sdk';",
+    importLine: "import { Tooltip } from '@cluaiz/ui/feedback';",
     props: [
         { name: 'title', type: 'string', description: 'Required. Main text.' },
         { name: 'subtitle', type: 'string', description: 'Second, muted line (for example a shortcut).' },

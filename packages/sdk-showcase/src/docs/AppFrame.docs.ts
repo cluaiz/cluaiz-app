@@ -1,16 +1,16 @@
 import { createElement as h } from 'react';
-import { AppFrame } from '../../../sdk/src/layout/app-frame/AppFrame';
-import { TitleBar } from '../../../sdk/src/layout/title-bar/TitleBar';
+import { AppFrame } from '@cluaiz/ui/layout';
+import { TitleBar } from '@cluaiz/ui/layout';
 import type { ComponentDoc } from '../types';
 
-const box = (text: string) => h('div', { className: 'p-3 text-sm h-full' }, text);
+const box = (text: string) => h('div', { className: 'p-md text-base h-full' }, text);
 
 const doc: ComponentDoc = {
     id: 'app-frame',
     title: 'AppFrame',
     group: 'Layout',
     description: 'The overall window layout drawn only from slots: a title bar on top, then the sidebar, the main content and an optional right panel. It keeps no state. sidebarSide="right" mirrors the row.',
-    importLine: "import { AppFrame } from '@cluaiz/sdk';",
+    importLine: "import { AppFrame } from '@cluaiz/ui/layout';",
     props: [
         { name: 'main', type: 'ReactNode', description: 'Required. The page, drawn in a <main> that takes the free width.' },
         { name: 'titleBar', type: 'ReactNode', description: 'Top bar, such as TitleBar.' },
@@ -32,7 +32,7 @@ const doc: ComponentDoc = {
                 '    rightPanel={<div>Panel</div>}',
                 '/>',
             ].join('\n'),
-            render: () => h('div', { className: 'h-72 w-full border border-[var(--border-color)] rounded overflow-hidden relative' },
+            render: () => h('div', { className: 'h-72 w-full border border-[var(--border-color)] rounded-sm overflow-hidden relative' },
                 h(AppFrame, { titleBar: h(TitleBar, { title: 'Cluaiz' }), sidebar: box('Sidebar'), main: box('Main'), rightPanel: box('Panel') })),
         },
     ],
