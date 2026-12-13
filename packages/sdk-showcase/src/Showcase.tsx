@@ -46,9 +46,12 @@ export function buildSections(docs: ComponentDoc[] = COMPONENT_DOCS): SidebarSec
     }));
 }
 
+/** The page a fresh showcase opens on: the colour tokens every component is built from. */
+const DEFAULT_DOC_ID = COMPONENT_DOCS.some(doc => doc.id === 'foundations-colors') ? 'foundations-colors' : (COMPONENT_DOCS[0]?.id ?? '');
+
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 
-const VIEWPORTS: { id: Viewport; label: string; icon: React.ReactNode; width: string }[] = [
+const VIEWPORTS: { id: Viewport; label: string; icon: React.ReactElement; width: string }[] = [
     { id: 'desktop', label: 'Desktop width', icon: <Lucide.Monitor size={14} />, width: '100%' },
     { id: 'tablet', label: 'Tablet width', icon: <Lucide.Tablet size={14} />, width: '768px' },
     { id: 'mobile', label: 'Mobile width', icon: <Lucide.Smartphone size={14} />, width: '375px' },
@@ -94,11 +97,8 @@ function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode
                     { id: 'code', label: 'Code', icon: <Lucide.Code size={14} /> },
                 ]} />
                 {tab === 'preview' && <div className="sc-iconbar">
-                    {VIEWPORTS.map(item => (
-                        <IconButton key={item.id} size="sm" className="sc-icon" aria-label={item.label} active={viewport === item.id} onClick={() => setViewport(item.id)}>
-                            {item.icon}
-                        </IconButton>
-                    ))}
+                    <Tabs variant="pill" size="sm" aria-label="Preview width" value={viewport} onChange={setViewport}
+                        items={VIEWPORTS.map(item => ({ id: item.id, icon: item.icon, label: <span className="sr-only">{item.label}</span> }))} />
                     <CopyButton code={code} />
                 </div>}
             </div>
@@ -341,7 +341,7 @@ export interface ShowcaseProps {
 export function Showcase({ initialId, activeId: controlledId, onSelect, hideSidebar = false }: ShowcaseProps) {
     const [query, setQuery] = useState('');
     const [collapsed, setCollapsed] = useState(false);
-    const [ownId, setOwnId] = useState(initialId ?? COMPONENT_DOCS[0]?.id ?? '');
+    const [ownId, setOwnId] = useState(initialId ?? DEFAULT_DOC_ID);
     const activeId = controlledId || ownId;
     const select = (id: string) => { setOwnId(id); onSelect?.(id); };
     const docs = useMemo(() => filterDocs(query), [query]);
