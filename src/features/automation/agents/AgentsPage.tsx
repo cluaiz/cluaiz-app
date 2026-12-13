@@ -1,4 +1,4 @@
-import { Bot, MessageSquare, Plus } from '../../../../packages/sdk/src/icons/animated/named';
+import { Bot, MessageSquare, Plus } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import type { FlowSummary } from '../../../api/engine/automation';

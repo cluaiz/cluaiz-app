@@ -7,7 +7,7 @@ import { ModelInspectorModal } from './ModelInspectorModal';
 import { TtsVoiceSelector } from './TtsVoiceSelector';
 import { SttLanguageSelector } from './SttLanguageSelector';
 import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
-import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Loader2 } from '@cluaiz/ui/icon';
 
 import { LoadHistorySection, TasksSection, UpdateCheckSection } from './EngineMaintenance';
 import { EngineContractSettings } from './EngineContractSettings';

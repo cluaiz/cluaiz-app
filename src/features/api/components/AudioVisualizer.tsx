@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, Activity } from '../../../../packages/sdk/src/icons/animated/named';
+import { Volume2, Activity } from '@cluaiz/ui/icon';
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
 
 interface AudioVisualizerProps {

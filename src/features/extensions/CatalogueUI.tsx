@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
+import type { IconComponent as LucideIcon } from '@cluaiz/ui/icon';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { Button } from '@cluaiz/ui/button';
 import { catalogueImage, cleanModelDescription } from './catalogueView';
-import { ArrowUpDown, ArrowUpRight, Box, Check, Search, X } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowUpDown, ArrowUpRight, Box, Check, Search, X } from '@cluaiz/ui/icon';
 
 export function LogoBox({ large = false, children }: { large?: boolean; children: ReactNode }) {
   return <div className={`shrink-0 flex items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-tertiary)] ${large ? 'w-14 h-14' : 'w-10 h-10'}`}>

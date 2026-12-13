@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
+import { AlertCircle, CheckCircle2, ChevronDown } from '@cluaiz/ui/icon';
 
 import type { ChatModelLoadState } from '../../../store/chat/types';
 import { useEngineStore } from '../../../store/engine/useEngineStore';

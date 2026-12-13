@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
+import type { IconComponent as LucideIcon } from '@cluaiz/ui/icon';
 import { toolCatalogue, type RegistryKind } from '../../api/catalogue/tools';
 import { setToolSettings } from '../../api/engine/tools/settings';
 import { decideApproval } from '../../api/engine/permission/approvals';
@@ -7,7 +7,7 @@ import { errorMessage } from '../../api/client/errors';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
-import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/connected/MarkdownRenderer';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { toast } from '@cluaiz/ui/feedback';
 import type { PackageFiles, ToolComponent } from '../settings/ToolInspectorModal';
@@ -22,7 +22,7 @@ import { DownloadingButton } from './ModelPackagePanel';
 import { HeroLogo } from './ProviderLogo';
 import { INSTALL_STEPS, useToolInventory, type ToolPackage } from './toolPackages';
 import { useCatalogue } from './useCatalogue';
-import { Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal } from '../../../packages/sdk/src/icons/animated/named';
+import { Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal } from '@cluaiz/ui/icon';
 
 function PackageReadme({ item }: { item: ToolPackage }) {
     const tool = item.tool;

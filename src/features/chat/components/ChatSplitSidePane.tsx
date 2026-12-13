@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeftRight } from '../../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeftRight } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 import { ResizableDivider } from '@cluaiz/ui/layout';

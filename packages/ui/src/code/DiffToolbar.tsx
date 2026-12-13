@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 import { CodeEditorLanguage, DiffStats } from './types';
 import { DEFAULT_MONACO_LANGUAGES } from './languages';
 const { ChevronUp, ChevronDown, Columns2, Rows2, FoldVertical, UnfoldVertical, ArrowLeftRight, Copy, Check, Maximize2, Minimize2, Lock, Unlock, Space, CheckCircle2 } = AnimatedIcons;

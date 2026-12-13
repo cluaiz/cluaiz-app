@@ -1,7 +1,7 @@
 import { createElement as h } from 'react';
 import { EmptyState } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
-import { Sparkles } from '../../../sdk/src/icons/lucide';
+import { Sparkles } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {

@@ -4,7 +4,7 @@ import { Card, CardContent } from '@cluaiz/ui/display';
 import { Dialog } from '@cluaiz/ui/overlay';
 import type { TaskView } from '../../api/client/cepTask';
 import type { TaskReceipt } from './catalogueTaskReceipt';
-import { AlertCircle, CheckCircle2, Loader2, PauseCircle } from '../../../packages/sdk/src/icons/animated/named';
+import { AlertCircle, CheckCircle2, Loader2, PauseCircle } from '@cluaiz/ui/icon';
 
 interface Props {
   scope: string; receipt: TaskReceipt | null; task?: TaskView; result?: unknown;

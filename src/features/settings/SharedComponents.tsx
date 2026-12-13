@@ -1,4 +1,4 @@
-import { ChevronRight, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
+import { ChevronRight, Loader2 } from '@cluaiz/ui/icon';
 import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { ToggleSwitch, ToggleSwitchProps } from '@cluaiz/ui/choice';

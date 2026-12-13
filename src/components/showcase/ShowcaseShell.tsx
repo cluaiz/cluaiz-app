@@ -38,7 +38,7 @@ export function ShowcaseShell() {
 
             <header className="flex flex-wrap items-center justify-between gap-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/30 px-xl py-md">
                 <div className="flex items-center gap-2.5">
-                    <span className="text-base font-black tracking-tight text-[var(--text-primary)]">@cluaiz/sdk</span>
+                    <span className="text-base font-black tracking-tight text-[var(--text-primary)]">@cluaiz/ui</span>
                     <Badge variant="outline">UI Showcase</Badge>
                 </div>
                 <div className="flex items-center gap-md">

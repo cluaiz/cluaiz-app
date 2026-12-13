@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { CodeBlock as SdkCodeBlock } from '../../../packages/sdk/src/ui/markdown/CodeBlock';
+import { CodeBlock as SdkCodeBlock } from '@cluaiz/ui/markdown';
 import { ProjectCard } from '../../features/workspace/components/ProjectCard';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';

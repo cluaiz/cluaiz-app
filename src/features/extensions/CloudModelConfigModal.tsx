@@ -6,7 +6,7 @@ import {
 } from '../../store/cloud/useCloudProviderStore';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } from '../../../packages/sdk/src/icons/animated/named';
+import { Key, ExternalLink, Check, Trash2, Eye, EyeOff, ShieldCheck, AlertCircle } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 
 interface CloudModelConfigModalProps {

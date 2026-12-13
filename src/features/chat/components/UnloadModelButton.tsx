@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, Power } from '../../../../packages/sdk/src/icons/animated/named';
+import { Loader2, Power } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../../api/client/errors';

@@ -14,7 +14,7 @@ import { modeForWorkView } from '../../features/notebook/projectModes';
 import { ProjectIcon } from '../../features/projects/ProjectIcons';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';

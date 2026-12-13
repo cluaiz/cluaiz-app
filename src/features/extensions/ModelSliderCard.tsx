@@ -6,7 +6,7 @@ import { CatalogueLogo } from './CatalogueUI';
 import { cleanModelDescription, isModelInstalled } from './catalogueView';
 import { Card } from '@cluaiz/ui/display';
 import { useRepoDownload, useRepoPaused, type ModelDownload } from './modelDownloadStore';
-import { CheckCircle2, Circle, Download } from '../../../packages/sdk/src/icons/animated/named';
+import { CheckCircle2, Circle, Download } from '@cluaiz/ui/icon';
 
 export interface ModelCardFrameProps {
   logo: React.ReactNode;

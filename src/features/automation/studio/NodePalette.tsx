@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
+import { Braces, Search, X, Zap, Wrench, GitBranch, Sparkles } from '@cluaiz/ui/icon';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import type { FlowNodeRef } from '../../../api/engine/automation';

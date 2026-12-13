@@ -185,7 +185,7 @@ test('the existing Engine settings screen marks unsupported Brain Mode disabled'
         './TtsVoiceSelector':{TtsVoiceSelector:empty},'./SttLanguageSelector':{SttLanguageSelector:empty},
         './EngineMaintenance':{LoadHistorySection:empty,TasksSection:empty,UpdateCheckSection:empty},
         './EngineContractSettings':{EngineContractSettings:empty},
-        '../../../packages/sdk/src/icons/animated/named':require('lucide-react'),
+        '@cluaiz/ui/icon':require('lucide-react'),
         '@cluaiz/ui/select':{Dropdown:empty},'lucide-react':require('lucide-react'),
         '@cluaiz/ui/button':{Button:({variant,...props})=>React.createElement('button',props)},'@cluaiz/ui/choice':{},
     });

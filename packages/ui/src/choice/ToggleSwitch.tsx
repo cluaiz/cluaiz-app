@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 const { Loader2 } = AnimatedIcons;
 
 function cn(...classes: (string | boolean | undefined | null)[]) {

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { CheckCircle2, CircleSlash, Loader2, PauseCircle, Play, Plus, SkipForward, TriangleAlert, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
+import { CheckCircle2, CircleSlash, Loader2, PauseCircle, Play, Plus, SkipForward, TriangleAlert, XCircle } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { NODE_SIZE } from '../model/layout';

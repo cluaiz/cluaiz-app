@@ -14,7 +14,7 @@ const doc: ComponentDoc = {
     title: 'Icon and emoji picker',
     group: 'Icons',
     description: 'Icons and Emoji tabs in one picker. The result is { type, value }, so one field can hold either.',
-    importLine: "import { useState } from 'react';\nimport { IconEmojiPicker, IconEmojiPickerButton, ChoiceGlyph, type IconEmojiChoice } from '@cluaiz/sdk';",
+    importLine: "import { useState } from 'react';\nimport { IconEmojiPicker, IconEmojiPickerButton, ChoiceGlyph, type IconEmojiChoice } from '@cluaiz/ui/picker';",
     props: [
         { name: 'value', type: "{ type: 'icon' | 'emoji'; value: string }", description: 'The current choice; its tab opens first.' },
         { name: 'onSelect', type: '(choice) => void', description: 'IconEmojiPicker: called with the pick.' },

@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Copy, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Check, CheckCircle2, Copy, X } from '@cluaiz/ui/icon';
 
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { toast } from '@cluaiz/ui/feedback';

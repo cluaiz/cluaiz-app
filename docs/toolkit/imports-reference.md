@@ -1,6 +1,6 @@
 # Cluaiz SDK — Complete Target Imports (`@cluaiz/app`, `@cluaiz/ui`, `@cluaiz/cep`)
 
-> **Rule:** The entire platform is the **Cluaiz SDK**. There is **no** `@cluaiz/sdk` import package. Every import belongs cleanly to **`@cluaiz/app`**, **`@cluaiz/ui`**, or **`@cluaiz/cep`**.
+> **Rule:** The entire platform is the **Cluaiz SDK**. There is **no** separate catch-all SDK import package. Every import belongs cleanly to **`@cluaiz/app`**, **`@cluaiz/ui`**, or **`@cluaiz/cep`**.
 
 ---
 

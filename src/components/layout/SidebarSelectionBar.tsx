@@ -1,5 +1,5 @@
 import React from 'react';
-import { Archive, Trash2, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Archive, Trash2, X } from '@cluaiz/ui/icon';
 import type { SidebarChatItem } from './sidebarChatGrouping';
 
 interface SidebarSelectionBarProps {

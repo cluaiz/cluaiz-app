@@ -12,7 +12,7 @@ import { ProviderLogo } from './ProviderLogo';
 import { ListingTabs } from './ModelListingTabs';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { useCloudDirectory } from './useCloudDirectory';
-import { Loader2, Plus, Search, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
+import { Loader2, Plus, Search, SlidersHorizontal } from '@cluaiz/ui/icon';
 
 /**
  * Sidebar of Toolkit → AI Models → Cloud: Browse (supported providers) or Installed (connected ones),

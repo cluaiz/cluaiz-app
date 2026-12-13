@@ -4,7 +4,7 @@ import type { DropdownFilterCategory } from '@cluaiz/ui/select';
 import type { CloudModel, CloudModelKind } from '../../api/catalogue/providers';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
-import { Boxes, History, ListChecks, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, History, ListChecks, Sparkles } from '@cluaiz/ui/icon';
 
 export const KIND_LABELS: Record<CloudModelKind, string> = { chat: 'Chat', embedding: 'Embedding', tts: 'Speech (TTS)', stt: 'Transcription (STT)', realtime: 'Realtime reference', unknown: 'Unknown' };
 /** What a model can do besides its kind; filter options and card tags come from here */

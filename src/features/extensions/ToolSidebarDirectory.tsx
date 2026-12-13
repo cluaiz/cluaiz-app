@@ -8,7 +8,7 @@ import { ActivityPill, DirectoryRow } from './DirectoryRow';
 import { ListingTabs } from './ModelListingTabs';
 import { setToolkitParams, TOOLKIT_SECTIONS } from './toolkitNavigation';
 import { INSTALL_STEPS, SECTION_KIND, searchPackages, useToolInventory, useToolPackages, useToolView, type ToolPackage, type ToolSection } from './toolPackages';
-import { Blocks, Cpu, Loader2, Search, Wrench, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Blocks, Cpu, Loader2, Search, Wrench, Zap } from '@cluaiz/ui/icon';
 
 /** Each kind's icon, as on the Toolkit's section list */
 const KIND_ICON = { mcp: Cpu, skill: Zap, plugin: Wrench, extension: Blocks } as const;

@@ -8,7 +8,7 @@ import { BubbleLauncher } from './components/layout/BubbleLauncher';
 import { SettingsOverlay } from './features/settings/SettingsOverlay';
 import { AuthTokenModal } from './features/settings/components/AuthTokenModal';
 import { EngineLaunchGate } from './features/settings/components/EngineLaunchGate';
-import { Cpu, Database, Maximize2 } from '../packages/sdk/src/icons/animated/named';
+import { Cpu, Database, Maximize2 } from '@cluaiz/ui/icon';
 
 import { useThemeStore, isThemeDark } from './store/ui/useThemeStore';
 import { showPage, useLayoutStore } from './store/ui/useLayoutStore';

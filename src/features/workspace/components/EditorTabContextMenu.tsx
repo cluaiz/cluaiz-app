@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, XCircle, Pin, PinOff, Link2, Copy, FileCode } from '../../../../packages/sdk/src/icons/animated/named';
+import { X, XCircle, Pin, PinOff, Link2, Copy, FileCode } from '@cluaiz/ui/icon';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 interface EditorTabContextMenuProps {

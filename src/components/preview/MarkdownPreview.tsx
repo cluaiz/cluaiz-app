@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Code, Eye, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
-import { MarkdownRenderer } from '../ui/MarkdownRenderer';
+import { BookOpen, Code, Eye, Sparkles } from '@cluaiz/ui/icon';
+import { MarkdownRenderer } from '../connected/MarkdownRenderer';
 import { CodeEditor } from '@cluaiz/ui/code';
 
 interface MarkdownPreviewProps {

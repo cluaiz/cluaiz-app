@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
-import { LottieEmoji } from '../../../sdk/src/ui/overlay/context-menu/LottieEmoji';
-import { EmojiMeta } from '../../../sdk/src/ui/pickers/emojiMeta';
+import { LottieEmoji } from '@cluaiz/ui/emoji';
+import { EmojiMeta } from '@cluaiz/ui/emoji';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -26,7 +26,7 @@ const doc: ComponentDoc = {
     title: 'LottieEmoji',
     group: 'Icons',
     description: 'One animated emoji from a Lottie JSON file. Files are cached after the first load, and it falls back to alt text when the file is missing. AnimatedEmoji uses it with the emoji picker artwork.',
-    importLine: "import { LottieEmoji } from '@cluaiz/sdk';",
+    importLine: "import { LottieEmoji } from '@cluaiz/ui/emoji';",
     props: [
         { name: 'path', type: 'string', description: 'Required. URL of the Lottie JSON.' },
         { name: 'alt', type: 'string', description: 'Text shown while loading or when the file fails.' },

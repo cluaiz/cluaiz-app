@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
+import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Checkbox, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';

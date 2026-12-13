@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft } from '@cluaiz/ui/icon';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 

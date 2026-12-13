@@ -5,7 +5,7 @@ import { installedExtensions, type InstalledExtensionRecord } from '../../extens
 import { DirectoryRow } from './DirectoryRow';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
-import { Blocks, Search } from '../../../packages/sdk/src/icons/animated/named';
+import { Blocks, Search } from '@cluaiz/ui/icon';
 
 /**
  * Sidebar of Toolkit → App Extensions, as the other sections' sidebars: search and the extensions

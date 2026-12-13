@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Lucide } from '../../../../packages/sdk/src/icons';
+import { Lucide } from '@cluaiz/ui/icon';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Dropdown } from '@cluaiz/ui/select';

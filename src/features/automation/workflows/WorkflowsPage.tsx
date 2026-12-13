@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Input } from '@cluaiz/ui/input';

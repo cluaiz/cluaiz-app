@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 const { ChevronLeft, ChevronRight } = AnimatedIcons;
 
 export interface DateRange {

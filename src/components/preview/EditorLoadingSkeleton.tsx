@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Loader2 } from '@cluaiz/ui/icon';
 
 interface EditorLoadingSkeletonProps {
     fileName?: string;

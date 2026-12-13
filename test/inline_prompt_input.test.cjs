@@ -21,7 +21,7 @@ function mount() {
         react: hooks,
         'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
         'react-dom': { createPortal: () => { throw Error('No chip portals expected'); } },
-        './ContextChip': { ContextChip: () => null },
+        '../connected/ContextChip': { ContextChip: () => null },
         '../../utils/filePath': { extractBaseName: () => { throw Error('No paths expected'); } },
     };
     const relative = 'src/components/ui/InlinePromptInput.tsx';

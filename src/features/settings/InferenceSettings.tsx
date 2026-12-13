@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { SettingSection, SettingItem, SettingSlider } from './SharedComponents';
 import { useInferenceStore } from '../../api/engine/inference';
 import type { GgufSamplers } from '../../api/engine/inference';
-import { AlertCircle, Check, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
+import { AlertCircle, Check, Loader2 } from '@cluaiz/ui/icon';
 import { Tabs } from '@cluaiz/ui/navigation';
 
 export function InferenceSettings() {

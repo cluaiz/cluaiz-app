@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Code, Eye, FileImage, Loader2, RotateCcw, ZoomIn, ZoomOut } from '../../../packages/sdk/src/icons/animated/named';
+import { Code, Eye, FileImage, Loader2, RotateCcw, ZoomIn, ZoomOut } from '@cluaiz/ui/icon';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
 
 interface ImagePreviewProps {

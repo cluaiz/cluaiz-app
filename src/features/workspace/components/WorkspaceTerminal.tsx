@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Terminal as TerminalIcon, X, Maximize2, Minimize2, Plus, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { Terminal as TerminalIcon, X, Maximize2, Minimize2, Plus, Loader2 } from '@cluaiz/ui/icon';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';

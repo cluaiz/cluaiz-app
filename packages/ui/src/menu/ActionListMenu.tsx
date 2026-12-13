@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X as AnimatedX } from '../../../sdk/src/icons/animated/x';
+import { X as AnimatedX } from '../icon/animated/x';
 
 export interface MenuAction {
     id: string;

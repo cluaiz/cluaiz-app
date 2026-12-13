@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, Plus, Cloud } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronDown, Plus, Cloud } from '@cluaiz/ui/icon';
 import { toast } from '@cluaiz/ui/feedback';
 import { useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { ModelPickerList } from './ModelPickerList';

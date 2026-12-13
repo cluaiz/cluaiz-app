@@ -14,7 +14,7 @@ import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
-import { ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '@cluaiz/ui/icon';
 
 interface AssetPreviewModalProps {
     asset: LibraryAsset | null;

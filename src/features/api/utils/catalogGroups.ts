@@ -1,4 +1,4 @@
-import { Activity, Bot, Boxes, Brain, FolderGit2, Folder, Mic, Layers, Sliders, ShieldCheck, MessageSquare, Wrench, Workflow } from '../../../../packages/sdk/src/icons/animated/named';
+import { Activity, Bot, Boxes, Brain, FolderGit2, Folder, Mic, Layers, Sliders, ShieldCheck, MessageSquare, Wrench, Workflow } from '@cluaiz/ui/icon';
 import type { ApiGroup } from '../types';
 
 // Shared presentation metadata; method membership comes from the Engine docs.

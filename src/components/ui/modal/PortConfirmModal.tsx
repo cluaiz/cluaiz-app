@@ -1,6 +1,6 @@
 import React from 'react';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { AlertTriangle } from '../../../../packages/sdk/src/icons/animated/named';
+import { AlertTriangle } from '@cluaiz/ui/icon';
 
 interface PortConfirmModalProps {
     open: boolean;

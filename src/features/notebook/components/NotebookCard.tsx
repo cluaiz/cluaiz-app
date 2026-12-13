@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { toCssPx } from '@cluaiz/ui/utils';
-import { Lucide } from '../../../../packages/sdk/src/icons';
+import { Lucide } from '@cluaiz/ui/icon';
 import * as NotebookIcons from '../icons';
 import {
     Notebook,

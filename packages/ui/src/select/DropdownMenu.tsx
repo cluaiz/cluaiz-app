@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
-import { Icons as AnimatedIcons, useIconHover } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons, useIconHover } from '../icon/animated';
 import { motionDuration, motionEase } from '../motion';
 import { placePanel, type DropdownAlign, type DropdownSide } from './dropdownPlace';
 const { Check, ChevronRight } = AnimatedIcons;

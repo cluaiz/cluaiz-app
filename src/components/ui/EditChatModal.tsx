@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { EmojiPickerButton } from '../../../packages/sdk/src/ui/pickers/PickerButtons';
+import { EmojiPickerButton } from '@cluaiz/ui/picker';
 import { toCssPx } from '@cluaiz/ui/utils';
 import { Input } from '@cluaiz/ui/input';
 

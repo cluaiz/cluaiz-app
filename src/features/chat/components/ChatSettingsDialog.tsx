@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Brain, RotateCcw, Settings2, SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
+import { Brain, RotateCcw, Settings2, SlidersHorizontal } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';

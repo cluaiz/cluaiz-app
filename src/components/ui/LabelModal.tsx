@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
-import { Check, Plus, Tag as TagIcon, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Check, Plus, Tag as TagIcon, X } from '@cluaiz/ui/icon';
 import { TAG_COLORS } from './ChatRibbon';
 
 interface LabelModalProps {

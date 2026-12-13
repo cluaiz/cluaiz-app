@@ -1,10 +1,10 @@
-import { Smile } from '../../../packages/sdk/src/icons/animated/named';
+import { Smile } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
 
 import { LabelModal } from '../ui/LabelModal';
-import { EmojiPicker } from '../../../packages/sdk/src/ui/pickers/EmojiPicker';
+import { EmojiPicker } from '@cluaiz/ui/emoji';
 import { toast } from '@cluaiz/ui/feedback';
 import type { ShowcaseDemoState } from './state';
 export function OverlayDemos(state: ShowcaseDemoState){

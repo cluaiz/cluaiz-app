@@ -44,7 +44,7 @@ function previewPanel(privateChat = false) {
     react,
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'lucide-react': lucide,
-    '../../../../packages/sdk/src/icons/animated/named': namedIcons(lucide),
+    '@cluaiz/ui/icon': namedIcons(lucide),
     '@cluaiz/ui/overlay': { Dialog: 'Dialog', DialogTitle: 'DialogTitle' },
     '@cluaiz/ui/button': { Button: 'Button' },
     '@cluaiz/ui/input': { Input: 'Input' },

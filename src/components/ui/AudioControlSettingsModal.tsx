@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { AudioLines, Mic, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
+import { AudioLines, Mic, Volume2 } from '@cluaiz/ui/icon';
 import { Dropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import type { TtsVoice } from '../../api/engine/audio/audio.types';

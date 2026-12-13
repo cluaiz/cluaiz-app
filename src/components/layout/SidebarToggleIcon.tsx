@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen } from '../../../packages/sdk/src/icons/animated/named';
+import { PanelLeftClose, PanelLeftOpen } from '@cluaiz/ui/icon';
 
 export function SidebarToggleIcon({ side, open, size }: {
     side: 'left' | 'right';

@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
-import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
-import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronDown } from '@cluaiz/ui/icon';
+import * as Icons from '@cluaiz/ui/icon';
+import { useIconHover } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { TypingDots } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';

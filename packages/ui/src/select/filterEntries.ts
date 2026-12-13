@@ -1,4 +1,4 @@
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 import type { DropdownEntry, DropdownIcon } from './DropdownMenu';
 
 /** One filter group of a filter menu: a row that opens its options in a submenu. */

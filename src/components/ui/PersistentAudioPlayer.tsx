@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Loader2, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Loader2, X } from '@cluaiz/ui/icon';
 import { motion } from 'framer-motion';
 import { PlayIcon, PauseIcon } from '@animateicons/react/lucide';
 import { audioApi } from '../../api/engine/audio/audio.api';

@@ -1,10 +1,10 @@
 import { createElement as h, lazy, Suspense } from 'react';
 import { Spinner } from '@cluaiz/ui/feedback';
-import type { MarkdownReference } from '../../../sdk/src/ui/markdown/MarkdownRenderer';
+import type { MarkdownReference } from '@cluaiz/ui/markdown';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 // react-markdown and the diagram code load only when this page draws them; mermaid itself is a further lazy import.
-const MarkdownRenderer = lazy(() => import('../../../sdk/src/ui/markdown/MarkdownRenderer').then(m => ({ default: m.MarkdownRenderer })));
+const MarkdownRenderer = lazy(() => import('@cluaiz/ui/markdown').then(m => ({ default: m.MarkdownRenderer })));
 
 const SAMPLES: Record<string, string> = {
     text: '## Meeting notes\n\nThe **draft** is ready for review.\n\n- Check the numbers\n- Fix the typos\n\nSee [the guide](docs/guide.md) and @[src/app/main.ts].',
@@ -41,7 +41,7 @@ const doc: ComponentDoc = {
     title: 'MarkdownRenderer',
     group: 'Display',
     description: 'Draws Markdown with GitHub extensions: tables with copy and full view, callouts ([!NOTE], [!TIP], ...), code through CodeBlock, mermaid diagrams, and file references from @[path] mentions and file links. Every special block can be swapped with a render prop.',
-    importLine: "import { MarkdownRenderer } from '@cluaiz/sdk';",
+    importLine: "import { MarkdownRenderer } from '@cluaiz/ui/markdown';",
     props: [
         { name: 'content', type: 'string', description: 'Required. The Markdown text.' },
         { name: 'className', type: 'string', description: 'Classes on the wrapper.' },

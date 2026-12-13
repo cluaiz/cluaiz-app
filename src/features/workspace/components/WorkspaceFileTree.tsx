@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, CaseSensitive, RefreshCw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, CaseSensitive, RefreshCw, Loader2 } from '@cluaiz/ui/icon';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { FileTreeNode, ProjectFile } from '../types';
 import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMenu';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, SlidersHorizontal, Star, X } from '../../../../packages/sdk/src/icons/animated/named';
-import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
+import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, SlidersHorizontal, Star, X } from '@cluaiz/ui/icon';
+import * as Icons from '@cluaiz/ui/icon';
 import { Calendar, Dropdown, DropdownItem, type DateRange, type DropdownEntry } from '@cluaiz/ui/select';
 import type { ChatMessage } from '../../../store/chat/types';
 import { messageKinds, type MessageKind } from '../utils/chatExport';

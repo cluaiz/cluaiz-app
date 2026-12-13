@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
-import type { AnimatedIconTrigger } from '../../../sdk/src/icons/animated';
-import { iconByName } from '../../../sdk/src/icons/iconByName';
+import type { AnimatedIconTrigger } from '@cluaiz/ui/icon';
+import { Play as PlayIcon, Plus as PlusIcon, RotateCcw as ResetIcon } from '@cluaiz/ui/icon';
+import { PickedIcon } from '@cluaiz/ui/picker';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
-import { CodeBlock } from '../../../sdk/src/ui/markdown/CodeBlock';
+import { CodeBlock } from '@cluaiz/ui/markdown';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ElasticSlider } from '@cluaiz/ui/choice';
@@ -55,10 +56,6 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
     const iconRef = useRef<{ startAnimation?: () => void; stopAnimation?: () => void }>(null);
     const colorInputRef = useRef<HTMLInputElement>(null);
 
-    const PlayIcon = iconByName('Play');
-    const ResetIcon = iconByName('RotateCcw');
-    const PlusIcon = iconByName('Plus');
-    const Glyph = iconName ? iconByName(iconName) : undefined;
 
     const replay = () => {
         iconRef.current?.stopAnimation?.();
@@ -92,9 +89,9 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                                 onClick={() => { if (trigger === 'click') replay(); }}
                                 className="flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-xl select-none"
                             >
-                                {Glyph && (
+                                {iconName && (
                                     <span style={{ color }} className="inline-flex items-center justify-center">
-                                        <Glyph
+                                        <PickedIcon name={iconName} fallback={null}
                                             ref={iconRef}
                                             size={size}
                                             duration={duration}
@@ -112,11 +109,11 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
 
                             <div className="flex items-center justify-center gap-sm">
                                 <Button size="sm" variant="secondary" onClick={replay}>
-                                    {PlayIcon && <PlayIcon size={14} className="mr-1.5" />}
+                                    <PlayIcon size={14} className="mr-1.5" />
                                     Replay
                                 </Button>
                                 <Button size="sm" variant="outline" onClick={reset}>
-                                    {ResetIcon && <ResetIcon size={14} className="mr-1.5" />}
+                                    <ResetIcon size={14} className="mr-1.5" />
                                     Reset
                                 </Button>
                             </div>
@@ -187,7 +184,7 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                                         }`}
                                         style={customColor ? { backgroundColor: customColor } : undefined}
                                     >
-                                        {!customColor && (PlusIcon ? <PlusIcon size={14} /> : '+')}
+                                        {!customColor && <PlusIcon size={14} />}
                                     </Button>
                                     <input
                                         ref={colorInputRef}

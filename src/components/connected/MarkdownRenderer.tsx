@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
-import { MarkdownRenderer as SdkMarkdownRenderer, type MarkdownReference } from '../../../packages/sdk/src/ui/markdown/MarkdownRenderer';
+import { MarkdownRenderer as SdkMarkdownRenderer, type MarkdownReference } from '@cluaiz/ui/markdown';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
-import { ContextChip } from '../ui/ContextChip';
+import { ContextChip } from './ContextChip';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './MarkdownCodeBlock';
 
-export { parseMarkdownWithFrontmatter } from '../../../packages/sdk/src/ui/markdown/MarkdownRenderer';
-export type { MarkdownFrontmatterMetadata } from '../../../packages/sdk/src/ui/markdown/MarkdownRenderer';
+export { parseMarkdownWithFrontmatter } from '@cluaiz/ui/markdown';
+export type { MarkdownFrontmatterMetadata } from '@cluaiz/ui/markdown';
 
 export interface MarkdownRendererProps {
     content: string;

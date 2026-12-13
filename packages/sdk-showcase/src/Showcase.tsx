@@ -5,11 +5,11 @@ import { Input } from '@cluaiz/ui/input';
 import { IconButton } from '@cluaiz/ui/button';
 import { Sidebar } from '@cluaiz/ui/layout';
 import type { SidebarSection } from '@cluaiz/ui/layout';
-import * as Lucide from '../../sdk/src/icons/lucide';
+import * as Lucide from '@cluaiz/ui/icon/lucide';
 import { Button } from '@cluaiz/ui/button';
 import { Dropdown } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
-import { CodeBlock } from '../../sdk/src/ui/markdown/CodeBlock';
+import { CodeBlock } from '@cluaiz/ui/markdown';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { COMPONENT_DOCS, GROUP_ORDER } from './registry';
@@ -20,7 +20,7 @@ import type { ComponentDoc, ControlField, ControlValue, ControlValues, ExampleDo
 /** The install line: the @cluaiz packages the page's import line names (the SDK when it names none). */
 function installLine(importLine: string): string {
     const names = [...new Set([...importLine.matchAll(/'(@cluaiz\/[a-z-]+)/g)].map(match => match[1]))];
-    return `npm i ${(names.length ? names : ['@cluaiz/sdk']).join(' ')}`;
+    return `npm i ${(names.length ? names : ['@cluaiz/ui']).join(' ')}`;
 }
 
 function groupRank(group: string): number {

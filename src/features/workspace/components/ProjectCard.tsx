@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FolderGit2, ArrowUpRight, CheckCircle2, FileCode, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { FolderGit2, ArrowUpRight, CheckCircle2, FileCode, Loader2 } from '@cluaiz/ui/icon';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 

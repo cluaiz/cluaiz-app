@@ -17,7 +17,7 @@ import { ModelCardFrame } from './ModelSliderCard';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { ProviderLogo } from './ProviderLogo';
 import { KIND_LABELS, SORTS, bareModel, capabilities, compareModels, dollars, tokens, useCloudFilter, type CloudSort } from './cloudModelView';
-import { CheckCircle2, Loader2, MessageSquare, Plug, Plus, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
+import { CheckCircle2, Loader2, MessageSquare, Plug, Plus, SlidersHorizontal } from '@cluaiz/ui/icon';
 
 export function modelRecord({ id: _id, context, kind, ...metadata }: CloudModel): ProviderModelRecord {
     return { context, kind: kind === 'unknown' || kind === 'realtime' ? undefined : kind, metadata };

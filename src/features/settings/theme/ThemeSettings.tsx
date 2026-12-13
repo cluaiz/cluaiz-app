@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useThemeStore, isThemeDark, type PanelStyle } from '../../../store/ui/useThemeStore';
-import { ALargeSmall, AppWindow, Clock, CodeXml, Contrast, FoldVertical, Layers, PanelLeft, PanelRight, Pause, Sparkles, SunDim, SunMoon, Type, ZoomIn } from '../../../../packages/sdk/src/icons/animated/named';
+import { ALargeSmall, AppWindow, Clock, CodeXml, Contrast, FoldVertical, Layers, PanelLeft, PanelRight, Pause, Sparkles, SunDim, SunMoon, Type, ZoomIn } from '@cluaiz/ui/icon';
 import { SettingSection } from '../SharedComponents';
 import { Dropdown } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';

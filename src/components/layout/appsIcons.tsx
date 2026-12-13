@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, Store as StoreIcon, useSectionHover } from '../../../packages/sdk/src/icons/animated/named';
+import { LayoutDashboard, Store as StoreIcon, useSectionHover } from '@cluaiz/ui/icon';
 
 export const APP_DESTINATIONS = [
     { view: 'app-store', label: 'App Store', icon: StoreIcon },

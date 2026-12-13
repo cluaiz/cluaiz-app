@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '@cluaiz/ui/icon';
 import type { ChatMessage } from '../../../store/chat/types';
 import { Button } from '@cluaiz/ui/button';
 

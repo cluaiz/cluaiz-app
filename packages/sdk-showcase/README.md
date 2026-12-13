@@ -1,6 +1,6 @@
 # sdk-showcase
 
-The documentation pages for `@cluaiz/sdk` components, built once as a browser bundle so the App and
+The documentation pages for `@cluaiz/ui` components (import lines name the `@cluaiz/ui/<category>` subpath), built once as a browser bundle so the App and
 cluaiz.com show the same pages.
 
 ## What it does

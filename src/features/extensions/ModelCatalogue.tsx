@@ -22,7 +22,7 @@ import { downloadPercent, useModelDownloadStore } from './modelDownloadStore';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { getSystemHardwareProfile, calculateModelHardwareScore, type CachedHardwareProfile } from './hardwareRecommendation';
-import { ArrowLeft, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, SlidersHorizontal } from '@cluaiz/ui/icon';
 
 const resumeDownload: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeModelDownload>>>>[1] =
   (_target, id, signal, observer) => resumeModelDownload(id, signal, observer);

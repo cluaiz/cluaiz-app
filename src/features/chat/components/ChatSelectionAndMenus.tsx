@@ -1,5 +1,5 @@
 import React from 'react';
-import { Copy, Trash2, X, Reply } from '../../../../packages/sdk/src/icons/animated/named';
+import { Copy, Trash2, X, Reply } from '@cluaiz/ui/icon';
 import { MessageContextMenu } from '../../../components/ui/context-menu/MessageContextMenu';
 import { GlobalChatContextMenu } from '../../../components/ui/context-menu/GlobalChatContextMenu';
 import type { ChatMessage } from '../../../store/chat/types';

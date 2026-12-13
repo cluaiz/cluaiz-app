@@ -1,6 +1,6 @@
 import { createElement as h, useState, type ElementType } from 'react';
 import { Input, PasswordInput, TextArea } from '@cluaiz/ui/input';
-import * as Lucide from '../../../sdk/src/icons/lucide';
+import * as Lucide from '@cluaiz/ui/icon/lucide';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -86,7 +86,7 @@ const doc: ComponentDoc = {
         },
         {
             title: 'No label, icon',
-            code: "import { Lucide } from '@cluaiz/sdk';\n\n<Input aria-label=\"Search\" leftIcon={<Lucide.Search size={14} />} placeholder=\"Search\" />",
+            code: "import { Lucide } from '@cluaiz/ui/icon';\n\n<Input aria-label=\"Search\" leftIcon={<Lucide.Search size={14} />} placeholder=\"Search\" />",
             render: () => h('div', { style: { width: 360 } }, h(Input, { 'aria-label': 'Search', leftIcon: h(Lucide.Search, { size: 14 }), placeholder: 'Search' })),
         },
         {

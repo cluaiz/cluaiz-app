@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Layers, Pin, RotateCcw, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Layers, Pin, RotateCcw, Trash2 } from '@cluaiz/ui/icon';
 import { SettingSection, SettingItem, SelectOption } from './SharedComponents';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { useChatStore } from '../../store/chat/useChatStore';

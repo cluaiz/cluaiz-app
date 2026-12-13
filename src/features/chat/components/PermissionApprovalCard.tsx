@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, X, Clock, ShieldAlert } from '../../../../packages/sdk/src/icons/animated/named';
+import { Check, X, Clock, ShieldAlert } from '@cluaiz/ui/icon';
 import type { ChatPermissionRequest } from '../../../store/chat/types';
 
 interface PermissionApprovalCardProps {

@@ -1,7 +1,7 @@
 import { createElement as h, useState } from 'react';
 import { Sidebar } from '@cluaiz/ui/layout';
 import type { SidebarProps } from '@cluaiz/ui/layout';
-import * as Lucide from '../../../sdk/src/icons/lucide';
+import * as Lucide from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc } from '../types';
 
 const SECTIONS: SidebarProps['sections'] = [
@@ -48,7 +48,7 @@ const doc: ComponentDoc = {
     title: 'Sidebar',
     group: 'Layout',
     description: 'App navigation with sections, icons, badges, nested items, a collapsed icon rail and arrow-key movement.',
-    importLine: "import { Sidebar } from '@cluaiz/ui/layout';\nimport { Lucide } from '@cluaiz/sdk';",
+    importLine: "import { Sidebar } from '@cluaiz/ui/layout';\nimport { Lucide } from '@cluaiz/ui/icon';",
     props: [
         { name: 'sections', type: 'SidebarSection[]', description: 'Groups of items: { id, title?, items }.' },
         { name: 'activeId', type: 'string | null', default: 'null', description: 'Id of the current item.' },

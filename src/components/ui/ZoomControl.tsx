@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Minus, Plus } from '../../../packages/sdk/src/icons/animated/named';
+import { Minus, Plus } from '@cluaiz/ui/icon';
 import { MAX_ZOOM, MIN_ZOOM, resetZoom, useAppZoom, zoomIn, zoomOut } from '../../core/appZoom';
 
 /** "80%  -  +  Reset": shared by the zoom popup and Settings > Theme. */

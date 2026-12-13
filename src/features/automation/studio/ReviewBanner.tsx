@@ -1,4 +1,4 @@
-import { Check, Sparkles, Undo2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { Check, Sparkles, Undo2 } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import type { Review } from '../model/flowGraph';
 

@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { MermaidDiagram } from '../../../sdk/src/ui/markdown/MermaidDiagram';
+import { MermaidDiagram } from '@cluaiz/ui/markdown';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 // The component imports mermaid itself the first time it draws, so this page adds no mermaid code to the main bundle.
@@ -24,7 +24,7 @@ const doc: ComponentDoc = {
     title: 'MermaidDiagram',
     group: 'Display',
     description: 'Draws a mermaid diagram with the theme colours. It loads mermaid on first use, renders with securityLevel "strict", and shows the error text when the source does not parse. MarkdownRenderer uses it for mermaid code blocks.',
-    importLine: "import { MermaidDiagram } from '@cluaiz/sdk';",
+    importLine: "import { MermaidDiagram } from '@cluaiz/ui/markdown';",
     props: [
         { name: 'content', type: 'string', description: 'Required. The mermaid source.' },
         { name: 'themeKey', type: 'unknown', description: 'Any value that changes with the theme; a change draws the diagram again with the new colours.' },

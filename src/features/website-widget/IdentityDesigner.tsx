@@ -1,6 +1,6 @@
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { useWidgetDesign } from './designContext';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 
 export function IdentityDesigner() {
     const { widgetConfig, updateIcon } = useWidgetDesign();

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RotateCcw } from '../../../packages/sdk/src/icons/animated/named';
+import { RotateCcw } from '@cluaiz/ui/icon';
 import { Card, CardContent } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { flowsApi, type FlowRun, type RunDetail } from '../../api/engine/automation';

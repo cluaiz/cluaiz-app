@@ -1,7 +1,7 @@
-import { iconByName } from '../../../packages/sdk/src/icons/iconByName';
-import { AnimatedEmoji } from '../../../packages/sdk/src/ui/pickers/AnimatedEmoji';
-import { IconEmojiPickerButton, type PickerButtonSize } from '../../../packages/sdk/src/ui/pickers/PickerButtons';
-import type { IconEmojiChoice } from '../../../packages/sdk/src/ui/pickers/IconEmojiPicker';
+import { PickedIcon } from '@cluaiz/ui/picker';
+import { AnimatedEmoji } from '@cluaiz/ui/emoji';
+import { IconEmojiPickerButton, type PickerButtonSize } from '@cluaiz/ui/picker';
+import type { IconEmojiChoice } from '@cluaiz/ui/picker';
 import { toCssPx } from '@cluaiz/ui/utils';
 
 /** A project icon is either an icon name ("Folder") or an emoji stored as "emoji:🚀". */
@@ -26,8 +26,7 @@ export function ProjectIcon({
             <AnimatedEmoji emoji={name.slice(EMOJI_PREFIX.length)} size={size ?? '1.2em'} />
         </span>;
     }
-    const Comp = iconByName(name) ?? iconByName('Folder');
-    return Comp ? <Comp className={className} size={size} /> : null;
+    return <PickedIcon name={name} className={className} size={size} />;
 }
 
 const toChoice = (value: string): IconEmojiChoice =>

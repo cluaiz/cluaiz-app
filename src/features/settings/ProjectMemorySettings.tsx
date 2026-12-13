@@ -5,7 +5,7 @@ import { Badge } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { TextArea } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer } from '../../components/connected/MarkdownRenderer';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { FACT_MAX_CHARS, projectAgentApi, type ProjectFact, type ProjectIndex, type ProjectItem } from '../../api/engine/fs/projectAgent';

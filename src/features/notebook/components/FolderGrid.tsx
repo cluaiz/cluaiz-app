@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
+import { SlidersHorizontal } from '@cluaiz/ui/icon';
 import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';

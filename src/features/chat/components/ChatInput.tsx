@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { CHAT_MODEL_SLOT } from './ChatTopBar';
-import { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft, AlignJustify, Box, Server, Layers } from '../../../../packages/sdk/src/icons/animated/named';
+import { Send, Square, Plus, Mic, Globe, Brain, X, ZapOff, Telescope, AlignLeft, AlignJustify, Box, Server, Layers } from '@cluaiz/ui/icon';
 
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';

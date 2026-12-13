@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CheckCircle2 } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, CheckCircle2 } from '@cluaiz/ui/icon';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';

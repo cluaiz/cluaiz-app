@@ -1,4 +1,4 @@
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { create } from 'zustand';

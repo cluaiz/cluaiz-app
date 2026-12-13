@@ -1,5 +1,5 @@
 import React from 'react';
-import { MermaidDiagram as SdkMermaidDiagram } from '../../../packages/sdk/src/ui/markdown/MermaidDiagram';
+import { MermaidDiagram as SdkMermaidDiagram } from '@cluaiz/ui/markdown';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 
 /** App wrapper: re-renders the SDK diagram when the App theme changes. */

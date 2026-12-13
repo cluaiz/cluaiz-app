@@ -2,13 +2,13 @@ import React from 'react';
 import {
     ContextChip as SdkContextChip,
     type ContextChipProps,
-} from '../../../packages/sdk/src/ui/context-chip/ContextChip';
+} from '@cluaiz/ui/display';
 import { readProjectPreview } from './RichHoverCard';
 import { extractBaseName, getFileExtension, parseLineRange, getRelativeWorkspacePath } from '../../utils/filePath';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 
-export type { ContextChipProps, ContextChipType } from '../../../packages/sdk/src/ui/context-chip/ContextChip';
+export type { ContextChipProps, ContextChipType } from '@cluaiz/ui/display';
 
 /** Makes sure the split pane with the workspace is visible. */
 function revealSplitPane() {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Monitor, Tablet, Smartphone, Maximize2, Minimize2, RotateCcw, ExternalLink, Terminal, Search, ChevronRight, ChevronDown, Copy, Check, ZoomIn, ZoomOut, Sparkles, Globe, FileText, Code2, Layers, Image as ImageIcon, PlayCircle } from '../../../../packages/sdk/src/icons/animated/named';
+import { Monitor, Tablet, Smartphone, Maximize2, Minimize2, RotateCcw, ExternalLink, Terminal, Search, ChevronRight, ChevronDown, Copy, Check, ZoomIn, ZoomOut, Sparkles, Globe, FileText, Code2, Layers, Image as ImageIcon, PlayCircle } from '@cluaiz/ui/icon';
 import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
-import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { Input } from '@cluaiz/ui/input';
 
 export type DetectedFormat = 'ready' | 'html' | 'markdown' | 'svg' | 'json' | 'image' | 'text';

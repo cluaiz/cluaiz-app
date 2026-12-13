@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Code } from '../../../../packages/sdk/src/icons/animated/named';
+import { BookOpen, Code } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import type { ApiEndpoint, InstalledModel } from '../types';
 import type { ArchitectureItem } from '../utils/architectureGraph';

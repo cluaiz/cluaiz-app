@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FilePlus, FolderPlus, Pencil, Trash2, Copy, Folder, FileCode, Terminal, X, Scissors, Clipboard, Link2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { FilePlus, FolderPlus, Pencil, Trash2, Copy, Folder, FileCode, Terminal, X, Scissors, Clipboard, Link2 } from '@cluaiz/ui/icon';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 export interface FileTreeContextTarget {

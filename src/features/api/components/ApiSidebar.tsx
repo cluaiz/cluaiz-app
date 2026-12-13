@@ -3,7 +3,7 @@ import { showPage } from '../../../store/ui/useLayoutStore';
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiEndpoint, HttpMethod } from '../types';
-import { Search, ChevronsDownUp, ChevronsUpDown } from '../../../../packages/sdk/src/icons/animated/named';
+import { Search, ChevronsDownUp, ChevronsUpDown } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 

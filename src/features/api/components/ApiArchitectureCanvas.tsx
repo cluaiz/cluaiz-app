@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } from '../../../../packages/sdk/src/icons/animated/named';
+import { Boxes, ChevronDown, ChevronRight, Cpu, Crosshair, Database, Folder, Layers, Maximize2, Network, RotateCcw, ShieldCheck, SlidersHorizontal, Wrench, X, ZoomIn, ZoomOut } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { ApiArchitectureInspector } from './ApiArchitectureInspector';
 import { architectureEdgePath, architectureLayout } from '../utils/architectureLayout';

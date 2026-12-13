@@ -68,7 +68,7 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
         'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
         'lucide-react': {}, 'framer-motion': { motion: { span: 'span' } },
         '@animateicons/react/lucide': {},
-        '../../../packages/sdk/src/icons/animated/named': namedIcons(),
+        '@cluaiz/ui/icon': namedIcons(),
         '../../api/engine/audio/audio.api': { audioApi: { speech: (payload, signal) => {
             calls.push({ payload, signal }); return speech(payload, signal);
         }, voiceCatalog: (model, signal) => {

@@ -1,4 +1,4 @@
-import { FileBox } from '../../../packages/sdk/src/icons/animated/named';
+import { FileBox } from '@cluaiz/ui/icon';
 import { binaryFileKind } from '../../utils/binaryFiles';
 
 /** In place of a text view: a file of bytes (a .wasm plugin, a library, model data) is named and explained, not printed */

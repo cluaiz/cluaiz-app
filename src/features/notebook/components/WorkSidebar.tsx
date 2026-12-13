@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { createAnimateIconsIcon } from '../../../../packages/sdk/src/icons/animated/named';
+import { createAnimateIconsIcon } from '@cluaiz/ui/icon';
 import * as NotebookIcons from '../icons';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWorkspaceStore';

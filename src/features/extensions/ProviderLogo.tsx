@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import { providerLogo } from '../../api/catalogue/providers';
 import { CatalogueHeroImage, LogoBox } from './CatalogueUI';
-import { Cloud } from '../../../packages/sdk/src/icons/animated/named';
+import { Cloud } from '@cluaiz/ui/icon';
 
 /** Logo colour kind per logo URL, read once per session: one colour (drawn in the theme's text colour) or its own colours. */
 const kinds = new Map<string, Promise<boolean>>();

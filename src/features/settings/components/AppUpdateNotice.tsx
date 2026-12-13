@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getVersion } from '@tauri-apps/api/app';
 import { openUrl } from '@tauri-apps/plugin-opener';
-import { Download } from '../../../../packages/sdk/src/icons/animated/named';
+import { Download } from '@cluaiz/ui/icon';
 import { isTauri } from '../../../api/client/ipc';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Tooltip } from '@cluaiz/ui/feedback';

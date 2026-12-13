@@ -1,5 +1,5 @@
 import React from 'react';
-import { SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
+import { SlidersHorizontal } from '@cluaiz/ui/icon';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { getEffortColor, type EffortVisualConfig } from './chatInputHelpers';
 import { Button } from '@cluaiz/ui/button';

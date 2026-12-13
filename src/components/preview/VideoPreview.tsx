@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { AlertCircle, Loader2, Maximize, Pause, Play, Video as VideoIcon, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
+import { AlertCircle, Loader2, Maximize, Pause, Play, Video as VideoIcon, Volume2, VolumeX } from '@cluaiz/ui/icon';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 

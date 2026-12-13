@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bot, History, LayoutDashboard, RefreshCw, ShieldCheck, Workflow } from '../../../packages/sdk/src/icons/animated/named';
+import { Bot, History, LayoutDashboard, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { EngineOfflineGuard } from '../settings/EngineOfflineGuard';

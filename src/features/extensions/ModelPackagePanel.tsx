@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { IconComponent as LucideIcon } from '../../../packages/sdk/src/icons/animated/named';
+import type { IconComponent as LucideIcon } from '@cluaiz/ui/icon';
 import { isCompanion, modelInstallReference, modelReadme, packagesUnknown, variantTag, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { HoldButton } from '@cluaiz/ui/button';
@@ -7,12 +7,12 @@ import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Dropdown } from '@cluaiz/ui/select';
-import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/connected/MarkdownRenderer';
 import { chooseModelVariant, installedModelForVariant } from './catalogueView';
 import type { CachedHardwareProfile } from './hardwareRecommendation';
 import { useCatalogue } from './useCatalogue';
 import { useModelDownloadStore } from './modelDownloadStore';
-import { CalendarDays, Check, CheckCircle2, Copy, Download, FileText, Layers, Loader2, Pause, Play, ScrollText, Terminal, Trash2, X } from '../../../packages/sdk/src/icons/animated/named';
+import { CalendarDays, Check, CheckCircle2, Copy, Download, FileText, Layers, Loader2, Pause, Play, ScrollText, Terminal, Trash2, X } from '@cluaiz/ui/icon';
 
 interface Props {
   model: PublicModel;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useIconHover } from '@animateicons/react';
 import { chatStorageApi, type StoreSpec } from '../../api/engine/chat/chatStorage.api';
-import { ArrowLeft, Cloud, Database, Layers, Plug, Plus } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, Cloud, Database, Layers, Plug, Plus } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';

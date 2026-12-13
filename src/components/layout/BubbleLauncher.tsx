@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Boxes, Code2, FolderGit2, MessageSquare, Settings as SettingsIcon } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, Code2, FolderGit2, MessageSquare, Settings as SettingsIcon } from '@cluaiz/ui/icon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';

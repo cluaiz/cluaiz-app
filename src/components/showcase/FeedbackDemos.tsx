@@ -1,4 +1,4 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, Info } from '../../../packages/sdk/src/icons/animated/named';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';

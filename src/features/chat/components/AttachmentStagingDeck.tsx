@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '@cluaiz/ui/icon';
 import { FileIcon } from 'react-material-icon-theme';
 import { openAttachmentInWorkspace } from '../utils/workspaceAttachmentOpener';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';

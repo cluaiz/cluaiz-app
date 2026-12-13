@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Loader2, Network, Server, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { Check, Loader2, Network, Server, X } from '@cluaiz/ui/icon';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';

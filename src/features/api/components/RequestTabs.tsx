@@ -4,7 +4,7 @@ import { ApiDocumentation } from './ApiDocumentation';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { Dropdown } from '@cluaiz/ui/select';
 import { Tabs } from '@cluaiz/ui/navigation';
-import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '../../../../packages/sdk/src/icons/animated/named';
+import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '@cluaiz/ui/icon';
 
 export const RequestTabs: React.FC = () => {
     const {

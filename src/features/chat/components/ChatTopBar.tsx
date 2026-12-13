@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
-import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
+import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } from '@cluaiz/ui/icon';
+import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { useChatStore } from '../../../store/chat/useChatStore';

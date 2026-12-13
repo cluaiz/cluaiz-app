@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Check, Globe, Languages, Search, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Check, Globe, Languages, Search, X } from '@cluaiz/ui/icon';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import { Input } from '@cluaiz/ui/input';
 import {

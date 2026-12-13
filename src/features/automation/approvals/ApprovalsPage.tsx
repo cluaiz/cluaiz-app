@@ -1,4 +1,4 @@
-import { Clock3, ShieldCheck } from '../../../../packages/sdk/src/icons/animated/named';
+import { Clock3, ShieldCheck } from '@cluaiz/ui/icon';
 import type { FlowRun } from '../../../api/engine/automation';
 import { RunList } from '../RunList';
 import { ago } from '../home/homeText';

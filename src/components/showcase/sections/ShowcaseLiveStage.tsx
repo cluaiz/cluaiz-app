@@ -1,4 +1,4 @@
-import { Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
+import { Sparkles } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Tag } from '@cluaiz/ui/display';

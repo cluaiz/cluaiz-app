@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
+import { Cloud, HardDrive } from '@cluaiz/ui/icon';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
 import { Button } from '@cluaiz/ui/button';

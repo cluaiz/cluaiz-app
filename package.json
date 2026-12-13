@@ -9,13 +9,12 @@
     "app",
     "packages/extension-sdk",
     "packages/extension-devkit",
-    "packages/ui",
-    "packages/sdk"
+    "packages/ui"
   ],
   "scripts": {
     "sync:api": "node scripts/sync-api-docs.mjs",
     "check:api": "node scripts/sync-api-docs.mjs --check",
-    "check:sdk": "node packages/sdk/scripts/check-boundaries.mjs",
+    "check:ui": "node packages/ui/scripts/check-boundaries.mjs",
     "test:api-docs": "node --test test/api_docs.test.mjs test/api_explorer.test.cjs",
     "build:showcase": "vite build --config packages/sdk-showcase/vite.config.ts",
     "build:extensions": "node scripts/build-extension-packages.mjs",

@@ -1,4 +1,4 @@
-import { Box, Maximize2, Palette, Type, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { Box, Maximize2, Palette, Type, X } from '@cluaiz/ui/icon';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
@@ -17,7 +17,7 @@ export function ShowcaseSidebar({ className = '' }: { className?: string }) {
                 <div className="flex items-center justify-between gap-sm">
                     <div>
                         <span className="block text-sm font-black uppercase tracking-wider text-[var(--text-primary)]">
-                            @cluaiz/sdk
+                            @cluaiz/ui
                         </span>
                         <span className="font-mono text-2xs text-[var(--text-muted)]">UI Components</span>
                     </div>

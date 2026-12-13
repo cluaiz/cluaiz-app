@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
-import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
+import { useIconHover } from '@cluaiz/ui/icon';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { pushChatRoute, pushViewRoute } from '../../../core/router';

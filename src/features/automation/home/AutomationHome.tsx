@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
+import { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } from '@cluaiz/ui/icon';
 import type { FlowRun, FlowSummary } from '../../../api/engine/automation';
 import { flowKey } from '../useFlows';
 import { Health, Panel, RecentRuns } from './HomeSide';

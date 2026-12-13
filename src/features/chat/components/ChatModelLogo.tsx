@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Cloud } from '../../../../packages/sdk/src/icons/animated/named';
+import { Cloud } from '@cluaiz/ui/icon';
 import { modelCatalogue, type PublicModel } from '../../../api/catalogue/models';
 import { providerLogo } from '../../../api/catalogue/providers';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';

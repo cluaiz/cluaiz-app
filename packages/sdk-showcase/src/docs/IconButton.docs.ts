@@ -1,7 +1,7 @@
 import { createElement as h, useState } from 'react';
 import { IconButton } from '@cluaiz/ui/button';
-import { Icon } from '../../../sdk/src/icons/Icon';
-import { Star, X } from '../../../sdk/src/icons/lucide';
+import { Icon } from '@cluaiz/ui/icon';
+import { Star, X } from '@cluaiz/ui/icon/lucide';
 import { changedProps, jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
 

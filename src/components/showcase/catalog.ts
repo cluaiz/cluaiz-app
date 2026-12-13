@@ -33,7 +33,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
             { id: 'customdropdown', label: 'Dropdown: select', path: 'packages/ui/src/select/Dropdown.tsx', description: 'The SDK Dropdown picking one value, with a search box from 10 options.' },
             { id: 'calendardropdown', label: 'Dropdown: calendar', path: 'packages/ui/src/select/Calendar.tsx', description: 'A drag-to-select date range Calendar as Dropdown content.' },
             { id: 'filterdropdown', label: 'Dropdown: filter', path: 'packages/ui/src/select/Dropdown.tsx', description: 'The SDK Dropdown as a filter chip with sections, icons and a count.' },
-            { id: 'emojipicker', label: 'EmojiPicker', path: 'packages/sdk/src/ui/pickers/EmojiPicker.tsx', description: 'Floating reaction emoji picker grid.' }
+            { id: 'emojipicker', label: 'EmojiPicker', path: 'packages/ui/src/emoji/EmojiPicker.tsx', description: 'Floating reaction emoji picker grid.' }
         ]
     },
     {
@@ -49,7 +49,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         items: [
             { id: 'borderglow', label: 'BorderGlow', path: 'packages/ui/src/effects/BorderGlow.tsx', description: 'Specular glowing neon edge responsive to cursor proximity.', tag: 'Cyber' },
             { id: 'clickspark', label: 'ClickSpark', path: 'packages/ui/src/effects/ClickSpark.tsx', description: 'Canvas hardware particle explosion on click interaction.', tag: 'Cyber' },
-            { id: 'richhovercard', label: 'RichHoverCard', path: 'src/components/ui/RichHoverCard.tsx', description: 'Hover inspect card displaying code ranges & AI prompts.' },
+            { id: 'richhovercard', label: 'RichHoverCard', path: 'src/components/connected/RichHoverCard.tsx', description: 'Hover inspect card displaying code ranges & AI prompts.' },
             { id: 'backlight', label: 'Backlight', path: 'packages/ui/src/effects/Backlight.tsx', description: 'SVG Gaussian filter creating ambient diffused illumination.' },
             { id: 'tooltip', label: 'Tooltip', path: 'packages/ui/src/feedback/Tooltip.tsx', description: 'Viewport-aware floating hint tooltip with arrow alignment.' }
         ]
@@ -58,14 +58,14 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         group: 'Feedback & Timeline',
         items: [
             { id: 'toast', label: 'Toast Notifications', path: 'packages/ui/src/feedback/toast/ToastContainer.tsx', description: 'Stackable notification toasts with timers and action buttons.' },
-            { id: 'contextchip', label: 'ContextChip', path: 'src/components/ui/ContextChip.tsx', description: 'Removable draggable file, folder, and skill context chip.' },
+            { id: 'contextchip', label: 'ContextChip', path: 'src/components/connected/ContextChip.tsx', description: 'Removable draggable file, folder, and skill context chip.' },
             { id: 'datedivider', label: 'DateDivider', path: 'packages/ui/src/display/DateDivider.tsx', description: 'Chat stream calendar timeline divider.' }
         ]
     },
     {
         group: 'Icons & Media Previews',
         items: [
-            { id: 'animatedicons', label: 'Animated Icons', path: 'packages/sdk/src/icons/animated/', description: '10 physics-driven micro-interaction animated vector icons.', tag: 'Anim' },
+            { id: 'animatedicons', label: 'Animated Icons', path: 'packages/ui/src/icon/animated/', description: '10 physics-driven micro-interaction animated vector icons.', tag: 'Anim' },
             { id: 'binarypreview', label: 'BinaryFileCard', path: 'src/components/preview/BinaryFileCard.tsx', description: 'Fallback preview for tar.gz archives and native binaries.' }
         ]
     }

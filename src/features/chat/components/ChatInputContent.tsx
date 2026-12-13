@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Square, Plus } from '../../../../packages/sdk/src/icons/animated/named';
+import { Send, Square, Plus } from '@cluaiz/ui/icon';
 import { toast } from '@cluaiz/ui/feedback';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, type VoiceMode } from '../../../components/ui/VoiceInputControl';

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @source "..";
-@source "../../packages/sdk/src";
 @source "../../packages/ui/src";
 @source "../../packages/sdk-showcase/src";
 

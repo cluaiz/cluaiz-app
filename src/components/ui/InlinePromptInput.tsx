@@ -1,6 +1,6 @@
 import React, { useRef, useState, useImperativeHandle, forwardRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { ContextChip } from './ContextChip';
+import { ContextChip } from '../connected/ContextChip';
 import { extractBaseName } from '../../utils/filePath';
 
 export interface InlineChipData {

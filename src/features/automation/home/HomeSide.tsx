@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, CircleAlert, Clock3, Loader2, ShieldCheck, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
+import { ArrowRight, CheckCircle2, CircleAlert, Clock3, Loader2, ShieldCheck, XCircle } from '@cluaiz/ui/icon';
 import type { FlowRun } from '../../../api/engine/automation';
 import { formatDuration } from '../../chat/hooks/useChatTelemetry';
 import { ago } from './homeText';

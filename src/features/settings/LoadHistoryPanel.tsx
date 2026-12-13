@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RefreshCw } from '../../../packages/sdk/src/icons/animated/named';
+import { RefreshCw } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { errorMessage } from '../../api/client/errors';

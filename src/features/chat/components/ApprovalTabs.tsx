@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ShieldAlert, CheckIcon as Check, X, ChevronDown, ChevronUp, MessageSquare } from '../../../../packages/sdk/src/icons/animated/named';
+import { ShieldAlert, CheckIcon as Check, X, ChevronDown, ChevronUp, MessageSquare } from '@cluaiz/ui/icon';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
 import { ComposerAttachment } from './ComposerAttachment';

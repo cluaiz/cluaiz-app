@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
 import { useScrollReveal } from '@cluaiz/ui/hooks';
-import { CheckCircle2, Download, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
+import { CheckCircle2, Download, Loader2 } from '@cluaiz/ui/icon';
 
 interface DirectoryRowProps {
     title: string;

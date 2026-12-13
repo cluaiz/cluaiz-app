@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { RotateCw } from '../../../../packages/sdk/src/icons/animated/named';
+import { RotateCw } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 

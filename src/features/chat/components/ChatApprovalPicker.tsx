@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Lock, ShieldCheck, ShieldAlert, Shield } from '../../../../packages/sdk/src/icons/animated/named';
+import { Check, Lock, ShieldCheck, ShieldAlert, Shield } from '@cluaiz/ui/icon';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { controlsFor, useChatControlsStore, type ApprovalMode } from '../../../store/chat/useChatControlsStore';
 import { Button } from '@cluaiz/ui/button';

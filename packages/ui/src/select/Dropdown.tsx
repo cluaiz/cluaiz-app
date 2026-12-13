@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 import { Input } from '../input/Input';
 import { useCloseOnOutsideScroll } from '../hooks/useCloseOnOutsideScroll';
 import type { DropdownAlign, DropdownSide } from './dropdownPlace';

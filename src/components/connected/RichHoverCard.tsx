@@ -2,10 +2,10 @@ import React from 'react';
 import {
     RichHoverCard as SdkRichHoverCard,
     type RichHoverCardProps,
-} from '../../../packages/sdk/src/ui/hover-card/RichHoverCard';
+} from '@cluaiz/ui/overlay';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
 
-export { stripMarkdown } from '../../../packages/sdk/src/ui/hover-card/RichHoverCard';
+export { stripMarkdown } from '@cluaiz/ui/overlay';
 export type { RichHoverCardProps };
 
 /** Reads a file preview from the active project: exact path first, then a suffix match. */

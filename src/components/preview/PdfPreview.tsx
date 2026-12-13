@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ExternalLink, FileText, Loader2, Maximize2, Minimize2 } from '../../../packages/sdk/src/icons/animated/named';
+import { ExternalLink, FileText, Loader2, Maximize2, Minimize2 } from '@cluaiz/ui/icon';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
 
 interface PdfPreviewProps {

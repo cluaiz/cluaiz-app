@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 const { ChevronDown, ChevronRight } = AnimatedIcons;
 

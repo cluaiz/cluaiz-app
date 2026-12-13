@@ -1,7 +1,7 @@
 import { createElement as h } from 'react';
 import { useContextMenu } from '@cluaiz/ui/hooks';
 import { ActionListMenu, type MenuAction } from '@cluaiz/ui/menu';
-import { Copy, X } from '../../../sdk/src/icons/lucide';
+import { Copy, X } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc } from '../types';
 
 const actions: MenuAction[] = [

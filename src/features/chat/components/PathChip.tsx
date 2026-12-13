@@ -1,5 +1,5 @@
 import React from 'react';
-import { ContextChip, ContextChipProps } from '../../../components/ui/ContextChip';
+import { ContextChip, ContextChipProps } from '../../../components/connected/ContextChip';
 import { extractBaseName } from '../../../utils/filePath';
 
 export { extractBaseName };

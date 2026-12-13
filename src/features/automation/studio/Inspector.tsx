@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Settings2, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { Settings2, X } from '@cluaiz/ui/icon';
 import { parse } from 'yaml';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { Dropdown } from '@cluaiz/ui/select';

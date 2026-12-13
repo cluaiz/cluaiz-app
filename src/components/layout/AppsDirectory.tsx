@@ -4,7 +4,7 @@ import { navigateTo } from '../../core/router';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { showPage } from '../../store/ui/useLayoutStore';
-import { Package } from '../../../packages/sdk/src/icons/animated/named';
+import { Package } from '@cluaiz/ui/icon';
 import { APP_DESTINATIONS } from './appsIcons';
 import { toolkitParam } from '../../features/extensions/toolkitNavigation';
 import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';

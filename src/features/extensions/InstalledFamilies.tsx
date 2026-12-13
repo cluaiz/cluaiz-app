@@ -11,7 +11,7 @@ import { catalogueImage, groupInstalled } from './catalogueView';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
 import { useFolds } from './DirectoryRow';
 import { useModelCatalogueStore } from './modelCatalogueStore';
-import { MessageSquare, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
+import { MessageSquare, Sparkles } from '@cluaiz/ui/icon';
 
 const OTHER = 'Other models';
 

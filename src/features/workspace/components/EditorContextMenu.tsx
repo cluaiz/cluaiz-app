@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Command, Search, AlignLeft, WrapText, FolderMinus, FolderPlus, Scissors, Copy, Clipboard, CheckSquare, X, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
+import { Command, Search, AlignLeft, WrapText, FolderMinus, FolderPlus, Scissors, Copy, Clipboard, CheckSquare, X, Sparkles } from '@cluaiz/ui/icon';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 interface EditorContextMenuProps {

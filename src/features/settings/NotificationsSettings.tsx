@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SettingSection } from './SharedComponents';
 import { ThemeRows, ThemeRow, Switch, ValueBadge, CONTROL_FRAME } from './theme/themeControls';
-import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Play, Send, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
+import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Play, Send, Volume2, VolumeX } from '@cluaiz/ui/icon';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { Dropdown, type DropdownOption } from '@cluaiz/ui/select';
 import {

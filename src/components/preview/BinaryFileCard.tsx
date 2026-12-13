@@ -1,5 +1,5 @@
 import React from 'react';
-import { Archive, Binary, FileBox } from '../../../packages/sdk/src/icons/animated/named';
+import { Archive, Binary, FileBox } from '@cluaiz/ui/icon';
 import { isArchiveFile, isExecutableFile } from '../../utils/mediaResolver';
 
 interface BinaryFileCardProps {

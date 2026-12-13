@@ -6,7 +6,7 @@ import React, {
     useRef,
     useState,
 } from 'react';
-import { RichHoverCard, stripMarkdown } from '../../../components/ui/RichHoverCard';
+import { RichHoverCard, stripMarkdown } from '../../../components/connected/RichHoverCard';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { Button } from '@cluaiz/ui/button';
 

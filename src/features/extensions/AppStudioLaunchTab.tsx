@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';

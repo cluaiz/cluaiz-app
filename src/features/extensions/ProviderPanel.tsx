@@ -15,7 +15,7 @@ import { errorMessage } from '../../api/client/errors';
 import type { CloudProvider } from '../../api/catalogue/providers';
 import { PROVIDER_NAME, providersApi, type ModelProvider } from '../../api/engine/providers';
 import { NEW_PROVIDER, useProvidersStore } from '../../store/cloud/useProvidersStore';
-import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Trash2 } from '@cluaiz/ui/icon';
 
 /** Model cards shown per provider on the overview; the provider's page shows all */
 const PREVIEW = 12;

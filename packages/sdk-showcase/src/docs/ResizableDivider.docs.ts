@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
 import { ResizableDivider } from '@cluaiz/ui/layout';
-import { Columns3 } from '../../../sdk/src/icons/lucide';
+import { Columns3 } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc } from '../types';
 
 const doc: ComponentDoc = {

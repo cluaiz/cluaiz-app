@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { componentsApi, skillsApi, pluginsApi, mcpApi } from '../../api';
 import { toast } from '@cluaiz/ui/feedback';
-import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, UserCheck, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, UserCheck, Zap } from '@cluaiz/ui/icon';
 import { ToolPermissionsPanel } from './ToolPermissionsPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';

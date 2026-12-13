@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Play } from '../../../packages/sdk/src/icons/animated/named';
+import { Loader2, Play } from '@cluaiz/ui/icon';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { modelsApi } from '../../api/engine/models/models.api';
 import { errorMessage } from '../../api/client/errors';

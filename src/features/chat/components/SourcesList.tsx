@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
+import { Globe, ChevronDown } from '@cluaiz/ui/icon';
 import type { ToolSource } from '../utils/toolSources';
 import { Button } from '@cluaiz/ui/button';
 

@@ -11,7 +11,7 @@ import { setToolkitParams } from './toolkitNavigation';
 import { installStep, searchPackages, useToolInventory, useToolPackages, useToolView, type ToolPackage } from './toolPackages';
 import { useCatalogueTask } from './useCatalogueTask';
 import { CatalogueTaskStatus } from './CatalogueTaskStatus';
-import { Boxes, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, SlidersHorizontal } from '@cluaiz/ui/icon';
 
 const resumeInstall: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeToolInstall>>>>[1] =
   (target, id, signal, observer) => {

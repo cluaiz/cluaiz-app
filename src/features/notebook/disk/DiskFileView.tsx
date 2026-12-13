@@ -3,7 +3,7 @@ import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { TextArea } from '@cluaiz/ui/input';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { type DiskEntry, errorText, extOf, isPreviewable, isTextName, readBlob, readText, writeText } from './diskApi';
 
 /** Text files above this are shown read-only, so the editor never holds a huge file */

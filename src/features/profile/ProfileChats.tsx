@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { chatRecordsApi, type SessionHeader, type SessionSharing } from '../../api/engine/chat/chatHistory.api';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';

@@ -1,5 +1,5 @@
 import { createElement as h } from 'react';
-import { CodeBlock } from '../../../sdk/src/ui/markdown/CodeBlock';
+import { CodeBlock } from '@cluaiz/ui/markdown';
 import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
@@ -14,7 +14,7 @@ const doc: ComponentDoc = {
     title: 'CodeBlock',
     group: 'Display',
     description: 'Highlighted code with a language label, copy and a full-view button. Colours follow the code theme set in Settings.',
-    importLine: "import { CodeBlock } from '@cluaiz/sdk';",
+    importLine: "import { CodeBlock } from '@cluaiz/ui/markdown';",
     props: [
         { name: 'language', type: 'string', description: 'Required. Highlight language; unknown names fall back to auto-detect.' },
         { name: 'value', type: 'string', description: 'Required. The code.' },

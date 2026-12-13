@@ -12,6 +12,7 @@ import '@cluaiz/ui/theme/tokens.css';
 
 Every colour, space, radius, shadow, text size and motion value comes from
 the variables listed in [FOUNDATION.md](FOUNDATION.md), with the rule for where each one is used.
+Component rules (icons, Sidebar, chat parts) are in [DESIGN.md](DESIGN.md).
 
 ## Subpaths
 
@@ -30,10 +31,14 @@ that folder only.
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider` |
+| `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip` |
 | `/code` | `CodeEditor` (plain and `diff` mode), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
-| `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover` |
+| `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown` |
+| `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
+| `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
+| `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES` |
+| `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `Sidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
 | `/chat` | `ComposerFrame`, `CollapsibleUserMessage`, `MessageTelemetry`, `WaitingIndicator` (the App chat's own parts; the App keeps stores and Engine calls) |
@@ -46,8 +51,9 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
 
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
-  come back through `onChange`). Before 2026-12-13 there were a `CodeEditor` and a `DiffEditor` in
-  `packages/sdk/src/ui/code-editor/` plus an App wrapper (`src/components/connected/CodeEditor.tsx`) that passed
+  come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff
+  component. Before 2026-12-13 there were a `CodeEditor` and a `DiffEditor` in
+  the old SDK package's `ui/code-editor/` folder plus an App wrapper (`src/components/connected/CodeEditor.tsx`) that passed
   the theme from the App store; the wrapper is gone because the editor now reads the theme class on `<body>` or
   `<html>` and `--accent-color` and follows changes with a `MutationObserver` (Monaco themes take hex values, not
   CSS variables). Light themes are the keys whose `--bg-primary` is light. The frame is `--radius-lg` with no
@@ -67,12 +73,24 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   inside the Dialog is open (its trigger has `aria-haspopup` and `aria-expanded="true"`), so the menu closes first.
   Dialogs stay on `--z-dropdown`, so a menu portalled from inside one (also `--z-dropdown`, later in the DOM)
   still draws over it.
+- **One package for every UI part.** Until 2026-12-13 icons, pickers, markdown, `ContextChip` and
+  `RichHoverCard` lived in a second package (the SDK package), which also held the
+  extension client. Two packages meant two import styles for one UI and a base package that imported
+  icons from outside itself. They moved here with `git mv` under the subpaths above; the client moved to
+  `@cluaiz/extension-sdk/guest`. The App's look won where both existed: the pure component here is
+  what the App renders, and App data enters only through `src/components/connected/` wrappers.
+- **One icon picker.** `IconPicker` (added 2026-12-12 with the App's project icon look) is the only
+  picker. `multiple` turns on several icons with removable chips and a count; `IconPickerButton multiple`
+  wraps it in a popover with Cancel and Done. The later multi icon picker (a second component with its
+  own "Choose icons" modal) was deleted. Picked icons are saved as names, so `PickedIcon` draws a saved
+  name; code that knows its icon imports it directly (`import { Folder } from '@cluaiz/ui/icon'`) and
+  there is no function that looks an icon up by a name string.
 - **Exports point at source.** In this workspace each subpath export is the `.ts` source, so the
   App, the showcase and TypeScript use it without a build step (the workspace link
   `node_modules/@cluaiz/ui` points at this folder). The alternative, a Vite and tsconfig alias per
   subpath, would add a second place that maps names to folders. Publishing needs built `dist`
   files per subpath; that build is not written yet (see Pending).
-- **No old paths.** Files moved with `git mv`; the old `packages/sdk/src` paths and the App's
+- **No old paths.** Files moved with `git mv`; the old SDK package paths and the App's
   re-export files (`src/components/ui/Button.tsx` and similar) were deleted, and every importer
   now names the subpath.
 - **Inside the package, imports are relative** to the file, never through a subpath barrel, so
@@ -84,14 +102,14 @@ From the App root:
 
 - `npx tsc --noEmit -p app/tsconfig.json`
 - `npx vite build` in `app/`, and `npm run build:showcase`
-- `npm run check:sdk` (rule 11 lists imports that leave this package)
+- `npm run check:ui` (`packages/ui/scripts/check-boundaries.mjs`; rule 11 lists imports that leave this package)
 - `node --test test/*.test.cjs test/*.test.mjs test/*.test.ts`
 
 ## Pending
 
 | Item | Why it is open |
 |---|---|
-| Icons used by the controls | 16 files import icons from `packages/sdk/src/icons` (rule 11, 21 lines; ThemePreviewCard added one), and `DateDivider` opens `Calendar` in a `Dropdown`. Until that is solved, `npm i @cluaiz/ui` alone would miss them. |
+| Calendar inside DateDivider | `DateDivider` opens `Calendar` in a `Dropdown`, so `/display` depends on `/select`. |
 | Per-subpath `dist` build and publish exports | `scripts/build-extension-packages.mjs` builds only the root entry. |
 | App-only items planned for this package | `HoldButton`, `InlinePromptInput`, `LabelModal`, `ActionMenu`, `ResizableSidebar` and the others marked (App) in the SDK plan still live in `src/`. |
 | New components | The items marked (new) in the SDK plan are not built yet. |

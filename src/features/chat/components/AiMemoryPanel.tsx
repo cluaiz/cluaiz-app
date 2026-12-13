@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Brain, Pin, RefreshCw } from '../../../../packages/sdk/src/icons/animated/named';
+import { Brain, Pin, RefreshCw } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Sparkles } from '../../../../packages/sdk/src/icons/animated/named';
+import { ArrowRight, Sparkles } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';

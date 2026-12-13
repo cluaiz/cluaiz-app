@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Terminal, Check, Loader2, ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
+import { Terminal, Check, Loader2, ChevronDown } from '@cluaiz/ui/icon';
 import { formatDuration } from '../hooks/useChatTelemetry';
 import { Button } from '@cluaiz/ui/button';
 

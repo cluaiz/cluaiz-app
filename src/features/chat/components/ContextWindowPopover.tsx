@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, Cloud, Cpu } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronRight, Cloud, Cpu } from '@cluaiz/ui/icon';
 import { AUTO_COMPACT_PERCENT } from '../utils/compactChat';
 import { ContextBreakdown, formatTokensK, formatDuration, ComponentTelemetryItem } from '../hooks/useChatTelemetry';
 import { Button } from '@cluaiz/ui/button';

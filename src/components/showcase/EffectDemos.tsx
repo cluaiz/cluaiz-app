@@ -1,8 +1,8 @@
-import { Code, Sparkles, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Code, Sparkles, Zap } from '@cluaiz/ui/icon';
 import { BorderGlow } from '@cluaiz/ui/effects';
 import { ClickSpark } from '@cluaiz/ui/effects';
 import { Backlight } from '@cluaiz/ui/effects';
-import { RichHoverCard } from '../ui/RichHoverCard';
+import { RichHoverCard } from '../connected/RichHoverCard';
 import type { ShowcaseDemoState } from './state';
 export function EffectDemos(state: ShowcaseDemoState){
 const {borderRadius, selectedId}=state;

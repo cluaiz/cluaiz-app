@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from '@cluaiz/ui/icon';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { Button } from '@cluaiz/ui/button';

@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
 import { Tabs, type TabItem, type TabsSize, type TabsVariant } from '@cluaiz/ui/navigation';
-import { Code, Eye, Monitor, Palette, Sparkles } from '../../../sdk/src/icons/lucide';
+import { Code, Eye, Monitor, Palette, Sparkles } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 const fields: ControlField[] = [

@@ -7,7 +7,7 @@ import { Badge } from '@cluaiz/ui/display';
 import { CatalogueLogo, CatalogueTags } from './CatalogueUI';
 import { cleanModelDescription, extractFamilyCapabilities, isModelInstalled } from './catalogueView';
 import { ModelSliderCard } from './ModelSliderCard';
-import { Boxes } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes } from '@cluaiz/ui/icon';
 
 // -----------------------------------------------------------------------------
 // EXACT 1:1 SCRUBBER CODE FROM cluaiz.com (RESPONSIVE DOT SCALING)

@@ -5,7 +5,7 @@ import { Badge } from '@cluaiz/ui/display';
 import { CatalogueCard, CatalogueLogo, CatalogueSearch } from './CatalogueUI';
 import { useToolkitSummary } from './useToolkitSummary';
 import { openExtensionWorkspace } from '../../extensions/navigation';
-import { ArrowRight, Boxes, Blocks, Cpu, RefreshCw, Sparkles, Zap, CheckCircle2, AlertCircle, LayoutGrid } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowRight, Boxes, Blocks, Cpu, RefreshCw, Sparkles, Zap, CheckCircle2, AlertCircle, LayoutGrid } from '@cluaiz/ui/icon';
 
 export interface ToolkitLandingProps {
   onSelectSection(section: 'models' | 'tools' | 'extensions' | 'components', filterParams?: { kind?: string }): void;

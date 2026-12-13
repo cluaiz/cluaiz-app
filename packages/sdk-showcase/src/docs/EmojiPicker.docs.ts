@@ -12,7 +12,7 @@ const doc: ComponentDoc = {
     title: 'Emoji picker',
     group: 'Icons',
     description: 'Search and category tabs over the emoji set. As a trigger button with a popover, or inline in your own panel.',
-    importLine: "import { useState } from 'react';\nimport { EmojiPicker, EmojiPickerButton } from '@cluaiz/sdk';",
+    importLine: "import { useState } from 'react';\nimport { EmojiPicker } from '@cluaiz/ui/emoji';\nimport { EmojiPickerButton } from '@cluaiz/ui/picker';",
     props: [
         { name: 'onSelect', type: '(emoji: string) => void', description: 'EmojiPicker: called with the clicked emoji.' },
         { name: 'noAnimation', type: 'boolean', default: 'false', description: 'EmojiPicker: skip the open animation.' },

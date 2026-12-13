@@ -55,7 +55,7 @@ export interface DiffStats {
 }
 
 /** Props of the diff view inside CodeEditor (`diff` set): `original` against `value`. */
-export interface DiffViewProps {
+export interface DiffEditorProps {
     original: string;
     modified: string;
     onOriginalChange?: (value: string) => void;

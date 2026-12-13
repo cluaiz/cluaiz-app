@@ -5,7 +5,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { ToolInspectorModal, type PackageFiles, type ToolComponent } from '../settings/ToolInspectorModal';
 import { DetailChips, DetailRows } from './CatalogueUI';
 import type { ToolPackage } from './toolPackages';
-import { FolderOpen, Info } from '../../../packages/sdk/src/icons/animated/named';
+import { FolderOpen, Info } from '@cluaiz/ui/icon';
 
 type DetailsTab = 'details' | 'files';
 

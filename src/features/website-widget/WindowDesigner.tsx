@@ -1,5 +1,5 @@
 import { Input } from '@cluaiz/ui/input';
-import { Lucide } from '../../../packages/sdk/src/icons';
+import { Lucide } from '@cluaiz/ui/icon';
 import { useWidgetDesign } from './designContext';
 import type { WidgetConfig } from './design';
 

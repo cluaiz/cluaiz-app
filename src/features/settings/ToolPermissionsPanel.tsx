@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Loader2, ShieldCheck } from '../../../packages/sdk/src/icons/animated/named';
+import { KeyRound, Loader2, ShieldCheck } from '@cluaiz/ui/icon';
 import { AccordionGroup } from '@cluaiz/ui/display';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { Input } from '@cluaiz/ui/input';

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, PanInfo, useMotionValue, animate } from 'framer-motion';
 import { useScrollReveal } from '@cluaiz/ui/hooks';
-import { Archive as ArchiveIcon, CheckCheck, Pin as PinIcon, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Archive as ArchiveIcon, CheckCheck, Pin as PinIcon, Trash2 } from '@cluaiz/ui/icon';
 import { HoldButton } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { ChatRibbon } from '../ui/ChatRibbon';

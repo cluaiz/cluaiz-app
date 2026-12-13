@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Key, Loader2, Network, Play, RefreshCw, ServerOff } from '../../../packages/sdk/src/icons/animated/named';
+import { Key, Loader2, Network, Play, RefreshCw, ServerOff } from '@cluaiz/ui/icon';
 import { useEngineStore } from '../../store/engine/useEngineStore';
 import { usePermissionStore } from '../../api';
 import { cluaizEngine } from '../../core/engine';

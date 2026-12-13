@@ -1,4 +1,4 @@
-import { Code, Flame, Sparkles, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Code, Flame, Sparkles, Zap } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Badge } from '@cluaiz/ui/display';
@@ -6,7 +6,7 @@ import { Tag } from '@cluaiz/ui/display';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@cluaiz/ui/display';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { ElasticSlider } from '@cluaiz/ui/choice';
-import { ContextChip } from '../ui/ContextChip';
+import { ContextChip } from '../connected/ContextChip';
 import { DateDivider } from '@cluaiz/ui/display';
 import { toast } from '@cluaiz/ui/feedback';
 import type { ShowcaseDemoState } from './state';

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Archive, ArchiveRestore, Bell, BellOff, Check, CheckSquare, ChevronRight, Edit2, FolderInput, FolderX, Pin, PinOff, Smile, Tag, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { Archive, ArchiveRestore, Bell, BellOff, Check, CheckSquare, ChevronRight, Edit2, FolderInput, FolderX, Pin, PinOff, Smile, Tag, Trash2 } from '@cluaiz/ui/icon';
 import { ProjectIcon } from '../../../features/projects/ProjectIcons';
 import type { ChatProject } from '../../../store/chat/useChatProjectsStore';
 

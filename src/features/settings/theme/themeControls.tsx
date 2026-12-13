@@ -1,7 +1,7 @@
 import { isThemeDark, useThemeStore, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { islandsFrame } from '../../../core/panelStyle';
 import React from 'react';
-import { Check } from '../../../../packages/sdk/src/icons/animated/named';
+import { Check } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 
 /*

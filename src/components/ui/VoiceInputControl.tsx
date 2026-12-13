@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react';
-import { ChevronDown, Mic, MicOff } from '../../../packages/sdk/src/icons/animated/named';
+import { ChevronDown, Mic, MicOff } from '@cluaiz/ui/icon';
 import { motion } from 'framer-motion';
 import { VoicePill } from '../VoicePill/VoicePill';
 import {

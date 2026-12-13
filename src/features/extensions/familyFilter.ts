@@ -5,7 +5,7 @@ import { isModelInstalled } from './catalogueView';
 import { KIND_LABELS } from './cloudModelView';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
-import { Boxes, FileBox, HardDrive } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, FileBox, HardDrive } from '@cluaiz/ui/icon';
 
 /** The catalogue's tasks (Hugging Face pipeline tags) behind each model type, in menu order */
 const TYPE_TASKS: Record<string, RegExp> = {

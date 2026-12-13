@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Brain, FolderTree, History, ListChecks, MessagesSquare, Minimize2, RotateCcw, Save, Search, Star, TriangleAlert, Workflow, Wrench } from '../../../packages/sdk/src/icons/animated/named';
+import { Bot, Brain, FolderTree, History, ListChecks, MessagesSquare, Minimize2, RotateCcw, Save, Search, Star, TriangleAlert, Workflow, Wrench } from '@cluaiz/ui/icon';
 import { SettingSection } from './SharedComponents';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { Button } from '@cluaiz/ui/button';

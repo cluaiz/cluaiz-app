@@ -160,13 +160,13 @@ test('real Explorer components render native model selection and the payload-typ
     const common = {react:React, 'react/jsx-runtime':require('react/jsx-runtime'),
         'lucide-react':require('lucide-react'), '../../animate-ui/icons':{Icons:require('lucide-react')},
         '../../../components/animate-ui/icons':{Icons:require('lucide-react')},
-        '../../../../packages/sdk/src/icons/animated/named':require('lucide-react')};
+        '@cluaiz/ui/icon':require('lucide-react')};
     // The Explorer imports the real Dropdown from @cluaiz/ui/select.
     const icons = {Icons:require('lucide-react'), useIconHover:()=>({ref:null,triggerProps:{}})};
     const place = load('packages/ui/src/select/dropdownPlace.ts', {'../utils/toCssPx':load('packages/ui/src/utils/toCssPx.ts', {})});
     const dropdownParts = {
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
-        '../../../sdk/src/icons/animated':icons, './dropdownPlace':place,
+        '../icon/animated':icons, './dropdownPlace':place,
         '../motion':load('packages/ui/src/motion/tokens.ts', {}),
     };
     const sdkDropdown = load('packages/ui/src/select/Dropdown.tsx', {
@@ -207,7 +207,7 @@ test('real Explorer components render native model selection and the payload-typ
 test('API documentation extracts real diagrams without swallowing code or incomplete fences', () => {
     const {documentationParts} = load('src/features/api/components/ApiDocumentation.tsx', {
         react:require('react'), 'react/jsx-runtime':require('react/jsx-runtime'),
-        '../../../components/ui/MarkdownRenderer':{}, '../../../store/ui/useThemeStore':{},
+        '../../../components/connected/MarkdownRenderer':{}, '../../../store/ui/useThemeStore':{},
     });
     const before = '# Method\n\n```python\nprint("text")\n```\n';
     const after = '\n## Result\nPreserved prose.\n';
@@ -285,7 +285,7 @@ test('Explorer loads the generated catalog once and both views project every doc
     });
     await store.getState().loadApiData();
     assert.deepEqual(fetched,['/data/api-catalog.json']);
-    const {catalogPillars} = load('src/features/api/utils/catalogGroups.ts', {'../../../../packages/sdk/src/icons/animated/named':require('lucide-react')});
+    const {catalogPillars} = load('src/features/api/utils/catalogGroups.ts', {'@cluaiz/ui/icon':require('lucide-react')});
     const original = JSON.stringify(store.getState().apiData);
     const pillars = catalogPillars(store.getState().apiData);
     assert.equal(pillars.length,new Set(catalog.map(group => group.category)).size);

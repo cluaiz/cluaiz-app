@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {load}=require('./cepHarness.cjs');
 const payload=load('src/features/api/utils/requestPayload.ts',{});
-const groups=load('src/features/api/utils/catalogGroups.ts',{'../../../../packages/sdk/src/icons/animated/named':require('lucide-react')});
+const groups=load('src/features/api/utils/catalogGroups.ts',{'@cluaiz/ui/icon':require('lucide-react')});
 const architecture=load('src/features/api/utils/architectureGraph.ts',{'./catalogGroups':groups,'./requestPayload':payload},
     {fetch:()=>{throw Error('Architecture inspection must not fetch or execute');}});
 const {buildArchitectureGraph:build,architectureEndpointKey:key,availableArchitectureScenarios:scenarios,

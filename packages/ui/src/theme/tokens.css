@@ -6,7 +6,7 @@
 :root {
   /* Radius scale. deriveThemeVars() derives every step from the theme's --radius-base (8px here):
      sm = max(2px, base x 0.5), md = base, lg = base x 1.5, xl = base x 2. A sharp theme (base 0) sets every
-     step to 0. Components pick a step; the default picks are in packages/sdk/DESIGN.md (Radius rules). */
+     step to 0. Components pick a step; the default picks are in packages/ui/DESIGN.md (Radius rules). */
   --radius-none: 0px;     /* square corners */
   --radius-sm: 4px;       /* badges, tags, chips, tooltips */
   --radius-md: 10px;      /* controls: buttons, inputs, select triggers, tabs, Customize tiles: one control radius */
@@ -16,7 +16,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Design foundation tokens (packages/sdk/DESIGN.md). Each default copies the value the App already
+   Design foundation tokens (packages/ui/DESIGN.md). Each default copies the value the App already
    uses most often, so the App looks the same until components move onto these tokens.
    Compact mode needs no rule here: ThemeProvider sets the root font size to 93.75%, so every rem
    value below shrinks with it. Text size reaches the tokens through --text-scale.

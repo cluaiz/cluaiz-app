@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion as useSystemReducedMotion } from 'framer-motion';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
-import { Icons as AnimatedIcons } from '../../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../../icon/animated';
 import { Button } from '../../button/Button';
 import { IconButton } from '../../button/IconButton';
 import { motionDuration, motionEase } from '../../motion/tokens';

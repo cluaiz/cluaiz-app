@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Folder } from '../../../../packages/sdk/src/icons/animated/named';
+import { Folder } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
 import { cleanFolder } from './flowFolders';

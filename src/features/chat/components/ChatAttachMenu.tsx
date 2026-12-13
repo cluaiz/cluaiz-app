@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Plus, ChevronRight, Layers, Globe, Telescope, Box, Server, Check } from '../../../../packages/sdk/src/icons/animated/named';
+import { Plus, ChevronRight, Layers, Globe, Telescope, Box, Server, Check } from '@cluaiz/ui/icon';
 import { useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { formatBytes, MenuIcon, openToolkitSection } from './chatInputHelpers';
 import { Button } from '@cluaiz/ui/button';

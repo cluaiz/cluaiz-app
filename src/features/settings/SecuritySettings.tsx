@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { useEngineStore } from '../../store/engine/useEngineStore';
-import { Box, Check, Copy, Eye, EyeOff, Key, Loader2, Lock, LockOpen, Shield, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Box, Check, Copy, Eye, EyeOff, Key, Loader2, Lock, LockOpen, Shield, Trash2 } from '@cluaiz/ui/icon';
 
 import { toast } from '@cluaiz/ui/feedback';
 import { AuditLogSection } from './EngineMaintenance';

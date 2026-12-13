@@ -1,7 +1,7 @@
 import { createElement as h, useState } from 'react';
 import { Calendar, Dropdown, type DateRange, type DropdownEntry, type DropdownProps } from '@cluaiz/ui/select';
 import { Button } from '@cluaiz/ui/button';
-import { ArrowDownWideNarrow, ChevronDown, Code, Copy, Eye, Monitor, Sparkles, Star, X } from '../../../sdk/src/icons/lucide';
+import { ArrowDownWideNarrow, ChevronDown, Code, Copy, Eye, Monitor, Sparkles, Star, X } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 const fields: ControlField[] = [

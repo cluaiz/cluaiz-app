@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isTauri } from '../../core/tauri-api';
 import { minimizeWindow, toggleMaximizeWindow, closeWindow } from '../../core/tauri-api';
-import { Copy, Minus, MoreVertical, Square, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Copy, Minus, MoreVertical, Square, X } from '@cluaiz/ui/icon';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { getCurrentWindow } from '@tauri-apps/api/window';

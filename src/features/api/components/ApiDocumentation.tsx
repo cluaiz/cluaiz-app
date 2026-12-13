@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 
 /** Extract standalone Mermaid fences while preserving other fenced code verbatim. */
 export function documentationParts(content: string) {

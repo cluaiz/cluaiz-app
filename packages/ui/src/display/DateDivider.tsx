@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 
 import { Calendar, type DateRange } from '../select/Calendar';
 import { Dropdown } from '../select/Dropdown';

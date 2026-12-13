@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
-import { Keyboard, RotateCcw } from '../../../packages/sdk/src/icons/animated/named';
+import { Keyboard, RotateCcw } from '@cluaiz/ui/icon';
 import { useShortcutStore, formatBinding, bindingsMatch, parseKeyboardEvent, type ActionId, type ShortcutBinding } from '../../store/ui/useShortcutStore';
 import { Button } from '@cluaiz/ui/button';
 

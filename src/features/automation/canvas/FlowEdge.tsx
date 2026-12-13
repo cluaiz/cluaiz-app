@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, type Edge, type EdgeProps } from '@xyflow/react';
-import { Plus, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { Plus, X } from '@cluaiz/ui/icon';
 import type { GraphEdge } from '../model/flowGraph';
 import { sameInsert, useCanvas } from './canvasContext';
 

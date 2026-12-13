@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Key, Shield, Terminal } from '../../../../packages/sdk/src/icons/animated/named';
+import { Key, Shield, Terminal } from '@cluaiz/ui/icon';
 import { client } from '../../../api';
 import { permissionApi } from '../../../api/engine/permission/permission.api';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';

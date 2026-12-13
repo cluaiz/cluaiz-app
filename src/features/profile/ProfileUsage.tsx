@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { profileApi } from '../../api/engine/profile/profile.api';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Card } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Calendar, Dropdown } from '@cluaiz/ui/select';

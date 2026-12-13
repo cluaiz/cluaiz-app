@@ -33,8 +33,8 @@ export const BUTTON_DOCS: ComponentPageDoc = {
     id: 'button',
     title: 'Button',
     description: 'Trigger actions, form submissions, and commands with consistent Cluaiz theme styling.',
-    installCommand: 'npm i @cluaiz/sdk',
-    importStatement: "import { Button } from '@cluaiz/sdk';",
+    installCommand: 'npm i @cluaiz/ui',
+    importStatement: "import { Button } from '@cluaiz/ui/button';",
     controls: [
         {
             key: 'variant',
@@ -78,8 +78,8 @@ export const BUTTON_DOCS: ComponentPageDoc = {
         const withIcon = Boolean(values.icon);
 
         const imports = withIcon
-            ? "import { Button, Icons } from '@cluaiz/sdk';\n\nconst { Sparkles } = Icons;"
-            : "import { Button } from '@cluaiz/sdk';";
+            ? "import { Button } from '@cluaiz/ui/button';\nimport { Sparkles } from '@cluaiz/ui/icon';"
+            : "import { Button } from '@cluaiz/ui/button';";
 
         const props = [
             variant !== 'default' ? `variant="${variant}"` : '',
@@ -103,9 +103,8 @@ export const BUTTON_DOCS: ComponentPageDoc = {
             title: 'Sizes',
             description: 'Compact sm, standard default, prominent lg, and square icon sizes.',
             kind: 'sizes',
-            code: `import { Button, Icons } from '@cluaiz/sdk';
-
-const { Sparkles } = Icons;
+            code: `import { Button } from '@cluaiz/ui/button';
+import { Sparkles } from '@cluaiz/ui/icon';
 
 export function ButtonSizes() {
   return (
@@ -125,7 +124,7 @@ export function ButtonSizes() {
             title: 'States',
             description: 'Interactive semantic variants and disabled state.',
             kind: 'states',
-            code: `import { Button } from '@cluaiz/sdk';
+            code: `import { Button } from '@cluaiz/ui/button';
 
 export function ButtonStates() {
   return (
@@ -143,9 +142,8 @@ export function ButtonStates() {
             title: 'With Icon',
             description: 'Pair leading or trailing icons with action labels.',
             kind: 'with-icon',
-            code: `import { Button, Icons } from '@cluaiz/sdk';
-
-const { Sparkles, ArrowRight } = Icons;
+            code: `import { Button } from '@cluaiz/ui/button';
+import { ArrowRight, Sparkles } from '@cluaiz/ui/icon';
 
 export function ButtonWithIcon() {
   return (
@@ -167,7 +165,8 @@ export function ButtonWithIcon() {
             title: 'In a Form',
             description: 'Combine Input with secondary Cancel and primary Submit buttons.',
             kind: 'in-form',
-            code: `import { Button, Input } from '@cluaiz/sdk';
+            code: `import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 
 export function ButtonInForm() {
   return (

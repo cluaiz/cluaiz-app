@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen, Bug, ExternalLink, Heart, MessageCircle, Settings, X, createAnimateIconsIcon } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, BookOpen, Bug, ExternalLink, Heart, MessageCircle, Settings, X, createAnimateIconsIcon } from '@cluaiz/ui/icon';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { GeneralSettings } from './GeneralSettings';

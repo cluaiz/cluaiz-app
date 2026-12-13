@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { ModelListing } from './modelCatalogueStore';
-import { Boxes, Sparkles } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, Sparkles } from '@cluaiz/ui/icon';
 
 /** One of the two segments at the top of the models sidebar */
 export function PlaceTab({ icon: Icon, label, active, onClick }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; active: boolean; onClick: () => void }) {

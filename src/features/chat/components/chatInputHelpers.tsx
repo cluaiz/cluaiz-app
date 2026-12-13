@@ -1,7 +1,7 @@
 import React from 'react';
 import * as AnimateLucide from '@animateicons/react/lucide';
-import { Brain, Globe, Telescope, Zap, Sparkles, Flame, Wand2, AlignLeft, AlignJustify } from '../../../../packages/sdk/src/icons/animated/named';
-import { createAnimateIconsIcon } from '../../../../packages/sdk/src/icons/animated';
+import { Brain, Globe, Telescope, Zap, Sparkles, Flame, Wand2, AlignLeft, AlignJustify } from '@cluaiz/ui/icon';
+import { createAnimateIconsIcon } from '@cluaiz/ui/icon';
 import { navigateTo } from '../../../core/router';
 import { findTextRange, flashTextRange } from '../utils/textRange';
 import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';

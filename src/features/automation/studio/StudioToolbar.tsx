@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map as MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '../../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map as MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '@cluaiz/ui/icon';
 import type { FlowProblem } from '../../../api/engine/automation';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';

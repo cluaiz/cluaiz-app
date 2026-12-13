@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Contrast, Moon, Sun } from '../../../packages/sdk/src/icons/animated/named';
+import { Contrast, Moon, Sun } from '@cluaiz/ui/icon';
 import type { DateRange } from '@cluaiz/ui/select';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { AppTheme } from '@cluaiz/ui/theme';

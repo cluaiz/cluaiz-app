@@ -1,4 +1,4 @@
-import { Archive, Bot, Calendar as CalendarIcon, Copy, Filter, Heart, MessageSquare, Settings, Sparkles, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Archive, Bot, Calendar as CalendarIcon, Copy, Filter, Heart, MessageSquare, Settings, Sparkles, Trash2 } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Calendar, Dropdown } from '@cluaiz/ui/select';
 import { toast } from '@cluaiz/ui/feedback';

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Cpu, Download, History, RefreshCw, Search, ShieldAlert } from '../../../../packages/sdk/src/icons/animated/named';
+import { Cpu, Download, History, RefreshCw, Search, ShieldAlert } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';

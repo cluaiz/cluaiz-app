@@ -3,7 +3,7 @@ import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { Boxes, CircleUserRound, Code2, FolderGit2, Image, Layers, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '../../../packages/sdk/src/icons/animated/named';
+import { Boxes, CircleUserRound, Code2, FolderGit2, Image, Layers, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';

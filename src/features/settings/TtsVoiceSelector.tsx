@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { Globe, Sparkles, Volume2 } from '../../../packages/sdk/src/icons/animated/named';
+import { Globe, Sparkles, Volume2 } from '@cluaiz/ui/icon';
 import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { audioApi } from '../../api/engine/audio/audio.api';

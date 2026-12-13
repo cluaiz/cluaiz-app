@@ -1,6 +1,6 @@
 import { RecentWorkspaces } from './RecentWorkspaces';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight } from '../../../../packages/sdk/src/icons/animated/named';
+import { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight } from '@cluaiz/ui/icon';
 import { useProjectStore, pickFolderFromOS, syncFileToDisk } from '../../../store/workspace/useProjectStore';
 import { WorkspaceFileTree, getFileExtension } from './WorkspaceFileTree';
 import { WorkspaceTerminal } from './WorkspaceTerminal';

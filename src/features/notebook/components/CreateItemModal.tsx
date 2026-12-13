@@ -3,7 +3,7 @@ import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { EmojiPickerButton } from '../../../../packages/sdk/src/ui/pickers/PickerButtons';
+import { EmojiPickerButton } from '@cluaiz/ui/picker';
 import { toCssPx } from '@cluaiz/ui/utils';
 import {
     useNotebookStore,

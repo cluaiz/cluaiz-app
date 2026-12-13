@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
-import { Icon, type IconGlyph } from '../../../sdk/src/icons/Icon';
-import { PanelLeftClose, PanelLeftOpen } from '../../../sdk/src/icons/lucide';
+import { Icon, type IconGlyph } from '../icon/Icon';
+import { PanelLeftClose, PanelLeftOpen } from '../icon/lucide';
 import { IconButton } from '../button/IconButton';
 import { Tooltip } from '../feedback/Tooltip';
 

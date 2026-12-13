@@ -4,7 +4,7 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Tabs } from '@cluaiz/ui/navigation';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Dropdown } from '@cluaiz/ui/select';

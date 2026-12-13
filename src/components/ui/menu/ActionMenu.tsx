@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
-import { Activity, Bell, Database, HelpCircle, Home, Info, Keyboard, LayoutDashboard, Mail, MessageSquare, Palette, Server, Settings, Shield, Terminal, X, Zap } from '../../../../packages/sdk/src/icons/animated/named';
+import { Activity, Bell, Database, HelpCircle, Home, Info, Keyboard, LayoutDashboard, Mail, MessageSquare, Palette, Server, Settings, Shield, Terminal, X, Zap } from '@cluaiz/ui/icon';
 import { Item } from "./Item";
 import { AiFillGithub, AiFillSound } from 'react-icons/ai';
 

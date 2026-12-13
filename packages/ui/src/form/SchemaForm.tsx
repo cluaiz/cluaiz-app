@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
+import { Icons as AnimatedIcons } from '../icon/animated';
 import { parse, stringify } from 'yaml';
 import { Input } from '../input/Input';
 import { TextArea } from '../input/TextArea';

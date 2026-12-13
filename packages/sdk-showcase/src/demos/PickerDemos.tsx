@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Button } from '@cluaiz/ui/button';
-import { EmojiPickerButton, IconEmojiPickerButton, IconPickerButton } from '../../../sdk/src/ui/pickers/PickerButtons';
-import { IconPicker, type IconCategory } from '../../../sdk/src/ui/pickers/IconPicker';
-import { IconEmojiPicker, type IconEmojiChoice } from '../../../sdk/src/ui/pickers/IconEmojiPicker';
-import { EmojiPicker } from '../../../sdk/src/ui/pickers/EmojiPicker';
-import { MultiIconPicker } from '../../../sdk/src/ui/pickers/MultiIconPicker';
+import { EmojiPickerButton, IconEmojiPickerButton, IconPickerButton } from '@cluaiz/ui/picker';
+import { IconPicker, type IconCategory } from '@cluaiz/ui/picker';
+import { IconEmojiPicker, type IconEmojiChoice } from '@cluaiz/ui/picker';
+import { EmojiPicker } from '@cluaiz/ui/emoji';
 import type { ControlField, ControlValues } from '../types';
 
 /** Example groups for the categories control (names from the icon set). */
@@ -19,7 +17,7 @@ export const CATEGORIES_CODE = `const categories = [
 
 export const pickerFields = (withMultiple: boolean): ControlField[] => [
     ...(withMultiple ? [{ name: 'multiple', kind: 'boolean', default: false } as ControlField] : []),
-    { name: 'presentation', kind: 'select', options: ['popover', 'inline', 'modal'], default: 'popover' },
+    { name: 'presentation', kind: 'select', options: ['popover', 'inline'], default: 'popover' },
     { name: 'categories', kind: 'boolean', default: true },
 ];
 
@@ -28,16 +26,11 @@ const panel = 'ui-dropdown flex h-[25rem] w-80 flex-col overflow-hidden';
 export function IconPickerDemo({ values }: { values: ControlValues }) {
     const [icon, setIcon] = useState('Rocket');
     const [many, setMany] = useState<string[]>(['Folder', 'Code']);
-    const [open, setOpen] = useState(false);
     const categories = values.categories ? DEMO_CATEGORIES : undefined;
-    if (values.multiple || values.presentation === 'modal') {
-        const modal = values.presentation === 'modal';
-        return <div className="flex flex-col items-center gap-md">
-            {modal && <Button onClick={() => setOpen(true)}>Choose icons ({many.length})</Button>}
-            <MultiIconPicker value={many} onChange={setMany} categories={categories} presentation={modal ? 'modal' : 'popover'}
-                open={modal ? open : undefined} onOpenChange={modal ? setOpen : undefined} />
-            <span className="text-sm text-[var(--text-secondary)]">{many.join(', ') || 'None'}</span>
-        </div>;
+    if (values.multiple) {
+        const picked = <span className="text-sm text-[var(--text-secondary)]">{many.join(', ') || 'None'}</span>;
+        if (values.presentation === 'inline') return <div className="flex flex-col items-center gap-md"><div className={panel}><IconPicker multiple value={many} onChange={setMany} categories={categories} /></div>{picked}</div>;
+        return <div className="flex flex-col items-center gap-md"><IconPickerButton multiple value={many} onChange={setMany} categories={categories} />{picked}</div>;
     }
     if (values.presentation === 'inline') return <div className={panel}><IconPicker value={icon} onSelect={setIcon} categories={categories} /></div>;
     return <IconPickerButton value={icon} onChange={setIcon} categories={categories} />;

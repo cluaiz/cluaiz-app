@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { canManageOrganization, isEngineOwner, profileApi, type ProfileOrganization } from '../../api/engine/profile/profile.api';
 import { systemApi } from '../../api/engine/system/system.api';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';

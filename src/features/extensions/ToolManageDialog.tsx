@@ -13,7 +13,7 @@ import { toast } from '@cluaiz/ui/feedback';
 import { ToolPermissionsPanel } from '../settings/ToolPermissionsPanel';
 import { SECURITY_POLICY_OPTIONS } from '../settings/toolModes';
 import { formatBytes } from '../../utils/formatBytes';
-import { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck } from '../../../packages/sdk/src/icons/animated/named';
+import { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck } from '@cluaiz/ui/icon';
 
 export type ManageTab = 'access' | 'keys' | 'advanced';
 

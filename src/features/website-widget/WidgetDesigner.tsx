@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { WidgetDesignContext, type WidgetDesign, type ColorPart, type IconPart } from './designContext';
 import { ROBOT_ANIMATIONS, SIMPLE_ANIMATIONS, type WidgetConfig } from './design';
 import { IdentityDesigner } from './IdentityDesigner';

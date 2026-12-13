@@ -1,6 +1,6 @@
 import React from 'react';
 import { Input } from '@cluaiz/ui/input';
-import { Search } from '../../../packages/sdk/src/icons/animated/named';
+import { Search } from '@cluaiz/ui/icon';
 
 export interface CatalogueStickyHeaderProps {
   title: string;

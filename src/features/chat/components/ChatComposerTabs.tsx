@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pencil, X, CornerDownRight, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { Pencil, X, CornerDownRight, Trash2 } from '@cluaiz/ui/icon';
 import { ApprovalTabs } from './ApprovalTabs';
 import { ComposerAttachment, composerAttachmentAction, composerAttachmentIcon } from './ComposerAttachment';
 import { Button } from '@cluaiz/ui/button';

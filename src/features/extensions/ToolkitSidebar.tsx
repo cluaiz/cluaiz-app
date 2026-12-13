@@ -22,7 +22,7 @@ import { catalogueImage, catalogueModelFor } from './catalogueView';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { ListingTabs, PlaceTab } from './ModelListingTabs';
 import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
-import { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive, SlidersHorizontal } from '../../../packages/sdk/src/icons/animated/named';
+import { Sparkles, Cpu, Zap, Search, Wrench, ArrowLeft, Layers, Globe, ArrowDownWideNarrow, Loader2, Download, Cloud, CheckCircle2, HardDrive, SlidersHorizontal } from '@cluaiz/ui/icon';
 
 interface NavItem {
   id: ToolkitSectionId;

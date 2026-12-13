@@ -1,15 +1,15 @@
 
 import { BinaryFileCard } from '../preview/BinaryFileCard';
-import { Bot as AnimatedBot } from '../animate-ui/icons/bot';
-import { Calendar as AnimatedCalendar } from '../animate-ui/icons/calendar';
-import { Clipboard as AnimatedClipboard } from '../animate-ui/icons/clipboard';
-import { Pause as AnimatedPause } from '../animate-ui/icons/pause';
-import { Play as AnimatedPlay } from '../animate-ui/icons/play';
-import { PhoneCall as AnimatedPhoneCall } from '../animate-ui/icons/phone-call';
-import { SlidersHorizontal as AnimatedSliders } from '../animate-ui/icons/sliders-horizontal';
-import { RotateCw as AnimatedRotateCw } from '../animate-ui/icons/rotate-cw';
-import { Search as AnimatedSearch } from '../animate-ui/icons/search';
-import { X as AnimatedX } from '../animate-ui/icons/x';
+import { Bot as AnimatedBot } from '@cluaiz/ui/icon/animated/bot';
+import { Calendar as AnimatedCalendar } from '@cluaiz/ui/icon/animated/calendar';
+import { Clipboard as AnimatedClipboard } from '@cluaiz/ui/icon/animated/clipboard';
+import { Pause as AnimatedPause } from '@cluaiz/ui/icon/animated/pause';
+import { Play as AnimatedPlay } from '@cluaiz/ui/icon/animated/play';
+import { PhoneCall as AnimatedPhoneCall } from '@cluaiz/ui/icon/animated/phone-call';
+import { SlidersHorizontal as AnimatedSliders } from '@cluaiz/ui/icon/animated/sliders-horizontal';
+import { RotateCw as AnimatedRotateCw } from '@cluaiz/ui/icon/animated/rotate-cw';
+import { Search as AnimatedSearch } from '@cluaiz/ui/icon/animated/search';
+import { X as AnimatedX } from '@cluaiz/ui/icon/animated/x';
 import type { ShowcaseDemoState } from './state';
 export function MediaDemos(state: ShowcaseDemoState){
 const {selectedId}=state;

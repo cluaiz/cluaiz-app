@@ -1,4 +1,4 @@
-import { Check } from '../../../sdk/src/icons/animated/named';
+import { Check } from '../icon/animated/named';
 import { Button } from '../button';
 import { cn } from '../utils';
 import { THEMES, THEME_ACCENTS, type AppTheme } from './themes';

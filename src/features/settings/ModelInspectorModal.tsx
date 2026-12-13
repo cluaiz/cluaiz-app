@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { Check, Copy, Dna, Download, FileCode, FileText, History, MessageSquare, RefreshCw, Search, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Check, Copy, Dna, Download, FileCode, FileText, History, MessageSquare, RefreshCw, Search, Zap } from '@cluaiz/ui/icon';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { modelsApi } from '../../api';

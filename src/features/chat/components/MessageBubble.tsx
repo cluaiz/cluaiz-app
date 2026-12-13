@@ -1,14 +1,14 @@
 import React from 'react';
 import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
 import { CollapsibleUserMessage, MessageTelemetry, WaitingIndicator } from '@cluaiz/ui/chat';
-import { FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '@cluaiz/ui/icon';
 
-import { LottieEmoji } from '../../../components/ui/context-menu/LottieEmoji';
-import { EmojiMeta } from '../../../../packages/sdk/src/ui/pickers/emojiMeta';
-import { ContextChip } from '../../../components/ui/ContextChip';
+import { LottieEmoji } from '@cluaiz/ui/emoji';
+import { EmojiMeta } from '@cluaiz/ui/emoji';
+import { ContextChip } from '../../../components/connected/ContextChip';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { ChatErrorCard } from './ChatErrorCard';
 import { ModelLoadCard } from './ModelLoadCard';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';

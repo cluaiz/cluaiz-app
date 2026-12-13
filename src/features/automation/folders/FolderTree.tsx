@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, Folder, FolderOpen, Inbox, Layers } from '../../../../packages/sdk/src/icons/animated/named';
+import { ChevronRight, Folder, FolderOpen, Inbox, Layers } from '@cluaiz/ui/icon';
 import type { FolderNode } from './flowFolders';
 
 /** `null` shows every workflow; '' shows those without a folder; a path shows that folder and its subfolders */

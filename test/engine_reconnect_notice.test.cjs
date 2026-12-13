@@ -27,7 +27,7 @@ function setup(initialStatus = 'error') {
   const { EngineReconnectNotice } = load('src/features/chat/components/EngineReconnectNotice.tsx', {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'lucide-react': { RotateCw: 'RotateCw' },
-    '../../../../packages/sdk/src/icons/animated/named': namedIcons({ RotateCw: 'RotateCw' }),
+    '@cluaiz/ui/icon': namedIcons({ RotateCw: 'RotateCw' }),
     '@cluaiz/ui/button': { Button: 'Button' },
     '../../../store/engine/useEngineStore': { useEngineStore },
   });

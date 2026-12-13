@@ -1,6 +1,6 @@
 import React from 'react';
-import { ChevronDown } from '../../../../packages/sdk/src/icons/animated/named';
-import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+import { ChevronDown } from '@cluaiz/ui/icon';
+import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { formatSecondsOnly } from './messageFormatters';
 import { Button } from '@cluaiz/ui/button';
 

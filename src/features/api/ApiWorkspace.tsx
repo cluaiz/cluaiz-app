@@ -4,7 +4,7 @@ import { RequestHeader } from './components/RequestHeader';
 import { RequestTabs } from './components/RequestTabs';
 import { ResponsePanel } from './components/ResponsePanel';
 import { ApiArchitectureLanding } from './components/ApiArchitectureLanding';
-import { GripHorizontal, GripVertical } from '../../../packages/sdk/src/icons/animated/named';
+import { GripHorizontal, GripVertical } from '@cluaiz/ui/icon';
 
 export const ApiWorkspace: React.FC = () => {
     const { loadApiData, apiData, activeEndpoint, selectEndpoint, layoutOrientation, activeTab } = useApiStore();

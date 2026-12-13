@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../../../../packages/sdk/src/icons/animated/named';
+import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 
 interface ChatErrorCardProps {

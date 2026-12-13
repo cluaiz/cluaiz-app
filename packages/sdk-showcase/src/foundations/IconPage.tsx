@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ICON_NAMES, iconByName } from '../../../sdk/src/icons/iconByName';
+import { ICON_NAMES, PickedIcon } from '@cluaiz/ui/picker';
 import { Tabs, type TabItem } from '@cluaiz/ui/navigation';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
@@ -31,7 +31,6 @@ interface IconGridTileProps {
 }
 
 const IconGridTile = React.memo(function IconGridTile({ name, onSelect }: IconGridTileProps) {
-    const Glyph = iconByName(name);
     return (
         <Button
             type="button"
@@ -40,7 +39,7 @@ const IconGridTile = React.memo(function IconGridTile({ name, onSelect }: IconGr
             className="flex min-h-[108px] w-full min-w-0 flex-col items-center justify-center gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 px-md py-lg text-center transition-colors hover:border-[var(--accent-color)]/40 hover:bg-[var(--bg-secondary)]"
         >
             <span className="flex h-8 w-8 items-center justify-center text-[var(--text-primary)]">
-                {Glyph && <Glyph size={24} />}
+                <PickedIcon name={name} fallback={null} size={24} />
             </span>
             <span className="w-full truncate text-sm font-medium leading-normal text-[var(--text-secondary)]">
                 {name}

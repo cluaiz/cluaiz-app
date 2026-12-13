@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
-import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
+import { useIconHover } from '@cluaiz/ui/icon';
 import { FileIcon } from 'react-material-icon-theme';
 import { CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';

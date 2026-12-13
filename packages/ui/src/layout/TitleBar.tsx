@@ -1,6 +1,6 @@
 import React from 'react';
-import { Icon } from '../../../sdk/src/icons/Icon';
-import { Copy, Minus, Square, X } from '../../../sdk/src/icons/lucide';
+import { Icon } from '../icon/Icon';
+import { Copy, Minus, Square, X } from '../icon/lucide';
 
 /**
  * The window title bar drawn only from props: an optional icon and title, three slots (`left`, `center`,

@@ -19,7 +19,7 @@ test('installed models are grouped under their catalogue family; unknown ones go
 test('a family page offers only the types and formats its models have, and filters by them from the URL',()=>{
   let search='?type=tts';
   const params=()=>new URLSearchParams(search);
-  const filters=load('src/features/extensions/familyFilter.ts',{'lucide-react':{},'../../../packages/sdk/src/icons/animated/named':namedIcons(),'./catalogueView':view,
+  const filters=load('src/features/extensions/familyFilter.ts',{'lucide-react':{},'@cluaiz/ui/icon':namedIcons(),'./catalogueView':view,
     './cloudModelView':{KIND_LABELS:{chat:'Chat',embedding:'Embedding',tts:'Speech (TTS)',stt:'Transcription (STT)'}},
     './toolkitNavigation':{toolkitParam:name=>params().get(name)??'',setToolkitParams(){}},'./useToolkitUrl':{useToolkitUrl(){}}});
   const chat={...model('a','F','r/a'),tasks:['image-text-to-text'],variants:[{format:'gguf'}]};

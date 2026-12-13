@@ -6,7 +6,7 @@ import { executeApiRequest } from '../services/apiTransport';
 import { Dropdown } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } from '../utils/modelFilter';
-import { Play, RotateCcw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { Play, RotateCcw, Loader2 } from '@cluaiz/ui/icon';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { isSpeechRequest, methodPath } from '../utils/requestPayload';
 import { providerModelsOfKind, useProvidersStore } from '../../../store/cloud/useProvidersStore';

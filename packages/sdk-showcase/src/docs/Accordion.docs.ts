@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
-import { Sparkles } from '../../../sdk/src/icons/lucide';
+import { Sparkles } from '@cluaiz/ui/icon/lucide';
 import type { ComponentDoc } from '../types';
 
 function Demo() {
