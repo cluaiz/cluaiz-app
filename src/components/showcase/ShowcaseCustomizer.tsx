@@ -37,7 +37,7 @@ export function buildCustomizedCode(id: ComponentId, state: CustomizerState): st
         case 'toggleswitch':
             return `import { useState } from 'react';\nimport { ToggleSwitch } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  const [active, setActive] = useState(${state.active});\n  return <ToggleSwitch active={active} size="${state.size === 'sm' ? 'sm' : 'md'}"${state.disabled ? ' disabled' : ''} onToggle={() => setActive(!active)} />;\n}`;
         case 'card':
-            return `import { Card, CardHeader, CardTitle, CardContent } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return (\n    <Card${state.active ? ' hover' : ''}>\n      <CardHeader><CardTitle>${state.label || 'My Extension'}</CardTitle></CardHeader>\n      <CardContent>Uses Cluaiz surface and text tokens.</CardContent>\n    </Card>\n  );\n}`;
+            return `import { Card, CardHeader, CardTitle, CardContent } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return (\n    <Card${state.active ? ' interactive' : ''}>\n      <CardHeader><CardTitle>${state.label || 'My Extension'}</CardTitle></CardHeader>\n      <CardContent>Uses Cluaiz surface and text tokens.</CardContent>\n    </Card>\n  );\n}`;
         default:
             return null;
     }
@@ -101,7 +101,7 @@ export function ShowcaseCustomizer({
                     />
                 )}
                 {id === 'card' && (
-                    <Card hover={state.active} className="w-full max-w-sm">
+                    <Card interactive={state.active} className="w-full max-w-sm">
                         <CardHeader><CardTitle>{state.label || 'My Extension'}</CardTitle></CardHeader>
                         <CardContent className="text-sm text-[var(--text-secondary)]">Uses Cluaiz surface and text tokens.</CardContent>
                     </Card>

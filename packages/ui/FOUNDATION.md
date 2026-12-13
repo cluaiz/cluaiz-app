@@ -254,6 +254,23 @@ Tone text on a tint is the tone mixed 70% into `--text-primary`, so it reads on 
 badges were removed). The old variants map as: `default` to `variant="solid" tone="accent"`, `secondary` to the
 default soft neutral, `destructive` to `tone="danger"`; Tag `active` became `selected`.
 
+## 13. Card
+
+`Card` (`@cluaiz/ui/display`) frames one thing (owner, 2026-12-13: the old card had a blurred 75% fill, a glow on
+hover and an uppercase 10px description). Corner `--radius-lg`, fill `--bg-secondary`, no glow, no blur, no uppercase.
+
+| Part | Value |
+|---|---|
+| `variant` | `outlined` (default, 1px `--border-color`), `plain` (fill only), `elevated` (fill plus `--shadow-sm`, only over other content) |
+| `padding` | `none` 0, `sm` `--space-md`, `md` `--space-lg` (default), `lg` `--space-xl`; one variable, `--card-p`, read by every part |
+| Space between parts | `--space-md`, a gap on the card |
+| `interactive` | hover `--bg-tertiary` with `--border-strong`, focus ring, Enter / Space click, `role="button"` when it has onClick |
+| `selected` | `--accent-color` border |
+| Title / description / content | `--text-lg` 600 `--text-primary` / `--text-sm` `--text-secondary` / `--text-base` `--text-secondary` |
+| Parts | `CardHeader` (`actions` on the right), `CardFooter` (right-aligned, `divided` draws an edge-to-edge line), `CardMedia` (bleeds to the edge, top corners follow the card), `CardStat` (label, `--text-3xl` value, delta coloured by `trend`) |
+
+The CSS is the `ui-card` block in `tokens.css` (moved from `src/styles/components.css`). `hover` became `interactive`.
+
 ## Pending
 
 | Item | Why it is open |

@@ -72,7 +72,7 @@ export function ShowcaseLiveStage({
             );
         case 'card':
             return (
-                <Card hover={Boolean(values.active)} className="w-full max-w-sm">
+                <Card interactive={Boolean(values.active)} className="w-full max-w-sm">
                     <CardHeader><CardTitle>{String(values.label || 'Extension Card')}</CardTitle></CardHeader>
                     <CardContent className="text-sm text-[var(--text-secondary)]">
                         Uses Cluaiz surface and text tokens.

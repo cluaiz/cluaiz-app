@@ -31,7 +31,7 @@ that folder only.
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip` |
+| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip` |
 | `/code` | `CodeEditor` (plain and `diff` mode), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown` |

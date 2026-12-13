@@ -101,7 +101,7 @@ export const COMPONENT_SHOWCASE_SPECS: Partial<Record<ComponentId, ComponentShow
             { key: 'label', label: 'Title', kind: 'text', placeholder: 'Card title...', defaultValue: 'Extension Card' },
             { key: 'active', label: 'Hover', kind: 'boolean', defaultValue: true },
         ],
-        buildCode: (v) => `${uiImport(['Card', 'CardHeader', 'CardTitle', 'CardContent'])}\n\nexport default function Example() {\n  return (\n    <Card${v.active ? ' hover' : ''}>\n      <CardHeader><CardTitle>${v.label || 'Extension Card'}</CardTitle></CardHeader>\n      <CardContent>Uses Cluaiz surface and text tokens.</CardContent>\n    </Card>\n  );\n}`,
+        buildCode: (v) => `${uiImport(['Card', 'CardHeader', 'CardTitle', 'CardContent'])}\n\nexport default function Example() {\n  return (\n    <Card${v.active ? ' interactive' : ''}>\n      <CardHeader><CardTitle>${v.label || 'Extension Card'}</CardTitle></CardHeader>\n      <CardContent>Uses Cluaiz surface and text tokens.</CardContent>\n    </Card>\n  );\n}`,
         examples: [],
     },
 };
