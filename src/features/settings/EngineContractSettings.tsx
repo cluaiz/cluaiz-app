@@ -4,7 +4,7 @@ import { isEngineOwner } from '../../api/engine/profile/profile.api';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { Select } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { isProfileViewer, useProfileAccess } from '../profile/ProfileAccessState';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
 
@@ -81,7 +81,7 @@ function SectionEditor({ section }: { section: Section }) {
             <fieldset disabled={status.busy} className="grid gap-md sm:grid-cols-2">
                 {fields.map(({ path, label, value }) => <label key={path} className="grid gap-xs text-base">
                     {label}
-                    {typeof value === 'boolean' ? <Select name={path} aria-label={label} defaultValue={String(value)}
+                    {typeof value === 'boolean' ? <Dropdown name={path} aria-label={label} defaultValue={String(value)}
                         options={[{ value: 'true', label: 'On' }, { value: 'false', label: 'Off' }]} /> : <Input name={path} type={typeof value === 'number' ? 'number' : 'text'} min={0}
                         step={1} required={typeof value === 'number'} defaultValue={value} />}
                 </label>)}

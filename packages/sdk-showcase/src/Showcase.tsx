@@ -7,7 +7,7 @@ import { Sidebar } from '@cluaiz/ui/layout';
 import type { SidebarSection } from '@cluaiz/ui/layout';
 import * as Lucide from '../../sdk/src/icons/lucide';
 import { Button } from '@cluaiz/ui/button';
-import { Select } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { CodeBlock } from '../../sdk/src/ui/markdown/CodeBlock';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -174,12 +174,10 @@ function ControlTile({ field, value, onChange }: { field: ControlField; value: C
         );
     }
     if (field.kind === 'select') {
+        // The SDK Dropdown's field trigger: the label at the left, the value at the right, one control height.
         return (
-            <div className="sc-tile sc-tile-select">
-                {label}
-                <Select id={id} className="sc-select" aria-label={titleCase(field.name)} value={String(value)} onChange={onChange}
-                    options={field.options.map(option => ({ value: option, label: option }))} />
-            </div>
+            <Dropdown trigger="field" id={id} className="sc-field" label={titleCase(field.name)} value={String(value)} onChange={onChange}
+                align="end" options={field.options.map(option => ({ value: option, label: option }))} />
         );
     }
     if (field.kind === 'color') {

@@ -3,7 +3,7 @@ import { accessResults, securityApi, type AccessFilter } from '../../api/engine/
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { Select } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { useProfileQuery } from '../profile/useProfileQuery';
 
 const time = (date: string) => new Date(date).toLocaleString();
@@ -30,7 +30,7 @@ export function SecurityAccessLog() {
             <label className="space-y-xs text-base">Key name<Input name="key" /></label>
             <label className="space-y-xs text-base">Client address<Input name="ip" /></label>
             <label className="grid gap-xs text-base">Result
-                <Select name="result" aria-label="Result" defaultValue="" placeholder="All results"
+                <Dropdown name="result" aria-label="Result" defaultValue="" placeholder="All results"
                     options={[{ value: '', label: 'All results' }, ...accessResults.map(result => ({ value: result, label: result.replace(/_/g, ' ') }))]} />
             </label>
             <label className="space-y-xs text-base">From (local time)<Input type="datetime-local" name="from" /></label>

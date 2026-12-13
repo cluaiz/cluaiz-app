@@ -5,7 +5,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Input } from '@cluaiz/ui/input';
-import { Select } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { RateWindowFields, readRateWindows } from '../profile/ApiKeyRules';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
@@ -93,11 +93,11 @@ function PolicyFields({ config, busy }: { config: AuthConfig; busy: boolean }) {
                 {label}<Input name={key} type="number" min={0} step={1} defaultValue={config[key]} required />
             </label>)}
             {config.key_storage && <label className="grid gap-xs">Key storage
-                <Select name="key_storage" aria-label="Key storage" defaultValue={config.key_storage}
+                <Dropdown name="key_storage" aria-label="Key storage" defaultValue={config.key_storage}
                     options={[{ value: 'plain', label: 'Plain' }, { value: 'hash', label: 'Hash' }]} />
             </label>}
             {config.access_log && <label className="grid gap-xs">Access logging
-                <Select name="access_log" aria-label="Access logging" defaultValue={config.access_log}
+                <Dropdown name="access_log" aria-label="Access logging" defaultValue={config.access_log}
                     options={[{ value: 'off', label: 'Off' }, { value: 'denials', label: 'Denials' }, { value: 'all', label: 'All requests' }]} />
             </label>}
         </div>
