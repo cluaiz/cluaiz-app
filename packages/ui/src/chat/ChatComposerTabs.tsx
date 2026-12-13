@@ -1,32 +1,31 @@
 import React from 'react';
-import { Pencil, X, CornerDownRight, Trash2 } from '@cluaiz/ui/icon';
-import { ApprovalTabs } from './ApprovalTabs';
+import { Pencil, X, CornerDownRight, Trash2 } from '../icon';
 import { ComposerAttachment, composerAttachmentAction, composerAttachmentIcon } from './ComposerAttachment';
-import { Button } from '@cluaiz/ui/button';
+import { Button } from '../button';
 
-
-interface QueuedPromptItem {
+/** A prompt waiting while an answer streams; the owner may carry its own fields (the App keeps send options). */
+export interface ChatQueuedPrompt {
     id: string;
     text: string;
-    options: import('../../../core/engine').SendChatOptions;
 }
 
-interface ChatComposerTabsProps {
-    pendingApprovals: any[];
+export interface ChatComposerTabsProps<Q extends ChatQueuedPrompt = ChatQueuedPrompt> {
+    /** Cards for calls waiting for approval, drawn first (the App passes its ApprovalTabs). */
+    approvals?: React.ReactNode;
     editing: { messageIndex: number; text: string } | null;
     replyingTo: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
-    pendingQueue: QueuedPromptItem[];
+    pendingQueue: Q[];
     onCancelEdit: () => void;
     onCancelReply: () => void;
     onJumpToReplyTarget: (msgIndex: number, textSnippet?: string) => void;
-    onSteer: (item: QueuedPromptItem) => void;
-    onEditQueued: (item: QueuedPromptItem) => void;
+    onSteer: (item: Q) => void;
+    onEditQueued: (item: Q) => void;
     onRemoveQueued: (id: string) => void;
 }
 
 /** The cards on top of the composer: approvals, the message being edited, the reply target and queued prompts. */
-export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
-    pendingApprovals,
+export function ChatComposerTabs<Q extends ChatQueuedPrompt>({
+    approvals,
     editing,
     replyingTo,
     pendingQueue,
@@ -36,14 +35,14 @@ export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
     onSteer,
     onEditQueued,
     onRemoveQueued,
-}) => {
-    if (!replyingTo && !editing && pendingQueue.length === 0 && pendingApprovals.length === 0) {
+}: ChatComposerTabsProps<Q>) {
+    if (!replyingTo && !editing && pendingQueue.length === 0 && !approvals) {
         return null;
     }
 
     return (
         <div className="mx-5 -mb-[1px] z-20 relative flex flex-col gap-xs">
-            <ApprovalTabs approvals={pendingApprovals} />
+            {approvals}
             {editing && (
                 <ComposerAttachment
                     actions={
@@ -99,4 +98,4 @@ export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
             ))}
         </div>
     );
-};
+}

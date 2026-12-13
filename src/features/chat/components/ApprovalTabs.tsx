@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ShieldAlert, CheckIcon as Check, X, ChevronDown, ChevronUp, MessageSquare } from '@cluaiz/ui/icon';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
-import { ComposerAttachment } from './ComposerAttachment';
+import { ComposerAttachment } from '@cluaiz/ui/chat';
 import { decideChatApproval, messageApprovals, type ChatApproval } from '../approvals';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';

@@ -39,7 +39,8 @@ import { useChatAttachments } from '../hooks/useChatAttachments';
 import { ChatAttachMenu } from './ChatAttachMenu';
 import { ChatEffortPopover } from './ChatEffortPopover';
 import { ChatModelSelector } from './ChatModelSelector';
-import { ChatComposerTabs } from './ChatComposerTabs';
+import { ChatComposerTabs } from '@cluaiz/ui/chat';
+import { ApprovalTabs } from './ApprovalTabs';
 import { ChatInputContent } from './ChatInputContent';
 
 
@@ -727,7 +728,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
 
             <ChatComposerTabs
-                pendingApprovals={pendingApprovals}
+                approvals={pendingApprovals.length > 0 && <ApprovalTabs approvals={pendingApprovals} />}
                 editing={editing ?? null}
                 replyingTo={replyingTo ?? null}
                 pendingQueue={pendingQueue}

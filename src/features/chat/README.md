@@ -114,10 +114,11 @@ flowchart LR
   a waiting call is a card above the input (Approve, Allow in chat, Reject); the chat notes
   each call of an answer and its outcome in order (`messageApprovals`), and a call still
   waiting when its turn ends is marked expired.
-- **components/ComposerAttachment.tsx, components/ChatComposerTabs.tsx:** every card on top of the
+- **`ComposerAttachment`, `ChatComposerTabs` (`@cluaiz/ui/chat`):** every card on top of the
   input (a waiting call, the message being edited, the reply target, a queued prompt) is one
   `ComposerAttachment`. It was `AttachedTab` in `@cluaiz/ui/display`; it has no selected state, so it
-  is not a tab and moved here when `Tabs` became the only tab component (2026-12-13). The section
+  is not a tab. Both live in the SDK so ChatWindow draws the same cards; the App passes its store-bound
+  `ApprovalTabs` through the `approvals` prop (2026-12-13). The section
   rows of the Context and Conversation memory dialogs and the Local / Cloud switch of the model
   picker are `Tabs` from `@cluaiz/ui/navigation`.
 - **components/ContextDetailsPanel.tsx & hooks/useContextDetails.ts:**
