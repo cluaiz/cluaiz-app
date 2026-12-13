@@ -41,7 +41,7 @@ export function ChatComposerTabs<Q extends ChatQueuedPrompt>({
     }
 
     return (
-        <div className="mx-5 -mb-[1px] z-20 relative flex flex-col gap-xs">
+        <div className="mx-5 -mb-[1px] z-20 relative flex flex-col [&>*+*]:rounded-t-none">
             {approvals}
             {editing && (
                 <ComposerAttachment
