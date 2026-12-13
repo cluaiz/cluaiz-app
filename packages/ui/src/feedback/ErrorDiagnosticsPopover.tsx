@@ -33,7 +33,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
     return (
         <>
             <div className="fixed inset-0 z-40" onClick={onClose} />
-            <div className="absolute left-0 mt-1.5 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)] bg-[var(--bg-primary)] border border-[var(--status-error)]/30 z-dropdown flex flex-col font-mono text-sm">
+            <div className="absolute left-0 mt-1.5 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] bg-[var(--bg-primary)] border border-[var(--status-error)]/30 z-dropdown flex flex-col font-mono text-sm">
                 {/* Header */}
                 <div className="flex items-center justify-between px-md py-sm bg-[var(--status-error)]/10 border-b border-[var(--status-error)]/20 text-[var(--status-error)]">
                     <div className="flex items-center gap-1.5 font-bold">

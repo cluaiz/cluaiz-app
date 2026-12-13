@@ -54,7 +54,7 @@ export function ActionListMenu({ x, y, isOpen, title, actions, onAction, onClose
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: -10 }}
                 style={{ position: 'fixed', top, left, zIndex: 99999 }}
-                className="w-56 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5"
+                className="w-56 bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between px-lg py-sm mb-xs border-b border-[var(--border-color)]">

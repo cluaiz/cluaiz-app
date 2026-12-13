@@ -266,7 +266,7 @@ export function Calendar(props: CalendarProps) {
                             type="button"
                             aria-label="Previous month"
                             onClick={prevMonth}
-                            className="p-xs rounded-md hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-xs rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <ChevronLeft size={14} />
                         </button>
@@ -278,7 +278,7 @@ export function Calendar(props: CalendarProps) {
                             aria-label="Next month"
                             onClick={nextMonth}
                             disabled={isFutureMonthDisabled}
-                            className={`p-xs rounded-md transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
+                            className={`p-xs rounded-[var(--radius-md)] transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
                         >
                             <ChevronRight size={14} />
                         </button>
@@ -311,7 +311,7 @@ export function Calendar(props: CalendarProps) {
                             } else {
                                 dayClasses += "cursor-pointer ";
                                 if (selection === 'single') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-md font-bold z-sticky";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-[var(--radius-md)] font-bold z-sticky";
                                 } else if (selection === 'start') {
                                     dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-md font-bold z-sticky";
                                 } else if (selection === 'end') {
@@ -321,9 +321,9 @@ export function Calendar(props: CalendarProps) {
                                 } else {
                                     // Default state
                                     if (isCurrentMonth) {
-                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--state-hover)] rounded-md";
+                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--state-hover)] rounded-[var(--radius-md)]";
                                     } else {
-                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--state-hover)] rounded-md";
+                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--state-hover)] rounded-[var(--radius-md)]";
                                     }
 
                                     if (isToday) {

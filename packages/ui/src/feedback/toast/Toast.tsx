@@ -204,7 +204,7 @@ export const Toast: React.FC<ToastProps> = ({ toast: t, position = 'bottom-right
             data-type={t.type}
             data-swiping={swiping ? '' : undefined}
             style={{ y, opacity: fade, ['--toast-tone' as string]: tone }}
-            className={`pointer-events-auto relative flex w-full items-start gap-sm overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-[var(--text-primary)] shadow-[var(--shadow-md)] outline-none select-none focus-visible:border-[var(--accent-color)] ${swipe ? 'cursor-grab touch-none data-[swiping]:cursor-grabbing' : ''}`}
+            className={`pointer-events-auto relative flex w-full items-start gap-sm overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-[var(--text-primary)] shadow-[var(--shadow-md)] outline-none select-none focus-visible:border-[var(--accent-color)] ${swipe ? 'cursor-grab touch-none data-[swiping]:cursor-grabbing' : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

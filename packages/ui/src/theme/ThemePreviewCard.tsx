@@ -20,7 +20,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group flex flex-col gap-2.5 text-left cursor-pointer">
             <div
                 className={cn(
-                    'relative w-full aspect-[16/10] rounded-lg overflow-hidden transition-all',
+                    'relative w-full aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden transition-all',
                     active ? 'border-2' : 'border group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-lg)]'
                 )}
                 style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}
@@ -48,7 +48,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                     {line('75%', t['--text-muted'])}
                 </div>
                 <div className="absolute inset-y-0 right-0 w-[70%] p-2.5 pt-xl flex flex-col gap-1.5">
-                    <div className="self-end rounded-lg px-sm py-1.5 w-[55%]" style={{ background: accent }}>
+                    <div className="self-end rounded-[var(--radius-md)] px-sm py-1.5 w-[55%]" style={{ background: accent }}>
                         {line('100%', 'rgba(127,127,127,0.55)', 3)}
                     </div>
                     <div className="flex flex-col gap-xs w-[80%]">
@@ -56,7 +56,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                         {line('85%', t['--text-muted'], 3)}
                         {line('60%', t['--text-muted'], 3)}
                     </div>
-                    <div className="mt-auto rounded-md h-4 flex items-center justify-end px-xs" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
+                    <div className="mt-auto rounded-[var(--radius-md)] h-4 flex items-center justify-end px-xs" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
                         <div className="w-2 h-2 rounded-[var(--radius-full)]" style={{ background: accent }} />
                     </div>
                 </div>

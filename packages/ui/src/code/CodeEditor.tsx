@@ -803,7 +803,7 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
             {/* Floating Selection "Ask AI" Action Popover */}
             {askAi && floatingAiAction && (
                 <div
-                    className="fixed z-overlay -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] p-xs flex items-center gap-xs backdrop-blur-md"
+                    className="fixed z-overlay -translate-x-1/2 -translate-y-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex items-center gap-xs backdrop-blur-md"
                     style={{ left: floatingAiAction.x, top: floatingAiAction.y }}
                 >
                     <button
@@ -822,7 +822,7 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
                             }));
                             setFloatingAiAction(null);
                         }}
-                        className="flex items-center gap-1.5 px-2.5 py-xs text-sm font-semibold rounded-md bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all cursor-pointer shadow-xs"
+                        className="flex items-center gap-1.5 px-2.5 py-xs text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all cursor-pointer shadow-xs"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Ask AI ({floatingAiAction.lineRange})</span>
