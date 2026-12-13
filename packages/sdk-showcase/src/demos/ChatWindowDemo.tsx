@@ -34,6 +34,7 @@ export interface ChatWindowDemoProps {
     failedAnswer: boolean;
     /** Start the fake voice recording (no microphone). */
     recording: boolean;
+    searchShortcut: boolean;
     [flag: `show${string}`]: boolean;
 }
 
@@ -42,7 +43,8 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, recording, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, recording, searchShortcut, ...flags } = props;
+    const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
         { id: 'u1', role: 'user', text: 'What does the chat use to draw a message?', time: now(), date: Date.now(),
             attachments: [{ id: 'f1', name: 'notes.md', kind: 'document', size: 2048, type: 'text/markdown' }], reactions: ['👍', '🔥'] },
@@ -103,7 +105,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const used = messages.reduce((n, m) => n + Math.round(m.text.length / 4), 0);
 
     return <div className="w-full max-w-3xl h-[640px] rounded-[var(--radius-lg)] border border-[var(--border-color)] overflow-hidden">
-        <ChatWindow {...flags} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
+        <ChatWindow {...flags} searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={() => setPaneOpen(o => !o)} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
             attachments={staged} onRemoveAttachment={id => setStaged(list => list.filter(a => a.id !== id))}
             onDropFiles={files => setStaged(list => [...files.map((f, i) => ({ id: `d${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list])}
             editing={editCard ? { messageIndex: 0, text: 'What does the chat use to draw a message?' } : null}

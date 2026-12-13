@@ -24,6 +24,8 @@ const fields: ControlField[] = [
     { name: 'modelPlacement', kind: 'select', options: ['header', 'composer', 'none'], default: 'header' },
     { name: 'background', kind: 'color', default: 'var(--bg-primary)' },
     ...FLAGS.map(name => ({ name, kind: 'boolean' as const, default: true })),
+    { name: 'searchShortcut', kind: 'boolean', default: true },
+    { name: 'showPaneToggle', kind: 'boolean', default: false },
     { name: 'isPrivate', kind: 'boolean', default: false },
     { name: 'stagedFile', kind: 'boolean', default: false },
     { name: 'recording', kind: 'boolean', default: false },
@@ -46,6 +48,8 @@ const code = (v: ControlValues) => {
     const extra = [
         v.modelPlacement && v.modelPlacement !== 'header' ? `\n  modelPlacement="${v.modelPlacement}"` : '',
         v.background && v.background !== 'var(--bg-primary)' ? `\n  background="${v.background}"` : '',
+        v.searchShortcut === false ? '\n  searchShortcut={false}' : '',
+        v.showPaneToggle ? '\n  showPaneToggle paneOpen={paneOpen} paneSide="right" onPaneToggle={togglePane}' : '',
         v.isPrivate ? '\n  isPrivate' : '',
     ].join('');
     return `<ChatWindow
@@ -75,6 +79,8 @@ const doc: ComponentDoc = {
         { name: 'modelStatus', type: 'ReactNode', description: 'Next to the model in the header, e.g. a loaded-model line or Unload.' },
         { name: 'menuItems', type: 'ChatWindowMenuItem[]', description: 'Rows of the ... menu; Search comes first while showSearch is on.' },
         { name: 'onClose', type: '() => void', description: 'The close button in the header.' },
+        { name: 'searchShortcut', type: 'boolean', default: 'true', description: 'Ctrl+F opens and closes Search this chat while showSearch is on (not inside a Monaco editor).' },
+        { name: 'showPaneToggle / paneOpen / paneSide / paneLabel / onPaneToggle', type: "boolean / boolean / 'left' | 'right' / string / function", default: "false / false / 'right' / 'project files'", description: 'A side-pane toggle in the header (the App uses it for the project files pane); the icon mirrors for the right side.' },
         { name: 'tools / onUpload / attachMenu', type: 'object / function / ReactNode', description: 'Skills, plugins and connectors of the + menu, the upload row, or your own menu.' },
         { name: 'approval / effort / voice', type: 'value + onChange / ReactNode', description: 'Controlled or own-state approval mode and effort; your own voice control or the ChatVoiceButton of the App (VoicePill with waveform, time and slide to cancel; voiceActive, voiceLevel, onVoiceStart, onVoiceStop). The demo fakes the recording level.' },
         { name: 'attachments / onRemoveAttachment / onPreviewAttachment / onDropFiles', type: 'StagedAttachment[] / function', description: 'Files waiting to be sent, drawn as the staging deck above the field (file cards, pasted text cards); drop files on the box.' },
