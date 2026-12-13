@@ -16,7 +16,7 @@ const THINKING = 'The user asks which parts draw a message. List the header, the
 /** Every show* prop of ChatWindow, all on by default. */
 const FLAGS = [
     'showHeader', 'showSearch', 'showFilters', 'showSearchHighlight', 'showMenu', 'showClose',
-    'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker', 'showAudioDeck',
+    'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker', 'showAudioDeck', 'showModelLoad', 'showApprovals', 'showCompaction',
     'showMessageMenu', 'showChatMenu', 'showSelectionPopover', 'showSelectionBar',
     'showScrollToBottom', 'showComposer', 'showAttach', 'showApproval', 'showEffort', 'showVoice', 'showSend', 'showContext',
 ] as const;
@@ -35,6 +35,8 @@ const fields: ControlField[] = [
     { name: 'replyCard', kind: 'boolean', default: false },
     { name: 'queueCard', kind: 'boolean', default: false },
     { name: 'failedAnswer', kind: 'boolean', default: false },
+    { name: 'compactionRow', kind: 'boolean', default: false },
+    { name: 'userHighlight', kind: 'boolean', default: false },
     { name: 'empty', kind: 'boolean', default: false },
     { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
     { name: 'answer', kind: 'text', default: ANSWER },
@@ -90,6 +92,8 @@ const doc: ComponentDoc = {
         { name: 'showSelectionPopover / onReplySelection', type: 'boolean / function', default: 'true', description: 'Selecting text in a message shows Copy and Reply above it.' },
         { name: 'showSelectionBar / selecting / selectedIndices / onDeleteMessages', type: 'boolean / boolean / number[] / function', default: 'true', description: 'Selection mode: a check box per message and the "N Selected" bar with Copy and Delete in place of the composer. Controlled or own state (onSelectingChange, onSelectedIndicesChange).' },
         { name: 'showSearchHighlight', type: 'boolean', default: 'true', description: 'Marks every hit of the search words inside the shown messages (CSS Highlight API; messages render unchanged).' },
+        { name: 'showModelLoad / showApprovals / showCompaction', type: 'boolean', default: 'true', description: 'Message parts: modelLoad (ModelLoadCard, "Model loaded in 2.1s · GPU" opening to model, context, placement and load activity), approvals (PermissionApprovalCard per tool call that asked: waiting, Approved, Rejected with reason, expired) and a compaction row (CompactionCard with the summary).' },
+        { name: 'messages[].highlights', type: 'string[]', description: 'Saved highlights in a user message: marker strokes, with `@[path]` and `@[path:L3-L9]` file chips inline (ChatUserText).' },
         { name: 'readOnly', type: 'boolean', default: 'false', description: 'The message menu keeps only Copy and Select; no reactions, no Reply, no Delete.' },
         { name: 'searchShortcut', type: 'boolean', default: 'true', description: 'Ctrl+F opens and closes Search this chat while showSearch is on (not inside a Monaco editor).' },
         { name: 'showPaneToggle / paneOpen / paneSide / paneLabel / onPaneToggle', type: "boolean / boolean / 'left' | 'right' / string / function", default: "false / false / 'right' / 'project files'", description: 'A side-pane toggle in the header (the App uses it for the project files pane); the icon mirrors for the right side.' },
