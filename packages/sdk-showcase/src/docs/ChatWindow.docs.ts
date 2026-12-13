@@ -1,92 +1,89 @@
 import { createElement as h } from 'react';
-import { ChatWindowDemo, type ChatWindowDemoProps } from '../demos/ChatDemos';
-import type { ComponentDoc, ControlField } from '../types';
+import { ChatWindowDemo, type ChatWindowDemoProps } from '../demos/ChatWindowDemo';
+import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
-const ANSWER = `Each message is drawn by **@cluaiz/ui/chat**, the same components the App chat renders.
+const ANSWER = `This window is **ChatWindow** from \`@cluaiz/ui/chat\`, the component the App's chat renders.
 
-- Your text sits in \`UserMessageBubble\`.
-- This answer is \`AssistantMessage\` with the text drawn by \`MarkdownRenderer\`.
-- The speed line under it is \`MessageTelemetry\` in \`AssistantMessageFooter\`.
+- The header holds the model, Search this chat with its filter menu, the ... menu and close.
+- Each answer shows its thinking, tool calls, Markdown text, sources and the speed line.
+- The composer is one pill row with only + and Send, and eases back to the box radius at two lines.
 
 \`\`\`ts
-import { ChatComposerContent } from '@cluaiz/ui/chat';
+import { ChatWindow } from '@cluaiz/ui/chat';
 \`\`\``;
-const THINKING = 'The user asks which parts draw a message. List the bubble, the answer and the footer.';
+const THINKING = 'The user asks which parts draw a message. List the header, the answer parts and the composer.';
 
-const DEFAULTS: ChatWindowDemoProps = {
-    answer: ANSWER, thinking: THINKING, streamSpeed: 6,
-    showThinking: true, showToolCall: true, showSources: true, showTelemetry: true,
-    showAttach: true, showModelSelector: true, showEffort: true, showApproval: true, showSend: true,
-    isPrivate: false, placeholder: 'Ask AI...',
-};
+/** Every show* prop of ChatWindow, all on by default. */
+const FLAGS = [
+    'showHeader', 'showSearch', 'showFilters', 'showMenu', 'showClose',
+    'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker',
+    'showScrollToBottom', 'showComposer', 'showAttach', 'showApproval', 'showEffort', 'showVoice', 'showSend', 'showContext',
+] as const;
 
 const fields: ControlField[] = [
+    { name: 'modelPlacement', kind: 'select', options: ['header', 'composer', 'none'], default: 'header' },
+    { name: 'background', kind: 'color', default: 'var(--bg-primary)' },
+    ...FLAGS.map(name => ({ name, kind: 'boolean' as const, default: true })),
+    { name: 'isPrivate', kind: 'boolean', default: false },
+    { name: 'empty', kind: 'boolean', default: false },
+    { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
     { name: 'answer', kind: 'text', default: ANSWER },
     { name: 'thinking', kind: 'text', default: THINKING },
     { name: 'streamSpeed', kind: 'range', min: 1, max: 40, step: 1, default: 6 },
-    ...(['showThinking', 'showToolCall', 'showSources', 'showTelemetry', 'showAttach', 'showModelSelector', 'showEffort', 'showApproval', 'showSend', 'isPrivate'] as const)
-        .map(name => ({ name, kind: 'boolean' as const, default: DEFAULTS[name] as boolean })),
-    { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
 ];
+const DEFAULTS = Object.fromEntries(fields.map(f => [f.name, f.default])) as unknown as ChatWindowDemoProps;
 
-const CODE = `import {
-  ComposerFrame, ChatComposerContent, InlinePromptInput, ChatAttachMenu, ChatModelSelector,
-  ChatEffortPopover, ChatApprovalPicker, AssistantMessage, AssistantMessageText, AssistantMessageFooter,
-  ThoughtProcessCard, ToolCallAccordion, SourcesList,
-} from '@cluaiz/ui/chat';
-import { MarkdownRenderer } from '@cluaiz/ui/markdown';
+const props = (v: ControlValues) => ({ ...DEFAULTS, ...v, streamSpeed: Number(v.streamSpeed ?? DEFAULTS.streamSpeed) }) as ChatWindowDemoProps;
 
-<AssistantMessage>
-  <ThoughtProcessCard thinking={m.thinking} />
-  <ToolCallAccordion toolCall={m.tool} />
-  <AssistantMessageText><MarkdownRenderer content={m.text} /></AssistantMessageText>
-  <SourcesList sources={m.sources} />
-  <AssistantMessageFooter telemetry={m.telemetry} time={m.time} />
-</AssistantMessage>
+const code = (v: ControlValues) => {
+    const off = FLAGS.filter(f => v[f] === false).map(f => `\n  ${f}={false}`).join('');
+    const extra = [
+        v.modelPlacement && v.modelPlacement !== 'header' ? `\n  modelPlacement="${v.modelPlacement}"` : '',
+        v.background && v.background !== 'var(--bg-primary)' ? `\n  background="${v.background}"` : '',
+        v.isPrivate ? '\n  isPrivate' : '',
+    ].join('');
+    return `import { ChatWindow } from '@cluaiz/ui/chat';
 
-<ComposerFrame>
-  <ChatComposerContent
-    input={<InlinePromptInput ref={input} onTextChange={setText} onSubmit={send} />}
-    attachOpen={menuOpen} onToggleAttach={toggleMenu}
-    attachMenu={<ChatAttachMenu backendTools={tools} selectedSkills={skills} onToggleSkill={toggle}
-      onUpload={pickFile} onClose={closeMenu} thinkMode={mode} onChangeThinkMode={setMode}
-      isWebSearchInstalled isDeepResearchInstalled={false} />}
-    modelSelector={<ChatModelSelector currentModel={model} local={local} cloud={cloud} onPick={pick}
-      isModelOpen={open} onToggleOpen={toggle} onClose={close} />}
-    effort={<ChatEffortPopover effort={effort} isOpen={effortOpen} onToggle={toggleEffort}
-      onClose={closeEffort} onChooseEffort={setEffort} />}
-    approval={<ChatApprovalPicker value={approval} onChange={setApproval} />}
-    streaming={streaming} canSend={!!text.trim()} onSend={sendNow} onStop={stop}
-  />
-</ComposerFrame>`;
+<ChatWindow
+  messages={messages}            // { id, role, text, attachments, thinking, toolCalls, sources, telemetry, ... }
+  streaming={streaming}
+  onSend={send} onStop={stop}
+  models={{ currentModel, local, cloud, onPick }}
+  tools={{ skills, plugins, mcp }} onUpload={pickFile}
+  menuItems={[{ id: 'export', label: 'Export', onSelect: exportChat }]}
+  onClose={close} onSpeak={readAloud}
+  context={{ used: 431, total: 1048576 }}${extra}${off}
+/>`;
+};
 
 const doc: ComponentDoc = {
     id: 'chat-window',
     title: 'Chat window',
     group: 'Chat patterns',
     order: 0,
-    description: "The App's chat window, drawn by the same @cluaiz/ui/chat components the App uses. Type and press Enter or Send: the answer streams in with its thinking card, a tool call, Markdown text and sources, then the speed line. The + button opens the App's menu (upload, skills, plugins, connectors, thinking mode), and the model, effort and approval pickers open their own popups. Every part is turned on or off by a prop.",
-    importLine: "import { ComposerFrame, ChatComposerContent, ChatAttachMenu, ChatModelSelector, ChatEffortPopover } from '@cluaiz/ui/chat';",
+    description: "The App's chat window as one component. The App renders this same ChatWindow. The header has the model (top-left, or in the composer, or hidden), Search this chat with its filter menu (what a message holds, starred, reactions, date), the ... menu and close. Messages show files, thinking, tool calls, Markdown, sources, the speed line, reactions and Read aloud. The composer has the + menu, approval, effort, voice and Send; with only + and Send it is one pill row and eases back to the box radius when the text reaches two lines. Under it is the Context line. Every part has a show* prop, all on by default, and the big parts (header, message list, composer, context line) can be replaced by your own node.",
+    importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
     props: [
-        { name: 'ChatComposerContent', type: 'component', description: 'Inside of the input box: staging, prompt field, toolbar. Pass a part (attachMenu, modelSelector, approval, effort, voice) to show it; showAttach and showSend hide the + and Send buttons.' },
-        { name: 'ChatAttachMenu', type: 'component', description: 'The + menu: upload, skills, plugins, connectors, thinking mode, chat settings. showUpload, showSkills, showPlugins, showConnectors, showThinkMode, showSettings hide rows.' },
-        { name: 'ChatModelSelector / ModelPickerList', type: 'components', description: 'Model picker with Local and Cloud tabs and family groups.' },
-        { name: 'ChatEffortPopover', type: 'component', description: 'Reasoning effort button and slider popup.' },
-        { name: 'ChatApprovalPicker', type: 'component', description: "This chat's tool approval mode." },
-        { name: 'ThoughtProcessCard / ToolCallAccordion / SourcesList', type: 'components', description: 'Thinking, tool calls and web sources of an answer.' },
-        { name: 'AssistantMessage / AssistantMessageText / AssistantMessageFooter', type: 'components', description: 'The answer, its text and the footer with MessageTelemetry and time.' },
+        { name: 'messages', type: 'ChatWindowMessage[]', description: 'id, role, text, time, date, attachments, thinking, toolCalls, sources, telemetry, streaming, starred, reactions, replyTo.' },
+        { name: 'onSend / onStop / streaming', type: 'function / boolean', description: 'Send a typed message, stop the answer, and whether one is streaming.' },
+        { name: 'modelPlacement', type: "'header' | 'composer' | 'none'", default: "'header'", description: 'Where the model selector sits.' },
+        { name: 'models / modelSelector', type: 'ChatWindowModels / ReactNode', description: 'Data for the built-in ChatModelSelector, or your own selector.' },
+        { name: 'modelStatus', type: 'ReactNode', description: 'Next to the model in the header, e.g. a loaded-model line or Unload.' },
+        { name: 'menuItems', type: 'ChatWindowMenuItem[]', description: 'Rows of the ... menu; Search comes first while showSearch is on.' },
+        { name: 'onClose', type: '() => void', description: 'The close button in the header.' },
+        { name: 'tools / onUpload / attachMenu', type: 'object / function / ReactNode', description: 'Skills, plugins and connectors of the + menu, the upload row, or your own menu.' },
+        { name: 'approval / effort / voice', type: 'value + onChange / ReactNode', description: 'Controlled or own-state approval mode and effort; your own voice control or the mic button (onVoiceToggle, voiceActive).' },
+        { name: 'context / contextMeter', type: 'ChatContextMeterProps / ReactNode', description: '"Context: used / total" with live speed while streaming, or your own line.' },
+        { name: 'onSpeak / speakingId', type: 'function / string', description: 'Read aloud under an answer.' },
+        { name: 'background', type: 'string', default: 'var(--bg-primary)', description: 'Any CSS background for the window.' },
+        { name: 'header / messageList / composer / bottomBar / emptyState / overlay', type: 'ReactNode', description: 'Replace a part with your own node; the App passes its list and ChatInput this way.' },
+        { name: FLAGS.join(', '), type: 'boolean', default: 'true', description: 'Show or hide each part.' },
     ],
-    examples: [
-        { title: 'Chat', code: CODE, render: () => h(ChatWindowDemo, DEFAULTS) },
-    ],
+    examples: [{ title: 'Chat window', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }],
     controls: {
         fields,
-        render: v => h(ChatWindowDemo, {
-            ...DEFAULTS,
-            ...Object.fromEntries(fields.map(f => [f.name, v[f.name]])),
-            streamSpeed: Number(v.streamSpeed),
-        } as ChatWindowDemoProps),
-        code: () => CODE,
+        render: v => h(ChatWindowDemo, props(v)),
+        code,
     },
 };
 
