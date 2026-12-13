@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { AlertCircle, Loader2, Maximize, Pause, Play, Video as VideoIcon, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+import { ElasticSlider } from '@cluaiz/ui/choice';
 
 interface VideoPreviewProps {
     filePath: string;
@@ -119,8 +120,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         setIsPlaying(false);
     };
 
-    const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const targetTime = parseFloat(e.target.value);
+    const handleSeek = (targetTime: number) => {
         if (videoRef.current) {
             videoRef.current.currentTime = targetTime;
             setCurrentTime(targetTime);
@@ -133,8 +133,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
         setIsMuted(!isMuted);
     };
 
-    const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const val = parseFloat(e.target.value);
+    const handleVolumeChange = (val: number) => {
         setVolume(val);
         if (videoRef.current) {
             videoRef.current.volume = val;
@@ -227,14 +226,15 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 </span>
 
                 {/* Progress Bar */}
-                <input
-                    type="range"
+                <ElasticSlider
                     min={0}
                     max={duration || 100}
                     step={0.1}
                     value={currentTime}
                     onChange={handleSeek}
-                    className="flex-1 h-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)] transition-all"
+                    ariaLabel="Seek video"
+                    showPercent={false}
+                    className="flex-1"
                 />
 
                 {/* Volume Control */}
@@ -246,14 +246,15 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     >
                         {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     </button>
-                    <input
-                        type="range"
+                    <ElasticSlider
                         min={0}
                         max={1}
                         step={0.05}
                         value={isMuted ? 0 : volume}
                         onChange={handleVolumeChange}
-                        className="w-16 h-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)]"
+                        ariaLabel="Video volume"
+                        showPercent={false}
+                        className="w-24"
                     />
                 </div>
 

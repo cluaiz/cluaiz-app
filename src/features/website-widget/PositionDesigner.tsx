@@ -1,3 +1,4 @@
+import { ElasticSlider } from '@cluaiz/ui/choice';
 import { useWidgetDesign } from './designContext';
 
 export function PositionDesigner() {
@@ -42,13 +43,13 @@ export function PositionDesigner() {
                         <h3 className="text-xl font-semibold text-[var(--text-primary)]">Horizontal Offset</h3>
                         <span className="text-[var(--accent-color)] font-semibold">{widgetConfig.position.offsetX}px</span>
                     </div>
-                    <input
-                        type="range"
-                        min="0"
-                        max="100"
+                    <ElasticSlider
+                        min={0}
+                        max={100}
                         value={widgetConfig.position.offsetX}
-                        onChange={(e) => updatePosition('offsetX', parseInt(e.target.value))}
-                        className="w-full premium-slider"
+                        onChange={(val) => updatePosition('offsetX', val)}
+                        ariaLabel="Horizontal Offset"
+                        formatValue={(v) => `${v}px`}
                     />
                 </div>
 
@@ -57,13 +58,13 @@ export function PositionDesigner() {
                         <h3 className="text-xl font-semibold text-[var(--text-primary)]">Vertical Offset</h3>
                         <span className="text-[var(--accent-color)] font-semibold">{widgetConfig.position.offsetY}px</span>
                     </div>
-                    <input
-                        type="range"
-                        min="0"
-                        max="100"
+                    <ElasticSlider
+                        min={0}
+                        max={100}
                         value={widgetConfig.position.offsetY}
-                        onChange={(e) => updatePosition('offsetY', parseInt(e.target.value))}
-                        className="w-full premium-slider"
+                        onChange={(val) => updatePosition('offsetY', val)}
+                        ariaLabel="Vertical Offset"
+                        formatValue={(v) => `${v}px`}
                     />
                 </div>
             </div>

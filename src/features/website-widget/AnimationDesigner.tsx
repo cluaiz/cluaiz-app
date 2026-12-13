@@ -1,3 +1,4 @@
+import { ElasticSlider } from '@cluaiz/ui/choice';
 import { useWidgetDesign } from './designContext';
 import { ENTRANCE_ANIMATIONS } from './design';
 
@@ -135,14 +136,14 @@ export function AnimationDesigner() {
                                     </span>
                                 </div>
                                 <div className="space-y-sm">
-                                    <input
-                                        type="range"
-                                        min="0.5"
-                                        max="2"
-                                        step="0.5"
+                                    <ElasticSlider
+                                        min={0.5}
+                                        max={2}
+                                        step={0.5}
                                         value={widgetConfig.animation.speed}
-                                        onChange={(e) => updateAnimation('speed', parseFloat(e.target.value))}
-                                        className="w-full premium-slider"
+                                        onChange={(val) => updateAnimation('speed', val)}
+                                        ariaLabel="Animation Speed"
+                                        formatValue={(v) => `${v}x`}
                                     />
                                     <div className="flex justify-between text-sm text-slate-500">
                                         <span>0.5x</span>
@@ -168,14 +169,14 @@ export function AnimationDesigner() {
                                     </span>
                                 </div>
                                 <div className="space-y-sm">
-                                    <input
-                                        type="range"
-                                        min="0.5"
-                                        max="1.5"
-                                        step="0.5"
+                                    <ElasticSlider
+                                        min={0.5}
+                                        max={1.5}
+                                        step={0.5}
                                         value={widgetConfig.animation.intensity}
-                                        onChange={(e) => updateAnimation('intensity', parseFloat(e.target.value))}
-                                        className="w-full premium-slider"
+                                        onChange={(val) => updateAnimation('intensity', val)}
+                                        ariaLabel="Animation Intensity"
+                                        formatValue={(v) => v === 0.5 ? 'Subtle' : v === 1.0 ? 'Normal' : 'Strong'}
                                     />
                                     <div className="flex justify-between text-sm text-slate-500">
                                         <span>Subtle</span>
@@ -296,14 +297,14 @@ export function AnimationDesigner() {
                                             {/* Fine-tune Slider */}
                                             <div className="space-y-sm">
                                                 <label className="text-sm text-slate-500">Fine-tune</label>
-                                                <input
-                                                    type="range"
-                                                    min="0.25"
-                                                    max="2"
-                                                    step="0.05"
+                                                <ElasticSlider
+                                                    min={0.25}
+                                                    max={2}
+                                                    step={0.05}
                                                     value={widgetConfig.animation.speed}
-                                                    onChange={(e) => updateAnimation('speed', parseFloat(e.target.value))}
-                                                    className="w-full premium-slider"
+                                                    onChange={(val) => updateAnimation('speed', val)}
+                                                    ariaLabel="Fine-tune speed"
+                                                    formatValue={(v) => `${v}x`}
                                                 />
                                                 <div className="flex justify-between text-sm text-slate-600">
                                                     <span>0.25x</span>
@@ -321,14 +322,14 @@ export function AnimationDesigner() {
                                                 <span className="text-purple-400 font-semibold">{widgetConfig.animation.intensity}</span>
                                             </div>
                                             <div className="space-y-sm">
-                                                <input
-                                                    type="range"
-                                                    min="0.5"
-                                                    max="2"
-                                                    step="0.1"
+                                                <ElasticSlider
+                                                    min={0.5}
+                                                    max={2}
+                                                    step={0.1}
                                                     value={widgetConfig.animation.intensity}
-                                                    onChange={(e) => updateAnimation('intensity', parseFloat(e.target.value))}
-                                                    className="w-full premium-slider"
+                                                    onChange={(val) => updateAnimation('intensity', val)}
+                                                    ariaLabel="Moment intensity"
+                                                    formatValue={(v) => `${v}`}
                                                 />
                                                 <div className="flex justify-between text-sm text-slate-600">
                                                     <span>Subtle</span>

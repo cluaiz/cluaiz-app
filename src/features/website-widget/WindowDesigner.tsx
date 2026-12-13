@@ -1,3 +1,4 @@
+import { Input } from '@cluaiz/ui/input';
 import { Lucide } from '../../../packages/sdk/src/icons';
 import { useWidgetDesign } from './designContext';
 import type { WidgetConfig } from './design';
@@ -137,13 +138,12 @@ export function WindowDesigner() {
                                 {/* Custom Hex Input */}
                                 <div className="mt-lg">
                                     <label className="text-slate-400 text-base mb-sm block">Or enter hex code:</label>
-                                    <input
+                                    <Input
                                         type="text"
                                         value={windowConfig.customColor}
                                         onChange={(e) => handleConfigChange({ customColor: e.target.value })}
                                         disabled={!isEditing}
                                         placeholder="#3B82F6"
-                                        className="w-full px-lg py-md bg-black/40 border border-white/20 rounded-lg text-white placeholder-slate-500 focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-all disabled:opacity-disabled"
                                     />
                                 </div>
                             </div>

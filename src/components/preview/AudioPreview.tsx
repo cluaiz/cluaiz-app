@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { AlertCircle, Loader2, Music, Pause, Play, Repeat, Volume2, VolumeX } from '../../../packages/sdk/src/icons/animated/named';
 import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+import { ElasticSlider } from '@cluaiz/ui/choice';
 
 interface AudioPreviewProps {
     filePath: string;
@@ -112,8 +113,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
         setIsPlaying(false);
     };
 
-    const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const targetTime = parseFloat(e.target.value);
+    const handleSeek = (targetTime: number) => {
         if (audioRef.current) {
             audioRef.current.currentTime = targetTime;
             setCurrentTime(targetTime);
@@ -126,8 +126,7 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
         setIsMuted(!isMuted);
     };
 
-    const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const val = parseFloat(e.target.value);
+    const handleVolumeChange = (val: number) => {
         setVolume(val);
         if (audioRef.current) {
             audioRef.current.volume = val;
@@ -237,14 +236,15 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                 </span>
 
                 {/* Timeline Progress Slider */}
-                <input
-                    type="range"
+                <ElasticSlider
                     min={0}
                     max={duration || 100}
                     step={0.1}
                     value={currentTime}
                     onChange={handleSeek}
-                    className="flex-1 h-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)] transition-all"
+                    ariaLabel="Seek audio"
+                    showPercent={false}
+                    className="flex-1"
                 />
 
                 <span className="text-sm font-mono text-[var(--text-muted)] min-w-[45px]">
@@ -270,14 +270,15 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                     >
                         {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                     </button>
-                    <input
-                        type="range"
+                    <ElasticSlider
                         min={0}
                         max={1}
                         step={0.05}
                         value={isMuted ? 0 : volume}
                         onChange={handleVolumeChange}
-                        className="w-20 h-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-lg appearance-none cursor-pointer accent-[var(--accent-color)]"
+                        ariaLabel="Audio volume"
+                        showPercent={false}
+                        className="w-24"
                     />
                 </div>
             </div>
