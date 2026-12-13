@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Star, StarOff, Trash2 } from '@cluaiz/ui/icon';
-import { EmojiMeta } from '@cluaiz/ui/emoji';
-import { LottieEmoji } from '@cluaiz/ui/emoji';
-import { EmojiPicker } from '@cluaiz/ui/emoji';
-import { Plus } from '@cluaiz/ui/icon/animated/plus';
-import { AnimateIcon } from '@cluaiz/ui/icon/animated/icon';
+import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Star, StarOff, Trash2 } from '../icon';
+import { EmojiMeta } from '../emoji';
+import { LottieEmoji } from '../emoji';
+import { EmojiPicker } from '../emoji';
+import { Plus } from '../icon/animated/plus';
+import { AnimateIcon } from '../icon/animated/icon';
 
-interface MessageContextMenuProps {
+export interface MessageContextMenuProps {
     x: number;
     y: number;
     isOpen: boolean;

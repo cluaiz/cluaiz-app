@@ -1,9 +1,9 @@
 import React from 'react';
-import { Archive, Brain, Cpu, History, Home, Moon, Sun, Volume2, VolumeX } from '@cluaiz/ui/icon';
-import { X as AnimatedX } from '@cluaiz/ui/icon/animated/x';
-import { ActionListMenu } from '@cluaiz/ui/menu';
+import { Archive, Brain, Cpu, History, Home, Moon, Sun, Volume2, VolumeX } from '../icon';
+import { X as AnimatedX } from '../icon/animated/x';
+import { ActionListMenu } from '../menu';
 
-interface GlobalChatContextMenuProps {
+export interface GlobalChatContextMenuProps {
     x: number;
     y: number;
     isOpen: boolean;

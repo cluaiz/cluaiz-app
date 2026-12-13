@@ -40,3 +40,6 @@ export * from './ChatMessageBubble';
 export * from './ChatScrollbarMinimap';
 export * from './ChatAudioDeck';
 export * from './useBrowserSpeech';
+export * from './MessageContextMenu';
+export * from './GlobalChatContextMenu';
+export * from './ChatSelectionTools';
