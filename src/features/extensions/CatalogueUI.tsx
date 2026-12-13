@@ -125,7 +125,7 @@ export function SpecList({ specs }: { specs: [string, ReactNode][] }) {
 }
 export function CatalogueTags({ values }: { values: string[] }) {
   if (!values.length) return null;
-  return <div className="flex flex-wrap gap-1.5">{[...new Set(values.map(v => v.trim().toUpperCase()))].slice(0, 5).map(value => <Badge key={value} variant="secondary" className="text-2xs">{value}</Badge>)}</div>;
+  return <div className="flex flex-wrap gap-1.5">{[...new Set(values.map(v => v.trim().toUpperCase()))].slice(0, 5).map(value => <Badge key={value} className="text-2xs">{value}</Badge>)}</div>;
 }
 export function CatalogueCard({ title, subtitle, source, imageBase, icon, marker, description, tags, identity, meta, onOpen }: {
   title: string; subtitle: string; source?: string; imageBase?: string; icon?: LucideIcon; marker: string;

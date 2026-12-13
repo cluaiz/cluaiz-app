@@ -38,14 +38,14 @@ export function ShowcaseLiveStage({
         }
         case 'badge':
             return (
-                <Badge variant={String(values.variant || 'default') as any}>
+                <Badge variant={(['soft', 'solid', 'outline'].includes(String(values.variant)) ? values.variant : 'soft') as 'soft' | 'solid' | 'outline'}>
                     {String(values.label || 'Local Engine')}
                 </Badge>
             );
         case 'tag':
             return (
                 <Tag
-                    active={Boolean(values.active)}
+                    selected={Boolean(values.active)}
                     onClick={() => onChange({ ...values, active: !values.active })}
                 >
                     {String(values.label || 'Favourite')}

@@ -231,6 +231,29 @@ panel; with panels the selected one is drawn as the tabpanel. The CSS is the `ui
 The cards on top of the chat input (queued prompt, edit, reply, a call waiting for approval) were called tabs but have
 no selection, so they are not a tablist; they are one `ComposerAttachment` card in `src/features/chat/components`.
 
+## 12. Badge and Tag
+
+Two components, split by what the user does with them (owner, 2026-12-13: the old badges and tags could not be told
+apart). `Badge` is read, never clicked: a status, a count, a category. `Tag` is acted on: a filter that is turned on
+and off, or a chosen value with a remove button. Both take one of six tones, each its own colour, so two tones never
+look alike: `neutral` (`--text-secondary`), `accent` (`--accent-color`), `success`, `warning`, `danger`, `info` (the
+`--status-*` colours).
+
+| Part | Badge | Tag |
+|---|---|---|
+| Height | `sm` 16px (`--icon-md`), `md` 20px (`--icon-lg`) | `sm` 24px, `md` 28px (`--control-h-xs`) |
+| Text | `--text-2xs` / `--text-xs`, weight 600, no uppercase | `--text-xs` / `--text-sm`, weight 500 |
+| Radius | `--radius-sm` | `--radius-md` (a control, section 6) |
+| Rest | `soft`: 14% tint of the tone; `solid`: the tone as fill with `--bg-primary` text; `outline`: a 45% tone edge | `--bg-secondary`, 1px `--border-color`, `--text-secondary` |
+| Hover | none | `--state-hover`, `--text-primary` |
+| Selected | none | 14% tint of the tone over `--bg-secondary`, 55% tone edge, `--text-primary` (neutral selects in the accent) |
+| Extras | `icon` (`--icon-xs`), `dot` | `icon` (`--icon-sm`, tone colour), `dot`, `onRemove` (remove button; Backspace / Delete), `disabled` |
+
+Tone text on a tint is the tone mixed 70% into `--text-primary`, so it reads on light and dark themes. The CSS is the
+`ui-badge` and `ui-tag` block in `tokens.css` (moved from `src/styles/components.css`, where the cyber and pixel
+badges were removed). The old variants map as: `default` to `variant="solid" tone="accent"`, `secondary` to the
+default soft neutral, `destructive` to `tone="danger"`; Tag `active` became `selected`.
+
 ## Pending
 
 | Item | Why it is open |

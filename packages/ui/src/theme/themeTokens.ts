@@ -31,16 +31,16 @@ export const themeTokens = {
     },
     badge: {
         root: 'ui-badge',
-        primary: 'ui-badge-primary',
-        secondary: 'ui-badge-secondary',
-        destructive: 'ui-badge-destructive',
+        soft: 'ui-badge-soft',
+        solid: 'ui-badge-solid',
         outline: 'ui-badge-outline',
-        cyber: 'ui-badge-cyber',
-        pixel: 'ui-badge-pixel',
+        sm: 'ui-badge-sm',
+        md: 'ui-badge-md',
     },
     tag: {
         root: 'ui-tag',
-        active: 'ui-tag-active',
+        sm: 'ui-tag-sm',
+        md: 'ui-tag-md',
     },
     treeItem: {
         active: 'ui-tree-item-active',

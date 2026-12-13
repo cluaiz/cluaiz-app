@@ -67,7 +67,7 @@ export function LoadHistoryPanel({ modelId, limit = 30, autoLoad = false }: Load
                     {records.map(record => (
                         <div key={record.seq} className="rounded-[var(--radius-lg)] border border-[var(--border-color)]/60 bg-[var(--bg-primary)]/40 px-md py-sm text-sm space-y-xs">
                             <div className="flex flex-wrap items-center gap-sm">
-                                <Badge variant={record.outcome === 'ok' ? 'secondary' : 'destructive'}>
+                                <Badge tone={record.outcome === 'ok' ? 'success' : 'danger'}>
                                     {record.action ?? 'load'} · {record.outcome ?? 'ok'}
                                 </Badge>
                                 <span className="font-mono font-semibold text-[var(--text-primary)]">{record.model}</span>

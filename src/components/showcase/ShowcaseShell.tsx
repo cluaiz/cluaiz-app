@@ -50,7 +50,7 @@ export function ShowcaseShell() {
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
                     </div>
-                    <Badge variant="secondary">Theme: App</Badge>
+                    <Badge>Theme: App</Badge>
                 </div>
             </header>
 

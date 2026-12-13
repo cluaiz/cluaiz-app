@@ -69,7 +69,7 @@ function PromptRow({ prompt, onSaved }: { prompt: EnginePrompt; onSaved: (prompt
     return <div className="p-lg space-y-md border-b border-[var(--border-color)] last:border-b-0">
         <div className="flex flex-wrap items-center gap-sm">
             <span className="font-mono text-sm text-[var(--text-primary)]">{prompt.id}</span>
-            {prompt.overridden && <Badge variant="secondary">edited</Badge>}
+            {prompt.overridden && <Badge>edited</Badge>}
             {prompt.variables.map(name => <Badge key={name} variant="outline">{`{{${name}}}`}</Badge>)}
         </div>
         <p className="text-sm text-[var(--text-secondary)]">{prompt.description}</p>

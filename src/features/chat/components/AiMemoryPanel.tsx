@@ -67,7 +67,7 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                     {notes.map(item => {
                         const current = isCurrentNote(item);
                         return <li key={item.id} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md" data-note-id={item.id}>
-                            <div className="mb-sm flex flex-wrap items-center gap-1.5"><Badge variant="outline">{item.status === 'invalidated' ? 'Inactive' : item.status}</Badge><Badge variant="secondary">{item.scope}</Badge>{item.pinned && <Badge variant="outline"><Pin size={11} /> Pinned</Badge>}</div>
+                            <div className="mb-sm flex flex-wrap items-center gap-1.5"><Badge variant="outline">{item.status === 'invalidated' ? 'Inactive' : item.status}</Badge><Badge>{item.scope}</Badge>{item.pinned && <Badge variant="outline"><Pin size={11} /> Pinned</Badge>}</div>
                             <p className="whitespace-pre-wrap break-words">{item.text}</p>
                             <p className="mt-sm text-xs text-[var(--text-muted)]">By {item.by} · {new Date(item.updated_at).toLocaleString()}</p>
                             <details className="mt-sm text-sm text-[var(--text-secondary)]"><summary className="cursor-pointer">Source and record details</summary>

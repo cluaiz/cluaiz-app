@@ -13,7 +13,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         group: 'Primitives & Actions',
         items: [
             { id: 'button', label: 'Button', path: 'packages/ui/src/button/Button.tsx', description: '8 visual variants, 4 sizing scales, icons and states.', tag: 'Core' },
-            { id: 'badge', label: 'Badge', path: 'packages/ui/src/display/Badge.tsx', description: 'Semantic status pills, cyber, and 8-bit chip badges.', tag: 'Core' },
+            { id: 'badge', label: 'Badge', path: 'packages/ui/src/display/Badge.tsx', description: 'Status, count and category labels in six tones and three variants.', tag: 'Core' },
             { id: 'tag', label: 'Tag', path: 'packages/ui/src/display/Tag.tsx', description: 'Interactive toggle and trending filter tags.' },
             { id: 'card', label: 'Card', path: 'packages/ui/src/display/Card.tsx', description: 'Structured surfaces with headers, bodies, and glassmorphism.' }
         ]

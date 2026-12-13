@@ -65,7 +65,7 @@ export function TasksSection() {
             {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
             {tasks?.length === 0 && <p className={muted}>No tasks.</p>}
             {tasks?.map(task => <div key={task.task_id} className="flex flex-wrap items-center gap-sm text-sm">
-                <Badge variant={task.status === 'failed' ? 'destructive' : open(task) ? 'secondary' : 'outline'}>{task.status}</Badge>
+                <Badge tone={task.status === 'failed' ? 'danger' : 'neutral'} variant={task.status === 'failed' || open(task) ? 'soft' : 'outline'}>{task.status}</Badge>
                 <span className="font-mono text-[var(--text-primary)]">{task.method}</span>
                 {task.progress && <span className="text-[var(--text-muted)]">{task.progress.done}{task.progress.total ? ` / ${task.progress.total}` : ''} {task.progress.unit ?? ''}</span>}
                 {(typeof task.latestEvent?.message === 'string' && task.latestEvent.message) ? <span className="text-[var(--text-secondary)]">{task.latestEvent.message}</span>
@@ -121,8 +121,8 @@ export function EmbeddingRoomSection() {
             {room?.candidates.length === 0 && <p className={muted}>No embedding models are installed.</p>}
             {room?.candidates.map(item => <div key={item.id} className="flex flex-wrap items-center gap-sm text-sm">
                 <span className="font-mono text-[var(--text-primary)]">{item.id}</span>
-                <Badge variant={item.runs_on === 'none' ? 'destructive' : 'secondary'}>{item.runs_on}</Badge>
-                {item.recommended && <Badge>recommended</Badge>}
+                <Badge tone={item.runs_on === 'none' ? 'danger' : 'neutral'}>{item.runs_on}</Badge>
+                {item.recommended && <Badge tone="accent">recommended</Badge>}
                 {!item.installed && <Badge variant="outline">not installed</Badge>}
                 {item.needs_gb !== undefined && <span className="text-[var(--text-muted)]">needs {gb(item.needs_gb)}</span>}
             </div>)}

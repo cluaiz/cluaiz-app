@@ -220,7 +220,7 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
                         </div>
                         <div className="flex gap-sm">
                             <Badge variant="outline" className="capitalize">{org.role}</Badge>
-                            {org.id === activeId && <Badge>Active</Badge>}
+                            {org.id === activeId && <Badge tone="accent">Active</Badge>}
                             {org.deleting_after && <Badge variant="outline">Deletion scheduled</Badge>}
                             {!readOnly && !org.personal && !org.deleting_after && canManageOrganization(org.role) &&
                                 <Button variant="ghost" size="sm" disabled={busy} onClick={() => setDeleting(org)}>Delete</Button>}

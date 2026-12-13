@@ -116,12 +116,12 @@ return <>
                         <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">All Badge Variants</h3>
                             <div className="flex flex-wrap items-center gap-md">
-                                <Badge variant="default">Default Accent</Badge>
-                                <Badge variant="secondary">Secondary</Badge>
-                                <Badge variant="outline">Outline</Badge>
-                                <Badge variant="destructive">Destructive Error</Badge>
-                                <Badge variant="cyber">Neon Sync</Badge>
-                                <Badge variant="pixel">8-BIT CHIP</Badge>
+                                <Badge>Neutral</Badge>
+                                <Badge tone="accent">Accent</Badge>
+                                <Badge tone="success" dot>Ready</Badge>
+                                <Badge tone="warning">Slow</Badge>
+                                <Badge tone="danger" variant="solid">Failed</Badge>
+                                <Badge tone="info" variant="outline">Beta</Badge>
                             </div>
                         </div>
                     )}
@@ -130,15 +130,9 @@ return <>
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">Interactive Filter Tags</h3>
                             <div className="flex flex-wrap items-center gap-md">
                                 <Tag>Research</Tag>
-                                <Tag active>Active Tag</Tag>
-                                <Tag className="inline-flex items-center gap-xs">
-                                    <Flame className="w-3.5 h-3.5 text-[var(--status-warning)]" />
-                                    <span>Trending</span>
-                                </Tag>
-                                <Tag className="inline-flex items-center gap-xs">
-                                    <Code className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                    <span>Rust Native</span>
-                                </Tag>
+                                <Tag selected>Selected</Tag>
+                                <Tag tone="warning" icon={<Flame />}>Trending</Tag>
+                                <Tag tone="accent" icon={<Code />}>Rust Native</Tag>
                             </div>
                         </div>
                     )}

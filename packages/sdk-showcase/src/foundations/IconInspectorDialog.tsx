@@ -77,7 +77,7 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
 
     return (
         <Dialog open={Boolean(iconName)} onClose={onClose} size="xl"
-            title={<span className="flex items-center gap-2.5">{iconName}<Badge variant="secondary">Animated</Badge></span>}
+            title={<span className="flex items-center gap-2.5">{iconName}<Badge>Animated</Badge></span>}
             description="Tweak size, duration, color, and trigger mode, then copy the snippet.">
                 <div className="grid grid-cols-1 gap-xl md:grid-cols-12">
                     {/* Left: Preview Stage, Replay/Reset, ElasticSliders & Dynamic Color */}

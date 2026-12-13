@@ -64,7 +64,7 @@ export function ToolkitLanding({ onSelectSection }: ToolkitLandingProps) {
               Engine connection offline. Catalogue items are available for browsing; local installation requires the Engine.
             </span>
           </div>
-          <Badge variant="secondary" className="text-2xs shrink-0">Offline Mode</Badge>
+          <Badge className="text-2xs shrink-0">Offline Mode</Badge>
         </div>
       )}
 

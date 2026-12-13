@@ -44,9 +44,9 @@ function PlanAndToolsSummary({
           <div className="flex flex-wrap items-center justify-between gap-sm">
             <span className="font-semibold">Context Plan</span>
             <div className="flex flex-wrap items-center gap-1.5">
-              {plan.history_mode && <Badge variant="secondary">mode: {String(plan.history_mode)}</Badge>}
+              {plan.history_mode && <Badge>mode: {String(plan.history_mode)}</Badge>}
               {plan.needs_compaction !== undefined && (
-                <Badge variant={plan.needs_compaction ? 'destructive' : 'outline'}>
+                <Badge tone={plan.needs_compaction ? 'danger' : 'neutral'} variant={plan.needs_compaction ? 'soft' : 'outline'}>
                   {plan.needs_compaction ? 'Compaction needed' : 'Within budget'}
                 </Badge>
               )}
@@ -95,7 +95,7 @@ function PlanAndToolsSummary({
             <span className="font-semibold">Tool & Token Accounting</span>
             <div className="flex flex-wrap gap-1.5">
               {tools.format && <Badge variant="outline">format: {tools.format}</Badge>}
-              {tools.token_counts && <Badge variant="secondary">{tools.token_counts}</Badge>}
+              {tools.token_counts && <Badge>{tools.token_counts}</Badge>}
             </div>
           </div>
           <div className="grid grid-cols-2 @lg/chat:grid-cols-3 gap-sm text-xs">
@@ -315,7 +315,7 @@ export function ContextDetailsPanel({
                         <Activity size={14} /> Indexer Policy: <code>{ctx.jobs.indexer}</code>
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <Badge variant={ctx.jobs.running ? 'secondary' : 'outline'}>
+                        <Badge variant={ctx.jobs.running ? 'soft' : 'outline'}>
                           {ctx.jobs.running ? 'Worker running' : 'Idle'}
                         </Badge>
                         <Badge variant="outline">
@@ -359,7 +359,7 @@ export function ContextDetailsPanel({
                         {ctx.jobs.recent.map((item, idx) => (
                           <li key={`${item.chat}-${item.answer_pos}-${idx}`} className="flex items-center justify-between gap-sm rounded-sm border border-[var(--border-color)] bg-[var(--bg-secondary)] px-2.5 py-1.5">
                             <div>
-                              <code>{item.chat}</code> · m:{item.answer_pos} · <Badge variant="secondary">{item.outcome}</Badge>
+                              <code>{item.chat}</code> · m:{item.answer_pos} · <Badge>{item.outcome}</Badge>
                               {item.cold && <span className="ml-1.5 text-xs text-[var(--text-muted)]">(cold)</span>}
                             </div>
                             <span className="text-xs text-[var(--text-muted)]">{item.ms} ms</span>

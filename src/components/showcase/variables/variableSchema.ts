@@ -53,7 +53,7 @@ export const COMPONENT_SHOWCASE_SPECS: Partial<Record<ComponentId, ComponentShow
     badge: {
         exports: ['Badge'],
         variables: [
-            { key: 'variant', label: 'Variant', kind: 'select', options: ['default', 'secondary', 'outline', 'destructive', 'cyber', 'pixel'], defaultValue: 'default' },
+            { key: 'variant', label: 'Variant', kind: 'select', options: ['soft', 'solid', 'outline'], defaultValue: 'soft' },
             { key: 'label', label: 'Text', kind: 'text', placeholder: 'Badge label...', defaultValue: 'Local Engine' },
         ],
         buildCode: (v) => `${uiImport(['Badge'])}\n\nexport default function Example() {\n  return <Badge variant="${v.variant}">${v.label || 'Local Engine'}</Badge>;\n}`,
@@ -62,7 +62,7 @@ export const COMPONENT_SHOWCASE_SPECS: Partial<Record<ComponentId, ComponentShow
                 id: 'badge-all',
                 title: 'Badge Variants',
                 description: 'Status and category indicators.',
-                code: `${uiImport(['Badge'])}\n\n<div className="flex flex-wrap gap-sm">\n  <Badge>Default</Badge>\n  <Badge variant="secondary">Secondary</Badge>\n  <Badge variant="outline">Outline</Badge>\n  <Badge variant="cyber">Cyber</Badge>\n</div>`,
+                code: `${uiImport(['Badge'])}\n\n<div className="flex flex-wrap gap-sm">\n  <Badge>Neutral</Badge>\n  <Badge tone="accent">Accent</Badge>\n  <Badge tone="success" dot>Ready</Badge>\n  <Badge tone="danger" variant="solid">Failed</Badge>\n  <Badge variant="outline">Outline</Badge>\n</div>`,
             },
         ],
     },
@@ -72,7 +72,7 @@ export const COMPONENT_SHOWCASE_SPECS: Partial<Record<ComponentId, ComponentShow
             { key: 'label', label: 'Label', kind: 'text', placeholder: 'Tag label...', defaultValue: 'Favourite' },
             { key: 'active', label: 'Active', kind: 'boolean', defaultValue: true },
         ],
-        buildCode: (v) => `import { useState } from 'react';\n${uiImport(['Tag'])}\n\nexport default function Example() {\n  const [active, setActive] = useState(${Boolean(v.active)});\n  return <Tag active={active} onClick={() => setActive(!active)}>${v.label || 'Favourite'}</Tag>;\n}`,
+        buildCode: (v) => `import { useState } from 'react';\n${uiImport(['Tag'])}\n\nexport default function Example() {\n  const [selected, setSelected] = useState(${Boolean(v.active)});\n  return <Tag selected={selected} onClick={() => setSelected(!selected)}>${v.label || 'Favourite'}</Tag>;\n}`,
         examples: [],
     },
     input: {

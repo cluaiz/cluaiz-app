@@ -48,7 +48,7 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                     {!bootstrap && <Card className="divide-y divide-[var(--border-color)]" role="table" aria-label="Organization members">
                         <div role="row" className="flex items-center justify-between gap-md px-5 py-lg">
                             <span role="cell" className="min-w-0 break-all text-base">{org.owner}{org.owner === userId && ' (you)'}</span>
-                            <div role="cell"><Badge variant="secondary">Owner</Badge></div>
+                            <div role="cell"><Badge>Owner</Badge></div>
                         </div>
                         {org.members.filter(member => member.user !== org.owner).map(member => (
                             <div key={member.user} role="row" className="flex flex-wrap items-center justify-between gap-md px-5 py-md">

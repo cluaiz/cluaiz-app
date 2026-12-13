@@ -76,7 +76,7 @@ export function ShowcaseSidebar({ className = '' }: { className?: string }) {
                                         <span className="truncate">{item.label}</span>
                                     </span>
                                     {item.tag && (
-                                        <Badge variant={isActive ? 'default' : 'outline'} className="ml-sm text-[10px]">
+                                        <Badge tone={isActive ? 'accent' : 'neutral'} variant={isActive ? 'solid' : 'outline'} className="ml-sm text-[10px]">
                                             {item.tag}
                                         </Badge>
                                     )}

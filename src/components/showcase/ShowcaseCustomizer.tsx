@@ -29,9 +29,9 @@ export function buildCustomizedCode(id: ComponentId, state: CustomizerState): st
         case 'button':
             return `import { Button } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return (\n    <Button variant="${state.variant}" size="${state.size}"${state.disabled ? ' disabled' : ''}>\n      ${state.label || 'Run Action'}\n    </Button>\n  );\n}`;
         case 'badge':
-            return `import { Badge } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return <Badge variant="${state.variant === 'default' ? 'default' : state.variant}">${state.label || 'Local Engine'}</Badge>;\n}`;
+            return `import { Badge } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  return <Badge variant="${BADGE_VARIANTS.includes(state.variant as never) ? state.variant : 'soft'}">${state.label || 'Local Engine'}</Badge>;\n}`;
         case 'tag':
-            return `import { useState } from 'react';\nimport { Tag } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  const [active, setActive] = useState(${state.active});\n  return <Tag active={active} onClick={() => setActive(!active)}>${state.label || 'Favourite'}</Tag>;\n}`;
+            return `import { useState } from 'react';\nimport { Tag } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  const [selected, setSelected] = useState(${state.active});\n  return <Tag selected={selected} onClick={() => setSelected(!selected)}>${state.label || 'Favourite'}</Tag>;\n}`;
         case 'input':
             return `import { useState } from 'react';\nimport { Input } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';\n\nexport default function Example() {\n  const [value, setValue] = useState('');\n  return (\n    <Input\n      value={value}\n      onChange={(e) => setValue(e.target.value)}\n      placeholder="${state.label || 'Type something...'}"${state.disabled ? '\n      disabled' : ''}\n    />\n  );\n}`;
         case 'toggleswitch':
@@ -44,7 +44,7 @@ export function buildCustomizedCode(id: ComponentId, state: CustomizerState): st
 }
 
 const BUTTON_VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'cyber', 'pixel', 'link'] as const;
-const BADGE_VARIANTS = ['default', 'secondary', 'outline', 'destructive', 'cyber', 'pixel'] as const;
+const BADGE_VARIANTS = ['soft', 'solid', 'outline'] as const;
 const BUTTON_SIZES = ['sm', 'default', 'lg'] as const;
 
 /** React Bits-inspired interactive stage + bottom Customize bar for live prop experimentation. */
@@ -83,7 +83,7 @@ export function ShowcaseCustomizer({
                     <Badge variant={activeVariant as any}>{state.label || 'Local Engine'}</Badge>
                 )}
                 {id === 'tag' && (
-                    <Tag active={state.active} onClick={() => onChange({ ...state, active: !state.active })}>
+                    <Tag selected={state.active} onClick={() => onChange({ ...state, active: !state.active })}>
                         {state.label || 'Favourite'}
                     </Tag>
                 )}

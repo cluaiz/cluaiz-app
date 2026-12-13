@@ -5,7 +5,7 @@ import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { Caption, Feel, Pair, RADIUS_STEPS, Sandbox } from './sandbox';
 
 function demoFor(name: string): ReactNode {
-    if (name === '--radius-sm') return <Badge>Badge</Badge>;
+    if (name === '--radius-sm') return <Badge tone="accent">Badge</Badge>;
     if (name === '--radius-md') return <Button>Button</Button>;
     if (name === '--radius-lg') return <Card className="px-[var(--space-lg)] py-[var(--space-md)] text-[length:var(--text-sm)]">Card</Card>;
     if (name === '--radius-xl') return <div className="flex h-14 w-28 items-center justify-center rounded-[var(--radius-xl)] border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[length:var(--text-sm)] shadow-[var(--shadow-overlay)]">Menu</div>;

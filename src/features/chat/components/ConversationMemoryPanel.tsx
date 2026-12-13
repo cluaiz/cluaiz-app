@@ -183,7 +183,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                     <div className="space-y-sm rounded-[var(--radius-lg)] border border-[var(--accent-color)]/50 bg-[var(--bg-secondary)] p-md" data-testid="conv-active-item">
                       <div className="flex items-center justify-between gap-sm">
                         <div className="flex items-center gap-1.5">
-                          <Badge variant="secondary">{conv.activeItem.ref}</Badge>
+                          <Badge>{conv.activeItem.ref}</Badge>
                           <Badge variant="outline">{conv.activeItem.card.role}</Badge>
                           {conv.activeItem.card.tokens !== undefined && (
                             <span className="text-sm text-[var(--text-muted)]">{conv.activeItem.card.tokens} tokens</span>
@@ -224,7 +224,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                             >
                               <div className="flex flex-wrap items-center justify-between gap-sm">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <Badge variant="secondary">{hit.ref}</Badge>
+                                  <Badge>{hit.ref}</Badge>
                                   <Badge variant="outline">{hit.card.role}</Badge>
                                   <span className="text-sm text-[var(--text-muted)]">
                                     {hit.scoreKind === 'keyword' ? 'Local keyword score' : 'BM25 score'}: {hit.score.toFixed(2)}
@@ -314,7 +314,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                             {conv.index.tasks.map(task => (
                               <li key={task.id} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <Badge variant="secondary">{task.stage}</Badge>
+                                  <Badge>{task.stage}</Badge>
                                   <Badge variant="outline">m:{task.from_pos}–m:{task.to_pos}</Badge>
                                   <span className="font-semibold">{task.title}</span>
                                 </div>
@@ -341,7 +341,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                             {conv.index.episodes.map(ep => (
                               <li key={ep.id} className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-sm space-y-xs">
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                  <Badge variant="secondary">{ep.id}</Badge>
+                                  <Badge>{ep.id}</Badge>
                                   <Badge variant="outline">m:{ep.first_pos}–m:{ep.last_pos} ({ep.messages} msgs)</Badge>
                                   <span className="font-semibold">{ep.summary?.title || ep.title}</span>
                                 </div>
@@ -421,7 +421,7 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                           <div className="flex flex-wrap items-center justify-between gap-sm">
                             <div className="flex items-center gap-1.5">
                               <Badge variant="outline">#{ev.seq}</Badge>
-                              <Badge variant="secondary">{ev.kind}</Badge>
+                              <Badge>{ev.kind}</Badge>
                               {typeof ev.role === 'string' && <span className="text-[var(--text-secondary)]">{ev.role}</span>}
                               {typeof ev.tool === 'string' && <code className="font-mono text-xs">{ev.tool}</code>}
                             </div>

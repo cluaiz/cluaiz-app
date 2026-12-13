@@ -309,7 +309,7 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
             <header className="flex flex-col gap-[var(--sc-s2)]">
                 <div className="flex items-center gap-[var(--sc-s3)]">
                     <h1 className="sc-h1">{doc.title}</h1>
-                    <Badge>{doc.group}</Badge>
+                    <Badge tone="accent">{doc.group}</Badge>
                 </div>
                 <p className="sc-muted max-w-2xl">{doc.description}</p>
             </header>
