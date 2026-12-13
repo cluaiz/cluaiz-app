@@ -1,3 +1,5 @@
+import { ElasticSlider } from '@cluaiz/ui/choice';
+import { Input } from '@cluaiz/ui/input';
 import { useWidgetDesign } from './designContext';
 import type { WidgetConfig } from './design';
 
@@ -126,7 +128,8 @@ export function ColorsDesigner() {
                                                 <>
                                                     <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: value }} />
                                                     <span className="text-[var(--text-secondary)] font-mono">#</span>
-                                                    <input
+                                                    <Input
+                                                        variant="bare"
                                                         type="text"
                                                         value={value?.replace('#', '') || ''}
                                                         onChange={(e) => updateRobot(targetKey as any, '#' + e.target.value.replace('#', ''))}
@@ -149,7 +152,8 @@ export function ColorsDesigner() {
                                         <div className=" flex gap-sm  items-center bg-white/5 rounded-lg border border-white/20 p-sm">
                                             <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.robot.gradientColor1 }} />
                                             <span className="text-slate-500 font-mono text-sm">#</span>
-                                            <input
+                                            <Input
+                                                variant="bare"
                                                 type="text"
                                                 value={widgetConfig.robot.gradientColor1.replace('#', '')}
                                                 onChange={(e) => updateRobot('gradientColor1', '#' + e.target.value.replace('#', ''))}
@@ -164,7 +168,8 @@ export function ColorsDesigner() {
                                         <div className=" flex gap-sm  items-center bg-white/5 rounded-lg border border-white/20 p-sm">
                                             <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.robot.gradientColor2 }} />
                                             <span className="text-slate-500 font-mono text-sm">#</span>
-                                            <input
+                                            <Input
+                                                variant="bare"
                                                 type="text"
                                                 value={widgetConfig.robot.gradientColor2.replace('#', '')}
                                                 onChange={(e) => updateRobot('gradientColor2', '#' + e.target.value.replace('#', ''))}
@@ -261,7 +266,8 @@ export function ColorsDesigner() {
                                                 <div className="flex gap-sm items-center bg-white/5 rounded-lg border border-white/20 p-sm">
                                                     <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.primaryColor }} />
                                                     <span className="text-[var(--text-secondary)] font-mono">#</span>
-                                                    <input
+                                                    <Input
+                                                        variant="bare"
                                                         type="text"
                                                         value={widgetConfig.theme.primaryColor.replace('#', '')}
                                                         onChange={(e) => {
@@ -312,7 +318,8 @@ export function ColorsDesigner() {
                                                     <label className="text-sm font-semibold text-slate-400">Start:</label>
                                                     <div className="flex-1 flex gap-sm items-center bg-black/20 rounded-sm border border-white/10 p-sm">
                                                         <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.primaryColor }} />
-                                                        <input
+                                                        <Input
+                                                            variant="bare"
                                                             type="text"
                                                             value={widgetConfig.theme.primaryColor.replace('#', '')}
                                                             onChange={(e) => updateTheme('primaryColor', '#' + e.target.value.replace('#', ''))}
@@ -325,7 +332,8 @@ export function ColorsDesigner() {
                                                     <label className="text-sm font-semibold text-slate-400">End:</label>
                                                     <div className="flex-1 flex gap-sm items-center bg-black/20 rounded-sm border border-white/10 p-sm">
                                                         <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.secondaryColor }} />
-                                                        <input
+                                                        <Input
+                                                            variant="bare"
                                                             type="text"
                                                             value={widgetConfig.theme.secondaryColor.replace('#', '')}
                                                             onChange={(e) => updateTheme('secondaryColor', '#' + e.target.value.replace('#', ''))}
@@ -353,14 +361,14 @@ export function ColorsDesigner() {
                                             <h4 className="text-base font-semibold text-white">Box Softness</h4>
                                             <span className="text-[var(--accent-color)] font-mono text-sm">{widgetConfig.theme.boxRadius}%</span>
                                         </div>
-                                        <input
-                                            type="range"
-                                            min="0"
-                                            max="50"
-                                            step="1"
+                                        <ElasticSlider
+                                            min={0}
+                                            max={50}
+                                            step={1}
                                             value={widgetConfig.theme.boxRadius}
-                                            onChange={(e) => updateTheme('boxRadius', parseInt(e.target.value))}
-                                            className="w-full premium-slider"
+                                            onChange={(val) => updateTheme('boxRadius', val)}
+                                            ariaLabel="Box Softness"
+                                            formatValue={(v) => `${v}%`}
                                         />
                                     </div>
 
@@ -370,14 +378,14 @@ export function ColorsDesigner() {
                                             <h4 className="text-base font-semibold text-white">Icon Size</h4>
                                             <span className="text-[var(--accent-color)] font-mono text-sm">{Math.round((widgetConfig.theme.iconScale || 1) * 100)}%</span>
                                         </div>
-                                        <input
-                                            type="range"
-                                            min="0.5"
-                                            max="1.5"
-                                            step="0.05"
+                                        <ElasticSlider
+                                            min={0.5}
+                                            max={1.5}
+                                            step={0.05}
                                             value={widgetConfig.theme.iconScale || 1}
-                                            onChange={(e) => updateTheme('iconScale', parseFloat(e.target.value))}
-                                            className="w-full premium-slider"
+                                            onChange={(val) => updateTheme('iconScale', val)}
+                                            ariaLabel="Icon Size"
+                                            formatValue={(v) => `${Math.round(v * 100)}%`}
                                         />
                                     </div>
                                 </div>
@@ -408,7 +416,8 @@ export function ColorsDesigner() {
                                     <div className="flex-1 flex gap-sm items-center bg-white/5 rounded-lg border border-white/20 p-sm">
                                         <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.iconColor || '#FFF' }} />
                                         <span className="text-[var(--text-secondary)] font-mono">#</span>
-                                        <input
+                                        <Input
+                                            variant="bare"
                                             type="text"
                                             value={widgetConfig.theme.iconColor?.replace('#', '') || ''}
                                             onChange={(e) => updateTheme('iconColor', '#' + e.target.value.replace('#', ''))}

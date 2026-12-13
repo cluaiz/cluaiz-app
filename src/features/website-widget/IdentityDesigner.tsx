@@ -1,3 +1,4 @@
+import { ElasticSlider } from '@cluaiz/ui/choice';
 import { useWidgetDesign } from './designContext';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 
@@ -141,21 +142,23 @@ export function IdentityDesigner() {
 
                 <div className="flex items-center gap-xl max-w-2xl">
                     <span className="text-base text-slate-500">XS</span>
-                    <input
-                        type="range"
-                        min="0"
-                        max="4"
+                    <ElasticSlider
+                        min={0}
+                        max={4}
+                        step={1}
                         value={
                             widgetConfig.icon.size === 'xs' ? 0 :
                                 widgetConfig.icon.size === 'sm' ? 1 :
                                     widgetConfig.icon.size === 'md' ? 2 :
                                         widgetConfig.icon.size === 'lg' ? 3 : 4
                         }
-                        onChange={(e) => {
+                        onChange={(val) => {
                             const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-                            updateIcon('size', sizes[parseInt(e.target.value)]);
+                            updateIcon('size', sizes[val]);
                         }}
-                        className="flex-1 premium-slider"
+                        ariaLabel="Icon Size"
+                        formatValue={(v) => ['XS', 'SM', 'MD', 'LG', 'XL'][v] ?? 'MD'}
+                        className="flex-1"
                     />
                     <span className="text-base text-slate-500">XL</span>
                     <span className="text-[var(--accent-color)] font-semibold min-w-[80px] text-right uppercase">{widgetConfig.icon.size}</span>
