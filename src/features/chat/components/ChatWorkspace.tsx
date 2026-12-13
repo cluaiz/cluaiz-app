@@ -20,12 +20,11 @@ import { ChatContextMenus, ChatMessageSelectionBar, TextSelectionPopover } from 
 import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { MessageBubble } from './MessageBubble';
-import { ChatScrollbarMinimap } from '@cluaiz/ui/chat';
 import { readProjectPreview } from '../../../components/connected/RichHoverCard';
 import type { DateRange } from '@cluaiz/ui/select';
 import { useChatScroll } from '../hooks/useChatScroll';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useScrollReveal } from '@cluaiz/ui/hooks';
+import type { ChatWindowMessage } from '@cluaiz/ui/chat';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { LiveTelemetryBar } from './LiveTelemetryBar';
 import { CompactionCard } from './CompactionCard';
@@ -441,7 +440,6 @@ main().catch(console.error);`);
         void compactSession(activeSessionId, true);
     }, [breakdown, streamingHere, activeSessionId, isBoundChat]);
     // A long reply can exceed the viewport; reveal on any overlap, without animating live text.
-    const messageReveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streamingHere || isSelectionMode });
 
     const { handleSendMessage: sendMainMessage, handleRetryMessage, processing } = useChatSend({
         inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, messages, telemetry
@@ -493,6 +491,10 @@ main().catch(console.error);`);
         }
         return result;
     }, [messages, dateRange]);
+    // ChatWindow draws the list; each row is rendered from the store message at the same index (renderMessage)
+    const windowMessages = useMemo<ChatWindowMessage[]>(() => filteredMessages.map((msg, i) => ({
+        id: msg.id || String(i), role: msg.sender === 'user' ? 'user' : 'assistant', text: msg.text || '', time: msg.time, date: msg.date,
+    })), [filteredMessages]);
 
     const {
         viewportRef,
@@ -554,98 +556,65 @@ main().catch(console.error);`);
                 showComposer={!(isBoundChat && !activeSession)}
                 showContext={!(isBoundChat && !activeSession)}
                 showScrollToBottom={!(isBoundChat && !activeSession)}
-                messageList={isBoundChat && !activeSession
+                messages={isBoundChat && !activeSession ? [] : windowMessages}
+                showEmptyState={(isBoundChat && !activeSession) || messages.length === 0}
+                renderMessage={(_, currentIndex) => {
+                    const msg = filteredMessages[currentIndex];
+                    const isLatestMessage = currentIndex === messages.length - 1;
+                    return msg.compaction ? <CompactionCard compaction={msg.compaction} /> : <MessageBubble
+                        sessionId={activeSessionId ?? undefined}
+                        referenceRoot={memoryWorkspace}
+                        autoSpeech={!isBoundChat}
+                        msg={msg}
+                        index={currentIndex}
+                        handleMessageContextMenu={handleMessageContextMenu}
+                        onTextSelect={setSelectionMenu}
+                        onHighlightClick={setUnhighlightMenu}
+                        isSelectionMode={isSelectionMode}
+                        isSelected={selectedMessageIndices.includes(currentIndex)}
+                        onToggleSelect={() => handleToggleSelect(currentIndex)}
+                        onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
+                        isStreaming={streamingHere && msg.id === messages[messages.length - 1]?.id}
+                        processingLabel={activeProcessingLabel}
+                        onRetry={readOnly || isBoundChat || !isLatestMessage ? undefined : handleRetryMessage}
+                    />;
+                }}
+                selecting={isSelectionMode}
+                listRef={viewportRef}
+                listEndRef={bottomRef}
+                onListContextMenu={handleGlobalContextMenu}
+                onListScroll={(event) => {
+                    handleScroll(event);
+                    if (event.currentTarget.scrollTop < 80 && activeSessionId && activeSession?.hasOlderMessages) {
+                        void useChatStore.getState().loadOlderMessages(activeSessionId).catch(console.error);
+                    }
+                }}
+                minimapMessages={messages}
+                minimapId={activeSessionId}
+                loadPreview={readProjectPreview}
+                listTop={<AnimatePresence>
+                    {activeAudioDeck && (!isBoundChat || messages.some(message => message.id === activeAudioDeck.messageId)) && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                            transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
+                            // z-40: above the chat header (z-30), so no part of the sound bar can be covered by it
+                            className="relative z-40 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0"
+                        >
+                            <PersistentAudioDeck
+                                messageId={activeAudioDeck.messageId}
+                                text={activeAudioDeck.text}
+                                isStreamingAi={activeAudioDeck.isStreaming}
+                                autoStart
+                                onClose={closeAudioDeck}
+                            />
+                        </motion.div>
+                    )}
+                </AnimatePresence>}
+                emptyState={isBoundChat && !activeSession
                     ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div>
-                    : messages.length === 0 ? undefined : <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
-                            {/* Pinned Top Audio Player Deck - Fixed Flush at the Very Top of Chat */}
-                            <AnimatePresence>
-                                {activeAudioDeck && (!isBoundChat || messages.some(message => message.id === activeAudioDeck.messageId)) && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                                        transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                                        // z-40: above the chat header (z-30), so no part of the sound bar can be covered by it
-                                        className="relative z-40 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0"
-                                    >
-                                        <PersistentAudioDeck
-                                            messageId={activeAudioDeck.messageId}
-                                            text={activeAudioDeck.text}
-                                            isStreamingAi={activeAudioDeck.isStreaming}
-                                            autoStart
-                                            onClose={closeAudioDeck}
-                                        />
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-
-                            {/* Full-width top smoke fade-out mask */}
-                            {/* Short (24px) so it only softens the edge and never covers the first message */}
-                            <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-sticky" />
-
-                            <div
-                                className="flex-1 overflow-y-auto p-lg font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-base @4xl/chat:px-14"
-                                style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
-                                onContextMenu={handleGlobalContextMenu}
-                                ref={viewportRef}
-                                onScroll={(event) => {
-                                    handleScroll(event);
-                                    if (event.currentTarget.scrollTop < 80 && activeSessionId && activeSession?.hasOlderMessages) {
-                                        void useChatStore.getState().loadOlderMessages(activeSessionId).catch(console.error);
-                                    }
-                                }}
-                            >
-                                <div className="flex flex-col space-y-lg w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto pb-xl">
-
-                                    {(() => {
-                                        let absoluteIndex = 0;
-                                        const grouped = (filteredMessages || []).reduce((groups, msg) => {
-                                            const safeDate = msg.date || (msg as any).timestamp || Date.now();
-                                            const dateStr = new Date(safeDate).toDateString();
-                                            if (!groups[dateStr]) groups[dateStr] = [];
-                                            groups[dateStr].push(msg);
-                                            return groups;
-                                        }, {} as Record<string, typeof filteredMessages>);
-
-                                        return Object.entries(grouped).map(([dateStr, groupMsgs]) => (
-                                            <div key={dateStr} className="relative flex flex-col">
-
-                                                <div className="flex flex-col gap-lg">
-                                                    {groupMsgs.map((msg) => {
-                                                        const currentIndex = absoluteIndex++;
-                                                        const isLatestMessage = currentIndex === messages.length - 1;
-                                                        return (
-                                                            <motion.div key={msg.id || currentIndex} {...messageReveal}>
-                                                                {msg.compaction ? <CompactionCard compaction={msg.compaction} /> : <MessageBubble
-                                                                    sessionId={activeSessionId ?? undefined}
-                                                                    referenceRoot={memoryWorkspace}
-                                                                    autoSpeech={!isBoundChat}
-                                                                    msg={msg}
-                                                                    index={currentIndex}
-                                                                    handleMessageContextMenu={handleMessageContextMenu}
-                                                                    onTextSelect={setSelectionMenu}
-                                                                    onHighlightClick={setUnhighlightMenu}
-                                                                    isSelectionMode={isSelectionMode}
-                                                                    isSelected={selectedMessageIndices.includes(currentIndex)}
-                                                                    onToggleSelect={() => handleToggleSelect(currentIndex)}
-                                                                    onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
-                                                                    isStreaming={streamingHere && msg.id === messages[messages.length - 1]?.id}
-                                                                    processingLabel={activeProcessingLabel}
-                                                                    onRetry={readOnly || isBoundChat || !isLatestMessage ? undefined : handleRetryMessage}
-                                                                />}
-                                                            </motion.div>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-                                        ));
-                                    })()}
-                                    <div ref={bottomRef} className="h-6 flex-shrink-0" />
-                                </div>
-                            </div>
-                            <ChatScrollbarMinimap messages={messages} containerRef={viewportRef} sessionId={activeSessionId} loadPreview={readProjectPreview} />
-                        </div>}
-                emptyState={<>
+                    : <>
                         {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
 
                         {/* Background offline watermark when engine is not connected */}

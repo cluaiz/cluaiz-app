@@ -1,5 +1,8 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Search } from '../icon';
+import { useScrollReveal } from '../hooks';
+import { ChatScrollbarMinimap, type ChatMinimapMessage } from './ChatScrollbarMinimap';
 import { ChatContextMeter, type ChatContextMeterProps } from './ChatContextMeter';
 import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelector';
 import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
@@ -41,6 +44,26 @@ export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindow
     messages?: ChatWindowMessage[];
     /** Your own message list in place of the built-in one (it then owns scrolling and the scroll button). */
     messageList?: React.ReactNode;
+    /** Draw each message yourself (the App maps its store message to ChatMessageBubble here); default ChatWindowMessageView. */
+    renderMessage?(message: ChatWindowMessage, index: number): React.ReactNode;
+    /** Over the top of the list, e.g. the audio player of the message being read aloud. */
+    listTop?: React.ReactNode;
+    /** The scrolling list element, for your own scroll logic (with scrollButton). */
+    listRef?: React.Ref<HTMLDivElement>;
+    /** The empty element after the last message, for "scroll to bottom" logic. */
+    listEndRef?: React.Ref<HTMLDivElement>;
+    onListScroll?(event: React.UIEvent<HTMLDivElement>): void;
+    onListContextMenu?(event: React.MouseEvent<HTMLDivElement>): void;
+    /** Selection mode: messages appear without the reveal animation. */
+    selecting?: boolean;
+    /** The minimap rail beside the scrollbar (bookmarks per `minimapId`). */
+    showMinimap?: boolean;
+    minimapId?: string | null;
+    /** The minimap's messages when they differ from `messages` (the App keeps the whole chat there while a search filters the list). */
+    minimapMessages?: ChatMinimapMessage[];
+    loadPreview?(filePath: string, displayName: string): string | null | undefined;
+    /** Show emptyState with the floating composer; default when there are no messages. */
+    showEmptyState?: boolean;
     /** Shown when there are no messages (a greeting); the composer floats under it. */
     emptyState?: React.ReactNode;
     renderMarkdown?: (text: string) => React.ReactNode;
@@ -87,7 +110,8 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
-        messages = [], messageList, emptyState, renderMarkdown, onSpeak, speakingId, showScrollToBottom = true, scrollButton,
+        messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu, selecting = false,
+        showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker };
@@ -98,24 +122,32 @@ export function ChatWindow(props: ChatWindowProps) {
     const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
     const [awayFromBottom, setAwayFromBottom] = React.useState(false);
     const list = React.useRef<HTMLDivElement>(null);
+    const reveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streaming || selecting });
+    const setList = (el: HTMLDivElement | null) => {
+        list.current = el;
+        if (typeof listRef === 'function') listRef(el);
+        else if (listRef) (listRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+    };
 
     const selector = modelPlacement === 'none' ? null : modelSelector ?? (models && <ChatModelSelector {...models} side={modelPlacement === 'header' ? 'bottom' : 'top'}
         isModelOpen={modelOpen} onToggleOpen={() => setModelOpen(o => !o)} onClose={() => setModelOpen(false)}
         onPick={(id, place) => { setModelOpen(false); models.onPick(id, place); }} />);
     const searchActive = searching && (Boolean(words.trim()) || chatSearchFilterCount(filters) > 0);
     const shown = messages.map((m, i) => ({ m, i })).filter(({ m }) => !searchActive || matches(m, words.trim(), filters));
-    const empty = !messageList && messages.length === 0;
+    const empty = showEmptyState ?? (!messageList && messages.length === 0);
 
     const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
-    React.useEffect(() => { if (!awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
+    React.useEffect(() => { if (!scrollButton && !awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
     // Content that grows after a render (code blocks, images, a streaming answer) keeps the list pinned to the bottom
     const column = React.useRef<HTMLDivElement>(null);
     const away = React.useRef(false);
     away.current = awayFromBottom;
+    const ownerScrolls = React.useRef(false);
+    ownerScrolls.current = Boolean(scrollButton);
     React.useEffect(() => {
         const el = column.current;
         if (!el || typeof ResizeObserver === 'undefined') return;
-        const ro = new ResizeObserver(() => { if (!away.current) toBottom(false); });
+        const ro = new ResizeObserver(() => { if (!ownerScrolls.current && !away.current) toBottom(false); });
         ro.observe(el);
         return () => ro.disconnect();
     }, [messageList, messages.length === 0]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,12 +172,24 @@ export function ChatWindow(props: ChatWindowProps) {
             {emptyState}
             {composerNode && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>{composerNode}</div>}
         </div> : <>
-            {messageList ?? <div ref={list} className="flex-1 min-h-0 overflow-y-auto p-lg @4xl/chat:px-14"
-                onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); }}>
-                <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
-                    {shown.map(({ m, i }) => <ChatWindowMessageView key={m.id} message={m} index={i} {...parts}
-                        renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} onPreviewAttachment={rest.onPreviewAttachment} />)}
+            {messageList ?? <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
+                {listTop}
+                {/* Short (24px) top fade: it only softens the edge and never covers the first message */}
+                <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-sticky" />
+                <div ref={setList} className="flex-1 overflow-y-auto p-lg font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-base @4xl/chat:px-14"
+                    style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
+                    onContextMenu={onListContextMenu}
+                    onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); onListScroll?.(e); }}>
+                    <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
+                        {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
+                            {renderMessage ? renderMessage(m, i) : <ChatWindowMessageView message={m} index={i} {...parts}
+                                renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
+                        </motion.div>)}
+                        <div ref={listEndRef} className="h-6 flex-shrink-0" />
+                    </div>
                 </div>
+                {showMinimap && <ChatScrollbarMinimap messages={minimapMessages ?? messages.map(m => ({ id: m.id, sender: m.role, text: m.text, time: m.time }))}
+                    containerRef={list} sessionId={minimapId} loadPreview={loadPreview} />}
             </div>}
             <div className="relative">
                 {/* Full-width fade from the list into the composer */}
