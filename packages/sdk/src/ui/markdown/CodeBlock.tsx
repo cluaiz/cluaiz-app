@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icons as AnimatedIcons } from '../../icons/animated';
 import { FileIcon } from 'react-material-icon-theme';
 import { cn } from '@cluaiz/ui/utils';
+import { Dialog } from '@cluaiz/ui/overlay';
 import hljs from 'highlight.js';
 const { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow } = AnimatedIcons;
 // @ts-ignore
@@ -87,62 +88,43 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
     // 2. Real Code Editor Block (Line Numbers + Dynamic Theme Matching + Full View Expansion)
     return (
         <>
-            {isExpanded && (
-                <div
-                    className="fixed inset-0 bg-black/80 backdrop-blur-md z-dropdown flex items-center justify-center p-lg sm:p-2xl animate-in fade-in duration-normal"
-                    onClick={() => setIsExpanded(false)}
-                >
-                    <div
-                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden font-mono"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between px-lg py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex-shrink-0">
-                            <div className="flex items-center gap-sm">
-                                <FileIcon fileName={`code.${ext}`} fileExtension={ext} languageId={language} size={15} />
-                                <span className="font-mono font-bold tracking-wider text-sm uppercase text-[var(--accent-color)]">
-                                    {displayLang}
-                                </span>
-                                <span className="text-2xs text-[var(--text-muted)] font-mono">
-                                    {lines.length} lines
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={handleCopy}
-                                    className={cn(
-                                        "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
-                                        copied
-                                            ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
-                                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
-                                    )}
-                                    title={copied ? "Copied code!" : "Copy code"}
-                                >
-                                    {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" size={14} /> : <Copy className="w-3.5 h-3.5" size={14} />}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsExpanded(false)}
-                                    className="w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] transition-colors cursor-pointer"
-                                    title="Minimize"
-                                >
-                                    <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" size={14} />
-                                </button>
-                            </div>
+            <Dialog open={isExpanded} onClose={() => setIsExpanded(false)} size="xl" className="font-mono"
+                title={<span className="flex items-center gap-sm">
+                        <FileIcon fileName={`code.${ext}`} fileExtension={ext} languageId={language} size={15} />
+                        <span className="font-mono font-bold tracking-wider text-sm uppercase text-[var(--accent-color)]">
+                            {displayLang}
+                        </span>
+                        <span className="text-2xs text-[var(--text-muted)] font-mono">
+                            {lines.length} lines
+                        </span>
+                    </span>}
+                headerExtra={<div className="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={handleCopy}
+                            className={cn(
+                                "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
+                                copied
+                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
+                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
+                            )}
+                            title={copied ? "Copied code!" : "Copy code"}
+                        >
+                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" size={14} /> : <Copy className="w-3.5 h-3.5" size={14} />}
+                        </button>
+                    </div>}
+                scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+                    <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-sm leading-relaxed bg-[var(--code-bg,var(--bg-primary))]">
+                        <div className="flex flex-col text-right px-md py-md select-none border-r border-[var(--code-fg,var(--text-muted))]/15 text-[var(--code-fg,var(--text-muted))]/45 font-mono text-xs leading-5 shrink-0">
+                            {lines.map((_, i) => (
+                                <span key={i} className="tabular-nums">{i + 1}</span>
+                            ))}
                         </div>
-                        <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-sm leading-relaxed bg-[var(--code-bg,var(--bg-primary))]">
-                            <div className="flex flex-col text-right px-md py-md select-none border-r border-[var(--code-fg,var(--text-muted))]/15 text-[var(--code-fg,var(--text-muted))]/45 font-mono text-xs leading-5 shrink-0">
-                                {lines.map((_, i) => (
-                                    <span key={i} className="tabular-nums">{i + 1}</span>
-                                ))}
-                            </div>
-                            <pre className="p-md font-mono text-sm leading-5 text-[var(--code-fg,var(--text-primary))] select-text m-0 overflow-x-auto flex-1 bg-transparent">
-                                <code dangerouslySetInnerHTML={{ __html: highlightedCode }} className="hljs !bg-transparent !p-0 font-mono" />
-                            </pre>
-                        </div>
+                        <pre className="p-md font-mono text-sm leading-5 text-[var(--code-fg,var(--text-primary))] select-text m-0 overflow-x-auto flex-1 bg-transparent">
+                            <code dangerouslySetInnerHTML={{ __html: highlightedCode }} className="hljs !bg-transparent !p-0 font-mono" />
+                        </pre>
                     </div>
-                </div>
-            )}
+            </Dialog>
 
             <div className="relative my-5 w-full min-w-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden shadow-[var(--shadow-sm)] font-mono">
                 {/* Code Editor Header */}

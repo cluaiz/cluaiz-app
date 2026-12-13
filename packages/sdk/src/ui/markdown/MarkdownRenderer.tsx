@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Icons as AnimatedIcons } from '../../icons/animated';
 import { cn } from '@cluaiz/ui/utils';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
 const { Check, Copy, Maximize2, Minimize2, Table: TableIcon } = AnimatedIcons;
@@ -80,52 +81,33 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
     return (
         <>
-            {isExpanded && (
-                <div 
-                    className="fixed inset-0 bg-black/80 backdrop-blur-md z-dropdown flex items-center justify-center p-lg sm:p-2xl animate-in fade-in duration-normal"
-                    onClick={() => setIsExpanded(false)}
-                >
-                    <div 
-                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between px-lg py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex-shrink-0">
-                            <span className="flex items-center gap-sm text-sm font-bold font-mono text-[var(--text-primary)]">
-                                <TableIcon className="w-4 h-4 text-[var(--accent-color)]" />
-                                <span>Expanded Table View</span>
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    onClick={handleCopyTable}
-                                    className={cn(
-                                        "p-1.5 rounded-md transition-all select-none cursor-pointer border",
-                                        copied
-                                            ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
-                                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
-                                    )}
-                                    title={copied ? "Copied table data!" : "Copy Table Data"}
-                                >
-                                    {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsExpanded(false)}
-                                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] transition-colors cursor-pointer"
-                                    title="Minimize"
-                                >
-                                    <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                                </button>
-                            </div>
-                        </div>
-                        <div className="flex-1 overflow-auto custom-scrollbar p-lg bg-[var(--bg-primary)]">
-                            <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-lg">
-                                {children}
-                            </table>
-                        </div>
+            <Dialog open={isExpanded} onClose={() => setIsExpanded(false)} size="xl"
+                title={<span className="flex items-center gap-sm text-sm font-bold font-mono text-[var(--text-primary)]">
+                        <TableIcon className="w-4 h-4 text-[var(--accent-color)]" />
+                        <span>Expanded Table View</span>
+                    </span>}
+                headerExtra={<div className="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={handleCopyTable}
+                            className={cn(
+                                "p-1.5 rounded-md transition-all select-none cursor-pointer border",
+                                copied
+                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
+                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
+                            )}
+                            title={copied ? "Copied table data!" : "Copy Table Data"}
+                        >
+                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                    </div>}
+                scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+                    <div className="flex-1 overflow-auto custom-scrollbar p-lg bg-[var(--bg-primary)]">
+                        <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-lg">
+                            {children}
+                        </table>
                     </div>
-                </div>
-            )}
+            </Dialog>
 
             <div className="my-xl w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-lg overflow-hidden group shadow-xs">
                 <div className="flex items-center justify-between px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-2xs font-mono text-[var(--text-muted)] flex-shrink-0">
