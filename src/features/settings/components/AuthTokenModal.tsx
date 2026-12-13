@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Key, Shield, Terminal } from '../../../../packages/sdk/src/icons/animated/named';
+import { Key, Shield, Terminal } from '../../../../packages/sdk/src/icons/animated/named';
 import { client } from '../../../api';
 import { permissionApi } from '../../../api/engine/permission/permission.api';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '@cluaiz/ui/feedback';
-import { Button, IconButton } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
+import { Button } from '@cluaiz/ui/button';
+import { PasswordInput } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 
 export function AuthTokenModal() {
@@ -15,7 +15,6 @@ export function AuthTokenModal() {
   const fetchPermission = usePermissionStore((s) => s.fetchPermission);
 
   const [tokenInput, setTokenInput] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   if (!isOpen) return null;
@@ -102,23 +101,14 @@ export function AuthTokenModal() {
             <span>API Token</span>
             <span className="text-xs text-[var(--text-muted)] font-mono">e.g. sk-cluaiz-758cfa11...</span>
           </label>
-          <Input
-            type={showPassword ? 'text' : 'password'}
+          <PasswordInput
             value={tokenInput}
             onChange={(e) => setTokenInput(e.target.value)}
             placeholder="Paste token here..."
             className="font-mono"
             autoFocus
-            rightElement={
-              <IconButton
-                size="sm"
-                iconSize={16}
-                aria-label={showPassword ? 'Hide token' : 'Show token'}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </IconButton>
-            }
+            showLabel="Show token"
+            hideLabel="Hide token"
           />
         </div>
 
