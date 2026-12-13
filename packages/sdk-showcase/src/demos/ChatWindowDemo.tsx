@@ -120,6 +120,14 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             menuItems={[{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
                 { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}
             onClose={() => setMessages([])}
+            canEditMessage={(m, i) => m.role === 'user' && !messages.slice(i + 1).some(n => n.role === 'user')}
+            onMessageAction={(action, _, i) => {
+                if (action === 'delete') setMessages(list => list.filter((_, j) => j !== i));
+                if (action === 'pin' || action === 'star') setMessages(list => list.map((m, j) => j !== i ? m : action === 'pin' ? { ...m, pinned: !m.pinned } : { ...m, starred: !m.starred }));
+            }}
+            onMessageReact={(emoji, _, i) => setMessages(list => list.map((m, j) => j !== i ? m : { ...m, reactions: m.reactions?.includes(emoji) ? [] : [emoji] }))}
+            onChatAction={() => {}} onReplySelection={() => {}}
+            onDeleteMessages={indices => setMessages(list => list.filter((_, j) => !indices.includes(j)))}
             emptyState={incognito ? <PrivateGreeting /> : <h2 className="mb-lg text-2xl font-semibold text-[var(--text-primary)]">What can I help with?</h2>}
             context={{ used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }} />
     </div>;

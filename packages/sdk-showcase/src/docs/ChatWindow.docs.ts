@@ -17,6 +17,7 @@ const THINKING = 'The user asks which parts draw a message. List the header, the
 const FLAGS = [
     'showHeader', 'showSearch', 'showFilters', 'showMenu', 'showClose',
     'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker', 'showAudioDeck',
+    'showMessageMenu', 'showChatMenu', 'showSelectionPopover', 'showSelectionBar',
     'showScrollToBottom', 'showComposer', 'showAttach', 'showApproval', 'showEffort', 'showVoice', 'showSend', 'showContext',
 ] as const;
 
@@ -26,6 +27,7 @@ const fields: ControlField[] = [
     ...FLAGS.map(name => ({ name, kind: 'boolean' as const, default: true })),
     { name: 'searchShortcut', kind: 'boolean', default: true },
     { name: 'showPaneToggle', kind: 'boolean', default: false },
+    { name: 'readOnly', kind: 'boolean', default: false },
     { name: 'isPrivate', kind: 'boolean', default: false },
     { name: 'stagedFile', kind: 'boolean', default: false },
     { name: 'recording', kind: 'boolean', default: false },
@@ -50,6 +52,7 @@ const code = (v: ControlValues) => {
         v.background && v.background !== 'var(--bg-primary)' ? `\n  background="${v.background}"` : '',
         v.searchShortcut === false ? '\n  searchShortcut={false}' : '',
         v.showPaneToggle ? '\n  showPaneToggle paneOpen={paneOpen} paneSide="right" onPaneToggle={togglePane}' : '',
+        v.readOnly ? '\n  readOnly' : '',
         v.isPrivate ? '\n  isPrivate' : '',
     ].join('');
     return `<ChatWindow
@@ -60,6 +63,9 @@ const code = (v: ControlValues) => {
   tools={{ skills, plugins, mcp }} onUpload={pickFile}
   menuItems={[{ id: 'export', label: 'Export', onSelect: exportChat }]}
   onClose={close} onSpeak={readAloud}
+  onMessageAction={(action, message, index) => {}}   // edit, reply, pin, star, delete (copy and select are built in)
+  onMessageReact={react} onChatAction={chatAction} onReplySelection={reply}
+  onDeleteMessages={deleteMessages} canEditMessage={(m, i) => isLastOfYours(m, i)}
   context={{ used: 431, total: 1048576 }}${extra}${off}
 />`;
 };
@@ -79,6 +85,11 @@ const doc: ComponentDoc = {
         { name: 'modelStatus', type: 'ReactNode', description: 'Next to the model in the header, e.g. a loaded-model line or Unload.' },
         { name: 'menuItems', type: 'ChatWindowMenuItem[]', description: 'Rows of the ... menu; Search comes first while showSearch is on.' },
         { name: 'onClose', type: '() => void', description: 'The close button in the header.' },
+        { name: 'showMessageMenu / onMessageAction / onMessageReact / canEditMessage', type: 'boolean / function', default: 'true', description: 'Right-click on a message: reactions row (+ opens the emoji picker), Edit (when canEditMessage says so), Reply, Copy, Pin, Star, Select, Delete. Copy and Select are done by the window; every row also calls onMessageAction.' },
+        { name: 'showChatMenu / onChatAction / chatMenu', type: 'boolean / function / { isArchived, isPrivateChat, allowArchive }', default: 'true', description: 'Right-click on the list outside a message, when onChatAction is given: AI Memory, Conversation Memory, Context Diagnostics, Archive, Close chat.' },
+        { name: 'showSelectionPopover / onReplySelection', type: 'boolean / function', default: 'true', description: 'Selecting text in a message shows Copy and Reply above it.' },
+        { name: 'showSelectionBar / selecting / selectedIndices / onDeleteMessages', type: 'boolean / boolean / number[] / function', default: 'true', description: 'Selection mode: a check box per message and the "N Selected" bar with Copy and Delete in place of the composer. Controlled or own state (onSelectingChange, onSelectedIndicesChange).' },
+        { name: 'readOnly', type: 'boolean', default: 'false', description: 'The message menu keeps only Copy and Select; no reactions, no Reply, no Delete.' },
         { name: 'searchShortcut', type: 'boolean', default: 'true', description: 'Ctrl+F opens and closes Search this chat while showSearch is on (not inside a Monaco editor).' },
         { name: 'showPaneToggle / paneOpen / paneSide / paneLabel / onPaneToggle', type: "boolean / boolean / 'left' | 'right' / string / function", default: "false / false / 'right' / 'project files'", description: 'A side-pane toggle in the header (the App uses it for the project files pane); the icon mirrors for the right side.' },
         { name: 'tools / onUpload / attachMenu', type: 'object / function / ReactNode', description: 'Skills, plugins and connectors of the + menu, the upload row, or your own menu.' },
