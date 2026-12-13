@@ -36,6 +36,8 @@ export interface ChatWindowDemoProps {
     compactionRow: boolean;
     /** A saved highlight and a file chip in the user message. */
     userHighlight: boolean;
+    /** The Engine offline line with Retry in the composer. */
+    engineOffline: boolean;
     /** Start the fake voice recording (no microphone). */
     recording: boolean;
     searchShortcut: boolean;
@@ -47,7 +49,7 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, recording, searchShortcut, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, engineOffline, recording, searchShortcut, ...flags } = props;
     const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
         { id: 'u1', role: 'user', text: userHighlight ? 'What does the chat use to draw a message? See @[src/chat/Message.tsx:L3-L9]' : 'What does the chat use to draw a message?',
@@ -129,6 +131,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             menuItems={[{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
                 { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}
             onClose={() => setMessages([])}
+            offline={engineOffline ? { onRetry: () => {} } : null}
             canEditMessage={(m, i) => m.role === 'user' && !messages.slice(i + 1).some(n => n.role === 'user')}
             onMessageAction={(action, _, i) => {
                 if (action === 'delete') setMessages(list => list.filter((_, j) => j !== i));
