@@ -70,7 +70,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
             <Button variant="bare"
                 type="button"
                 onClick={onToggle}
-                className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-lg transition-colors text-xs @lg/chat:text-sm font-medium border border-transparent cursor-pointer select-none ${
+                className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-[var(--radius-md)] transition-colors text-xs @lg/chat:text-sm font-medium border border-transparent cursor-pointer select-none ${
                     isOpen
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
                         : 'hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -85,7 +85,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
 
             {isOpen && (
                 <div
-                    className="absolute bottom-full left-0 mb-sm w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-md z-dropdown flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-fast"
+                    className="absolute bottom-full left-0 mb-sm w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-md z-dropdown flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-fast"
                     role="dialog"
                     aria-label="Reasoning Effort Control"
                 >

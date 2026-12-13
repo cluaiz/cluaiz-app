@@ -126,7 +126,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenCategory(prev => (prev === category ? null : category!))}
-                className="w-full flex items-center gap-sm px-sm py-1.5 rounded-lg hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                className="w-full flex items-center gap-sm px-sm py-1.5 rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
             >
                 {content}
             </Button>
@@ -145,7 +145,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                         <span className="flex-1 min-w-0 truncate font-medium text-[var(--text-primary)]">{item.name || item.id}</span>
                         {item.execution_latency_ms ? <span className="text-2xs text-[var(--text-muted)] tabular-nums">{formatDuration(item.execution_latency_ms)}</span> : null}
                         {item.tokens ? <span className="text-2xs text-[var(--text-muted)] tabular-nums">{formatTokensK(item.tokens)} tok</span> : null}
-                        <span className="text-px-9.5 font-semibold px-1.5 py-px rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                        <span className="text-px-9.5 font-semibold px-1.5 py-px rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                             {item.status === 'running' ? 'Running' : item.status === 'failed' ? 'Failed' : 'Used'}
                         </span>
                     </div>
@@ -159,7 +159,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
             {isPinned && <div className="fixed inset-0 z-[80]" onClick={onClose} />}
 
             <div
-                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] p-md custom-scrollbar text-xs text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
+                className="absolute bottom-full right-0 mb-1.5 w-[330px] max-w-[calc(100vw-1rem)] max-h-[min(520px,70vh)] overflow-y-auto z-[90] rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] p-md custom-scrollbar text-xs text-[var(--text-primary)] select-none font-[family-name:var(--font-family)]"
                 role="dialog"
                 aria-label="Context window"
             >
@@ -167,7 +167,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                 <div className="flex items-center gap-sm mb-sm">
                     <span className="text-sm font-bold">Context</span>
                     {model && (
-                        <span className="ml-auto flex min-w-0 items-center gap-1.5 rounded-md bg-[var(--bg-tertiary)] px-1.5 py-0.5 text-2xs text-[var(--text-secondary)]">
+                        <span className="ml-auto flex min-w-0 items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 text-2xs text-[var(--text-secondary)]">
                             {model.cloud ? <Cloud size={11} className="shrink-0" /> : <Cpu size={11} className="shrink-0" />}
                             <span className="font-semibold shrink-0">{model.cloud ? 'Cloud' : 'Local'}</span>
                             <span className="truncate max-w-[150px] text-[var(--text-muted)]">{model.label}</span>
@@ -220,7 +220,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                             type="button"
                             onClick={() => { onClose(); onCompact(); }}
                             title="Replace the chat so far with a short summary; the messages stay visible"
-                            className="shrink-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-xs text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                            className="shrink-0 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-xs text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                         >
                             Compact now
                         </Button>
@@ -231,7 +231,7 @@ export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
                     <Button variant="bare"
                         type="button"
                         onClick={() => { onClose(); onInspectContext(); }}
-                        className="mt-sm w-full flex items-center justify-center gap-xs rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-1.5 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+                        className="mt-sm w-full flex items-center justify-center gap-xs rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-1.5 text-px-10.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
                     >
                         Inspect reports, preview and jobs
                         <ChevronRight size={12} className="text-[var(--text-muted)]" />

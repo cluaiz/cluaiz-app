@@ -20,7 +20,7 @@ function SiteLogo({ source, size }: { source: ToolSource; size: number }) {
         <span className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
             {!loaded && (
                 <span
-                    className="flex h-full w-full items-center justify-center rounded-md bg-[var(--bg-tertiary)] font-bold text-[var(--text-secondary)]"
+                    className="flex h-full w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] font-bold text-[var(--text-secondary)]"
                     style={{ fontSize: size * 0.5 }}
                     aria-hidden
                 >
@@ -39,7 +39,7 @@ function SiteLogo({ source, size }: { source: ToolSource; size: number }) {
                     ref={image => { if (image?.complete && image.naturalWidth > 1 && !loaded) setLoaded(true); }}
                     onLoad={event => (event.currentTarget.naturalWidth > 1 ? setLoaded(true) : setFailed(count => count + 1))}
                     onError={() => setFailed(count => count + 1)}
-                    className={`absolute inset-0 rounded-md object-contain ${loaded ? '' : 'opacity-0'}`}
+                    className={`absolute inset-0 rounded-[var(--radius-md)] object-contain ${loaded ? '' : 'opacity-0'}`}
                     style={{ width: size, height: size }}
                 />
             )}
@@ -58,12 +58,12 @@ function SourceVisual({ source }: { source: ToolSource }) {
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 onError={() => setBannerFailed(true)}
-                className="h-14 w-20 shrink-0 rounded-lg object-cover bg-[var(--bg-tertiary)]"
+                className="h-14 w-20 shrink-0 rounded-[var(--radius-lg)] object-cover bg-[var(--bg-tertiary)]"
             />
         );
     }
     return (
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)]">
             <SiteLogo source={source} size={26} />
         </span>
     );
@@ -95,7 +95,7 @@ export function SourcesList({ sources }: { sources: ToolSource[] }) {
                         rel="noopener noreferrer"
                         title={source.url}
                         // One fixed height (owner, 2026-11-29): title one line, snippet two lines, never taller
-                        className="group flex h-[84px] min-w-0 items-center gap-md overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer no-underline"
+                        className="group flex h-[84px] min-w-0 items-center gap-md overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 transition-colors hover:bg-[var(--bg-tertiary)] cursor-pointer no-underline"
                     >
                         <SourceVisual source={source} />
                         <span className="min-w-0 flex-1">

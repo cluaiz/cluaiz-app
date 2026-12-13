@@ -33,7 +33,7 @@ export const CompactionCard: React.FC<CompactionCardProps> = ({ compaction }) =>
                 <p className="mt-xs text-2xs text-[var(--text-muted)]">{error}. The full conversation is still sent.</p>
             )}
             {open && status === 'done' && (
-                <div className="mt-sm w-full max-w-2xl rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
+                <div className="mt-sm w-full max-w-2xl rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
                     <p className="mb-xs text-2xs uppercase tracking-wide text-[var(--text-muted)]">
                         The model continues from this summary; the messages above stay visible but are no longer sent
                     </p>

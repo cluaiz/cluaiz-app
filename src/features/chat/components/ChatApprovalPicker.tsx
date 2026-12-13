@@ -29,16 +29,16 @@ export function ChatApprovalPicker() {
 
     return <div ref={box}>
         <Button variant="bare" type="button" onClick={() => setOpen(value => !value)} title={`Approvals for this chat: ${current.help}`}
-            className={`flex items-center gap-xs px-sm py-1.5 rounded-lg text-xs @lg/chat:text-sm font-medium transition-colors cursor-pointer ${open ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
+            className={`flex items-center gap-xs px-sm py-1.5 rounded-[var(--radius-md)] text-xs @lg/chat:text-sm font-medium transition-colors cursor-pointer ${open ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
             <Icon className="w-3.5 h-3.5 shrink-0" /> <span className="hidden @sm/chat:inline truncate">{current.label}</span>
         </Button>
-        {open && <div className="absolute bottom-full left-0 mb-sm w-64 max-w-full z-dropdown rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1.5 shadow-[var(--shadow-overlay)]">
+        {open && <div className="absolute bottom-full left-0 mb-sm w-64 max-w-full z-dropdown rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1.5 shadow-[var(--shadow-overlay)]">
             <div className="px-sm py-xs text-2xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Approvals for this chat</div>
             {MODES.map(mode => {
                 const ModeIcon = mode.icon, chosen = mode.id === current.id;
                 return <Button variant="bare" key={mode.id || 'settings'} type="button"
                     onClick={() => { update(chatId, { approvalMode: mode.id || undefined }); setOpen(false); }}
-                    className={`w-full flex items-start gap-2.5 rounded-md px-sm py-1.5 text-left cursor-pointer transition-colors ${chosen ? 'bg-[var(--bg-tertiary)]' : 'hover:bg-[var(--bg-tertiary)]'}`}>
+                    className={`w-full flex items-start gap-2.5 rounded-[var(--radius-md)] px-sm py-1.5 text-left cursor-pointer transition-colors ${chosen ? 'bg-[var(--bg-tertiary)]' : 'hover:bg-[var(--bg-tertiary)]'}`}>
                     <ModeIcon className="w-4 h-4 mt-0.5 shrink-0 text-[var(--text-muted)]" />
                     <span className="flex-1">
                         <span className="block text-sm font-semibold text-[var(--text-primary)]">{mode.label}</span>

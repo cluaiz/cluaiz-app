@@ -122,7 +122,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
             {isOpen && (
                 <div className="border-l-2 border-[var(--border-color)] pl-3.5 my-sm flex flex-col gap-sm font-mono select-text" style={{ fontSize: 'inherit' }}>
                     {terminal && (
-                        <section aria-label="Terminal output" dir="ltr" className="overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]">
+                        <section aria-label="Terminal output" dir="ltr" className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)]">
                             <header className="flex items-center justify-between gap-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm">
                                 <span className="inline-flex items-center gap-sm"><Terminal className="h-4 w-4" /> Terminal</span>
                                 <span className={terminal.exitCode === 0 ? 'text-[var(--text-muted)]' : 'text-[var(--status-error)]'}>Exit {terminal.exitCode}</span>

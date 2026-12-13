@@ -63,7 +63,7 @@ const renderCardBody = (item: {
                 <img
                     src={item.previewUrl}
                     alt={item.name}
-                    className="w-full h-full object-cover rounded-xl"
+                    className="w-full h-full object-cover rounded-[var(--radius-lg)]"
                     onError={(e) => {
                         (e.currentTarget as HTMLElement).style.display = 'none';
                     }}
@@ -285,16 +285,16 @@ export const AttachmentCard: React.FC<{
 
                 useLayoutStore.getState().setPreviewModalAsset(assetToPreview);
             }}
-            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-xl border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-[var(--shadow-sm)] ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
+            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-[var(--radius-md)] border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-[var(--shadow-sm)] ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
         >
             {/* Inner Card Content */}
-            <div className="w-full h-full rounded-xl overflow-hidden relative">
+            <div className="w-full h-full rounded-[var(--radius-lg)] overflow-hidden relative">
                 {renderCardBody(item as StagedAttachment)}
             </div>
 
             {/* Floating Rich Tooltip on Hover */}
             <div className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-fast transform scale-95 group-hover:scale-100 z-dropdown flex flex-col items-center">
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] rounded-lg px-md py-sm text-center min-w-max max-w-[240px]">
+                <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] rounded-[var(--radius-lg)] px-md py-sm text-center min-w-max max-w-[240px]">
                     <div className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[220px]" title={item.name}>
                         {item.name}
                     </div>

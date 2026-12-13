@@ -22,11 +22,11 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
     onClear,
     onDeleteIndices,
 }) => (
-    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-md mx-sm mb-sm rounded-xl flex items-center justify-between shadow-[var(--shadow-lg)]">
+    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-md mx-sm mb-sm rounded-[var(--radius-lg)] flex items-center justify-between shadow-[var(--shadow-lg)]">
         <div className="flex items-center gap-md">
             <Button variant="bare"
                 onClick={onClear}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1.5 rounded-md hover:bg-[var(--state-hover)]"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--state-hover)]"
             >
                 <X size={20} />
             </Button>
@@ -41,7 +41,7 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
                     onClear();
                 }}
                 disabled={selectedIndices.length === 0}
-                className="flex items-center gap-1.5 px-md py-1.5 rounded-lg text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors font-medium text-base disabled:opacity-disabled"
+                className="flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors font-medium text-base disabled:opacity-disabled"
             >
                 <Copy size={16} /> Copy
             </Button>
@@ -53,7 +53,7 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
                         onClear();
                     }}
                     disabled={selectedIndices.length === 0}
-                    className="flex items-center gap-1.5 px-md py-1.5 rounded-lg text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors font-medium text-base disabled:opacity-disabled"
+                    className="flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-lg)] text-[var(--status-error)] hover:bg-[var(--status-error)]/10 transition-colors font-medium text-base disabled:opacity-disabled"
                 >
                     <Trash2 size={16} /> Delete
                 </Button>
@@ -77,7 +77,7 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
     onClose,
 }) => (
     <div
-        className="fixed z-overlay flex items-center gap-0.5 p-xs rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
+        className="fixed z-overlay flex items-center gap-0.5 p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
         style={{ left: selectionMenu.x, top: selectionMenu.y - 10, borderStyle: 'var(--border-style)' }}
         onMouseDown={(e) => e.stopPropagation()}
     >
@@ -88,7 +88,7 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
             <Button variant="bare"
                 key={label}
                 type="button"
-                className="group flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                className="group flex items-center gap-1.5 h-8 px-2.5 rounded-[var(--radius-md)] text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                 onMouseDown={(e) => {
                     e.preventDefault();
                     run();

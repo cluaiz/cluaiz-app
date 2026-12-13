@@ -79,7 +79,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
         installed ? (
             <Button variant="bare"
                 onClick={() => onToggleSkill(label)}
-                className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
             >
                 <div className="flex items-center gap-2.5 truncate">
                     {icon}
@@ -91,7 +91,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
             <Button variant="bare"
                 disabled
                 title="Plugin not installed in engine"
-                className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] opacity-40 cursor-not-allowed text-left rounded-md select-none"
+                className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium text-[var(--text-muted)] opacity-40 cursor-not-allowed text-left rounded-[var(--radius-md)] select-none"
             >
                 <div className="flex items-center gap-2.5 truncate">
                     {mutedIcon}
@@ -104,7 +104,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
     return (
         <div
             ref={attachMenuRef}
-            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
+            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
             onMouseLeave={closeAllSubmenus}
         >
             <Button variant="bare"
@@ -113,7 +113,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                     onClose();
                 }}
                 onMouseEnter={closeAllSubmenusImmediate}
-                className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
             >
                 <div className="flex items-center gap-2.5">
                     <MenuIcon.Upload />
@@ -145,20 +145,20 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
 
             {/* Skills Submenu */}
             <div className={`relative ${activeSubmenu === 'skills' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('skills')}>
-                <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer">
+                <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer">
                     <div className="flex items-center gap-2.5"><MenuIcon.Skills />Skills</div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 </Button>
                 {activeSubmenu === 'skills' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {backendTools.skills.length === 0 ? (
                                 <div className="p-2.5 text-xs text-[var(--text-muted)] text-center italic">No skills installed</div>
                             ) : backendTools.skills.map(sk => (
                                 <Button variant="bare"
                                     key={sk.id}
                                     onClick={() => onToggleSkill(sk.name)}
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
                                         {toolLogo(sk.id, sk.icon_svg, <Layers className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
@@ -170,7 +170,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                             <div className="h-px bg-[var(--border-color)] my-xs mx-xs" />
                             <Button variant="bare"
                                 onClick={() => { onClose(); openToolkitSection('skills'); }}
-                                className="w-full flex items-center justify-between px-sm py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors rounded-md text-left cursor-pointer"
+                                className="w-full flex items-center justify-between px-sm py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors rounded-[var(--radius-md)] text-left cursor-pointer"
                             >
                                 <div className="flex items-center gap-sm"><Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" /><span>Browse Skills</span></div>
                                 <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
@@ -182,13 +182,13 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
 
             {/* Plugins Submenu */}
             <div className={`relative ${activeSubmenu === 'plugins' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('plugins')}>
-                <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer">
+                <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer">
                     <div className="flex items-center gap-2.5"><MenuIcon.Plugins />Plugins</div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 </Button>
                 {activeSubmenu === 'plugins' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {renderBuiltinPluginRow('Web Search', isWebSearchInstalled,
                                 <Globe className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />,
                                 <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />)}
@@ -199,7 +199,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                 <Button variant="bare"
                                     key={pl.id}
                                     onClick={() => onToggleSkill(pl.name)}
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
                                         {toolLogo(pl.id, pl.icon_svg, <Box className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
@@ -211,7 +211,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                             <div className="h-px bg-[var(--border-color)] my-xs mx-xs" />
                             <Button variant="bare"
                                 onClick={() => { onClose(); openToolkitSection('plugins'); }}
-                                className="w-full flex items-center justify-between px-sm py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors rounded-md text-left cursor-pointer"
+                                className="w-full flex items-center justify-between px-sm py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors rounded-[var(--radius-md)] text-left cursor-pointer"
                             >
                                 <div className="flex items-center gap-sm"><Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" /><span>Browse Plugins</span></div>
                                 <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
@@ -223,20 +223,20 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
 
             {/* Connectors (MCP) Submenu */}
             <div className={`relative ${activeSubmenu === 'mcp' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('mcp')}>
-                <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer">
+                <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer">
                     <div className="flex items-center gap-2.5"><MenuIcon.Connectors />Connectors</div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                 </Button>
                 {activeSubmenu === 'mcp' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
                             {backendTools.mcp.length === 0 ? (
                                 <div className="p-2.5 text-xs text-[var(--text-muted)] text-center italic">No connectors (MCP servers) installed</div>
                             ) : backendTools.mcp.map(mc => (
                                 <Button variant="bare"
                                     key={mc.id}
                                     onClick={() => onToggleSkill(mc.name)}
-                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                                    className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
                                         {toolLogo(mc.id, mc.icon_svg, <Server className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
@@ -248,7 +248,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                             <div className="h-px bg-[var(--border-color)] my-xs mx-xs" />
                             <Button variant="bare"
                                 onClick={() => { onClose(); openToolkitSection('mcp'); }}
-                                className="w-full flex items-center justify-between px-sm py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors rounded-md text-left cursor-pointer"
+                                className="w-full flex items-center justify-between px-sm py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:bg-[var(--state-hover)] transition-colors rounded-[var(--radius-md)] text-left cursor-pointer"
                             >
                                 <div className="flex items-center gap-sm"><Plus className="w-3.5 h-3.5 text-[var(--accent-color)]" /><span>Browse Connectors</span></div>
                                 <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />
@@ -263,7 +263,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 <Button variant="bare"
                     type="button"
                     title="Saved as the default for all chats (same as Settings > Inference > Think Mode)"
-                    className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                    className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                 >
                     <div className="flex items-center gap-2.5"><MenuIcon.Thinking /><span>Thinking Mode</span></div>
                     <div className="flex items-center gap-1.5">
@@ -273,7 +273,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'think_mode' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] p-1.5 flex flex-col gap-0.5">
+                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-1.5 flex flex-col gap-0.5">
                             <div className="px-sm pt-xs pb-1.5 text-2xs leading-4 text-[var(--text-muted)]">Default for all chats</div>
                             <div className="flex flex-col gap-0.5">
                                 {([
@@ -285,7 +285,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                         key={item.id}
                                         type="button"
                                         onClick={() => onChangeThinkMode(item.id)}
-                                        className={`group w-full flex items-center justify-between px-sm py-1.5 rounded-md text-sm font-medium transition-all cursor-pointer ${thinkMode === item.id
+                                        className={`group w-full flex items-center justify-between px-sm py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all cursor-pointer ${thinkMode === item.id
                                             ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)] font-semibold shadow-[var(--shadow-sm)]'
                                             : 'text-[var(--text-primary)] hover:bg-[var(--state-hover)] hover:text-[var(--accent-color)]'
                                         }`}
@@ -311,7 +311,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
             <Button variant="bare"
                 type="button"
                 onClick={() => { onClose(); useChatControlsStore.getState().setPanelOpen(true); }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-md cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
             >
                 <MenuIcon.Settings />
                 <span>Chat settings</span>
