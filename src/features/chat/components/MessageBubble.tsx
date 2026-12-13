@@ -1,6 +1,6 @@
 import React from 'react';
 import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
-import { CollapsibleUserMessage, MessageTelemetry, WaitingIndicator } from '@cluaiz/ui/chat';
+import { CollapsibleUserMessage, MessageTelemetry, UserMessageBubble, WaitingIndicator } from '@cluaiz/ui/chat';
 import { FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '@cluaiz/ui/icon';
 
 import { LottieEmoji } from '@cluaiz/ui/emoji';
@@ -172,6 +172,18 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         });
     }, [referenceRoot]);
 
+    /** Reaction emojis: Lottie when the emoji has an animation, else the plain character. */
+    const renderReactions = () => msg.reactions && msg.reactions.length > 0 ? msg.reactions.map((r, ri) => {
+        const meta = EmojiMeta[getEmojiCodepoint(r)];
+        return (
+            <span key={ri} className="flex items-center justify-center w-4.5 h-4.5 cursor-pointer transition-transform hover:scale-125 active:scale-95" title={r}>
+                {meta?.path
+                    ? <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
+                    : <span className="text-sm leading-none">{r}</span>}
+            </span>
+        );
+    }) : null;
+
     const renderUserMessageContent = (text: string, highlights?: string[]) => {
         if (!text) return null;
 
@@ -306,93 +318,21 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
 
                     {/* User Text Message Bubble (or compact bubble if text exists) */}
                     {msg.text ? (
-                        <div
-                            onContextMenu={(e) => {
-                                if (!isSelectionMode) {
-                                    handleMessageContextMenu(e, index);
-                                }
-                            }}
-                            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-md shadow-xs border border-[var(--border-color)] relative transition-all duration-slow self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn:shadow-[0_0_12px_color-mix(in_srgb,var(--accent-color)_35%,transparent)] ${isSelectionMode ? 'cursor-pointer hover:scale-[1.01]' : ''
-                                }`}
-                            style={{
-                                backgroundColor: 'var(--bg-secondary)',
-                                color: 'var(--text-primary)',
-                            }}
+                        <UserMessageBubble
+                            onContextMenu={(e) => { if (!isSelectionMode) handleMessageContextMenu(e, index); }}
+                            selectable={isSelectionMode}
+                            starred={msg.isStarred}
+                            replyTo={msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Assistant'), text: msg.replyTo.text } : undefined}
+                            time={formatDisplayTime(msg.time)}
+                            reactions={renderReactions()}
                         >
-                            {/* Subtle Protruding Top-Right Speech Bubble Tail (Flush with top border) */}
-                            <svg
-                                className="absolute pointer-events-none z-sticky"
-                                style={{ right: '-4px', top: '-1px' }}
-                                width="7"
-                                height="10"
-                                viewBox="0 0 7 10"
-                                fill="none"
-                            >
-                                <path
-                                    d="M0 0.5H5.5C6.2 0.5 6.7 1.0 6.6 1.8C6.3 3.5 3.5 6.5 3.5 8.5L0 8.5Z"
-                                    fill="var(--bg-secondary)"
-                                />
-                                {/* The tail's outline is part of the bubble's border, so it takes the accent too when
-                                    the message is highlighted (else the top-right corner stayed grey) */}
-                                <path
-                                    d="M0 0.5H5.5C6.2 0.5 6.7 1.0 6.6 1.8C6.3 3.5 3.5 6.5 3.5 8.5"
-                                    className="stroke-[var(--border-color)] transition-[stroke] duration-slow group-[.chat-turn-focused]/turn:stroke-[var(--accent-color)]"
-                                    strokeWidth="1"
-                                />
-                            </svg>
-                            {msg.isStarred && (
-                                <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky shadow-[var(--shadow-sm)] backdrop-blur-sm">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
-                                </div>
-                            )}
-
-                            {/* Reply to Context Quote Banner */}
-                            {msg.replyTo?.text && (
-                                <div className="mb-sm px-2.5 py-1.5 rounded-lg bg-[var(--bg-tertiary)] border-l-2 border-[var(--border-color)] text-sm text-[var(--text-secondary)] text-left select-none">
-                                    <div className="font-semibold text-2xs opacity-75 uppercase tracking-wider mb-0.5">
-                                        Replying to {msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Assistant')}
-                                    </div>
-                                    <div className="line-clamp-2 italic text-xs leading-snug">{msg.replyTo.text}</div>
-                                </div>
-                            )}
-
                             <CollapsibleUserMessage
                                 text={msg.text}
                                 highlights={msg.highlights}
                                 renderContent={renderUserMessageContent}
                                 onMouseUp={handleMouseUp}
                             />
-
-                            <div
-                                className="flex items-center justify-end gap-xs mt-xs font-[family-name:var(--font-family)] select-none text-[var(--text-muted)] ml-auto"
-                                style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14px) * 0.78)', fontFamily: 'var(--font-family)' }}
-                            >
-                                <span>{formatDisplayTime(msg.time)}</span>
-                            </div>
-
-                            {/* Reactions for user - clean and borderless */}
-                            {msg.reactions && msg.reactions.length > 0 && (
-                                <div className="absolute -bottom-3 right-2 flex items-center gap-xs z-sticky">
-                                    {msg.reactions.map((r, ri) => {
-                                        const codepoint = getEmojiCodepoint(r);
-                                        const meta = EmojiMeta[codepoint];
-                                        return (
-                                            <span
-                                                key={ri}
-                                                className="flex items-center justify-center w-4.5 h-4.5 cursor-pointer transition-transform hover:scale-125 active:scale-95"
-                                                title={r}
-                                            >
-                                                {meta?.path ? (
-                                                    <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
-                                                ) : (
-                                                    <span className="text-sm leading-none">{r}</span>
-                                                )}
-                                            </span>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
+                        </UserMessageBubble>
                     ) : (
                         /* Only attachments sent without text: show clean timestamp pill below slider */
                         <div
@@ -560,25 +500,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                             )}
                             {/* Reactions for AI - placed directly side-by-side with tokens, clean and borderless */}
                             {msg.reactions && msg.reactions.length > 0 && (
-                                <div className="flex items-center gap-xs ml-1.5">
-                                    {msg.reactions.map((r, ri) => {
-                                        const codepoint = getEmojiCodepoint(r);
-                                        const meta = EmojiMeta[codepoint];
-                                        return (
-                                            <span
-                                                key={ri}
-                                                className="flex items-center justify-center w-4.5 h-4.5 cursor-pointer transition-transform hover:scale-125 active:scale-95"
-                                                title={r}
-                                            >
-                                                {meta?.path ? (
-                                                    <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
-                                                ) : (
-                                                    <span className="text-sm leading-none">{r}</span>
-                                                )}
-                                            </span>
-                                        );
-                                    })}
-                                </div>
+                                <div className="flex items-center gap-xs ml-1.5">{renderReactions()}</div>
                             )}
                         </div>
 
