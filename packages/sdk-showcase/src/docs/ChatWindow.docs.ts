@@ -48,9 +48,7 @@ const code = (v: ControlValues) => {
         v.background && v.background !== 'var(--bg-primary)' ? `\n  background="${v.background}"` : '',
         v.isPrivate ? '\n  isPrivate' : '',
     ].join('');
-    return `import { ChatWindow } from '@cluaiz/ui/chat';
-
-<ChatWindow
+    return `<ChatWindow
   messages={messages}            // { id, role, text, attachments, thinking, toolCalls, sources, telemetry, ... }
   streaming={streaming}
   onSend={send} onStop={stop}
