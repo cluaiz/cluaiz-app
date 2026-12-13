@@ -1,4 +1,4 @@
-export { formatDuration } from '@cluaiz/ui/chat';
+export { formatDuration, formatTokensK } from '@cluaiz/ui/chat';
 import { formatDuration } from '@cluaiz/ui/chat';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
@@ -16,19 +16,6 @@ export interface LivePerformanceStats {
     isStreaming: boolean;
 }
 
-export function formatTokensK(n?: number): string {
-    if (!n && n !== 0) return '0';
-    if (n >= 1048576) {
-        const m = n / 1048576;
-        return m % 1 === 0 ? `${m}M` : `${m.toFixed(1)}M`;
-    }
-    if (n >= 1024) {
-        const k = n / 1024;
-        // One decimal, never rounded up: 15872 tokens is 15.5k, not 16k
-        return k % 1 === 0 ? `${k}k` : `${(Math.floor(k * 10) / 10).toFixed(1)}k`;
-    }
-    return n.toString();
-}
 
 
 export function useChatTelemetry() {

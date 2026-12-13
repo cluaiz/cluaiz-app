@@ -1,8 +1,57 @@
 import React, { useState } from 'react';
-import { ChevronRight, Cloud, Cpu } from '@cluaiz/ui/icon';
-import { AUTO_COMPACT_PERCENT } from '../utils/compactChat';
-import { ContextBreakdown, formatTokensK, formatDuration, ComponentTelemetryItem } from '../hooks/useChatTelemetry';
-import { Button } from '@cluaiz/ui/button';
+import { ChevronRight, Cloud, Cpu } from '../icon';
+import { formatTokensK, formatDuration } from './formatters';
+import { Button } from '../button';
+
+/** One skill, plugin or MCP tool in the context panel (the Engine's context breakdown item). */
+export interface ComponentTelemetryItem {
+    id: string;
+    name: string;
+    status: string;
+    category?: string;
+    tokens?: number;
+    icon_svg?: string;
+    security_mode?: string;
+    memory_cap_mb?: number;
+    execution_latency_ms?: number;
+    logs?: string[];
+}
+
+export interface CategoryTelemetryGroup {
+    name?: string;
+    count?: number;
+    active_count?: number;
+    tokens?: number;
+    total_tokens?: number;
+    percent?: number;
+    items: ComponentTelemetryItem[];
+}
+
+/** What fills the model's context, as the Engine reports it. */
+export interface ContextBreakdown {
+    total_context_limit: number;
+    model_native_context: number;
+    total_active_tokens: number;
+    active_percentage: number;
+    messages_tokens: number;
+    messages_percentage: number;
+    system_prompt_tokens: number;
+    system_prompt_percentage: number;
+    skills_tokens: number;
+    skills_percentage: number;
+    plugins_tokens: number;
+    plugins_percentage: number;
+    mcp_tools_tokens: number;
+    mcp_tools_percentage: number;
+    free_space_tokens: number;
+    free_space_percentage: number;
+    active_tools?: string[];
+    active_tools_count?: number;
+    active_tools_tokens?: number;
+    skills?: CategoryTelemetryGroup;
+    plugins?: CategoryTelemetryGroup;
+    mcp_tools?: CategoryTelemetryGroup;
+}
 
 /** The model the chat runs on, as the popover explains its context size */
 export interface ContextModelInfo {
@@ -22,7 +71,9 @@ export interface CompactState {
     autoEligible: boolean;
 }
 
-interface ContextWindowPopoverProps {
+export interface ContextWindowPopoverProps {
+    /** The chat is compacted on its own at this share of the context (the App uses 80). */
+    autoCompactPercent?: number;
     isOpen: boolean;
     onClose: () => void;
     breakdown: ContextBreakdown | null;
@@ -55,6 +106,7 @@ const isItemActive = (i: ComponentTelemetryItem) =>
  * panel says so, instead of counting against an assumed size.
  */
 export const ContextWindowPopover: React.FC<ContextWindowPopoverProps> = ({
+    autoCompactPercent: AUTO_COMPACT_PERCENT = 80,
     isOpen,
     onClose,
     breakdown,

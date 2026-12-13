@@ -37,3 +37,17 @@ export function formatDuration(ms?: number): string {
     const m = Math.floor((rounded % 3600000) / 60000);
     return m > 0 ? `${h}h ${m}m` : `${h}h`;
 }
+
+/** Tokens in k or M with one decimal, never rounded up (15872 tokens is 15.5k, not 16k). */
+export function formatTokensK(n?: number): string {
+    if (!n && n !== 0) return '0';
+    if (n >= 1048576) {
+        const m = n / 1048576;
+        return m % 1 === 0 ? `${m}M` : `${m.toFixed(1)}M`;
+    }
+    if (n >= 1024) {
+        const k = n / 1024;
+        return k % 1 === 0 ? `${k}k` : `${(Math.floor(k * 10) / 10).toFixed(1)}k`;
+    }
+    return n.toString();
+}
