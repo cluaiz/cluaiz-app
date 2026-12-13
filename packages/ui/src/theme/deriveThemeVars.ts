@@ -48,7 +48,9 @@ export function deriveRadii(radiusBase: string | undefined): Record<string, stri
         '--radius-none': '0px',
         '--radius-sm': `${Math.max(2, Math.round(base * 0.5))}px`,
         '--radius-md': `${base}px`,
-        '--radius-lg': `${Math.round(base * 1.5)}px`,
+        // One radius for controls and surfaces (owner, 2026-12-13): a dropdown panel, a card and a dialog
+        // use the same radius as the trigger or button that sits next to them.
+        '--radius-lg': `${base}px`,
         '--radius-xl': `${base * 2}px`,
         '--radius-full': '9999px',
     };

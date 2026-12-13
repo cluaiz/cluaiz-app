@@ -10,7 +10,7 @@
   --radius-none: 0px;     /* square corners */
   --radius-sm: 4px;       /* badges, tags, chips, tooltips */
   --radius-md: 10px;      /* controls: buttons, inputs, select triggers, tabs, Customize tiles: one control radius */
-  --radius-lg: 14px;      /* cards, panels, menus, dialogs: --radius-md + --space-1, so a control inset by --space-1 nests evenly */
+  --radius-lg: var(--radius-md); /* cards, panels, menus, dialogs: the same radius as controls, so a trigger and its panel match */
   --radius-xl: 16px;      /* not for new work */
   --radius-full: 9999px;  /* toggles, pills, avatars, dots */
 }
@@ -318,6 +318,7 @@
   }
   .ui-dd-trigger:hover:not(:disabled) { border-color: var(--border-strong); }
   .ui-dd-trigger[aria-expanded='true'] { border-color: var(--accent-color); }
+  .ui-dd-field[aria-expanded='true'] { border-color: transparent; }
   .ui-dd-trigger:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: var(--focus-ring-w); }
   .ui-dd-trigger:disabled { color: var(--text-muted); cursor: not-allowed; }
   .ui-dd-trigger.ui-dd-error { border-color: var(--border-error, var(--status-error)); }
