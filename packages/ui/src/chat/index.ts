@@ -37,3 +37,4 @@ export * from './ChatComposer';
 export * from './useEffortSparkCanvas';
 export * from './ChatErrorCard';
 export * from './ChatMessageBubble';
+export * from './ChatScrollbarMinimap';

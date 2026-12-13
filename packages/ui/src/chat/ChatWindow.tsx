@@ -144,7 +144,7 @@ export function ChatWindow(props: ChatWindowProps) {
                 onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); }}>
                 <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                     {shown.map(({ m, i }) => <ChatWindowMessageView key={m.id} message={m} index={i} {...parts}
-                        renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} />)}
+                        renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} onPreviewAttachment={rest.onPreviewAttachment} />)}
                 </div>
             </div>}
             <div className="relative">

@@ -6,14 +6,24 @@ import React, {
     useRef,
     useState,
 } from 'react';
-import { RichHoverCard, stripMarkdown } from '../../../components/connected/RichHoverCard';
-import type { ChatMessage } from '../../../store/chat/useChatStore';
-import { Button } from '@cluaiz/ui/button';
+import { RichHoverCard, stripMarkdown } from '../overlay';
+import { Button } from '../button';
+
+/** The fields of a message the minimap reads. */
+export interface ChatMinimapMessage {
+    id?: string;
+    sender: string;
+    text?: string;
+    time?: string;
+}
 
 export interface ChatScrollbarMinimapProps {
-    messages: ChatMessage[];
+    messages: ChatMinimapMessage[];
     containerRef: React.RefObject<HTMLDivElement | null>;
+    /** Bookmarks are kept per chat under this id (localStorage). */
     sessionId?: string | null;
+    /** File previews in the hover card (the App reads the open project). */
+    loadPreview?: (filePath: string, displayName: string) => string | null | undefined;
 }
 
 export interface MinimapTick {
@@ -48,6 +58,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
     messages,
     containerRef,
     sessionId,
+    loadPreview,
 }) => {
     const [isScrollActive, setIsScrollActive] = useState(false);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -514,6 +525,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                 onMouseEnter={() => setHoveredIndex(index)}
                             >
                                 <RichHoverCard
+                                    loadPreview={loadPreview}
                                     usePortal={true}
                                     userPrompt={tick.userPrompt}
                                     aiSnippet={tick.aiSnippet}

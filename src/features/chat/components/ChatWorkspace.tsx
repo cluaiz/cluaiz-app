@@ -20,7 +20,8 @@ import { ChatContextMenus, ChatMessageSelectionBar, TextSelectionPopover } from 
 import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { MessageBubble } from './MessageBubble';
-import { ChatScrollbarMinimap } from './ChatScrollbarMinimap';
+import { ChatScrollbarMinimap } from '@cluaiz/ui/chat';
+import { readProjectPreview } from '../../../components/connected/RichHoverCard';
 import type { DateRange } from '@cluaiz/ui/select';
 import { useChatScroll } from '../hooks/useChatScroll';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -642,7 +643,7 @@ main().catch(console.error);`);
                                     <div ref={bottomRef} className="h-6 flex-shrink-0" />
                                 </div>
                             </div>
-                            <ChatScrollbarMinimap messages={messages} containerRef={viewportRef} sessionId={activeSessionId} />
+                            <ChatScrollbarMinimap messages={messages} containerRef={viewportRef} sessionId={activeSessionId} loadPreview={readProjectPreview} />
                         </div>}
                 emptyState={<>
                         {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
