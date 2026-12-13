@@ -34,3 +34,4 @@ export * from './ChatSettingsDialog';
 export * from './ContextWindowPopover';
 export * from './ChatPrivateBanner';
 export * from './ChatComposer';
+export * from './useEffortSparkCanvas';

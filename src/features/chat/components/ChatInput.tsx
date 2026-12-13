@@ -34,7 +34,7 @@ import { useModelLogos } from './ChatModelLogo';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from '../hooks/useChatPreviewOptions';
 import { attachmentByteLimit, cloudAccepts, cloudAttachmentKind, cloudInputs } from '../utils/cloudAttachments';
 import { checkModelVisionSupport, DynamicToolIcon, formatBytes, formatModelName, getEffortConfig, getSkillIcon, jumpToReplyTarget, openToolkitSection } from './chatInputHelpers';
-import { useEffortSparkCanvas } from './useEffortSparkCanvas';
+import { useEffortSparkCanvas } from '@cluaiz/ui/chat';
 import { useChatAttachments } from '../hooks/useChatAttachments';
 import { ChatAttachMenu } from './ChatAttachMenu';
 import { ChatEffortPopover } from './ChatEffortPopover';

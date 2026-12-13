@@ -4,6 +4,8 @@ import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
 import { ChatComposerContent } from './ChatComposerContent';
 import { ChatEffortPopover } from './ChatEffortPopover';
 import { ChatComposer } from './ChatComposer';
+import { getEffortConfig } from './effort';
+import { useEffortSparkCanvas } from './useEffortSparkCanvas';
 import { ChatSettingsDialog, type ChatSamplingSettings } from './ChatSettingsDialog';
 import { ChatComposerTabs, type ChatQueuedPrompt } from './ChatComposerTabs';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
@@ -97,6 +99,12 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     const [ownSettings, setOwnSettings] = React.useState<ChatSamplingSettings>({});
     const [budgetMessage, setBudgetMessage] = React.useState('');
     const openSettings = onOpenSettings ?? (() => setSettingsOpen(true));
+    // The App's effort sparks behind the box: a burst on send and on a new effort, energy while typing
+    const sparkCanvas = React.useRef<HTMLCanvasElement>(null), burstUntil = React.useRef(0), typing = React.useRef({ energy: 0, strokes: 0 });
+    const effortNorm = String(effort ?? ownEffort).toLowerCase();
+    const effortConfig = React.useMemo(() => getEffortConfig(effortNorm), [effortNorm]);
+    useEffortSparkCanvas(sparkCanvas, burstUntil, typing, effortConfig, effortNorm);
+    const burst = (ms: number) => { burstUntil.current = performance.now() + ms; };
 
     React.useEffect(() => {
         if (!attachOpen && !effortOpen) return;
@@ -111,6 +119,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
 
     const send = (value: string) => {
         if ((!value.trim() && attachments.length === 0) || streaming || disabled) return;
+        burst(2200);
         onSend?.(value.trim());
         input.current?.clear();
         setText('');
@@ -120,7 +129,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         setSkills(s => s.includes(name) ? s.filter(x => x !== name) : [...s, name]);
         setAttachOpen(false);
     };
-    const chooseEffort = (level: string | number) => { setOwnEffort(level); onEffortChange?.(String(level)); };
+    const chooseEffort = (level: string | number) => { setOwnEffort(level); burst(2000); onEffortChange?.(String(level)); };
 
     const drop = onDropFiles && {
         onDragOver: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(true); },
@@ -133,10 +142,12 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             onCancelEdit={() => onCancelEdit?.()} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => onJumpToReplyTarget?.(i, t)}
             onSteer={item => onSteer?.(item)} onEditQueued={item => onEditQueued?.(item)} onRemoveQueued={id => onRemoveQueued?.(id)} />}>
         <ChatComposerContent
+            sparkCanvasRef={sparkCanvas}
             staging={attachments.length > 0 && <AttachmentStagingDeck attachments={attachments} onRemove={onRemoveAttachment}
                 onExpandPastedText={onExpandPastedText} onPreview={onPreviewAttachment} />}
             input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentionItems}
-                onMentionPick={item => toggleSkill(item.name)} onTextChange={setText} onSubmit={send}
+                onMentionPick={item => toggleSkill(item.name)}
+                onTextChange={value => { setText(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }} onSubmit={send}
                 disabled={disabled} minHeight="22px" maxHeight="160px" />}
             showAttach={showAttach}
             attachButtonRef={attachButton}
@@ -149,7 +160,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             modelSelector={modelSelector}
             approval={showApproval && <ChatApprovalPicker value={approval ?? ownApproval}
                 onChange={mode => { setOwnApproval(mode); onApprovalChange?.(mode); }} />}
-            effort={showEffort && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} isOpen={effortOpen}
+            effort={showEffort && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
                 onChooseEffort={chooseEffort} onOpenSettings={openSettings} />}
             voice={showVoice && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled}

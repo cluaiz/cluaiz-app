@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import type { EffortVisualConfig } from './chatInputHelpers';
+import type { EffortVisualConfig } from './effort';
 
 /** Drives the subtle spark-burst canvas animation behind the effort button when triggered. */
 export function useEffortSparkCanvas(
