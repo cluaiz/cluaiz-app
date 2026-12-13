@@ -1,5 +1,6 @@
 import { Check, CheckCircle2, Copy, X } from '../../../packages/sdk/src/icons/animated/named';
 
+import { ElasticSlider } from '@cluaiz/ui/choice';
 import { toast } from '@cluaiz/ui/feedback';
 import type { ShowcaseDemoState } from './state';
 export function FoundationDemos(state: ShowcaseDemoState){
@@ -143,14 +144,14 @@ return <>
                                 </div>
 
                                 <div className="space-y-md">
-                                    <input
-                                        type="range"
-                                        min="0"
-                                        max="32"
-                                        step="1"
+                                    <ElasticSlider
+                                        min={0}
+                                        max={32}
+                                        step={1}
                                         value={borderRadius}
-                                        onChange={(e) => setBorderRadius(parseInt(e.target.value))}
-                                        className="w-full accent-[var(--accent-color)] cursor-pointer"
+                                        onChange={setBorderRadius}
+                                        label="Border radius"
+                                        formatValue={(v) => `${v}px`}
                                     />
 
                                     {/* Preset Radius Buttons */}

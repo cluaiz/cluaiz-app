@@ -14,7 +14,8 @@ import { modeForWorkView } from '../../features/notebook/projectModes';
 import { ProjectIcon } from '../../features/projects/ProjectIcons';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon, X } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon } from '../../../packages/sdk/src/icons/animated/named';
+import { Input } from '@cluaiz/ui/input';
 import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
@@ -542,31 +543,19 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         <nav aria-label={projectChatsId ? 'Project chats' : 'Chats'} className="flex min-h-0 flex-1 flex-col">
             {/* Search Bar */}
             <div className={`shrink-0 ${inFlyout ? "px-md py-sm" : "px-lg py-sm"}`}>
-                <div
-                    className="flex items-center gap-sm px-md py-sm bg-[var(--bg-primary)] themed-border rounded-lg focus-within:border-[var(--accent-color)] transition-all duration-normal relative"
-                    style={{ borderStyle: 'var(--border-style)' }}
-                >
-                    <SearchIcon className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" size={16} />
-                    <input
-                        type="text"
-                        aria-label={projectChatsId ? 'Search project chats' : 'Search chats'}
-                        placeholder={activeFilter !== 'All' ? `Filtered by ${activeFilter}...` : "Search chats..."}
-                        className="bg-transparent border-0 outline-none w-full text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] font-medium"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        autoFocus={inFlyout}
-                    />
-
-                    {searchQuery && (
-                        <button
-                            onClick={() => setSearchQuery('')}
-                            className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
-                            title="Clear search"
-                        >
-                            <X className="w-3.5 h-3.5" />
-                        </button>
-                    )}
-                </div>
+                <Input
+                    type="text"
+                    sizeVariant="sm"
+                    aria-label={projectChatsId ? 'Search project chats' : 'Search chats'}
+                    placeholder={activeFilter !== 'All' ? `Filtered by ${activeFilter}...` : "Search chats..."}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    autoFocus={inFlyout}
+                    leftIcon={<SearchIcon className="w-4 h-4 text-[var(--text-muted)]" size={16} />}
+                    clearable
+                    onClear={() => setSearchQuery('')}
+                    clearLabel="Clear search"
+                />
             </div>
 
             {historyError && (

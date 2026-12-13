@@ -3,6 +3,7 @@ import { motion, PanInfo, useMotionValue, animate } from 'framer-motion';
 import { useScrollReveal } from '@cluaiz/ui/hooks';
 import { Archive as ArchiveIcon, CheckCheck, Pin as PinIcon, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 import { HoldButton } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 import { ChatRibbon } from '../ui/ChatRibbon';
 
 export interface ChatItemCardData {
@@ -263,7 +264,8 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                 <div className={`flex flex-col flex-1 min-w-0 ${chat.archived ? 'opacity-60' : ''}`}>
                     <div className="flex items-center gap-1.5 min-w-0">
                         {isEditing ? (
-                            <input
+                            <Input
+                                variant="bare"
                                 ref={editInputRef}
                                 type="text"
                                 value={editTitle}

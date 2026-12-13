@@ -4,7 +4,7 @@ import { Badge } from '@cluaiz/ui/display';
 import { Tag } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
-import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { Checkbox, ToggleSwitch } from '@cluaiz/ui/choice';
 import type { ComponentId } from './types';
 
 export interface CustomizerState {
@@ -148,25 +148,25 @@ export function ShowcaseCustomizer({
 
                     <div className="space-y-xs">
                         <span className="block text-xs text-[var(--text-muted)]">{id === 'input' ? 'Placeholder' : 'Label / Text'}</span>
-                        <input
+                        <Input
                             type="text"
+                            sizeVariant="sm"
                             value={state.label}
                             onChange={e => onChange({ ...state, label: e.target.value })}
                             placeholder="Custom text..."
-                            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)]"
                         />
                     </div>
 
                     {(id === 'button' || id === 'input' || id === 'toggleswitch') && (
                         <label className="flex cursor-pointer items-center gap-sm self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
-                            <input type="checkbox" checked={state.disabled} onChange={e => onChange({ ...state, disabled: e.target.checked })} className="accent-[var(--accent-color)]" />
+                            <Checkbox checked={state.disabled} onChange={e => onChange({ ...state, disabled: e.target.checked })} />
                             <span>Disabled</span>
                         </label>
                     )}
 
                     {(id === 'tag' || id === 'toggleswitch' || id === 'card') && (
                         <label className="flex cursor-pointer items-center gap-sm self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
-                            <input type="checkbox" checked={state.active} onChange={e => onChange({ ...state, active: e.target.checked })} className="accent-[var(--accent-color)]" />
+                            <Checkbox checked={state.active} onChange={e => onChange({ ...state, active: e.target.checked })} />
                             <span>{id === 'card' ? 'Hover Effect' : 'Active'}</span>
                         </label>
                     )}
