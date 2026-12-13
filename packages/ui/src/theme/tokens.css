@@ -1445,8 +1445,7 @@
 }
 
 /* track: a bordered track (--border-w-1 --border-color on --bg-primary) padded by --space-1; the whole track is
-   the size's control height, so a md track matches every other md control. --radius-lg (= --radius-md: one
-   radius). The selected item is a solid chip in the text colour (--text-primary fill,
+   the size's control height, so a md track matches every other md control. fully rounded (owner 2026-12-13: the track and its chips are a full pill). The selected item is a solid chip in the text colour (--text-primary fill,
    --bg-primary text). `.ui-track` is the same track for a group of icon buttons (a viewport switch). */
 .ui-tabs-track,
 .ui-track {
@@ -1458,9 +1457,10 @@
   height: var(--tabs-h, var(--control-h-md));
   padding: var(--space-1);
   border: var(--border-w-1) solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-full, 9999px);
   background-color: var(--bg-primary);
 }
+.ui-tabs-track > .ui-tabs-item, .ui-tabs-track > .ui-tabs-more, .ui-track > .ui-icon-btn { border-radius: var(--radius-full, 9999px); }
 .ui-tabs-track > .ui-tabs-item { height: 100%; color: var(--text-secondary); }
 .ui-tabs-track > .ui-tabs-item[data-selected] { background-color: var(--text-primary); color: var(--bg-primary); }
 .ui-tabs-track > .ui-tabs-item[data-selected] .ui-tabs-badge { background-color: var(--bg-primary); color: var(--text-primary); }
