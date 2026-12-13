@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@cluaiz/ui/overlay';
-import { Button } from '@cluaiz/ui/button';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { EmojiPickerButton } from '../../../packages/sdk/src/ui/pickers/PickerButtons';
 import { toCssPx } from '@cluaiz/ui/utils';
 import { Input } from '@cluaiz/ui/input';
@@ -28,40 +27,32 @@ export const EditChatModal: React.FC<EditChatModalProps> = ({ isOpen, chatId, in
     if (!isOpen || !chatId) return null;
 
     return (
-        <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="p-xl max-w-sm overflow-visible bg-[var(--bg-primary)]">
-                <DialogHeader className="mb-xl">
-                    <DialogTitle>Edit Chat</DialogTitle>
-                </DialogHeader>
-
-                <div className="flex flex-col gap-xl">
-                    <div className="flex flex-col gap-sm relative">
-                        <label className="text-xs font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Icon</label>
-                        <div className="flex items-center gap-lg">
-                            {emoji.startsWith('http') || emoji.startsWith('/')
-                                ? <img src={emoji} alt="" className="w-12 h-12 shrink-0 object-cover rounded-[var(--radius-full)]" />
-                                : null}
-                            <EmojiPickerButton value={emoji.startsWith('http') || emoji.startsWith('/') ? undefined : emoji} onChange={setEmoji} toCssPx={toCssPx} />
-                            <span className="text-xs font-medium text-[var(--text-muted)]">Click the icon to choose a new emoji</span>
-                        </div>
-                        
-                    </div>
-                    
-                    <div className="flex flex-col gap-sm">
-                        <label className="text-xs font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Name</label>
-                        <Input 
-                            value={name} 
-                            onChange={(e) => setName(e.target.value)} 
-                            placeholder="Enter chat name..." 
-                        />
+        <Dialog open={isOpen} onClose={onClose} size="sm" title="Edit chat"
+            actions={[
+                { label: 'Cancel', variant: 'ghost', onClick: onClose },
+                { label: 'Save changes', onClick: () => { onSave(chatId, name, emoji); onClose(); } },
+            ]}>
+            <div className="flex flex-col gap-xl">
+                <div className="flex flex-col gap-sm relative">
+                    <label className="text-xs font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Icon</label>
+                    <div className="flex items-center gap-lg">
+                        {emoji.startsWith('http') || emoji.startsWith('/')
+                            ? <img src={emoji} alt="" className="w-12 h-12 shrink-0 object-cover rounded-[var(--radius-full)]" />
+                            : null}
+                        <EmojiPickerButton value={emoji.startsWith('http') || emoji.startsWith('/') ? undefined : emoji} onChange={setEmoji} toCssPx={toCssPx} />
+                        <span className="text-xs font-medium text-[var(--text-muted)]">Click the icon to choose a new emoji</span>
                     </div>
                 </div>
 
-                <DialogFooter className="mt-2xl">
-                    <Button variant="ghost" onClick={onClose}>Cancel</Button>
-                    <Button variant="default" onClick={() => { onSave(chatId, name, emoji); onClose(); }}>Save Changes</Button>
-                </DialogFooter>
-            </DialogContent>
+                <div className="flex flex-col gap-sm">
+                    <label className="text-xs font-black text-[var(--text-muted)] uppercase tracking-wider">Chat Name</label>
+                    <Input
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter chat name..."
+                    />
+                </div>
+            </div>
         </Dialog>
     );
 };

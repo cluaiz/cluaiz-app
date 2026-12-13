@@ -11,7 +11,7 @@ import { downloadFile } from '../../workspace/utils/zipExport';
 import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
 import { ChatSearchBar } from './ChatSearchBar';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { UnloadModelButton } from './UnloadModelButton';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 
@@ -89,11 +89,8 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
                 <SidebarToggleIcon side={projectPane.side ?? 'right'} open={projectPane.open} size={18} />
             </Button>}
         </div>
-        {canManageStorage && storageChatId === chatId && storageChatId && <Dialog open onOpenChange={(open) => { if (!open) setStorageChatId(null); }}>
-            <DialogContent>
-                <DialogHeader><DialogTitle>Chat storage rule</DialogTitle></DialogHeader>
-                <StorageRulePanel level="session" id={storageChatId} />
-            </DialogContent>
+        {canManageStorage && storageChatId === chatId && storageChatId && <Dialog open onClose={() => setStorageChatId(null)} size="md" title="Chat storage rule">
+            <StorageRulePanel level="session" id={storageChatId} />
         </Dialog>}
     </div>;
 }

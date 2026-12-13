@@ -6,14 +6,14 @@ import { setToolSettings } from '../../api/engine/tools/settings';
 import { errorMessage } from '../../api/client/errors';
 import { HoldButton } from '@cluaiz/ui/button';
 import { Button } from '@cluaiz/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Tabs, type TabItem } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
 import { toast } from '@cluaiz/ui/feedback';
 import { ToolPermissionsPanel } from '../settings/ToolPermissionsPanel';
 import { SECURITY_POLICY_OPTIONS } from '../settings/toolModes';
 import { formatBytes } from '../../utils/formatBytes';
-import { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck, X } from '../../../packages/sdk/src/icons/animated/named';
+import { Bot, HardDrive, KeyRound, Loader2, Settings2, ShieldCheck, SlidersHorizontal, Trash2, UserCheck } from '../../../packages/sdk/src/icons/animated/named';
 
 export type ManageTab = 'access' | 'keys' | 'advanced';
 
@@ -69,18 +69,10 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
         { id: 'advanced', label: 'Advanced', icon: SlidersHorizontal },
     ];
 
-    return <Dialog open={tab !== null} onOpenChange={value => { if (!value) onClose(); }}>
-        <div role="dialog" aria-modal="true" aria-label={`Manage ${title}`}>
-            <DialogContent className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)]">
-                <DialogHeader className="!mb-0 shrink-0 gap-md border-b border-[var(--border-color)] !px-lg !pt-md !pb-0 !text-left">
-                    <div className="flex items-center justify-between gap-sm">
-                        <DialogTitle><span className="flex items-center gap-sm text-lg"><Settings2 size={16} /> Manage {title}</span></DialogTitle>
-                        <Button type="button" variant="ghost" size="sm" onClick={onClose} aria-label="Close"><X size={16} /></Button>
-                    </div>
-                    <Tabs items={tabs} value={tab ?? 'access'} onChange={onTab} variant="underline" aria-label="Tool settings" />
-                </DialogHeader>
-
-                <div className="flex-1 overflow-y-auto p-lg">
+    return <Dialog open={tab !== null} onClose={onClose} size="lg" icon={<Settings2 />} title={`Manage ${title}`}
+        scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col gap-md">
+                <Tabs items={tabs} value={tab ?? 'access'} onChange={onTab} variant="underline" aria-label="Tool settings" />
+                <div className="min-h-0 flex-1 overflow-y-auto">
                     {tab === 'access' && <div className="space-y-md">
                         <p className="text-sm text-[var(--text-secondary)]">What {title} may use on this computer. A switch that is off is blocked by the Engine.</p>
                         <ToolPermissionsPanel kind={tool.category} name={tool.id} onChange={onChanged} part="permissions" />
@@ -118,7 +110,5 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
                         </Row>
                     </div>}
                 </div>
-            </DialogContent>
-        </div>
     </Dialog>;
 }

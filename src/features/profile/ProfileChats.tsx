@@ -5,7 +5,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';
 import { useIconHover } from '@animateicons/react';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { navigateTo, pushChatRoute } from '../../core/router';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
@@ -81,15 +81,19 @@ export function ProfileChats({ orgId, orgName, userId, isPersonal, canManage, re
                 </>
             )}
             {share && (
-                <ConfirmationModal open title={share.next === 'org' ? 'Share chat with organization' : 'Restrict chat access'}
-                    message={share.next === 'org'
+                <Dialog open size="sm"
+                    title={share.next === 'org' ? 'Share chat with organization' : 'Restrict chat access'}
+                    description={share.next === 'org'
                         ? `Everyone in ${orgName} will be able to open this conversation, including its messages and attachments.`
                         : 'Only the chat owner and organization admins will be able to open this conversation.'}
-                    confirmText={share.next === 'org' ? 'Share chat' : 'Restrict access'} onCancel={() => setShare(undefined)}
-                    onConfirm={() => {
+                    onClose={() => setShare(undefined)}
+                    actions={[
+                        { label: 'Cancel', onClick: () => setShare(undefined) },
+                        { label: share.next === 'org' ? 'Share chat' : 'Restrict access', onClick: () => {
                         setShare(undefined);
                         run(async () => { await chatRecordsApi.setSharing(share.session.id, share.next); refresh(); });
-                    }} />
+                    } },
+                    ]} />
             )}
         </section>
     );

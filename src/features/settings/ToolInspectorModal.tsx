@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { componentsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
-import { AlertTriangle, Blocks, Check, ChevronRight, Code, Copy, Cpu, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, Trash2, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
+import { Blocks, Check, ChevronRight, Code, Copy, Cpu, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, Trash2, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { openToolFile } from '../../api/engine/tools/files';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { CodeEditor } from '../../components/ui/CodeEditor';
@@ -629,131 +629,66 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
     if (embedded) return <div className="h-[70vh] min-h-[420px] flex flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">{body}</div>;
 
     return (
-        <AnimatePresence>
-            <div className="fixed inset-0 z-dropdown flex items-center justify-center p-xl overflow-hidden">
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={onClose}
-                    className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-                />
+        <Dialog open onClose={onClose} size="xl" className="h-[82vh]"
+            icon={<span className="flex h-full w-full items-center justify-center overflow-hidden p-1.5">
+                {(realIconSvg || tool.icon_svg) ? (
+                    <img 
+                        src={`data:image/svg+xml;utf8,${encodeURIComponent((realIconSvg || tool.icon_svg)!)}`}
+                        alt={tool.name}
+                        className="w-full h-full object-contain"
+                    />
+                ) : tool.category === 'skill' ? (
+                    <Zap size={20} />
+                ) : tool.category === 'plugin' ? (
+                    <Blocks size={20} />
+                ) : (
+                    <Cpu size={20} />
+                )}
+            </span>}
+            title={<span className="flex items-center gap-sm">
+                {tool.name}
+                <span className="text-px-9 font-black uppercase tracking-wider px-sm py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-color)]">
+                    {tool.category}
+                </span>
+                <span className="text-px-9 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-sm border border-[var(--border-color)]/50">
+                    v{tool.version || '1.0.0'}
+                </span>
+            </span>}
+            description={<span className="line-clamp-1">{tool.description}</span>}
+            headerExtra={<div className="flex items-center gap-2.5">
+                {cacheInfo.all_bytes > 0 && (
+                    <Button variant="bare"
+                        type="button"
+                        disabled={isClearingCache}
+                        onClick={handleClearCache}
+                        className="flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--status-warning)]/10 hover:bg-[var(--status-warning)]/20 text-[var(--status-warning)] border border-[var(--status-warning)]/20 text-sm font-semibold transition-all cursor-pointer"
+                    >
+                        <Trash2 size={13} /> Clear Cache ({formatBytes(cacheInfo.all_bytes)})
+                    </Button>
+                )}
 
-                <motion.div
-                    initial={{ scale: 0.95, opacity: 0, y: 15 }}
-                    animate={{ scale: 1, opacity: 1, y: 0 }}
-                    exit={{ scale: 0.95, opacity: 0, y: 15 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-5xl h-[82vh] flex flex-col overflow-hidden z-sticky shadow-[var(--shadow-overlay)]"
-                >
-                    {/* Header */}
-                    <div className="px-xl py-lg border-b border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-tertiary)]/40 shrink-0">
-                        <div className="flex items-center gap-md">
-                            <div className="w-10 h-10 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 overflow-hidden p-1.5 shadow-[var(--shadow-sm)]">
-                                {(realIconSvg || tool.icon_svg) ? (
-                                    <img 
-                                        src={`data:image/svg+xml;utf8,${encodeURIComponent((realIconSvg || tool.icon_svg)!)}`}
-                                        alt={tool.name}
-                                        className="w-full h-full object-contain"
-                                    />
-                                ) : tool.category === 'skill' ? (
-                                    <Zap size={20} />
-                                ) : tool.category === 'plugin' ? (
-                                    <Blocks size={20} />
-                                ) : (
-                                    <Cpu size={20} />
-                                )}
-                            </div>
-                            <div>
-                                <div className="flex items-center gap-sm">
-                                    <h3 className="text-base font-bold text-[var(--text-primary)]">{tool.name}</h3>
-                                    <span className="text-px-9 font-black uppercase tracking-wider px-sm py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--accent-color)]">
-                                        {tool.category}
-                                    </span>
-                                    <span className="text-px-9 font-mono text-[var(--text-muted)] bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded-sm border border-[var(--border-color)]/50">
-                                        v{tool.version || '1.0.0'}
-                                    </span>
-                                </div>
-                                <p className="text-xs text-[var(--text-muted)] line-clamp-1">{tool.description}</p>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5">
-                            {cacheInfo.all_bytes > 0 && (
-                                <Button variant="bare"
-                                    type="button"
-                                    disabled={isClearingCache}
-                                    onClick={handleClearCache}
-                                    className="flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--status-warning)]/10 hover:bg-[var(--status-warning)]/20 text-[var(--status-warning)] border border-[var(--status-warning)]/20 text-sm font-semibold transition-all cursor-pointer"
-                                >
-                                    <Trash2 size={13} /> Clear Cache ({formatBytes(cacheInfo.all_bytes)})
-                                </Button>
-                            )}
-
-                            {onDeleteTool && (
-                                <Button variant="bare"
-                                    type="button"
-                                    disabled={isDeleting}
-                                    onClick={() => setShowDeleteConfirm(true)}
-                                    className="flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--status-error)]/10 hover:bg-[var(--status-error)]/20 text-[var(--status-error)] border border-[var(--status-error)]/20 text-sm font-semibold transition-all cursor-pointer disabled:opacity-disabled"
-                                    title={`Uninstall ${tool.name}`}
-                                >
-                                    {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-                                    Uninstall
-                                </Button>
-                            )}
-
-                            <Button variant="bare"
-                                type="button"
-                                onClick={onClose}
-                                className="p-sm rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-all cursor-pointer"
-                            >
-                                <X size={18} />
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* Delete Confirmation Banner */}
-                    <AnimatePresence>
-                        {showDeleteConfirm && (
-                            <motion.div 
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                className="bg-rose-950/40 border-b border-[var(--status-error)]/30 px-xl py-md flex items-center justify-between gap-lg overflow-hidden shrink-0"
-                            >
-                                <div className="flex items-center gap-2.5 text-sm text-rose-200">
-                                    <AlertTriangle size={16} className="text-[var(--status-error)] shrink-0" />
-                                    <span>
-                                        Are you sure you want to uninstall <strong>{tool.name}</strong>? This will remove its files from the system.
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-sm shrink-0">
-                                    <Button variant="bare"
-                                        type="button"
-                                        onClick={() => setShowDeleteConfirm(false)}
-                                        className="px-md py-xs rounded-lg text-sm font-semibold bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)] transition-all cursor-pointer"
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button variant="bare"
-                                        type="button"
-                                        disabled={isDeleting}
-                                        onClick={handleConfirmDelete}
-                                        className="px-md py-xs rounded-lg text-sm font-bold bg-[var(--status-error)] hover:bg-rose-700 text-white transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-disabled shadow-[var(--shadow-sm)]"
-                                    >
-                                        {isDeleting && <Loader2 size={12} className="animate-spin" />}
-                                        Confirm Uninstall
-                                    </Button>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    {/* Body */}
-                    {body}
-                </motion.div>
-            </div>
-        </AnimatePresence>
+                {onDeleteTool && (
+                    <Button variant="bare"
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={() => setShowDeleteConfirm(true)}
+                        className="flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--status-error)]/10 hover:bg-[var(--status-error)]/20 text-[var(--status-error)] border border-[var(--status-error)]/20 text-sm font-semibold transition-all cursor-pointer disabled:opacity-disabled"
+                        title={`Uninstall ${tool.name}`}
+                    >
+                        {isDeleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+                        Uninstall
+                    </Button>
+                )}
+            </div>}
+            scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+            <Dialog open={showDeleteConfirm} onClose={() => setShowDeleteConfirm(false)} size="sm" tone="danger"
+                title={`Uninstall ${tool.name}?`}
+                description="This will remove its files from the system."
+                actions={[
+                    { label: 'Cancel', onClick: () => setShowDeleteConfirm(false) },
+                    { label: 'Confirm uninstall', danger: true, loading: isDeleting, onClick: () => void handleConfirmDelete() },
+                ]} />
+            {body}
+        </Dialog>
     );
 }

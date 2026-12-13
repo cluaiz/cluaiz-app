@@ -3,7 +3,7 @@ import { ArrowLeft, CheckCircle2 } from '../../../packages/sdk/src/icons/animate
 import { CodeEditor } from '../../components/ui/CodeEditor';
 import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowScope, type FlowSummary,
@@ -92,8 +92,13 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         {text === null && !error && <p role="status" className="text-base text-[var(--text-secondary)]">Reading the flow…</p>}
         {text !== null && <CodeEditor value={text} onChange={setText} language={format} height="60vh" showToolbar={false} />}
         {problems && (problems.length ? <Problems problems={problems} /> : <p className="text-sm text-[var(--text-secondary)]">No problems found.</p>)}
-        <ConfirmationModal open={Boolean(confirming)} title="Confirm what this flow may do"
-            message={confirming ? describePermissions(confirming) : ''} confirmText="Confirm and save"
-            onCancel={() => setConfirming(null)} onConfirm={() => { setConfirming(null); void save(true); }} />
+        <Dialog open={Boolean(confirming)} size="sm"
+            title="Confirm what this flow may do"
+            description={confirming ? describePermissions(confirming) : ''}
+            onClose={() => setConfirming(null)}
+            actions={[
+                { label: 'Cancel', onClick: () => setConfirming(null) },
+                { label: 'Confirm and save', onClick: () => { setConfirming(null); void save(true); } },
+            ]} />
     </div>;
 }

@@ -9,8 +9,8 @@ import { LibraryAsset } from '../types';
 import { openAttachmentInWorkspace } from '../../chat/utils/workspaceAttachmentOpener';
 import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { ResizableDivider } from '@cluaiz/ui/layout';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
@@ -300,11 +300,10 @@ export const LibraryHub: React.FC = () => {
                 </>
             )}
 
-            {/* Reusable ConfirmationModal for Deletion */}
-            <ConfirmationModal
-                open={Boolean(assetToDelete)}
+            {/* Delete confirm */}
+            <Dialog open={Boolean(assetToDelete)} size="sm" tone="danger"
                 title="Delete from Library"
-                message={(() => {
+                description={(() => {
                     // usages has one entry per message, so count the chats, not the messages
                     const chatCount = new Set(assetToDelete?.usages.map(u => u.sessionId) ?? []).size;
                     return `Are you sure you want to remove "${assetToDelete?.name}"? It will be removed from ${chatCount > 1
@@ -312,12 +311,11 @@ export const LibraryHub: React.FC = () => {
                         : 'the chat where it was attached'
                         }.`;
                 })()}
-                confirmText="Delete"
-                cancelText="Cancel"
-                isDestructive={true}
-                onConfirm={confirmDelete}
-                onCancel={() => setAssetToDelete(null)}
-            />
+                onClose={() => setAssetToDelete(null)}
+                actions={[
+                    { label: 'Cancel', onClick: () => setAssetToDelete(null) },
+                    { label: 'Delete', danger: true, onClick: confirmDelete },
+                ]} />
         </div>
     );
 };

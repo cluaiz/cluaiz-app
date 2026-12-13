@@ -5,8 +5,8 @@ import {
     COVER_THEMES,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { NotebookIcon } from './NotebookIcon';
 import { Button } from '@cluaiz/ui/button';
 const { BookOpen, FileText, MoreVertical, Trash2, Copy, ArrowUpRight, Calendar } = NotebookIcons;
@@ -100,18 +100,16 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
             </div>
 
             {/* Delete Modal */}
-            <ConfirmationModal
-                open={isDeleteModalOpen}
+            <Dialog open={isDeleteModalOpen} size="sm" tone="danger"
                 title={`Delete ${isBook ? 'Notebook' : 'Page'}`}
-                message={`Are you sure you want to delete "${item.title}"? ${
+                description={`Are you sure you want to delete "${item.title}"? ${
                     isBook ? 'All nested sub-books, document pages, and attached sources will be removed.' : 'This page will be deleted.'
                 }`}
-                confirmText="Delete"
-                cancelText="Cancel"
-                isDestructive={true}
-                onConfirm={handleConfirmDelete}
-                onCancel={() => setIsDeleteModalOpen(false)}
-            />
+                onClose={() => setIsDeleteModalOpen(false)}
+                actions={[
+                    { label: 'Cancel', onClick: () => setIsDeleteModalOpen(false) },
+                    { label: 'Delete', danger: true, onClick: handleConfirmDelete },
+                ]} />
         </div>
     );
 };

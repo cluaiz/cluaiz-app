@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useIconHover } from '@animateicons/react';
 import { chatStorageApi, type StoreSpec } from '../../api/engine/chat/chatStorage.api';
-import { ArrowLeft, Cloud, Database, Layers, Plug, Plus, X } from '../../../packages/sdk/src/icons/animated/named';
+import { ArrowLeft, Cloud, Database, Layers, Plug, Plus } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 
@@ -32,25 +32,18 @@ export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; 
     };
     return <>
         <Button variant="outline" aria-haspopup="dialog" onClick={() => setVisible(true)}><Plus size={16} />Add database</Button>
-        <Dialog open={visible} onOpenChange={open => { if (!open && !busy) close(); }}>
-            <DialogContent>
-                <section role="dialog" aria-modal="true" aria-labelledby="add-database-title" className="flex max-h-[calc(100dvh-2rem)] flex-col">
-                    <div className="flex shrink-0 items-center gap-md border-b border-[var(--border-color)] px-lg py-lg sm:px-xl">
-                        {choice && <Button type="button" size="icon" variant="ghost" aria-label="Back to database types"
-                            disabled={busy} onClick={() => setChoice(undefined)}><ArrowLeft size={16} /></Button>}
-                        <div id="add-database-title" className="min-w-0 flex-1">
-                            <DialogTitle>{choice ? `Add ${choice.label}` : 'Add database'}</DialogTitle>
-                        </div>
-                        <Button type="button" size="icon" variant="ghost" aria-label="Close add database"
-                            disabled={busy} onClick={close}><X size={16} /></Button>
-                    </div>
-                    {choice ? <StoreEditor choice={choice} existing={existing} busy={busy} setBusy={setBusy} onClose={close}
-                        onSaved={() => { close(); onSaved(); }} />
-                        : <div className="grid min-h-0 gap-sm overflow-y-auto p-lg sm:grid-cols-2 sm:p-xl">
-                            {cards.map(item => <StoreChoice key={item.kind} item={item} onClick={() => setChoice(item)} />)}
-                        </div>}
-                </section>
-            </DialogContent>
+        <Dialog open={visible} onClose={close} dismissible={!busy} size="md"
+            title={<span className="flex items-center gap-sm">
+                {choice && <Button type="button" size="icon" variant="ghost" aria-label="Back to database types"
+                    disabled={busy} onClick={() => setChoice(undefined)}><ArrowLeft size={16} /></Button>}
+                {choice ? `Add ${choice.label}` : 'Add database'}
+            </span>}
+            scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+            {choice ? <StoreEditor choice={choice} existing={existing} busy={busy} setBusy={setBusy} onClose={close}
+                onSaved={() => { close(); onSaved(); }} />
+                : <div className="grid min-h-0 gap-sm overflow-y-auto px-lg pb-lg sm:grid-cols-2">
+                    {cards.map(item => <StoreChoice key={item.kind} item={item} onClick={() => setChoice(item)} />)}
+                </div>}
         </Dialog>
     </>;
 }
@@ -120,7 +113,7 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
             setError('Connection or save failed. Check the details and try again.');
         } finally { setBusy(false); }
     }}>
-        <fieldset disabled={busy} className="min-h-0 space-y-lg overflow-y-auto px-lg py-lg sm:px-xl">
+        <fieldset disabled={busy} className="min-h-0 space-y-lg overflow-y-auto px-lg">
             <label className="block space-y-xs text-base"><span>Store name</span>
                 <Input value={name} onChange={event => setName(event.target.value)} pattern="[A-Za-z0-9_-]+" maxLength={64} required />
             </label>
@@ -143,7 +136,7 @@ function StoreEditor({ choice, existing, busy, setBusy, onClose, onSaved }: {
             </div>}
             {error && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-md text-base">{error}</p>}
         </fieldset>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-sm border-t border-[var(--border-color)] px-lg py-md sm:px-xl">
+        <div className="ui-dialog-footer flex-wrap">
             <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? 'Testing connection…' : 'Test and save'}</Button>
         </div>

@@ -9,8 +9,8 @@ import {
     NotebookItemType,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { WorkspacePicker } from './WorkspaceParts';
 import { NotebookIcon, fromPickerValue, toPickerValue } from './NotebookIcon';
@@ -480,18 +480,16 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
             {/* Delete Modal */}
             {item && (
-                <ConfirmationModal
-                    open={isDeleteModalOpen}
+                <Dialog open={isDeleteModalOpen} size="sm" tone="danger"
                     title="Remove project from Work?"
-                    message={`Are you sure you want to delete "${item.title}"? ${
+                    description={`Are you sure you want to delete "${item.title}"? ${
                         isBook ? 'Your project files stay on disk.' : 'Your project files stay on disk.'
                     }`}
-                    confirmText="Delete"
-                    cancelText="Cancel"
-                    isDestructive={true}
-                    onConfirm={handleConfirmDelete}
-                    onCancel={() => setIsDeleteModalOpen(false)}
-                />
+                    onClose={() => setIsDeleteModalOpen(false)}
+                    actions={[
+                        { label: 'Cancel', onClick: () => setIsDeleteModalOpen(false) },
+                        { label: 'Delete', danger: true, onClick: handleConfirmDelete },
+                    ]} />
             )}
         </div>
     );

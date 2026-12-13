@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bot, History, LayoutDashboard, RefreshCw, ShieldCheck, Workflow } from '../../../packages/sdk/src/icons/animated/named';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { EngineOfflineGuard } from '../settings/EngineOfflineGuard';
 import { flowsApi, type FlowSummary } from '../../api/engine/automation';
@@ -171,12 +171,22 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         {moving && <MoveDialog count={moving.length} folders={[...new Set(Object.values(folders).filter(Boolean))].sort()} busy={movingBusy}
             start={moving.length === 1 ? folders[flowKey(moving[0])] ?? '' : ''} onMove={folder => void moveAll(folder)} onClose={() => setMoving(null)} />}
         {newAgent && <NewAgentDialog onClose={() => setNewAgent(false)} onCreated={flow => { setNewAgent(false); toast.success(`${flow.name} created. Turn on Use in chat to offer it to chats.`); setSection('agents'); void refresh(); }} />}
-        <ConfirmationModal open={Boolean(confirmation)} title={`Enable ${confirmation?.flow.name ?? 'workflow'}?`}
-            message={confirmation ? describePermissions(confirmation.missing) : ''} confirmText="Confirm and enable"
-            onConfirm={confirm} onCancel={cancelConfirmation} />
-        <ConfirmationModal open={Boolean(removing)} title={removing?.length === 1 ? `Remove ${removing[0].name}?` : `Remove ${removing?.length ?? 0} workflows?`} isDestructive confirmText="Remove"
-            message="The workflow files and their run records are deleted. Runs in progress are not cancelled."
-            onCancel={() => setRemoving(null)} onConfirm={() => { const list = removing ?? []; setRemoving(null); void (async () => { for (const flow of list) await remove(flow); })(); }} />
+        <Dialog open={Boolean(confirmation)} size="sm"
+            title={`Enable ${confirmation?.flow.name ?? 'workflow'}?`}
+            description={confirmation ? describePermissions(confirmation.missing) : ''}
+            onClose={cancelConfirmation}
+            actions={[
+                { label: 'Cancel', onClick: cancelConfirmation },
+                { label: 'Confirm and enable', onClick: confirm },
+            ]} />
+        <Dialog open={Boolean(removing)} size="sm" tone="danger"
+            title={removing?.length === 1 ? `Remove ${removing[0].name}?` : `Remove ${removing?.length ?? 0} workflows?`}
+            description="The workflow files and their run records are deleted. Runs in progress are not cancelled."
+            onClose={() => setRemoving(null)}
+            actions={[
+                { label: 'Cancel', onClick: () => setRemoving(null) },
+                { label: 'Remove', danger: true, onClick: () => { const list = removing ?? []; setRemoving(null); void (async () => { for (const flow of list) await remove(flow); })(); } },
+            ]} />
         </>}
         </Pane>
     </>;

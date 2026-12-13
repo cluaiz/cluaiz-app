@@ -20,7 +20,7 @@ import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { useProfileAccess } from '../../profile/ProfileAccessState';
 import { isEngineOwner } from '../../../api/engine/profile/profile.api';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 const { Bot, Edit3, MessageSquare } = NotebookIcons;
 
 function ProjectDescription({ description, onSave }: { description: string; onSave: (description: string) => Promise<unknown> }) {
@@ -188,11 +188,8 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
                     <input ref={fileInput} type="file" multiple hidden onChange={(e) => void upload(e.target.files)}
                         accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,image/*" />
             <ItemDialog value={dialog} onClose={() => setDialog(null)} onSave={save} />
-            {canManageStorage && storageOpen && <Dialog open onOpenChange={setStorageOpen}>
-                <DialogContent className="space-y-lg p-5">
-                    <DialogHeader><DialogTitle>Project storage</DialogTitle></DialogHeader>
-                    <StorageRulePanel level="project" id={book.id} />
-                </DialogContent>
+            {canManageStorage && storageOpen && <Dialog open onOpenChange={setStorageOpen} size="md" title="Project storage">
+                <StorageRulePanel level="project" id={book.id} />
             </Dialog>}
         </div>
     );

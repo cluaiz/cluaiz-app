@@ -9,7 +9,7 @@ import { useCloudDirectory } from './useCloudDirectory';
 import { Card, CardContent } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import type { CloudProvider } from '../../api/catalogue/providers';
@@ -156,8 +156,13 @@ export function ProviderPanel() {
                 </p>}
             </div>}
         </div>
-        <ConfirmationModal open={removing} title={`Disconnect ${engine?.name ?? 'provider'}?`} isDestructive confirmText="Disconnect"
-            message="Its models leave the model picker. A key kept in providers.json is deleted with it."
-            onCancel={() => setRemoving(false)} onConfirm={() => { setRemoving(false); void remove(); }} />
+        <Dialog open={removing} size="sm" tone="danger"
+            title={`Disconnect ${engine?.name ?? 'provider'}?`}
+            description="Its models leave the model picker. A key kept in providers.json is deleted with it."
+            onClose={() => setRemoving(false)}
+            actions={[
+                { label: 'Cancel', onClick: () => setRemoving(false) },
+                { label: 'Disconnect', danger: true, onClick: () => { setRemoving(false); void remove(); } },
+            ]} />
     </div>;
 }

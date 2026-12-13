@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Check, Copy, Dna, Download, FileCode, FileText, History, MessageSquare, RefreshCw, Search, X, Zap } from '../../../packages/sdk/src/icons/animated/named';
 import { InstalledModelDetail } from '../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
@@ -205,152 +205,122 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
     const codeLines = rawCode.split('\n');
 
     return (
-        <AnimatePresence>
-            <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg">
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute inset-0 bg-black/80 backdrop-blur-md"
-                    onClick={onClose}
-                />
+        <Dialog open onClose={onClose} size="xl" className="h-[82vh]"
+            title={<span className="flex items-center gap-md">
+                <span className="font-mono">{primaryFile}</span>
+                <span className="text-2xs font-mono font-bold uppercase tracking-wider px-sm py-0.5 rounded-sm border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                    {model.format_type?.toUpperCase()}
+                </span>
+            </span>}
+            scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+            {/* Top Tab Bar */}
+            <div className="flex items-center justify-between px-xl py-md border-b border-[var(--border-color)] bg-[var(--bg-primary)]/30 gap-lg flex-nowrap min-w-0">
+                <Tabs variant="pill" size="sm" aria-label="Model inspector" className="shrink" value={activeTab} onChange={handleTabSwitch} items={[
+                    { id: 'probe', label: 'Installed Metadata', icon: Zap },
+                    { id: 'raw_header', label: 'Inspect Raw Header', icon: FileCode, disabled: !canInspectHeader,
+                        title: canInspectHeader ? 'Inspect raw GGUF header' : 'Raw header inspection currently requires GGUF' },
+                    ...(hasChatTemplate ? [{ id: 'template', label: 'Chat Template', icon: MessageSquare }] : []),
+                    { id: 'manifest', label: 'Model Manifest', icon: FileText },
+                    { id: 'dna', label: 'Structural DNA', icon: Dna },
+                    { id: 'load_history', label: 'Load History', icon: History },
+                ]} />
 
-                <motion.div
-                    initial={{ scale: 0.95, opacity: 0, y: 15 }}
-                    animate={{ scale: 1, opacity: 1, y: 0 }}
-                    exit={{ scale: 0.95, opacity: 0, y: 15 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-                    className="relative bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl w-full max-w-4xl h-[82vh] flex flex-col overflow-hidden shadow-[var(--shadow-overlay)] z-sticky"
-                >
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-xl py-lg border-b border-[var(--border-color)] bg-[var(--bg-primary)]/50">
-                        <div className="flex items-center gap-md">
-                            <span className="font-mono text-base font-bold text-[var(--text-primary)]">
-                                {primaryFile}
-                            </span>
-                            <span className="text-2xs font-mono font-bold uppercase tracking-wider px-sm py-0.5 rounded-sm border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
-                                {model.format_type?.toUpperCase()}
-                            </span>
-                        </div>
-                        <Button variant="bare"
+                {/* Right Actions: Reload, Copy, Export */}
+                <div className="flex items-center gap-sm shrink-0 flex-nowrap">
+                    {isReadTab(activeTab) && (
+                        <Button
                             type="button"
-                            onClick={onClose}
-                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => { if (isReadTab(activeTab)) void fetchTab(activeTab); }}
+                            disabled={isLoading}
+                            title="Reload current data"
                         >
-                            <X size={18} />
+                            <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
+                            <span>Reload</span>
                         </Button>
-                    </div>
-
-                    {/* Top Tab Bar */}
-                    <div className="flex items-center justify-between px-xl py-md border-b border-[var(--border-color)] bg-[var(--bg-primary)]/30 gap-lg flex-nowrap min-w-0">
-                        <Tabs variant="pill" size="sm" aria-label="Model inspector" className="shrink" value={activeTab} onChange={handleTabSwitch} items={[
-                            { id: 'probe', label: 'Installed Metadata', icon: Zap },
-                            { id: 'raw_header', label: 'Inspect Raw Header', icon: FileCode, disabled: !canInspectHeader,
-                                title: canInspectHeader ? 'Inspect raw GGUF header' : 'Raw header inspection currently requires GGUF' },
-                            ...(hasChatTemplate ? [{ id: 'template', label: 'Chat Template', icon: MessageSquare }] : []),
-                            { id: 'manifest', label: 'Model Manifest', icon: FileText },
-                            { id: 'dna', label: 'Structural DNA', icon: Dna },
-                            { id: 'load_history', label: 'Load History', icon: History },
-                        ]} />
-
-                        {/* Right Actions: Reload, Copy, Export */}
-                        <div className="flex items-center gap-sm shrink-0 flex-nowrap">
-                            {isReadTab(activeTab) && (
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={() => { if (isReadTab(activeTab)) void fetchTab(activeTab); }}
-                                    disabled={isLoading}
-                                    title="Reload current data"
-                                >
-                                    <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
-                                    <span>Reload</span>
-                                </Button>
-                            )}
-
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                onClick={handleCopy}
-                                title="Copy JSON"
-                            >
-                                {copied ? <Check size={12} className="text-[var(--status-success)]" /> : <Copy size={12} />}
-                                <span>{copied ? 'Copied' : 'Copy'}</span>
-                            </Button>
-
-                            <Button
-                                type="button"
-                                variant="default"
-                                size="sm"
-                                onClick={handleExport}
-                            >
-                                <Download size={12} />
-                                <span>Export</span>
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* Search Bar */}
-                    <div className="px-xl py-sm border-b border-[var(--border-color)]/60 bg-[var(--bg-primary)]/20 flex items-center justify-between">
-                        <div className="flex items-center gap-sm text-sm text-[var(--text-muted)] font-mono">
-                            <span>
-                                {activeTab === 'probe' && 'Hardware Probe & Binary Structure Details'}
-                                {activeTab === 'raw_header' && (
-                                    <>
-                                        Zero-load Binary Parse — Raw{' '}
-                                        <span className="px-1.5 py-0.5 rounded-sm text-2xs font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
-                                            {model.format_type?.toUpperCase()}
-                                        </span>{' '}
-                                        header read directly from local storage
-                                    </>
-                                )}
-                                {activeTab === 'template' && 'Jinja2 Prompt Formatter template extracted from binary'}
-                                {activeTab === 'manifest' && 'Local Manifest: model_manifest.json'}
-                                {activeTab === 'dna' && 'Structural DNA: structural_dna.json'}
-                                {activeTab === 'load_history' && 'Engine Load History (models.load_history)'}
-                            </span>
-                        </div>
-
-                        {activeTab !== 'load_history' && (
-                        <div className="w-64">
-                            <Input
-                                placeholder="Search in view..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                sizeVariant="sm"
-                                leftIcon={<Search size={12} />}
-                                rightElement={searchQuery ? (
-                                    <Button variant="bare"
-                                        type="button"
-                                        onClick={() => setSearchQuery('')}
-                                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                        title="Clear search"
-                                    >
-                                        <X size={12} />
-                                    </Button>
-                                ) : undefined}
-                            />
-                        </div>
-                        )}
-                    </div>
-
-                    {/* Code Display Area with Zero-Hang Virtualization */}
-                    {activeTab === 'load_history' ? (
-                        <div className="flex-1 overflow-auto p-xl bg-[var(--bg-primary)] custom-scrollbar">
-                            <LoadHistoryPanel modelId={model.id} autoLoad />
-                        </div>
-                    ) : isLoading ? (
-                        <div className="flex-1 flex flex-col items-center justify-center gap-md text-[var(--accent-color)] bg-[var(--bg-primary)]">
-                            <div className="w-7 h-7 border-2 border-[var(--accent-color)] border-t-transparent rounded-full animate-spin" />
-                            <span className="text-sm text-[var(--text-muted)] font-mono">Reading model data...</span>
-                        </div>
-                    ) : (
-                        <VirtualCodeViewer code={rawCode} searchQuery={searchQuery} />
                     )}
-                </motion.div>
+
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={handleCopy}
+                        title="Copy JSON"
+                    >
+                        {copied ? <Check size={12} className="text-[var(--status-success)]" /> : <Copy size={12} />}
+                        <span>{copied ? 'Copied' : 'Copy'}</span>
+                    </Button>
+
+                    <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={handleExport}
+                    >
+                        <Download size={12} />
+                        <span>Export</span>
+                    </Button>
+                </div>
             </div>
-        </AnimatePresence>
+
+            {/* Search Bar */}
+            <div className="px-xl py-sm border-b border-[var(--border-color)]/60 bg-[var(--bg-primary)]/20 flex items-center justify-between">
+                <div className="flex items-center gap-sm text-sm text-[var(--text-muted)] font-mono">
+                    <span>
+                        {activeTab === 'probe' && 'Hardware Probe & Binary Structure Details'}
+                        {activeTab === 'raw_header' && (
+                            <>
+                                Zero-load Binary Parse — Raw{' '}
+                                <span className="px-1.5 py-0.5 rounded-sm text-2xs font-mono font-bold border bg-[var(--bg-tertiary)] text-[var(--text-primary)] border-[var(--border-color)]">
+                                    {model.format_type?.toUpperCase()}
+                                </span>{' '}
+                                header read directly from local storage
+                            </>
+                        )}
+                        {activeTab === 'template' && 'Jinja2 Prompt Formatter template extracted from binary'}
+                        {activeTab === 'manifest' && 'Local Manifest: model_manifest.json'}
+                        {activeTab === 'dna' && 'Structural DNA: structural_dna.json'}
+                        {activeTab === 'load_history' && 'Engine Load History (models.load_history)'}
+                    </span>
+                </div>
+
+                {activeTab !== 'load_history' && (
+                <div className="w-64">
+                    <Input
+                        placeholder="Search in view..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sizeVariant="sm"
+                        leftIcon={<Search size={12} />}
+                        rightElement={searchQuery ? (
+                            <Button variant="bare"
+                                type="button"
+                                onClick={() => setSearchQuery('')}
+                                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                                title="Clear search"
+                            >
+                                <X size={12} />
+                            </Button>
+                        ) : undefined}
+                    />
+                </div>
+                )}
+            </div>
+
+            {/* Code Display Area with Zero-Hang Virtualization */}
+            {activeTab === 'load_history' ? (
+                <div className="flex-1 overflow-auto p-xl bg-[var(--bg-primary)] custom-scrollbar">
+                    <LoadHistoryPanel modelId={model.id} autoLoad />
+                </div>
+            ) : isLoading ? (
+                <div className="flex-1 flex flex-col items-center justify-center gap-md text-[var(--accent-color)] bg-[var(--bg-primary)]">
+                    <div className="w-7 h-7 border-2 border-[var(--accent-color)] border-t-transparent rounded-full animate-spin" />
+                    <span className="text-sm text-[var(--text-muted)] font-mono">Reading model data...</span>
+                </div>
+            ) : (
+                <VirtualCodeViewer code={rawCode} searchQuery={searchQuery} />
+            )}
+        </Dialog>
     );
 }

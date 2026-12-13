@@ -5,8 +5,7 @@ import { ApiKeyRules, readRateWindows } from './ApiKeyRules';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
 
@@ -86,25 +85,29 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                     </li>)}
                 </ul>}
             </>}
-        {issued && <Dialog open onOpenChange={open => { if (!open) { setIssued(undefined); setCopied(undefined); } }}>
-            <DialogContent className="space-y-lg p-5">
-                <DialogHeader><DialogTitle>{issued.revealed ? 'API key' : 'Copy your new API key'}</DialogTitle></DialogHeader>
-                {!issued.revealed && <p>Copy this key before closing.</p>}
+        {issued && <Dialog open onClose={() => { setIssued(undefined); setCopied(undefined); }} size="md"
+            title={issued.revealed ? 'API key' : 'Copy your new API key'}
+            description={issued.revealed ? undefined : 'Copy this key before closing.'}
+            footer={copied && <span role="status">{copied}</span>}
+            actions={[{ label: 'Copy key', onClick: () => {
+                void navigator.clipboard.writeText(issued.key.token).then(() => setCopied('Copied'), () => setCopied('Could not copy the key.'));
+            } }]}>
+            <div className="space-y-lg">
                 {issued.key.user && <div className="space-y-xs">
                     <p className="text-sm text-[var(--text-secondary)]">User ID</p>
                     <p className="break-all font-mono text-base">{issued.key.user}</p>
                 </div>}
                 <Input aria-label={issued.revealed ? 'API key' : 'New API key'} value={issued.key.token} readOnly />
-                <Button onClick={() => {
-                    void navigator.clipboard.writeText(issued.key.token).then(() => setCopied('Copied'), () => setCopied('Could not copy the key.'));
-                }}>Copy key</Button>
-                {copied && <span role="status" className="ml-sm">{copied}</span>}
-            </DialogContent>
+            </div>
         </Dialog>}
-        {confirm && <ConfirmationModal open title={confirm.rotate ? 'Rotate API key' : 'Revoke API key'}
-            message={confirm.rotate ? `Replace the key for ${confirm.name}? The current key stops working immediately.`
+        {confirm && <Dialog open size="sm" tone="danger"
+            title={confirm.rotate ? 'Rotate API key' : 'Revoke API key'}
+            description={confirm.rotate ? `Replace the key for ${confirm.name}? The current key stops working immediately.`
                 : count === 1 ? 'Revoking the last key also turns off API key authentication in the Engine.' : `Revoke access for ${confirm.name}?`}
-            confirmText={confirm.rotate ? 'Rotate key' : 'Revoke key'} isDestructive onCancel={() => setConfirm(undefined)} onConfirm={() => {
+            onClose={() => setConfirm(undefined)}
+            actions={[
+                { label: 'Cancel', onClick: () => setConfirm(undefined) },
+                { label: confirm.rotate ? 'Rotate key' : 'Revoke key', danger: true, onClick: () => {
                 setConfirm(undefined);
                 run(async () => {
                     if (confirm.rotate) {
@@ -113,7 +116,8 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                     } else await profileApi.revokeKey(confirm.name);
                     refresh();
                 }, confirm.rotate ? 'API key rotated.' : 'API key revoked.');
-            }} />}
+            } },
+            ]} />}
     </Card>;
 }
 

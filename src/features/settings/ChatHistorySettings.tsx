@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Archive, BrainCircuit, CalendarX, Clock, HardDrive, History, Layers, Pin, RotateCcw, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
 import { SettingSection, SettingItem, SelectOption } from './SharedComponents';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { ArchivedActivity, ChatPrefs, currentChatPrefs, useChatPrefsStore } from '../../store/chat/useChatPrefsStore';
 import { planRetention } from '../../services/storage/chatRetention';
@@ -339,15 +339,14 @@ export function ChatHistorySettings() {
             </SettingSection>
 
             {confirmModal && (
-                <ConfirmationModal
-                    open={Boolean(confirmModal)}
+                <Dialog open={Boolean(confirmModal)} size="sm" tone={confirmModal.isDestructive ? 'danger' : 'default'}
                     title={confirmModal.title}
-                    message={confirmModal.message}
-                    confirmText={confirmModal.confirmText}
-                    isDestructive={confirmModal.isDestructive}
-                    onConfirm={confirmModal.onConfirm}
-                    onCancel={() => setConfirmModal(null)}
-                />
+                    description={confirmModal.message}
+                    onClose={() => setConfirmModal(null)}
+                    actions={[
+                        { label: 'Cancel', onClick: () => setConfirmModal(null) },
+                        { label: confirmModal.confirmText, danger: confirmModal.isDestructive, onClick: confirmModal.onConfirm },
+                    ]} />
             )}
         </div>
     );

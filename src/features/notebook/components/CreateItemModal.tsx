@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { EmojiPickerButton } from '../../../../packages/sdk/src/ui/pickers/PickerButtons';
 import { toCssPx } from '@cluaiz/ui/utils';
 import {
@@ -68,8 +68,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
         reader.readAsDataURL(file);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleSubmit = () => {
         if (!name.trim()) return;
 
         createItem({
@@ -88,27 +87,16 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
     return (
         <>
-            {/* Main Create Modal */}
-            <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-                <DialogContent className="max-w-md p-xl bg-[var(--bg-secondary)] border-[var(--border-color)]">
-                    <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-[var(--text-primary)] flex items-center justify-between">
-                            <div className="flex items-center gap-sm">
-                                <Plus className="w-4 h-4 text-[var(--accent-color)]" />
-                                <span>
-                                    {defaultItemType === 'book'
-                                        ? parentItem
-                                            ? `New Sub-Notebook inside "${parentItem.title}"`
-                                            : 'New Notebook'
-                                        : parentItem
-                                        ? `New Page inside "${parentItem.title}"`
-                                        : 'New Page'}
-                                </span>
-                            </div>
-                        </DialogTitle>
-                    </DialogHeader>
-
-                    <form onSubmit={handleSubmit} className="space-y-lg my-sm">
+            <Dialog open={open} onClose={onClose} size="md" icon={<Plus />}
+                title={defaultItemType === 'book'
+                    ? parentItem ? `New Sub-Notebook inside "${parentItem.title}"` : 'New Notebook'
+                    : parentItem ? `New Page inside "${parentItem.title}"` : 'New Page'}
+                onSubmit={handleSubmit}
+                actions={[
+                    { label: 'Cancel', variant: 'ghost', onClick: onClose },
+                    { label: `Create ${defaultItemType === 'book' ? 'Notebook' : 'Page'}`, type: 'submit', disabled: !name.trim() },
+                ]}>
+                    <div className="space-y-lg">
                         {/* Icon Picker & Name Row */}
                         <div>
                             <label className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1.5">
@@ -254,25 +242,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                             </div>
                         )}
 
-                        <DialogFooter className="mt-xl pt-md border-t border-[var(--border-color)]">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={onClose}
-                                className="rounded-lg text-sm font-semibold"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={!name.trim()}
-                                className="rounded-lg text-sm font-bold"
-                            >
-                                Create {defaultItemType === 'book' ? 'Notebook' : 'Page'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
+                    </div>
             </Dialog>
 
         </>

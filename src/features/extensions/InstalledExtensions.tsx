@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { ExtensionPackageImport } from './ExtensionPackageImport';
@@ -84,9 +84,14 @@ export function InstalledExtensions() {
                 </div>}
             </CardContent>
         </Card>)}
-        <ConfirmationModal open={Boolean(removing) && !busy} title="Uninstall extension?" confirmText="Uninstall" isDestructive
-            message="The package will stop and be removed. Existing extension preferences and chats will be kept."
-            onCancel={() => setRemoving(null)} onConfirm={() => { const selected = removing; setRemoving(null);
-                if (selected) void run(() => installedExtensions.uninstall(selected.id, selected.revision)); }} />
+        <Dialog open={Boolean(removing) && !busy} size="sm" tone="danger"
+            title="Uninstall extension?"
+            description="The package will stop and be removed. Existing extension preferences and chats will be kept."
+            onClose={() => setRemoving(null)}
+            actions={[
+                { label: 'Cancel', onClick: () => setRemoving(null) },
+                { label: 'Uninstall', danger: true, onClick: () => { const selected = removing; setRemoving(null);
+                if (selected) void run(() => installedExtensions.uninstall(selected.id, selected.revision)); } },
+            ]} />
     </section>;
 }

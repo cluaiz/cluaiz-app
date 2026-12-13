@@ -18,7 +18,7 @@ import { ProfileCompanySignIn, ProfileKeys, ProfileUsers } from './ProfileAccoun
 import { ProfileOrganizationSettings } from './ProfileOrganizationSettings';
 import { addProfileNotification, ProfileNotificationButton, ProfileNotifications, useSecurityAlerts, type ProfileAction } from './ProfileNotifications';
 import { useProfileAccess } from './ProfileAccessState';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { profileError, useProfileQuery } from './useProfileQuery';
 
 async function readAuthSupport(signal: AbortSignal) {
@@ -264,15 +264,20 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
             </div>
             {active && !readOnly && !active.personal && !active.deleting_after && canManageOrganization(active.role) &&
                 <ProfileOrganizationSettings organization={active} busy={busy} run={run} onSaved={onSaved} />}
-            {deleting && <ConfirmationModal open title="Schedule organization deletion"
-                message={`Schedule deletion of ${deleting.name} and its saved sessions?`}
-                confirmText="Schedule deletion" isDestructive onCancel={() => setDeleting(undefined)} onConfirm={() => {
+            {deleting && <Dialog open size="sm" tone="danger"
+                title="Schedule organization deletion"
+                description={`Schedule deletion of ${deleting.name} and its saved sessions?`}
+                onClose={() => setDeleting(undefined)}
+                actions={[
+                    { label: 'Cancel', onClick: () => setDeleting(undefined) },
+                    { label: 'Schedule deletion', danger: true, onClick: () => {
                     setDeleting(undefined);
                     run(async () => {
                         const result = await profileApi.deleteOrganization(deleting.id);
                         onSaved(result.deleting_after ? `Deletion scheduled for ${new Date(result.deleting_after).toLocaleString()}.` : 'Deletion scheduled.');
                     }, 'Organization deletion scheduled.');
-                }} />}
+                } },
+                ]} />}
         </section>
     );
 }

@@ -4,7 +4,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { TextArea } from '@cluaiz/ui/input';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { MarkdownRenderer } from '../../components/ui/MarkdownRenderer';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
@@ -89,9 +89,14 @@ function Facts({ facts, onChanged }: { facts: ProjectFact[]; onChanged: () => vo
                 {replaces && <Button size="sm" variant="ghost" onClick={() => { setName(''); setFact(''); setReplaces(null); }}>Cancel</Button>}
             </div>
         </div>
-        <ConfirmationModal open={Boolean(forgetting)} title={`Forget ${forgetting ?? ''}?`} isDestructive confirmText="Forget"
-            message="Its file in .agents/memory is deleted. Chats in this project no longer read it."
-            onCancel={() => setForgetting(null)} onConfirm={() => { const target = forgetting; setForgetting(null); if (target) void forget(target); }} />
+        <Dialog open={Boolean(forgetting)} size="sm" tone="danger"
+            title={`Forget ${forgetting ?? ''}?`}
+            description="Its file in .agents/memory is deleted. Chats in this project no longer read it."
+            onClose={() => setForgetting(null)}
+            actions={[
+                { label: 'Cancel', onClick: () => setForgetting(null) },
+                { label: 'Forget', danger: true, onClick: () => { const target = forgetting; setForgetting(null); if (target) void forget(target); } },
+            ]} />
     </SettingSection>;
 }
 

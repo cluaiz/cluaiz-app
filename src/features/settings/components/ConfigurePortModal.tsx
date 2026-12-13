@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Loader2, Network, RefreshCw, Server, X } from '../../../../packages/sdk/src/icons/animated/named';
+import { Check, Loader2, Network, Server, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { systemApi } from '../../../api';
 import { toast } from '@cluaiz/ui/feedback';
-import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { SelectableCard } from '@cluaiz/ui/choice';
-import { motionDuration, motionEase } from '@cluaiz/ui/motion';
+import { Dialog } from '@cluaiz/ui/overlay';
 
 interface ConfigurePortModalProps {
     isOpen: boolean;
@@ -112,142 +110,80 @@ export const ConfigurePortModal: React.FC<ConfigurePortModalProps> = ({
     };
 
     return (
-        <AnimatePresence>
-            <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg bg-black/70 backdrop-blur-sm">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                    className="relative w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] overflow-hidden p-xl text-left"
-                >
-                    {/* Header */}
-                    <div className="flex items-center justify-between pb-lg border-b border-[var(--border-color)] mb-5">
-                        <div className="flex items-center gap-md">
-                            <div className="w-10 h-10 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 text-[var(--accent-color)] flex items-center justify-center">
-                                <Network className="w-5 h-5" />
+        <Dialog open onClose={onClose} size="md" icon={<Network />}
+            title="Configure Engine port"
+            description="Set the local port for Cluaiz Engine communication"
+            onSubmit={() => void handleTestAndConnect()}
+            actions={[
+                ...(testStatus === 'failed' ? [{ label: 'Save anyway', variant: 'secondary' as const, onClick: () => void handleSaveAnyway() }] : []),
+                { label: 'Cancel', variant: 'ghost', onClick: onClose },
+                { label: 'Connect & Save', type: 'submit', loading: isTesting },
+            ]}>
+            <div className="space-y-lg">
+                {/* Presets */}
+                <div>
+                    <label className="block text-sm font-medium text-[var(--text-secondary)] mb-sm">
+                        Quick Presets
+                    </label>
+                    <div className="grid grid-cols-2 gap-sm">
+                        {presets.map((preset) => {
+                            const isSelected = selectedPort === preset.port;
+                            return (
+                                <SelectableCard
+                                    key={preset.port}
+                                    selected={isSelected}
+                                    onClick={() => handleSelectPreset(preset.port)}
+                                    title={preset.label}
+                                    description={preset.desc}
+                                    monoTitle
+                                />
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div>
+                    <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
+                        Target Port (1024 - 65535)
+                    </label>
+                    <Input
+                        type="text"
+                        inputMode="numeric"
+                        value={customPortInput}
+                        onChange={handleCustomChange}
+                        placeholder="8000"
+                        className="font-mono"
+                        rightElement={
+                            <div className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] pointer-events-none">
+                                <Server className="w-3.5 h-3.5" />
+                                <span>{`http://${host === '0.0.0.0' || !host ? '127.0.0.1' : host}:${customPortInput || '...'}`}</span>
                             </div>
-                            <div>
-                                <h3 className="text-base font-bold text-[var(--text-primary)]">
-                                    Configure Engine Port
-                                </h3>
-                                <p className="text-sm text-[var(--text-secondary)]">
-                                    Set the local port for Cluaiz Engine communication
-                                </p>
-                            </div>
-                        </div>
-                        <Button
-                            type="button"
-                            variant="bare"
-                            onClick={onClose}
-                            aria-label="Close"
-                            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-all cursor-pointer"
+                        }
+                    />
+
+                    {/* Status message */}
+                    {statusMessage && (
+                        <div
+                            className={`mt-md p-2.5 rounded-lg text-sm flex items-center gap-sm ${
+                                testStatus === 'success'
+                                    ? 'bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)]'
+                                    : testStatus === 'failed'
+                                    ? 'bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 text-[var(--status-error)]'
+                                    : 'bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)]'
+                            }`}
                         >
-                            <X className="w-4 h-4" />
-                        </Button>
-                    </div>
-
-                    {/* Presets */}
-                    <div className="mb-lg">
-                        <label className="block text-sm font-medium text-[var(--text-secondary)] mb-sm">
-                            Quick Presets
-                        </label>
-                        <div className="grid grid-cols-2 gap-sm">
-                            {presets.map((preset) => {
-                                const isSelected = selectedPort === preset.port;
-                                return (
-                                    <SelectableCard
-                                        key={preset.port}
-                                        selected={isSelected}
-                                        onClick={() => handleSelectPreset(preset.port)}
-                                        title={preset.label}
-                                        description={preset.desc}
-                                        monoTitle
-                                    />
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {/* Custom Port Input */}
-                    <form onSubmit={handleTestAndConnect} className="mb-5">
-                        <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
-                            Target Port (1024 - 65535)
-                        </label>
-                        <Input
-                            type="text"
-                            inputMode="numeric"
-                            value={customPortInput}
-                            onChange={handleCustomChange}
-                            placeholder="8000"
-                            sizeVariant="lg"
-                            className="!text-base !h-auto !py-2.5 !px-3.5 !rounded-lg !bg-[var(--bg-tertiary)] font-mono"
-                            rightElement={
-                                <div className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] pointer-events-none">
-                                    <Server className="w-3.5 h-3.5" />
-                                    <span>{`http://${host === '0.0.0.0' || !host ? '127.0.0.1' : host}:${customPortInput || '...'}`}</span>
-                                </div>
-                            }
-                        />
-
-                        {/* Status message */}
-                        {statusMessage && (
-                            <div
-                                className={`mt-md p-2.5 rounded-lg text-sm flex items-center gap-sm ${
-                                    testStatus === 'success'
-                                        ? 'bg-[var(--status-success)]/10 border border-[var(--status-success)]/20 text-[var(--status-success)]'
-                                        : testStatus === 'failed'
-                                        ? 'bg-[var(--status-error)]/10 border border-[var(--status-error)]/20 text-[var(--status-error)]'
-                                        : 'bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/20 text-[var(--status-warning)]'
-                                }`}
-                            >
-                                {isTesting ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
-                                ) : testStatus === 'success' ? (
-                                    <Check className="w-3.5 h-3.5 flex-shrink-0" />
-                                ) : (
-                                    <X className="w-3.5 h-3.5 flex-shrink-0" />
-                                )}
-                                <span className="leading-tight">{statusMessage}</span>
-                            </div>
-                        )}
-
-                        {/* Buttons */}
-                        <div className="flex items-center justify-end gap-2.5 mt-5">
-                            {testStatus === 'failed' && (
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={handleSaveAnyway}
-                                    className="px-3.5 py-sm rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-all cursor-pointer"
-                                >
-                                    Save Anyway
-                                </Button>
+                            {isTesting ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
+                            ) : testStatus === 'success' ? (
+                                <Check className="w-3.5 h-3.5 flex-shrink-0" />
+                            ) : (
+                                <X className="w-3.5 h-3.5 flex-shrink-0" />
                             )}
-
-                            <Button variant="bare"
-                                type="button"
-                                onClick={onClose}
-                                className="px-3.5 py-sm rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
-                            >
-                                Cancel
-                            </Button>
-
-                            <Button variant="bare"
-                                type="submit"
-                                disabled={isTesting}
-                                className="flex items-center gap-sm px-lg py-sm rounded-lg text-sm font-semibold ui-btn-primary shadow-[var(--shadow-md)] cursor-pointer"
-                            >
-                                {isTesting ? (
-                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                    <Check className="w-3.5 h-3.5" />
-                                )}
-                                Connect & Save
-                            </Button>
+                            <span className="leading-tight">{statusMessage}</span>
                         </div>
-                    </form>
-                </motion.div>
+                    )}
+                </div>
             </div>
-        </AnimatePresence>
+        </Dialog>
     );
 };

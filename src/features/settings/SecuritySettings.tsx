@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { useEngineStore } from '../../store/engine/useEngineStore';
 import { Box, Check, Copy, Eye, EyeOff, Key, Loader2, Lock, LockOpen, Shield, Trash2 } from '../../../packages/sdk/src/icons/animated/named';
@@ -408,46 +409,14 @@ export function SecuritySettings() {
 
             <AuditLogSection />
 
-            {/* Confirmation / Alert Modal */}
-            <AnimatePresence>
-                {modalConfig && (
-                    <div className="fixed inset-0 z-dropdown flex items-center justify-center p-lg bg-black/60 backdrop-blur-sm animate-fade">
-                        <motion.div
-                            initial={{ scale: 0.95, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.95, opacity: 0 }}
-                            className="bg-[var(--bg-secondary)] border border-[var(--border-color)] p-xl rounded-xl max-w-md w-full shadow-[var(--shadow-overlay)] space-y-lg"
-                        >
-                            <h3 className="text-base font-bold text-[var(--text-primary)]">
-                                {modalConfig.title}
-                            </h3>
-                            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                                {modalConfig.message}
-                            </p>
-                            <div className="flex justify-end gap-md pt-sm">
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={() => setModalConfig(null)}
-                                    className="px-lg py-sm rounded-lg text-sm font-semibold text-[var(--text-secondary)] hover:bg-[var(--text-primary)]/5 transition-colors cursor-pointer"
-                                >
-                                    Cancel
-                                </Button>
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={modalConfig.onConfirm}
-                                    className={`px-lg py-sm rounded-lg text-sm font-semibold shadow-[var(--shadow-sm)] transition-all cursor-pointer ${
-                                        modalConfig.isDestructive
-                                            ? 'bg-[var(--status-error)] hover:brightness-90 text-white'
-                                            : 'ui-btn-primary'
-                                    }`}
-                                >
-                                    {modalConfig.confirmText}
-                                </Button>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
+            <Dialog open={Boolean(modalConfig)} onClose={() => setModalConfig(null)} size="sm"
+                tone={modalConfig?.isDestructive ? 'danger' : 'default'}
+                title={modalConfig?.title}
+                description={modalConfig?.message}
+                actions={[
+                    { label: 'Cancel', onClick: () => setModalConfig(null) },
+                    { label: modalConfig?.confirmText, danger: modalConfig?.isDestructive, onClick: () => modalConfig?.onConfirm() },
+                ]} />
         </div>
     );
 }

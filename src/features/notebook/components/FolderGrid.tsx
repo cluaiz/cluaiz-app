@@ -5,8 +5,7 @@ import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { type Notebook, useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { readWorkFile } from '../../../store/notebook/workFiles';
@@ -101,9 +100,14 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
             { type: 'separator' },
             { value: 'delete', label: 'Delete', icon: NotebookIcons.Trash2, danger: true, onSelect: () => setConfirm(true) },
         ]} />
-        <ConfirmationModal open={confirm} isDestructive title={`Delete ${kindOf(item) === 'Folder' ? 'folder' : 'page'}?`}
-            message={item.itemType === 'book' ? `"${item.title}" and everything inside it will be deleted.` : `"${item.title}" will be deleted.`}
-            confirmText="Delete" cancelText="Cancel" onConfirm={() => { deleteItem(item.id); setConfirm(false); }} onCancel={() => setConfirm(false)} />
+        <Dialog open={confirm} size="sm" tone="danger"
+            title={`Delete ${kindOf(item) === 'Folder' ? 'folder' : 'page'}?`}
+            description={item.itemType === 'book' ? `"${item.title}" and everything inside it will be deleted.` : `"${item.title}" will be deleted.`}
+            onClose={() => setConfirm(false)}
+            actions={[
+                { label: 'Cancel', onClick: () => setConfirm(false) },
+                { label: 'Delete', danger: true, onClick: () => { deleteItem(item.id); setConfirm(false); } },
+            ]} />
     </>;
 }
 
@@ -120,21 +124,16 @@ export function ItemDialog({ value, onClose, onSave }: {
     }, [value]);
     const isFile = Boolean(value?.item?.file);
     const word = value?.kind === 'folder' ? 'folder' : 'page';
-    return <Dialog open={value !== null} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="p-xl max-w-sm bg-[var(--bg-secondary)]">
-            <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) { onSave(title.trim(), fromPickerValue(icon)); onClose(); } }}
-                onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
-                <DialogHeader><DialogTitle className="text-base font-bold">{value?.item ? `Rename ${word}` : `New ${word}`}</DialogTitle></DialogHeader>
-                <div className="flex items-center gap-md">
-                    {!isFile && <ProjectIconPicker value={icon} onChange={setIcon} size="md" />}
-                    <Input autoFocus required aria-label={`${word} name`} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={`${word[0].toUpperCase()}${word.slice(1)} name`} />
-                </div>
-                <DialogFooter className="mt-5 flex items-center justify-end gap-sm">
-                    <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-                    <Button type="submit" disabled={!title.trim()}>{value?.item ? 'Save' : 'Create'}</Button>
-                </DialogFooter>
-            </form>
-        </DialogContent>
+    return <Dialog open={value !== null} onClose={onClose} size="sm" title={value?.item ? `Rename ${word}` : `New ${word}`}
+        onSubmit={() => { if (title.trim()) { onSave(title.trim(), fromPickerValue(icon)); onClose(); } }}
+        actions={[
+            { label: 'Cancel', variant: 'ghost', onClick: onClose },
+            { label: value?.item ? 'Save' : 'Create', type: 'submit', disabled: !title.trim() },
+        ]}>
+        <div className="flex items-center gap-md">
+            {!isFile && <ProjectIconPicker value={icon} onChange={setIcon} size="md" />}
+            <Input autoFocus required aria-label={`${word} name`} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={`${word[0].toUpperCase()}${word.slice(1)} name`} />
+        </div>
     </Dialog>;
 }
 

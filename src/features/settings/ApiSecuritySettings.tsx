@@ -5,8 +5,8 @@ import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Input } from '@cluaiz/ui/input';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { RateWindowFields, readRateWindows } from '../profile/ApiKeyRules';
 import { profileError, useProfileQuery } from '../profile/useProfileQuery';
 import { SecurityAccessLog } from './SecurityAccessLog';
@@ -65,16 +65,20 @@ export function ApiSecuritySettings() {
             </form> : !settings.error && <p role="status">Loading authentication settings…</p>}
         </Card>
         {config?.key_storage && <SecurityAccessLog />}
-        <ConfirmationModal open={Boolean(pending)} title={pending?.key_storage === 'hash' ? 'Hash stored API keys' : 'Disable desktop App access'}
-            confirmText={pending?.key_storage === 'hash' ? 'Hash keys' : 'Disable App access'} isDestructive
-            message={[
+        <Dialog open={Boolean(pending)} size="sm" tone="danger"
+            title={pending?.key_storage === 'hash' ? 'Hash stored API keys' : 'Disable desktop App access'}
+            description={[
                 pending?.key_storage === 'hash' && 'Existing key values cannot be recovered from their hashes. The Engine saves a backup of the original keys and returns its path.',
                 pending?.app_access === false && 'The desktop App will lose access to this Engine. To restore access, use the Engine CLI or another authorized client.',
             ].filter(Boolean).join(' ')}
-            onCancel={() => setPending(undefined)} onConfirm={() => {
+            onClose={() => setPending(undefined)}
+            actions={[
+                { label: 'Cancel', onClick: () => setPending(undefined) },
+                { label: pending?.key_storage === 'hash' ? 'Hash keys' : 'Disable App access', danger: true, onClick: () => {
                 if (pending) void save(pending);
                 setPending(undefined);
-            }} />
+            } },
+            ]} />
     </div>;
 }
 

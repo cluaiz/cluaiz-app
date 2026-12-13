@@ -5,8 +5,7 @@ import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { toCssPx } from '@cluaiz/ui/utils';
 import {
     type DiskEntry, errorText, extOf, isPreviewable, joinPath, listFolder, makeFolder,
@@ -110,18 +109,14 @@ function NameDialog({ value, onClose, onSave }: { value: { title: string; initia
     const [name, setName] = useState('');
     useLayoutEffect(() => { if (value) setName(value.initial); }, [value]);
     const bad = /[\\/:*?"<>|]/.test(name);
-    return <Dialog open={value !== null} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="p-xl max-w-sm bg-[var(--bg-secondary)]">
-            <form onSubmit={(e) => { e.preventDefault(); if (name.trim() && !bad) { onSave(name.trim()); onClose(); } }}>
-                <DialogHeader><DialogTitle className="text-base font-bold">{value?.title}</DialogTitle></DialogHeader>
-                <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" maxLength={120} />
-                {bad && <p className="mt-1.5 text-xs text-[var(--status-error)]">A name cannot contain \ / : * ? " &lt; &gt; |</p>}
-                <DialogFooter className="mt-5 flex items-center justify-end gap-sm">
-                    <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-                    <Button type="submit" disabled={!name.trim() || bad}>{value?.action}</Button>
-                </DialogFooter>
-            </form>
-        </DialogContent>
+    return <Dialog open={value !== null} onClose={onClose} size="sm" title={value?.title}
+        onSubmit={() => { if (name.trim() && !bad) { onSave(name.trim()); onClose(); } }}
+        actions={[
+            { label: 'Cancel', variant: 'ghost', onClick: onClose },
+            { label: value?.action, type: 'submit', disabled: !name.trim() || bad },
+        ]}>
+        <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" maxLength={120} />
+        {bad && <p className="mt-1.5 text-xs text-[var(--status-error)]">A name cannot contain \ / : * ? " &lt; &gt; |</p>}
     </Dialog>;
 }
 
@@ -321,9 +316,13 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 entries: materials, loading, loadTotals: loadDiskTotals }} />}
 
         <NameDialog value={naming} onClose={() => setNaming(null)} onSave={(name) => { const run = naming!.run; void act(() => run(name)); }} />
-        <ConfirmationModal open={deleting !== null} isDestructive title={`Delete ${deleting?.isFolder ? 'folder' : 'file'} from disk?`}
-            message={`"${deleting?.name}"${deleting?.isFolder ? ' and everything inside it' : ''} will be deleted from your computer.`}
-            confirmText="Delete" cancelText="Cancel" onCancel={() => setDeleting(null)}
-            onConfirm={() => { const target = deleting!; setDeleting(null); void act(() => removePath(target.path)); }} />
+        <Dialog open={deleting !== null} size="sm" tone="danger"
+            title={`Delete ${deleting?.isFolder ? 'folder' : 'file'} from disk?`}
+            description={`"${deleting?.name}"${deleting?.isFolder ? ' and everything inside it' : ''} will be deleted from your computer.`}
+            onClose={() => setDeleting(null)}
+            actions={[
+                { label: 'Cancel', onClick: () => setDeleting(null) },
+                { label: 'Delete', danger: true, onClick: () => { const target = deleting!; setDeleting(null); void act(() => removePath(target.path)); } },
+            ]} />
     </div>;
 }

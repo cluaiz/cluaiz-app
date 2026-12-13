@@ -4,8 +4,8 @@ import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
 
@@ -89,11 +89,17 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                     )}
                 </>
             )}
-            {removeId && <ConfirmationModal open title="Remove member" message={`Remove organization access for ${removeId}?`}
-                confirmText="Remove" isDestructive onCancel={() => setRemoveId(undefined)} onConfirm={() => {
+            {removeId && <Dialog open size="sm" tone="danger"
+                title="Remove member"
+                description={`Remove organization access for ${removeId}?`}
+                onClose={() => setRemoveId(undefined)}
+                actions={[
+                    { label: 'Cancel', onClick: () => setRemoveId(undefined) },
+                    { label: 'Remove', danger: true, onClick: () => {
                     setRemoveId(undefined);
                     run(async () => { await profileApi.removeMember(orgId, removeId); changed(); }, 'Team member removed.');
-                }} />}
+                } },
+                ]} />}
         </section>
     );
 }

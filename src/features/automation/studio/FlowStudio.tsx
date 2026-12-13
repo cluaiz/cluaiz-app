@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Copy, Play, Trash2 } from '../../../../packages/sdk
 import type { FlowProblem, FlowSummary, RunStep } from '../../../api/engine/automation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { ActionListMenu } from '@cluaiz/ui/menu';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { FlowCanvas } from '../canvas/FlowCanvas';
 import type { StepStatus } from '../canvas/canvasContext';
 import { readFlow, setValue, type InsertAt } from '../model/flowDoc';
@@ -190,8 +190,13 @@ export function FlowStudio({ target, onClose, onSaved, dirtyRef }: { target?: Fl
         </div>
         {menuNode && <ActionListMenu isOpen x={menu!.x} y={menu!.y} title={menuNode.type === 'step' || menuNode.type === 'trigger' ? menuNode.data.title : ''}
             actions={menuActions(menuNode)} onAction={onMenu} onClose={() => setMenu(null)} />}
-        <ConfirmationModal open={Boolean(doc.confirming)} title="Confirm what this flow may do"
-            message={doc.confirming ? describePermissions(doc.confirming) : ''} confirmText="Confirm and save"
-            onCancel={doc.cancelConfirm} onConfirm={doc.confirm} />
+        <Dialog open={Boolean(doc.confirming)} size="sm"
+            title="Confirm what this flow may do"
+            description={doc.confirming ? describePermissions(doc.confirming) : ''}
+            onClose={doc.cancelConfirm}
+            actions={[
+                { label: 'Cancel', onClick: doc.cancelConfirm },
+                { label: 'Confirm and save', onClick: doc.confirm },
+            ]} />
     </div>;
 }

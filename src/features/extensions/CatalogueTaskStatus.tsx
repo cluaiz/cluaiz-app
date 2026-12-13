@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent } from '@cluaiz/ui/display';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import type { TaskView } from '../../api/client/cepTask';
 import type { TaskReceipt } from './catalogueTaskReceipt';
 import { AlertCircle, CheckCircle2, Loader2, PauseCircle } from '../../../packages/sdk/src/icons/animated/named';
@@ -57,6 +57,13 @@ export function CatalogueTaskStatus(view: Props) {
     {view.warning && <p role="alert" className="text-sm text-[var(--text-secondary)]">{view.warning}</p>}
     <p className="text-sm text-[var(--text-muted)]">Work continues when you leave this page. Return here to check the same task. Tracking may be unavailable after an Engine restart or task expiry.</p>
     {view.task?.status === 'cancelled' && <p className="text-sm text-[var(--text-secondary)]">Cancellation is cooperative; worker cleanup may continue. Partial or installed files are not rolled back.</p>}
-    {confirm && <ConfirmationModal open title="Forget local task tracking?" message="This only removes the App reference. It does not cancel the Engine task or delete files. Starting the operation again could duplicate work if the old task is still running." confirmText="Forget reference" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); view.forget(); }} />}
+    {confirm && <Dialog open size="sm"
+        title="Forget local task tracking?"
+        description="This only removes the App reference. It does not cancel the Engine task or delete files. Starting the operation again could duplicate work if the old task is still running."
+        onClose={() => setConfirm(false)}
+        actions={[
+            { label: 'Cancel', onClick: () => setConfirm(false) },
+            { label: 'Forget reference', onClick: () => { setConfirm(false); view.forget(); } },
+        ]} />}
   </CardContent></Card>;
 }

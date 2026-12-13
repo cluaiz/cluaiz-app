@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { ipc, isTauri } from '../api/client/ipc';
-import { Button } from '@cluaiz/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { desktopLifecycle, desktopLifecycleAPI } from './desktopLifecycle';
 import { effectiveEngineHost, useConnectionStore } from '../store/engine/useConnectionStore';
 import { toast } from '@cluaiz/ui/feedback';
@@ -60,20 +59,13 @@ export function DesktopLifecycleBootstrap() {
             setBusy(false);
         }
     }
-    return <Dialog open={action !== null} onOpenChange={open => { if (!open && !busy) setAction(null); }}>
-        <DialogContent className="mx-auto max-w-md">
-            <div className="space-y-md px-5 pt-5 sm:px-xl sm:pt-xl">
-                <DialogHeader className="!text-left"><DialogTitle>{action === 'quit' ? 'Quit Cluaiz?' : 'Stop Engine?'}</DialogTitle></DialogHeader>
-                <p className="text-base leading-relaxed text-[var(--text-secondary)]">{action === 'quit'
-                ? 'Quitting interrupts background tasks and closes open extension windows.'
-                : 'Stopping the Engine interrupts chats and background tasks that use it. Extension windows stay open.'}</p>
-            </div>
-            <div className="px-5 pb-5 sm:px-xl sm:pb-xl">
-                <DialogFooter className="flex-wrap">
-                    <Button variant="secondary" disabled={busy} onClick={() => setAction(null)}>Cancel</Button>
-                    <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>{action === 'quit' ? 'Quit Cluaiz' : 'Stop Engine'}</Button>
-                </DialogFooter>
-            </div>
-        </DialogContent>
-    </Dialog>;
+    return <Dialog open={action !== null} onClose={() => setAction(null)} dismissible={!busy} size="sm" tone="danger"
+        title={action === 'quit' ? 'Quit Cluaiz?' : 'Stop Engine?'}
+        description={action === 'quit'
+            ? 'Quitting interrupts background tasks and closes open extension windows.'
+            : 'Stopping the Engine interrupts chats and background tasks that use it. Extension windows stay open.'}
+        actions={[
+            { label: 'Cancel', disabled: busy, onClick: () => setAction(null) },
+            { label: action === 'quit' ? 'Quit Cluaiz' : 'Stop Engine', danger: true, loading: busy, onClick: () => void confirm() },
+        ]} />;
 }

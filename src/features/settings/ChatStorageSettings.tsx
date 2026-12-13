@@ -5,7 +5,7 @@ import { ApiError } from '../../api/client/errors';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Checkbox } from '@cluaiz/ui/choice';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
 import { formatBytes } from '../../utils/formatBytes';
 import { useProfileAccess } from '../profile/ProfileAccessState';
@@ -200,8 +200,13 @@ function OwnerStorageSettings() {
                 setNotice({ text: `Removed ${result.removed_files} temporary files.` });
             },
         })}>Clear temporary media</Button>}
-        {confirmation && <ConfirmationModal open title={confirmation.title} message={confirmation.text} confirmText={confirmation.label}
-            isDestructive={confirmation.destructive} onCancel={() => setConfirmation(undefined)}
-            onConfirm={() => { setConfirmation(undefined); void run(confirmation.action); }} />}
+        {confirmation && <Dialog open size="sm" tone={confirmation.destructive ? 'danger' : 'default'}
+            title={confirmation.title}
+            description={confirmation.text}
+            onClose={() => setConfirmation(undefined)}
+            actions={[
+                { label: 'Cancel', onClick: () => setConfirmation(undefined) },
+                { label: confirmation.label, danger: confirmation.destructive, onClick: () => { setConfirmation(undefined); void run(confirmation.action); } },
+            ]} />}
     </div>;
 }

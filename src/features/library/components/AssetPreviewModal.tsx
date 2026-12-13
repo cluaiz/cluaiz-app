@@ -12,8 +12,9 @@ import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
-import { X, ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '../../../../packages/sdk/src/icons/animated/named';
+import { ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '../../../../packages/sdk/src/icons/animated/named';
 
 interface AssetPreviewModalProps {
     asset: LibraryAsset | null;
@@ -171,177 +172,145 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
     const language = detectLanguageFromPath(asset.name) as any;
 
     return (
-        <div
-            className={`fixed left-0 top-0 z-dropdown flex h-[calc(100dvh/var(--app-zoom,1))] w-[calc(100dvw/var(--app-zoom,1))] items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-fast ${expanded ? '' : 'p-lg sm:p-xl'}`}
-            onClick={onClose}
-        >
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-label={`Preview ${asset.name}`}
-                className={`w-full flex flex-col bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] overflow-hidden animate-in zoom-in-95 duration-fast select-text ${expanded
-                    ? 'h-full'
-                    : 'max-w-5xl h-[calc(85dvh/var(--app-zoom,1))] max-h-[900px] rounded-xl border border-[var(--border-color)]'}`}
-                onClick={(e) => e.stopPropagation()}
-                style={{ fontFamily: 'var(--font-family)' }}
-            >
-                {/* Modal Header */}
-                <header className="h-14 px-5 border-b border-[var(--border-color)]/70 flex items-center justify-between flex-shrink-0 bg-[var(--bg-tertiary)]/50">
-                    <div className="flex items-center gap-md min-w-0">
-                        <div className="shrink-0 flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]">
-                            {isFolder ? <FolderIcon folderName={asset.name} size={20} /> : <FileIcon
-                                fileName={asset.name}
-                                fileExtension={asset.extension || 'file'}
-                                size={20}
-                            />}
-                        </div>
-                        <div className="min-w-0">
-                            <h2 className="text-base font-bold text-[var(--text-primary)] truncate" title={asset.name}>
-                                {asset.name}
-                            </h2>
-                            <div className="flex items-center gap-sm text-px-10.5 font-mono text-[var(--text-muted)]">
-                                {!asset.reference && <>
-                                    <span>{formatBytes(asset.size)}</span>
-                                    <span>•</span>
-                                    <span>{formatDate(asset.latestTimestamp)}</span>
-                                </>}
-                                <span className="uppercase text-px-9 px-1.5 py-0.2 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)]">
-                                    {isFolder ? 'Folder' : asset.extension || asset.category}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Header Action Buttons */}
-                    <div className="flex items-center gap-sm shrink-0">
-                        {resolvedContent && (
-                            <Tooltip title="Copy Code" position="bottom">
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={handleCopy}
-                                    className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
-                                >
-                                    {copied ? <Check className="w-4 h-4 text-[var(--status-success)]" /> : <Copy className="w-4 h-4" />}
-                                </Button>
-                            </Tooltip>
-                        )}
-
-                        {CODE_WORKSPACE_ENABLED && !asset.reference && (
-                        <Tooltip title="Open in Workspace Editor" position="bottom">
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => {
-                                    onOpenInWorkspace({
-                                        ...asset,
-                                        content: resolvedContent
-                                    });
-                                    onClose();
-                                }}
-                                className="flex items-center gap-1.5 px-md py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
-                            >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">Workspace</span>
-                            </Button>
-                        </Tooltip>
-                        )}
-
-                        {/* No download button: the file is already on this computer (owner, 2026-11-27) */}
-
-                        <Tooltip title={expanded ? 'Restore preview size' : 'Expand preview'} position="bottom">
-                            <Button variant="bare"
-                                type="button"
-                                aria-label={expanded ? 'Restore preview size' : 'Expand preview'}
-                                onClick={() => setExpanded(isExpanded => !isExpanded)}
-                                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
-                            >
-                                {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-                            </Button>
-                        </Tooltip>
+        <Dialog open onClose={onClose} size={expanded ? 'full' : 'xl'} aria-label={`Preview ${asset.name}`}
+            className={`select-text ${expanded ? '' : 'h-[calc(85dvh/var(--app-zoom,1))] max-h-[900px]'}`}
+            icon={<span className="flex items-center justify-center">
+                {isFolder ? <FolderIcon folderName={asset.name} size={20} /> : <FileIcon
+                    fileName={asset.name}
+                    fileExtension={asset.extension || 'file'}
+                    size={20}
+                />}
+            </span>}
+            title={<span className="block truncate" title={asset.name}>{asset.name}</span>}
+            description={<div className="flex items-center gap-sm text-px-10.5 font-mono text-[var(--text-muted)]">
+                {!asset.reference && <>
+                    <span>{formatBytes(asset.size)}</span>
+                    <span>•</span>
+                    <span>{formatDate(asset.latestTimestamp)}</span>
+                </>}
+                <span className="uppercase text-px-9 px-1.5 py-0.2 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                    {isFolder ? 'Folder' : asset.extension || asset.category}
+                </span>
+            </div>}
+            headerExtra={<div className="flex items-center gap-sm shrink-0">
+                {resolvedContent && (
+                    <Tooltip title="Copy Code" position="bottom">
                         <Button variant="bare"
                             type="button"
-                            aria-label="Close preview"
-                            onClick={onClose}
-                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer ml-xs"
+                            onClick={handleCopy}
+                            className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                         >
-                            <X className="w-4 h-4" />
+                            {copied ? <Check className="w-4 h-4 text-[var(--status-success)]" /> : <Copy className="w-4 h-4" />}
                         </Button>
-                    </div>
-                </header>
+                    </Tooltip>
+                )}
 
-                {/* Modal Body: 100% Reused Existing Components (FilePreviewDispatcher or CodeEditor) */}
-                <div className="flex-1 w-full h-full min-h-0 overflow-hidden bg-[var(--bg-primary)] flex flex-col relative">
-                    {asset.reference && !reference ? (
-                        <p role="status" className="p-5 text-base text-[var(--text-muted)]">Loading preview…</p>
-                    ) : reference?.error ? (
-                        <p role="alert" className="p-5 text-base text-[var(--text-muted)]">{reference.error}</p>
-                    ) : reference?.entries ? (
-                        <ul aria-label="Folder contents" className="overflow-auto p-lg">
-                            {reference.entries.length === 0 && <li className="p-sm text-base text-[var(--text-muted)]">This folder is empty.</li>}
-                            {reference.entries.map(entry => <li key={entry.path} className="flex items-center gap-sm px-sm py-1.5 text-base">
-                                {entry.isFolder ? <FolderIcon folderName={entry.name} size={17} />
-                                    : <FileIcon fileName={entry.name} fileExtension={getFileExtension(entry.name)} size={17} />}
-                                <bdi>{entry.name}</bdi>
-                            </li>)}
-                        </ul>
-                    ) : isPreviewableFile(asset.name) ? (
-                        <FilePreviewDispatcher
-                            filePath={asset.name}
-                            fileName={asset.name}
-                            content={isMarkdownFile(asset.name) ? resolvedContent : (previewUrl || resolvedContent)}
-                            hideHeader
-                            allowCode={Boolean(asset.staged)}
-                        />
+                {CODE_WORKSPACE_ENABLED && !asset.reference && (
+                <Tooltip title="Open in Workspace Editor" position="bottom">
+                    <Button variant="bare"
+                        type="button"
+                        onClick={() => {
+                            onOpenInWorkspace({
+                                ...asset,
+                                content: resolvedContent
+                            });
+                            onClose();
+                        }}
+                        className="flex items-center gap-1.5 px-md py-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
+                    >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Workspace</span>
+                    </Button>
+                </Tooltip>
+                )}
+
+                {/* No download button: the file is already on this computer (owner, 2026-11-27) */}
+
+                <Tooltip title={expanded ? 'Restore preview size' : 'Expand preview'} position="bottom">
+                    <Button variant="bare"
+                        type="button"
+                        aria-label={expanded ? 'Restore preview size' : 'Expand preview'}
+                        onClick={() => setExpanded(isExpanded => !isExpanded)}
+                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                    >
+                        {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+                    </Button>
+                </Tooltip>
+            </div>}
+            scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+            {/* Modal Body: 100% Reused Existing Components (FilePreviewDispatcher or CodeEditor) */}
+            <div className="flex-1 w-full h-full min-h-0 overflow-hidden bg-[var(--bg-primary)] flex flex-col relative">
+                {asset.reference && !reference ? (
+                    <p role="status" className="p-5 text-base text-[var(--text-muted)]">Loading preview…</p>
+                ) : reference?.error ? (
+                    <p role="alert" className="p-5 text-base text-[var(--text-muted)]">{reference.error}</p>
+                ) : reference?.entries ? (
+                    <ul aria-label="Folder contents" className="overflow-auto p-lg">
+                        {reference.entries.length === 0 && <li className="p-sm text-base text-[var(--text-muted)]">This folder is empty.</li>}
+                        {reference.entries.map(entry => <li key={entry.path} className="flex items-center gap-sm px-sm py-1.5 text-base">
+                            {entry.isFolder ? <FolderIcon folderName={entry.name} size={17} />
+                                : <FileIcon fileName={entry.name} fileExtension={getFileExtension(entry.name)} size={17} />}
+                            <bdi>{entry.name}</bdi>
+                        </li>)}
+                    </ul>
+                ) : isPreviewableFile(asset.name) ? (
+                    <FilePreviewDispatcher
+                        filePath={asset.name}
+                        fileName={asset.name}
+                        content={isMarkdownFile(asset.name) ? resolvedContent : (previewUrl || resolvedContent)}
+                        hideHeader
+                        allowCode={Boolean(asset.staged)}
+                    />
+                ) : (
+                    <CodeEditor
+                        value={resolvedContent}
+                        language={language}
+                        filePath={asset.name}
+                        fileName={asset.name}
+                        readOnly={true}
+                        height="100%"
+                        className="h-full border-0 rounded-none shadow-none"
+                        showToolbar={false}
+                        showMinimap={true}
+                        showLineNumbers={true}
+                    />
+                )}
+            </div>
+
+            {/* Modal Footer: Referenced Chats */}
+            <footer className="px-5 py-md border-t border-[var(--border-color)]/70 bg-[var(--bg-tertiary)]/50 flex flex-wrap items-center justify-between gap-md text-sm select-none shrink-0">
+                <div className="flex items-center gap-sm text-[var(--text-muted)] text-xs">
+                    {Array.isArray(asset.usages) && asset.usages.length > 0 ? (
+                        <>
+                            <span>Referenced in:</span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {asset.usages.map((u, uIdx) => (
+                                    <Button variant="bare"
+                                        key={`${u.sessionId}_${uIdx}`}
+                                        type="button"
+                                        onClick={() => {
+                                            onJumpToChat(u.sessionId);
+                                            onClose();
+                                        }}
+                                        className="flex items-center gap-xs px-2.5 py-xs rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-xs font-medium transition-colors cursor-pointer"
+                                        title={`Jump to chat: ${u.sessionTitle}`}
+                                    >
+                                        <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
+                                        <span className="truncate max-w-[140px]">{u.sessionTitle}</span>
+                                        <ArrowUpRight className="w-3 h-3 opacity-50" />
+                                    </Button>
+                                ))}
+                            </div>
+                        </>
                     ) : (
-                        <CodeEditor
-                            value={resolvedContent}
-                            language={language}
-                            filePath={asset.name}
-                            fileName={asset.name}
-                            readOnly={true}
-                            height="100%"
-                            className="h-full border-0 rounded-none shadow-none"
-                            showToolbar={false}
-                            showMinimap={true}
-                            showLineNumbers={true}
-                        />
+                        <span className="text-[var(--text-muted)] opacity-70">Direct attachment / No linked chats</span>
                     )}
                 </div>
 
-                {/* Modal Footer: Referenced Chats */}
-                <footer className="px-5 py-md border-t border-[var(--border-color)]/70 bg-[var(--bg-tertiary)]/50 flex flex-wrap items-center justify-between gap-md text-sm select-none shrink-0">
-                    <div className="flex items-center gap-sm text-[var(--text-muted)] text-xs">
-                        {Array.isArray(asset.usages) && asset.usages.length > 0 ? (
-                            <>
-                                <span>Referenced in:</span>
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    {asset.usages.map((u, uIdx) => (
-                                        <Button variant="bare"
-                                            key={`${u.sessionId}_${uIdx}`}
-                                            type="button"
-                                            onClick={() => {
-                                                onJumpToChat(u.sessionId);
-                                                onClose();
-                                            }}
-                                            className="flex items-center gap-xs px-2.5 py-xs rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-xs font-medium transition-colors cursor-pointer"
-                                            title={`Jump to chat: ${u.sessionTitle}`}
-                                        >
-                                            <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
-                                            <span className="truncate max-w-[140px]">{u.sessionTitle}</span>
-                                            <ArrowUpRight className="w-3 h-3 opacity-50" />
-                                        </Button>
-                                    ))}
-                                </div>
-                            </>
-                        ) : (
-                            <span className="text-[var(--text-muted)] opacity-70">Direct attachment / No linked chats</span>
-                        )}
-                    </div>
-
-                    <span className="text-2xs text-[var(--text-muted)] font-mono">
-                        Press ESC or click outside to close
-                    </span>
-                </footer>
-            </div>
-        </div>
+                <span className="text-2xs text-[var(--text-muted)] font-mono">
+                    Press ESC or click outside to close
+                </span>
+            </footer>
+        </Dialog>
     );
 };

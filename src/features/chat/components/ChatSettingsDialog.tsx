@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Brain, RotateCcw, Settings2, SlidersHorizontal, X } from '../../../../packages/sdk/src/icons/animated/named';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Brain, RotateCcw, Settings2, SlidersHorizontal } from '../../../../packages/sdk/src/icons/animated/named';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { ElasticSlider as Slider } from '@cluaiz/ui/choice';
@@ -68,18 +67,10 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
         </div>;
     };
 
-    // On the page body: the input sits in a moving (transformed) box, which would trap a fixed window inside it
-    return createPortal(<Dialog open onOpenChange={value => setOpen(value)}>
-        <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)]">
-            <DialogHeader className="!mb-0 !flex-row shrink-0 items-center justify-between gap-sm border-b border-[var(--border-color)] !px-lg !py-md !text-left">
-                <DialogTitle><span className="flex items-center gap-sm text-lg"><SlidersHorizontal size={16} /> Chat settings</span></DialogTitle>
-                <div className="flex items-center gap-xs">
-                    <Button variant="ghost" size="sm" onClick={() => reset(chatId)} title="Everything back to Auto"><RotateCcw size={13} /> Reset</Button>
-                    <Button variant="ghost" size="icon" aria-label="Close chat settings" onClick={() => setOpen(false)}><X size={16} /></Button>
-                </div>
-            </DialogHeader>
-            <div className="flex-1 space-y-5 overflow-y-auto p-lg custom-scrollbar">
-                <p className="text-sm text-[var(--text-muted)]">{chatId ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.</p>
+    return <Dialog open onOpenChange={setOpen} size="md" icon={<SlidersHorizontal />} title="Chat settings"
+        description={`${chatId ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.`}
+        headerExtra={<Button variant="ghost" size="sm" onClick={() => reset(chatId)} title="Everything back to Auto"><RotateCcw size={13} /> Reset</Button>}>
+            <div className="space-y-5">
                 <label className="block space-y-xs">
                     <span className="text-base font-semibold text-[var(--text-primary)]">Instructions</span>
                     <TextArea variant="bare" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
@@ -121,6 +112,5 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                     </div>
                 </AccordionGroup>
             </div>
-        </DialogContent>
-    </Dialog>, document.body);
+    </Dialog>;
 }

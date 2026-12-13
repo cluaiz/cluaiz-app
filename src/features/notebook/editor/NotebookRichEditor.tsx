@@ -20,7 +20,7 @@ import { defaultExtensions } from "./novel-extensions";
 import { slashCommand, suggestionItems } from "./novel-slash-command";
 import * as NotebookIcons from '../icons';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
 import { Button } from '@cluaiz/ui/button';
 import EmojiPicker, { Theme } from "emoji-picker-react";
@@ -387,39 +387,14 @@ function LinkModal({ isOpen, onClose, url, setUrl }: ModalProps) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)] overflow-y-visible">
-        <div className="p-xl space-y-xl">
-          <DialogHeader className="space-y-sm">
-            <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-[var(--accent-color)]/10 flex items-center justify-center mb-sm">
-              <ExternalLink className="w-5 h-5 text-[var(--accent-color)]" />
-            </div>
-            <DialogTitle className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">Add Web Link</DialogTitle>
-            <p className="text-base text-neutral-500 dark:text-neutral-400 font-medium">Enter the URL to create a hyperlink in your document.</p>
-          </DialogHeader>
-          <div className="space-y-lg">
-            <Input
-              placeholder="https://example.com"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSetLink();
-              }}
-              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-[var(--text-primary)]/5 focus:ring-[var(--accent-color)] rounded-lg px-lg"
-              autoFocus
-            />
-          </div>
-          <DialogFooter className="flex sm:justify-end gap-md pt-lg">
-            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-xl font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
-            <Button
-              onClick={handleSetLink}
-              className="rounded-lg h-10 px-2xl bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-[var(--shadow-lg)] shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
-            >
-              Apply Link
-            </Button>
-          </DialogFooter>
-        </div>
-      </DialogContent>
+    <Dialog open={isOpen} onClose={onClose} size="sm" icon={<ExternalLink />} title="Add web link"
+      description="Enter the URL to create a hyperlink in your document."
+      onSubmit={handleSetLink}
+      actions={[
+        { label: 'Cancel', variant: 'ghost', onClick: onClose },
+        { label: 'Apply link', type: 'submit', disabled: !url },
+      ]}>
+      <Input placeholder="https://example.com" value={url} onChange={(e) => setUrl(e.target.value)} autoFocus />
     </Dialog>
   );
 }
@@ -444,39 +419,14 @@ function YoutubeModal({ isOpen, onClose, url, setUrl }: ModalProps) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[400px] bg-white dark:bg-[var(--bg-primary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)] overflow-y-visible">
-        <div className="p-xl space-y-xl">
-          <DialogHeader className="space-y-sm">
-            <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-[var(--status-error)]/10 flex items-center justify-center mb-sm">
-              <AiFillYoutube className="w-5 h-5 text-[var(--status-error)]" />
-            </div>
-            <DialogTitle className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">Embed Video</DialogTitle>
-            <p className="text-base text-neutral-500 dark:text-neutral-400 font-medium">Paste a YouTube video link to embed it directly into your doc.</p>
-          </DialogHeader>
-          <div className="space-y-lg">
-            <Input
-              placeholder="https://youtube.com/watch?v=..."
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSetYoutube();
-              }}
-              className="h-11 bg-neutral-50 dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-[var(--text-primary)]/5 focus:ring-[var(--status-error)] rounded-lg px-lg"
-              autoFocus
-            />
-          </div>
-          <DialogFooter className="flex sm:justify-end gap-md pt-lg">
-            <Button variant="ghost" onClick={onClose} className="rounded-lg h-10 px-xl font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100">Cancel</Button>
-            <Button
-              onClick={handleSetYoutube}
-              className="rounded-lg h-10 px-2xl bg-black hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-bold shadow-[var(--shadow-lg)] shadow-black/5 dark:shadow-white/5 transition-all active:scale-95"
-            >
-              Embed Video
-            </Button>
-          </DialogFooter>
-        </div>
-      </DialogContent>
+    <Dialog open={isOpen} onClose={onClose} size="sm" icon={<AiFillYoutube />} title="Embed video"
+      description="Paste a YouTube video link to embed it directly into your doc."
+      onSubmit={handleSetYoutube}
+      actions={[
+        { label: 'Cancel', variant: 'ghost', onClick: onClose },
+        { label: 'Embed video', type: 'submit', disabled: !url },
+      ]}>
+      <Input placeholder="https://youtube.com/watch?v=..." value={url} onChange={(e) => setUrl(e.target.value)} autoFocus />
     </Dialog>
   );
 }
@@ -520,18 +470,16 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-fit bg-white dark:bg-[var(--bg-secondary)] border-neutral-200 dark:border-neutral-800 p-0 overflow-hidden rounded-xl shadow-[var(--shadow-overlay)]">
-        <DialogTitle className="sr-only">Choose an Emoji</DialogTitle>
-        <EmojiPicker
-          theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
-          onEmojiClick={handleEmojiClick}
-          autoFocusSearch={false}
-          lazyLoadEmojis={true}
-          searchDisabled={false}
-          skinTonesDisabled={true}
-        />
-      </DialogContent>
+    <Dialog open={isOpen} onClose={onClose} size="sm" aria-label="Choose an emoji" bodyClassName="p-0">
+      <EmojiPicker
+        theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
+        onEmojiClick={handleEmojiClick}
+        autoFocusSearch={false}
+        lazyLoadEmojis={true}
+        searchDisabled={false}
+        skinTonesDisabled={true}
+        width="100%"
+      />
     </Dialog>
   );
 }

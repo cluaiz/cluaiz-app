@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { ProjectIcon, ProjectIconPicker } from '../../projects/ProjectIcons';
 import { MAX_WORKSPACES, WORKSPACE_NAME_MAX, useWorkspaceStore, type Workspace } from '../../../store/notebook/useWorkspaceStore';
@@ -111,8 +111,7 @@ function EditDialog({ value, onClose, onCreated, onDelete }: {
         setIcon(existing?.icon ?? 'Briefcase');
     }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const submit = async (e: React.FormEvent) => {
-        e.preventDefault();
+    const submit = async () => {
         if (!name.trim()) return;
         try {
             if (existing) await updateWorkspace(existing.id, { name, icon });
@@ -121,26 +120,20 @@ function EditDialog({ value, onClose, onCreated, onDelete }: {
         } catch (error) { toast.error(errorText(error)); }
     };
 
-    return <Dialog open={value !== null} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="p-xl max-w-sm bg-[var(--bg-secondary)]">
-            <form onSubmit={submit} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onClose(); } }}>
-                <DialogHeader>
-                    <DialogTitle className="text-base font-bold">{existing ? 'Edit collection' : 'New collection'}</DialogTitle>
-                    <p className="text-sm text-[var(--text-muted)]">A short name such as Office or Research. Collections organize related projects.</p>
-                </DialogHeader>
-                <div className="flex items-center gap-md">
-                    <ProjectIconPicker value={icon} onChange={setIcon} size="md" />
-                    <Input autoFocus required aria-label="Collection name" value={name} maxLength={WORKSPACE_NAME_MAX}
-                        onChange={(e) => setName(e.target.value)} placeholder="Collection name" />
-                </div>
-                <p className="mt-1.5 text-right text-xs tabular-nums text-[var(--text-muted)]">{name.length}/{WORKSPACE_NAME_MAX}</p>
-                <DialogFooter className="mt-lg flex items-center gap-sm">
-                    {existing && <Button type="button" variant="ghost" className="mr-auto" onClick={() => onDelete(existing)}>Delete</Button>}
-                    <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-                    <Button type="submit" disabled={!name.trim()}>{existing ? 'Save' : 'Create'}</Button>
-                </DialogFooter>
-            </form>
-        </DialogContent>
+    return <Dialog open={value !== null} onClose={onClose} size="sm" title={existing ? 'Edit collection' : 'New collection'}
+        description="A short name such as Office or Research. Collections organize related projects."
+        onSubmit={() => void submit()}
+        footer={existing && <Button type="button" variant="ghost" onClick={() => onDelete(existing)}>Delete</Button>}
+        actions={[
+            { label: 'Cancel', variant: 'ghost', onClick: onClose },
+            { label: existing ? 'Save' : 'Create', type: 'submit', disabled: !name.trim() },
+        ]}>
+        <div className="flex items-center gap-md">
+            <ProjectIconPicker value={icon} onChange={setIcon} size="md" />
+            <Input autoFocus required aria-label="Collection name" value={name} maxLength={WORKSPACE_NAME_MAX}
+                onChange={(e) => setName(e.target.value)} placeholder="Collection name" />
+        </div>
+        <p className="mt-1.5 text-right text-xs tabular-nums text-[var(--text-muted)]">{name.length}/{WORKSPACE_NAME_MAX}</p>
     </Dialog>;
 }
 
@@ -178,27 +171,19 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
         </label>
     );
 
-    return <Dialog open onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="p-xl max-w-sm bg-[var(--bg-secondary)]">
-            <DialogHeader>
-                <DialogTitle className="text-base font-bold">Delete “{ws.name}”?</DialogTitle>
-                <p className="text-sm text-[var(--text-muted)]">
-                    {projects.length === 0 ? 'This collection is empty.' : `This collection has ${projects.length} project${projects.length > 1 ? 's' : ''}. Choose what happens to ${projects.length > 1 ? 'them' : 'it'}.`}
-                </p>
-            </DialogHeader>
+    return <Dialog open onClose={onClose} size="sm" tone="danger" title={`Delete “${ws.name}”?`}
+        description={projects.length === 0 ? 'This collection is empty.' : `This collection has ${projects.length} project${projects.length > 1 ? 's' : ''}. Choose what happens to ${projects.length > 1 ? 'them' : 'it'}.`}
+        actions={[
+            { label: 'Cancel', variant: 'ghost', onClick: onClose },
+            { label: projects.length === 0 ? 'Delete' : mode === 'delete' ? `Delete collection and ${projects.length}` : 'Move and delete',
+                danger: mode === 'delete' && projects.length > 0, onClick: () => void confirm() },
+        ]}>
             {projects.length > 0 && <div className="space-y-sm">
                 {option('move', 'Move the projects', 'They stay, in the collection you choose.')}
                 {mode === 'move' && <Dropdown className="w-full" value={target} onChange={setTarget}
                     options={[{ value: 'none', label: 'No collection' }, ...others.map((item) => ({ value: item.id, label: item.name }))]} />}
                 {option('delete', 'Remove the projects from Work', projects.length > 1 ? `All ${projects.length} projects are removed from Work. Files stay on disk.` : 'The project is removed from Work. Files stay on disk.')}
             </div>}
-            <DialogFooter className="mt-5 flex items-center justify-end gap-sm">
-                <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-                <Button type="button" variant={mode === 'delete' && projects.length > 0 ? 'destructive' : 'default'} onClick={confirm}>
-                    {projects.length === 0 ? 'Delete' : mode === 'delete' ? `Delete collection and ${projects.length}` : 'Move and delete'}
-                </Button>
-            </DialogFooter>
-        </DialogContent>
     </Dialog>;
 }
 
