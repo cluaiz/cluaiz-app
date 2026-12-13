@@ -34,7 +34,8 @@ function LocalLogo({ url, label }: { url: string; label: string }) {
         : <Monogram label={label} />;
 }
 
-export interface ModelFamily { key: string; label: string; logo: string; }
+import type { ModelFamily } from '@cluaiz/ui/chat';
+export { groupByFamily, type ModelFamily } from '@cluaiz/ui/chat';
 
 /**
  * Logo and family lookup for the model picker.
@@ -96,16 +97,4 @@ export function useModelLogos() {
     }, []);
 
     return { local, cloud, localFamily, cloudFamily };
-}
-
-/** Puts models of one family next to each other (first-seen family order, list order inside a family). */
-export function groupByFamily<T>(items: T[], familyOf: (item: T) => ModelFamily): { family: ModelFamily; items: T[] }[] {
-    const groups = new Map<string, { family: ModelFamily; items: T[] }>();
-    for (const item of items) {
-        const family = familyOf(item);
-        const group = groups.get(family.key) ?? { family, items: [] };
-        group.items.push(item);
-        groups.set(family.key, group);
-    }
-    return [...groups.values()];
 }

@@ -1,7 +1,6 @@
 import React from 'react';
-import * as AnimateLucide from '@animateicons/react/lucide';
-import { Brain, Globe, Telescope, Zap, Sparkles, Flame, Wand2, AlignLeft, AlignJustify } from '@cluaiz/ui/icon';
-import { createAnimateIconsIcon } from '@cluaiz/ui/icon';
+import { Brain, Globe, Telescope, Zap, Sparkles, AlignLeft, AlignJustify } from '@cluaiz/ui/icon';
+export { MenuIcon, formatBytes, getEffortConfig, getEffortColor, PROMPT_EFFORTS, type EffortVisualConfig } from '@cluaiz/ui/chat';
 import { navigateTo } from '../../../core/router';
 import { findTextRange, flashTextRange } from '../utils/textRange';
 import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
@@ -54,30 +53,6 @@ export const DynamicToolIcon: React.FC<{ iconSvg?: string | null; fallback: Reac
     }
     return <>{fallback}</>;
 };
-
-const menuIcon = (Icon: React.ComponentType<any>) => {
-    const Wrapped = createAnimateIconsIcon(Icon);
-    const MenuRowIcon = () => <Wrapped size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />;
-    return MenuRowIcon;
-};
-
-export const MenuIcon = {
-    Upload: menuIcon(AnimateLucide.CloudUploadIcon),
-    Skills: menuIcon(AnimateLucide.LayersIcon),
-    Plugins: menuIcon(AnimateLucide.BoxIcon),
-    Connectors: menuIcon(AnimateLucide.PlugIcon),
-    Thinking: menuIcon(AnimateLucide.BrainIcon),
-    Settings: menuIcon(AnimateLucide.SlidersHorizontalIcon),
-};
-
-/** Formats attachment byte size for display in composer chips. */
-export function formatBytes(bytes?: number | null) {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
-}
 
 /** Formats raw model identifiers into readable full and short display names. */
 export const formatModelName = (rawFilename: string) => {
@@ -133,59 +108,4 @@ export const checkModelVisionSupport = (modelId: string, map?: Record<string, an
         return true;
     }
     return false;
-};
-
-export interface EffortVisualConfig {
-    label: string;
-    Icon: any;
-    iconColor: string;
-    levelColor: string;
-    starOpacity: number;
-    particleLimit: number;
-    particleSpeed: number;
-}
-
-/** Returns visual styling and particle parameters for a reasoning effort level. */
-export function getEffortConfig(effortNorm: string): EffortVisualConfig {
-    switch (effortNorm) {
-        case 'low':
-            return {
-                label: 'Low', Icon: Zap, iconColor: 'text-[var(--text-muted)]',
-                levelColor: 'color-mix(in srgb, var(--text-muted) 85%, transparent)',
-                starOpacity: 0.45, particleLimit: 6, particleSpeed: 0.7,
-            };
-        case 'high':
-            return {
-                label: 'High', Icon: Sparkles, iconColor: 'text-[var(--accent-color)]',
-                levelColor: 'color-mix(in srgb, var(--accent-color) 85%, white 15%)',
-                starOpacity: 0.95, particleLimit: 22, particleSpeed: 1.3,
-            };
-        case 'max':
-            return {
-                label: 'Max', Icon: Flame, iconColor: 'text-[var(--accent-color)]',
-                levelColor: 'var(--accent-color)',
-                starOpacity: 1.0, particleLimit: 32, particleSpeed: 1.6,
-            };
-        case 'auto':
-            return {
-                label: 'Auto', Icon: Wand2, iconColor: 'text-[var(--accent-color)]',
-                levelColor: 'var(--accent-color)',
-                starOpacity: 0.65, particleLimit: 10, particleSpeed: 0.85,
-            };
-        case 'medium':
-        default:
-            return {
-                label: 'Medium', Icon: Brain, iconColor: 'text-[var(--text-primary)]',
-                levelColor: 'color-mix(in srgb, var(--accent-color) 55%, var(--text-primary) 45%)',
-                starOpacity: 0.75, particleLimit: 14, particleSpeed: 1.0,
-            };
-    }
-}
-
-export const getEffortColor = (eff: string) => {
-    const norm = eff.toLowerCase();
-    if (norm === 'low') return 'color-mix(in srgb, var(--text-muted) 85%, transparent)';
-    if (norm === 'medium') return 'color-mix(in srgb, var(--accent-color) 55%, var(--text-primary) 45%)';
-    if (norm === 'high') return 'color-mix(in srgb, var(--accent-color) 85%, white 15%)';
-    return 'var(--accent-color)';
 };

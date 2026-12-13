@@ -9,7 +9,7 @@ import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
 import { cloudAccepts } from '../utils/cloudAttachments';
 import { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from './chatInputHelpers';
-import { ComposerAttachButton, ComposerSendButton, ComposerToolbar } from '@cluaiz/ui/chat';
+import { ChatComposerContent } from '@cluaiz/ui/chat';
 
 
 interface ChatInputContentProps {
@@ -59,7 +59,7 @@ interface ChatInputContentProps {
     onSendWithAttachments: () => void;
 }
 
-/** Inner layout of the chat composer: staging deck, inline prompt box, and action toolbar. */
+/** The App's composer inside: @cluaiz/ui ChatComposerContent (the same layout the component showcase draws) with the App's input, voice, settings and pickers. */
 export const ChatInputContent: React.FC<ChatInputContentProps> = ({
     sparkCanvasRef, fileInputRef, inlineInputRef, voiceInputRef, attachButtonRef,
     typingEnergyRef, dictationBaseRef, cloudMetadata, activeCloudInputs, isVisionSupported,
@@ -70,103 +70,85 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
     isStreaming, onStopStreaming, replaceInputText, withBase, onVoiceTurn, isVoiceActive,
     setIsVoiceActive, setVoiceMode, setVoiceFrequency, inputValue, onSendWithAttachments,
 }) => (
-    <>
-        <div className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] overflow-hidden">
-            <canvas ref={sparkCanvasRef} className="h-full w-full" aria-hidden="true" />
-        </div>
-
-        <input
-            type="file"
-            ref={fileInputRef}
-            multiple
-            accept={[
-                BASE_DOC_AND_CODE_ACCEPT,
-                (!cloudMetadata || cloudAccepts(activeCloudInputs, 'audio')) && 'audio/*',
-                (cloudMetadata ? cloudAccepts(activeCloudInputs, 'image') : isVisionSupported) && VISION_MEDIA_ACCEPT,
-                (cloudMetadata ? cloudAccepts(activeCloudInputs, 'video') : isVisionSupported) && 'video/*',
-            ].filter(Boolean).join(',')}
-            onChange={onFileSelect}
-            className="hidden"
-        />
-
-        <AttachmentStagingDeck
-            attachments={stagedAttachments}
-            onRemove={onRemoveAttachment}
-            onExpandPastedText={onExpandPastedText}
-        />
-
-        <div
-            className="contents"
-            data-chat-composer={!textOnly || undefined}
-            onInput={() => voiceInputRef.current?.cancel()}
-            onPaste={() => voiceInputRef.current?.cancel()}
-        >
-            {!isEngineOnline && <EngineReconnectNotice />}
-            <InlinePromptInput
-                ref={inlineInputRef}
-                mentionItems={mentionItems}
-                onMentionPick={item => onToggleSkill(item.name)}
-                placeholder={isEngineOnline ? (textOnly ? "Ask AI (text only)..." : "Ask AI...") : ""}
-                onTextChange={(val) => {
-                    onInputChange(val);
-                    typingEnergyRef.current.energy = Math.min(1.6, typingEnergyRef.current.energy + 0.25);
-                    typingEnergyRef.current.strokes = Math.min(4, typingEnergyRef.current.strokes + 1);
-                }}
-                onSubmit={onPromptSubmit}
-                onDropFiles={onStageFiles}
-                onPasteLargeText={onPasteLargeText}
-                onDropSnippet={(snippetId) => onRemoveAttachment(snippetId)}
-                disabled={!isEngineOnline}
-                minHeight={isEngineOnline ? '22px' : '0px'}
-                maxHeight="160px"
+    <ChatComposerContent
+        sparkCanvasRef={sparkCanvasRef}
+        staging={<>
+            <input
+                type="file"
+                ref={fileInputRef}
+                multiple
+                accept={[
+                    BASE_DOC_AND_CODE_ACCEPT,
+                    (!cloudMetadata || cloudAccepts(activeCloudInputs, 'audio')) && 'audio/*',
+                    (cloudMetadata ? cloudAccepts(activeCloudInputs, 'image') : isVisionSupported) && VISION_MEDIA_ACCEPT,
+                    (cloudMetadata ? cloudAccepts(activeCloudInputs, 'video') : isVisionSupported) && 'video/*',
+                ].filter(Boolean).join(',')}
+                onChange={onFileSelect}
+                className="hidden"
             />
-        </div>
-
-        <ComposerToolbar
-            left={<>
-                <div className="relative">
-                    {!textOnly && isAttachOpen && attachmentMenu}
-                    <ComposerAttachButton ref={attachButtonRef} open={isAttachOpen} disabled={textOnly} onClick={onToggleAttach}
-                        title={textOnly ? 'Files and tools are not connected to extension chat yet' : undefined} />
-                </div>
-
-                {!textOnly && <ChatSettingsDialog thinking={{
-                    effort, chooseEffort, budgetMessage, setBudgetMessage, saveBudgetMessage,
-                }} />}
-                {modelSlot ? <>
-                    {createPortal(renderModelSelector(), modelSlot)}
-                    <ChatApprovalPicker />
-                </> : renderModelSelector()}
-
-                {!textOnly && renderEffortControl()}
-            </>}
-            right={<>
-                {!textOnly && <VoiceInputControl
-                    ref={voiceInputRef}
-                    isAnswering={isStreaming}
-                    onText={(heard) => replaceInputText(withBase(heard))}
-                    dictationShortcut={isEngineOnline}
-                    onTurnEnd={onVoiceTurn}
-                    onInterrupt={() => isStreaming && onStopStreaming?.()}
-                    onError={(message) => toast.error(message)}
-                    onVoiceStateChange={(active, currentMode) => {
-                        if (active && !isVoiceActive) {
-                            dictationBaseRef.current = inlineInputRef.current?.getSerializedContent().text || '';
-                        }
-                        setIsVoiceActive(active);
-                        setVoiceMode(currentMode);
-                    }}
-                    onVoiceFrequencyChange={(freq) => setVoiceFrequency(freq)}
-                />}
-
-                <ComposerSendButton
-                    streaming={isStreaming}
-                    canSend={Boolean(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
-                    disabled={!isEngineOnline}
-                    onSend={onSendWithAttachments}
-                    onStop={onStopStreaming}
-                />
-            </>}
-        />
-    </>
+            <AttachmentStagingDeck
+                attachments={stagedAttachments}
+                onRemove={onRemoveAttachment}
+                onExpandPastedText={onExpandPastedText}
+            />
+        </>}
+        inputAreaProps={{
+            'data-chat-composer': !textOnly || undefined,
+            onInput: () => voiceInputRef.current?.cancel(),
+            onPaste: () => voiceInputRef.current?.cancel(),
+        }}
+        notice={!isEngineOnline && <EngineReconnectNotice />}
+        input={<InlinePromptInput
+            ref={inlineInputRef}
+            mentionItems={mentionItems}
+            onMentionPick={item => onToggleSkill(item.name)}
+            placeholder={isEngineOnline ? (textOnly ? "Ask AI (text only)..." : "Ask AI...") : ""}
+            onTextChange={(val) => {
+                onInputChange(val);
+                typingEnergyRef.current.energy = Math.min(1.6, typingEnergyRef.current.energy + 0.25);
+                typingEnergyRef.current.strokes = Math.min(4, typingEnergyRef.current.strokes + 1);
+            }}
+            onSubmit={onPromptSubmit}
+            onDropFiles={onStageFiles}
+            onPasteLargeText={onPasteLargeText}
+            onDropSnippet={(snippetId) => onRemoveAttachment(snippetId)}
+            disabled={!isEngineOnline}
+            minHeight={isEngineOnline ? '22px' : '0px'}
+            maxHeight="160px"
+        />}
+        attachButtonRef={attachButtonRef}
+        attachOpen={isAttachOpen}
+        attachDisabled={textOnly}
+        attachTitle={textOnly ? 'Files and tools are not connected to extension chat yet' : undefined}
+        onToggleAttach={onToggleAttach}
+        attachMenu={attachmentMenu}
+        settings={!textOnly && <ChatSettingsDialog thinking={{
+            effort, chooseEffort, budgetMessage, setBudgetMessage, saveBudgetMessage,
+        }} />}
+        modelSelector={modelSlot ? createPortal(renderModelSelector(), modelSlot) : renderModelSelector()}
+        approval={modelSlot && <ChatApprovalPicker />}
+        effort={!textOnly && renderEffortControl()}
+        voice={!textOnly && <VoiceInputControl
+            ref={voiceInputRef}
+            isAnswering={isStreaming}
+            onText={(heard) => replaceInputText(withBase(heard))}
+            dictationShortcut={isEngineOnline}
+            onTurnEnd={onVoiceTurn}
+            onInterrupt={() => isStreaming && onStopStreaming?.()}
+            onError={(message) => toast.error(message)}
+            onVoiceStateChange={(active, currentMode) => {
+                if (active && !isVoiceActive) {
+                    dictationBaseRef.current = inlineInputRef.current?.getSerializedContent().text || '';
+                }
+                setIsVoiceActive(active);
+                setVoiceMode(currentMode);
+            }}
+            onVoiceFrequencyChange={(freq) => setVoiceFrequency(freq)}
+        />}
+        streaming={isStreaming}
+        canSend={Boolean(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
+        sendDisabled={!isEngineOnline}
+        onSend={onSendWithAttachments}
+        onStop={onStopStreaming}
+    />
 );
