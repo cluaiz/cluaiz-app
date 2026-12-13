@@ -6,7 +6,7 @@ import type { ShowcaseDemoState } from './state';
 
 /** The gallery's dropdown entries: each one is the SDK Dropdown with different props. */
 export function DropdownDemos(state: ShowcaseDemoState) {
-    const { selectedId, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange } = state;
+    const { selectedId, dropdownVal, setDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange } = state;
     const box = 'p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg';
     return <>
         {selectedId === 'customdropdown' && (
@@ -22,12 +22,12 @@ export function DropdownDemos(state: ShowcaseDemoState) {
                         { value: 'Metal Shaders', label: 'Apple Metal Shaders' },
                         { value: 'Vulkan Compute', label: 'Cross-Vendor Vulkan' },
                     ]}
-                    value={customDropdownVal}
-                    onChange={setCustomDropdownVal}
+                    value={dropdownVal}
+                    onChange={setDropdownVal}
                     placeholder="Select Engine Profile..."
                     className="w-60"
                 />
-                <p className="text-sm text-[var(--text-muted)] font-mono">Selected: <span className="text-[var(--accent-color)]">{customDropdownVal}</span></p>
+                <p className="text-sm text-[var(--text-muted)] font-mono">Selected: <span className="text-[var(--accent-color)]">{dropdownVal}</span></p>
             </div>
         )}
         {selectedId === 'calendardropdown' && (

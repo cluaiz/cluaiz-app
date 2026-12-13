@@ -24,7 +24,7 @@ const [inputError, setInputError] = useState('');
 const [toggle1, setToggle1] = useState(true);
 const [toggle2, setToggle2] = useState(false);
 const [sliderVal, setSliderVal] = useState(65);
-const [customDropdownVal, setCustomDropdownVal] = useState('Rust Native');
+const [dropdownVal, setDropdownVal] = useState('Rust Native');
 const [selectedFilter, setSelectedFilter] = useState('all');
 const [demoDateRange, setDemoDateRange] = useState<DateRange | undefined>({
         from: new Date(),
@@ -68,6 +68,6 @@ const themeModes: { id: AppTheme; label: string; icon: React.ReactNode; desc: st
         { id: 'light', label: 'Light Modern', icon: <Sun className="w-4 h-4 text-[var(--status-warning)]" />, desc: 'Clean white surfaces with high daytime readability' },
         { id: 'classic', label: 'Light Classic', icon: <Contrast className="w-4 h-4 text-sky-400" />, desc: 'Warm paper tones, softer than pure white' },
     ];
-return { theme, setTheme, darkAccent, setDarkAccent, lightAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, setSelectedId, searchQuery, setSearchQuery, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, copiedText, setCopiedText, copyError, emojiTriggerRef, copyToClipboard, filteredGroups, activeItem, accentOptions, themeModes };
+return { theme, setTheme, darkAccent, setDarkAccent, lightAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, setSelectedId, searchQuery, setSearchQuery, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal, dropdownVal, setDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, copiedText, setCopiedText, copyError, emojiTriggerRef, copyToClipboard, filteredGroups, activeItem, accentOptions, themeModes };
 }
 export type ShowcaseDemoState = ReturnType<typeof useShowcaseState>;
