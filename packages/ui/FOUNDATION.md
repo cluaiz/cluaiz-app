@@ -13,7 +13,7 @@ The rule: **code writes `var(--name)`, never a raw value.** No hex, `rgb()`, Tai
 
 | Group | Variable | Used for |
 |---|---|---|
-| Surface | `--bg-primary` | page background, chat area, drawers |
+| Surface | `--bg-primary` | page background, chat area |
 | Surface | `--bg-secondary` | sidebar, title bar, cards, panels, chat input |
 | Surface | `--bg-tertiary` | hovered and active rows, wells inside a card |
 | Text | `--text-primary` | headings, body text, active items |

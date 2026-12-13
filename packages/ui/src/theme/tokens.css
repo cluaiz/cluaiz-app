@@ -132,6 +132,18 @@
   --dialog-w-full: calc(100vw - 2 * var(--space-xl));
   --dialog-max-h: calc(100dvh - 2 * var(--space-xl));
 
+  /* Floating surfaces: one look for everything that floats over the page (Dropdown and select panels,
+     popovers, context and action menus, Dialog, Drawer, the date picker, Toast, Tooltip). The Dropdown panel
+     in the showcase Customize panel is the reference (owner, 2026-12-13). A surface clips its children
+     (.ui-surface, overflow clip), so a header, a sticky search, a highlighted first or last row or a
+     scrollbar never pokes out of the rounded corner. A row inside it uses --radius-surface-inner, the nested
+     radius for the --surface-p padding. The border is always solid: a dashed Borders setting drew dotted
+     corners on popups. --overlay-top is the space a host keeps free at the top of the window (the App sets it
+     to --titlebar-h in the desktop window), so a Drawer never slides under the title bar.
+     The surface values are declared again on each surface (rule after :root), because a theme can set
+     --radius-lg on <body> or a showcase element, and a var() on :root would keep the :root value. */
+  --overlay-top: 0px;
+
   /* Focus ring. Source: .ui-btn:focus-visible and .ui-field-box:focus-within (1px accent colour). */
   --focus-ring-w: 1px;
   --focus-ring-color: var(--accent-color);
@@ -157,6 +169,20 @@
 
   /* App frame right panel. Source: w-80 (20rem) on the right panel aside in src/components/layout/AppShell.tsx. */
   --right-panel-w: 20rem;
+}
+
+/* Floating surface tokens (see the :root comment above): on :root and again on every surface element. */
+:root, .ui-surface, .ui-dd-panel, .ui-modal, .ui-drawer-layer, .ui-tooltip, .ui-toast {
+  --radius-surface: var(--radius-lg);
+  --surface-p: var(--space-1);
+  --radius-surface-inner: max(0px, calc(var(--radius-surface) - var(--surface-p)));
+  --drawer-gap: var(--space-2);
+  --drawer-w-sm: 20rem;
+  --drawer-w-md: 24rem;
+  --drawer-w-lg: 32rem;
+  --drawer-h-sm: 16rem;
+  --drawer-h-md: 24rem;
+  --drawer-h-lg: 70vh;
 }
 
 /* A custom property that reads another is resolved on the element that declares it. ThemeProvider sets the
@@ -329,18 +355,18 @@
     position: fixed; z-index: var(--dd-z, var(--z-dropdown)); display: flex; flex-direction: column; gap: calc(var(--space-unit) * 0.5);
     min-width: 12rem; max-width: min(24rem, calc(100vw - var(--space-lg)));
     max-height: min(20rem, var(--dd-room, 100vh)); padding: var(--space-1); overflow-y: auto; overscroll-behavior: contain;
-    border: var(--border-w-1) var(--border-style, solid) var(--border-color); border-radius: var(--radius-lg);
+    border: var(--border-w-1) solid var(--border-color); border-radius: var(--radius-surface);
     background-color: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-md);
     transform-origin: top; outline: none;
   }
-  .ui-dd-search { position: sticky; top: calc(var(--space-1) * -1); z-index: 1; margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0; padding: var(--space-1); background-color: var(--bg-secondary); }
+  .ui-dd-search { position: sticky; top: calc(var(--space-1) * -1); z-index: 1; margin: calc(var(--space-1) * -1) calc(var(--space-1) * -1) 0; padding: var(--space-1); background-color: var(--bg-secondary); border-radius: var(--radius-surface) var(--radius-surface) 0 0; }
   .ui-dd-custom { padding-top: var(--space-sm); border-top: var(--border-w-1) solid var(--border-color); }
   .ui-dd-empty { padding: var(--space-sm); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
 
   .ui-dd-item {
     display: flex; align-items: center; gap: var(--space-sm); width: 100%; flex-shrink: 0;
     min-height: var(--control-h-sm); padding: var(--space-xs) var(--space-sm);
-    border: 0; border-radius: var(--radius-md);
+    border: 0; border-radius: var(--radius-surface-inner);
     background-color: transparent; color: var(--text-secondary);
     font: inherit; font-size: var(--text-sm); font-weight: 500; text-align: left; cursor: pointer; outline: none;
     transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
@@ -366,6 +392,31 @@
   .ui-dd-separator { flex-shrink: 0; height: var(--border-w-1); margin: var(--space-xs) 0; background-color: var(--border-color); }
 }
 
+/* Floating surface (tokens: --radius-surface, --surface-p). Every popup takes .ui-surface: the Dropdown
+   panel look (bg-secondary, solid 1px border, shadow-md) and overflow clip, so nothing inside sticks out of
+   the rounded corner. A scrolling surface keeps its scrollbar off the corners (the track starts and ends one
+   radius in). .ui-surface-item is a menu row: the Dropdown row height, padding, nested radius and hover. */
+@layer components {
+  .ui-surface {
+    border: var(--border-w-1) solid var(--border-color);
+    border-radius: var(--radius-surface);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-md);
+    overflow: clip;
+  }
+  .ui-dd-panel::-webkit-scrollbar-track, .ui-surface ::-webkit-scrollbar-track, .ui-modal ::-webkit-scrollbar-track {
+    margin-block: calc(var(--radius-surface) / 2);
+  }
+  .ui-dd-panel::-webkit-scrollbar-track { margin-block: var(--radius-surface); }
+  .ui-surface-header {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);
+    min-height: var(--control-h-sm); padding: var(--space-xs) var(--space-sm);
+    font-size: var(--text-2xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); user-select: none;
+  }
+}
+
 /* Dialog (packages/ui/src/overlay/Dialog.tsx), the one modal window. FOUNDATION.md: radius-lg, bg-secondary,
    a 1px border, shadow-lg (the overlay shadow was too heavy for a centred window), space-lg padding in the
    header, body and footer. Width is one of the --dialog-w-* tokens; the body scrolls inside --dialog-max-h.
@@ -381,9 +432,9 @@
   }
 
   .ui-modal {
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-surface);
     background-color: var(--bg-secondary);
-    border: var(--border-w-1) var(--border-style, solid) var(--border-color);
+    border: var(--border-w-1) solid var(--border-color);
     box-shadow: var(--shadow-lg);
     color: var(--text-primary);
     overflow: hidden;
@@ -462,47 +513,61 @@
   .ui-dialog-footer-extra { margin-right: auto; display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 }
 
-/* Drawer (packages/ui/src/overlay/Drawer.tsx). The overlay is the shared .ui-modal-overlay; the panel
-   uses the modal colours, the overlay shadow and the slow motion token (0ms with Reduce motion). Side
-   panels are 24rem wide (space-12 times 8), capped at the window width. */
+/* Drawer (packages/ui/src/overlay/Drawer.tsx). The overlay is the shared .ui-modal-overlay; the panel is a
+   floating surface (.ui-surface: --radius-surface, solid border, clipped corners) with the overlay shadow.
+   It never touches the window edge: --drawer-gap on every side, and the top starts below --overlay-top (the
+   App's title bar). Size: a side drawer takes --drawer-w-sm/md/lg as width, a top or bottom drawer takes
+   --drawer-h-sm/md/lg as height; full fills the free area. Slides with the slow motion token (0ms with
+   Reduce motion). */
+.ui-drawer-layer { position: fixed; inset: var(--overlay-top) 0 0 0; z-index: var(--z-dropdown); }
+.ui-drawer-layer > .ui-modal-overlay { position: absolute; z-index: 0; }
 .ui-drawer {
-  position: fixed;
+  position: absolute;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-primary);
-  border: 0 var(--border-style, solid) var(--border-color);
+  background-color: var(--bg-secondary);
   box-shadow: var(--shadow-overlay);
   outline: none;
+  --dw: var(--drawer-w-md);
+  --dh: var(--drawer-h-md);
 }
-
-.ui-drawer-left,
-.ui-drawer-right {
-  top: 0;
-  bottom: 0;
-  width: min(100vw, calc(var(--space-12) * 8));
+.ui-drawer-sm { --dw: var(--drawer-w-sm); --dh: var(--drawer-h-sm); }
+.ui-drawer-lg { --dw: var(--drawer-w-lg); --dh: var(--drawer-h-lg); }
+.ui-drawer-full { --dw: 100vw; --dh: 100vh; }
+.ui-drawer-left, .ui-drawer-right {
+  top: var(--drawer-gap);
+  bottom: var(--drawer-gap);
+  width: min(var(--dw), calc(100% - 2 * var(--drawer-gap)));
 }
-
-.ui-drawer-left { left: 0; border-right-width: var(--border-w-1); }
-.ui-drawer-right { right: 0; border-left-width: var(--border-w-1); }
-
-.ui-drawer-bottom {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 85vh;
-  border-top-width: var(--border-w-1);
-  border-top-left-radius: var(--radius-xl);
-  border-top-right-radius: var(--radius-xl);
+.ui-drawer-left { left: var(--drawer-gap); }
+.ui-drawer-right { right: var(--drawer-gap); }
+.ui-drawer-top, .ui-drawer-bottom {
+  left: var(--drawer-gap);
+  right: var(--drawer-gap);
+  height: min(var(--dh), calc(100% - 2 * var(--drawer-gap)));
 }
+.ui-drawer-top { top: var(--drawer-gap); }
+.ui-drawer-bottom { bottom: var(--drawer-gap); }
+.ui-drawer-header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-shrink: 0;
+  min-height: calc(var(--control-h-md) + 2 * var(--space-2));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--border-w-1) solid var(--border-color);
+}
+.ui-drawer-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
+.ui-drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4); }
 
 .ui-drawer-animate { animation: var(--motion-slow) var(--ease-standard) both; }
 .ui-drawer-animate.ui-drawer-left { animation-name: ui-drawer-in-left; }
 .ui-drawer-animate.ui-drawer-right { animation-name: ui-drawer-in-right; }
+.ui-drawer-animate.ui-drawer-top { animation-name: ui-drawer-in-top; }
 .ui-drawer-animate.ui-drawer-bottom { animation-name: ui-drawer-in-bottom; }
 
-@keyframes ui-drawer-in-left { from { transform: translateX(-100%); } }
-@keyframes ui-drawer-in-right { from { transform: translateX(100%); } }
-@keyframes ui-drawer-in-bottom { from { transform: translateY(100%); } }
+@keyframes ui-drawer-in-left { from { transform: translateX(calc(-100% - var(--drawer-gap))); } }
+@keyframes ui-drawer-in-right { from { transform: translateX(calc(100% + var(--drawer-gap))); } }
+@keyframes ui-drawer-in-top { from { transform: translateY(calc(-100% - var(--drawer-gap))); } }
+@keyframes ui-drawer-in-bottom { from { transform: translateY(calc(100% + var(--drawer-gap))); } }
 
 /* Sidebar (packages/ui/src/layout/Sidebar.tsx). The look copies the App's sidebar:
    expanded rows follow the chat rows (src/components/layout/SwipeableChatCard.tsx, group titles in
