@@ -1,31 +1,21 @@
 import React from 'react';
 
+import { FieldFrame, type FieldBoxProps } from './Input';
+
 /**
- * All native textarea props, plus the same `error`, `sizeVariant` and `wrapperClassName` props as Input.
- * The look comes from the shared `ui-input` class and the `ui-textarea` rules in the SDK theme CSS.
+ * All native textarea props plus the shared field props (label, labelPosition, error, sizeVariant,
+ * wrapperClassName, variant). It draws through the same FieldFrame as Input, so it is the same box: the
+ * --bg-secondary fill, --radius-md, no border at rest, the focus ring on focus. Its label sits above the box
+ * (`stacked`, the default here) or in the first line inside the box (`inline`).
  */
-export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-    error?: string;
-    sizeVariant?: 'sm' | 'default' | 'lg';
-    wrapperClassName?: string;
+export interface TextAreaProps extends FieldBoxProps, React.TextareaHTMLAttributes<HTMLTextAreaElement> {
     /** Grow and shrink with the text, between `minRows` and `maxRows`. Default: off (the user resizes). */
     autoResize?: boolean;
     /** Smallest height in rows while `autoResize` is on. Default: `rows`, else 2. */
     minRows?: number;
     /** Largest height in rows while `autoResize` is on; past it the text scrolls. Default: no limit. */
     maxRows?: number;
-    /**
-     * `default` uses the shared `ui-input` look. `bare` drops it (no border, background, padding or
-     * min-height; `sizeVariant` is ignored) and keeps the focus ring, the disabled look and `autoResize`.
-     */
-    variant?: 'default' | 'bare';
 }
-
-const sizeClasses: Record<NonNullable<TextAreaProps['sizeVariant']>, string> = {
-    sm: 'ui-textarea-sm',
-    default: '',
-    lg: 'ui-textarea-lg'
-};
 
 // Sets the height from the content, clamped to the row limits. Row height comes from the computed
 // line height, so it follows the font and Text size tokens.
@@ -45,7 +35,9 @@ function fitToContent(el: HTMLTextAreaElement, minRows: number, maxRows?: number
 }
 
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
-    ({ className = '', wrapperClassName = '', error, sizeVariant = 'default', variant = 'default', autoResize = false, minRows, maxRows, rows, onInput, ...props }, ref) => {
+    ({ className = '', wrapperClassName = '', label, labelPosition = 'stacked', error, sizeVariant = 'default', variant = 'default', autoResize = false, minRows, maxRows, rows, onInput, id, ...props }, ref) => {
+        const generated = React.useId();
+        const fieldId = id ?? `textarea-${generated}`;
         const innerRef = React.useRef<HTMLTextAreaElement | null>(null);
         const setRefs = React.useCallback((node: HTMLTextAreaElement | null) => {
             innerRef.current = node;
@@ -75,18 +67,23 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
             onInput?.(event);
         };
 
+        const area = (
+            <textarea
+                {...props}
+                ref={setRefs}
+                id={variant === 'bare' ? id : fieldId}
+                rows={autoResize ? effectiveMinRows : rows}
+                aria-invalid={error ? true : props['aria-invalid']}
+                aria-describedby={[props['aria-describedby'], error && variant !== 'bare' ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined}
+                className={`${variant === 'bare' ? 'ui-textarea-bare' : 'ui-field-input ui-field-textarea'} ${autoResize ? 'ui-textarea-auto' : ''} ${className}`}
+                onInput={handleInput}
+            />
+        );
+        if (variant === 'bare') return <div className={`w-full relative ${wrapperClassName}`}>{area}</div>;
         return (
-            <div className={`w-full relative ${wrapperClassName}`}>
-                <textarea
-                    {...props}
-                    ref={setRefs}
-                    rows={autoResize ? effectiveMinRows : rows}
-                    aria-invalid={error ? true : props['aria-invalid']}
-                    className={`${variant === 'bare' ? 'ui-textarea-bare' : `ui-input ui-textarea ${sizeClasses[sizeVariant]}`} ${autoResize ? 'ui-textarea-auto' : ''} ${error ? 'ui-input-error' : ''} ${className}`}
-                    onInput={handleInput}
-                />
-                {error && <span className="absolute -bottom-5 left-0 text-2xs text-[var(--status-error)] font-medium">{error}</span>}
-            </div>
+            <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} multiline disabled={props.disabled}>
+                {area}
+            </FieldFrame>
         );
     }
 );

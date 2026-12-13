@@ -5,7 +5,7 @@ import { Input, type InputProps } from './Input';
 /**
  * Input props without `type` (the component owns it) and `rightElement` (the show/hide toggle sits there).
  */
-export interface PasswordInputProps extends Omit<InputProps, 'type' | 'rightElement'> {
+export interface PasswordInputProps extends Omit<InputProps, 'type' | 'rightElement' | 'clearable' | 'onClear'> {
     /** Start with the value shown as plain text. Default: hidden. */
     defaultVisible?: boolean;
     /** Toggle label while the value is hidden. */
@@ -22,7 +22,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
         const toggle = (
             <button
                 type="button"
-                className="ui-icon-btn flex items-center justify-center"
+                className="ui-field-clear"
                 aria-label={visible ? hideLabel : showLabel}
                 aria-pressed={visible}
                 disabled={disabled}
