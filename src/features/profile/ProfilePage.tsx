@@ -239,7 +239,7 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
                             onSaved('Organization created.');
                         }, 'Organization created.');
                     }}>
-                        <Input aria-label="New organization name" placeholder="Organization name" className="min-w-36 flex-1"
+                        <Input aria-label="New organization name" placeholder="Organization name" wrapperClassName="min-w-36 flex-1"
                             value={newName} onChange={event => setNewName(event.target.value)} maxLength={200} disabled={busy} required />
                         <Button type="submit" disabled={!newName.trim() || busy}>Create</Button>
                     </form>
@@ -255,7 +255,7 @@ function Organizations({ organizations, activeId, busy, readOnly, run, onSaved }
                                 onSaved('Organization renamed.');
                             }, 'Organization renamed.');
                         }}>
-                            <Input aria-label="Organization name" className="min-w-36 flex-1" value={name} maxLength={200}
+                            <Input aria-label="Organization name" wrapperClassName="min-w-36 flex-1" value={name} maxLength={200}
                                 onChange={event => setName(event.target.value)} disabled={busy} required />
                             <Button type="submit" variant="outline" disabled={!name.trim() || name.trim() === active.name || busy}>Save name</Button>
                         </form>

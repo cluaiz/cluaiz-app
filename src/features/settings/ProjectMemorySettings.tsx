@@ -80,9 +80,8 @@ function Facts({ facts, onChanged }: { facts: ProjectFact[]; onChanged: () => vo
         <div className="p-lg space-y-sm">
             <p className="text-sm font-semibold text-[var(--text-primary)]">{replaces ? `Change ${replaces}` : 'Remember a fact'}</p>
             <Input placeholder="Short name, e.g. deploy-port" value={name} disabled={Boolean(replaces) || busy} onChange={event => setName(event.target.value)} />
-            <TextArea variant="bare" value={fact} maxLength={FACT_MAX_CHARS} disabled={busy} onChange={event => setFact(event.target.value)} rows={3}
-                placeholder="The fact, in one or two sentences"
-                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-sm text-base text-[var(--text-primary)]" />
+            <TextArea aria-label="Fact" value={fact} maxLength={FACT_MAX_CHARS} disabled={busy} onChange={event => setFact(event.target.value)} rows={3}
+                placeholder="The fact, in one or two sentences" />
             {similar.length > 0 && <p className={muted}>Facts that may be about the same thing: {similar.join(', ')}. Edit one of them to replace it.</p>}
             <div className="flex gap-sm">
                 <Button size="sm" disabled={busy || !name.trim() || !fact.trim()} onClick={() => void save()}>Save fact</Button>

@@ -232,16 +232,17 @@ export function AppStudioCepTab() {
                             {CEP_DOMAINS.length} domains
                         </span>
                     </div>
-                    <div className="relative">
-                        <Icons.Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-                        <Input variant="bare"
-                            type="text"
-                            value={search}
-                            onChange={e => setSearch(e.target.value)}
-                            placeholder="Search CEP methods..."
-                            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] py-1.5 pl-2xl pr-md text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent-color)] focus:outline-none"
-                        />
-                    </div>
+                    <Input
+                        sizeVariant="sm"
+                        type="text"
+                        value={search}
+                        onChange={e => setSearch(e.target.value)}
+                        placeholder="Search CEP methods..."
+                        aria-label="Search CEP methods"
+                        leftIcon={<Icons.Search />}
+                        clearable
+                        onClear={() => setSearch('')}
+                    />
                 </div>
                 <div className="flex-1 space-y-lg overflow-y-auto p-md">
                     {groups.map(([group, items]) => (

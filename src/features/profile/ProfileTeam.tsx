@@ -79,7 +79,7 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                                     changed();
                                 }, 'Team member added.');
                             }}>
-                                <Input aria-label="User ID" className="min-w-36 flex-1" placeholder="User ID" value={memberId}
+                                <Input aria-label="User ID" wrapperClassName="min-w-36 flex-1" placeholder="User ID" value={memberId}
                                     onChange={event => setMemberId(event.target.value)} disabled={busy} required />
                                 <Dropdown options={roles} value={role} onChange={value => setRole(toRole(value))} disabled={busy} />
                                 <Button type="submit" disabled={!id || alreadyAdded || busy}>Add member</Button>

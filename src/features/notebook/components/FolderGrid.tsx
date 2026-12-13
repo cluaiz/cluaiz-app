@@ -212,7 +212,7 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
         {header}
         <div className="mb-lg flex items-center gap-sm">
             <div className="min-w-0 flex-1 max-w-md">
-                <Input sizeVariant="sm" className="!h-8" placeholder="Search in this folder..." value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
+                <Input sizeVariant="sm" placeholder="Search in this folder..." value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
             </div>
             <DiskViewMenu view={view} details={showDetails} onView={setView} onDetails={detailsAvailable ? () => {
                 toggleDetails();

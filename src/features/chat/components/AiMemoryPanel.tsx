@@ -42,9 +42,8 @@ export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateCha
                     event.preventDefault();
                     if (writable && bytes > 0 && bytes <= NOTE_TEXT_MAX_BYTES && await memory.create({ text: draft, scope })) setDraft('');
                 }}>
-                    <label className="block text-sm font-semibold" htmlFor={titleId + '-text'}>Add a fact or preference</label>
-                    <TextArea variant="bare" id={titleId + '-text'} aria-label="Memory note text" value={draft} onChange={event => setDraft(event.target.value)} disabled={!writable}
-                        rows={3} className="ui-input !h-24 min-h-24 w-full resize-y" placeholder="What should be remembered?" />
+                    <TextArea id={titleId + '-text'} label="Add a fact or preference" value={draft} onChange={event => setDraft(event.target.value)} disabled={!writable}
+                        rows={3} placeholder="What should be remembered?" />
                     <div className="flex flex-wrap items-center justify-between gap-sm">
                         <div role="group" aria-label="New memory scope"><Dropdown value={scope} onChange={value => setScope(value as NoteScope)} disabled={!writable}
                             options={[...(chatId ? [{ value: 'chat', label: 'This chat' }] : []), { value: 'workspace', label: 'This workspace' }, { value: 'global', label: 'All chats (global)' }]} /></div>

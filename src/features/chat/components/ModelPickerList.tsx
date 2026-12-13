@@ -67,8 +67,8 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
                 { id: 'cloud', label: 'Cloud', icon: Cloud, badge: cloud.length },
             ]} />
             {(tab === 'local' ? local.length : cloud.length) > 6 && (
-                <Input variant="bare" wrapperClassName="!w-auto mx-xs mb-xs" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
-                    className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />
+                <Input sizeVariant="sm" wrapperClassName="!w-auto mx-xs mb-xs" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
+                    clearable onClear={() => setQuery('')} />
             )}
             {tab === 'local' ? <>
                 {localNotice}

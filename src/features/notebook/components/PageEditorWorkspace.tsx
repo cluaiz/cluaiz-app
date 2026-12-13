@@ -38,14 +38,14 @@ const AutoResizeTextarea: React.FC<{
     }, [value]);
 
     return (
-        <TextArea variant="bare"
+        <TextArea
             ref={textareaRef}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             maxLength={maxLength}
             placeholder={placeholder}
             rows={rows}
-            className={`w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent-color)] resize-none transition-all ${className}`}
+            className={`resize-none ${className}`}
         />
     );
 };
@@ -288,7 +288,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                 <Input
                                     value={page.title}
                                     onChange={(e) => updateItem(page.id, { title: e.target.value })}
-                                    className="h-8 text-sm font-semibold rounded-lg bg-[var(--bg-primary)]"
+                                    sizeVariant="sm" className="font-semibold"
                                     placeholder="Page title..."
                                 />
                             </div>
@@ -333,7 +333,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                         onChange={(e) => setTagInput(e.target.value)}
                                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
                                         placeholder="Add tag..."
-                                        className="h-7 text-sm rounded-lg bg-[var(--bg-primary)]"
+                                        sizeVariant="sm"
                                     />
                                     <Button
                                         size="sm"

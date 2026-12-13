@@ -71,12 +71,8 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
         description={`${chatId ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.`}
         headerExtra={<Button variant="ghost" size="sm" onClick={() => reset(chatId)} title="Everything back to Auto"><RotateCcw size={13} /> Reset</Button>}>
             <div className="space-y-5">
-                <label className="block space-y-xs">
-                    <span className="text-base font-semibold text-[var(--text-primary)]">Instructions</span>
-                    <TextArea variant="bare" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
-                        onChange={event => update(chatId, { systemPrompt: event.target.value })}
-                        className="ui-input w-full resize-y py-sm text-base" />
-                </label>
+                <TextArea label="Instructions" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
+                    onChange={event => update(chatId, { systemPrompt: event.target.value })} />
                 {MAIN.map(row)}
                 <div className="space-y-md rounded-lg border border-[var(--border-color)] p-md">
                     <div className="flex items-center justify-between gap-sm text-base">
@@ -90,12 +86,8 @@ export function ChatSettingsDialog({ thinking }: { thinking: ThinkingControls })
                     <p className="text-xs text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>
                     <Slider min={0} max={32768} step={256} value={typeof thinking.effort === 'number' ? thinking.effort : 4096}
                         onChange={next => thinking.chooseEffort(Math.round(next))} />
-                    <label className="block space-y-xs">
-                        <span className="text-sm font-semibold text-[var(--text-primary)]">When thinking runs out, write</span>
-                        <Input variant="bare" value={thinking.budgetMessage} placeholder="For example: I have to answer now."
-                            onChange={event => thinking.setBudgetMessage(event.target.value)} onBlur={thinking.saveBudgetMessage}
-                            className="ui-input h-9 w-full text-base" />
-                    </label>
+                    <Input label="When thinking runs out, write" labelPosition="stacked" value={thinking.budgetMessage} placeholder="For example: I have to answer now."
+                        onChange={event => thinking.setBudgetMessage(event.target.value)} onBlur={thinking.saveBudgetMessage} />
                 </div>
                 <AccordionGroup icon={<Settings2 size={13} />} title="Advanced" count={changed ? `${changed} changed` : ''}
                     open={advanced} onToggle={() => setAdvanced(value => !value)}>

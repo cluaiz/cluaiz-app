@@ -59,13 +59,13 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
                             )}
                             {showReason && (
                                 <Input
-                                    variant="bare"
+                                    sizeVariant="sm"
+                                    aria-label="Reason for the model"
                                     type="text"
                                     value={reason}
                                     onChange={e => setReason(e.target.value)}
                                     onKeyDown={e => { if (e.key === 'Enter') void decide(false); }}
                                     placeholder="Why not? The model reads this (Enter rejects)"
-                                    className="w-full h-8 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg px-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-color)]"
                                 />
                             )}
                             {error && <p role="alert" className="text-xs text-[var(--text-primary)]">Could not answer: {error}</p>}

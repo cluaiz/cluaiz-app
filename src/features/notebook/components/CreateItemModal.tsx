@@ -112,7 +112,9 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         placeholder={defaultItemType === 'book' ? 'e.g. Distributed Compute Engine' : 'e.g. API Architecture Spec'}
-                                        className="h-12 text-sm rounded-lg bg-[var(--bg-primary)] font-semibold border-[var(--border-color)]"
+                                        sizeVariant="lg"
+                                        aria-label="Name"
+                                        className="font-semibold"
                                     />
                                 </div>
                             </div>

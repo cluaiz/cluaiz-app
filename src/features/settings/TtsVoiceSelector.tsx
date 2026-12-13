@@ -237,18 +237,13 @@ export function TtsVoiceSelector({ modelId }: TtsVoiceSelectorProps) {
             </div>
 
             {capabilities?.voice_mode === 'reference_source' && (
-                <label className="block text-sm text-[var(--text-secondary)]">
-                    Reference audio file path or URL (clear speech from the speaker you want)
-                    <Input aria-label="Speaker reference audio" value={referenceSource}
+                <Input label="Reference audio file path or URL (clear speech from the speaker you want)" labelPosition="stacked" value={referenceSource}
                         placeholder="Optional: audio file path or https:// URL"
-                        wrapperClassName="mt-xs"
-                        className="!h-auto !rounded-sm !bg-[var(--bg-primary)] !p-sm"
                         onChange={event => {
                             const source = event.target.value;
                             setReferenceSource(source);
                             if (!saveStoredTtsSettings({ ...settingsForTtsModel(modelId), referenceSource: source })) setError('Unable to save speech settings');
                         }} />
-                </label>
             )}
             {capabilities?.voice_mode === 'reference_profile' && (
                 <p className="text-sm text-[var(--text-muted)]">Language follows the text. Choose an installed reference profile for a consistent speaker. Without one, the model generates a voice.</p>

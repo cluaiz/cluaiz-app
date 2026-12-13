@@ -274,7 +274,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 <NotebookIcons.MessageSquare size={15} aria-hidden="true" />
             </Button>}
             <div className="min-w-0 flex-1 max-w-md">
-                <Input sizeVariant="sm" className="!h-8" placeholder={study ? 'Search study materials…' : 'Search in this folder...'} value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
+                <Input sizeVariant="sm" placeholder={study ? 'Search study materials…' : 'Search in this folder...'} value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
             </div>
             <DiskViewMenu view={view} details={showDetails} onView={setView} onDetails={detailsAvailable ? () => {
                 toggleDetails();

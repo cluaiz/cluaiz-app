@@ -172,7 +172,7 @@ export function ProfileCompanySignIn({ busy, run }: Actions) {
             }}>
                 {fields.map(({ key, label }) => <label key={key} className="block text-base">
                     {label}
-                    <Input className="mt-xs" value={config[key] ?? ''} disabled={busy}
+                    <Input wrapperClassName="mt-xs" value={config[key] ?? ''} disabled={busy}
                         onChange={event => setDraft({ ...config, [key]: event.target.value })} />
                 </label>)}
                 <Button type="submit" disabled={!draft || busy}>Save sign-in settings</Button>
