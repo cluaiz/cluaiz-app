@@ -10,7 +10,7 @@ before positioning the portal and arrow.
 `Calendar` (`@cluaiz/ui/select`, shown as `Dropdown` content) supports chat
 date ranges and a single-date selection for Profile activity. Single-date
 consumers supply the latest selectable day.
-`VoiceInputControl` sends the shortcut to the existing VoicePill button. Both
+`VoiceInputControl` (dictation logic) draws `ChatVoiceButton` from `@cluaiz/ui/chat` and sends the shortcut to its VoicePill button. Both
 entry points use the current microphone mode and the same error handling.
 
 `Dialog.tsx` re-exports `packages/ui/src/overlay/Dialog.tsx`, which registers each open dialog's

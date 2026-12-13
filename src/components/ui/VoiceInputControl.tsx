@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef, useMemo, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { ChevronDown, Mic, MicOff } from '@cluaiz/ui/icon';
 import { motion } from 'framer-motion';
-import { VoicePill } from '../VoicePill/VoicePill';
+import { ChatVoiceButton } from '@cluaiz/ui/chat';
 import {
     AudioControlSettingsModal,
     getStoredMicSettings,
@@ -160,71 +160,21 @@ export const VoiceInputControl = forwardRef<VoiceInputHandle, VoiceInputControlP
 
     const isActive = dictation.active;
 
-    // Icon brightens with the voice level
-    const iconGlow = useMemo(() => {
-        if (!isActive) return undefined;
-        const blendPercent = Math.min(65, Math.round(liveFrequency * 70));
-        const color = liveFrequency > 0.04
-            ? `color-mix(in srgb, var(--accent-color) ${100 - blendPercent}%, #ffffff ${blendPercent}%)`
-            : 'var(--accent-color)';
-        const brightness = (1 + liveFrequency * 0.25).toFixed(2);
-        const filter = liveFrequency > 0.08
-            ? `drop-shadow(0 0 1.5px var(--accent-color)) brightness(${brightness})`
-            : undefined;
-        return { color, filter, transition: 'color 0.06s ease-out, filter 0.06s ease-out' };
-    }, [isActive, liveFrequency]);
-
-    // Capsule border glows with the voice level
-    const capsuleStyle = useMemo(() => {
-        if (!isActive) return undefined;
-        if (liveFrequency < 0.04) {
-            return {
-                boxShadow: 'none',
-                borderColor: 'var(--border-color)',
-                transition: 'box-shadow 0.15s ease-out, border-color 0.15s ease-out'
-            };
-        }
-        const normFreq = Math.min(1, (liveFrequency - 0.04) / 0.96);
-        const blur = (3 + normFreq * 3.5).toFixed(1);
-        const shadowAlpha = (0.35 + normFreq * 0.35).toFixed(2);
-        const borderAlpha = (0.35 + normFreq * 0.50).toFixed(2);
-        return {
-            boxShadow: `0 0 ${blur}px rgba(var(--accent-color-rgb, 255, 255, 255), ${shadowAlpha})`,
-            borderColor: `rgba(var(--accent-color-rgb, 255, 255, 255), ${borderAlpha})`,
-            transition: 'box-shadow 0.08s ease-out, border-color 0.08s ease-out'
-        };
-    }, [isActive, liveFrequency]);
-
     return (
-        <div ref={controlRef} className={`relative flex items-center ${className}`}>
-            {/* Record Mode: VoicePill Interactive Component (Single Dedicated Pill Control) */}
-            <VoicePill
-                size={32}
-                accentColor="var(--accent-color)"
-                iconColor="var(--text-muted)"
-                background="var(--bg-tertiary)"
-                shape="pill"
-                mode="auto"
-                waveform={true}
-                showTime={true}
-                slideToCancel={true}
-                active={isActive}
-                audioLevel={liveFrequency}
-                reactive="simulated"
-                disabled={disabled}
-                onStart={() => {
-                    if (!dictation.active) void dictation.start(mode === 'live_interaction' ? 'voice' : 'record');
-                }}
-                onStop={({ reason }) => {
-                    if (reason === 'cancel') {
-                        dictation.cancel();
-                    } else {
-                        stopMic();
-                    }
-                }}
-                className="transition-all"
-            />
-        </div>
+        <ChatVoiceButton
+            ref={controlRef}
+            className={className}
+            active={isActive}
+            audioLevel={liveFrequency}
+            disabled={disabled}
+            onStart={() => {
+                if (!dictation.active) void dictation.start(mode === 'live_interaction' ? 'voice' : 'record');
+            }}
+            onStop={(reason) => {
+                if (reason === 'cancel') dictation.cancel();
+                else stopMic();
+            }}
+        />
     );
 });
 VoiceInputControl.displayName = 'VoiceInputControl';

@@ -235,9 +235,9 @@ const closeMic = (s: State) => {
 export const VoicePill: React.FC<VoicePillProps> = ({
   active,
   audioLevel,
-  accentColor = '#f5f5f5',
-  iconColor = '#a1a1aa',
-  background = '#27272a',
+  accentColor = 'var(--accent-color)',
+  iconColor = 'var(--text-muted)',
+  background = 'var(--bg-tertiary)',
   size = 28,
   shape = 'pill',
   reach = 8,

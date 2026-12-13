@@ -1,11 +1,11 @@
 import React from 'react';
-import { Mic } from '../icon';
-import { Button } from '../button';
 import { ChatApprovalPicker, type ChatApprovalMode } from './ChatApprovalPicker';
 import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
 import { ChatComposerContent } from './ChatComposerContent';
 import { ChatEffortPopover } from './ChatEffortPopover';
 import { ComposerFrame } from './ComposerFrame';
+import { ChatVoiceButton } from './ChatVoiceButton';
+import type { VoicePillStopReason } from './VoicePill';
 import { InlinePromptInput, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
 
 export interface ChatWindowComposerProps {
@@ -34,10 +34,14 @@ export interface ChatWindowComposerProps {
     effort?: string | number;
     onEffortChange?(level: string): void;
     showVoice?: boolean;
-    /** Your own voice control; without it a mic button calls onVoiceToggle. */
+    /** Your own voice control; without it the App's ChatVoiceButton (VoicePill with waveform) is drawn. */
     voice?: React.ReactNode;
+    /** Recording: the pill opens with the waveform and the time, and the composer border glows. */
     voiceActive?: boolean;
-    onVoiceToggle?(): void;
+    /** Live voice level 0..1 for the waveform. */
+    voiceLevel?: number;
+    onVoiceStart?(): void;
+    onVoiceStop?(reason: VoicePillStopReason): void;
     showSend?: boolean;
 }
 
@@ -49,7 +53,7 @@ export interface ChatWindowComposerProps {
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
     mentionItems, showAttach = true, attachMenu, tools, onUpload, onOpenSettings, modelSelector,
     showApproval = true, approval, onApprovalChange, showEffort = true, effort, onEffortChange,
-    showVoice = true, voice, voiceActive = false, onVoiceToggle, showSend = true }: ChatWindowComposerProps) {
+    showVoice = true, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend = true }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
     const [text, setText] = React.useState('');
@@ -102,9 +106,8 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             effort={showEffort && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
                 onChooseEffort={chooseEffort} onOpenSettings={onOpenSettings} />}
-            voice={showVoice && (voice ?? <Button variant="ghost" size="icon" type="button" onClick={onVoiceToggle} aria-pressed={voiceActive}
-                title={voiceActive ? 'Stop voice input' : 'Voice input'} aria-label="Voice input"
-                className={voiceActive ? 'text-[var(--accent-color)]' : undefined}><Mic size={18} /></Button>)}
+            voice={showVoice && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled}
+                onStart={onVoiceStart} onStop={onVoiceStop} />)}
             showSend={showSend}
             streaming={streaming}
             canSend={Boolean(text.trim())}

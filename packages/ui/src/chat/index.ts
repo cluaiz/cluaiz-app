@@ -25,3 +25,5 @@ export * from './ChatWindowHeader';
 export * from './ChatWindowMessages';
 export * from './ChatWindowComposer';
 export * from './ChatWindow';
+export * from './VoicePill';
+export * from './ChatVoiceButton';

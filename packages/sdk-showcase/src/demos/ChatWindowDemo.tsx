@@ -43,6 +43,14 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const [model, setModel] = useState(LOCAL[0].id);
     const [speaking, setSpeaking] = useState<string>();
     const [voice, setVoice] = useState(false);
+    const [level, setLevel] = useState(0);
+    // Fake recording: no microphone, a level that rises and falls like speech
+    useEffect(() => {
+        if (!voice) { setLevel(0); return; }
+        const started = performance.now();
+        const id = setInterval(() => { const t = (performance.now() - started) / 1000; setLevel(0.35 + 0.3 * Math.sin(t * 7) * Math.sin(t * 1.3)); }, 60);
+        return () => clearInterval(id);
+    }, [voice]);
     const timer = useRef<ReturnType<typeof setInterval>>(undefined);
     const streaming = messages.some(m => m.streaming);
     useEffect(() => () => clearInterval(timer.current), []);
@@ -80,7 +88,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: LOCAL, cloud: CLOUD,
                 onPick: id => setModel(id), onOpenModelsPage: () => {} }}
             tools={TOOLS} onUpload={() => {}} onOpenSettings={() => {}}
-            voiceActive={voice} onVoiceToggle={() => setVoice(v => !v)}
+            voiceActive={voice} voiceLevel={level} onVoiceStart={() => setVoice(true)} onVoiceStop={() => setVoice(false)}
             onSpeak={m => setSpeaking(s => s === m.id ? undefined : m.id)} speakingId={speaking}
             menuItems={[{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
                 { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}

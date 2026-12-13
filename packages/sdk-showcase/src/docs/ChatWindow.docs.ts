@@ -6,7 +6,7 @@ const ANSWER = `This window is **ChatWindow** from \`@cluaiz/ui/chat\`, the comp
 
 - The header holds the model, Search this chat with its filter menu, the ... menu and close.
 - Each answer shows its thinking, tool calls, Markdown text, sources and the speed line.
-- The composer is one pill row with only + and Send, and eases back to the box radius at two lines.
+- The composer is one pill row while it has no left toolbar parts ([+] [field] [voice] [Send]), and eases back to the box radius when a left part shows or the text reaches two lines.
 
 \`\`\`ts
 import { ChatWindow } from '@cluaiz/ui/chat';
@@ -61,7 +61,7 @@ const doc: ComponentDoc = {
     title: 'Chat window',
     group: 'Chat patterns',
     order: 0,
-    description: "The App's chat window as one component. The App renders this same ChatWindow. The header has the model (top-left, or in the composer, or hidden), Search this chat with its filter menu (what a message holds, starred, reactions, date), the ... menu and close. Messages show files, thinking, tool calls, Markdown, sources, the speed line, reactions and Read aloud. The composer has the + menu, approval, effort, voice and Send; with only + and Send it is one pill row and eases back to the box radius when the text reaches two lines. Under it is the Context line. Every part has a show* prop, all on by default, and the big parts (header, message list, composer, context line) can be replaced by your own node.",
+    description: "The App's chat window as one component. The App renders this same ChatWindow. The header has the model (top-left, or in the composer, or hidden), Search this chat with its filter menu (what a message holds, starred, reactions, date), the ... menu and close. Messages show files, thinking, tool calls, Markdown, sources, the speed line, reactions and Read aloud. The composer has the + menu, approval, effort, voice and Send; without left toolbar parts (settings, model, approval, effort) it is one pill row, [+] [field] [voice] [Send], and eases back to the box radius when a left part shows or the text reaches two lines. Under it is the Context line. Every part has a show* prop, all on by default, and the big parts (header, message list, composer, context line) can be replaced by your own node.",
     importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
     props: [
         { name: 'messages', type: 'ChatWindowMessage[]', description: 'id, role, text, time, date, attachments, thinking, toolCalls, sources, telemetry, streaming, starred, reactions, replyTo.' },
@@ -72,7 +72,7 @@ const doc: ComponentDoc = {
         { name: 'menuItems', type: 'ChatWindowMenuItem[]', description: 'Rows of the ... menu; Search comes first while showSearch is on.' },
         { name: 'onClose', type: '() => void', description: 'The close button in the header.' },
         { name: 'tools / onUpload / attachMenu', type: 'object / function / ReactNode', description: 'Skills, plugins and connectors of the + menu, the upload row, or your own menu.' },
-        { name: 'approval / effort / voice', type: 'value + onChange / ReactNode', description: 'Controlled or own-state approval mode and effort; your own voice control or the mic button (onVoiceToggle, voiceActive).' },
+        { name: 'approval / effort / voice', type: 'value + onChange / ReactNode', description: 'Controlled or own-state approval mode and effort; your own voice control or the App's ChatVoiceButton (VoicePill with waveform, time and slide to cancel; voiceActive, voiceLevel, onVoiceStart, onVoiceStop). The demo fakes the recording level.' },
         { name: 'context / contextMeter', type: 'ChatContextMeterProps / ReactNode', description: '"Context: used / total" with live speed while streaming, or your own line.' },
         { name: 'onSpeak / speakingId', type: 'function / string', description: 'Read aloud under an answer.' },
         { name: 'background', type: 'string', default: 'var(--bg-primary)', description: 'Any CSS background for the window.' },
