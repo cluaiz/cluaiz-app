@@ -195,7 +195,7 @@ test('real Explorer components render native model selection and the payload-typ
     });
     assert.match(renderToStaticMarkup(React.createElement(RequestHeader)),/Native extraction \(no model\)/);
     const {RequestTabs} = load('src/features/api/components/RequestTabs.tsx', {
-        ...common,...dropdown,...state,'@cluaiz/ui/navigation':load('packages/ui/src/navigation/Tabs.tsx', common),
+        ...common,...dropdown,...state,'@cluaiz/ui/navigation':load('packages/ui/src/navigation/Tabs.tsx', {...common,'../select/Dropdown':{Dropdown}}),
         './ApiDocumentation':{ApiDocumentation:()=>null},
         '@cluaiz/ui/code':{CodeEditor:({value})=>React.createElement('textarea',{readOnly:true,value})},
     });

@@ -1,4 +1,5 @@
-import React, { useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Dropdown } from '../select/Dropdown';
 
 /**
  * The one tab component of the App, the SDK showcase and extensions (owner, 2026-12-13). Every row of tabs,
@@ -11,6 +12,13 @@ import React, { useId, useRef } from 'react';
  * - `segment`: a --bg-tertiary track with the selected item lifted to the page colour. A short one-of-many choice.
  * - `sidebar`: a vertical list, the selected row has the selected fill. Settings and other section lists.
  * - `attached`: tabs that join the panel under them, like the editor's open files. Items may be closable.
+ * - `track`: a bordered track; the selected item is a solid chip in the text colour with page-colour text.
+ *   View switches (Preview / Code), Install / Import and example pickers in the showcase.
+ *
+ * Overflow (every variant but sidebar, on by default): tabs that do not fit the width move into a "More" item
+ * at the end. Hover, click, Enter, Space or Arrow Down on More opens the SDK Dropdown panel with the hidden
+ * tabs; picking one selects it. The selected tab always stays in the row. `overflow={false}` turns it off
+ * (the row then scrolls sideways as before).
  *
  * It is an ARIA tablist: only the selected tab is in the Tab order, Arrow keys move and select (Up and Down
  * in the sidebar variant; with activation="manual" they only move focus), Home and End go to the first and
@@ -18,7 +26,7 @@ import React, { useId, useRef } from 'react';
  * When items carry a `panel`, the selected one is drawn under the row as its tabpanel.
  */
 
-export type TabsVariant = 'underline' | 'pill' | 'segment' | 'sidebar' | 'attached';
+export type TabsVariant = 'underline' | 'pill' | 'segment' | 'sidebar' | 'attached' | 'track';
 export type TabsSize = 'sm' | 'md' | 'lg';
 
 export interface TabItem<T extends string = string> {
@@ -61,6 +69,10 @@ export interface TabsProps<T extends string = string> {
     className?: string;
     /** Classes on the tabpanel (only when items carry a panel). */
     panelClassName?: string;
+    /** Tabs that do not fit move into a "More" menu at the end. Default true; ignored by the sidebar variant and fullWidth rows (their tabs share the width). */
+    overflow?: boolean;
+    /** Label of the More item. Default "More". */
+    moreLabel?: string;
 }
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -69,6 +81,73 @@ function TabIcon({ icon }: { icon: NonNullable<TabItem['icon']> }) {
     if (React.isValidElement(icon)) return <span className="ui-tabs-icon" aria-hidden="true">{icon}</span>;
     const Icon = icon as React.ComponentType<{ className?: string; size?: number }>;
     return <span className="ui-tabs-icon" aria-hidden="true"><Icon /></span>;
+}
+
+/**
+ * Decides which tabs move into More. Every tab stays mounted: a hidden one is taken out of the flow
+ * (`data-overflow`, CSS position absolute and visibility hidden) so its width can still be measured. The room is
+ * the width the row may take in its parent: the parent's content width, less the other items of a flex row
+ * that does not wrap. Recomputed by a ResizeObserver on the row, its parent and the parent's other children.
+ */
+function useOverflow(on: boolean, key: string, selected: number) {
+    const listRef = useRef<HTMLDivElement>(null);
+    const moreRef = useRef<HTMLButtonElement>(null);
+    const [hidden, setHidden] = useState<Set<number>>(() => new Set());
+
+    const measure = useCallback(() => {
+        const row = listRef.current;
+        if (!on || !row) return;
+        const tabs = Array.from(row.children).filter(node => node.classList.contains('ui-tabs-item') && !node.hasAttribute('data-more')) as HTMLElement[];
+        const parent = row.parentElement;
+        const rowStyle = getComputedStyle(row);
+        const gap = parseFloat(rowStyle.columnGap) || 0;
+        const chrome = (parseFloat(rowStyle.paddingLeft) || 0) + (parseFloat(rowStyle.paddingRight) || 0)
+            + (parseFloat(rowStyle.borderLeftWidth) || 0) + (parseFloat(rowStyle.borderRightWidth) || 0);
+        let room = row.clientWidth + (parseFloat(rowStyle.borderLeftWidth) || 0) + (parseFloat(rowStyle.borderRightWidth) || 0);
+        if (parent) {
+            const ps = getComputedStyle(parent);
+            room = parent.clientWidth - (parseFloat(ps.paddingLeft) || 0) - (parseFloat(ps.paddingRight) || 0);
+            const flexRow = ps.display.includes('flex') && !ps.flexDirection.startsWith('column') && ps.flexWrap === 'nowrap';
+            if (flexRow) {
+                const others = Array.from(parent.children).filter(node => node !== row && getComputedStyle(node).position !== 'absolute' && getComputedStyle(node).display !== 'none') as HTMLElement[];
+                const pgap = parseFloat(ps.columnGap) || 0;
+                for (const other of others) room -= other.getBoundingClientRect().width + pgap;
+            }
+            const max = rowStyle.maxWidth.endsWith('px') ? parseFloat(rowStyle.maxWidth) : Infinity;
+            room = Math.min(room, max);
+        }
+        room -= chrome;
+        const widths = tabs.map(tab => tab.getBoundingClientRect().width);
+        const total = widths.reduce((sum, w) => sum + w, 0) + gap * Math.max(0, widths.length - 1);
+        const next = new Set<number>();
+        if (total > room + 0.5) {
+            let budget = room - (moreRef.current?.getBoundingClientRect().width ?? 0) - gap;
+            const keep = new Set<number>();
+            if (selected >= 0 && selected < widths.length) { keep.add(selected); budget -= widths[selected]; }
+            for (let i = 0; i < widths.length; i++) {
+                if (keep.has(i)) continue;
+                const cost = widths[i] + gap;
+                if (cost <= budget) { keep.add(i); budget -= cost; } else break;
+            }
+            widths.forEach((_, i) => { if (!keep.has(i)) next.add(i); });
+        }
+        setHidden(old => old.size === next.size && [...next].every(i => old.has(i)) ? old : next);
+    }, [on, selected]);
+
+    useLayoutEffect(() => { measure(); }, [measure, key]);
+    useEffect(() => {
+        const row = listRef.current;
+        if (!on || !row || typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(() => measure());
+        observer.observe(row);
+        const parent = row.parentElement;
+        if (parent) { observer.observe(parent); Array.from(parent.children).forEach(node => node !== row && observer.observe(node)); }
+        Array.from(row.children).forEach(node => observer.observe(node));
+        window.addEventListener('resize', measure);
+        return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
+    }, [on, measure, key]);
+
+    return { listRef, moreRef, hidden: on ? hidden : new Set<number>() };
 }
 
 export function Tabs<T extends string = string>({
@@ -84,6 +163,8 @@ export function Tabs<T extends string = string>({
     id: explicitId,
     className = '',
     panelClassName = '',
+    overflow = true,
+    moreLabel = 'More',
 }: TabsProps<T>) {
     const autoId = useId();
     const base = explicitId || autoId;
@@ -96,6 +177,11 @@ export function Tabs<T extends string = string>({
     // The Tab stop is the selected tab, or the first enabled one when nothing valid is selected.
     const tabStop = selectedIndex >= 0 && enabled[selectedIndex] ? selectedIndex : enabled.indexOf(true);
     const hasPanels = list.some(item => item.panel !== undefined);
+    const managed = overflow && !vertical && !fullWidth;
+    const { listRef, moreRef, hidden } = useOverflow(managed, list.map(item => item.id).join('\u0000'), selectedIndex);
+    const isHidden = (i: number) => managed && hidden.has(i);
+    const [moreOpen, setMoreOpen] = useState(false);
+    const leaveTimer = useRef<number | undefined>(undefined);
     const tabId = (i: number) => `${base}-tab-${i}`;
     const panelId = (i: number) => `${base}-panel-${i}`;
 
@@ -104,14 +190,33 @@ export function Tabs<T extends string = string>({
         let i = step === 'first' ? -1 : step === 'last' ? n : from;
         const dir = step === 'last' || step === -1 ? -1 : 1;
         for (let k = 0; k < n; k++) {
+            // Arrow Right past the last shown tab reaches More while tabs are hidden.
+            if (step === 1 && i + 1 >= n && i >= 0 && managed && hidden.size > 0) { moreRef.current?.focus(); return; }
             i = (i + dir + n) % n;
-            if (enabled[i]) {
+            if (enabled[i] && !isHidden(i)) {
                 refs.current[i]?.focus();
                 if (activation === 'auto' && !same(list[i].id, value)) onChange(list[i].id);
                 return;
             }
         }
     };
+
+    // More opens on hover too. It closes a moment after the pointer has left both More and its panel.
+    const stopLeave = () => { window.clearTimeout(leaveTimer.current); leaveTimer.current = undefined; };
+    const startLeave = useCallback(() => {
+        if (leaveTimer.current !== undefined) return;
+        leaveTimer.current = window.setTimeout(() => { leaveTimer.current = undefined; setMoreOpen(false); }, 250);
+    }, []);
+    useEffect(() => {
+        if (!moreOpen) return;
+        const onOver = (event: MouseEvent) => {
+            const target = event.target as Element | null;
+            if (moreRef.current?.contains(target) || target?.closest?.('.ui-tabs-more-panel')) stopLeave();
+            else startLeave();
+        };
+        document.addEventListener('mouseover', onOver);
+        return () => { document.removeEventListener('mouseover', onOver); stopLeave(); };
+    }, [moreOpen, startLeave, moreRef]);
 
     const onKeyDown = (event: React.KeyboardEvent, index: number) => {
         const keys: Record<string, 1 | -1 | 'first' | 'last'> = vertical
@@ -137,6 +242,8 @@ export function Tabs<T extends string = string>({
             aria-labelledby={ariaLabelledBy}
             aria-orientation={vertical ? 'vertical' : 'horizontal'}
             onWheel={onWheel}
+            ref={listRef}
+            data-overflow-managed={managed ? '' : undefined}
             className={`ui-tabs ui-tabs-${variant} ui-tabs-${size}${fullWidth && !vertical ? ' ui-tabs-full' : ''} ${className}`}
         >
             {list.map((item, i) => {
@@ -165,6 +272,8 @@ export function Tabs<T extends string = string>({
                         onContextMenu={closable ? undefined : item.onContextMenu}
                         data-selected={!closable && selected ? '' : undefined}
                         data-disabled={!closable && item.disabled ? '' : undefined}
+                        data-overflow={!closable && isHidden(i) ? '' : undefined}
+                        aria-hidden={!closable && isHidden(i) ? true : undefined}
                         className={closable ? 'ui-tabs-trigger' : 'ui-tabs-item'}
                     >
                         {content}
@@ -177,6 +286,8 @@ export function Tabs<T extends string = string>({
                         className="ui-tabs-item"
                         data-closable=""
                         data-selected={selected ? '' : undefined}
+                        data-overflow={isHidden(i) ? '' : undefined}
+                        aria-hidden={isHidden(i) ? true : undefined}
                         data-disabled={item.disabled ? '' : undefined}
                         onContextMenu={item.onContextMenu}
                     >
@@ -196,6 +307,46 @@ export function Tabs<T extends string = string>({
                     </div>
                 );
             })}
+            {managed && (
+                <Dropdown
+                    select="none"
+                    searchable={false}
+                    side="bottom"
+                    align="end"
+                    open={moreOpen && hidden.size > 0}
+                    onOpenChange={setMoreOpen}
+                    panelClassName="ui-tabs-more-panel"
+                    options={list.flatMap((item, i) => hidden.has(i) ? [{
+                        value: String(i),
+                        label: typeof item.label === 'string' || typeof item.label === 'number' ? String(item.label) : item.id,
+                        disabled: item.disabled,
+                        onSelect: () => onChange(item.id),
+                    }] : [])}
+                    trigger={
+                        <button
+                            ref={moreRef}
+                            type="button"
+                            tabIndex={-1}
+                            data-more=""
+                            data-overflow={hidden.size === 0 ? '' : undefined}
+                            aria-hidden={hidden.size === 0 ? true : undefined}
+                            className="ui-tabs-item ui-tabs-more"
+                            onMouseEnter={() => { stopLeave(); if (hidden.size) setMoreOpen(true); }}
+                            onKeyDown={event => {
+                                if (event.key === 'ArrowLeft') { event.preventDefault(); move(list.length, -1); }
+                                if (event.key === 'ArrowRight') { event.preventDefault(); move(-1, 1); }
+                                if (event.key === 'End') { event.preventDefault(); move(0, 'last'); }
+                                if (event.key === 'Home') { event.preventDefault(); move(0, 'first'); }
+                            }}
+                        >
+                            <span className="ui-tabs-label">{moreLabel}</span>
+                            <svg className="ui-tabs-more-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                    }
+                />
+            )}
         </div>
     );
 
