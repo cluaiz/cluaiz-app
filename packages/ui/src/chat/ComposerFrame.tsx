@@ -18,7 +18,7 @@ export interface ComposerFrameProps {
 }
 
 /**
- * The App chat's input box. One row (only + and Send, `data-composer-layout="single"` from ChatComposerContent) is a
+ * The App chat's input box. One row (no left toolbar parts, `data-composer-layout="single"` from ChatComposerContent) is a
  * pill: --composer-r is 0.75 x --control-h, at least half the row height. Split (two rows) eases back to --radius-lg
  * over --motion-normal. A literal --radius-full (9999px) is not used: a radius animated down from 9999px stays a pill
  * until the last frame and then snaps.

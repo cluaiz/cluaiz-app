@@ -254,7 +254,7 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   files, thinking, tool calls, Markdown, sources, speed line, reactions, Read aloud. Composer (`ChatWindowComposer`)
   and the Context line (`ChatContextMeter`). Every part has a show* prop, on by default; `background` takes any CSS
   background; `header`, `messageList`, `composer`, `contextMeter`, `bottomBar` replace a part with your own node.
-- `ComposerFrame`: one row (only + and Send) is a pill (--composer-r = 0.75 x --control-h); split eases back to
+- `ComposerFrame`: one row (no left toolbar parts: [+] [field] [voice] [Send]) is a pill (--composer-r = 0.75 x --control-h); split eases back to
   --radius-lg over --motion-normal. The input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
   private chat). Used by `ChatInput.tsx`.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.

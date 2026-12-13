@@ -27,7 +27,7 @@ export interface ChatComposerContentProps {
     modelSelector?: React.ReactNode;
     approval?: React.ReactNode;
     effort?: React.ReactNode;
-    /** Right toolbar part before Send: the voice input control. */
+    /** Right toolbar part before Send: the voice input control. It never splits the composer. */
     voice?: React.ReactNode;
 
     showSend?: boolean;
@@ -46,10 +46,10 @@ const ONE_LINE_PX = 24;
  * toolbar (+ menu, settings, model, approvals, effort on the left; voice and Send on the right). It goes inside
  * ComposerFrame. Every part is a prop, so a page shows only the parts it passes; the App passes all of them.
  *
- * Layout (owner, 2026-12-13): with only + and Send the composer is one row, [+] [field] [Send], so a widget or a
- * phone does not lose a whole toolbar row. It splits into two rows (field on top, toolbar under it) when a toolbar
- * part beyond + and Send is passed (settings, model, approval, effort, voice), or when the text grows past one
- * line. Once the text has split it, the composer stays split until the text is cleared (canSend false), so the
+ * Layout (owner, 2026-12-13): without left toolbar parts the composer is one row, [+] [field] [voice] [Send], so a
+ * widget or a phone does not lose a whole toolbar row. The right side (voice, Send) never splits it. It splits into
+ * two rows (field on top, toolbar under it) when a left part is passed (settings, model, approval, effort), or when
+ * the text grows past one line. Once the text has split it, the composer stays split until the text is cleared (canSend false), so the
  * wider field does not flip it back and forth.
  */
 export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
@@ -58,7 +58,7 @@ export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
     settings, modelSelector, approval, effort, voice,
     showSend = true, streaming = false, canSend = false, sendDisabled, onSend, onStop,
 }) => {
-    const hasExtras = Boolean(settings || modelSelector || approval || effort || voice);
+    const hasExtras = Boolean(settings || modelSelector || approval || effort);
     const fieldRef = React.useRef<HTMLDivElement>(null);
     const [textSplit, setTextSplit] = React.useState(false);
 
