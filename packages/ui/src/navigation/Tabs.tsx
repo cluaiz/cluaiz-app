@@ -7,8 +7,8 @@ import React, { useId, useRef } from 'react';
  * rules behind it are FOUNDATION.md section 11.
  *
  * - `underline`: a line under the row, the selected tab has an accent bar. Page and dialog sections.
- * - `pill`: round items with no track, the selected one has the selected fill. Filters, Preview / Code.
- * - `segment`: a bordered track with the selected item in the accent colour. A short one-of-many choice.
+ * - `pill`: items with no track, the selected one is a raised --bg-tertiary chip. Filters, example pickers.
+ * - `segment`: a --bg-tertiary track with the selected item lifted to the page colour. A short one-of-many choice.
  * - `sidebar`: a vertical list, the selected row has the selected fill. Settings and other section lists.
  * - `attached`: tabs that join the panel under them, like the editor's open files. Items may be closable.
  *

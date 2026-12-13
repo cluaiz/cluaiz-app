@@ -88,7 +88,7 @@ const doc: ComponentDoc = {
     id: 'tabs',
     title: 'Tabs',
     group: 'Layout',
-    description: 'The one tab component: rows of tabs, one-of-many switches, vertical section lists and open-file tabs. Only the variant changes the look; hover is the theme hover layer, selected is the selected fill or the accent. Arrow keys, Home and End move between tabs.',
+    description: 'The one tab component: rows of tabs, one-of-many switches, vertical section lists and open-file tabs. Only the variant changes the look; hover is the theme hover layer, selected is a raised chip (pill, segment), an accent bar (underline) or the selected fill (sidebar), as in the App screens. Arrow keys, Home and End move between tabs.',
     importLine: "import { Tabs, type TabItem } from '@cluaiz/ui/navigation';",
     props: [
         { name: 'items', type: '(TabItem | string)[]', description: 'Required. { id, label, icon?, badge?, disabled?, title?, panel?, onClose?, closeLabel?, onContextMenu? } or an id string.' },

@@ -1272,6 +1272,7 @@
 }
 .ui-tabs-item:not([data-selected], [data-disabled]):hover { background-color: var(--state-hover); color: var(--text-primary); }
 .ui-tabs-item:not([data-selected], [data-disabled]):active { background-color: var(--state-pressed); }
+.ui-tabs-item[data-selected] { font-weight: 600; }
 .ui-tabs-item[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .ui-tabs-item:focus-visible,
 .ui-tabs-trigger:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
@@ -1328,40 +1329,48 @@
 .ui-tabs-panel:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
 
 /* underline: a line under the row; the selected tab is --text-primary with a --border-w-2 accent bar. */
-.ui-tabs-underline { border-bottom: var(--border-w-1) solid var(--border-color); }
+.ui-tabs-underline { gap: var(--space-xs); border-bottom: var(--border-w-1) solid var(--border-color); }
 .ui-tabs-underline > .ui-tabs-item { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+/* Underline tabs change only their text on hover, like the App's own section rows; no fill under the line. */
+.ui-tabs-underline > .ui-tabs-item:not([data-selected], [data-disabled]):hover,
+.ui-tabs-underline > .ui-tabs-item:not([data-selected], [data-disabled]):active { background-color: transparent; }
 .ui-tabs-underline > .ui-tabs-item[data-selected] { color: var(--text-primary); }
 .ui-tabs-underline > .ui-tabs-item[data-selected]::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: var(--space-xs);
+  right: var(--space-xs);
+  bottom: calc(var(--border-w-1) * -1);
   height: var(--border-w-2);
   border-radius: var(--radius-full);
   background-color: var(--accent-color);
 }
 
-/* pill: round items (--radius-full) and no track; the selected one is --state-selected with --text-primary. */
+/* pill: items with no track; the selected one is the App's raised chip (models sidebar Local / Cloud):
+   --bg-tertiary fill, a 1px --border-color edge and --text-primary. */
 .ui-tabs-pill > .ui-tabs-item { border-radius: var(--radius-md); }
-.ui-tabs-pill > .ui-tabs-item[data-selected] { background-color: var(--state-selected); color: var(--text-primary); }
+.ui-tabs-pill > .ui-tabs-item[data-selected] { background-color: var(--bg-tertiary); box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color); color: var(--text-primary); }
 
-/* segment: a bordered --bg-secondary track padded by --space-1, radius = item radius + padding
-   (FOUNDATION.md section 6). The whole track is the size's control height. The selected item is the
-   accent fill with --accent-contrast text. */
+/* segment: the App's own switch (model picker Local / Cloud): a --bg-tertiary track padded by --space-1,
+   radius = item radius + padding (FOUNDATION.md section 6). The whole track is the size's control height.
+   The selected item is lifted to the page colour (--bg-primary) with a 1px --border-color edge and
+   --text-primary; the others are --text-muted. */
 .ui-tabs-segment {
   display: inline-flex;
   width: fit-content;
   box-sizing: border-box;
   height: var(--tabs-h);
   padding: var(--space-1);
-  border: var(--border-w-1) solid var(--border-color);
+  border: 0;
   border-radius: calc(var(--radius-md) + var(--space-1));
-  background-color: var(--bg-secondary);
+  background-color: var(--bg-tertiary);
 }
 .ui-tabs-segment.ui-tabs-full { display: flex; width: 100%; }
-.ui-tabs-segment > .ui-tabs-item { height: 100%; }
-.ui-tabs-segment > .ui-tabs-item[data-selected] { background-color: var(--accent-color); color: var(--accent-contrast, var(--bg-primary)); }
+.ui-tabs-segment > .ui-tabs-item { height: 100%; color: var(--text-muted); }
+.ui-tabs-segment > .ui-tabs-item:not([data-selected], [data-disabled]):hover { background-color: transparent; color: var(--text-primary); }
+.ui-tabs-segment > .ui-tabs-item[data-selected] { background-color: var(--bg-primary); box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color); color: var(--text-primary); }
+.ui-tabs-segment > .ui-tabs-item[data-selected] .ui-tabs-badge,
+.ui-tabs-pill > .ui-tabs-item[data-selected] .ui-tabs-badge { background-color: var(--accent-color); color: var(--accent-contrast, var(--bg-primary)); }
 
 /* sidebar: a vertical list of full-width rows; the selected row is --state-selected with --text-primary. */
 .ui-tabs-sidebar { flex-direction: column; align-items: stretch; overflow: visible; }

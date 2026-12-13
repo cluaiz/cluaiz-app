@@ -203,7 +203,7 @@ hand-built tab rows in the App. Only `variant` changes the look; the item is the
 | Item text | `--text-sm` (sm, md), `--text-base` (lg); `--text-secondary` at rest |
 | Item radius | `--radius-md`, the pill variant included (one control radius, section 6) |
 | Track radius (segment) | item radius plus the track padding: `calc(var(--radius-md) + var(--space-1))`, section 6 |
-| Hover | `--state-hover` background and `--text-primary` text. Never a white fill |
+| Hover | `--state-hover` background and `--text-primary` text (underline and segment: text only). Never a white fill |
 | Pressed | `--state-pressed`, plus the global press (section 10) |
 | Disabled | `--opacity-disabled`, not-allowed pointer, no hover; arrow keys skip it |
 | Shadow | none |
@@ -212,9 +212,14 @@ hand-built tab rows in the App. Only `variant` changes the look; the item is the
 Selected, per variant:
 
 - `underline` (page and dialog sections): `--text-primary` and a `--border-w-2` `--accent-color` bar on the row's line.
-- `pill` (filters, Preview and Code, example pickers): `--state-selected` fill and `--text-primary`. No track.
-- `segment` (a short one-of-many choice, such as GGUF or ONNX): `--accent-color` fill with `--accent-contrast` text, in
-  a bordered `--bg-secondary` track padded by `--space-1`; the whole track is the size's control height.
+- `pill` (filters, example pickers): `--bg-tertiary` fill with a 1px `--border-color` edge and `--text-primary`, the
+  App's raised chip (models sidebar Local / Cloud). No track.
+- `segment` (a short one-of-many choice, such as GGUF or ONNX): the App's own switch (model picker Local / Cloud): a
+  `--bg-tertiary` track padded by `--space-1`, the selected item lifted to `--bg-primary` with a 1px `--border-color`
+  edge and `--text-primary`, the others `--text-muted`; the whole track is the size's control height. The selected
+  tab's badge takes the accent (owner, 2026-12-13: the accent-filled segment was replaced).
+- Selected text is weight 600 in every variant. `underline` tabs change only their text on hover (no fill), and the
+  accent bar sits on the row's line, inset by `--space-xs`.
 - `sidebar` (vertical section lists such as Settings): `--state-selected` fill and `--text-primary`.
 - `attached` (open files over the editor): the tab takes the panel's surface (`--tabs-panel-bg`, default `--bg-primary`)
   and a border on three sides, and covers the row's line so it opens into the panel. Items may be closable.
