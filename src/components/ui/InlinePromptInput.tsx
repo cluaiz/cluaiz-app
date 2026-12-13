@@ -711,7 +711,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 <div
                     role="listbox"
                     style={{ left: mention.left }}
-                    className="absolute bottom-[calc(100%+10px)] z-dropdown w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-overlay)] p-xs"
+                    className="absolute bottom-[calc(100%+10px)] z-dropdown w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-overlay)] p-xs"
                     onMouseDown={e => e.preventDefault()}
                 >
                     {mentionMatches.map((item, index) => (
@@ -722,7 +722,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                             aria-selected={index === mention.index}
                             onMouseEnter={() => setMention({ ...mention, index })}
                             onClick={() => pickMention(item)}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm font-medium text-left cursor-pointer ${index === mention.index ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
+                            className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] text-sm font-medium text-left cursor-pointer ${index === mention.index ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                         >
                             <span className="w-4 h-4 shrink-0 flex items-center justify-center text-[var(--text-muted)]">{item.icon}</span>
                             <span className="flex-1 truncate">{item.name}</span>

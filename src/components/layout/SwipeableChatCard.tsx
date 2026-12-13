@@ -150,7 +150,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
 
     return (
         <motion.div
-            className="relative overflow-hidden rounded-lg my-xs select-none bg-transparent"
+            className="relative overflow-hidden rounded-[var(--radius-lg)] my-xs select-none bg-transparent"
             {...scrollReveal}
         >
             {!readOnly && <>
@@ -246,7 +246,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                 {/* Checkbox in select mode */}
                 {selectMode && (
                     <div
-                        className={`w-4 h-4 rounded-md flex items-center justify-center border transition-all shrink-0 ${
+                        className={`w-4 h-4 rounded-[var(--radius-md)] flex items-center justify-center border transition-all shrink-0 ${
                             selectedIds.has(chat.id)
                                 ? 'bg-[var(--accent-color)] border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                 : 'border-[var(--text-muted)]/35 bg-[var(--bg-secondary)]'

@@ -134,7 +134,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
 
                 <div className="flex items-center gap-1.5">
                     {isSvg && (
-                        <div className="flex items-center bg-[var(--bg-tertiary)] p-0.5 rounded-lg border border-[var(--border-color)] mr-sm">
+                        <div className="flex items-center bg-[var(--bg-tertiary)] p-0.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] mr-sm">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('preview')}
@@ -156,7 +156,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         </div>
                     )}
 
-                    <div className="flex items-center bg-[var(--bg-tertiary)] rounded-lg p-0.5 border border-[var(--border-color)]">
+                    <div className="flex items-center bg-[var(--bg-tertiary)] rounded-[var(--radius-lg)] p-0.5 border border-[var(--border-color)]">
                         <button
                             type="button"
                             onClick={handleZoomOut}
@@ -195,7 +195,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                 className="flex-1 overflow-auto flex p-xl relative select-none custom-scrollbar"
             >
                 {viewMode === 'code' && isSvg ? (
-                    <pre className="w-full h-full p-lg font-mono text-sm text-zinc-300 bg-zinc-950/60 overflow-auto rounded-lg select-text border border-white/5">
+                    <pre className="w-full h-full p-lg font-mono text-sm text-zinc-300 bg-zinc-950/60 overflow-auto rounded-[var(--radius-lg)] select-text border border-white/5">
                         {content}
                     </pre>
                 ) : isLoading && !loadedUri ? (
@@ -206,7 +206,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                 ) : (
                     /* Checkerboard background for transparent PNG/SVG/WebP */
                     <div 
-                        className="relative p-xl rounded-lg shadow-[var(--shadow-overlay)] transition-all duration-fast flex items-center justify-center m-auto flex-shrink-0"
+                        className="relative p-xl rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] transition-all duration-fast flex items-center justify-center m-auto flex-shrink-0"
                         style={{
                             backgroundImage: `
                                 linear-gradient(45deg, #181c24 25%, transparent 25%), 

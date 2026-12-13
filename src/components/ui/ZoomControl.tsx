@@ -5,7 +5,7 @@ import { MAX_ZOOM, MIN_ZOOM, resetZoom, useAppZoom, zoomIn, zoomOut } from '../.
 /** "80%  -  +  Reset": shared by the zoom popup and Settings > Theme. */
 export const ZoomControl: React.FC<{ className?: string }> = ({ className = '' }) => {
     const { zoom } = useAppZoom();
-    const button = 'w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] disabled:opacity-disabled disabled:pointer-events-none transition-colors cursor-pointer';
+    const button = 'w-7 h-7 rounded-[var(--radius-md)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] disabled:opacity-disabled disabled:pointer-events-none transition-colors cursor-pointer';
     return (
         <div className={`flex items-center gap-xs select-none ${className}`}>
             {/* pl-sm gives the number the same space from the edge as Reset has (its px-sm) */}
@@ -22,7 +22,7 @@ export const ZoomControl: React.FC<{ className?: string }> = ({ className = '' }
                 onClick={resetZoom}
                 disabled={zoom === 1}
                 title="Reset to 100% (Ctrl 0)"
-                className="px-sm h-7 rounded-lg text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] disabled:opacity-disabled disabled:pointer-events-none transition-colors cursor-pointer"
+                className="px-sm h-7 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] disabled:opacity-disabled disabled:pointer-events-none transition-colors cursor-pointer"
             >
                 Reset
             </button>
@@ -55,7 +55,7 @@ export const ZoomPopup: React.FC = () => {
             // Top centre, and the inverse zoom keeps its size and position fixed on screen while the
             // App zooms, so the - / + buttons stay under the pointer between clicks.
             style={{ zoom: 1 / zoom, left: '50%', transform: 'translateX(-50%)' }}
-            className="fixed top-12 z-[300] px-md py-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] select-none"
+            className="fixed top-12 z-[300] px-md py-sm rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] select-none"
             onMouseEnter={() => { hovered.current = true; window.clearTimeout(timer.current); }}
             onMouseLeave={() => { hovered.current = false; hideLater(); }}
         >

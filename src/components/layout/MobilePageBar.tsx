@@ -29,7 +29,7 @@ export function MobilePageBar() {
                 type="button"
                 onClick={() => useLayoutStore.getState().setMobilePane('list')}
                 aria-label={`Back to ${backLabel}`}
-                className="h-9 min-w-9 px-sm flex items-center gap-xs rounded-lg text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer"
+                className="h-9 min-w-9 px-sm flex items-center gap-xs rounded-[var(--radius-md)] text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer"
             >
                 <ArrowLeft size={18} />
             </button>

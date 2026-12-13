@@ -43,14 +43,14 @@ export const SidebarSelectionBar: React.FC<SidebarSelectionBarProps> = ({
         <div className="grid grid-cols-2 gap-sm px-md pb-md">
             <button
                 onClick={onArchiveSelected}
-                className="flex items-center justify-center gap-sm py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-xs font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-sm py-2.5 bg-[var(--bg-tertiary)] hover:bg-[var(--bg-tertiary)]/80 text-[var(--text-primary)] text-xs font-black uppercase tracking-wider rounded-[var(--radius-md)] transition-colors cursor-pointer"
             >
                 <Archive className="w-3.5 h-3.5" />
                 ARCHIVE
             </button>
             <button
                 onClick={onDeleteSelected}
-                className="flex items-center justify-center gap-sm py-2.5 bg-[var(--status-error)]/10 hover:bg-[var(--status-error)]/20 text-[var(--status-error)] border border-[var(--status-error)]/20 text-xs font-black uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-sm py-2.5 bg-[var(--status-error)]/10 hover:bg-[var(--status-error)]/20 text-[var(--status-error)] border border-[var(--status-error)]/20 text-xs font-black uppercase tracking-wider rounded-[var(--radius-md)] transition-colors cursor-pointer"
             >
                 <Trash2 className="w-3.5 h-3.5" />
                 DELETE

@@ -204,7 +204,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                         onLoadedMetadata={handleLoadedMetadata}
                         onError={handleVideoError}
                         onEnded={() => setIsPlaying(false)}
-                        className="max-w-full max-h-full rounded-lg shadow-[var(--shadow-overlay)] cursor-pointer"
+                        className="max-w-full max-h-full rounded-[var(--radius-md)] shadow-[var(--shadow-overlay)] cursor-pointer"
                         playsInline
                     />
                 )}
@@ -216,7 +216,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     type="button"
                     onClick={togglePlay}
                     disabled={hasError}
-                    className="p-sm rounded-lg bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 text-[var(--accent-color)] transition-colors disabled:opacity-disabled disabled:cursor-not-allowed cursor-pointer"
+                    className="p-sm rounded-[var(--radius-md)] bg-[var(--accent-color)]/10 hover:bg-[var(--accent-color)]/20 text-[var(--accent-color)] transition-colors disabled:opacity-disabled disabled:cursor-not-allowed cursor-pointer"
                 >
                     {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                 </button>

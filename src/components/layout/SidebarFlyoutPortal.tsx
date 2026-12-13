@@ -98,7 +98,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                     ref={flyoutRef}
                     onMouseEnter={handleFlyoutOpen}
                     onMouseLeave={handleFlyoutLeave}
-                    className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] z-toast flex flex-col overflow-hidden backdrop-blur-2xl animate-fade"
+                    className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] z-toast flex flex-col overflow-hidden backdrop-blur-2xl animate-fade"
                     style={{
                         left: sidebarPosition === 'left' ? '60px' : 'auto',
                         right: sidebarPosition === 'right' ? '60px' : 'auto',
@@ -133,7 +133,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         onClick={startSidebarChat}
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                                        className="w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
                                     >
                                         <LucidePlus className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={2.2} />
                                     </button>

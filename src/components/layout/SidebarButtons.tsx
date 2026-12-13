@@ -43,7 +43,7 @@ export const DockIconButton: React.FC<DockIconButtonProps> = ({
                     triggerProps.onMouseLeave?.(e);
                     onMouseLeave?.(e);
                 }}
-                className={`relative w-9 h-9 shrink-0 flex items-center justify-center rounded-lg transition-colors active:scale-95 cursor-pointer text-[var(--text-primary)] ${
+                className={`relative w-9 h-9 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] transition-colors active:scale-95 cursor-pointer text-[var(--text-primary)] ${
                     isActive
                         ? 'bg-[var(--bg-tertiary)]'
                         : 'hover:bg-[var(--state-hover)]'
@@ -73,7 +73,7 @@ export const ExpandSidebarButton: React.FC<{
             type="button"
             aria-label="Open Sidebar"
             onClick={onClick}
-            className="w-9 h-9 rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-all duration-normal cursor-pointer flex items-center justify-center animate-scale-in"
+            className="w-9 h-9 rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-all duration-normal cursor-pointer flex items-center justify-center animate-scale-in"
         >
             <SidebarToggleIcon side={sidebarPosition} open={false} size={20} />
         </button>
@@ -91,7 +91,7 @@ export const CloseSidebarButton: React.FC<{
                 type="button"
                 aria-label="Close Sidebar"
                 onClick={onClick}
-                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                className="w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
             >
                 <SidebarToggleIcon side={sidebarPosition} open size={16} />
             </button>

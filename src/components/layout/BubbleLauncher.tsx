@@ -91,7 +91,7 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: coords ? -5 : 10 }}
                         transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                        className={`relative z-sticky bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] p-md overflow-hidden grid gap-xs ${coords ? 'absolute' : ''}`}
+                        className={`relative z-sticky bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-md overflow-hidden grid gap-xs ${coords ? 'absolute' : ''}`}
                         style={{ width: menuWidth, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...(coords ? {
                             left: getLeftPos(),
                             top: mode === 'apps' ? Math.max(8, Math.min(coords.y, window.innerHeight - 112)) : coords.y,
@@ -111,7 +111,7 @@ function MenuItem({ icon: Icon, label, onClick }: { icon: React.ComponentType<an
     return (
         <button 
             onClick={onClick}
-            className="group flex flex-col items-center justify-center gap-sm w-full py-md text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] active:bg-[var(--border-color)] rounded-xl transition-colors focus:outline-none cursor-pointer"
+            className="group flex flex-col items-center justify-center gap-sm w-full py-md text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] active:bg-[var(--border-color)] rounded-[var(--radius-md)] transition-colors focus:outline-none cursor-pointer"
         >
             <span className="w-11 h-11 rounded-full bg-[var(--bg-tertiary)] group-hover:bg-[var(--bg-primary)] flex items-center justify-center transition-colors">
                 <Icon size={22} className="text-[var(--text-primary)] shrink-0" />

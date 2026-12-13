@@ -976,7 +976,7 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
 
             {/* Sound bar card wrapper with attached close button */}
             <div className="relative">
-                <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 shadow-[var(--shadow-lg)] backdrop-blur-md transition-all duration-normal overflow-hidden">
+                <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 shadow-[var(--shadow-lg)] backdrop-blur-md transition-all duration-normal overflow-hidden">
                     <button
                         type="button"
                         onClick={togglePlay}

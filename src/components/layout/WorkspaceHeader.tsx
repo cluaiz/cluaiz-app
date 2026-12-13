@@ -23,14 +23,14 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ icon: Icon, ti
                 <button
                     type="button"
                     onClick={backToChat}
-                    className="p-1.5 rounded-lg border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                     title="Back to Chat"
                 >
                     <ArrowLeft className="w-4 h-4" />
                 </button>
                 <div className="h-4 w-px bg-[var(--border-color)]" />
                 <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)]">
+                    <div className="w-8 h-8 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)]">
                         <Icon className="w-4 h-4" />
                     </div>
                     <div>
