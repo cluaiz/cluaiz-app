@@ -15,7 +15,7 @@ const AllProjectsIcon = createAnimateIconsIcon(LayoutGridIcon);
 const RecentlyOpenedIcon = createAnimateIconsIcon(ClockIcon);
 const modeIcons = { code: NotebookIcons.Code, tasks: createAnimateIconsIcon(ListChecksIcon), artifacts: NotebookIcons.Layers, study: NotebookIcons.BookOpen };
 
-const navClass = (active: boolean) => `flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium transition-colors cursor-pointer ${active
+const navClass = (active: boolean) => `flex h-9 w-full items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 text-left text-sm font-medium transition-colors cursor-pointer ${active
     ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/60 hover:text-[var(--text-primary)]'}`;
 
 const sectionClass = 'px-2.5 pb-1.5 pt-lg text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]';
@@ -69,7 +69,7 @@ export function WorkSidebar() {
             <div className={sectionClass}>Collections</div>
             {workspaces.length < MAX_WORKSPACES && <Tooltip title="New collection" position="bottom">
                 <Button variant="bare" type="button" aria-label="New collection" onClick={() => edit('new', go)}
-                    className="mt-md flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors cursor-pointer hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]">
+                    className="mt-md flex h-6 w-6 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] transition-colors cursor-pointer hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]">
                     <NotebookIcons.Plus className="h-3.5 w-3.5" />
                 </Button>
             </Tooltip>}

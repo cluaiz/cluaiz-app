@@ -93,7 +93,7 @@ function BubbleMenuContent({
               <Button variant="bare"
                 onClick={() => setColorType("text")}
                 className={cn(
-                  "px-sm py-0.5 text-2xs font-bold rounded-md transition-all",
+                  "px-sm py-0.5 text-2xs font-bold rounded-[var(--radius-md)] transition-all",
                   colorType === "text"
                     ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
                     : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
@@ -104,7 +104,7 @@ function BubbleMenuContent({
               <Button variant="bare"
                 onClick={() => setColorType("background")}
                 className={cn(
-                  "px-sm py-0.5 text-2xs font-bold rounded-md transition-all",
+                  "px-sm py-0.5 text-2xs font-bold rounded-[var(--radius-md)] transition-all",
                   colorType === "background"
                     ? "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white"
                     : "text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
@@ -142,7 +142,7 @@ function BubbleMenuContent({
                   }
                   setShowColorSelector(false);
                 }}
-                className="h-6 w-6 rounded-md border border-neutral-200 dark:border-neutral-700 transition-colors hover:scale-110 shadow-[var(--shadow-sm)]"
+                className="h-6 w-6 rounded-[var(--radius-md)] border border-neutral-200 dark:border-neutral-700 transition-colors hover:scale-110 shadow-[var(--shadow-sm)]"
                 style={{ backgroundColor: c.color === "inherit" ? "white" : c.color }}
                 title={c.name}
               />
@@ -157,7 +157,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleBold().run()}
             className={cn(
-              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
+              "rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("bold") && "bg-white/10 text-white"
             )}
           >
@@ -166,7 +166,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleItalic().run()}
             className={cn(
-              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
+              "rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("italic") && "bg-white/10 text-white"
             )}
           >
@@ -175,7 +175,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleUnderline().run()}
             className={cn(
-              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
+              "rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("underline") && "bg-white/10 text-white"
             )}
           >
@@ -184,7 +184,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleStrike().run()}
             className={cn(
-              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
+              "rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("strike") && "bg-white/10 text-white"
             )}
           >
@@ -193,7 +193,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={() => editor.chain().focus().toggleCode().run()}
             className={cn(
-              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
+              "rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("code") && "bg-white/10 text-white"
             )}
           >
@@ -202,7 +202,7 @@ function BubbleMenuContent({
           <EditorBubbleItem
             onSelect={onOpenLinkModal}
             className={cn(
-              "rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
+              "rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]",
               editor.isActive("link") && "bg-white/10 text-white"
             )}
           >
@@ -212,7 +212,7 @@ function BubbleMenuContent({
           <Button variant="bare"
             type="button"
             onClick={() => setShowColorSelector(true)}
-            className="rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]"
+            className="rounded-[var(--radius-md)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]"
             title="Text Color"
           >
             <Palette className="h-4 w-4" />
@@ -223,7 +223,7 @@ function BubbleMenuContent({
               const event = new CustomEvent("open-emoji-modal", { detail: { editor } });
               document.dispatchEvent(event);
             }}
-            className="rounded-lg p-sm text-neutral-300 hover:bg-[var(--state-hover)]"
+            className="rounded-[var(--radius-lg)] p-sm text-neutral-300 hover:bg-[var(--state-hover)]"
             title="Insert Emoji"
           >
             <Smile className="h-4 w-4" />
@@ -274,7 +274,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
       <Button variant="bare"
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[var(--state-hover)] transition-all whitespace-nowrap"
+        className="flex items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 py-1.5 text-sm font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[var(--state-hover)] transition-all whitespace-nowrap"
       >
         {getCurrentLabel()}
         <ChevronDown className="h-3 w-3 opacity-60" />
@@ -282,7 +282,7 @@ function NodeTypeSwitcher({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-dropdown w-44 rounded-lg border border-neutral-200 bg-white dark:border-[var(--text-primary)]/10 dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-dropdown w-44 rounded-[var(--radius-lg)] border border-neutral-200 bg-white dark:border-[var(--text-primary)]/10 dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt) => {
               const isActive = getCurrentLabel() === opt.label;
               return (
@@ -329,7 +329,7 @@ function TableActionMenu({ editor }: { editor: any }) {
       <Button variant="bare"
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[var(--state-hover)] transition-all whitespace-nowrap"
+        className="flex items-center gap-1.5 rounded-[var(--radius-md)] px-2.5 py-1.5 text-sm font-bold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[var(--state-hover)] transition-all whitespace-nowrap"
       >
         Table
         <ChevronDown className="h-3 w-3 opacity-60" />
@@ -337,7 +337,7 @@ function TableActionMenu({ editor }: { editor: any }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute left-0 top-full mt-1.5 z-dropdown w-44 rounded-lg border border-neutral-200 bg-white dark:border-[var(--text-primary)]/10 dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 dark:shadow-black/50 overflow-hidden">
+          <div className="absolute left-0 top-full mt-1.5 z-dropdown w-44 rounded-[var(--radius-lg)] border border-neutral-200 bg-white dark:border-[var(--text-primary)]/10 dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 dark:shadow-black/50 overflow-hidden">
             {options.map((opt, idx) => {
               return (
                 <div key={opt.label}>
@@ -579,7 +579,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
             }
           }}
         >
-          <EditorCommand className="z-dropdown h-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 overflow-hidden">
+          <EditorCommand className="z-dropdown h-auto rounded-[var(--radius-lg)] border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] shadow-black/10 overflow-hidden">
             <ScrollArea className="h-[400px] w-full">
               <div className="flex flex-col p-sm">
                 <EditorCommandEmpty className="px-md py-sm text-sm font-semibold uppercase tracking-widest text-neutral-400">
@@ -590,10 +590,10 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                     <EditorCommandItem
                       value={item.title}
                       onCommand={({ editor, range }) => item.command?.({ editor, range })}
-                      className="flex w-full items-center gap-md rounded-lg px-md py-sm text-left transition-all hover:bg-neutral-100 dark:hover:bg-neutral-900 focus:bg-neutral-100 dark:focus:bg-neutral-900 aria-selected:bg-neutral-100 dark:aria-selected:bg-neutral-900 group cursor-pointer"
+                      className="flex w-full items-center gap-md rounded-[var(--radius-md)] px-md py-sm text-left transition-all hover:bg-neutral-100 dark:hover:bg-neutral-900 focus:bg-neutral-100 dark:focus:bg-neutral-900 aria-selected:bg-neutral-100 dark:aria-selected:bg-neutral-900 group cursor-pointer"
                       key={item.title}
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-500 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
                         {item.icon || <Heading1 className="h-4 w-4" />}
                       </div>
                       <div className="flex flex-col">
@@ -617,7 +617,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
                 placement: "top",
                 onHidden: () => setShowColorSelector(false)
               }}
-              className="flex w-fit items-center gap-0.5 rounded-md border border-neutral-200/50 dark:border-neutral-800/50 bg-white/80 dark:bg-[var(--bg-secondary)]/80 backdrop-blur-xl p-xs shadow-[var(--shadow-overlay)] shadow-black/10"
+              className="flex w-fit items-center gap-0.5 rounded-[var(--radius-md)] border border-neutral-200/50 dark:border-neutral-800/50 bg-white/80 dark:bg-[var(--bg-secondary)]/80 backdrop-blur-xl p-xs shadow-[var(--shadow-overlay)] shadow-black/10"
             >
               <BubbleMenuContent
                 showColorSelector={showColorSelector}

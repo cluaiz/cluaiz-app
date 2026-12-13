@@ -213,7 +213,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                 setMenuAt({ x: e.clientX, y: e.clientY });
                 setIsMenuOpen(true);
             }}
-            className="group relative rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-normal hover:-translate-y-1 hover:shadow-[var(--shadow-overlay)] hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
+            className="group relative rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] transition-all duration-normal hover:-translate-y-1 hover:shadow-[var(--shadow-overlay)] hover:shadow-black/40 overflow-hidden flex flex-col active:scale-[0.99] cursor-pointer"
         >
             {/* Top Cover Banner */}
             <div
@@ -235,7 +235,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 {/* Edit Controls On Banner */}
                 {isEditing ? (
-                    <div className="relative z-sticky flex items-center gap-xs bg-[var(--bg-secondary)] rounded-lg p-xs border border-[var(--border-color)] shadow-[var(--shadow-lg)]">
+                    <div className="relative z-sticky flex items-center gap-xs bg-[var(--bg-secondary)] rounded-[var(--radius-lg)] p-xs border border-[var(--border-color)] shadow-[var(--shadow-lg)]">
                         <input
                             ref={fileInputRef}
                             type="file"
@@ -249,7 +249,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 fileInputRef.current?.click();
                             }}
-                            className="px-sm py-xs rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors text-2xs font-semibold flex items-center gap-xs cursor-pointer"
+                            className="px-sm py-xs rounded-[var(--radius-md)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors text-2xs font-semibold flex items-center gap-xs cursor-pointer"
                             title="Upload Banner Image"
                         >
                             <Upload className="w-3 h-3" />
@@ -262,7 +262,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 e.stopPropagation();
                                 handleCycleTheme();
                             }}
-                            className="px-sm py-xs rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors text-2xs font-semibold flex items-center gap-xs cursor-pointer"
+                            className="px-sm py-xs rounded-[var(--radius-md)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors text-2xs font-semibold flex items-center gap-xs cursor-pointer"
                             title="Cycle Theme Pattern"
                         >
                             <Palette className="w-3 h-3" />
@@ -276,7 +276,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                     e.stopPropagation();
                                     setEditCoverImage(null);
                                 }}
-                                className="p-xs rounded-lg text-[var(--status-error)] hover:text-white hover:bg-[var(--status-error)]/30 transition-colors cursor-pointer"
+                                className="p-xs rounded-[var(--radius-md)] text-[var(--status-error)] hover:text-white hover:bg-[var(--status-error)]/30 transition-colors cursor-pointer"
                                 title="Remove Image"
                             >
                                 <X className="w-3 h-3" />
@@ -449,7 +449,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             <Button variant="bare"
                                 type="button"
                                 onClick={handleCancel}
-                                className="px-sm py-0.5 rounded-md text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                                className="px-sm py-0.5 rounded-[var(--radius-md)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                             >
                                 Cancel
                             </Button>
@@ -457,7 +457,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 type="button"
                                 onClick={handleSave}
                                 disabled={saving || !editTitle.trim() || invalidDescription}
-                                className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-xs shadow-[var(--shadow-sm)]"
+                                className="px-2.5 py-0.5 rounded-[var(--radius-md)] text-xs font-bold bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-opacity cursor-pointer flex items-center gap-xs shadow-[var(--shadow-sm)]"
                             >
                                 <Check className="w-3 h-3" />
                                 <span>{isNew ? 'Create' : 'Save'}</span>

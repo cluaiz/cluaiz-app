@@ -43,7 +43,7 @@ export function ProjectModeChoices({ modes, onChange, disabled }: {
 }) {
     return PROJECT_MODES.map(({ id, label }) => {
         const checked = modes.includes(id);
-        return <label key={id} className={`flex items-center gap-sm rounded-md px-sm py-1.5 text-sm transition-colors ${disabled
+        return <label key={id} className={`flex items-center gap-sm rounded-[var(--radius-md)] px-sm py-1.5 text-sm transition-colors ${disabled
             ? 'cursor-not-allowed text-[var(--text-muted)]'
             : checked ? 'cursor-pointer bg-[var(--accent-color)]/10 text-[var(--text-primary)]'
                 : 'cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'}`}>

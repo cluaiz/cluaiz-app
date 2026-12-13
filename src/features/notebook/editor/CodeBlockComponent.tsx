@@ -35,7 +35,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, extension }: any) =
     };
 
     return (
-        <NodeViewWrapper className="relative group my-sm rounded-lg overflow-hidden bg-[var(--code-bg,var(--bg-primary))] border border-[var(--border-color)] shadow-[var(--shadow-sm)] transition-all hover:shadow-[var(--shadow-md)]">
+        <NodeViewWrapper className="relative group my-sm rounded-[var(--radius-lg)] overflow-hidden bg-[var(--code-bg,var(--bg-primary))] border border-[var(--border-color)] shadow-[var(--shadow-sm)] transition-all hover:shadow-[var(--shadow-md)]">
             {/* Header / Actions */}
             <div className="flex items-center justify-between px-lg py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
                 <span className="text-xs font-bold tracking-widest text-neutral-400 uppercase select-none">
@@ -45,7 +45,7 @@ export const CodeBlockComponent = ({ node, updateAttributes, extension }: any) =
                     variant="ghost"
                     size="icon"
                     onClick={handleCopy}
-                    className="h-6 w-6 rounded-md hover:bg-neutral-700/50 hover:text-white text-neutral-400 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                    className="h-6 w-6 rounded-[var(--radius-md)] hover:bg-neutral-700/50 hover:text-white text-neutral-400 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
                     title="Copy code"
                 >
                     {copied ? <Check className="h-3 w-3 text-[var(--accent-color)]" /> : <Copy className="h-3 w-3" />}

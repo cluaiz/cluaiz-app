@@ -149,7 +149,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
 
                             {/* If coverImage uploaded: Show Banner Preview */}
                             {coverImage ? (
-                                <div className="relative h-20 w-full rounded-lg overflow-hidden border border-[var(--border-color)] group mb-md shadow-[var(--shadow-sm)]">
+                                <div className="relative h-20 w-full rounded-[var(--radius-lg)] overflow-hidden border border-[var(--border-color)] group mb-md shadow-[var(--shadow-sm)]">
                                     <img
                                         src={coverImage}
                                         alt="Cover preview"
@@ -159,14 +159,14 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         <Button variant="bare"
                                             type="button"
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="px-2.5 py-xs rounded-lg text-sm font-semibold bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer shadow-[var(--shadow-sm)]"
+                                            className="px-2.5 py-xs rounded-[var(--radius-md)] text-sm font-semibold bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer shadow-[var(--shadow-sm)]"
                                         >
                                             Change Image
                                         </Button>
                                         <Button variant="bare"
                                             type="button"
                                             onClick={() => setCoverImage(null)}
-                                            className="px-2.5 py-xs rounded-lg text-sm font-semibold bg-[var(--status-error)] text-white hover:brightness-90 cursor-pointer shadow-[var(--shadow-sm)]"
+                                            className="px-2.5 py-xs rounded-[var(--radius-md)] text-sm font-semibold bg-[var(--status-error)] text-white hover:brightness-90 cursor-pointer shadow-[var(--shadow-sm)]"
                                         >
                                             Remove
                                         </Button>
@@ -176,7 +176,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                 <Button variant="bare"
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="w-full h-11 mb-2.5 rounded-lg border border-dashed border-[var(--border-color)] hover:border-[var(--accent-color)]/60 bg-[var(--bg-primary)]/50 hover:bg-[var(--bg-tertiary)] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-sm cursor-pointer"
+                                    className="w-full h-11 mb-2.5 rounded-[var(--radius-md)] border border-dashed border-[var(--border-color)] hover:border-[var(--accent-color)]/60 bg-[var(--bg-primary)]/50 hover:bg-[var(--bg-tertiary)] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all flex items-center justify-center gap-sm cursor-pointer"
                                 >
                                     <Upload className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                     <span>Upload Custom Banner Image</span>
@@ -197,7 +197,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                         onClick={() => setSelectedTheme(theme.id)}
                                         style={theme.coverStyle}
                                         className={cn(
-                                            'h-10 rounded-lg border relative transition-all flex flex-col items-center justify-center cursor-pointer',
+                                            'h-10 rounded-[var(--radius-md)] border relative transition-all flex flex-col items-center justify-center cursor-pointer',
                                             selectedTheme === theme.id
                                                 ? 'border-white/90 ring-2 ring-[var(--accent-color)] scale-105 shadow-[var(--shadow-md)]'
                                                 : 'border-[var(--border-color)] opacity-70 hover:opacity-100'
@@ -231,7 +231,7 @@ export const CreateItemModal: React.FC<CreateItemModalProps> = ({
                                             type="button"
                                             onClick={() => setSelectedTemplate(tmpl.id)}
                                             className={cn(
-                                                'py-1.5 px-sm rounded-lg text-xs font-medium border text-center transition-all cursor-pointer',
+                                                'py-1.5 px-sm rounded-[var(--radius-md)] text-xs font-medium border text-center transition-all cursor-pointer',
                                                 selectedTemplate === tmpl.id
                                                     ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] text-[var(--accent-color)] font-semibold'
                                                     : 'bg-[var(--bg-primary)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'

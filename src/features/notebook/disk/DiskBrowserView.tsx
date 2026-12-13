@@ -97,7 +97,7 @@ function formatFolderBytes(bytes: number) {
     return `${(bytes / 1024 ** index).toLocaleString(undefined, { maximumFractionDigits: index ? 2 : 0 })} ${units[index]}`;
 }
 export function folderItemClass(view: DiskView, selected: boolean) {
-    return `group relative min-w-0 cursor-pointer rounded-md transition-colors focus-visible:outline
+    return `group relative min-w-0 cursor-pointer rounded-[var(--radius-md)] transition-colors focus-visible:outline
         ${view === 'list' ? `${listColumns} py-xs` : 'px-1.5 pb-sm pt-1.5 text-center'}
         ${selected ? 'bg-[var(--accent-color)]/15' : 'hover:bg-[var(--bg-tertiary)]'}`;
 }
@@ -237,7 +237,7 @@ export function DiskDetails({ entry, onOpen, read = listFolder, preview, showPat
             {entry.isFolder ? <div className="mb-md text-[var(--text-muted)]" aria-label="Folder contents">
                 <h3 className="mb-sm font-semibold text-[var(--text-primary)]">Contents</h3>
                 <FolderContents key={entry.path} path={entry.path} read={read} />
-            </div> : <div className="mb-md overflow-hidden rounded-lg">{preview ?? <DiskFilePreview entry={entry} />}</div>}
+            </div> : <div className="mb-md overflow-hidden rounded-[var(--radius-lg)]">{preview ?? <DiskFilePreview entry={entry} />}</div>}
             <Button size="sm" variant="secondary" onClick={() => onOpen(entry)}>Open</Button>
         </>}
     </aside>;

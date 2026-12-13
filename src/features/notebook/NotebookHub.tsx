@@ -187,7 +187,7 @@ export const NotebookHub: React.FC = () => {
                             variant="ghost"
                             size="icon"
                             onClick={handleBack}
-                            className="h-8 w-8 rounded-lg transition-all active:scale-95 text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                            className="h-8 w-8 rounded-[var(--radius-md)] transition-all active:scale-95 text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
                         >
                             <NotebookIcons.ArrowLeft />
                         </Button>
@@ -333,8 +333,8 @@ export const NotebookHub: React.FC = () => {
                                 <Button size="sm" onClick={() => void reload()}>Try again</Button>
                             </div>
                         ) : rootItems.length === 0 && !isCreatingInline ? (
-                            <div className="text-center py-20 px-lg rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
-                                <div className="w-14 h-14 rounded-xl bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-lg text-[var(--text-muted)]">
+                            <div className="text-center py-20 px-lg rounded-[var(--radius-md)] border border-dashed border-[var(--border-color)] bg-[var(--bg-secondary)]/30">
+                                <div className="w-14 h-14 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] flex items-center justify-center mx-auto mb-lg text-[var(--text-muted)]">
                                     <NotebookIcons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
                                 <h3 className="text-lg font-bold text-[var(--text-primary)] mb-xs">

@@ -52,9 +52,9 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
         return <div className="ui-dd-item" data-active="">
             <ProjectIcon name={ws.icon} className="h-3.5 w-3.5 shrink-0" size={14} />
             <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{ws.name}</span>
-            <Button variant="bare" type="button" onClick={() => { onDone(); edit(ws); }} className="rounded-md px-sm py-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer">Edit</Button>
-            <Button variant="bare" type="button" onClick={() => { onDone(); remove(ws); }} className="rounded-md px-sm py-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer">Delete</Button>
-            <Button variant="bare" type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-md p-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><NotebookIcons.X className="h-3.5 w-3.5" /></Button>
+            <Button variant="bare" type="button" onClick={() => { onDone(); edit(ws); }} className="rounded-[var(--radius-md)] px-sm py-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer">Edit</Button>
+            <Button variant="bare" type="button" onClick={() => { onDone(); remove(ws); }} className="rounded-[var(--radius-md)] px-sm py-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer">Delete</Button>
+            <Button variant="bare" type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-[var(--radius-md)] p-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><NotebookIcons.X className="h-3.5 w-3.5" /></Button>
         </div>;
     }
     return <div className="group/ws ui-dd-item" data-selected={chosen ? '' : undefined}>
@@ -64,7 +64,7 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
             {chosen && <NotebookIcons.Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-color)]" />}
         </Button>
         <Button variant="bare" type="button" aria-label={`More for ${ws.name}`} onClick={() => setActions(true)}
-            className="rounded-md p-xs text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] group-hover/ws:opacity-100 focus:opacity-100 cursor-pointer">
+            className="rounded-[var(--radius-md)] p-xs text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] group-hover/ws:opacity-100 focus:opacity-100 cursor-pointer">
             <NotebookIcons.MoreHorizontal className="h-3.5 w-3.5" />
         </Button>
     </div>;
@@ -163,7 +163,7 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
         } catch (error) { toast.error(errorText(error)); }
     };
     const option = (value: 'move' | 'delete', title: string, text: string) => (
-        <label className={`flex cursor-pointer items-start gap-md rounded-lg border p-md transition-colors ${mode === value
+        <label className={`flex cursor-pointer items-start gap-md rounded-[var(--radius-md)] border p-md transition-colors ${mode === value
             ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/5' : 'border-[var(--border-color)] hover:border-[var(--text-muted)]'}`}>
             <input type="radio" name="workspace-delete" checked={mode === value} onChange={() => setMode(value)} className="mt-0.5 accent-[var(--accent-color)]" />
             <span className="min-w-0"><span className="block text-sm font-semibold text-[var(--text-primary)]">{title}</span>

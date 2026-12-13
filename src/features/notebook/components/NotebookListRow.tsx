@@ -53,11 +53,11 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
     return (
         <div
             onClick={() => onOpen(item)}
-            className="group px-lg py-md rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 hover:shadow-[var(--shadow-md)] cursor-pointer flex items-center justify-between gap-lg select-none"
+            className="group px-lg py-md rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 hover:bg-[var(--bg-secondary)] transition-all hover:border-[var(--accent-color)]/40 hover:shadow-[var(--shadow-md)] cursor-pointer flex items-center justify-between gap-lg select-none"
         >
             {/* Left: Icon & Title */}
             <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                <div className="w-10 h-10 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-sm)] flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-sm)] flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
                     <NotebookIcon icon={item.icon || (isBook ? '📘' : '📑')} />
                 </div>
 
@@ -87,7 +87,7 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                         e.stopPropagation();
                         setIsMenuOpen(!isMenuOpen);
                     }}
-                    className="p-1.5 rounded-lg hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    className="p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                     <MoreVertical className="w-4 h-4" />
                 </Button>

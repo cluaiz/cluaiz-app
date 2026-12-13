@@ -50,20 +50,20 @@ const tiptapImage = TiptapImage.extend({
     addProseMirrorPlugins() {
         return [
             UploadImagesPlugin({
-                imageClass: cx("opacity-40 rounded-lg border border-stone-200 object-cover"),
+                imageClass: cx("opacity-40 rounded-[var(--radius-lg)] border border-stone-200 object-cover"),
             }),
         ];
     },
 }).configure({
     allowBase64: true,
     HTMLAttributes: {
-        class: cx("rounded-lg border border-muted"),
+        class: cx("rounded-[var(--radius-lg)] border border-muted"),
     },
 });
 
 const updatedImage = UpdatedImage.configure({
     HTMLAttributes: {
-        class: cx("rounded-lg border border-muted"),
+        class: cx("rounded-[var(--radius-lg)] border border-muted"),
     },
 });
 
@@ -113,7 +113,7 @@ const starterKit = StarterKit.configure({
     },
     code: {
         HTMLAttributes: {
-            class: cx("rounded-md bg-muted px-1.5 py-xs font-mono font-medium"),
+            class: cx("rounded-[var(--radius-md)] bg-muted px-1.5 py-xs font-mono font-medium"),
             spellcheck: "false",
         },
     },

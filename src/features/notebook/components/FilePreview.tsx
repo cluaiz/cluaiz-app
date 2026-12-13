@@ -37,7 +37,7 @@ export const FilePreview: React.FC<{ page: Notebook; onBack: () => void }> = ({ 
         <div className="flex items-center justify-between gap-md border-b border-[var(--border-color)]/60 px-xl py-sm">
             <div className="flex min-w-0 items-center gap-md">
                 <Tooltip title="Back" position="bottom">
-                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-lg"><NotebookIcons.ArrowLeft size="sm" /></Button>
+                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-[var(--radius-md)]"><NotebookIcons.ArrowLeft size="sm" /></Button>
                 </Tooltip>
                 <NotebookIcons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <span className="truncate text-base font-semibold text-[var(--text-primary)]">{file.name}</span>
@@ -48,7 +48,7 @@ export const FilePreview: React.FC<{ page: Notebook; onBack: () => void }> = ({ 
             {missing ? <p className="p-10 text-center text-base text-[var(--text-muted)]">This file is not stored on this device.</p>
                 : !url ? <p className="p-10 text-center text-base text-[var(--text-muted)]">Opening…</p>
                 : isPdf ? <iframe title={file.name} src={url} className="h-full w-full border-0" />
-                : isImage ? <div className="flex min-h-full items-center justify-center p-xl"><img src={url} alt={file.name} className="max-h-full max-w-full rounded-lg" /></div>
+                : isImage ? <div className="flex min-h-full items-center justify-center p-xl"><img src={url} alt={file.name} className="max-h-full max-w-full rounded-[var(--radius-lg)]" /></div>
                 : text !== null ? <pre className="mx-auto max-w-4xl whitespace-pre-wrap p-2xl font-mono text-sm text-[var(--text-primary)] select-text">{text}</pre>
                 : <div className="p-10 text-center">
                     <p className="text-base text-[var(--text-primary)]">{file.name}</p>

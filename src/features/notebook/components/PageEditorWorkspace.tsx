@@ -148,7 +148,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                     <div className="flex items-center gap-md">
                         {/* Back to the notebook this page is in (the Work bar is hidden inside a project) */}
                         <Tooltip title="Back" position="bottom">
-                            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-lg">
+                            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-[var(--radius-md)]">
                                 <ArrowLeft size="sm" />
                             </Button>
                         </Tooltip>
@@ -157,13 +157,13 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             <Button variant="bare"
                                 type="button"
                                 onClick={() => setIsIconPickerOpen(!isIconPickerOpen)}
-                                className="w-8 h-8 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-lg cursor-pointer transition-all"
+                                className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center text-lg cursor-pointer transition-all"
                             >
                                 <NotebookIcon icon={page.icon || '📑'} />
                             </Button>
 
                             {isIconPickerOpen && (
-                                <div className="absolute top-10 left-0 z-dropdown p-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] flex flex-wrap gap-1.5 w-52">
+                                <div className="absolute top-10 left-0 z-dropdown p-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] flex flex-wrap gap-1.5 w-52">
                                     {DEFAULT_ICONS.map((emoji) => (
                                         <Button variant="bare"
                                             key={emoji}
@@ -172,7 +172,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                                 updateItem(page.id, { icon: emoji });
                                                 setIsIconPickerOpen(false);
                                             }}
-                                            className="w-7 h-7 rounded-lg text-base hover:bg-[var(--state-hover)] flex items-center justify-center cursor-pointer"
+                                            className="w-7 h-7 rounded-[var(--radius-md)] text-base hover:bg-[var(--state-hover)] flex items-center justify-center cursor-pointer"
                                         >
                                             {emoji}
                                         </Button>
@@ -221,7 +221,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                 variant="ghost"
                                 size="icon"
                                 onClick={handleExportMarkdown}
-                                className="h-7 w-7 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                className="h-7 w-7 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                             >
                                 <Download className="w-3.5 h-3.5" />
                             </Button>
@@ -233,7 +233,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                 size="icon"
                                 onClick={() => setSidebarOpen(!sidebarOpen)}
                                 className={cn(
-                                    'h-7 w-7 rounded-lg',
+                                    'h-7 w-7 rounded-[var(--radius-lg)]',
                                     sidebarOpen ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)]' : 'text-[var(--text-muted)]'
                                 )}
                             >
@@ -273,7 +273,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => setSidebarOpen(false)}
-                                className="h-6 w-6 rounded-lg text-[var(--text-muted)]"
+                                className="h-6 w-6 rounded-[var(--radius-md)] text-[var(--text-muted)]"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </Button>
@@ -339,7 +339,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                         size="sm"
                                         onClick={handleAddTag}
                                         disabled={!tagInput.trim()}
-                                        className="h-7 px-2.5 rounded-lg text-sm"
+                                        className="h-7 px-2.5 rounded-[var(--radius-md)] text-sm"
                                     >
                                         Add
                                     </Button>
@@ -349,7 +349,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                                     {page.tags?.map((tag) => (
                                         <span
                                             key={tag}
-                                            className="inline-flex items-center gap-xs px-sm py-0.5 rounded-md text-2xs font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
+                                            className="inline-flex items-center gap-xs px-sm py-0.5 rounded-[var(--radius-md)] text-2xs font-medium bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)]"
                                         >
                                             #{tag}
                                             <Button variant="bare" onClick={() => handleRemoveTag(tag)} className="hover:text-[var(--status-error)] cursor-pointer">
@@ -361,7 +361,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                             </div>
 
                             {/* Telemetry card */}
-                            <div className="p-md rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-sm">
+                            <div className="p-md rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-1.5 text-sm">
                                 <div className="text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-xs">
                                     Telemetry
                                 </div>
