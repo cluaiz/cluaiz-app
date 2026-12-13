@@ -250,52 +250,6 @@
 }
 
 /* ==========================================================================
-   3. INPUT & FORM CONTROLS SUITE
-   ========================================================================== */
-/* The field border follows the foundation (FOUNDATION.md section 5, motion-border): always 1px, only the colour
-   changes, over --motion-fast. Pointer: strong. Focus: accent. Error: --border-error. Disabled: subtle. No ring
-   and no second line, so the field does not look 2px or move. */
-.ui-input {
-  display: flex;
-  height: var(--control-h);
-  width: 100%;
-  border-radius: var(--radius-md);
-  border: var(--border-w-1) var(--border-style, solid) var(--border-color);
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
-  padding: var(--space-xs) var(--space-md);
-  font-size: var(--text-base);
-  transition: border-color var(--motion-fast) var(--ease-standard);
-}
-
-.ui-input::placeholder {
-  color: var(--text-muted);
-}
-
-.ui-input:hover {
-  border-color: var(--border-strong);
-}
-
-.ui-input:focus-visible,
-.ui-input:focus-within {
-  outline: none;
-  border-color: var(--accent-color);
-}
-
-.ui-input:disabled {
-  cursor: not-allowed;
-  opacity: var(--opacity-disabled);
-  border-color: var(--border-subtle);
-}
-
-.ui-input-error,
-.ui-input-error:hover,
-.ui-input-error:focus-visible,
-.ui-input[aria-invalid='true'] {
-  border-color: var(--border-error);
-}
-
-/* ==========================================================================
    4. BADGE & TAG SUITE
    ========================================================================== */
 .ui-badge {

@@ -95,13 +95,13 @@ one text size. An icon button's click area is at least 24px (WCAG 2.2, 2.5.8 Tar
 Widths `--border-w-hair` 0.5px (dense tables; drawn as 1px on a 1x screen), `--border-w-1` 1px (almost
 everything), `--border-w-2` 2px (rare). One colour per theme, `--border-color` (moved by Settings > Theme >
 Borders), with `--border-subtle` (50% of it) and `--border-strong` (30% text colour mixed in) around it, and
-`--border-error` (`--status-error`). Fields use `motion-border`: a 1px border whose colour changes over `--motion-fast`
-(pointer strong, focus accent, `aria-invalid` red, disabled subtle); the width never changes and there is no
-ring. WCAG 2.2 level AA (2.4.7 Focus Visible, 1.4.11 Non-text Contrast) is met by the colour change; the AAA
-size rule (2.4.13, a 2px perimeter) is not, by choice. A border goes only where space or a surface colour cannot
-separate things: fields, cards on the same colour, panel edges, table rows. List rows, filled buttons and items
-inside a bordered card get no border. The classes live in `tokens.css`. Since 2026-12-12 the App's `.ui-input`
-and the chat composer use the same rules: 1px always, strong under the pointer, accent on focus, no ring or halo.
+`--border-error` (`--status-error`). Text fields (Input, PasswordInput, TextArea: one field box, `.ui-field-box` in `tokens.css`, since
+2026-12-13) have no border: the `--bg-secondary` fill draws them, `--bg-tertiary` under the pointer, and the
+`--focus-ring-w` `--focus-ring-color` ring on focus (`--border-error` while `error` is set), the same box as the
+Dropdown field trigger and ElasticSlider. WCAG 2.2 level AA (2.4.7 Focus Visible) is met by the ring. A border goes only where space or a surface colour cannot
+separate things: cards on the same colour, panel edges, table rows. List rows, filled buttons and items
+inside a bordered card get no border. The classes live in `tokens.css`. The chat composer keeps its 1px border:
+strong under the pointer, accent on focus, no halo.
 
 ## 6. Border radius
 

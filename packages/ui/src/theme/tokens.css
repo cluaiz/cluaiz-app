@@ -132,7 +132,7 @@
   --dialog-w-full: calc(100vw - 2 * var(--space-xl));
   --dialog-max-h: calc(100dvh - 2 * var(--space-xl));
 
-  /* Focus ring. Source: .ui-btn:focus-visible and .ui-input:focus-visible (1px accent colour). */
+  /* Focus ring. Source: .ui-btn:focus-visible and .ui-field-box:focus-within (1px accent colour). */
   --focus-ring-w: 1px;
   --focus-ring-color: var(--accent-color);
 
@@ -200,34 +200,55 @@
   --motion-slow: 0ms;
 }
 
-/* TextArea (packages/ui/src/input/TextArea.tsx). It shares .ui-input (colours, border, radius,
-   focus ring) from src/styles/components.css; these rules undo the one-line height and use tokens for the
-   rest. The doubled class outranks .ui-input, which loads after this file. */
-.ui-input.ui-textarea {
-  display: block;
-  height: auto;
-  min-height: var(--control-h-md);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-base);
-  line-height: 1.5;
-  resize: vertical;
+/* Field box (packages/ui/src/input/Input.tsx FieldFrame): the one look of Input, PasswordInput and TextArea.
+   The same box as Button md, the Dropdown field trigger and ElasticSlider: --control-h tall (sm/lg sizes),
+   --radius-md, --control-px side padding, --bg-secondary fill, no border at rest, --bg-tertiary under the
+   pointer, the --focus-ring-w/--focus-ring-color ring while the field has focus, no shadow, no glow.
+   Label `inline`: label at the left, value at the right inside the box. `stacked`: label above the box.
+   The `error` prop sets data-invalid: the ring turns --border-error and the message sits under the box. */
+.ui-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
+.ui-field-label-top { font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); }
+.ui-field-box {
+  position: relative; display: flex; align-items: center; gap: var(--control-gap);
+  box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--control-px-md);
+  border: 0; border-radius: var(--radius-md); background-color: var(--bg-secondary); color: var(--text-primary);
+  font-size: var(--text-base); cursor: text;
+  transition: background-color var(--motion-fast) var(--ease-standard);
 }
-
-.ui-input.ui-textarea-sm {
-  min-height: var(--control-h-sm);
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-sm);
+.ui-field-box:hover { background-color: var(--bg-tertiary); }
+.ui-field-box:focus-within { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
+.ui-field-box[data-invalid] { outline: var(--focus-ring-w) solid var(--border-error); outline-offset: calc(var(--focus-ring-w) * -1); }
+.ui-field-box[data-disabled] { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.ui-field-box[data-disabled]:hover { background-color: var(--bg-secondary); }
+.ui-field-box.ui-field-sm { height: var(--control-h-sm); padding: 0 var(--control-px-sm); font-size: var(--text-sm); }
+.ui-field-box.ui-field-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); }
+.ui-field-label { flex-shrink: 0; font-weight: 500; color: var(--text-primary); white-space: nowrap; cursor: inherit; }
+.ui-field-input {
+  flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0;
+  border: 0; outline: none; background: transparent; color: inherit; font: inherit; box-shadow: none;
 }
-
-.ui-input.ui-textarea-lg {
-  min-height: var(--control-h-lg);
-  padding: var(--space-2) var(--space-3);
+.ui-field-input::placeholder { color: var(--text-muted); }
+.ui-field-input:disabled { cursor: not-allowed; }
+.ui-field-inline > .ui-field-input { text-align: right; }
+.ui-field-icon, .ui-field-end { display: flex; flex-shrink: 0; align-items: center; color: var(--text-muted); }
+.ui-field-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-field-clear {
+  display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+  width: var(--control-h-xs); height: var(--control-h-xs); margin-right: calc(var(--space-1) * -1);
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer;
 }
-
+.ui-field-clear:hover { background-color: var(--state-hover); color: var(--text-primary); }
+.ui-field-clear:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); }
+.ui-field-clear > svg { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-field-error { font-size: var(--text-2xs); font-weight: 500; color: var(--status-error); }
+/* TextArea: the same box, the height follows the rows; the label (inline) is the first line inside. */
+.ui-field-box.ui-field-multi { flex-direction: column; align-items: stretch; gap: var(--space-1); height: auto; min-height: var(--control-h); padding: var(--space-2) var(--control-px-md); }
+.ui-field-box.ui-field-multi.ui-field-sm { min-height: var(--control-h-sm); padding: var(--space-1) var(--control-px-sm); }
+.ui-field-box.ui-field-multi.ui-field-lg { min-height: var(--control-h-lg); }
+.ui-field-input.ui-field-textarea { display: block; height: auto; line-height: 1.5; resize: vertical; }
+.ui-field-inline > .ui-field-input.ui-field-textarea { text-align: left; }
 /* autoResize: TextArea sets the height from the content, so the drag handle is hidden. */
-.ui-input.ui-textarea-auto {
-  resize: none;
-}
+.ui-field-input.ui-textarea-auto { resize: none; }
 
 /* IconButton (packages/ui/src/button/IconButton.tsx). It shares .ui-icon-btn (colours, radius,
    hover, active look) from src/styles/components.css; these rules make it square at a control height and
@@ -1126,16 +1147,8 @@
 .ui-composer:focus-within { border-color: var(--accent-color); }
 @container chat (min-width: 32rem) { .ui-composer { padding: var(--space-3); } }
 
-.ui-composer .ui-input.ui-textarea {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  box-shadow: none;
-  font-size: var(--text-base);
-  font-weight: 500;
-}
-.ui-composer .ui-input.ui-textarea:focus-visible { border: 0; box-shadow: none; outline: none; }
+/* The composer is its own box, so the TextArea inside it drops the field box fill, padding and ring. */
+.ui-composer .ui-field-box, .ui-composer .ui-field-box:hover { min-height: 0; padding: 0; background-color: transparent; outline: none; font-size: var(--text-base); font-weight: 500; }
 
 .ui-composer-row { display: flex; align-items: center; justify-content: space-between; padding-top: var(--space-1); }
 .ui-composer-actions { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
@@ -1327,7 +1340,7 @@
 }
 
 /* Input and TextArea variant="bare" (packages/ui/src/input/Input.tsx, TextArea.tsx). No
-   .ui-input class, so none of its border, background, padding or height apply; callers style the field
+   field box, so none of its border, background, padding or height apply; callers style the field
    with plain classes. Only the focus ring and the disabled look stay. Kept in @layer components so
    Tailwind utilities (@layer utilities) on the same field win. */
 @layer components {
@@ -1357,7 +1370,7 @@
   }
 }
 
-/* ElasticSlider (packages/ui/src/choice/ElasticSlider.tsx). Same box as .ui-input and .ui-btn-md: --control-h tall,
+/* ElasticSlider (packages/ui/src/choice/ElasticSlider.tsx). Same box as .ui-field-box (Input) and .ui-btn-md: --control-h tall,
    --radius-md corners, --space-md side padding, --text-base type; a filled background instead of a border.
    The dots, the handle and the input all span the inner width (padding to padding), so the handle reaches both
    ends and the track never shrinks for the text. Dots under the label and the value are dimmed (the label ends

@@ -298,9 +298,10 @@ focus ring of their own beyond the browser default.
 ## Input and TextArea variant="bare"
 
 `<Input variant="bare">` and `<TextArea variant="bare">` render `ui-input-bare` / `ui-textarea-bare`
-(tokens.css) instead of `ui-input`: no border, background, padding or height, only the focus ring and the
-disabled look. `sizeVariant` is ignored; TextArea `autoResize` still works. The rule sits in
-`@layer components`, so the caller's Tailwind classes win. Default variant look is unchanged.
+(tokens.css) instead of the field box (`ui-field-box`): no background, padding or height, only the focus
+ring and the disabled look. `label`, `sizeVariant`, icons and `clearable` are ignored; TextArea `autoResize`
+still works. The rule sits in `@layer components`, so the caller's Tailwind classes win. Use it only for a field
+inside another control (the chat composer, a hidden colour input); every form field uses the default box.
 
 ## IconButton iconSize
 

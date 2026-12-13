@@ -29,8 +29,6 @@ export const themeTokens = {
         lg: 'ui-btn-lg',
         icon: 'ui-btn-icon',
     },
-    input: 'ui-input',
-    inputError: 'ui-input-error',
     badge: {
         root: 'ui-badge',
         primary: 'ui-badge-primary',

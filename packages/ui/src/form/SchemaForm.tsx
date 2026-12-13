@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
 import { parse, stringify } from 'yaml';
 import { Input } from '../input/Input';
+import { TextArea } from '../input/TextArea';
 import { ToggleSwitch } from '../choice/ToggleSwitch';
 import { Dropdown } from '../select/Dropdown';
 const { ChevronDown, ChevronRight, RotateCcw } = AnimatedIcons;
@@ -57,8 +58,8 @@ function YamlField({ value, onChange }: { value: unknown; onChange: (value: unkn
     const [error, setError] = useState('');
     useEffect(() => { setDraft(shown); setError(''); }, [shown]);
     return <div className="space-y-xs">
-        <textarea value={draft} spellCheck={false} rows={Math.min(8, Math.max(2, draft.split('\n').length))}
-            className="ui-input w-full font-mono text-xs leading-relaxed resize-y py-1.5"
+        <TextArea sizeVariant="sm" value={draft} spellCheck={false} rows={Math.min(8, Math.max(2, draft.split('\n').length))}
+            className="font-mono text-xs"
             onChange={event => setDraft(event.target.value)}
             onBlur={() => {
                 if (draft === shown) return;
