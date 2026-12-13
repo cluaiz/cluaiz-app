@@ -39,3 +39,4 @@ export * from './ChatErrorCard';
 export * from './ChatMessageBubble';
 export * from './ChatScrollbarMinimap';
 export * from './ChatAudioDeck';
+export * from './useBrowserSpeech';

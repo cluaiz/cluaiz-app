@@ -1,5 +1,8 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChatAudioDeck, type ChatAudioDeckProps } from './ChatAudioDeck';
+import { useBrowserSpeech } from './useBrowserSpeech';
+import { motionDuration, motionEase } from '../motion/tokens';
 import { Search } from '../icon';
 import { useScrollReveal } from '../hooks';
 import { ChatScrollbarMinimap, type ChatMinimapMessage } from './ChatScrollbarMinimap';
@@ -69,6 +72,10 @@ export interface ChatWindowProps extends ChatWindowMessageParts, Omit<ChatWindow
     renderMarkdown?: (text: string) => React.ReactNode;
     onSpeak?(message: ChatWindowMessage): void;
     speakingId?: string;
+    /** The sound bar over the list after Read aloud (default on; off when you pass listTop). */
+    showAudioDeck?: boolean;
+    /** Drive the sound bar from your own TTS; without it the browser's speechSynthesis reads the message. */
+    audio?: ChatAudioDeckProps & { messageId: string };
     showScrollToBottom?: boolean;
     /** Drive the scroll-to-bottom button yourself (with your own messageList). */
     scrollButton?: { show: boolean; unreadCount?: number; onClick(): void };
@@ -111,11 +118,21 @@ export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu, selecting = false,
-        showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showScrollToBottom = true, scrollButton,
+        showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker };
 
+    const speech = useBrowserSpeech();
+    const builtInDeck = showAudioDeck && !listTop;
+    const speak = (m: ChatWindowMessage) => {
+        onSpeak?.(m);
+        if (!builtInDeck || audio) return;
+        if (speech.id === m.id) speech.stop(); else speech.speak(m.id, m.text);
+    };
+    const deck = !builtInDeck ? null : audio ?? (speech.id ? { messageId: speech.id, playing: speech.playing, progress: speech.progress,
+        duration: speech.duration, level: speech.level, onPlay: speech.play, onPause: speech.pause, onSeek: speech.seek, onClose: speech.stop } : null);
+    const speaking = speakingId ?? (builtInDeck && !audio ? speech.id : undefined);
     const [modelOpen, setModelOpen] = React.useState(false);
     const [searching, setSearching] = React.useState(false);
     const [words, setWords] = React.useState('');
@@ -173,7 +190,10 @@ export function ChatWindow(props: ChatWindowProps) {
             {composerNode && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>{composerNode}</div>}
         </div> : <>
             {messageList ?? <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
-                {listTop}
+                {listTop ?? <AnimatePresence>{deck && <motion.div key="audio-deck" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.98 }} transition={{ duration: motionDuration.normal, ease: motionEase.standard }} className={`relative z-40 ${COLUMN} px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0`}>
+                    <ChatAudioDeck {...deck} />
+                </motion.div>}</AnimatePresence>}
                 {/* Short (24px) top fade: it only softens the edge and never covers the first message */}
                 <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-sticky" />
                 <div ref={setList} className="flex-1 overflow-y-auto p-lg font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-base @4xl/chat:px-14"
@@ -183,7 +203,7 @@ export function ChatWindow(props: ChatWindowProps) {
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
                             {renderMessage ? renderMessage(m, i) : <ChatWindowMessageView message={m} index={i} {...parts}
-                                renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
+                                renderMarkdown={renderMarkdown} onSpeak={onSpeak || builtInDeck ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
                         </motion.div>)}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
                     </div>
