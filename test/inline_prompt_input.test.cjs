@@ -24,7 +24,7 @@ function mount() {
         '../connected/ContextChip': { ContextChip: () => null },
         '../../utils/filePath': { extractBaseName: () => { throw Error('No paths expected'); } },
     };
-    const relative = 'src/components/ui/InlinePromptInput.tsx';
+    const relative = 'packages/ui/src/chat/InlinePromptInput.tsx';
     const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
     const code = ts.transpileModule(source, { compilerOptions: {
         module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
