@@ -5,6 +5,7 @@ import { useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { ModelPickerList } from './ModelPickerList';
 import { formatModelName } from './chatInputHelpers';
 import { Button } from '@cluaiz/ui/button';
+import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 
 
 interface ChatModelSelectorProps {
@@ -22,7 +23,11 @@ interface ChatModelSelectorProps {
     onOpenModelsPage: (place: 'local' | 'cloud') => void;
 }
 
-/** Local and cloud model picker button and dropdown in the chat composer / top bar. */
+/**
+ * Local and cloud model picker in the chat composer / top bar: the SDK Dropdown with the composer's own trigger
+ * button and the model list (Local and Cloud tabs, family groups) as its content. It opens down from the top bar
+ * slot and up from the composer.
+ */
 export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
     modelRef,
     modelListRef,
@@ -38,9 +43,9 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
     onOpenModelsPage,
 }) => (
     <div className="relative" ref={modelRef}>
-        <Button variant="bare"
+        <Dropdown open={isModelOpen} onOpenChange={open => (open ? onToggleOpen() : onClose())} side={modelSlot ? 'bottom' : 'top'} align="start"
+            panelClassName="w-72 max-w-[calc(100cqw-1rem)] max-h-[min(30rem,70vh)]" trigger={<Button variant="bare"
             type="button"
-            onClick={onToggleOpen}
             className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-lg transition-colors text-xs @lg/chat:text-sm font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] border border-transparent cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
             title={currentModel.fullName}
         >
@@ -49,10 +54,13 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
                 : modelLogos.local(chatModels.models.find(item => item.id === currentModel.id))}
             <span className="truncate min-w-0 block">{currentModel.shortName}</span>
             <ChevronDown className="w-3.5 h-3.5 ml-0.5 flex-shrink-0 opacity-70" />
-        </Button>
-
-        {isModelOpen && (
-            <div className={`absolute left-0 w-72 max-w-[calc(100cqw-1rem)] bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-overlay)] overflow-hidden z-dropdown flex flex-col max-h-[min(30rem,70vh)] ${modelSlot ? 'top-full mt-sm' : 'bottom-full mb-sm'}`}>
+        </Button>} footer={<>
+            <div role="separator" className="ui-dd-separator" />
+            <div className="flex shrink-0 gap-xs">
+                <DropdownItem icon={Plus} className="justify-center whitespace-nowrap" onClick={() => onOpenModelsPage('local')}>Install models</DropdownItem>
+                <DropdownItem icon={Cloud} className="justify-center whitespace-nowrap" onClick={() => onOpenModelsPage('cloud')}>Add provider</DropdownItem>
+            </div>
+        </>}>
                 <ModelPickerList
                     listRef={modelListRef}
                     rowText="text-xs @lg/chat:text-sm"
@@ -94,23 +102,6 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
                         </Button>
                     )}
                 />
-                <div className="flex shrink-0 gap-xs border-t border-[var(--border-color)]/60 p-1.5">
-                    <Button variant="bare"
-                        type="button"
-                        onClick={() => onOpenModelsPage('local')}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-sm py-1.5 text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                        <Plus className="w-3.5 h-3.5" /> Install models
-                    </Button>
-                    <Button variant="bare"
-                        type="button"
-                        onClick={() => onOpenModelsPage('cloud')}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-sm py-1.5 text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                        <Cloud className="w-3.5 h-3.5 shrink-0" /> Add provider
-                    </Button>
-                </div>
-            </div>
-        )}
+        </Dropdown>
     </div>
 );

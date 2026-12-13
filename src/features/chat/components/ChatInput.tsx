@@ -558,7 +558,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     const attachButtonRef = useRef<HTMLButtonElement>(null);
     const modelRef = useRef<HTMLDivElement>(null);
 
-    // Close attachment, model, and thinking dropdowns on click outside
+    // Close the attachment and thinking dropdowns on click outside (the model picker is a Dropdown, which closes itself)
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             const target = event.target as Node;
@@ -571,20 +571,17 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             ) {
                 setIsAttachOpen(false);
             }
-            if (modelRef.current && !modelRef.current.contains(target)) {
-                setIsModelOpen(false);
-            }
             if (effortRef.current && !effortRef.current.contains(target)) {
                 setIsPromptBarEffortOpen(false);
             }
         };
-        if (isAttachOpen || isModelOpen || isPromptBarEffortOpen) {
+        if (isAttachOpen || isPromptBarEffortOpen) {
             document.addEventListener('mousedown', handleClickOutside);
         }
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [isAttachOpen, isModelOpen, isPromptBarEffortOpen]);
+    }, [isAttachOpen, isPromptBarEffortOpen]);
 
     const toggleSkill = (skill: string) => {
         inlineInputRef.current?.insertChip({

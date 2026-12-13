@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
+import { Cloud, HardDrive } from '../../../../packages/sdk/src/icons/animated/named';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
 import { Button } from '@cluaiz/ui/button';
+import { DropdownItem } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 
@@ -42,16 +43,13 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
     useEffect(() => setQuery(''), [tab]);
 
     const q = query.trim().toLowerCase();
+    // The Dropdown row (one height, radius, hover and selected look for every menu); keepOpen, because the picker
+    // closes only once the Engine has switched the model.
     const row = (key: string, chosen: boolean, logo: React.ReactNode, name: string, note: string | undefined, pick: () => void) => (
-        <Button variant="bare" type="button" key={key} data-chosen-model={chosen} disabled={disabled} onClick={pick} title={name}
-            className={`w-full flex items-center justify-between px-2.5 py-1.5 ${rowText} font-medium rounded-lg transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-100 ${chosen ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)] font-semibold' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
-            <span className="flex items-center gap-1.5 truncate min-w-0">
-                {logo}
-                <span className="truncate">{name}</span>
-                {note && <span className="text-2xs text-[var(--text-muted)] truncate">{note}</span>}
-            </span>
-            {chosen && <Check className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" />}
-        </Button>
+        <DropdownItem key={key} role="menuitemradio" keepOpen data-chosen-model={chosen} aria-busy={disabled || undefined} selected={chosen}
+            icon={logo} hint={note} title={name} className={rowText} onClick={() => { if (!disabled) pick(); }}>
+            {name}
+        </DropdownItem>
     );
     const grouped = <T,>(items: T[], familyOf: (item: T) => ModelFamily, draw: (item: T) => React.ReactNode) =>
         groupByFamily(items, familyOf).flatMap((group, _index, groups) => [
@@ -62,7 +60,7 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
     const localShown = local.filter(model => !q || `${model.label} ${model.id}`.toLowerCase().includes(q));
     const cloudShown = cloud.filter(model => !q || `${model.model} ${model.provider}`.toLowerCase().includes(q));
     return (
-        <div ref={listRef} className="flex flex-col gap-xs p-1.5 overflow-y-auto custom-scrollbar min-h-0">
+        <div ref={listRef} className="flex flex-col gap-0.5 overflow-y-auto custom-scrollbar min-h-0">
             {extras.map(extra => row(`extra-${extra.value}`, selected === extra.value, null, extra.label, undefined, () => onPick(extra.value, 'extra')))}
             <Tabs variant="segment" size="sm" fullWidth aria-label="Model place" className="shrink-0" value={tab} onChange={setTab} items={[
                 { id: 'local', label: 'Local', icon: HardDrive, badge: local.length },
@@ -89,7 +87,7 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
 /** Small family heading inside the model picker ('QWEN  2'), shown when a tab holds more than one family */
 function FamilyLabel({ family, count }: { family: ModelFamily; count: number }) {
     return (
-        <div className="px-2.5 pt-1.5 pb-0.5 flex items-center justify-between text-px-9 font-semibold uppercase tracking-wider text-[var(--text-muted)]/80 select-none">
+        <div role="presentation" className="ui-dd-section">
             <span className="truncate">{family.label}</span>
             <span className="font-mono">{count}</span>
         </div>
