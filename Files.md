@@ -904,9 +904,7 @@
 │   │       ├── 📁 context-menu
 │   │       │   ├── 📄 ChatContextMenu.tsx
 │   │       │   ├── 📄 EmojiPicker.tsx
-│   │       │   ├── 📄 GlobalChatContextMenu.tsx
 │   │       │   ├── 📄 LottieEmoji.tsx
-│   │       │   ├── 📄 MessageContextMenu.tsx
 │   │       │   └── 📄 useContextMenu.ts
 │   │       ├── 📁 cursor
 │   │       │   ├── 📄 AuraCursor.tsx

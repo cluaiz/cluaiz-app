@@ -38,7 +38,7 @@ The Send icon animates on activation, including keyboard activation.
 - **Code workspace:** `CODE_WORKSPACE_ENABLED` in `store/workspace/useProjectStore.ts`
   enables the editor beside chat, the sidebar and launcher entries, and workspace actions
   on eligible code blocks and attachments.
-- **Entry:** the right-click context menu (`GlobalChatContextMenu` — `CHAT OPTIONS`
+- **Entry:** the right-click context menu (`GlobalChatContextMenu` from `@cluaiz/ui/chat`, opened by `ChatWindow` through `onChatAction` — `CHAT OPTIONS`
   with `AI Memory`, `Conversation Memory`, `Context Diagnostics`, `Archive` /
   `Unarchive`, `Close chat`, and `Delete Chat`) in `ChatWorkspace`, plus the
   `Context` button inside `ConversationMemoryPanel` and the

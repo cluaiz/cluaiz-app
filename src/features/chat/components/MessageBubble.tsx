@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChatMessageBubble } from '@cluaiz/ui/chat';
+import { ChatMessageBubble, type ChatWindowRowHandlers } from '@cluaiz/ui/chat';
 import { ContextChip } from '../../../components/connected/ContextChip';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -22,12 +22,9 @@ interface MessageBubbleProps {
     autoSpeech?: boolean;
     msg: ChatMessage;
     index: number;
-    handleMessageContextMenu: (e: React.MouseEvent, index: number) => void;
-    onTextSelect?: (data: { x: number, y: number, text: string, messageIndex: number } | null) => void;
+    /** Right-click menu, text selection popover and selection mode, from the SDK ChatWindow */
+    row?: ChatWindowRowHandlers;
     onHighlightClick?: (data: { x: number, y: number, text: string, messageIndex: number }) => void;
-    isSelectionMode?: boolean;
-    isSelected?: boolean;
-    onToggleSelect?: () => void;
     onSkipThinking?: () => void;
     isStreaming?: boolean;
     processingLabel?: string;
@@ -40,12 +37,8 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
     autoSpeech = true,
     msg,
     index,
-    handleMessageContextMenu,
-    onTextSelect,
+    row,
     onHighlightClick,
-    isSelectionMode,
-    isSelected,
-    onToggleSelect,
     onSkipThinking,
     isStreaming = false,
     processingLabel,
@@ -84,26 +77,6 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         autoOpenedRef.current = true;
         openDeck({ messageId: msgAudioId, text: msg.text || '', isStreaming: true });
     }, [autoSpeech, isUser, isStreaming, voiceMode, msgAudioId, msg.text, openDeck]);
-
-    const handleMouseUp = () => {
-        if (!onTextSelect) return;
-        const selection = window.getSelection();
-        if (selection && selection.rangeCount > 0) {
-            const text = selection.toString().trim();
-            if (text) {
-                const range = selection.getRangeAt(0);
-                const rect = range.getBoundingClientRect();
-                onTextSelect({
-                    x: rect.left + rect.width / 2,
-                    y: rect.top - 5,
-                    text,
-                    messageIndex: index
-                });
-                return;
-            }
-        }
-        onTextSelect(null);
-    };
 
     const renderTextWithHighlights = (text: string, highlights?: string[]) => {
         if (!highlights || highlights.length === 0) return text;
@@ -274,11 +247,11 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
             starred={msg.isStarred}
             replyTo={msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || (isUser ? 'Assistant' : 'Context')), text: msg.replyTo.text } : undefined}
             reactions={msg.reactions}
-            selectable={isSelectionMode}
-            selected={isSelected}
-            onToggleSelect={onToggleSelect}
-            onContextMenu={handleMessageContextMenu}
-            onMouseUp={handleMouseUp}
+            selectable={row?.selectable}
+            selected={row?.selected}
+            onToggleSelect={row?.onToggleSelect}
+            onContextMenu={row?.onContextMenu}
+            onMouseUp={row?.onMouseUp}
             attachments={attachments}
             onPreviewAttachment={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
             renderUserText={renderUserMessageContent}
@@ -322,8 +295,8 @@ export const MessageBubble = React.memo(MessageBubbleComponent, (prev, next) => 
         prev.msg === next.msg &&
         prev.referenceRoot === next.referenceRoot &&
         prev.index === next.index &&
-        prev.isSelectionMode === next.isSelectionMode &&
-        prev.isSelected === next.isSelected &&
+        prev.row?.selectable === next.row?.selectable &&
+        prev.row?.selected === next.row?.selected &&
         prev.isStreaming === next.isStreaming &&
         prev.processingLabel === next.processingLabel &&
         prev.onRetry === next.onRetry

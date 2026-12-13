@@ -16,7 +16,6 @@ import { toast } from '@cluaiz/ui/feedback';
 import { DynamicGreeting } from './DynamicGreeting';
 import { ChatInput } from './ChatInput';
 import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from '@cluaiz/ui/chat';
-import { ChatContextMenus, ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionAndMenus';
 import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { MessageBubble } from './MessageBubble';
@@ -219,28 +218,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
         };
     }, [switchSession, isBoundChat]);
 
-    const [msgMenu, setMsgMenu] = useState<{
-        x: number;
-        y: number;
-        isOpen: boolean;
-        messageIndex: number;
-        isPinned: boolean;
-        isStarred: boolean;
-    } | null>(null);
-
-    const [globalMenu, setGlobalMenu] = useState<{
-        x: number;
-        y: number;
-        isOpen: boolean;
-    } | null>(null);
-
-    const [selectionMenu, setSelectionMenu] = useState<{
-        x: number;
-        y: number;
-        text: string;
-        messageIndex: number;
-    } | null>(null);
-
     /** Your last message being edited in the input: on send it and the answer after it are replaced */
     const [editing, setEditing] = useState<{ text: string; messageIndex: number } | null>(null);
     const [replyingTo, setReplyingTo] = useState<{ text: string, messageIndex: number, type?: 'message' | 'selection' } | null>(null);
@@ -257,40 +234,18 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     useEffect(() => {
         if (!isBoundChat) return;
         setInputValue(''); setReplyingTo(null); setSelectedMessageIndices([]); setIsSelectionMode(false);
-        setMsgMenu(null); setSelectionMenu(null); setUnhighlightMenu(null);
+        setUnhighlightMenu(null);
     }, [isBoundChat, activeSessionId]);
 
     useEffect(() => {
         const handleClickOutside = () => {
-            if (selectionMenu) setSelectionMenu(null);
             if (unhighlightMenu) setUnhighlightMenu(null);
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [selectionMenu]);
+    }, [unhighlightMenu]);
 
-    const handleMessageContextMenu = useCallback((e: React.MouseEvent, index: number) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const msg = messages[index];
-        setMsgMenu({
-            x: e.clientX,
-            y: e.clientY,
-            isOpen: true,
-            messageIndex: index,
-            isPinned: !!msg.pinned,
-            isStarred: !!msg.isStarred
-        });
-    }, [messages]);
-
-    const handleToggleSelect = useCallback((currentIndex: number) => {
-        setSelectedMessageIndices(prev =>
-            prev.includes(currentIndex)
-                ? prev.filter(i => i !== currentIndex)
-                : [...prev, currentIndex]
-        );
-    }, []);
-
+    // Copy and Select are done by the SDK ChatWindow itself; the store changes stay here
     const handleMessageAction = (action: string, index: number) => {
         if (readOnly && action !== 'copy' && action !== 'select') return;
         if (!activeSessionId) return;
@@ -306,19 +261,13 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             }
         } else if (action === 'star') {
             updateMessage(activeSessionId, index, (m) => ({ ...m, isStarred: !m.isStarred }));
-        } else if (action === 'copy') {
-            navigator.clipboard.writeText(messages[index].text);
         } else if (action === 'reply') {
             setReplyingTo({ text: messages[index].text, messageIndex: index, type: 'message' });
-        } else if (action === 'select') {
-            setIsSelectionMode(true);
-            setSelectedMessageIndices([index]);
         } else if (action === 'edit') {
             // The last message of yours goes back into the input; the chat stays as it is until the edit is sent
             setReplyingTo(null);
             setEditing({ text: messages[index].text, messageIndex: index });
         }
-        setMsgMenu(null);
     };
 
     const handleMessageReact = (emoji: string, index: number) => {
@@ -340,7 +289,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             }
             return m;
         });
-        setSelectionMenu(null);
         window.getSelection()?.removeAllRanges();
     };
 
@@ -351,16 +299,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             return { ...m, highlights: currentHighlights.filter(h => h !== text) };
         });
         setUnhighlightMenu(null);
-    };
-
-    const handleGlobalContextMenu = (e: React.MouseEvent) => {
-        if (isBoundChat || !activeSessionId || messages.length === 0) return;
-        e.preventDefault();
-        setGlobalMenu({
-            x: e.clientX,
-            y: e.clientY,
-            isOpen: true
-        });
     };
 
     const handleGlobalAction = async (action: string) => {
@@ -494,6 +432,7 @@ main().catch(console.error);`);
     // ChatWindow draws the list; each row is rendered from the store message at the same index (renderMessage)
     const windowMessages = useMemo<ChatWindowMessage[]>(() => filteredMessages.map((msg, i) => ({
         id: msg.id || String(i), role: msg.sender === 'user' ? 'user' : 'assistant', text: msg.text || '', time: msg.time, date: msg.date,
+        pinned: msg.pinned, starred: msg.isStarred,
     })), [filteredMessages]);
 
     const {
@@ -558,7 +497,7 @@ main().catch(console.error);`);
                 showScrollToBottom={!(isBoundChat && !activeSession)}
                 messages={isBoundChat && !activeSession ? [] : windowMessages}
                 showEmptyState={(isBoundChat && !activeSession) || messages.length === 0}
-                renderMessage={(_, currentIndex) => {
+                renderMessage={(_, currentIndex, row) => {
                     const msg = filteredMessages[currentIndex];
                     const isLatestMessage = currentIndex === messages.length - 1;
                     return msg.compaction ? <CompactionCard compaction={msg.compaction} /> : <MessageBubble
@@ -567,22 +506,27 @@ main().catch(console.error);`);
                         autoSpeech={!isBoundChat}
                         msg={msg}
                         index={currentIndex}
-                        handleMessageContextMenu={handleMessageContextMenu}
-                        onTextSelect={setSelectionMenu}
+                        row={row}
                         onHighlightClick={setUnhighlightMenu}
-                        isSelectionMode={isSelectionMode}
-                        isSelected={selectedMessageIndices.includes(currentIndex)}
-                        onToggleSelect={() => handleToggleSelect(currentIndex)}
                         onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
                         isStreaming={streamingHere && msg.id === messages[messages.length - 1]?.id}
                         processingLabel={activeProcessingLabel}
                         onRetry={readOnly || isBoundChat || !isLatestMessage ? undefined : handleRetryMessage}
                     />;
                 }}
-                selecting={isSelectionMode}
+                selecting={isSelectionMode} onSelectingChange={setIsSelectionMode}
+                selectedIndices={selectedMessageIndices} onSelectedIndicesChange={setSelectedMessageIndices}
+                onDeleteMessages={indices => { if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i)); }}
+                readOnly={readOnly}
+                canEditMessage={(_, i) => !streamingHere && messages[i]?.sender === 'user' && !messages.slice(i + 1).some(m => m.sender === 'user')}
+                onMessageAction={(action, _, i) => handleMessageAction(action, i)}
+                onMessageReact={(emoji, _, i) => handleMessageReact(emoji, i)}
+                showChatMenu={!isBoundChat && Boolean(activeSessionId) && messages.length > 0}
+                chatMenu={{ isArchived: Boolean(activeSession?.archived), isPrivateChat: privateNow, allowArchive: !readOnly && !projectChat }}
+                onChatAction={action => void handleGlobalAction(action)}
+                onReplySelection={setReplyingTo}
                 listRef={viewportRef}
                 listEndRef={bottomRef}
-                onListContextMenu={handleGlobalContextMenu}
                 onListScroll={(event) => {
                     handleScroll(event);
                     if (event.currentTarget.scrollTop < 80 && activeSessionId && activeSession?.hasOlderMessages) {
@@ -672,15 +616,6 @@ main().catch(console.error);`);
                                             autoEligible: messagesSinceCompaction(messages).length >= MIN_AUTO_COMPACT,
                                         }}
                                     />}
-                bottomBar={isSelectionMode ? <ChatMessageSelectionBar
-                                    selectedIndices={selectedMessageIndices}
-                                    messages={messages}
-                                    readOnly={readOnly}
-                                    onClear={() => { setIsSelectionMode(false); setSelectedMessageIndices([]); }}
-                                    onDeleteIndices={(indices) => {
-                                        if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i));
-                                    }}
-                                /> : undefined}
                 overlay={<>
                 {!isBoundChat && !projectChat && messages.length === 0 && (
                     <div className="absolute top-4 right-4 z-40 flex items-center gap-sm">
@@ -706,14 +641,6 @@ main().catch(console.error);`);
                 {!isBoundChat && <ContextDetailsPanel open={contextDetailsOpen} onClose={() => setContextDetailsOpen(false)}
                     chatId={activeSessionId} privateChat={privateNow}
                     messages={messages} draftText={inputValue} getRequestOptions={() => previewOptionsRef.current?.()} />}
-                {selectionMenu && (
-                    <TextSelectionPopover
-                        selectionMenu={selectionMenu}
-                        readOnly={readOnly}
-                        onReply={setReplyingTo}
-                        onClose={() => setSelectionMenu(null)}
-                    />
-                )}
                 </>}
             />
 
@@ -730,23 +657,6 @@ main().catch(console.error);`);
                 onHideProjectFiles={() => setShowProjectFiles(false)}
             />
 
-            <ChatContextMenus
-                msgMenu={msgMenu}
-                globalMenu={globalMenu}
-                readOnly={readOnly}
-                streamingHere={streamingHere}
-                messages={messages}
-                isBoundChat={isBoundChat}
-                activeSessionId={activeSessionId}
-                isArchived={Boolean(activeSession?.archived)}
-                privateNow={privateNow}
-                projectChat={projectChat}
-                onCloseMsgMenu={() => setMsgMenu(null)}
-                onMessageAction={handleMessageAction}
-                onMessageReact={handleMessageReact}
-                onCloseGlobalMenu={() => setGlobalMenu(null)}
-                onGlobalAction={handleGlobalAction}
-            />
         </div>
         </>
     );
