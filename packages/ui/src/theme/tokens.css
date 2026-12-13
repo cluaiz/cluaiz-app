@@ -259,12 +259,100 @@
   color: var(--text-muted);
 }
 
-/* Select (packages/ui/src/select/Select.tsx). The trigger is CustomDropdown's button; these rules set
-   its height and side padding from the control tokens. The doubled class outranks the trigger's own
-   utility classes. */
-.ui-select.ui-select-sm { height: var(--control-h-sm); padding: 0 var(--control-px-sm); font-size: var(--text-sm); }
-.ui-select.ui-select-md { height: var(--control-h-md); padding: 0 var(--control-px-md); font-size: var(--text-sm); }
-.ui-select.ui-select-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); font-size: var(--text-base); }
+/* Dropdown (packages/ui/src/select/Dropdown.tsx), the one dropdown of the SDK. Trigger: the control height
+   and side padding of its size, --radius-md, the field border rules (strong under the pointer, accent while
+   open). Panel: --bg-secondary, 1px --border-color, --radius-xl, --shadow-md, --space-sm padding. Rows:
+   --control-h-sm tall with the inner radius --radius-xl less the --space-sm padding (= --radius-md at the
+   default radius base), hover --state-hover, selected --state-selected and a check. Kept in
+   @layer components so Tailwind utilities on the same element (a width, a height) win. */
+@layer components {
+  .ui-dd { position: relative; display: inline-flex; flex-direction: column; min-width: 0; }
+  .ui-dd-trigger {
+    display: inline-flex; align-items: center; gap: var(--control-gap); min-width: 0; max-width: 100%;
+    height: var(--control-h-md); padding: 0 var(--control-px-md);
+    border: var(--border-w-1) var(--border-style, solid) var(--border-color); border-radius: var(--radius-md);
+    background-color: var(--bg-secondary); color: var(--text-primary);
+    font: inherit; font-size: var(--text-sm); font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard),
+      color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
+  }
+  .ui-dd-trigger:hover:not(:disabled) { border-color: var(--border-strong); }
+  .ui-dd-trigger[aria-expanded='true'] { border-color: var(--accent-color); }
+  .ui-dd-trigger:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: var(--focus-ring-w); }
+  .ui-dd-trigger:disabled { color: var(--text-muted); cursor: not-allowed; }
+  .ui-dd-trigger.ui-dd-error { border-color: var(--border-error, var(--status-error)); }
+  .ui-dd-sm { height: var(--control-h-sm); padding: 0 var(--control-px-sm); }
+  .ui-dd-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); font-size: var(--text-base); }
+  .ui-dd > .ui-dd-button, .ui-dd > .ui-dd-field { width: 100%; }
+  .ui-dd-button { justify-content: space-between; }
+  .ui-dd-field { justify-content: space-between; background-color: var(--bg-secondary); }
+  .ui-dd-field:hover:not(:disabled) { background-color: var(--bg-tertiary); }
+  .ui-dd-chip { background-color: transparent; color: var(--text-secondary); }
+  .ui-dd-chip:hover:not(:disabled) { background-color: var(--state-hover); color: var(--text-primary); }
+  .ui-dd-chip[data-active], .ui-dd-icon[data-active] { border-color: var(--accent-color); background-color: var(--state-selected); color: var(--text-primary); }
+  .ui-dd-icon { position: relative; justify-content: center; width: var(--control-h-md); padding: 0; background-color: transparent; color: var(--text-secondary); }
+  .ui-dd-icon.ui-dd-sm { width: var(--control-h-sm); }
+  .ui-dd-icon.ui-dd-lg { width: var(--control-h-lg); }
+  .ui-dd-icon:hover:not(:disabled) { background-color: var(--state-hover); color: var(--text-primary); }
+  .ui-dd-icon > svg, .ui-dd-trigger-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
+  .ui-dd-trigger-icon { display: inline-flex; flex-shrink: 0; color: var(--text-secondary); }
+  .ui-dd-trigger-text, .ui-dd-trigger-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ui-dd-button .ui-dd-trigger-text { flex: 1; }
+  .ui-dd-trigger-label { flex-shrink: 0; color: var(--text-primary); }
+  .ui-dd-trigger-value { flex: 1; text-align: right; color: var(--text-secondary); font-weight: 400; }
+  .ui-dd-chevron { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; color: var(--text-muted); transition: rotate var(--motion-normal) var(--ease-standard); }
+  .ui-dd-trigger[aria-expanded='true'] .ui-dd-chevron { rotate: 180deg; }
+  .ui-dd-badge {
+    display: inline-flex; align-items: center; justify-content: center; min-width: var(--icon-md); height: var(--icon-md);
+    padding: 0 var(--space-xs); border-radius: var(--radius-full); background-color: var(--accent-color); color: var(--accent-contrast);
+    font-size: var(--text-2xs); font-weight: 600;
+  }
+  .ui-dd-badge-corner { position: absolute; top: calc(var(--space-xs) * -1); right: calc(var(--space-xs) * -1); }
+  .ui-dd-error-text { margin-top: var(--space-xs); font-size: var(--text-2xs); color: var(--status-error); }
+  .ui-dd-form-value { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+  .ui-dd-panel {
+    position: fixed; z-index: var(--z-toast); display: flex; flex-direction: column; gap: calc(var(--space-unit) * 0.5);
+    min-width: 12rem; max-width: min(24rem, calc(100vw - var(--space-lg)));
+    max-height: min(20rem, var(--dd-room, 100vh)); padding: var(--space-sm); overflow-y: auto; overscroll-behavior: contain;
+    border: var(--border-w-1) var(--border-style, solid) var(--border-color); border-radius: var(--radius-xl);
+    background-color: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-md);
+    transform-origin: top; outline: none;
+  }
+  .ui-dd-search { position: sticky; top: calc(var(--space-sm) * -1); z-index: 1; margin: calc(var(--space-sm) * -1) calc(var(--space-sm) * -1) 0; padding: var(--space-sm); background-color: var(--bg-secondary); }
+  .ui-dd-search-clear { display: inline-flex; padding: 0; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
+  .ui-dd-search-clear:hover { color: var(--text-primary); }
+  .ui-dd-custom { padding-top: var(--space-sm); border-top: var(--border-w-1) solid var(--border-color); }
+  .ui-dd-empty { padding: var(--space-sm); text-align: center; font-size: var(--text-sm); color: var(--text-muted); }
+
+  .ui-dd-item {
+    display: flex; align-items: center; gap: var(--space-sm); width: 100%; flex-shrink: 0;
+    min-height: var(--control-h-sm); padding: var(--space-xs) var(--space-sm);
+    border: 0; border-radius: max(0px, calc(var(--radius-xl) - var(--space-sm)));
+    background-color: transparent; color: var(--text-secondary);
+    font: inherit; font-size: var(--text-sm); font-weight: 500; text-align: left; cursor: pointer; outline: none;
+    transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
+  }
+  .ui-dd-item:hover, .ui-dd-item:focus-visible, .ui-dd-item[aria-expanded='true'] { background-color: var(--state-hover); color: var(--text-primary); }
+  .ui-dd-item[data-selected] { background-color: var(--state-selected); color: var(--text-primary); }
+  .ui-dd-item[data-danger] { color: var(--status-error); }
+  .ui-dd-item[aria-disabled='true'] { opacity: var(--opacity-disabled); cursor: not-allowed; background-color: transparent; }
+  .ui-dd-item-icon { display: inline-flex; flex-shrink: 0; color: var(--text-muted); }
+  .ui-dd-item-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
+  .ui-dd-item:hover .ui-dd-item-icon, .ui-dd-item[data-selected] .ui-dd-item-icon, .ui-dd-item[data-danger] .ui-dd-item-icon { color: inherit; }
+  .ui-dd-item-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .ui-dd-item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-dd-item-description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-2xs); font-weight: 400; color: var(--text-muted); }
+  .ui-dd-item-hint { flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-2xs); color: var(--text-muted); }
+  .ui-dd-item-end { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; color: var(--text-muted); }
+  .ui-dd-item-check { color: var(--accent-color); }
+  .ui-dd-section {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm); font-size: var(--text-2xs); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); user-select: none;
+  }
+  .ui-dd-separator { flex-shrink: 0; height: var(--border-w-1); margin: var(--space-xs) 0; background-color: var(--border-color); }
+}
 
 /* Drawer (packages/ui/src/overlay/Drawer.tsx). The overlay is the shared .ui-modal-overlay; the panel
    uses the modal colours, the overlay shadow and the slow motion token (0ms with Reduce motion). Side
