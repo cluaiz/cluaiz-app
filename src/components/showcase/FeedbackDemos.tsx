@@ -7,7 +7,7 @@ export function FeedbackDemos(state: ShowcaseDemoState){
 const {selectedId}=state;
 return <>
 {selectedId === 'tooltip' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
                                 <h4 className="text-sm font-bold text-[var(--text-primary)]">Floating Hint Tooltip</h4>
                                 <p className="text-xs text-[var(--text-muted)]">Hover over the button below to see auto-repositioning tooltip.</p>
@@ -22,7 +22,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'toast' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <div>
                                 <h4 className="text-sm font-bold text-[var(--text-primary)]">Live Toast Notification Stack</h4>
                                 <p className="text-xs text-[var(--text-muted)]">Click any button below to dispatch live floating notifications:</p>

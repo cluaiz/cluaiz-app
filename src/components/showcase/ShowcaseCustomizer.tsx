@@ -64,12 +64,12 @@ export function ShowcaseCustomizer({
 
     return (
         <div className="space-y-lg">
-            <div key={resetKey} className="relative flex min-h-[220px] items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-2xl">
+            <div key={resetKey} className="relative flex min-h-[220px] items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-2xl">
                 <button
                     type="button"
                     title="Reset preview"
                     onClick={() => setResetKey(k => k + 1)}
-                    className="absolute right-3 top-3 cursor-pointer rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-xs text-2xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    className="absolute right-3 top-3 cursor-pointer rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-xs text-2xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
                     Reset
                 </button>
@@ -108,7 +108,7 @@ export function ShowcaseCustomizer({
                 )}
             </div>
 
-            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-lg">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/30 p-lg">
                 <p className="mb-md text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">Customize</p>
                 <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-4">
                     {variantList && (
@@ -117,7 +117,7 @@ export function ShowcaseCustomizer({
                             <select
                                 value={activeVariant}
                                 onChange={e => onChange({ ...state, variant: e.target.value })}
-                                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)]"
+                                className="w-full rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)]"
                             >
                                 {variantList.map(v => <option key={v} value={v}>{v}</option>)}
                             </select>
@@ -133,7 +133,7 @@ export function ShowcaseCustomizer({
                                         key={s}
                                         type="button"
                                         onClick={() => onChange({ ...state, size: s })}
-                                        className={`flex-1 cursor-pointer rounded-lg border px-sm py-xs text-sm ${
+                                        className={`flex-1 cursor-pointer rounded-[var(--radius-md)] border px-sm py-xs text-sm ${
                                             state.size === s
                                                 ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/15 text-[var(--text-primary)]'
                                                 : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]'
@@ -158,14 +158,14 @@ export function ShowcaseCustomizer({
                     </div>
 
                     {(id === 'button' || id === 'input' || id === 'toggleswitch') && (
-                        <label className="flex cursor-pointer items-center gap-sm self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
+                        <label className="flex cursor-pointer items-center gap-sm self-end rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
                             <Checkbox checked={state.disabled} onChange={e => onChange({ ...state, disabled: e.target.checked })} />
                             <span>Disabled</span>
                         </label>
                     )}
 
                     {(id === 'tag' || id === 'toggleswitch' || id === 'card') && (
-                        <label className="flex cursor-pointer items-center gap-sm self-end rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
+                        <label className="flex cursor-pointer items-center gap-sm self-end rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-1.5 text-sm">
                             <Checkbox checked={state.active} onChange={e => onChange({ ...state, active: e.target.checked })} />
                             <span>{id === 'card' ? 'Hover Effect' : 'Active'}</span>
                         </label>

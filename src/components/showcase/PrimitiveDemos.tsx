@@ -15,7 +15,7 @@ const {selectedId, inputVal, setInputVal, inputError, setInputError, toggle1, se
 return <>
 {selectedId === 'button' && (
                         <div className="space-y-xl">
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Visual Variants
                                 </h3>
@@ -47,7 +47,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'input' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5 max-w-xl">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5 max-w-xl">
                             <div>
                                 <label className="block text-sm font-medium text-[var(--text-secondary)] mb-xs">Standard Editable Input</label>
                                 <Input
@@ -72,15 +72,15 @@ return <>
                         </div>
                     )}
 {selectedId === 'toggleswitch' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-xl">
-                            <div className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-xl">
+                            <div className="p-lg rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-sm font-bold text-[var(--text-primary)]">Hardware Acceleration</p>
                                     <p className="text-xs text-[var(--text-muted)]">Direct NVMM/Vulkan tensor compute pass</p>
                                 </div>
                                 <ToggleSwitch active={toggle1} onToggle={() => setToggle1(!toggle1)} />
                             </div>
-                            <div className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
+                            <div className="p-lg rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                     <p className="text-sm font-bold text-[var(--text-primary)]">Low Latency Zero-Copy Buffer</p>
                                     <p className="text-xs text-[var(--text-muted)]">Bypass IPC buffer serialization</p>
@@ -90,13 +90,13 @@ return <>
                         </div>
                     )}
 {selectedId === 'elasticslider' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-2xl">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-2xl">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <h4 className="text-sm font-bold text-[var(--text-primary)]">Inference Temperature / Penalty</h4>
                                     <p className="text-xs text-[var(--text-muted)]">Drag the slider or stretch past bounds to feel elastic sigmoid recoil.</p>
                                 </div>
-                                <span className="font-mono text-sm font-bold px-md py-xs rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)]">
+                                <span className="font-mono text-sm font-bold px-md py-xs rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)]">
                                     Value: {sliderVal}%
                                 </span>
                             </div>
@@ -113,7 +113,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'badge' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">All Badge Variants</h3>
                             <div className="flex flex-wrap items-center gap-md">
                                 <Badge variant="default">Default Accent</Badge>
@@ -126,7 +126,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'tag' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">Interactive Filter Tags</h3>
                             <div className="flex flex-wrap items-center gap-md">
                                 <Tag>Research</Tag>
@@ -143,7 +143,7 @@ return <>
                         </div>
                     )}
 {selectedId === 'contextchip' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">Draggable Context Chips</h3>
                             <div className="flex flex-wrap items-center gap-md">
                                 <ContextChip
@@ -170,15 +170,15 @@ return <>
                         </div>
                     )}
 {selectedId === 'datedivider' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">Timeline Date Divider</h3>
-                            <div className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                            <div className="p-lg rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)]">
                                 <DateDivider date={new Date()} />
                             </div>
                         </div>
                     )}
 {selectedId === 'card' && (
-                        <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
+                        <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
                             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">Card Surface Types</h3>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-lg">
                                 <Card>

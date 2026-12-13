@@ -20,7 +20,7 @@ export function ComponentReference({ id, copiedText, onCopy }: Props) {
                     {copiedText === reference.example ? 'Copied example' : 'Copy example'}
                 </Button>
             </div>
-            <pre className="text-sm p-md rounded-lg bg-[var(--bg-secondary)] overflow-x-auto"><code>{reference.example}</code></pre>
+            <pre className="text-sm p-md rounded-[var(--radius-md)] bg-[var(--bg-secondary)] overflow-x-auto"><code>{reference.example}</code></pre>
             <table className="w-full text-base text-left"><thead><tr><th className="py-sm">Prop</th><th>Usage / default</th></tr></thead>
                 <tbody>{reference.props.map(([name, description]) => <tr key={name} className="border-t border-[var(--border-color)]">
                     <td className="py-sm pr-lg font-mono">{name}</td><td>{description}</td>

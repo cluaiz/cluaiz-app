@@ -9,7 +9,7 @@ return <>
 {selectedId === 'typography' && (
                         <div className="space-y-2xl">
                             {/* Font Family & Live Scale Controls */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-lg">
                                     <div>
                                         <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -26,7 +26,7 @@ return <>
                                             <button
                                                 key={font}
                                                 onClick={() => setFontFamily(font)}
-                                                className={`px-md py-1.5 rounded-lg text-sm font-medium transition-all ${fontFamily === font
+                                                className={`px-md py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all ${fontFamily === font
                                                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] font-bold'
                                                     : 'bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                                     }`}
@@ -39,7 +39,7 @@ return <>
                             </div>
 
                             {/* Type Scale Hierarchy Table */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Type Scale Hierarchy (Pixels & Line Heights)
                                 </h3>
@@ -117,7 +117,7 @@ return <>
                                             <span className="text-sm font-mono font-bold text-[var(--accent-color)]">Code / Mono</span>
                                             <p className="text-2xs text-[var(--text-muted)] font-mono">11px · font-mono</p>
                                         </div>
-                                        <code className="text-xs font-mono text-[var(--accent-color)] bg-[var(--bg-primary)] px-2.5 py-xs rounded-md border border-[var(--border-color)]">
+                                        <code className="text-xs font-mono text-[var(--accent-color)] bg-[var(--bg-primary)] px-2.5 py-xs rounded-[var(--radius-md)] border border-[var(--border-color)]">
                                             ptx_compile_kernel(&quot;gemm_fp16&quot;, Arch::Sm89)?
                                         </code>
                                     </div>
@@ -128,7 +128,7 @@ return <>
 {selectedId === 'radius' && (
                         <div className="space-y-2xl">
                             {/* Global Concentric Radius Controller */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
                                     <div>
                                         <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -138,7 +138,7 @@ return <>
                                             Updates <code className="text-[var(--accent-color)]">--app-radius</code> globally. Notice the entire sidebar, buttons, and cards morph live!
                                         </p>
                                     </div>
-                                    <span className="font-mono text-sm font-bold px-md py-xs rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] shrink-0">
+                                    <span className="font-mono text-sm font-bold px-md py-xs rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--accent-color)] shrink-0">
                                         Current: {borderRadius}px
                                     </span>
                                 </div>
@@ -166,7 +166,7 @@ return <>
                                             <button
                                                 key={preset.val}
                                                 onClick={() => setBorderRadius(preset.val)}
-                                                className={`px-md py-1.5 rounded-lg text-sm font-medium transition-all ${borderRadius === preset.val
+                                                className={`px-md py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all ${borderRadius === preset.val
                                                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] font-bold shadow-[var(--shadow-sm)]'
                                                     : 'bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                                     }`}
@@ -178,21 +178,21 @@ return <>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-lg pt-md">
-                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg text-center transition-all">
+                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] text-center transition-all">
                                         <p className="text-sm font-bold text-[var(--text-primary)]">Card Component</p>
                                         <p className="text-2xs text-[var(--text-muted)] mt-xs">Global radius applied live</p>
                                     </div>
-                                    <button className="p-5 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-center font-bold text-sm rounded-lg flex items-center justify-center transition-all shadow-[var(--shadow-sm)]">
+                                    <button className="p-5 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-center font-bold text-sm rounded-[var(--radius-md)] flex items-center justify-center transition-all shadow-[var(--shadow-sm)]">
                                         Button Component
                                     </button>
-                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--accent-color)]/60 text-center text-sm font-mono text-[var(--text-primary)] rounded-lg transition-all">
+                                    <div className="p-5 bg-[var(--bg-primary)] border border-[var(--accent-color)]/60 text-center text-sm font-mono text-[var(--text-primary)] rounded-[var(--radius-md)] transition-all">
                                         Input Field ({borderRadius}px)
                                     </div>
                                 </div>
                             </div>
 
                             {/* Concentric Corner Radius Law (Diagram & Mathematical Rule) */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-xl">
                                 <div>
                                     <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                         Concentric Corner Radius Law (Nested Geometry)
@@ -204,7 +204,7 @@ return <>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-xl">
                                     {/* ❌ Clashing Radii (Wrong) */}
-                                    <div className="p-5 rounded-xl bg-[var(--bg-primary)] border border-[var(--status-error)]/30 space-y-lg">
+                                    <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--status-error)]/30 space-y-lg">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-1.5 text-[var(--status-error)] font-bold text-sm">
                                                 <X className="w-4 h-4" />
@@ -216,7 +216,7 @@ return <>
                                         </div>
 
                                         {/* Visual Box */}
-                                        <div className="relative p-md bg-[var(--bg-secondary)] border border-[var(--text-primary)]/10 rounded-xl flex items-center justify-center">
+                                        <div className="relative p-md bg-[var(--bg-secondary)] border border-[var(--text-primary)]/10 rounded-[var(--radius-lg)] flex items-center justify-center">
                                             <div
                                                 style={{ borderRadius: `${borderRadius}px` }}
                                                 className="w-full h-32 border-2 border-dashed border-[var(--status-error)]/50 p-sm flex items-center justify-center"
@@ -236,7 +236,7 @@ return <>
                                     </div>
 
                                     {/* ✅ Concentric Harmonic Radii (Correct) */}
-                                    <div className="p-5 rounded-xl bg-[var(--bg-primary)] border border-[var(--status-success)]/30 space-y-lg">
+                                    <div className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--status-success)]/30 space-y-lg">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-1.5 text-[var(--status-success)] font-bold text-sm">
                                                 <Check className="w-4 h-4" />
@@ -248,7 +248,7 @@ return <>
                                         </div>
 
                                         {/* Visual Box */}
-                                        <div className="relative p-md bg-[var(--bg-secondary)] border border-[var(--text-primary)]/10 rounded-xl flex items-center justify-center">
+                                        <div className="relative p-md bg-[var(--bg-secondary)] border border-[var(--text-primary)]/10 rounded-[var(--radius-lg)] flex items-center justify-center">
                                             <div
                                                 style={{ borderRadius: `${borderRadius}px` }}
                                                 className="w-full h-32 border-2 border-[var(--status-success)]/70 p-2.5 flex items-center justify-center transition-all"
@@ -274,7 +274,7 @@ return <>
                             </div>
 
                             {/* Standard Scale Table */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Official Design Token Radius Scale
                                 </h3>
@@ -283,11 +283,11 @@ return <>
                                     {[
                                         { name: 'rounded-none', value: '0px', usage: 'Pixel theme & sharp overlays', class: 'rounded-none' },
                                         { name: 'rounded-sm', value: '2px', usage: 'Code tokens & micro badges', class: 'rounded-sm' },
-                                        { name: 'rounded-md', value: '6px', usage: 'Context chips & tooltips', class: 'rounded-md' },
-                                        { name: 'rounded-lg', value: '8px', usage: 'Icon buttons & list items', class: 'rounded-lg' },
-                                        { name: 'rounded-lg', value: '12px', usage: 'Inputs, buttons & dropdowns', class: 'rounded-lg' },
-                                        { name: 'rounded-xl', value: '16px', usage: 'Modals, cards & dialogs', class: 'rounded-xl' },
-                                        { name: 'rounded-xl', value: '24px', usage: 'Floating HUDs & hero decks', class: 'rounded-xl' },
+                                        { name: 'rounded-[var(--radius-md)]', value: '6px', usage: 'Context chips & tooltips', class: 'rounded-[var(--radius-md)]' },
+                                        { name: 'rounded-[var(--radius-lg)]', value: '8px', usage: 'Icon buttons & list items', class: 'rounded-[var(--radius-lg)]' },
+                                        { name: 'rounded-[var(--radius-lg)]', value: '12px', usage: 'Inputs, buttons & dropdowns', class: 'rounded-[var(--radius-lg)]' },
+                                        { name: 'rounded-[var(--radius-lg)]', value: '16px', usage: 'Modals, cards & dialogs', class: 'rounded-[var(--radius-lg)]' },
+                                        { name: 'rounded-[var(--radius-lg)]', value: '24px', usage: 'Floating HUDs & hero decks', class: 'rounded-[var(--radius-lg)]' },
                                         { name: 'rounded-full', value: '9999px', usage: 'Status badges & toggle pills', class: 'rounded-full' },
                                     ].map((rad, idx) => (
                                         <div
@@ -313,7 +313,7 @@ return <>
 {selectedId === 'colors' && (
                         <div className="space-y-2xl">
                             {/* Surface Depth Layers */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Three-Layer Background Surface Depth
                                 </h3>
@@ -330,7 +330,7 @@ return <>
                                         <button
                                             key={idx}
                                             onClick={() => copyToClipboard(`var(${layer.token})`)}
-                                            className="p-5 rounded-xl border border-[var(--border-color)] text-left space-y-md hover:border-[var(--accent-color)] transition-all group"
+                                            className="p-5 rounded-[var(--radius-md)] border border-[var(--border-color)] text-left space-y-md hover:border-[var(--accent-color)] transition-all group"
                                             style={{ backgroundColor: layer.bg }}
                                         >
                                             <div className="flex items-center justify-between">
@@ -345,23 +345,23 @@ return <>
                             </div>
 
                             {/* Text Contrast Tokens */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Text Contrast & Hierarchy Tokens
                                 </h3>
 
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-lg">
-                                    <div className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-xs">
+                                    <div className="p-lg rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-xs">
                                         <span className="font-mono text-2xs text-[var(--accent-color)] font-bold">--text-primary</span>
                                         <p className="text-base font-bold text-[var(--text-primary)]">Primary Headings & Active Values</p>
                                         <p className="text-2xs text-[var(--text-muted)]">100% full optical contrast</p>
                                     </div>
-                                    <div className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-xs">
+                                    <div className="p-lg rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-xs">
                                         <span className="font-mono text-2xs text-[var(--accent-color)] font-bold">--text-secondary</span>
                                         <p className="text-base font-medium text-[var(--text-secondary)]">Secondary Labels & Body Paragraphs</p>
                                         <p className="text-2xs text-[var(--text-muted)]">75% balanced readable contrast</p>
                                     </div>
-                                    <div className="p-lg rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-xs">
+                                    <div className="p-lg rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-xs">
                                         <span className="font-mono text-2xs text-[var(--accent-color)] font-bold">--text-muted</span>
                                         <p className="text-base font-medium text-[var(--text-muted)]">Muted Timestamps & Micro Hints</p>
                                         <p className="text-2xs text-[var(--text-muted)]">45% de-emphasized metadata</p>
@@ -370,7 +370,7 @@ return <>
                             </div>
 
                             {/* Semantic Status Colors */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Semantic Status Signals
                                 </h3>
@@ -382,7 +382,7 @@ return <>
                                         { name: 'Destructive Error', hex: '#f43f5e', desc: 'Memory OOM & socket failure', class: 'bg-[var(--status-error)]/15 border-[var(--status-error)]/30 text-[var(--status-error)]' },
                                         { name: 'Info Notice', hex: '#0284c7', desc: 'Daemon connecting on port', class: 'bg-sky-500/15 border-sky-500/30 text-sky-400' },
                                     ].map((stat, idx) => (
-                                        <div key={idx} className={`p-lg rounded-lg border ${stat.class} space-y-sm`}>
+                                        <div key={idx} className={`p-lg rounded-[var(--radius-lg)] border ${stat.class} space-y-sm`}>
                                             <div className="flex items-center justify-between">
                                                 <span className="text-sm font-bold">{stat.name}</span>
                                                 <span className="font-mono text-2xs opacity-75">{stat.hex}</span>
@@ -397,7 +397,7 @@ return <>
 {selectedId === 'themestudio' && (
                         <div className="space-y-2xl">
                             {/* Live Theme Switcher */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-5">
                                 <div>
                                     <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                         Live Theme Engine Switcher (4 Modes)
@@ -417,7 +417,7 @@ return <>
                                                     setTheme(m.id);
                                                     toast.success(`Activated ${m.label} theme mode.`);
                                                 }}
-                                                className={`p-lg rounded-xl border text-left transition-all space-y-sm group relative overflow-hidden ${isCurrent
+                                                className={`p-lg rounded-[var(--radius-lg)] border text-left transition-all space-y-sm group relative overflow-hidden ${isCurrent
                                                     ? 'bg-[var(--accent-color)]/10 border-[var(--accent-color)] shadow-[var(--shadow-md)]'
                                                     : 'bg-[var(--bg-primary)] border-[var(--border-color)] hover:border-[var(--accent-color)]/50'
                                                     }`}
@@ -439,7 +439,7 @@ return <>
                             </div>
 
                             {/* Accent Color Palette Customizer */}
-                            <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
+                            <div className="p-xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg">
                                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Dynamic Accent Token Customizer
                                 </h3>
@@ -458,13 +458,13 @@ return <>
                                                     setLightAccent(acc.light);
                                                     toast.info(`Accent updated: ${acc.label}`);
                                                 }}
-                                                className={`p-md rounded-lg bg-[var(--bg-primary)] border text-left transition-all ${isSelected
+                                                className={`p-md rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border text-left transition-all ${isSelected
                                                     ? 'border-[var(--accent-color)] shadow-[var(--shadow-sm)]'
                                                     : 'border-[var(--border-color)] hover:border-[var(--text-muted)]'
                                                     }`}
                                             >
                                                 <div
-                                                    className="w-full h-8 rounded-lg mb-sm shadow-[var(--shadow-inset)]"
+                                                    className="w-full h-8 rounded-[var(--radius-lg)] mb-sm shadow-[var(--shadow-inset)]"
                                                     style={{ backgroundColor: acc.dark }}
                                                 />
                                                 <p className="text-sm font-bold text-[var(--text-primary)] truncate">{acc.label}</p>

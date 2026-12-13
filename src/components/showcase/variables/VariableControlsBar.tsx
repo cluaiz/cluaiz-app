@@ -55,7 +55,7 @@ export function VariableControlsBar({ controls, values, onChange, onReset }: Var
                         );
                     }
                     return (
-                        <div key={ctrl.key} className="flex items-center justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm self-end">
+                        <div key={ctrl.key} className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm self-end">
                             <span className="text-sm font-medium text-[var(--text-secondary)]">{ctrl.label}</span>
                             <ToggleSwitch
                                 size="sm"
