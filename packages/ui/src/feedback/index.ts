@@ -2,7 +2,6 @@ export * from './EmptyState';
 export * from './ErrorDiagnosticsPopover';
 export * from './Spinner';
 export * from './Tooltip';
-export * from './TypingDots';
 export * from './toast/ToastContainer';
 export * from './toast/Toast';
 export * from './toast/toastTypes';

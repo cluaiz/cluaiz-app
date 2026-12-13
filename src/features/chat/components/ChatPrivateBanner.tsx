@@ -4,7 +4,7 @@ import { ChevronDown } from '@cluaiz/ui/icon';
 import * as Icons from '@cluaiz/ui/icon';
 import { useIconHover } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { TypingDots } from '@cluaiz/ui/feedback';
+import { Spinner } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
 
 
@@ -68,7 +68,7 @@ export const ChatScrollToBottomButton: React.FC<{
                 className="group absolute right-6 -top-12 z-dropdown w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--shadow-overlay)] border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
                 style={{ borderStyle: 'var(--border-style)' }}
             >
-                {streamingHere && <span className="flex h-5 w-5 items-center justify-center group-hover:hidden"><TypingDots size="w-1 h-1" className="gap-0.5" /></span>}
+                {streamingHere && <span className="flex h-5 w-5 items-center justify-center group-hover:hidden"><Spinner variant="dots" size="xs" className="text-[var(--accent-color)]" aria-label="Answering" /></span>}
                 <ChevronDown size={18} className={streamingHere ? 'hidden group-hover:block' : undefined} />
                 {unreadCount > 0 && (
                     <span

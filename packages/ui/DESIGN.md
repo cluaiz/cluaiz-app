@@ -252,10 +252,10 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   private chat). Used by `ChatInput.tsx`.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.
 - `MessageTelemetry`: the speed line under an answer (TPS, time, TTFT, tokens).
-- `WaitingIndicator`: `TypingDots` and a status label until the first token. The last three are used by
+- `WaitingIndicator`: the dots `Spinner` and a status label until the first token. The last three are used by
   `MessageBubble.tsx`.
 
-`ContextChip` (`@cluaiz/ui/display`), `MarkdownRenderer` (`@cluaiz/ui/markdown`) and `TypingDots`
+`ContextChip` (`@cluaiz/ui/display`), `MarkdownRenderer` (`@cluaiz/ui/markdown`)
 (`@cluaiz/ui/feedback`) are the App's own look: the App renders them through the wrappers in
 `src/components/connected/`, which add its workspace actions and store data. There is no second copy.
 

@@ -9,7 +9,6 @@ import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
 import { ChevronDown, WifiOff, ArrowLeftRight } from '@cluaiz/ui/icon';
-import { TypingDots } from '@cluaiz/ui/feedback';
 import { useIconHover } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';

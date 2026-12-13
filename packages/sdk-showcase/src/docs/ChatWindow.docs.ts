@@ -9,7 +9,6 @@ const fields: ControlField[] = [
     { name: 'answer', kind: 'text', default: ANSWER },
     { name: 'waitingLabel', kind: 'select', options: STAGES, default: STAGES[0] },
     { name: 'waitMs', kind: 'range', min: 300, max: 6000, step: 100, unit: 'ms', default: 1500 },
-    { name: 'showTimer', kind: 'boolean', default: false },
     { name: 'showTelemetry', kind: 'boolean', default: true },
     { name: 'isPrivate', kind: 'boolean', default: false },
     { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
@@ -56,7 +55,7 @@ const doc: ComponentDoc = {
         { name: 'ComposerFrame / InlinePromptInput / ComposerToolbar', type: 'components', description: 'The input box, the prompt field and the row of buttons.' },
     ],
     examples: [
-        { title: 'Chat', code: CODE, render: () => h(ChatWindowDemo, { answer: ANSWER, waitingLabel: STAGES[0], waitMs: 1500, showTimer: false, showTelemetry: true, isPrivate: false, placeholder: 'Ask AI...' }) },
+        { title: 'Chat', code: CODE, render: () => h(ChatWindowDemo, { answer: ANSWER, waitingLabel: STAGES[0], waitMs: 1500, showTelemetry: true, isPrivate: false, placeholder: 'Ask AI...' }) },
     ],
     controls: {
         fields,

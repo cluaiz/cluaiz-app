@@ -23,14 +23,14 @@ export function UserTurn({ text, time, starred, replyTo }: { text: string; time?
 }
 
 /** One answer, as the App draws it: text (or the waiting row) and the footer with MessageTelemetry inside. */
-export function AssistantTurn({ text, time, starred, telemetry, waiting, waitingLabel, showTimer }: {
+export function AssistantTurn({ text, time, starred, telemetry, waiting, waitingLabel }: {
     text?: string; time?: string; starred?: boolean; telemetry?: MessageTelemetryProps;
-    waiting?: boolean; waitingLabel?: string; showTimer?: boolean;
+    waiting?: boolean; waitingLabel?: string;
 }) {
     return (
         <AssistantMessage starred={starred}>
             {text && <AssistantMessageText>{paragraphs(text)}</AssistantMessageText>}
-            {waiting && !text && <WaitingIndicator label={waitingLabel} showTimer={showTimer} />}
+            {waiting && !text && <WaitingIndicator label={waitingLabel} />}
             <AssistantMessageFooter telemetry={telemetry} time={time} />
         </AssistantMessage>
     );
@@ -80,7 +80,6 @@ export interface ChatWindowDemoProps {
     answer: string;
     waitingLabel: string;
     waitMs: number;
-    showTimer: boolean;
     showTelemetry: boolean;
     isPrivate: boolean;
     placeholder: string;
@@ -89,7 +88,7 @@ export interface ChatWindowDemoProps {
 const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 /** A whole chat built from the @cluaiz/ui/chat pieces: send a message, see the waiting row, then the answer. */
-export function ChatWindowDemo({ answer, waitingLabel, waitMs, showTimer, showTelemetry, isPrivate, placeholder }: ChatWindowDemoProps) {
+export function ChatWindowDemo({ answer, waitingLabel, waitMs, showTelemetry, isPrivate, placeholder }: ChatWindowDemoProps) {
     const [turns, setTurns] = useState<Turn[]>([
         { id: 1, sender: 'user', text: 'What does the chat use to draw a message?', time: now() },
         { id: 2, sender: 'assistant', text: answer, time: now(), telemetry: { tps: 42.5, elapsed: '3.2', ttft: '0.4', tokens: 136 } },
@@ -119,7 +118,7 @@ export function ChatWindowDemo({ answer, waitingLabel, waitMs, showTimer, showTe
                 {turns.map(t => t.sender === 'user'
                     ? <UserTurn key={t.id} text={t.text} time={t.time} />
                     : <AssistantTurn key={t.id} text={t.text} time={t.time} telemetry={showTelemetry ? t.telemetry : undefined} />)}
-                {waiting && <AssistantTurn waiting waitingLabel={waitingLabel} showTimer={showTimer} />}
+                {waiting && <AssistantTurn waiting waitingLabel={waitingLabel} />}
             </div>
             <div className="p-sm">
                 <ComposerDemo placeholder={placeholder} isPrivate={isPrivate} streaming={waiting} onSend={send} onStop={stop} />

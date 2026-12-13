@@ -4,6 +4,7 @@ import { changedProps, jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
 
 const spinnerFields: ControlField[] = [
+    { name: 'variant', kind: 'select', options: ['ring', 'dots'], default: 'ring' },
     { name: 'size', kind: 'select', options: ['xs', 'sm', 'md', 'lg'], default: 'md' },
     { name: 'aria-label', kind: 'text', default: 'Loading' },
     { name: 'color', kind: 'color', default: 'var(--accent-color)' },
@@ -13,9 +14,10 @@ const doc: ComponentDoc = {
     id: 'spinner',
     title: 'Spinner',
     group: 'Display',
-    description: 'A loading spinner. Size comes from the icon tokens, colour from the parent text colour. Screen readers announce its aria-label.',
+    description: 'The one loading sign: a turning ring, or three bouncing dots (the chat waiting sign). Colour comes from the parent text colour. Screen readers announce its aria-label.',
     importLine: "import { Spinner } from '@cluaiz/ui/feedback';",
     props: [
+        { name: 'variant', type: "'ring' | 'dots'", default: "'ring'", description: 'ring: a turning ring. dots: three dots bouncing one after another.' },
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg'", default: "'md'", description: 'Icon token size.' },
         { name: 'aria-label', type: 'string', default: "'Loading'", description: 'Text read by screen readers.' },
         { name: 'className', type: 'string', description: 'Classes on the outer span, for example a text colour.' },
@@ -30,6 +32,11 @@ const doc: ComponentDoc = {
             title: 'Sizes',
             code: '<Spinner size="xs" />\n<Spinner size="sm" />\n<Spinner size="md" />\n<Spinner size="lg" />',
             render: () => (['xs', 'sm', 'md', 'lg'] as const).map(size => h(Spinner, { key: size, size })),
+        },
+        {
+            title: 'Dots',
+            code: '<Spinner variant="dots" className="text-[var(--accent-color)]" aria-label="Waiting for response" />',
+            render: () => h(Spinner, { variant: 'dots', className: 'text-[var(--accent-color)]', 'aria-label': 'Waiting for response' }),
         },
         {
             title: 'Accent colour',
