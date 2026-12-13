@@ -36,7 +36,7 @@ graph TD
 
     subgraph Reusable UI Primitives [src/components/ui - Atomic Building Blocks]
         U_Buttons[Button.tsx, Slider.tsx, Toggle.tsx]
-        U_Overlays[ActionDropdown.tsx, Dialog.tsx]
+        U_Overlays[Dropdown.tsx, Dialog.tsx]
         U_Pickers[EmojiPicker.tsx, ContextMenu.tsx]
         U_Editors[Terminal/]
     end
@@ -197,8 +197,8 @@ Derived directly from the verified file tree in [Files.md](file:///c:/Users/Arya
 * **Internal Structure & Files:**
   * `Button.tsx`: Universal button with variants (`primary`, `outline`, `ghost`, `danger`) and size tokens.
   * `Dialog.tsx` (`@cluaiz/ui/overlay`): the one modal window. Size, tone (a destructive confirm is `tone="danger"`), title, description, icon, body and footer actions are props.
-  * `dropdown/ActionDropdown.tsx`:
-    * Smart floating popover using `createPortal(..., document.body)` with `floating={true}`.
+  * `Dropdown` (`@cluaiz/ui/select`):
+    * Smart floating popover using `createPortal(..., document.body)`.
     * Automatically calculates viewport bounds and opens directly anchored to the trigger button without clipping or black modal overlays.
   * `context-menu/EmojiPicker.tsx`:
     * Categorized, searchable emoji selector with fast tabs and localized storage for recent emojis.
@@ -268,7 +268,7 @@ Each sub-directory in `features/` represents an isolated functional application 
     * Supports both view mode and inline draft creation/editing.
     * Pure standalone big emoji (no square container box, no clipping).
     * Transparent unpadded typography inputs for title and description.
-    * Anchored `ActionDropdown` popover for emoji selection without dark backdrop overlays.
+    * Anchored `Dropdown` popover for emoji selection without dark backdrop overlays.
   * `components/BookWorkspace.tsx`:
     * Inside notebook container workspace.
     * Hero cover banner with standalone big emoji (`text-5xl sm:text-6xl`) placed outside `overflow-hidden` to guarantee zero clipping.
@@ -326,7 +326,7 @@ Each sub-directory in `features/` represents an isolated functional application 
 ### The "Search-Before-Write" Mandate
 Before creating any new component, icon, helper function, modal, or dropdown:
 1. **Search `src/components/ui/`:** Check if a generic primitive already exists.
-2. **Reuse `ActionDropdown`:** Never write custom floating menus or full-screen dialogs for small anchored popovers.
+2. **Reuse `Dropdown`:** Never write custom floating menus or full-screen dialogs for small anchored popovers.
 3. **Reuse `Dialog`:** Every modal, including a delete confirm (`<Dialog tone="danger" ...>`), is the one `Dialog`; never build a `fixed inset-0` modal.
 4. **Reuse `Button`:** Never write inline `<button className="...">` with custom styles if standard variants (`primary`, `outline`, `ghost`, `danger`) satisfy the design.
 5. **Abstract Repeat Logic:** If a block of code appears in two different features, extract it immediately to `src/components/ui/` (if UI) or `src/utils/` (if logic).
@@ -370,7 +370,7 @@ sequenceDiagram
 ## 6. Strict Banned Anti-Patterns (Zero-Tolerance)
 
 1. ❌ **No Full-Screen Dialogs for Small Pickers:**  
-   Wrapping small pickers (like `EmojiPicker`) in `<Dialog>` creates an artificial dark backdrop overlay that obscures the workspace. Always use anchored floating portals (`ActionDropdown` with `floating={true}`).
+   Wrapping small pickers (like `EmojiPicker`) in `<Dialog>` creates an artificial dark backdrop overlay that obscures the workspace. Always use anchored floating portals (`Dropdown` / `PickerPopover`).
 2. ❌ **No Artificial Input Borders on Clean Cards:**  
    Inline editing on cards must look 100% visually identical to saved cards. Use borderless, unpadded transparent inputs (`bg-transparent border-none outline-none p-0 focus:ring-0`).
 3. ❌ **No Parent `overflow-hidden` Clipping on Header Badges:**  

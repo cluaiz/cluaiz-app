@@ -41,7 +41,7 @@ declares the latter dependencies and its command. Preview JavaScript is reused
 from the devkit build, and its declaration points at the short SDK package.
 
 The UI entry re-exports existing Button/Input/Card, Badge, Tag, ToggleSwitch,
-AlertBanner, Dropdown and Tooltip implementations. Its Tailwind source
+Dropdown and Tooltip implementations. Its Tailwind source
 list includes those owners and Input used by the dropdown, while shared tokens
 and component CSS retain their original source. The reference test inspects the
 actual bundle graph for accidental App-store/API imports. Independent displayed

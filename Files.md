@@ -915,12 +915,6 @@
 │   │       │   ├── 📄 NeonPulseCursor.tsx
 │   │       │   ├── 📄 SmoothFollowCursor.tsx
 │   │       │   └── 📄 SpotlightCursor.tsx
-│   │       ├── 📁 dropdown
-│   │       │   ├── 📄 ActionDropdown.tsx
-│   │       │   ├── 📄 CalendarDropdown.tsx
-│   │       │   ├── 📄 CustomDropdown.tsx
-│   │       │   ├── 📄 FilterDropdown.tsx
-│   │       │   └── 📄 index.ts
 │   │       ├── 📁 menu
 │   │       │   ├── 📄 ActionMenu.tsx
 │   │       │   ├── 📄 Item.tsx
@@ -934,7 +928,6 @@
 │   │       │   ├── 📄 index.ts
 │   │       │   ├── 📄 toastTypes.ts
 │   │       │   └── 📄 useToastStore.ts
-│   │       ├── 📄 AlertBanner.tsx
 │   │       ├── 📄 AudioControlSettingsModal.tsx
 │   │       ├── 📄 Backlight.tsx
 │   │       ├── 📄 Badge.tsx
