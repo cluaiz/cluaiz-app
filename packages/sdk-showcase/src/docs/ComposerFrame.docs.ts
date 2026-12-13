@@ -24,7 +24,7 @@ const doc: ComponentDoc = {
     title: 'Composer',
     group: 'Chat patterns',
     order: 3,
-    description: "The App chat's input box, built from the same pieces ChatInput renders: ComposerFrame (the --radius-lg box, file drop zone, dashed border for a private chat, glow only while voice input is on), InlinePromptInput (the prompt field: Enter sends, Shift+Enter adds a line, @ opens mentions) and ComposerToolbar with ComposerAttachButton and ComposerSendButton. Type here: Send turns on, and Enter or Send sends.",
+    description: "The App chat's input box, built from the same pieces ChatInput renders: ComposerFrame (the --radius-lg box with a glow border on hover and during voice input, file drop zone, dashed border for a private chat), InlinePromptInput (the prompt field: Enter sends, Shift+Enter adds a line, @ opens mentions) and ComposerToolbar with ComposerAttachButton and ComposerSendButton. Type here: Send turns on, and Enter or Send sends.",
     importLine: "import { ComposerFrame, InlinePromptInput, ComposerToolbar, ComposerAttachButton, ComposerSendButton } from '@cluaiz/ui/chat';",
     props: [
         { name: 'ComposerFrame.isPrivate / draggingOver / voiceActive', type: 'boolean', default: 'false', description: 'Dashed muted border / accent drop border / glow driven by voiceFrequency.' },
