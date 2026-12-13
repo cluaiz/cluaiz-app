@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
+import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../icon';
+import { Button } from '../button';
 
-interface ChatErrorCardProps {
+export interface ChatErrorCardProps {
     errorText: string;
     hasPartialContent?: boolean;
     onRetry?: () => void;

@@ -51,3 +51,29 @@ export function formatTokensK(n?: number): string {
     }
     return n.toString();
 }
+
+/** Converts an emoji string into underscore-joined hex codepoints for Lottie lookup. */
+export const getEmojiCodepoint = (emoji: string) => {
+    return [...emoji]
+        .map(char => char.codePointAt(0)?.toString(16))
+        .filter(Boolean)
+        .join('_');
+};
+
+/** Formats a message timestamp string as HH:mm. */
+export const formatDisplayTime = (time?: string): string => {
+    if (!time) return '';
+    if (time.includes('T')) {
+        const d = new Date(time);
+        if (!isNaN(d.getTime())) {
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+    }
+    const clean = time.split('.')[0].split('+')[0].trim();
+    const parts = clean.split(':');
+    if (parts.length >= 2) {
+        return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}`;
+    }
+    return clean;
+};
+

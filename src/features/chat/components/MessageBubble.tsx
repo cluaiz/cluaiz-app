@@ -1,27 +1,17 @@
 import React from 'react';
-import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
-import { AssistantMessage, AssistantMessageFooter, AssistantMessageText, CollapsibleUserMessage, UserMessageBubble, WaitingIndicator } from '@cluaiz/ui/chat';
-import { FileText, FileCode, Image as ImageIcon, Film, Music, Loader2 } from '@cluaiz/ui/icon';
-
-import { LottieEmoji } from '@cluaiz/ui/emoji';
-import { EmojiMeta } from '@cluaiz/ui/emoji';
+import { ChatMessageBubble } from '@cluaiz/ui/chat';
 import { ContextChip } from '../../../components/connected/ContextChip';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
-import { ChatErrorCard } from './ChatErrorCard';
 import { ModelLoadCard } from './ModelLoadCard';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
-import { formatBytes, formatDisplayTime, formatSecondsOnly, getEmojiCodepoint } from './messageFormatters';
 
 import { ChatMessage, useChatStore } from '../../../store/chat/useChatStore';
-import { ThoughtProcessCard, ToolCallAccordion, SourcesList } from '@cluaiz/ui/chat';
 import { extractToolSources } from '../utils/toolSources';
 import { PermissionApprovalCard } from './PermissionApprovalCard';
 import { messageApprovals } from '../approvals';
-import { AttachmentStagingDeck } from '@cluaiz/ui/chat';
-import { Button } from '@cluaiz/ui/button';
 
 /** The thinking text through the App's MarkdownRenderer, as before the card moved into @cluaiz/ui. */
 const renderThought = (text: string, className: string) => <MarkdownRenderer content={text} allowWorkspaceOpen={false} className={className} />;
@@ -173,18 +163,6 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         });
     }, [referenceRoot]);
 
-    /** Reaction emojis: Lottie when the emoji has an animation, else the plain character. */
-    const renderReactions = () => msg.reactions && msg.reactions.length > 0 ? msg.reactions.map((r, ri) => {
-        const meta = EmojiMeta[getEmojiCodepoint(r)];
-        return (
-            <span key={ri} className="flex items-center justify-center w-4.5 h-4.5 cursor-pointer transition-transform hover:scale-125 active:scale-95" title={r}>
-                {meta?.path
-                    ? <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
-                    : <span className="text-sm leading-none">{r}</span>}
-            </span>
-        );
-    }) : null;
-
     const renderUserMessageContent = (text: string, highlights?: string[]) => {
         if (!text) return null;
 
@@ -237,275 +215,105 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         );
     };
 
-    return (
-        <div
-            id={`msg-turn-${msg.id || index}`}
-            data-message-index={index}
-            className={`flex relative w-full gap-md group group/turn ${isUser ? 'justify-end items-end' : 'justify-start items-start'}`}
-            onClick={() => {
-                if (isSelectionMode && onToggleSelect) {
-                    onToggleSelect();
+    // A sent file's preview URL or text comes from the message parts when the attachment has none
+    const attachments = msg.attachments?.map((att, attIdx) => {
+        let resolvedUrl = att.previewUrl;
+        if (!resolvedUrl && Array.isArray(msg.parts)) {
+            const matchingPart = msg.parts.find(
+                (p) =>
+                    (p.type === 'file_url' && p.file_url?.name === att.name) ||
+                    (p.type === 'image_url' && p.image_url?.name === att.name)
+            );
+            if (matchingPart) {
+                resolvedUrl = matchingPart.file_url?.url || matchingPart.image_url?.url;
+            }
+        }
+
+        let decodedContent: string | undefined = undefined;
+        const isTextLike =
+            (att.type && att.type.startsWith('text/')) ||
+            /\.(tsx?|jsx?|rs|py|json|md|txt|html|css|yaml|yml|toml|sh|bat|cmd|env|lock|sql|c|cpp|h|java|go|xml)$/i.test(att.name);
+
+        if (resolvedUrl && resolvedUrl.startsWith('data:') && isTextLike) {
+            try {
+                const base64 = resolvedUrl.split(',')[1];
+                if (base64) {
+                    const binaryString = atob(base64);
+                    const bytes = new Uint8Array(binaryString.length);
+                    for (let i = 0; i < binaryString.length; i++) {
+                        bytes[i] = binaryString.charCodeAt(i);
+                    }
+                    decodedContent = new TextDecoder('utf-8').decode(bytes);
                 }
-            }}
-        >
-            {isSelectionMode && (
-                <div
-                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer mt-xs ${isSelected
-                            ? 'bg-[var(--accent-color)] border-[var(--accent-color)]'
-                            : 'border-[var(--border-color)] group-hover:border-[var(--text-muted)]'
-                        }`}
-                >
-                    {isSelected && <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-white"><polyline points="20 6 9 17 4 12" /></svg>}
-                </div>
-            )}
+            } catch {
+                try {
+                    decodedContent = atob(resolvedUrl.split(',')[1] || '');
+                } catch {}
+            }
+        }
 
-            {isUser ? (
-                /* User Message Outer Wrapper */
-                <div className="flex flex-col items-end self-end max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] w-fit min-w-0 max-w-full gap-1.5 group/bubble select-text">
-                    {/* Top: Horizontal Attachment Slider (Exact same slider as input, outside & on top of text bubble) */}
-                    {msg.attachments && msg.attachments.length > 0 && (
-                        <div className="w-full max-w-full overflow-hidden">
-                            <AttachmentStagingDeck
-                                attachments={msg.attachments.map((att, attIdx) => {
-                                    // 1. Resolve preview / Data URI from matching part in msg.parts if not on att (100% same as Library)
-                                    let resolvedUrl = att.previewUrl;
-                                    if (!resolvedUrl && Array.isArray(msg.parts)) {
-                                        const matchingPart = msg.parts.find(
-                                            (p) =>
-                                                (p.type === 'file_url' && p.file_url?.name === att.name) ||
-                                                (p.type === 'image_url' && p.image_url?.name === att.name)
-                                        );
-                                        if (matchingPart) {
-                                            resolvedUrl = matchingPart.file_url?.url || matchingPart.image_url?.url;
-                                        }
-                                    }
+        return {
+            id: (att as any).id || `att-${attIdx}`,
+            name: att.name,
+            size: att.size || 0,
+            type: att.type || '',
+            previewUrl: resolvedUrl,
+            pastedContent: decodedContent
+        };
+    });
 
-                                    // 2. Decode text/code content from Base64 Data URI (100% same as Library)
-                                    let decodedContent: string | undefined = undefined;
-                                    const isTextLike =
-                                        (att.type && att.type.startsWith('text/')) ||
-                                        /\.(tsx?|jsx?|rs|py|json|md|txt|html|css|yaml|yml|toml|sh|bat|cmd|env|lock|sql|c|cpp|h|java|go|xml)$/i.test(att.name);
+    const failed = Boolean(msg.finishReason === 'error' || msg.text?.startsWith('Request failed:') || msg.text?.includes('\n\nRequest failed:'));
 
-                                    if (resolvedUrl && resolvedUrl.startsWith('data:') && isTextLike) {
-                                        try {
-                                            const base64 = resolvedUrl.split(',')[1];
-                                            if (base64) {
-                                                const binaryString = atob(base64);
-                                                const bytes = new Uint8Array(binaryString.length);
-                                                for (let i = 0; i < binaryString.length; i++) {
-                                                    bytes[i] = binaryString.charCodeAt(i);
-                                                }
-                                                decodedContent = new TextDecoder('utf-8').decode(bytes);
-                                            }
-                                        } catch {
-                                            try {
-                                                decodedContent = atob(resolvedUrl.split(',')[1] || '');
-                                            } catch {}
-                                        }
-                                    }
-
-                                    return {
-                                        id: (att as any).id || `att-${attIdx}`,
-                                        name: att.name,
-                                        size: att.size || 0,
-                                        type: att.type || '',
-                                        previewUrl: resolvedUrl,
-                                        pastedContent: decodedContent
-                                    };
-                                })}
-                                onPreview={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
-                            />
-                        </div>
-                    )}
-
-                    {/* User Text Message Bubble (or compact bubble if text exists) */}
-                    {msg.text ? (
-                        <UserMessageBubble
-                            onContextMenu={(e) => { if (!isSelectionMode) handleMessageContextMenu(e, index); }}
-                            selectable={isSelectionMode}
-                            starred={msg.isStarred}
-                            replyTo={msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Assistant'), text: msg.replyTo.text } : undefined}
-                            time={formatDisplayTime(msg.time)}
-                            reactions={renderReactions()}
-                        >
-                            <CollapsibleUserMessage
-                                text={msg.text}
-                                highlights={msg.highlights}
-                                renderContent={renderUserMessageContent}
-                                onMouseUp={handleMouseUp}
-                            />
-                        </UserMessageBubble>
-                    ) : (
-                        /* Only attachments sent without text: show clean timestamp pill below slider */
-                        <div
-                            className="flex items-center justify-end gap-xs px-sm py-0.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] font-[family-name:var(--font-family)] text-2xs text-[var(--text-muted)] select-none ml-auto"
-                            style={{ fontFamily: 'var(--font-family)' }}
-                        >
-                            <span>{formatDisplayTime(msg.time)}</span>
-                        </div>
-                    )}
-                </div>
-            ) : (
-                /* AI Assistant Unboxed Layout: clean canvas, no box */
-                <AssistantMessage
-                    onContextMenu={(e) => { if (!isSelectionMode) handleMessageContextMenu(e, index); }}
-                    selectable={isSelectionMode}
-                    starred={msg.isStarred}
-                    replyTo={msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || 'Context'), text: msg.replyTo.text } : undefined}
-                >
-                    {/* 0. Live Model Load Steps & Post-Load Plan Toggle */}
-                    {msg.modelLoad && msg.modelLoad.steps && msg.modelLoad.steps.length > 0 && (
-                        <ModelLoadCard modelLoad={msg.modelLoad} />
-                    )}
-
-                    {/* 1. Initial Thought Process if present */}
-                    {msg.thinking && (
-                        <div className="w-full mb-xs">
-                            <ThoughtProcessCard
-                                thinking={msg.thinking}
-                                isStreaming={Boolean(isStreaming && msg.thinking && !msg.toolCalls?.length && !msg.text?.trim() && !msg.telemetry)}
-                                duration={msg.thinkingDuration || msg.telemetry?.elapsed}
-                                onSkipThinking={onSkipThinking}
-                                renderMarkdown={renderThought}
-                            />
-                        </div>
-                    )}
-
-                    {/* 2. Executed / Running Tool Calls */}
-                    {msg.toolCalls && msg.toolCalls.length > 0 && (
-                        <div className="flex flex-col gap-1.5 my-1.5 w-full">
-                            {msg.toolCalls.map(tc => (
-                                <ToolCallAccordion key={tc.id} toolCall={tc} />
-                            ))}
-                        </div>
-                    )}
-
-                    {/* 2b. Agent Action Permission Approval Card (HITL Stream Pause) */}
-                    {messageApprovals(msg).map(request => (
-                        <PermissionApprovalCard
-                            key={request.requestId}
-                            sessionId={activeSessionId}
-                            permissionRequest={request}
-                        />
-                    ))}
-
-                    {/* 3. Post-Tool Thought Process (Turn 2 reasoning) */}
-                    {msg.postToolThinking && (
-                        <div className="w-full mb-xs">
-                            <ThoughtProcessCard
-                                thinking={msg.postToolThinking}
-                                isStreaming={Boolean(isStreaming && msg.postToolThinking && !msg.text?.trim() && !msg.telemetry)}
-                                duration={msg.postToolThinkingDuration || msg.telemetry?.elapsed}
-                                onSkipThinking={onSkipThinking}
-                                renderMarkdown={renderThought}
-                            />
-                        </div>
-                    )}
-
-                    {/* 4. Message Markdown Body & Error Card */}
-                    {(() => {
-                        const isError = Boolean(
-                            msg.finishReason === 'error' ||
-                            msg.text?.startsWith('Request failed:') ||
-                            msg.text?.includes('\n\nRequest failed:')
-                        );
-
-                        if (!isError) {
-                            return msg.text ? (
-                                <AssistantMessageText
-                                    // The answer text the sound bar reads; components/ui/speechHighlight.ts marks the spoken word here
-                                    data-speech-root
-                                    onMouseUp={handleMouseUp}
-                                    className="group-[.chat-turn-focused]/turn:brightness-125"
-                                >
-                                    <MarkdownRenderer
-                                        content={msg.text}
-                                        allowWorkspaceOpen={true}
-                                        messageId={msg.id || `${msg.time || ''}-${msg.text.slice(0, 16)}`}
-                                    />
-                                </AssistantMessageText>
-                            ) : null;
-                        }
-
-                        // Message has failed: separate any partial generated content from error details
-                        let partialText = '';
-                        let errorDetail = msg.text || '';
-                        const marker = 'Request failed:';
-                        const idx = errorDetail.indexOf(marker);
-                        if (idx !== -1) {
-                            partialText = errorDetail.slice(0, idx).trim();
-                            errorDetail = errorDetail.slice(idx).trim();
-                        }
-
-                        return (
-                            <div className="w-full flex flex-col">
-                                {partialText ? (
-                                    <AssistantMessageText onMouseUp={handleMouseUp} className="mb-sm">
-                                        <MarkdownRenderer
-                                            content={partialText}
-                                            allowWorkspaceOpen={true}
-                                            messageId={msg.id || `${msg.time || ''}-${partialText.slice(0, 16)}`}
-                                        />
-                                    </AssistantMessageText>
-                                ) : null}
-
-                                <ChatErrorCard
-                                    errorText={errorDetail || 'Request failed to complete.'}
-                                    hasPartialContent={Boolean(partialText)}
-                                    onRetry={onRetry ? () => onRetry(index) : undefined}
-                                />
-                            </div>
-                        );
-                    })()}
-
-                    {/* Web pages the answer's tool calls returned (search, research), listed under the answer */}
-                    {msg.text && !isStreaming && <SourcesList sources={extractToolSources(msg.toolCalls)} />}
-
-                    {/* 5. Waiting indicator when streaming/generating and no text/tools/thinking yet */}
-                    {isStreaming && !(msg.modelLoad?.status === 'loading' && msg.modelLoad.steps.length)
-                        && !msg.text && !msg.toolCalls?.some(tc => tc.status === 'running')
-                        && !msg.thinking && !msg.postToolThinking && !msg.telemetry && (
-                        <WaitingIndicator label={processingLabel} />
-                    )}
-
-                    {/* 6. Telemetry & Time Footer */}
-                    <AssistantMessageFooter
-                        telemetry={msg.telemetry ? { tps: msg.telemetry.tps, elapsed: formatSecondsOnly(msg.telemetry.elapsed),
-                            ttft: formatSecondsOnly(msg.telemetry.ttft), tokens: msg.telemetry.tokens } : undefined}
-                        reactions={renderReactions()}
-                        time={formatDisplayTime(msg.time)}
-                        actions={msg.text && !msg.finishReason?.includes('error') && !msg.text.startsWith('Request failed:') ? (
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={() => {
-                                        if (isThisDeckOpen) {
-                                            closeDeck();
-                                        } else {
-                                            openDeck({
-                                                messageId: msgAudioId,
-                                                text: msg.text,
-                                                isStreaming,
-                                            });
-                                        }
-                                    }}
-                                    className={`p-xs rounded-md transition-colors cursor-pointer flex items-center justify-center ${
-                                        isThisDeckOpen
-                                            ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]'
-                                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                    }`}
-                                    title={isThisDeckOpen ? 'Close audio player' : 'Read aloud'}
-                                >
-                                    {isThisDeckOpen ? (
-                                        <VolumeXIcon size={14} isAnimated />
-                                    ) : (
-                                        <Volume2Icon size={14} isAnimated />
-                                    )}
-                                </Button>
-                            ) : undefined}
-                    />
-                </AssistantMessage>
-            )}
-        </div>
+    return (
+        <ChatMessageBubble
+            id={msg.id}
+            index={index}
+            role={isUser ? 'user' : 'assistant'}
+            text={msg.text}
+            time={msg.time}
+            starred={msg.isStarred}
+            replyTo={msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || (isUser ? 'Assistant' : 'Context')), text: msg.replyTo.text } : undefined}
+            reactions={msg.reactions}
+            selectable={isSelectionMode}
+            selected={isSelected}
+            onToggleSelect={onToggleSelect}
+            onContextMenu={handleMessageContextMenu}
+            onMouseUp={handleMouseUp}
+            attachments={attachments}
+            onPreviewAttachment={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
+            renderUserText={renderUserMessageContent}
+            highlights={msg.highlights}
+            before={msg.modelLoad && msg.modelLoad.steps && msg.modelLoad.steps.length > 0 && <ModelLoadCard modelLoad={msg.modelLoad} />}
+            thinking={msg.thinking}
+            thinkingStreaming={Boolean(isStreaming && msg.thinking && !msg.toolCalls?.length && !msg.text?.trim() && !msg.telemetry)}
+            thinkingDuration={msg.thinkingDuration || msg.telemetry?.elapsed}
+            onSkipThinking={onSkipThinking}
+            renderThought={renderThought}
+            toolCalls={msg.toolCalls}
+            afterTools={messageApprovals(msg).map(request => (
+                <PermissionApprovalCard key={request.requestId} sessionId={activeSessionId} permissionRequest={request} />
+            ))}
+            postToolThinking={msg.postToolThinking}
+            postToolThinkingStreaming={Boolean(isStreaming && msg.postToolThinking && !msg.text?.trim() && !msg.telemetry)}
+            postToolThinkingDuration={msg.postToolThinkingDuration || msg.telemetry?.elapsed}
+            renderAnswer={answer => <MarkdownRenderer content={answer} allowWorkspaceOpen={true}
+                messageId={msg.id || `${msg.time || ''}-${answer.slice(0, 16)}`} />}
+            failed={failed}
+            onRetry={onRetry ? () => onRetry(index) : undefined}
+            sources={msg.text && !isStreaming ? extractToolSources(msg.toolCalls) : undefined}
+            waiting={isStreaming && !(msg.modelLoad?.status === 'loading' && msg.modelLoad.steps.length)
+                && !msg.text && !msg.toolCalls?.some(tc => tc.status === 'running')
+                && !msg.thinking && !msg.postToolThinking && !msg.telemetry}
+            waitingLabel={processingLabel}
+            telemetry={msg.telemetry}
+            speaker={msg.text && !msg.finishReason?.includes('error') && !msg.text.startsWith('Request failed:') ? {
+                active: isThisDeckOpen,
+                onToggle: () => {
+                    if (isThisDeckOpen) closeDeck();
+                    else openDeck({ messageId: msgAudioId, text: msg.text, isStreaming });
+                },
+            } : undefined}
+        />
     );
 };
 
