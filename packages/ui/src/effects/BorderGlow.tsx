@@ -15,6 +15,8 @@ interface BorderGlowProps {
     fillOpacity?: number;
     active?: boolean;
     frequency?: number;
+    /** Glow when the pointer is over the box. Off for controls, which follow the no-glow rule; the voice glow still shows. */
+    hoverGlow?: boolean;
 }
 
 function parseHSL(hslStr: string): { h: number; s: number; l: number } {
@@ -93,6 +95,7 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
     colors = ['#c084fc', '#f472b6', '#38bdf8'],
     fillOpacity = 0.5,
     active = false,
+    hoverGlow = true,
     frequency = 0,
 }) => {
     const cardRef = useRef<HTMLDivElement>(null);
@@ -168,7 +171,7 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
 
     const colorSensitivity = edgeSensitivity + 20;
     const isVoiceGlowing = active && frequency > 0.04;
-    const isVisible = isVoiceGlowing || (!active && (isHovered || sweepActive));
+    const isVisible = isVoiceGlowing || (!active && hoverGlow && (isHovered || sweepActive));
     const effectiveProximity = isVoiceGlowing
         ? Math.min(1, 0.25 + frequency * 0.75)
         : edgeProximity;

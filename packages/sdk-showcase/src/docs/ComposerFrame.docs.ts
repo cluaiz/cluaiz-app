@@ -16,11 +16,11 @@ const doc: ComponentDoc = {
     id: 'composer-frame',
     title: 'ComposerFrame',
     group: 'Chat patterns',
-    description: "The App chat's input box, the same component ChatInput renders: glow border, file drop zone and a dashed border for a private chat. The prompt field and buttons go inside as children.",
+    description: "The App chat's input box, the same component ChatInput renders: a --radius-lg box with no glow (the glow shows only while voice input is on), file drop zone and a dashed border for a private chat. The prompt field and buttons go inside as children.",
     importLine: "import { ComposerFrame } from '@cluaiz/ui/chat';",
     props: [
         { name: 'children', type: 'ReactNode', description: 'Required. The prompt field and action row.' },
-        { name: 'floating', type: 'boolean', default: 'false', description: 'Empty-chat floating box: wider, animated glow.' },
+        { name: 'floating', type: 'boolean', default: 'false', description: 'Empty-chat box. Accepted for callers; it looks the same as the docked box.' },
         { name: 'isPrivate', type: 'boolean', default: 'false', description: 'Private chat: dashed muted border.' },
         { name: 'draggingOver', type: 'boolean', default: 'false', description: 'Files dragged over: accent border.' },
         { name: 'voiceActive', type: 'boolean', default: 'false', description: 'Voice input on: the glow follows voiceFrequency.' },
