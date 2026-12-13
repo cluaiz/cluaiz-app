@@ -108,6 +108,17 @@ export function ChatWindow(props: ChatWindowProps) {
 
     const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
     React.useEffect(() => { if (!awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Content that grows after a render (code blocks, images, a streaming answer) keeps the list pinned to the bottom
+    const column = React.useRef<HTMLDivElement>(null);
+    const away = React.useRef(false);
+    away.current = awayFromBottom;
+    React.useEffect(() => {
+        const el = column.current;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(() => { if (!away.current) toBottom(false); });
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [messageList, messages.length === 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const composerNode = showComposer && (composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
         modelSelector={modelPlacement === 'composer' ? selector : undefined} />);
@@ -131,7 +142,7 @@ export function ChatWindow(props: ChatWindowProps) {
         </div> : <>
             {messageList ?? <div ref={list} className="flex-1 min-h-0 overflow-y-auto p-lg @4xl/chat:px-14"
                 onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); }}>
-                <div className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
+                <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                     {shown.map(({ m, i }) => <ChatWindowMessageView key={m.id} message={m} index={i} {...parts}
                         renderMarkdown={renderMarkdown} onSpeak={onSpeak} speaking={speakingId === m.id} />)}
                 </div>
