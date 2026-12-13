@@ -16,7 +16,7 @@ const THINKING = 'The user asks which parts draw a message. List the header, the
 /** Every show* prop of ChatWindow, all on by default. */
 const FLAGS = [
     'showHeader', 'showSearch', 'showFilters', 'showMenu', 'showClose',
-    'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker',
+    'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker', 'showAudioDeck',
     'showScrollToBottom', 'showComposer', 'showAttach', 'showApproval', 'showEffort', 'showVoice', 'showSend', 'showContext',
 ] as const;
 
@@ -83,6 +83,7 @@ const doc: ComponentDoc = {
         { name: 'renderMessage / listTop / showMinimap', type: 'function / ReactNode / boolean', description: 'Draw each message yourself, put a node over the list (the audio player), and the minimap rail with bookmarks.' },
         { name: 'context / contextMeter', type: 'ChatContextMeterProps / ReactNode', description: '"Context: used / total" with live speed while streaming, or your own line.' },
         { name: 'onSpeak / speakingId', type: 'function / string', description: 'Read aloud under an answer.' },
+        { name: 'showAudioDeck / audio', type: 'boolean / ChatAudioDeckProps & { messageId }', default: 'true', description: 'The sound bar over the list after Read aloud. Without audio the browser speechSynthesis reads the message; pass audio to drive it from your own TTS, or listTop to draw your own.' },
         { name: 'background', type: 'string', default: 'var(--bg-primary)', description: 'Any CSS background for the window.' },
         { name: 'header / messageList / composer / bottomBar / emptyState / overlay', type: 'ReactNode', description: 'Replace a part with your own node. The App uses the built-in list (renderMessage) and passes its ChatInput, which draws ChatComposer and ChatComposerContent, as composer.' },
         { name: FLAGS.join(', '), type: 'boolean', default: 'true', description: 'Show or hide each part.' },

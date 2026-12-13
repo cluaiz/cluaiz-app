@@ -53,7 +53,6 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     ];
     const [messages, setMessages] = useState<ChatWindowMessage[]>(seed);
     const [model, setModel] = useState(LOCAL[0].id);
-    const [speaking, setSpeaking] = useState<string>();
     const [voice, setVoice] = useState(false);
     const [level, setLevel] = useState(0);
     // Fake recording: no microphone, a level that rises and falls like speech
@@ -116,7 +115,6 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
                 onPick: id => setModel(id), onOpenModelsPage: () => {} }}
             tools={TOOLS} onUpload={() => {}}
             voiceActive={voice} voiceLevel={level} onVoiceStart={() => setVoice(true)} onVoiceStop={() => setVoice(false)}
-            onSpeak={m => setSpeaking(s => s === m.id ? undefined : m.id)} speakingId={speaking}
             menuItems={[{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
                 { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}
             onClose={() => setMessages([])}
