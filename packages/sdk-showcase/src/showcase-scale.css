@@ -80,8 +80,7 @@
 .sc-root .sc-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .sc-root .sc-colour { display: flex; align-items: center; gap: var(--sc-s2); position: relative; z-index: 1; }
 
-/* Text tile: borderless input on the right. */
-.sc-root .sc-text-input { width: 100%; background: transparent; border: 0; outline: none; text-align: right; color: var(--sc-muted); font: inherit; font-size: 14px; }
+/* Text tile: the SDK Input with an inline label (packages/ui/src/input/Input.tsx); it needs no rules here. */
 
 /* Props table */
 .sc-root .sc-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }

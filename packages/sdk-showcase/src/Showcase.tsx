@@ -193,12 +193,8 @@ function ControlTile({ field, value, onChange }: { field: ControlField; value: C
             </label>
         );
     }
-    return (
-        <label htmlFor={id} className="sc-tile">
-            {label}
-            <Input id={id} variant="bare" wrapperClassName="min-w-0 flex-1" className="sc-text-input" value={String(value)} onChange={event => onChange(event.target.value)} />
-        </label>
-    );
+    // The SDK Input with an inline label: the same box as the select and slider tiles.
+    return <Input id={id} label={titleCase(field.name)} value={String(value)} onChange={event => onChange(event.target.value)} />;
 }
 
 function PropsTable({ doc }: { doc: ComponentDoc }) {
