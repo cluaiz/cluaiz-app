@@ -74,7 +74,7 @@ In Tailwind write `rounded-[var(--radius-md)]`; `npm run check:ui` rule 8 flags 
 Nested radius rule: outer radius = inner radius + padding, never the same radius inside and out. A container sets
 `--nest-r` (its radius) and `--nest-p` (its padding) and takes `.nest-outer`; a rounded child takes `.nest-inner`, which
 computes `max(0px, calc(var(--nest-r) - var(--nest-p)))` (`packages/ui/src/theme/tokens.css`). Used by the Filter, MultiLevel and Custom dropdown
-menus. The Tabs segment track writes the same rule directly: `calc(var(--radius-md) + var(--space-1))`.
+menus. The Tabs segment and track rows use `--radius-lg`, which equals `--radius-md` (one radius, owner 2026-12-13).
 
 ## Using the tokens
 
@@ -309,8 +309,10 @@ validation). Focus on that input moves to the trigger. The trigger gets `aria-re
 `Tabs` (`@cluaiz/ui/navigation`) is the one tab component: rows of tabs, one-of-many switches (the old
 SegmentedControl), vertical section lists and editor file tabs. Props: `items` (`id`, `label`, `icon?`,
 `badge?`, `disabled?`, `title?`, `panel?`, `onClose?`), `value`, `onChange`, `variant` (`underline | pill |
-segment | sidebar | attached`), `size` (`sm | md | lg`, height and padding from `--control-h-*` and
-`--control-px-*`), `fullWidth`. It is an ARIA tablist: only the selected tab is a Tab stop, Arrow keys (Up and
+segment | sidebar | attached | track`), `size` (`sm | md | lg`, height and padding from `--control-h-*` and
+`--control-px-*`), `fullWidth`, `overflow` (default on: tabs that do not fit move into a "More" Dropdown at
+the end; the selected tab stays shown), `moreLabel`. `track` is a bordered track whose selected item is a solid chip
+in the text colour; `.ui-track` is the same track for a group of icon buttons. It is an ARIA tablist: only the selected tab is a Tab stop, Arrow keys (Up and
 Down in the sidebar variant), Home and End move the selection and skip disabled tabs. Look: `ui-tabs` in
 tokens.css; the rules are FOUNDATION.md section 11.
 

@@ -195,14 +195,15 @@ When a motion stops for Reduce motion is decided by the system, not by each scre
 
 One component, `Tabs` (`@cluaiz/ui/navigation`), for every row of tabs, every one-of-many switch and every vertical
 section list (owner, 2026-12-13). It replaced `SegmentedControl`, `AttachedTab`, the showcase's own pill tabs and the
-hand-built tab rows in the App. Only `variant` changes the look; the item is the same in all five.
+hand-built tab rows in the App. Only `variant` changes the look; the item is the same in all six.
 
 | Part | Value |
 |---|---|
 | Item height and side padding | `sm` `--control-h-sm` / `--control-px-sm`, `md` `--control-h` / `--control-px-md`, `lg` `--control-h-lg` / `--control-px-lg` |
 | Item text | `--text-sm` (sm, md), `--text-base` (lg); `--text-secondary` at rest |
 | Item radius | `--radius-md`, the pill variant included (one control radius, section 6) |
-| Track radius (segment) | item radius plus the track padding: `calc(var(--radius-md) + var(--space-1))`, section 6 |
+| Track radius (segment, track) | `--radius-lg`, which equals `--radius-md` (one radius, owner 2026-12-13) |
+| Height | the md size is `--control-h-md`, the height of every other md control; a segment or track row is that height including its track |
 | Hover | `--state-hover` background and `--text-primary` text (underline and segment: text only). Never a white fill |
 | Pressed | `--state-pressed`, plus the global press (section 10) |
 | Disabled | `--opacity-disabled`, not-allowed pointer, no hover; arrow keys skip it |
@@ -218,6 +219,13 @@ Selected, per variant:
   `--bg-tertiary` track padded by `--space-1`, the selected item lifted to `--bg-primary` with a 1px `--border-color`
   edge and `--text-primary`, the others `--text-muted`; the whole track is the size's control height. The selected
   tab's badge takes the accent (owner, 2026-12-13: the accent-filled segment was replaced).
+- `track` (view switches such as Preview / Code, Install / Import, example pickers): a 1px `--border-color` track
+  on `--bg-primary`, padded by `--space-1`, the whole track the size's control height; the selected item is a solid
+  chip in the text colour (`--text-primary` fill, `--bg-primary` text). It was the showcase's own `.sc-tabs` CSS
+  and moved into the component (owner, 2026-12-13), so every Tabs user gets it. It is a new variant and not the new
+  `pill` look, because `pill` is the App's filter chip (chat filters, models sidebar) and changing it would change
+  those screens. `.ui-track` (with `.ui-track-sm`) is the same track for a group of icon buttons, such as the
+  showcase's viewport and copy buttons.
 - Selected text is weight 600 in every variant. `underline` tabs change only their text on hover (no fill), and the
   accent bar sits on the row's line, inset by `--space-xs`.
 - `sidebar` (vertical section lists such as Settings): `--state-selected` fill and `--text-primary`.
@@ -227,6 +235,13 @@ Selected, per variant:
 Behaviour: an ARIA tablist. Only the selected tab is in the Tab order; Arrow keys (Up and Down in the sidebar
 variant), Home and End move and select, skipping disabled tabs. Items may carry an icon (`--icon-sm`), a badge and a
 panel; with panels the selected one is drawn as the tabpanel. The CSS is the `ui-tabs` block in `tokens.css`.
+
+Overflow (every horizontal variant, `overflow` prop, default on): tabs that do not fit the width move into a "More"
+item at the end (label and a chevron-down). Hover, click, Enter, Space or Arrow Down on More opens the SDK Dropdown
+panel (the `.ui-dd-panel` look, flips above or below by room) with the hidden tabs; picking one selects it. A
+ResizeObserver on the row, its parent and the parent's other children recomputes it; the selected tab always stays
+in the row. Arrow Right from the last shown tab reaches More. Hidden tabs stay mounted out of the flow so their
+width can be measured. `overflow={false}` keeps the old sideways scroll; `fullWidth` rows do not overflow.
 
 The cards on top of the chat input (queued prompt, edit, reply, a call waiting for approval) were called tabs but have
 no selection, so they are not a tablist; they are one `ComposerAttachment` card in `src/features/chat/components`.
