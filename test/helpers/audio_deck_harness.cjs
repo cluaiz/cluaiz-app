@@ -63,9 +63,17 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
         end() { this.paused = true; this.onended?.(); }
     }
     const highlight = { clear() {}, setPlaying() {}, setActiveSentence() {}, updateWordProgress() {}, setAudioLevel() {} };
+    // Function components (the SDK's ChatAudioDeck) render inline with the same hook slots, so the tree holds their buttons.
+    const jsx = (type, props) => typeof type === 'function' ? type(props) : { type, props };
+    const runtime = { jsx, jsxs: jsx };
+    const chat = load('packages/ui/src/chat/ChatAudioDeck.tsx', {
+        react: hooks, 'react/jsx-runtime': runtime,
+        '@animateicons/react/lucide': {}, '../icon': namedIcons(),
+    }, { window: { addEventListener() {}, removeEventListener() {} } });
     const Deck = load('src/components/ui/PersistentAudioPlayer.tsx', {
         react: hooks,
-        'react/jsx-runtime': { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) },
+        'react/jsx-runtime': runtime,
+        '@cluaiz/ui/chat': chat,
         'lucide-react': {}, 'framer-motion': { motion: { span: 'span' } },
         '@animateicons/react/lucide': {},
         '@cluaiz/ui/icon': namedIcons(),

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Loader2, X } from '@cluaiz/ui/icon';
+import { ChatAudioDeck, CHAT_AUDIO_DECK_BARS } from '@cluaiz/ui/chat';
 import { motion } from 'framer-motion';
-import { PlayIcon, PauseIcon } from '@animateicons/react/lucide';
 import { audioApi } from '../../api/engine/audio/audio.api';
 import { speechTurns } from '../../services/audio/speechTurns';
 import { speechPreferenceKey, subscribeTtsSettings } from '../../services/audio/ttsSettings';
@@ -110,14 +109,7 @@ function calculateActiveWordIndex(
  * Dynamic speech frequency waveform bars (58 dense bars).
  * Organic vocal profile with natural speech harmonic heights (5px to 26px).
  */
-const DENSE_WAVE_BARS = [
-    6, 10, 14, 18, 12, 16, 22, 17, 23, 14,
-    19, 25, 18, 11, 16, 22, 19, 14, 22, 26,
-    19, 15, 23, 25, 18, 13, 20, 26, 21, 15,
-    23, 17, 12, 19, 25, 18, 13, 21, 19, 15,
-    23, 18, 12, 16, 22, 16, 19, 14, 18, 12,
-    16, 10, 14, 18, 13, 9, 7, 5,
-];
+const DENSE_WAVE_BARS = CHAT_AUDIO_DECK_BARS;
 
 export interface PersistentAudioDeckProps {
     messageId: string;
@@ -152,11 +144,8 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
     const [cumulativeElapsed, setCumulativeElapsed] = useState(0);
     const [totalSynthesizedDuration, setTotalSynthesizedDuration] = useState(0);
     const [isLiveStream, setIsLiveStream] = useState(true);
-    const [isDragging, setIsDragging] = useState(false);
-    const [hoverFraction, setHoverFraction] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
 
-    const waveformRef = useRef<HTMLDivElement>(null);
     const completedDurationRef = useRef(0);
     const partDurationsRef = useRef<number[]>([]);
 
@@ -186,13 +175,6 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
     const chainRef = useRef<Promise<void>>(Promise.resolve());
     const abortRef = useRef<AbortController | null>(null);
     const runSettingsRef = useRef<TtsSettings | null>(null);
-
-    const formatTime = (secs: number) => {
-        if (!secs || isNaN(secs) || secs < 0) return '00:00';
-        const m = Math.floor(secs / 60);
-        const s = Math.floor(secs % 60);
-        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    };
 
     const payload = (input: string) => {
         const s = runSettingsRef.current || settingsRef.current;
@@ -933,29 +915,6 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
         }
     }, [totalSynthesizedDuration, duration, syncProgress]);
 
-    const handleSeekFromClientX = useCallback((clientX: number) => {
-        const rect = waveformRef.current?.getBoundingClientRect();
-        if (!rect || rect.width <= 0) return;
-        const fraction = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        executeSeek(fraction);
-    }, [executeSeek]);
-
-    useEffect(() => {
-        if (!isDragging) return;
-        const onMouseMove = (e: MouseEvent) => {
-            handleSeekFromClientX(e.clientX);
-        };
-        const onMouseUp = () => {
-            setIsDragging(false);
-        };
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
-        return () => {
-            window.removeEventListener('mousemove', onMouseMove);
-            window.removeEventListener('mouseup', onMouseUp);
-        };
-    }, [isDragging, handleSeekFromClientX]);
-
     useSpeechHighlightPainter();
 
     const scrollToActiveHighlight = useCallback(() => {
@@ -972,151 +931,37 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
     const progressPercent = effectiveTotalDuration > 0 ? Math.min(100, Math.max(0, ((cumulativeElapsed || currentTime) / effectiveTotalDuration) * 100)) : 0;
 
     return (
-        <div className={`group/deck relative w-full max-w-full font-[family-name:var(--font-family)] select-none ${className}`}>
-
-            {/* Sound bar card wrapper with attached close button */}
-            <div className="relative">
-                <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 shadow-[var(--shadow-lg)] backdrop-blur-md transition-all duration-normal overflow-hidden">
-                    <button
-                        type="button"
-                        onClick={togglePlay}
-                        className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors active:scale-90 cursor-pointer flex-shrink-0 z-sticky p-xs"
-                        title={status === 'playing' ? 'Pause' : 'Play'}
-                    >
-                        {status === 'loading' ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-color)]" />
-                        ) : status === 'playing' ? (
-                            <PauseIcon size={18} isAnimated />
-                        ) : (
-                            <PlayIcon size={18} isAnimated className="ml-0.5" />
-                        )}
-                    </button>
-
-                    {/* Center Audio Track Area: Dense Waveform Scrubber */}
-                    <div
-                        ref={waveformRef}
-                        onClick={(e) => {
-                            if (!isLiveStream) handleSeekFromClientX(e.clientX);
-                        }}
-                        onMouseDown={(e) => {
-                            if (!isLiveStream) {
-                                setIsDragging(true);
-                                handleSeekFromClientX(e.clientX);
-                            }
-                        }}
-                        onMouseMove={(e) => {
-                            if (!isLiveStream && waveformRef.current) {
-                                const rect = waveformRef.current.getBoundingClientRect();
-                                if (rect.width > 0) {
-                                    setHoverFraction(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
-                                }
-                            }
-                        }}
-                        onMouseLeave={() => {
-                            setHoverFraction(null);
-                        }}
-                        className={`flex-1 relative flex items-center justify-between gap-[2px] h-7 px-xs mx-sm select-none ${
-                            isLiveStream ? 'cursor-default' : 'cursor-pointer group/wave'
-                        }`}
-                        title={isLiveStream ? 'Streaming audio…' : 'Click or drag across waveform to seek'}
-                    >
-                        {DENSE_WAVE_BARS.map((baseHeight, idx) => {
-                            const barRatio = (idx + 0.5) / DENSE_WAVE_BARS.length;
-                            const isPlayed = !isLiveStream && barRatio <= (progressPercent / 100);
-                            const isHovered = !isLiveStream && hoverFraction !== null && barRatio <= hoverFraction;
-                            const isPlaying = status === 'playing';
-                            const isLoading = status === 'loading';
-
-                            const freq = isPlaying ? (freqLevels[idx] ?? 0) : 0;
-                            const currentHeight = isPlaying
-                                ? Math.round(3.5 + freq * (baseHeight - 3.5))
-                                : 3.5; // Visible 3.5px resting dot height when paused
-
-                            // Strictly Left-to-Right sweep timing: idx 0 starts first, idx 57 last
-                            const sweepDelay = `${(idx / DENSE_WAVE_BARS.length) * (isLoading ? 1.5 : 2.0)}s`;
-
-                            return (
-                                <span
-                                    key={idx}
-                                    style={{
-                                        height: isLoading ? undefined : `${currentHeight}px`,
-                                        animationDelay: (isLoading || isLiveStream) ? sweepDelay : undefined,
-                                    }}
-                                    className={`w-[2.5px] rounded-full transition-all duration-fast flex-shrink-0 ${
-                                        isLoading
-                                            ? 'cluaiz-loading-bar bg-[var(--accent-color)]/80'
-                                            : isLiveStream
-                                            ? isPlaying
-                                                ? 'cluaiz-pulse-bar bg-[var(--accent-color)]/80'
-                                                : 'bg-[var(--accent-color)]/40 opacity-40'
-                                            : isPlayed
-                                            ? 'bg-[var(--accent-color)]/80 shadow-[0_0_4px_var(--accent-color)]/25'
-                                            : isHovered
-                                            ? 'bg-[var(--accent-color)]/50'
-                                            : 'bg-[var(--text-muted)]/55'
-                                    }`}
-                                />
-                            );
-                        })}
-                    </div>
-
-                    {/* Right controls: Timer, Speed pill */}
-                    <div className="flex items-center gap-sm flex-shrink-0 z-sticky">
-                        {/* Clickable Timer to jump directly to currently spoken word in chat */}
-                        <button
-                            type="button"
-                            onClick={scrollToActiveHighlight}
-                            title="Click to jump to active spoken word in chat"
-                            className="text-px-10.5 font-mono font-medium text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:underline whitespace-nowrap transition-colors cursor-pointer select-none"
-                        >
-                            {isLiveStream ? (
-                                status === 'loading' ? 'Preparing…' : formatTime(cumulativeElapsed || currentTime)
-                            ) : (
-                                `${formatTime(cumulativeElapsed || currentTime)} / ${formatTime(effectiveTotalDuration)}`
-                            )}
-                        </button>
-
-                        {/* Compact Click-to-Cycle Speed Pill */}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                const current = ttsSettings.playbackSpeed || 1.0;
-                                const idx = SPEED_STEPS.indexOf(current);
-                                const nextSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
-                                const updated = { ...ttsSettings, playbackSpeed: nextSpeed };
-                                setTtsSettings(updated);
-                                saveStoredTtsSettings(updated);
-                                if (audioRef.current) {
-                                    audioRef.current.playbackRate = nextSpeed;
-                                }
-                            }}
-                            title="Click to cycle playback speed"
-                            className="px-1.5 py-0.5 text-px-10.5 font-mono font-semibold rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all select-none cursor-pointer"
-                        >
-                            {(ttsSettings.playbackSpeed || 1.0)}x
-                        </button>
-
-                    </div>
-                </div>
-
-                {/* Subtle floating close button centered directly on the bottom border of the soundbar */}
-                <button
-                    type="button"
-                    onClick={() => {
-                        stopAll();
-                        if (onClose) onClose();
-                        else useSpeechHighlightStore.getState().closeDeck();
-                    }}
-                    className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] hover:scale-110 active:scale-95 shadow-[var(--shadow-md)] opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-fast cursor-pointer"
-                    title="Close audio player"
-                >
-                    <X className="w-3 h-3" />
-                </button>
-            </div>
-
-            {/* mt-md keeps the text clear of the close button that sits on the bar's bottom edge */}
-            {error && <p role="alert" className="mt-md px-xs text-sm text-[var(--text-secondary)]">{error.replace(/\.?\s*$/, '.')} Press Play to retry.</p>}
-        </div>
+        <ChatAudioDeck
+            className={className}
+            playing={status === 'playing'}
+            loading={status === 'loading'}
+            progress={cumulativeElapsed || currentTime}
+            duration={effectiveTotalDuration}
+            level={freqLevels}
+            live={isLiveStream}
+            onPlay={() => togglePlay()}
+            onPause={() => togglePlay()}
+            onSeek={executeSeek}
+            onTimeClick={scrollToActiveHighlight}
+            speed={ttsSettings.playbackSpeed || 1.0}
+            onSpeedChange={() => {
+                const current = ttsSettings.playbackSpeed || 1.0;
+                const idx = SPEED_STEPS.indexOf(current);
+                const nextSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
+                const updated = { ...ttsSettings, playbackSpeed: nextSpeed };
+                setTtsSettings(updated);
+                saveStoredTtsSettings(updated);
+                if (audioRef.current) {
+                    audioRef.current.playbackRate = nextSpeed;
+                }
+            }}
+            onClose={() => {
+                stopAll();
+                if (onClose) onClose();
+                else useSpeechHighlightStore.getState().closeDeck();
+            }}
+            error={error}
+        />
     );
 };
 
