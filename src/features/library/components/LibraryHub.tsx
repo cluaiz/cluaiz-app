@@ -9,7 +9,7 @@ import { LibraryAsset } from '../types';
 import { openAttachmentInWorkspace } from '../../chat/utils/workspaceAttachmentOpener';
 import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { ResizableDivider } from '@cluaiz/ui/layout';
-import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
@@ -72,6 +72,7 @@ export const LibraryHub: React.FC = () => {
     const isSplitOpen = splitPaneWidth < 100;
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const headerMenuRef = useRef<HTMLButtonElement>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
@@ -204,6 +205,7 @@ export const LibraryHub: React.FC = () => {
                         <div className={`relative ${!isSplitOpen ? 'sm:hidden' : 'block'}`}>
                             <Tooltip title="View & Sort options" position="bottom">
                                 <Button variant="bare"
+                                    ref={headerMenuRef}
                                     type="button"
                                     onClick={() => setIsHeaderMenuOpen((prev) => !prev)}
                                     className="h-9 w-9 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
@@ -212,52 +214,13 @@ export const LibraryHub: React.FC = () => {
                                 </Button>
                             </Tooltip>
 
-                            <ActionDropdown
-                                isOpen={isHeaderMenuOpen}
-                                onClose={() => setIsHeaderMenuOpen(false)}
-                                align="right"
-                            >
-                                <div className="px-2.5 py-xs text-2xs font-mono text-[var(--text-muted)] uppercase border-b border-[var(--border-color)]/50">
-                                    View Layout
-                                </div>
-                                <ActionDropdownItem
-                                    active={viewMode === 'grid'}
-                                    icon={<Icons.LayoutGrid className="w-4 h-4" size={16} />}
-                                    onClick={() => {
-                                        setViewMode('grid');
-                                        setIsHeaderMenuOpen(false);
-                                    }}
-                                >
-                                    Grid View
-                                </ActionDropdownItem>
-                                <ActionDropdownItem
-                                    active={viewMode === 'list'}
-                                    icon={<Icons.List className="w-4 h-4" size={16} />}
-                                    onClick={() => {
-                                        setViewMode('list');
-                                        setIsHeaderMenuOpen(false);
-                                    }}
-                                >
-                                    List View
-                                </ActionDropdownItem>
-
-                                <div className="px-2.5 py-xs text-2xs font-mono text-[var(--text-muted)] uppercase border-b border-t border-[var(--border-color)]/50 mt-xs">
-                                    Sort By
-                                </div>
-                                {SORT_OPTIONS.map((opt) => (
-                                    <ActionDropdownItem
-                                        key={opt.id}
-                                        active={sortOption === opt.id}
-                                        icon={<opt.icon className="w-3.5 h-3.5" size={14} />}
-                                        onClick={() => {
-                                            setSortOption(opt.id);
-                                            setIsHeaderMenuOpen(false);
-                                        }}
-                                    >
-                                        {opt.label}
-                                    </ActionDropdownItem>
-                                ))}
-                            </ActionDropdown>
+                            <Dropdown open={isHeaderMenuOpen} onOpenChange={setIsHeaderMenuOpen} anchorRef={headerMenuRef} align="end" options={[
+                                { type: 'section', label: 'View Layout' },
+                                { value: 'grid', label: 'Grid View', icon: Icons.LayoutGrid, selected: viewMode === 'grid', onSelect: () => setViewMode('grid') },
+                                { value: 'list', label: 'List View', icon: Icons.List, selected: viewMode === 'list', onSelect: () => setViewMode('list') },
+                                { type: 'section', label: 'Sort By' },
+                                ...SORT_OPTIONS.map(opt => ({ value: `sort-${opt.id}`, label: opt.label, icon: opt.icon, selected: sortOption === opt.id, onSelect: () => setSortOption(opt.id) })),
+                            ]} />
                         </div>
                     </div>
                 </header>

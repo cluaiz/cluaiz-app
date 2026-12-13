@@ -4,7 +4,7 @@ import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { ActionDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { toCssPx } from '@cluaiz/ui/utils';
@@ -64,7 +64,6 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
     const [at, setAt] = useState<{ x: number; y: number } | null>(null);
     const [showContents, setShowContents] = useState(false);
     const point = useRef<HTMLSpanElement>(null);
-    const row = 'w-full text-left px-md py-1.5 rounded-lg text-sm font-medium flex items-center gap-sm cursor-pointer whitespace-nowrap';
     return <>
         <div data-work-item role="button" tabIndex={0} aria-label={entry.name} aria-pressed={onSelect ? selected : undefined}
             draggable={Boolean(onAddToChat)}
@@ -96,16 +95,13 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
                 : <FolderItemName name={entry.name} folder={entry.isFolder} />}
         </div>
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
-        <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} triggerRef={point} floating align="left" className="w-44 p-1.5">
-            <Button variant="bare" type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} onClick={() => { setMenu(false); onOpen(); }}><NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open</Button>
-            {onAddToChat && <Button variant="bare" type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`}
-                onClick={() => { setMenu(false); onAddToChat(entry); }}>
-                <NotebookIcons.MessageSquare size={14} aria-hidden="true" /> Add to chat
-            </Button>}
-            <Button variant="bare" type="button" className={`${row} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} onClick={() => { setMenu(false); onRename(); }}><NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename</Button>
-            <div className="my-xs h-px bg-[var(--border-color)]" />
-            <Button variant="bare" type="button" className={`${row} text-[var(--status-error)] hover:bg-[var(--status-error)]/10`} onClick={() => { setMenu(false); onDelete(); }}><NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete</Button>
-        </ActionDropdown>
+        <Dropdown open={menu} onOpenChange={setMenu} anchorRef={point} align="start" panelClassName="w-44" options={[
+            { value: 'open', label: 'Open', icon: NotebookIcons.ArrowUpRight, onSelect: onOpen },
+            ...(onAddToChat ? [{ value: 'chat', label: 'Add to chat', icon: NotebookIcons.MessageSquare, onSelect: () => onAddToChat(entry) }] : []),
+            { value: 'rename', label: 'Rename', icon: NotebookIcons.Edit3, onSelect: onRename },
+            { type: 'separator' },
+            { value: 'delete', label: 'Delete', icon: NotebookIcons.Trash2, danger: true, onSelect: onDelete },
+        ]} />
     </>;
 }
 
@@ -262,7 +258,6 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         { id: 'size', label: 'File size', icon: NotebookIcons.HardDrive, isMultiSelect: true, selectedValue: sizes, options: SIZES.map((s) => ({ value: s.id, label: s.label })), onSelect: (v) => toggleFilter('sizes', v) },
         { id: 'sort', label: 'Sort by', icon: NotebookIcons.ArrowDownWideNarrow, selectedValue: sort, options: SORTS.map((s) => ({ value: s.id, label: s.label })), onSelect: setSort },
     ];
-    const addRow = 'w-full text-left px-md py-1.5 rounded-lg text-sm font-medium flex items-center gap-sm cursor-pointer whitespace-nowrap text-[var(--text-primary)] hover:bg-[var(--state-hover)]';
 
     return <div ref={containerRef} data-work-split={showDetails ? '' : undefined} className={folderBrowserLayout(showDetails)}>
         <div className="flex min-h-0 min-w-0 flex-col">
@@ -296,17 +291,12 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label="Add" aria-expanded={addOpen} disabled={busy > 0} onClick={() => setAddOpen(!addOpen)}>
                     {busy > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>
-                <ActionDropdown isOpen={addOpen} onClose={() => setAddOpen(false)} triggerRef={addRef} floating align="right" className="w-44 p-1.5">
-                    {!study && <Button variant="bare" type="button" className={addRow} onClick={newNote}>
-                        <NotebookIcons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page
-                    </Button>}
-                    <Button variant="bare" type="button" className={addRow} onClick={() => { setAddOpen(false); setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n) => makeFolder(joinPath(here, n)) }); }}>
-                        <NotebookIcons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder
-                    </Button>
-                    <Button variant="bare" type="button" className={addRow} onClick={() => { setAddOpen(false); fileInput.current?.click(); }}>
-                        <NotebookIcons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload
-                    </Button>
-                </ActionDropdown>
+                <Dropdown open={addOpen} onOpenChange={setAddOpen} anchorRef={addRef} align="end" panelClassName="w-44" options={[
+                    ...(!study ? [{ value: 'page', label: 'New page', icon: NotebookIcons.FilePlus, onSelect: newNote }] : []),
+                    { value: 'folder', label: 'New folder', icon: NotebookIcons.FolderPlus,
+                        onSelect: () => setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n) => makeFolder(joinPath(here, n)) }) },
+                    { value: 'upload', label: 'Upload', icon: NotebookIcons.Upload, onSelect: () => fileInput.current?.click() },
+                ]} />
                 <input ref={fileInput} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
             </div>
         </div>

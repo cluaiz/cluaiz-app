@@ -285,8 +285,8 @@
   .ui-dd-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); font-size: var(--text-base); }
   .ui-dd > .ui-dd-button, .ui-dd > .ui-dd-field { width: 100%; }
   .ui-dd-button { justify-content: space-between; }
-  .ui-dd-field { justify-content: space-between; background-color: var(--bg-secondary); }
-  .ui-dd-field:hover:not(:disabled) { background-color: var(--bg-tertiary); }
+  .ui-dd-field { justify-content: space-between; border-color: transparent; background-color: var(--bg-secondary); }
+  .ui-dd-field:hover:not(:disabled) { border-color: transparent; background-color: var(--bg-tertiary); }
   .ui-dd-chip { background-color: transparent; color: var(--text-secondary); }
   .ui-dd-chip:hover:not(:disabled) { background-color: var(--state-hover); color: var(--text-primary); }
   .ui-dd-chip[data-active], .ui-dd-icon[data-active] { border-color: var(--accent-color); background-color: var(--state-selected); color: var(--text-primary); }
@@ -333,7 +333,7 @@
     font: inherit; font-size: var(--text-sm); font-weight: 500; text-align: left; cursor: pointer; outline: none;
     transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
   }
-  .ui-dd-item:hover, .ui-dd-item:focus-visible, .ui-dd-item[aria-expanded='true'] { background-color: var(--state-hover); color: var(--text-primary); }
+  .ui-dd-item:hover, .ui-dd-item:focus-visible, .ui-dd-item[data-active], .ui-dd-item[aria-expanded='true'] { background-color: var(--state-hover); color: var(--text-primary); }
   .ui-dd-item[data-selected] { background-color: var(--state-selected); color: var(--text-primary); }
   .ui-dd-item[data-danger] { color: var(--status-error); }
   .ui-dd-item[aria-disabled='true'] { opacity: var(--opacity-disabled); cursor: not-allowed; background-color: transparent; }

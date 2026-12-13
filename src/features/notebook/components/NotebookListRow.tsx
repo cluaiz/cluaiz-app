@@ -5,7 +5,7 @@ import {
     COVER_THEMES,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
-import { ActionDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { NotebookIcon } from './NotebookIcon';
 import { Button } from '@cluaiz/ui/button';
@@ -92,39 +92,11 @@ export const NotebookListRow: React.FC<NotebookListRowProps> = ({ item, onOpen }
                     <MoreVertical className="w-4 h-4" />
                 </Button>
 
-                <ActionDropdown
-                    isOpen={isMenuOpen}
-                    onClose={() => setIsMenuOpen(false)}
-                    triggerRef={menuTriggerRef}
-                    align="right"
-                    floating={true}
-                    className="w-44 p-1.5"
-                >
-                    <Button variant="bare"
-                        type="button"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setIsMenuOpen(false);
-                            onOpen(item);
-                        }}
-                        className="w-full text-left px-md py-1.5 rounded-lg text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--state-hover)] flex items-center gap-sm cursor-pointer"
-                    >
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                        <span>Open</span>
-                    </Button>
-
-
-                    <div className="h-[1px] bg-[var(--border-color)] my-xs" />
-
-                    <Button variant="bare"
-                        type="button"
-                        onClick={handleDelete}
-                        className="w-full text-left px-md py-1.5 rounded-lg text-sm font-medium text-[var(--status-error)] hover:bg-[var(--status-error)]/10 flex items-center gap-sm cursor-pointer"
-                    >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                    </Button>
-                </ActionDropdown>
+                <Dropdown open={isMenuOpen} onOpenChange={setIsMenuOpen} anchorRef={menuTriggerRef} align="end" panelClassName="w-44" options={[
+                    { value: 'open', label: 'Open', icon: ArrowUpRight, onSelect: () => onOpen(item) },
+                    { type: 'separator' },
+                    { value: 'delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setIsDeleteModalOpen(true) },
+                ]} />
             </div>
 
             {/* Delete Modal */}

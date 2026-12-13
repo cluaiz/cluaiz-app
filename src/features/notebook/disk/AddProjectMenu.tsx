@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { ActionDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { toast } from '@cluaiz/ui/feedback';
 import { projectsApi } from '../../../api/engine/projects/projects.api';
 import { errorText } from './diskApi';
@@ -17,7 +17,6 @@ export function AddProjectMenu({ onAdd, onNew }: {
     const [open, setOpen] = useState(false);
     const [picking, setPicking] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
-    const row = 'w-full text-left px-md py-sm rounded-lg text-sm font-medium flex items-start gap-2.5 cursor-pointer text-[var(--text-primary)] hover:bg-[var(--state-hover)] disabled:opacity-disabled';
 
     const pick = async () => {
         setOpen(false);
@@ -37,15 +36,9 @@ export function AddProjectMenu({ onAdd, onNew }: {
                 <NotebookIcons.Plus size="sm" />
             </Button>
         </Tooltip>
-        <ActionDropdown isOpen={open} onClose={() => setOpen(false)} triggerRef={trigger} floating align="right" className="w-72 p-1.5">
-            <Button variant="bare" type="button" className={row} disabled={picking} onClick={() => void pick()}>
-                <NotebookIcons.FolderOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                <span><span className="block">Workspace</span><span className="block text-xs font-normal text-[var(--text-muted)]">Open a folder from this computer</span></span>
-            </Button>
-            <Button variant="bare" type="button" className={row} onClick={() => { setOpen(false); onNew(); }}>
-                <NotebookIcons.FolderPlus className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                <span><span className="block">New</span><span className="block text-xs font-normal text-[var(--text-muted)]">Made as a new folder in your default workspace</span></span>
-            </Button>
-        </ActionDropdown>
+        <Dropdown open={open} onOpenChange={setOpen} anchorRef={trigger} align="end" panelClassName="w-72" options={[
+            { value: 'workspace', label: 'Workspace', description: 'Open a folder from this computer', icon: NotebookIcons.FolderOpen, disabled: picking, onSelect: () => void pick() },
+            { value: 'new', label: 'New', description: 'Made as a new folder in your default workspace', icon: NotebookIcons.FolderPlus, onSelect: onNew },
+        ]} />
     </>;
 }

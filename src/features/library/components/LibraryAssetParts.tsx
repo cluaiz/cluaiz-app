@@ -3,7 +3,7 @@ import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { useIconHover } from '../../../../packages/sdk/src/icons/animated/named';
 import { FileIcon } from 'react-material-icon-theme';
 import { CODE_WORKSPACE_ENABLED } from '../../workspace';
-import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
@@ -169,15 +169,14 @@ export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mo
 );
 
 export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (sort: LibrarySortOption) => void; className?: string; options?: typeof SORT_OPTIONS }> = ({ value, onChange, className = '', options = SORT_OPTIONS }) => {
-    const [open, setOpen] = useState(false);
     const current = options.find((o) => o.id === value) ?? SORT_OPTIONS[0];
     const label = current.label;
     const CurrentIcon = current.icon;
     return (
         <div className={`relative ${className}`}>
-            <Button variant="bare"
+            <Dropdown align="end" panelClassName="w-44" value={value} onChange={next => onChange(next as LibrarySortOption)}
+                options={options.map(opt => ({ value: opt.id, label: opt.label, icon: opt.icon }))} trigger={<Button variant="bare"
                 type="button"
-                onClick={() => setOpen((prev) => !prev)}
                 className="h-9 px-md rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                 title={`Sort: ${label}`}
             >
@@ -186,14 +185,7 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
                 <span className="text-[var(--text-muted)] hidden md:inline">Sort:</span>
                 <span className="font-semibold">{label}</span>
                 <Icons.ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-            </Button>
-            <ActionDropdown isOpen={open} onClose={() => setOpen(false)} align="right" className="w-44">
-                {options.map((opt) => (
-                    <ActionDropdownItem key={opt.id} active={value === opt.id} icon={<opt.icon className="w-3.5 h-3.5" size={14} />} onClick={() => { onChange(opt.id); setOpen(false); }}>
-                        {opt.label}
-                    </ActionDropdownItem>
-                ))}
-            </ActionDropdown>
+            </Button>} />
         </div>
     );
 };
@@ -250,70 +242,66 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                 <Icons.MoreVertical className="w-3.5 h-3.5" />
             </Button>
 
-            <ActionDropdown
-                isOpen={isOpen}
-                onClose={onClose}
-                triggerRef={triggerRef}
-            >
-                <ActionDropdownItem
+            <Dropdown open={isOpen} onOpenChange={open => { if (!open) onClose(); }} anchorRef={triggerRef} align="end">
+                <DropdownItem
                     icon={<Icons.Eye className="w-3.5 h-3.5" />}
                     onClick={onPreview}
                 >
                     Preview
-                </ActionDropdownItem>
+                </DropdownItem>
 
                 {CODE_WORKSPACE_ENABLED && (
-                <ActionDropdownItem
+                <DropdownItem
                     icon={<Icons.ExternalLink className="w-3.5 h-3.5" />}
                     onClick={onOpenWorkspace}
                 >
                     Open in Workspace
-                </ActionDropdownItem>
+                </DropdownItem>
                 )}
 
                 {asset.previewUrl && (
-                    <ActionDropdownItem
+                    <DropdownItem
                         icon={<Icons.Download className="w-3.5 h-3.5" />}
                         onClick={onDownload}
                     >
                         Download
-                    </ActionDropdownItem>
+                    </DropdownItem>
                 )}
 
                 {hasSingleUsage && primaryUsage ? (
-                    <ActionDropdownItem
+                    <DropdownItem
                         icon={<Icons.MessageSquare className="w-3.5 h-3.5" />}
                         onClick={() => onJumpToChat(primaryUsage.sessionId)}
                     >
                         View in Chat ({primaryUsage.sessionTitle})
-                    </ActionDropdownItem>
+                    </DropdownItem>
                 ) : hasMultipleUsages ? (
                     <>
                         <div className="px-2.5 py-xs text-2xs font-mono text-[var(--text-muted)] uppercase border-t border-[var(--border-color)]/50 mt-xs">
                             Referenced Chats ({usages.length})
                         </div>
                         {usages.map((u, uIdx) => (
-                            <ActionDropdownItem
+                            <DropdownItem
                                 key={`${u.sessionId}_${uIdx}`}
                                 icon={<Icons.MessageSquare className="w-3.5 h-3.5" />}
                                 onClick={() => onJumpToChat(u.sessionId)}
                             >
                                 {u.sessionTitle}
-                            </ActionDropdownItem>
+                            </DropdownItem>
                         ))}
                     </>
                 ) : null}
 
-                <div className="border-t border-[var(--border-color)]/50 my-xs" />
+                <div role="separator" className="ui-dd-separator" />
 
-                <ActionDropdownItem
+                <DropdownItem
                     danger
                     icon={<Icons.Trash2 className="w-3.5 h-3.5 text-[var(--status-error)]" />}
                     onClick={onDelete}
                 >
                     Delete
-                </ActionDropdownItem>
-            </ActionDropdown>
+                </DropdownItem>
+            </Dropdown>
         </div>
     );
 };
@@ -549,27 +537,16 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                     <div className="relative">
                                         {hasMultipleUsages ? (
                                             <>
-                                                <Button variant="bare"
+                                                <Dropdown open={isChatDropdownOpen} onOpenChange={open => setOpenChatId(open ? asset.id : null)} align="start" trigger={<Button variant="bare"
                                                     type="button"
-                                                    onClick={() =>
-                                                        setOpenChatId(
-                                                            isChatDropdownOpen ? null : asset.id
-                                                        )
-                                                    }
                                                     className="flex items-center gap-1.5 px-sm py-xs rounded-md bg-[var(--bg-tertiary)] hover:bg-[var(--accent-color)]/10 text-[var(--accent-color)] text-sm font-medium cursor-pointer"
                                                 >
                                                     <Icons.Layers className="w-3.5 h-3.5 shrink-0" />
                                                     <span>{usages.length} chats</span>
                                                     <Icons.ChevronDown className="w-3 h-3 opacity-60" />
-                                                </Button>
-
-                                                <ActionDropdown
-                                                    isOpen={isChatDropdownOpen}
-                                                    onClose={() => setOpenChatId(null)}
-                                                    align="left"
-                                                >
+                                                </Button>}>
                                                     {usages.map((u, uIdx) => (
-                                                        <ActionDropdownItem
+                                                        <DropdownItem
                                                             key={`${u.sessionId}_${uIdx}`}
                                                             icon={
                                                                 <Icons.MessageSquare className="w-3.5 h-3.5" />
@@ -577,9 +554,9 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                             onClick={() => { setOpenChatId(null); actions.onJumpToChat(u.sessionId); }}
                                                         >
                                                             {u.sessionTitle}
-                                                        </ActionDropdownItem>
+                                                        </DropdownItem>
                                                     ))}
-                                                </ActionDropdown>
+                                                </Dropdown>
                                             </>
                                         ) : hasSingleUsage && primaryUsage ? (
                                             <Button variant="bare"

@@ -4,7 +4,7 @@ import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { ActionDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { MultiLevelDropdown, type MultiLevelCategory } from '@cluaiz/ui/select';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
@@ -68,7 +68,6 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
     const [at, setAt] = useState<{ x: number; y: number } | null>(null);
     const [confirm, setConfirm] = useState(false);
     const point = useRef<HTMLSpanElement>(null);
-    const item_ = 'w-full text-left px-md py-1.5 rounded-lg text-sm font-medium flex items-center gap-sm cursor-pointer whitespace-nowrap';
     const children = item.itemType === 'book' ? getChildren(item.id) : [];
     const files = children.filter((child) => child.itemType === 'page');
     const recentFiles = files.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
@@ -96,18 +95,12 @@ function Row({ item, view, selected, onSelect, onOpen, onRename }: {
                 : <FolderItemName name={item.file?.name ?? (item.itemType === 'page' ? `${item.title}.md` : item.title)} folder={item.itemType === 'book'} label={item.title} />}
         </div>
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
-        <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} triggerRef={point} floating align="left" className="w-44 p-1.5">
-            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} onClick={() => { setMenu(false); onOpen(); }}>
-                <NotebookIcons.ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />Open
-            </Button>
-            <Button variant="bare" type="button" className={`${item_} text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} onClick={() => { setMenu(false); onRename(); }}>
-                <NotebookIcons.Edit3 className="h-3.5 w-3.5 text-[var(--text-muted)]" />Rename
-            </Button>
-            <div className="my-xs h-px bg-[var(--border-color)]" />
-            <Button variant="bare" type="button" className={`${item_} text-[var(--status-error)] hover:bg-[var(--status-error)]/10`} onClick={() => { setMenu(false); setConfirm(true); }}>
-                <NotebookIcons.Trash2 className="h-3.5 w-3.5" />Delete
-            </Button>
-        </ActionDropdown>
+        <Dropdown open={menu} onOpenChange={setMenu} anchorRef={point} align="start" panelClassName="w-44" options={[
+            { value: 'open', label: 'Open', icon: NotebookIcons.ArrowUpRight, onSelect: onOpen },
+            { value: 'rename', label: 'Rename', icon: NotebookIcons.Edit3, onSelect: onRename },
+            { type: 'separator' },
+            { value: 'delete', label: 'Delete', icon: NotebookIcons.Trash2, danger: true, onSelect: () => setConfirm(true) },
+        ]} />
         <ConfirmationModal open={confirm} isDestructive title={`Delete ${kindOf(item) === 'Folder' ? 'folder' : 'page'}?`}
             message={item.itemType === 'book' ? `"${item.title}" and everything inside it will be deleted.` : `"${item.title}" will be deleted.`}
             confirmText="Delete" cancelText="Cancel" onConfirm={() => { deleteItem(item.id); setConfirm(false); }} onCancel={() => setConfirm(false)} />
@@ -179,7 +172,6 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
 }) {
     const [addOpen, setAddOpen] = useState(false);
     const addRef = useRef<HTMLButtonElement>(null);
-    const addItem = 'w-full text-left px-md py-1.5 rounded-lg text-sm font-medium flex items-center gap-sm cursor-pointer whitespace-nowrap text-[var(--text-primary)] hover:bg-[var(--state-hover)]';
     const [query, setQuery] = useState('');
     const { view, details, sort, kinds, sizes, setView, toggleDetails, setSort, toggleFilter, clearFilters } =
         useFolderPreferences(`notebook:${folder.id}`);
@@ -233,11 +225,11 @@ export function FolderGrid({ header, description, folder, items, onOpen, onRenam
                 <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label="Add" aria-expanded={addOpen} disabled={uploading > 0} onClick={() => setAddOpen(!addOpen)}>
                     {uploading > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>
-                <ActionDropdown isOpen={addOpen} onClose={() => setAddOpen(false)} triggerRef={addRef} floating align="right" className="w-44 p-1.5">
-                    <Button variant="bare" type="button" className={addItem} onClick={() => { setAddOpen(false); onNewPage(); }}><NotebookIcons.FilePlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New page</Button>
-                    <Button variant="bare" type="button" className={addItem} onClick={() => { setAddOpen(false); onNewFolder(); }}><NotebookIcons.FolderPlus className="h-3.5 w-3.5 text-[var(--text-muted)]" />New folder</Button>
-                    <Button variant="bare" type="button" className={addItem} onClick={() => { setAddOpen(false); onUpload(); }}><NotebookIcons.Upload className="h-3.5 w-3.5 text-[var(--text-muted)]" />Upload</Button>
-                </ActionDropdown>
+                <Dropdown open={addOpen} onOpenChange={setAddOpen} anchorRef={addRef} align="end" panelClassName="w-44" options={[
+                    { value: 'page', label: 'New page', icon: NotebookIcons.FilePlus, onSelect: onNewPage },
+                    { value: 'folder', label: 'New folder', icon: NotebookIcons.FolderPlus, onSelect: onNewFolder },
+                    { value: 'upload', label: 'Upload', icon: NotebookIcons.Upload, onSelect: onUpload },
+                ]} />
             </div>
         </div>
         </div>

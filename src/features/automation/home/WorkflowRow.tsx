@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
-import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { ago, errorsOf } from './homeText';
@@ -92,11 +92,11 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
             <Button ref={trigger} size="icon" variant="ghost" aria-label={`More for ${flow.name}`} aria-expanded={menu} disabled={locked} onClick={() => setMenu(!menu)}>
                 <MoreHorizontal className="h-4 w-4" />
             </Button>
-            <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} floating triggerRef={trigger} className="w-48">
-                <ActionDropdownItem icon={<Pencil size={14} />} onClick={() => { setMenu(false); onOpen(flow); }}>Open</ActionDropdownItem>
-                <ActionDropdownItem icon={<FolderInput size={14} />} onClick={() => { setMenu(false); onMove([flow]); }}>Move to folder</ActionDropdownItem>
-                <ActionDropdownItem danger icon={<Trash2 size={14} />} onClick={() => { setMenu(false); onRemove(flow); }}>Remove</ActionDropdownItem>
-            </ActionDropdown>
+            <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-48">
+                <DropdownItem icon={<Pencil size={14} />} onClick={() => { setMenu(false); onOpen(flow); }}>Open</DropdownItem>
+                <DropdownItem icon={<FolderInput size={14} />} onClick={() => { setMenu(false); onMove([flow]); }}>Move to folder</DropdownItem>
+                <DropdownItem danger icon={<Trash2 size={14} />} onClick={() => { setMenu(false); onRemove(flow); }}>Remove</DropdownItem>
+            </Dropdown>
         </div>
     </div>;
 }

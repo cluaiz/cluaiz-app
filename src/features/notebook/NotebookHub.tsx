@@ -3,7 +3,7 @@ import * as NotebookIcons from './icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { ActionDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import {
     useNotebookStore,
@@ -291,33 +291,11 @@ export const NotebookHub: React.FC = () => {
                                 <span className="hidden lg:inline">{sortLabels[sortOption]}</span>
                             </Button>
 
-                            <ActionDropdown
-                                isOpen={isSortDropdownOpen}
-                                onClose={() => setIsSortDropdownOpen(false)}
-                                triggerRef={sortTriggerRef}
-                                align="right"
-                                floating={true}
-                                className="w-52 p-1.5"
-                            >
-                                {(Object.keys(sortLabels) as NotebookSortOption[]).map((opt) => (
-                                    <Button variant="bare"
-                                        key={opt}
-                                        onClick={() => {
-                                            setSortOption(opt);
-                                            setIsSortDropdownOpen(false);
-                                        }}
-                                        className={cn(
-                                            'w-full text-left px-md py-sm rounded-lg text-sm font-medium flex items-center justify-between transition-colors cursor-pointer',
-                                            sortOption === opt
-                                                ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] font-semibold'
-                                                : 'text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                        )}
-                                    >
-                                        <span className="flex items-center gap-sm whitespace-nowrap">{React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' })}{sortLabels[opt]}</span>
-                                        {sortOption === opt && <NotebookIcons.Check size="sm" />}
-                                    </Button>
-                                ))}
-                            </ActionDropdown>
+                            <Dropdown open={isSortDropdownOpen} onOpenChange={setIsSortDropdownOpen} anchorRef={sortTriggerRef} align="end" panelClassName="w-52"
+                                select="single" value={sortOption} onChange={next => setSortOption(next as NotebookSortOption)}
+                                options={(Object.keys(sortLabels) as NotebookSortOption[]).map(opt => ({
+                                    value: opt, label: sortLabels[opt], icon: React.createElement(sortIcons[opt], { className: 'h-3.5 w-3.5' }),
+                                }))} />
                         </div>
                     )}
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PROJECT_MODES, type ProjectMode } from '../projectModes';
-import { ActionDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Button } from '@cluaiz/ui/button';
 
@@ -29,11 +29,11 @@ export function ProjectModeBadges({ modes, leading, badgeClass }: {
                 aria-label="Show more project modes" aria-expanded={expanded}
                 onMouseEnter={() => { cancelClose(); setExpanded(true); }} onMouseLeave={closeSoon}
                 onClick={(event) => { event.stopPropagation(); cancelClose(); setExpanded(event.detail > 0 || !expanded); }}>+{remaining.length}</Button>
-            <ActionDropdown triggerRef={trigger} isOpen={expanded} onClose={() => setExpanded(false)} floating align="right" className="p-xs">
+            <Dropdown open={expanded} onOpenChange={setExpanded} anchorRef={trigger} align="end">
                 <ul aria-label="More project modes" onMouseEnter={cancelClose} onMouseLeave={closeSoon} className="space-y-xs px-sm py-xs text-sm">
                     {remaining.map((label) => <li key={label}>{label}</li>)}
                 </ul>
-            </ActionDropdown>
+            </Dropdown>
         </>}
     </div>;
 }

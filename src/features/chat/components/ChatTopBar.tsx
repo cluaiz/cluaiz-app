@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
-import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useProfileAccess } from '../../profile/ProfileAccessState';
@@ -66,24 +66,24 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
             <Button ref={trigger} variant="ghost" size="icon" aria-label="Chat menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
                 <MoreHorizontal size={18} />
             </Button>
-            <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} floating triggerRef={trigger} className="w-56">
-                <ActionDropdownItem icon={<Search size={14} />} onClick={act(() => setSearching(true))}>Search</ActionDropdownItem>
-                <ActionDropdownItem icon={<CheckSquare size={14} />} onClick={act(onSelectMessages)}>Select messages</ActionDropdownItem>
-                <div className="my-xs h-px bg-[var(--border-color)]/60" />
-                <ActionDropdownItem icon={<FileText size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'md'), chatToMarkdown(session), 'text/markdown;charset=utf-8'))}>Export as Markdown</ActionDropdownItem>
-                <ActionDropdownItem icon={<FileCode size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8'))}>Export as JSON</ActionDropdownItem>
-                <div className="my-xs h-px bg-[var(--border-color)]/60" />
-                {!readOnly && !projectChat && <ActionDropdownItem icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
+            <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56">
+                <DropdownItem icon={<Search size={14} />} onClick={act(() => setSearching(true))}>Search</DropdownItem>
+                <DropdownItem icon={<CheckSquare size={14} />} onClick={act(onSelectMessages)}>Select messages</DropdownItem>
+                <div role="separator" className="ui-dd-separator" />
+                <DropdownItem icon={<FileText size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'md'), chatToMarkdown(session), 'text/markdown;charset=utf-8'))}>Export as Markdown</DropdownItem>
+                <DropdownItem icon={<FileCode size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8'))}>Export as JSON</DropdownItem>
+                <div role="separator" className="ui-dd-separator" />
+                {!readOnly && !projectChat && <DropdownItem icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
                     onClick={act(() => updateSession(chatId, chat => ({ ...chat, archived: !chat.archived, archivedAt: chat.archived ? undefined : Date.now() })))}>
                     {session.archived ? 'Unarchive' : 'Archive'}
-                </ActionDropdownItem>}
-                {canManageStorage && !readOnly && !session.isIncognito && <ActionDropdownItem icon={<Icons.HardDrive size={14} />}
-                    onClick={act(() => setStorageChatId(chatId))}>Keep this chat on this computer only</ActionDropdownItem>}
-                {!readOnly && !projectChat && <ActionDropdownItem danger icon={<Trash2 size={14} />} onClick={act(async () => {
+                </DropdownItem>}
+                {canManageStorage && !readOnly && !session.isIncognito && <DropdownItem icon={<Icons.HardDrive size={14} />}
+                    onClick={act(() => setStorageChatId(chatId))}>Keep this chat on this computer only</DropdownItem>}
+                {!readOnly && !projectChat && <DropdownItem danger icon={<Trash2 size={14} />} onClick={act(async () => {
                     if (!window.confirm(`Delete "${session.title || 'this chat'}"? This cannot be undone.`)) return;
                     if (await deleteSession(chatId)) await switchSession(null);
-                })}>Delete chat</ActionDropdownItem>}
-            </ActionDropdown>
+                })}>Delete chat</DropdownItem>}
+            </Dropdown>
             </>}
             {projectPane && <Button variant="ghost" size="icon" title={projectPane.open ? 'Hide project files' : 'Show project files'} aria-label="Toggle project files" aria-expanded={projectPane.open} onClick={projectPane.toggle}>
                 <SidebarToggleIcon side={projectPane.side ?? 'right'} open={projectPane.open} size={18} />

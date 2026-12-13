@@ -9,7 +9,7 @@ import {
     NotebookItemType,
     useNotebookStore
 } from '../../../store/notebook/useNotebookStore';
-import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
+import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { ConfirmationModal } from '@cluaiz/ui/overlay';
 import { ProjectIconPicker } from '../../projects/ProjectIcons';
 import { WorkspacePicker } from './WorkspaceParts';
@@ -306,15 +306,8 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             <MoreVertical className="w-3.5 h-3.5" />
                         </Button>
 
-                        <ActionDropdown
-                            isOpen={isMenuOpen}
-                            onClose={() => setIsMenuOpen(false)}
-                            triggerRef={menuAt ? pointRef : menuTriggerRef}
-                            align={menuAt ? 'left' : 'right'}
-                            floating={true}
-                            className="w-56 p-1.5 [&_span]:whitespace-nowrap"
-                        >
-                            <ActionDropdownItem icon={<ArrowUpRight size={14} />}
+                        <Dropdown open={isMenuOpen} onOpenChange={setIsMenuOpen} anchorRef={menuAt ? pointRef : menuTriggerRef} align={menuAt ? 'start' : 'end'} panelClassName="w-56 [&_span]:whitespace-nowrap">
+                            <DropdownItem icon={<ArrowUpRight size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
@@ -322,18 +315,18 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 }}
                             >
                                 Open
-                            </ActionDropdownItem>
+                            </DropdownItem>
 
                             {item?.path && (item.modes?.includes('code') ? (
-                                <ActionDropdownItem icon={<NotebookIcons.Code size={14} />} onClick={() => {
+                                <DropdownItem icon={<NotebookIcons.Code size={14} />} onClick={() => {
                                     setIsMenuOpen(false);
                                     void openProjectIde(item.id, { reuseProjectChat: true }).catch((error) => toast.error(errorText(error)));
-                                }}>Open with IDE</ActionDropdownItem>
+                                }}>Open with IDE</DropdownItem>
                             ) : (
-                                <ActionDropdownItem icon={<NotebookIcons.MessageSquare size={14} />}
-                                    onClick={() => { setIsMenuOpen(false); onOpenChats?.(item); }}>Open chat</ActionDropdownItem>
+                                <DropdownItem icon={<NotebookIcons.MessageSquare size={14} />}
+                                    onClick={() => { setIsMenuOpen(false); onOpenChats?.(item); }}>Open chat</DropdownItem>
                             ))}
-                            <ActionDropdownItem icon={<Edit3 size={14} />}
+                            <DropdownItem icon={<Edit3 size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
@@ -341,9 +334,9 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 }}
                             >
                                 Edit
-                            </ActionDropdownItem>
+                            </DropdownItem>
 
-                            <ActionDropdownItem icon={<Star size={14} />}
+                            <DropdownItem icon={<Star size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
@@ -351,15 +344,15 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 }}
                             >
                                 {item?.favorite ? 'Remove from favorites' : 'Add to favorites'}
-                            </ActionDropdownItem>
+                            </DropdownItem>
 
 
                             <div className="h-[1px] bg-[var(--border-color)] my-xs" />
 
-                            <ActionDropdownItem danger icon={<Trash2 size={14} />} onClick={handleDelete}>
+                            <DropdownItem danger icon={<Trash2 size={14} />} onClick={handleDelete}>
                                 Remove from Work
-                            </ActionDropdownItem>
-                        </ActionDropdown>
+                            </DropdownItem>
+                        </Dropdown>
                     </div>
                     </>
                 )}

@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Lucide } from '../../../../packages/sdk/src/icons';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
-import { ActionDropdown } from '@cluaiz/ui/select';
-import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { Dropdown } from '@cluaiz/ui/select';
 import { useViewport } from '../../../core/viewport';
 import { type DiskEntry, listFolder } from './diskApi';
 import { DiskFilePreview } from './DiskFilePreview';
@@ -162,30 +161,19 @@ export function DiskViewMenu({ view, details, onView, onDetails }: {
     const [open, setOpen] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
     const ViewIcon = views.find((option) => option.id === view)?.icon ?? NotebookIcons.LayoutGrid;
-    const row = 'flex w-full cursor-pointer items-center gap-sm rounded-lg px-md py-sm text-sm hover:bg-[var(--state-hover)]';
     const iconSize = '!size-[1em] shrink-0 [&>span]:!size-full [&_svg]:!size-full';
     return <>
         <Button ref={trigger} variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
             <ViewIcon className={iconSize} /> View
         </Button>
-        <ActionDropdown triggerRef={trigger} isOpen={open} onClose={() => setOpen(false)} align="right" floating className="w-52 p-1.5">
-            <div role="group" aria-label="Layout">
-                {views.map(({ id, label, icon: Icon }) => (
-                    <Button variant="bare" key={id} type="button" aria-pressed={view === id} className={row}
-                        onClick={() => { onView(id); setOpen(false); }}>
-                        <Icon className={iconSize} /> {label}
-                        {view === id && <NotebookIcons.Check className={`ml-auto ${iconSize}`} />}
-                    </Button>
-                ))}
-            </div>
-            {onDetails && <>
-                <div className="my-xs h-px bg-[var(--border-color)]" />
-                <div className={`${row} justify-between`} onClick={onDetails}>
-                    <span className="whitespace-nowrap">Details preview</span>
-                    <ToggleSwitch active={details} onToggle={onDetails} size="sm" aria-label="Details preview" />
-                </div>
-            </>}
-        </ActionDropdown>
+        <Dropdown open={open} onOpenChange={setOpen} anchorRef={trigger} align="end" panelClassName="w-52"
+            select="single" value={view} onChange={next => onView(next as DiskView)}
+            options={[
+                { type: 'section', label: 'Layout' },
+                ...views.map(({ id, label, icon }) => ({ value: id, label, icon })),
+                ...(onDetails ? [{ type: 'separator' } as const,
+                    { value: 'details', label: 'Details preview', selected: details, keepOpen: true, onSelect: onDetails }] : []),
+            ]} />
     </>;
 }
 

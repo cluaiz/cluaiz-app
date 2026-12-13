@@ -4,8 +4,7 @@ import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
-import { ActionDropdown } from '@cluaiz/ui/select';
-import { Dropdown } from '@cluaiz/ui/select';
+import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { ProjectIcon, ProjectIconPicker } from '../../projects/ProjectIcons';
 import { MAX_WORKSPACES, WORKSPACE_NAME_MAX, useWorkspaceStore, type Workspace } from '../../../store/notebook/useWorkspaceStore';
 import { updateWorkProject, removeWorkProject } from '../../../store/notebook/workProjects';
@@ -48,9 +47,9 @@ function useProjectsIn(id: string | undefined) {
 export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; chosen: boolean; onPick: () => void; onDone: () => void }) {
     const [actions, setActions] = useState(false);
     const { edit, remove } = useWorkspaceUi();
-    const row = 'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors';
+    // The Dropdown row look (ui-dd-item); the row holds two buttons, so it cannot be a DropdownItem itself.
     if (actions) {
-        return <div className={`${row} bg-[var(--bg-tertiary)]`}>
+        return <div className="ui-dd-item" data-active="">
             <ProjectIcon name={ws.icon} className="h-3.5 w-3.5 shrink-0" size={14} />
             <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{ws.name}</span>
             <Button variant="bare" type="button" onClick={() => { onDone(); edit(ws); }} className="rounded-md px-sm py-xs text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] cursor-pointer">Edit</Button>
@@ -58,11 +57,11 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
             <Button variant="bare" type="button" aria-label="Back" onClick={() => setActions(false)} className="rounded-md p-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"><NotebookIcons.X className="h-3.5 w-3.5" /></Button>
         </div>;
     }
-    return <div className={`group/ws ${row} ${chosen ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]' : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'}`}>
-        <Button variant="bare" type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer">
+    return <div className="group/ws ui-dd-item" data-selected={chosen ? '' : undefined}>
+        <Button variant="bare" type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-sm text-left cursor-pointer">
             <ProjectIcon name={ws.icon} className="h-3.5 w-3.5 shrink-0" size={14} />
             <span className="min-w-0 flex-1 truncate">{ws.name}</span>
-            {chosen && <NotebookIcons.Check className="h-3.5 w-3.5 shrink-0" />}
+            {chosen && <NotebookIcons.Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-color)]" />}
         </Button>
         <Button variant="bare" type="button" aria-label={`More for ${ws.name}`} onClick={() => setActions(true)}
             className="rounded-md p-xs text-[var(--text-muted)] opacity-0 transition-opacity hover:text-[var(--text-primary)] group-hover/ws:opacity-100 focus:opacity-100 cursor-pointer">
@@ -78,21 +77,15 @@ function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNon
 }) {
     const { edit } = useWorkspaceUi();
     const total = useWorkspaceStore((s) => s.workspaces.length);
-    const plain = 'flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium transition-colors cursor-pointer';
-    return <ActionDropdown isOpen={open} onClose={onClose} triggerRef={triggerRef as React.RefObject<HTMLButtonElement>} floating align="left" className="w-60 max-h-80 overflow-y-auto p-1.5">
-        {withNone && <Button variant="bare" type="button" onClick={() => { onClose(); onPick(undefined); }}
-            className={`${plain} ${value ? 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]' : 'bg-[var(--accent-color)]/10 text-[var(--accent-color)]'}`}>
-            <NotebookIcons.LayoutGrid className="h-3.5 w-3.5" /><span className="flex-1">No collection</span>{!value && <NotebookIcons.Check className="h-3.5 w-3.5" />}
-        </Button>}
+    return <Dropdown open={open} onOpenChange={open => { if (!open) onClose(); }} anchorRef={triggerRef as React.RefObject<HTMLButtonElement>} align="start" panelClassName="w-60">
+        {withNone && <DropdownItem icon={NotebookIcons.LayoutGrid} selected={!value} role="menuitemradio" onClick={() => { onClose(); onPick(undefined); }}>No collection</DropdownItem>}
         {list.map((ws) => <WorkspaceRow key={ws.id} ws={ws} chosen={ws.id === value} onPick={() => { onClose(); onPick(ws.id); }} onDone={onClose} />)}
         {onCreated && total < MAX_WORKSPACES && <>
-            <div className="my-xs h-px bg-[var(--border-color)]/60" />
-            <Button variant="bare" type="button" onClick={() => { onClose(); edit('new', onCreated); }} className={`${plain} text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]`}>
-                <NotebookIcons.Plus className="h-3.5 w-3.5" />New collection
-            </Button>
+            <div role="separator" className="ui-dd-separator" />
+            <DropdownItem icon={NotebookIcons.Plus} onClick={() => { onClose(); edit('new', onCreated); }}>New collection</DropdownItem>
         </>}
         {children}
-    </ActionDropdown>;
+    </Dropdown>;
 }
 
 /** The workspace dialogs (make, edit, delete), drawn once by the Work page */
