@@ -45,7 +45,7 @@ component onto tokens does not change how it looks.
 | Radius | `--radius-none`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`, `--radius-full` | 0, 4px, 8px, 12px, 16px, 9999px | theme radius base: sm = max(2px, base x 0.5), md = base, lg = base x 1.5, xl = base x 2 | see Radius rules |
 | Border width | `--border-w-hair`, `--border-w-1`, `--border-w-2` | 0.5px, 1px, 2px | none | hair: dense tables; 1: default border; 2: selected or strong edge |
 | Shadow | `--shadow-none`, `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-inset` | Tailwind shadow-sm, -md, -lg, -inner | none | sm: small raised items; md: cards; lg: floating cards; inset: pressed wells |
-| Shadow overlay | `--shadow-overlay` | `--popup-shadow` (strong on dark themes, soft on light) | theme | menus, popups, dropdowns, dialogs |
+| Shadow overlay | `--shadow-overlay` | `--popup-shadow` (strong on dark themes, soft on light) | theme | menus, popups, dropdowns (dialogs use `--shadow-lg`) |
 | Icon size | `--icon-xs`, `--icon-sm`, `--icon-md`, `--icon-lg` | 12px, 14px, 16px, 20px | fixed | xs: inside badges; sm: in sm controls and lists; md: default; lg: headers |
 | Layers | `--z-base`, `--z-dropdown`, `--z-overlay`, `--z-modal`, `--z-toast`, `--z-tooltip` | 0, 50, 100, 200, 9999, 99999 | fixed | stacking order; never write a raw z-index |
 | Motion | `--motion-fast`, `--motion-normal`, `--motion-slow` | 150ms, 200ms, 300ms | reduce motion (0ms) | fast: hover and press; normal: open and close; slow: large panels |
@@ -70,8 +70,8 @@ In Tailwind write `rounded-[var(--radius-md)]`; `npm run check:sdk` rule 8 flags
 |---|---|
 | `--radius-md` | Button, IconButton, Input, TextArea, Select trigger, tab and segment items |
 | `--radius-sm` | Badge, Tag, Tooltip, Chip, ContextChip, inline code |
-| `--radius-lg` | Card, panels, Sidebar rows, SelectableCard, Accordion, CodeBlock |
-| `--radius-xl` | Dialog, Drawer, ConfirmationModal, menus and dropdowns, popovers, toasts |
+| `--radius-lg` | Dialog, Card, panels, Sidebar rows, SelectableCard, Accordion, CodeBlock |
+| `--radius-xl` | Drawer, menus and dropdowns, popovers, toasts |
 | `--radius-full` | Toggle track and thumb, pill counters, avatars, dots |
 
 Nested radius rule: outer radius = inner radius + padding, never the same radius inside and out. A container sets

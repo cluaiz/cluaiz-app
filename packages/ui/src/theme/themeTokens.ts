@@ -55,8 +55,8 @@ export const themeTokens = {
     modal: {
         root: 'ui-modal',
         overlay: 'ui-modal-overlay',
-        header: 'ui-modal-header',
-        footer: 'ui-modal-footer',
+        header: 'ui-dialog-header',
+        footer: 'ui-dialog-footer',
     },
     dropdown: {
         root: 'ui-dropdown',

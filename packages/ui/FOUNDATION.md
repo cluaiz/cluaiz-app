@@ -85,7 +85,9 @@ Control heights: `--control-h-xs` 28px (toolbars, icon buttons), `--control-h-sm
 `--control-h-md` 40px (default inputs and buttons), `--control-h-lg` 44px (the main action, touch). Controls on one
 line take the same step. Icons: `--icon-xs` 12px, `--icon-sm` 14px, `--icon-md` 16px, `--icon-lg` 20px, each with
 one text size. An icon button's click area is at least 24px (WCAG 2.2, 2.5.8 Target Size, level AA); the App uses
-28px. Text stops at `--reading-w` 70ch (new; replaces max-w-2xl, -3xl and -4xl in the chat code). Sidebar
+28px. Dialog widths (one per `size` of `Dialog`): `--dialog-w-sm` 24rem (confirms, one-field edits), `--dialog-w-md`
+32rem (short forms), `--dialog-w-lg` 42rem (panels with lists or tabs), `--dialog-w-xl` 56rem (inspectors), `--dialog-w-full`
+(window minus `--space-xl` on each side); height stops at `--dialog-max-h` and the body scrolls. Text stops at `--reading-w` 70ch (new; replaces max-w-2xl, -3xl and -4xl in the chat code). Sidebar
 `--sidebar-w` 352px, closed `--sidebar-w-collapsed` 52px.
 
 ## 5. Border
@@ -114,7 +116,10 @@ the fill alone and reads the same on every control.
 
 ## 7. Shadow
 
-`--shadow-overlay` for anything that floats above the page (menus, dropdowns, dialogs, drawers, toasts).
+`--shadow-overlay` for anything that floats above the page (menus, dropdowns, drawers, toasts). Dialogs take
+`--shadow-lg`: a centred window over a scrim needs less lift, and the overlay shadow looked too heavy there (owner,
+2026-12-13). The Dialog look is fixed: `--radius-lg`, `--bg-secondary`, a 1px `--border-color` border, `--shadow-lg`,
+`--space-lg` padding in the header, body and footer.
 `--shadow-sm`, `--shadow-md`, `--shadow-lg` only for a small lift. Things on the page have no shadow. Every
 shadow on a light theme is a soft dark shade mixed from `--text-primary`. On a dark theme it is a black shadow plus
 a lighter face: an inset fill of 5% (sm), 7% (md), 9% (lg) or 11% (overlay) `--text-primary`, the elevation
@@ -142,8 +147,9 @@ while the page scrolls), `--z-dropdown` 50, `--z-overlay` 100, `--z-modal` 200, 
 99999. The App picks its own numbers today (`z-10` 63 uses, `z-50` 53, `z-[9999]` 5, `z-[300]` 3), so a menu can
 open under a bar. Code writes `z-sticky`, `z-dropdown`, `z-modal` and so on. On 2026-12-12 the uses whose number
 already equals a name moved to it (`z-0`, `z-10`, `z-50`, `z-[100]`, `z-[200]`, `z-[9999]`; 137 changes, same
-values). Blur only over moving content: `layer-bar` (`--blur-bar` 8px, a sticky bar) and `layer-scrim` (`--scrim`
-black 55% with `--blur-backdrop` 4px, behind a dialog); `.ui-modal-overlay` uses the same two variables.
+values). Blur only over moving content: `layer-bar` (`--blur-bar` 8px, a sticky bar) and `layer-scrim` (`--scrim`,
+`--bg-primary` at 60%, with `--blur-backdrop` 4px, behind a dialog); `.ui-modal-overlay` uses the same two variables.
+Until 2026-12-13 `--scrim` was black 55%, which turned the light themes grey and hid the page.
 
 ## 10. Motion
 

@@ -32,7 +32,7 @@ that folder only.
 | `/form` | `Field`, `SchemaForm` |
 | `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider` |
 | `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
-| `/overlay` | `Dialog`, `ConfirmationModal`, `Drawer`, `PickerPopover` |
+| `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `Sidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
 | `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
@@ -42,6 +42,19 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
 
 ## Decisions
 
+- **One Dialog.** Every modal window in the App, the SDK and the showcase is `Dialog` with props: `size`
+  (`sm` / `md` / `lg` / `xl` / `full`, widths `--dialog-w-*` in `tokens.css`), `tone` (`danger` for a
+  destructive confirm: `role="alertdialog"`, a warning icon, focus on the safe button), `title`, `description`,
+  `icon`, `headerExtra`, the body, footer `actions` (the SDK Button at its default size) and `footer`. It handles
+  Escape, a backdrop click, the Tab trap, focus return, the close stack and the open motion (`--motion-normal`,
+  scale 0.98 to 1 and fade, none with Reduce motion). The look is FOUNDATION.md section 7: `--radius-lg`,
+  `--bg-secondary`, a 1px `--border-color` border and `--shadow-lg` over the light `--scrim`. The alternative,
+  a component per job (`ConfirmationModal`, the `DialogContent` / `DialogHeader` / `DialogFooter` parts and the
+  hand-built `fixed inset-0` modals), gave each dialog its own width, radius, padding and a shadow up to
+  `--shadow-overlay` over a 55% black backdrop; they were deleted on 2026-12-13. Escape is skipped while a menu
+  inside the Dialog is open (its trigger has `aria-haspopup` and `aria-expanded="true"`), so the menu closes first.
+  Dialogs stay on `--z-dropdown`, so a menu portalled from inside one (also `--z-dropdown`, later in the DOM)
+  still draws over it.
 - **Exports point at source.** In this workspace each subpath export is the `.ts` source, so the
   App, the showcase and TypeScript use it without a build step (the workspace link
   `node_modules/@cluaiz/ui` points at this folder). The alternative, a Vite and tsconfig alias per

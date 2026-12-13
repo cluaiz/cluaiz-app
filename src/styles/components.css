@@ -381,42 +381,7 @@
 /* ==========================================================================
    5. MODAL & DIALOG SUITE
    ========================================================================== */
-.ui-modal {
-  border-radius: var(--radius-xl);
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  border-style: var(--border-style, solid);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-
-/* The dialog backdrop (FOUNDATION.md section 9, layer-scrim). It stays on --z-dropdown (50), the layer it had
-   before the z names; moving dialogs to --z-modal is open in the Pending table. */
-.ui-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: var(--scrim);
-  backdrop-filter: blur(var(--blur-backdrop));
-  z-index: var(--z-dropdown);
-}
-
-.ui-modal-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0;
-  margin-bottom: 1rem;
-}
-
-.ui-modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 1rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--border-color) 60%, transparent);
-}
+/* .ui-modal and .ui-modal-overlay are the Dialog rules in packages/ui/src/theme/tokens.css. */
 
 /* ==========================================================================
    6. DROPDOWN & PORTAL SUITE

@@ -11,7 +11,7 @@
   --radius-sm: 4px;       /* badges, tags, chips, tooltips */
   --radius-md: 10px;      /* controls: buttons, inputs, select triggers, tabs, Customize tiles: one control radius */
   --radius-lg: 14px;      /* cards, panels, menus, dialogs: --radius-md + --space-1, so a control inset by --space-1 nests evenly */
-  --radius-xl: 16px;      /* dialogs, drawers, menus, popovers, toasts */
+  --radius-xl: 16px;      /* not for new work */
   --radius-full: 9999px;  /* toggles, pills, avatars, dots */
 }
 
@@ -119,6 +119,18 @@
   --motion-normal: 200ms;
   --motion-slow: 300ms;
   --ease-standard: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Dialog widths (packages/ui/src/overlay/Dialog.tsx, prop size). Every modal takes one of these five, so
+     dialogs of one kind are the same width everywhere. sm: confirms and one-field edits (the old max-w-sm),
+     md: short forms (the old default max-w-lg), lg: panels with lists or tabs (the old max-w-2xl), xl: inspectors
+     and side-by-side views, full: the window minus --space-xl on each side. Height stops at --dialog-max-h and
+     the body scrolls. */
+  --dialog-w-sm: 24rem;
+  --dialog-w-md: 32rem;
+  --dialog-w-lg: 42rem;
+  --dialog-w-xl: 56rem;
+  --dialog-w-full: calc(100vw - 2 * var(--space-xl));
+  --dialog-max-h: calc(100dvh - 2 * var(--space-xl));
 
   /* Focus ring. Source: .ui-btn:focus-visible and .ui-input:focus-visible (1px accent colour). */
   --focus-ring-w: 1px;
@@ -353,6 +365,102 @@
     text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); user-select: none;
   }
   .ui-dd-separator { flex-shrink: 0; height: var(--border-w-1); margin: var(--space-xs) 0; background-color: var(--border-color); }
+}
+
+/* Dialog (packages/ui/src/overlay/Dialog.tsx), the one modal window. FOUNDATION.md: radius-lg, bg-secondary,
+   a 1px border, shadow-lg (the overlay shadow was too heavy for a centred window), space-lg padding in the
+   header, body and footer. Width is one of the --dialog-w-* tokens; the body scrolls inside --dialog-max-h.
+   It stays on --z-dropdown so menus portalled from inside it (also --z-dropdown, later in the DOM) draw over it. Kept in
+   @layer components so a utility class on the panel or the body (h-[32rem], p-0) wins. */
+@layer components {
+  .ui-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--scrim);
+    backdrop-filter: blur(var(--blur-backdrop));
+    z-index: var(--z-dropdown);
+  }
+
+  .ui-modal {
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: var(--border-w-1) var(--border-style, solid) var(--border-color);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-primary);
+    overflow: hidden;
+  }
+
+  .ui-dialog-layer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dropdown);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl);
+  }
+
+  .ui-dialog {
+    position: relative;
+    z-index: var(--z-dropdown);
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    max-height: var(--dialog-max-h);
+    outline: none;
+  }
+  .ui-dialog-sm { width: var(--dialog-w-sm); }
+  .ui-dialog-md { width: var(--dialog-w-md); }
+  .ui-dialog-lg { width: var(--dialog-w-lg); }
+  .ui-dialog-xl { width: var(--dialog-w-xl); }
+  .ui-dialog-full { width: var(--dialog-w-full); height: var(--dialog-max-h); }
+
+  .ui-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    flex-shrink: 0;
+  }
+  .ui-dialog-heading { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: var(--space-xs); }
+  .ui-dialog-title { font-size: var(--text-xl); font-weight: 600; line-height: 1.3; color: var(--text-primary); }
+  .ui-dialog-description { font-size: var(--text-base); color: var(--text-secondary); }
+  .ui-dialog-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--control-h);
+    height: var(--control-h);
+    border-radius: var(--radius-md);
+    color: var(--accent-color);
+    background-color: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  }
+  .ui-dialog-icon svg { width: var(--icon-lg); height: var(--icon-lg); }
+  .ui-dialog-icon-danger {
+    color: var(--status-error);
+    background-color: color-mix(in srgb, var(--status-error) 14%, transparent);
+  }
+
+  .ui-dialog-body {
+    padding: 0 var(--space-lg);
+    font-size: var(--text-base);
+    color: var(--text-primary);
+    min-height: 0;
+  }
+  .ui-dialog-body-top { padding-top: var(--space-lg); }
+  .ui-dialog-body-bottom { padding-bottom: var(--space-lg); }
+  .ui-dialog-body-scroll { flex: 1 1 auto; overflow-y: auto; }
+
+  .ui-dialog-footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+  }
+  .ui-dialog-footer-extra { margin-right: auto; display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 }
 
 /* Drawer (packages/ui/src/overlay/Drawer.tsx). The overlay is the shared .ui-modal-overlay; the panel
@@ -1686,7 +1794,8 @@
   /* Layers. --z-base, --z-dropdown, --z-overlay, --z-modal, --z-toast and --z-tooltip are in tokens.css;
      --z-sticky is new, for headers that stay on top while the page scrolls under them. */
   --z-sticky: 10;
-  --scrim: rgb(0 0 0 / 0.55);
+  /* A light scrim from the page colour, so the page stays readable behind a dialog on every theme. */
+  --scrim: color-mix(in srgb, var(--bg-primary) 60%, transparent);
   --blur-bar: 8px;
   --blur-backdrop: 4px;
 }

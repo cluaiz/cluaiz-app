@@ -1,7 +1,7 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { useDialogStack } from './Dialog';
+import { useDialogStack, useModalFocus } from './Dialog';
 import { IconButton } from '../button/IconButton';
 import { useReducedMotion } from '../motion/useReducedMotion';
 
@@ -28,8 +28,6 @@ export interface DrawerProps {
     children?: React.ReactNode;
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 const sideClasses: Record<NonNullable<DrawerProps['side']>, string> = {
     left: 'ui-drawer-left',
     right: 'ui-drawer-right',
@@ -41,50 +39,8 @@ export function Drawer({ open, onClose, side = 'right', title, 'aria-label': ari
     const reduceMotion = useReducedMotion();
     const panelRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
-    const onCloseRef = useRef(onClose);
-    useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
-
-    // Focus in on open, back to the opener on close.
-    useEffect(() => {
-        if (!open) return;
-        const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        const panel = panelRef.current;
-        const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
-        (first ?? panel)?.focus();
-        return () => { opener?.focus?.(); };
-    }, [open]);
-
-    // Escape closes only the newest overlay; Tab wraps inside the panel.
-    useEffect(() => {
-        if (!open) return;
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (!isTop()) return;
-            if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                onCloseRef.current();
-                return;
-            }
-            if (e.key !== 'Tab' || !panelRef.current) return;
-            const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
-            if (items.length === 0) {
-                e.preventDefault();
-                panelRef.current.focus();
-                return;
-            }
-            const firstItem = items[0];
-            const lastItem = items[items.length - 1];
-            if (e.shiftKey && (document.activeElement === firstItem || document.activeElement === panelRef.current)) {
-                e.preventDefault();
-                lastItem.focus();
-            } else if (!e.shiftKey && document.activeElement === lastItem) {
-                e.preventDefault();
-                firstItem.focus();
-            }
-        };
-        document.addEventListener('keydown', onKeyDown, true);
-        return () => document.removeEventListener('keydown', onKeyDown, true);
-    }, [open, isTop]);
+    // Focus in on open, back to the opener on close; Escape closes only the newest overlay; Tab wraps inside.
+    useModalFocus(open, panelRef, isTop, onClose);
 
     if (!open) return null;
     // Same portal and click stop as Dialog: a parent stacking context cannot draw over it, and clicks do not
