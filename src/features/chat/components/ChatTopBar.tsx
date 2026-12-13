@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, MoreHorizontal, Search, Trash2 } from '@cluaiz/ui/icon';
+import { useEffect, useState } from 'react';
+import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, Search, Trash2 } from '@cluaiz/ui/icon';
 import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
-import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
+import { ChatWindowHeader, type ChatWindowMenuItem } from '@cluaiz/ui/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useProfileAccess } from '../../profile/ProfileAccessState';
@@ -30,10 +30,8 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
     const updateSession = useChatStore(s => s.updateSession), deleteSession = useChatStore(s => s.deleteSession), switchSession = useChatStore(s => s.switchSession);
     const [menu, setMenu] = useState(false), [searching, setSearching] = useState(false);
     const [storageChatId, setStorageChatId] = useState<string | null>(null);
-    const trigger = useRef<HTMLButtonElement>(null);
     const canManageStorage = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
     const hasMessages = Boolean(session?.messages.length);
-    const act = (run: () => void) => () => { setMenu(false); run(); };
 
     useEffect(() => {
         if (!chatId || !hasMessages) return;
@@ -54,43 +52,34 @@ export function ChatTopBar({ onSelectMessages, projectPane, projectChat, readOnl
         return () => window.removeEventListener('keydown', findInChat, true);
     }, [chatId, hasMessages]);
 
-    // The same gap on both sides; the private-chat lock shows only in an empty chat, where this menu does not
-    return <div className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-sm px-sm @lg/chat:px-lg">
-        <div className="flex min-w-0 items-center">
-            <div id={CHAT_MODEL_SLOT} className="flex min-w-0 items-center" />
-            <UnloadModelButton />
-        </div>
-        <div className="relative flex shrink-0 items-center gap-xs">
-            {chatId && session && hasMessages && <>
-            {searching && <ChatSearchBar key={chatId} messages={session.messages} onClose={() => setSearching(false)} />}
-            <Button ref={trigger} variant="ghost" size="icon" aria-label="Chat menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-                <MoreHorizontal size={18} />
-            </Button>
-            <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56">
-                <DropdownItem icon={<Search size={14} />} onClick={act(() => setSearching(true))}>Search</DropdownItem>
-                <DropdownItem icon={<CheckSquare size={14} />} onClick={act(onSelectMessages)}>Select messages</DropdownItem>
-                <div role="separator" className="ui-dd-separator" />
-                <DropdownItem icon={<FileText size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'md'), chatToMarkdown(session), 'text/markdown;charset=utf-8'))}>Export as Markdown</DropdownItem>
-                <DropdownItem icon={<FileCode size={14} />} onClick={act(() => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8'))}>Export as JSON</DropdownItem>
-                <div role="separator" className="ui-dd-separator" />
-                {!readOnly && !projectChat && <DropdownItem icon={session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />}
-                    onClick={act(() => updateSession(chatId, chat => ({ ...chat, archived: !chat.archived, archivedAt: chat.archived ? undefined : Date.now() })))}>
-                    {session.archived ? 'Unarchive' : 'Archive'}
-                </DropdownItem>}
-                {canManageStorage && !readOnly && !session.isIncognito && <DropdownItem icon={<Icons.HardDrive size={14} />}
-                    onClick={act(() => setStorageChatId(chatId))}>Keep this chat on this computer only</DropdownItem>}
-                {!readOnly && !projectChat && <DropdownItem danger icon={<Trash2 size={14} />} onClick={act(async () => {
-                    if (!window.confirm(`Delete "${session.title || 'this chat'}"? This cannot be undone.`)) return;
-                    if (await deleteSession(chatId)) await switchSession(null);
-                })}>Delete chat</DropdownItem>}
-            </Dropdown>
-            </>}
-            {projectPane && <Button variant="ghost" size="icon" title={projectPane.open ? 'Hide project files' : 'Show project files'} aria-label="Toggle project files" aria-expanded={projectPane.open} onClick={projectPane.toggle}>
+    const items: ChatWindowMenuItem[] = !session ? [] : [
+        { id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) },
+        { id: 'select', label: 'Select messages', icon: <CheckSquare size={14} />, onSelect: onSelectMessages },
+        { separator: true },
+        { id: 'md', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => downloadFile(chatFileName(session, 'md'), chatToMarkdown(session), 'text/markdown;charset=utf-8') },
+        { id: 'json', label: 'Export as JSON', icon: <FileCode size={14} />, onSelect: () => downloadFile(chatFileName(session, 'json'), chatToJson(session), 'application/json;charset=utf-8') },
+        { separator: true },
+        ...(!readOnly && !projectChat ? [{ id: 'archive', label: session.archived ? 'Unarchive' : 'Archive', icon: session.archived ? <ArchiveRestore size={14} /> : <Archive size={14} />,
+            onSelect: () => updateSession(chatId!, chat => ({ ...chat, archived: !chat.archived, archivedAt: chat.archived ? undefined : Date.now() })) }] : []),
+        ...(canManageStorage && !readOnly && !session.isIncognito ? [{ id: 'storage', label: 'Keep this chat on this computer only', icon: <Icons.HardDrive size={14} />,
+            onSelect: () => setStorageChatId(chatId) }] : []),
+        ...(!readOnly && !projectChat ? [{ id: 'delete', danger: true, label: 'Delete chat', icon: <Trash2 size={14} />, onSelect: async () => {
+            if (!window.confirm(`Delete "${session.title || 'this chat'}"? This cannot be undone.`)) return;
+            if (await deleteSession(chatId!)) await switchSession(null);
+        } }] : []),
+    ];
+    const ready = Boolean(chatId && session && hasMessages);
+
+    // The header is @cluaiz/ui ChatWindowHeader; this file only fills it from the stores
+    return <>
+        <ChatWindowHeader modelSlotId={CHAT_MODEL_SLOT} start={<UnloadModelButton />}
+            searchOpen={ready && searching} search={ready && session && <ChatSearchBar key={chatId} messages={session.messages} onClose={() => setSearching(false)} />}
+            showMenu={ready} menuItems={items} menuOpen={menu} onMenuOpenChange={setMenu}
+            end={projectPane && <Button variant="ghost" size="icon" title={projectPane.open ? 'Hide project files' : 'Show project files'} aria-label="Toggle project files" aria-expanded={projectPane.open} onClick={projectPane.toggle}>
                 <SidebarToggleIcon side={projectPane.side ?? 'right'} open={projectPane.open} size={18} />
-            </Button>}
-        </div>
+            </Button>} />
         {canManageStorage && storageChatId === chatId && storageChatId && <Dialog open onClose={() => setStorageChatId(null)} size="md" title="Chat storage rule">
             <StorageRulePanel level="session" id={storageChatId} />
         </Dialog>}
-    </div>;
+    </>;
 }
