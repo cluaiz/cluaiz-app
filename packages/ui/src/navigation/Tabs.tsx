@@ -1,198 +1,215 @@
 import React, { useId, useRef } from 'react';
-import { motion } from 'framer-motion';
+
+/**
+ * The one tab component of the App, the SDK showcase and extensions (owner, 2026-12-13). Every row of tabs,
+ * every one-of-many switch (the old SegmentedControl) and every vertical section list uses it; only the
+ * `variant` changes the look. The look is the `ui-tabs` rules in packages/ui/src/theme/tokens.css, and the
+ * rules behind it are FOUNDATION.md section 11.
+ *
+ * - `underline`: a line under the row, the selected tab has an accent bar. Page and dialog sections.
+ * - `pill`: round items with no track, the selected one has the selected fill. Filters, Preview / Code.
+ * - `segment`: a bordered track with the selected item in the accent colour. A short one-of-many choice.
+ * - `sidebar`: a vertical list, the selected row has the selected fill. Settings and other section lists.
+ * - `attached`: tabs that join the panel under them, like the editor's open files. Items may be closable.
+ *
+ * It is an ARIA tablist: only the selected tab is in the Tab order, Arrow keys move and select (Up and Down
+ * in the sidebar variant; with activation="manual" they only move focus), Home and End go to the first and
+ * last enabled tab. Disabled tabs are skipped.
+ * When items carry a `panel`, the selected one is drawn under the row as its tabpanel.
+ */
+
+export type TabsVariant = 'underline' | 'pill' | 'segment' | 'sidebar' | 'attached';
+export type TabsSize = 'sm' | 'md' | 'lg';
 
 export interface TabItem<T extends string = string> {
     id: T;
     label: React.ReactNode;
-    icon?: React.ComponentType<{ className?: string }>;
-    count?: number;
+    /** An icon component (drawn at --icon-sm) or an element. */
+    icon?: React.ComponentType<{ className?: string; size?: number }> | React.ReactElement;
+    /** A count or short text after the label. */
     badge?: React.ReactNode;
     disabled?: boolean;
+    /** Native tooltip on the tab. */
+    title?: string;
+    /** Content shown under the row while this tab is selected. */
+    panel?: React.ReactNode;
+    /** Shows a close button after the label (attached variant: open files). */
+    onClose?: () => void;
+    /** Accessible name of the close button. Default: "Close <id>". */
+    closeLabel?: string;
+    onContextMenu?: (event: React.MouseEvent) => void;
 }
 
 export interface TabsProps<T extends string = string> {
-    items: (TabItem<T> | T)[];
+    /** Tabs as objects, or plain ids used as their own label. */
+    items: readonly (TabItem<T> | T)[];
     value: T;
+    /** Called with the chosen tab, also on a click on the selected one (a filter row can clear itself). */
     onChange: (value: T) => void;
-    variant?: 'pill' | 'underline' | 'tags';
-    bordered?: boolean;
-    className?: string;
-    /** tags variant: side padding inside the scroll track, so the track can reach the parent's edges */
-    trackPadding?: string;
+    variant?: TabsVariant;
+    size?: TabsSize;
+    /** The row takes the full width and the tabs share it equally (not for the sidebar variant). */
+    fullWidth?: boolean;
+    /** auto (default): Arrow keys move and select. manual: Arrow keys only move focus; Enter or Space selects
+     *  (for tabs whose change does more than switch a panel, such as closing a flyout). */
+    activation?: 'auto' | 'manual';
+    'aria-label'?: string;
+    'aria-labelledby'?: string;
+    /** Base for the tab and panel ids; generated when left out. */
     id?: string;
+    /** Classes on the tablist. */
+    className?: string;
+    /** Classes on the tabpanel (only when items carry a panel). */
+    panelClassName?: string;
+}
+
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+function TabIcon({ icon }: { icon: NonNullable<TabItem['icon']> }) {
+    if (React.isValidElement(icon)) return <span className="ui-tabs-icon" aria-hidden="true">{icon}</span>;
+    const Icon = icon as React.ComponentType<{ className?: string; size?: number }>;
+    return <span className="ui-tabs-icon" aria-hidden="true"><Icon /></span>;
 }
 
 export function Tabs<T extends string = string>({
     items,
     value,
     onChange,
-    variant = 'pill',
-    bordered = true,
-    className = '',
-    trackPadding = 'px-sm',
+    variant = 'underline',
+    size = 'md',
+    fullWidth = false,
+    activation = 'auto',
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
     id: explicitId,
+    className = '',
+    panelClassName = '',
 }: TabsProps<T>) {
     const autoId = useId();
-    const layoutScope = explicitId || autoId;
-    const scrollRef = useRef<HTMLDivElement>(null);
+    const base = explicitId || autoId;
+    const refs = useRef<Array<HTMLButtonElement | null>>([]);
+    const vertical = variant === 'sidebar';
 
-    const handleWheel = (e: React.WheelEvent) => {
-        if (scrollRef.current) {
-            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                scrollRef.current.scrollLeft += e.deltaY;
-            } else {
-                scrollRef.current.scrollLeft += e.deltaX;
+    const list: TabItem<T>[] = items.map(item => (typeof item === 'string' ? { id: item as T, label: item } : item));
+    const enabled = list.map(item => !item.disabled);
+    const selectedIndex = list.findIndex(item => same(item.id, value));
+    // The Tab stop is the selected tab, or the first enabled one when nothing valid is selected.
+    const tabStop = selectedIndex >= 0 && enabled[selectedIndex] ? selectedIndex : enabled.indexOf(true);
+    const hasPanels = list.some(item => item.panel !== undefined);
+    const tabId = (i: number) => `${base}-tab-${i}`;
+    const panelId = (i: number) => `${base}-panel-${i}`;
+
+    const move = (from: number, step: 1 | -1 | 'first' | 'last') => {
+        const n = list.length;
+        let i = step === 'first' ? -1 : step === 'last' ? n : from;
+        const dir = step === 'last' || step === -1 ? -1 : 1;
+        for (let k = 0; k < n; k++) {
+            i = (i + dir + n) % n;
+            if (enabled[i]) {
+                refs.current[i]?.focus();
+                if (activation === 'auto' && !same(list[i].id, value)) onChange(list[i].id);
+                return;
             }
         }
     };
 
-    // Normalize raw string items into TabItem objects
-    const normalizedItems: TabItem<T>[] = items.map((item) => {
-        if (typeof item === 'string') {
-            return { id: item as T, label: item };
-        }
-        return item;
-    });
+    const onKeyDown = (event: React.KeyboardEvent, index: number) => {
+        const keys: Record<string, 1 | -1 | 'first' | 'last'> = vertical
+            ? { ArrowDown: 1, ArrowUp: -1, Home: 'first', End: 'last' }
+            : { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
+        const step = keys[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        move(index, step);
+    };
 
-    if (variant === 'underline') {
-        return (
-            <div
-                ref={scrollRef}
-                onWheel={handleWheel}
-                className={`flex items-center gap-xs overflow-x-auto no-scrollbar scroll-smooth border-b border-[var(--border-color)]/60 ${className}`}
-            >
-                {normalizedItems.map((item) => {
-                    const isActive = item.id.toLowerCase() === value.toLowerCase();
-                    const Icon = item.icon;
+    // A wheel over a row that overflows scrolls it sideways; a row that fits leaves the wheel to the page.
+    const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+        const row = event.currentTarget;
+        if (vertical || row.scrollWidth <= row.clientWidth) return;
+        row.scrollLeft += Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    };
 
-                    return (
-                        <button
-                            key={item.id}
-                            type="button"
-                            disabled={item.disabled}
-                            onClick={() => !item.disabled && onChange(item.id)}
-                            className={`relative px-3.5 py-sm text-sm transition-colors cursor-pointer whitespace-nowrap flex items-center gap-sm select-none ${
-                                isActive 
-                                    ? 'text-[var(--text-primary)] font-semibold' 
-                                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                            } ${item.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
-                        >
-                            <span className="relative z-sticky flex items-center gap-sm">
-                                {Icon && <Icon className="w-3.5 h-3.5" />}
-                                <span>{item.label}</span>
-                                {item.count !== undefined && (
-                                    <span className="px-1.5 py-0.2 rounded-[var(--radius-full)] text-2xs bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
-                                        {item.count}
-                                    </span>
-                                )}
-                                {item.badge}
-                            </span>
-                            {isActive && (
-                                <motion.div
-                                    layoutId={`tab-underline-${layoutScope}`}
-                                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--accent-color)] shadow-[0_0_8px_var(--accent-color)]"
-                                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                                />
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
-        );
-    }
-
-    if (variant === 'tags' || !bordered) {
-        return (
-            <div className={`relative w-full overflow-hidden ${className}`}>
-                {/* Tags scrollable track. It runs edge to edge of its parent; the side padding (trackPadding) is wider than
-                    the 10px edge fade, so tags fade only while scrolled under an edge, never at rest. */}
-                <div
-                    ref={scrollRef}
-                    onWheel={handleWheel}
-                    style={{
-                        maskImage: 'linear-gradient(to right, transparent 0%, black 10px, black calc(100% - 10px), transparent 100%)',
-                        WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10px, black calc(100% - 10px), transparent 100%)',
-                    }}
-                    className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth w-full py-0.5 ${trackPadding}`}
-                >
-                    {normalizedItems.map((item) => {
-                        const isActive = item.id.toLowerCase() === value.toLowerCase();
-                        const Icon = item.icon;
-
-                        return (
-                            <button
-                                key={item.id}
-                                type="button"
-                                disabled={item.disabled}
-                                onClick={() => !item.disabled && onChange(item.id)}
-                                className={`relative px-2.5 py-xs text-sm rounded-md transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none border ${
-                                    isActive
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border-[var(--accent-color)]/40 font-semibold shadow-2xs'
-                                        : 'bg-[var(--bg-tertiary)]/50 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]/50'
-                                } ${item.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
-                            >
-                                <span className="relative z-sticky flex items-center gap-1.5">
-                                    {Icon && <Icon className="w-3 h-3" />}
-                                    <span>{item.label}</span>
-                                    {item.count !== undefined && (
-                                        <span className="px-xs py-0.2 rounded-md text-px-9 font-mono bg-[var(--bg-secondary)] text-[var(--text-muted)] font-bold">
-                                            {item.count}
-                                        </span>
-                                    )}
-                                    {item.badge}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
-        );
-    }
-
-    // Default 'pill' variant with bordered container
-    return (
+    const tablist = (
         <div
-            ref={scrollRef}
-            onWheel={handleWheel}
-            className={`flex items-center gap-xs overflow-x-auto no-scrollbar scroll-smooth nest-outer h-[var(--control-h)] [--nest-r:var(--radius-lg)] [--nest-p:var(--space-1)] bg-[var(--bg-secondary)]/70 border border-[var(--border-color)]/60 ${className}`}
+            role="tablist"
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+            aria-orientation={vertical ? 'vertical' : 'horizontal'}
+            onWheel={onWheel}
+            className={`ui-tabs ui-tabs-${variant} ui-tabs-${size}${fullWidth && !vertical ? ' ui-tabs-full' : ''} ${className}`}
         >
-            {normalizedItems.map((item) => {
-                const isActive = item.id.toLowerCase() === value.toLowerCase();
-                const Icon = item.icon;
-
-                return (
+            {list.map((item, i) => {
+                const selected = i === selectedIndex;
+                const content = (
+                    <>
+                        {item.icon && <TabIcon icon={item.icon} />}
+                        <span className="ui-tabs-label">{item.label}</span>
+                        {item.badge !== undefined && item.badge !== null && <span className="ui-tabs-badge">{item.badge}</span>}
+                    </>
+                );
+                const tab = (closable: boolean) => (
                     <button
-                        key={item.id}
+                        key={closable ? 'tab' : item.id}
+                        ref={el => { refs.current[i] = el; }}
                         type="button"
+                        role="tab"
+                        id={tabId(i)}
+                        aria-selected={selected}
+                        aria-controls={hasPanels && selected ? panelId(i) : undefined}
                         disabled={item.disabled}
-                        onClick={() => !item.disabled && onChange(item.id)}
-                        className={`relative h-full px-md text-sm nest-inner transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0 select-none ${
-                            isActive
-                                ? 'text-[var(--text-primary)] font-semibold'
-                                : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--state-hover)]'
-                        } ${item.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
+                        tabIndex={i === tabStop ? 0 : -1}
+                        title={item.title}
+                        onClick={() => onChange(item.id)}
+                        onKeyDown={event => onKeyDown(event, i)}
+                        onContextMenu={closable ? undefined : item.onContextMenu}
+                        data-selected={!closable && selected ? '' : undefined}
+                        data-disabled={!closable && item.disabled ? '' : undefined}
+                        className={closable ? 'ui-tabs-trigger' : 'ui-tabs-item'}
                     >
-                        {isActive && (
-                            <motion.div
-                                layoutId={`tab-pill-${layoutScope}`}
-                                className="absolute inset-0 nest-inner bg-[var(--bg-tertiary)] border border-[var(--text-primary)]/10 shadow-xs"
-                                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                            />
-                        )}
-                        <span className="relative z-sticky flex items-center gap-1.5">
-                            {Icon && <Icon className="w-3.5 h-3.5" />}
-                            <span>{item.label}</span>
-                            {item.count !== undefined && (
-                                <span className="px-1.5 py-0.2 rounded-[var(--radius-full)] text-2xs bg-[var(--bg-secondary)] text-[var(--text-secondary)] font-bold">
-                                    {item.count}
-                                </span>
-                            )}
-                            {item.badge}
-                        </span>
+                        {content}
                     </button>
+                );
+                if (!item.onClose) return tab(false);
+                return (
+                    <div
+                        key={item.id}
+                        className="ui-tabs-item"
+                        data-closable=""
+                        data-selected={selected ? '' : undefined}
+                        data-disabled={item.disabled ? '' : undefined}
+                        onContextMenu={item.onContextMenu}
+                    >
+                        {tab(true)}
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            className="ui-tabs-close"
+                            aria-label={item.closeLabel ?? `Close ${item.id}`}
+                            title={item.closeLabel ?? `Close ${item.id}`}
+                            onClick={event => { event.stopPropagation(); item.onClose?.(); }}
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <path d="M18 6 6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
                 );
             })}
         </div>
+    );
+
+    if (!hasPanels) return tablist;
+    const panel = selectedIndex >= 0 ? list[selectedIndex].panel : undefined;
+    return (
+        <>
+            {tablist}
+            {panel !== undefined && (
+                <div role="tabpanel" id={panelId(selectedIndex)} aria-labelledby={tabId(selectedIndex)} tabIndex={0} className={`ui-tabs-panel ${panelClassName}`}>
+                    {panel}
+                </div>
+            )}
+        </>
     );
 }
 

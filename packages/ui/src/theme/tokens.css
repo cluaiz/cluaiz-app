@@ -50,7 +50,7 @@
   --space-2xl: 2rem;
 
   /* Control heights (buttons, inputs, selects, tabs). Control height rule (owner, 2026-12-12): every
-     default control (Button, IconButton, Input, Select trigger, Tabs, SegmentedControl) is exactly
+     default control (Button, IconButton, Input, Select trigger, Tabs) is exactly
      --control-h tall in total, border-box: padding and border sit inside it. 2.5rem is 40px at the
      default root size; the values are rem so they shrink with compact mode and grow with Text size.
      xs (28px) and sm (32px) are only for compact forms (icon-only buttons in dense lists); lg (44px)
@@ -1210,52 +1210,176 @@
 .ui-elastic-input::-moz-range-thumb { width: 1px; height: var(--control-h); border: 0; }
 @media (prefers-reduced-motion: reduce) { .ui-elastic, .ui-elastic-fill, .ui-elastic-dot, .ui-elastic-handle { transition: none; } }
 
-/* SegmentedControl (packages/ui/src/choice/SegmentedControl.tsx). Copied from the App's
-   GGUF / ONNX switch in src/features/settings/InferenceSettings.tsx: track `flex gap-2 p-1 rounded-xl
-   border bg-[var(--bg-secondary)]/80`, item `px-4 py-1.5 rounded-lg text-xs font-bold`, active item
-   `bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-sm`. md is that look; sm and lg change the
-   item padding (--control-px-*) and font size. */
-.ui-segmented {
-  display: inline-flex;
-  width: fit-content;
-  gap: var(--space-2);
-  padding: var(--space-1);
-  border: var(--border-w-1) solid var(--border-color);
-  --nest-r: var(--radius-lg);
-  --nest-p: var(--space-1);
-  border-radius: var(--nest-r);
-  background-color: color-mix(in srgb, var(--bg-secondary) 80%, transparent);
+/* Tabs (packages/ui/src/navigation/Tabs.tsx), the one tab look of the App, the showcase and extensions
+   (FOUNDATION.md section 11). Every variant shares the item: --radius-md, --control-* height and padding per
+   size, --text-secondary at rest, --state-hover with --text-primary on hover (never a white fill),
+   --state-pressed while held, no shadow, colours over --motion-fast / --ease-standard and the global press
+   (scale, listed here so it eases). Only the selected look and the track differ per variant. */
+.ui-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.ui-segmented-item {
+.ui-tabs::-webkit-scrollbar { display: none; }
+.ui-tabs-sm { --tabs-h: var(--control-h-sm); --tabs-px: var(--control-px-sm); --tabs-font: var(--text-sm); }
+.ui-tabs-md { --tabs-h: var(--control-h); --tabs-px: var(--control-px-md); --tabs-font: var(--text-sm); }
+.ui-tabs-lg { --tabs-h: var(--control-h-lg); --tabs-px: var(--control-px-lg); --tabs-font: var(--text-base); }
+.ui-tabs-full { width: 100%; }
+.ui-tabs-full > .ui-tabs-item { flex: 1 1 0; justify-content: center; }
+.ui-tabs-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  height: var(--tabs-h);
+  padding: 0 var(--tabs-px);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--tabs-font);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
+}
+.ui-tabs-item:not([data-selected], [data-disabled]):hover { background-color: var(--state-hover); color: var(--text-primary); }
+.ui-tabs-item:not([data-selected], [data-disabled]):active { background-color: var(--state-pressed); }
+.ui-tabs-item[data-disabled] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.ui-tabs-item:focus-visible,
+.ui-tabs-trigger:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
+.ui-tabs-icon { display: inline-flex; flex-shrink: 0; width: var(--icon-sm); height: var(--icon-sm); }
+.ui-tabs-icon > svg { width: 100%; height: 100%; }
+.ui-tabs-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-tabs-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  border: 0;
-  border-radius: max(0px, calc(var(--nest-r) - var(--nest-p)));
-  background: transparent;
+  min-width: var(--icon-md);
+  height: var(--icon-md);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-tertiary);
   color: var(--text-secondary);
-  font-weight: 700;
-  cursor: pointer;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* A closable item is a box with the tab and its close button side by side (a button cannot hold a button). */
+.ui-tabs-item[data-closable] { padding: 0 var(--space-1) 0 0; gap: var(--space-1); cursor: default; }
+.ui-tabs-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 0 0 var(--tabs-px);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   white-space: nowrap;
-  transition: all var(--motion-fast) var(--ease-standard);
+  cursor: pointer;
 }
-.ui-segmented-item:hover:not(:disabled) { color: var(--text-primary); }
-.ui-segmented-item.ui-segmented-item-active {
+.ui-tabs-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--icon-sm) + var(--space-1));
+  height: calc(var(--icon-sm) + var(--space-1));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
+}
+.ui-tabs-close > svg { width: var(--icon-xs); height: var(--icon-xs); }
+.ui-tabs-close:hover { background-color: var(--state-hover); color: var(--text-primary); }
+.ui-tabs-close:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
+.ui-tabs-panel:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
+
+/* underline: a line under the row; the selected tab is --text-primary with a --border-w-2 accent bar. */
+.ui-tabs-underline { border-bottom: var(--border-w-1) solid var(--border-color); }
+.ui-tabs-underline > .ui-tabs-item { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.ui-tabs-underline > .ui-tabs-item[data-selected] { color: var(--text-primary); }
+.ui-tabs-underline > .ui-tabs-item[data-selected]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--border-w-2);
+  border-radius: var(--radius-full);
   background-color: var(--accent-color);
-  color: var(--bg-primary);
-  box-shadow: var(--shadow-sm);
 }
-.ui-segmented-item:focus-visible {
-  outline: var(--focus-ring-w) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-w);
+
+/* pill: round items (--radius-full) and no track; the selected one is --state-selected with --text-primary. */
+.ui-tabs-pill > .ui-tabs-item { border-radius: var(--radius-full); }
+.ui-tabs-pill > .ui-tabs-item[data-selected] { background-color: var(--state-selected); color: var(--text-primary); }
+
+/* segment: a bordered --bg-secondary track padded by --space-1, radius = item radius + padding
+   (FOUNDATION.md section 6). The whole track is the size's control height. The selected item is the
+   accent fill with --accent-contrast text. */
+.ui-tabs-segment {
+  display: inline-flex;
+  width: fit-content;
+  box-sizing: border-box;
+  height: var(--tabs-h);
+  padding: var(--space-1);
+  border: var(--border-w-1) solid var(--border-color);
+  border-radius: calc(var(--radius-md) + var(--space-1));
+  background-color: var(--bg-secondary);
 }
-.ui-segmented-item:disabled { cursor: not-allowed; opacity: 0.5; }
-.ui-segmented-item > svg { width: var(--icon-sm); height: var(--icon-sm); flex-shrink: 0; }
-.ui-segmented-sm .ui-segmented-item { padding: var(--space-1) var(--control-px-sm); font-size: var(--text-xs); line-height: 1rem; }
-.ui-segmented-md { box-sizing: border-box; height: var(--control-h); }
-.ui-segmented-md .ui-segmented-item { padding: 0 var(--control-px-md); font-size: 0.75rem; line-height: 1rem; }
-.ui-segmented-lg .ui-segmented-item { padding: var(--space-2) var(--control-px-lg); font-size: 0.875rem; line-height: 1.25rem; }
+.ui-tabs-segment.ui-tabs-full { display: flex; width: 100%; }
+.ui-tabs-segment > .ui-tabs-item { height: 100%; }
+.ui-tabs-segment > .ui-tabs-item[data-selected] { background-color: var(--accent-color); color: var(--accent-contrast, var(--bg-primary)); }
+
+/* sidebar: a vertical list of full-width rows; the selected row is --state-selected with --text-primary. */
+.ui-tabs-sidebar { flex-direction: column; align-items: stretch; overflow: visible; }
+.ui-tabs-sidebar > .ui-tabs-item {
+  width: 100%;
+  height: auto;
+  min-height: var(--tabs-h);
+  padding: var(--space-1) var(--tabs-px);
+  justify-content: flex-start;
+  text-align: left;
+  line-height: normal;
+  white-space: normal;
+}
+.ui-tabs-sidebar > .ui-tabs-item[data-selected] { background-color: var(--state-selected); color: var(--text-primary); }
+
+/* attached: tabs that join the panel under them (open files). The line under the row is drawn as the row's
+   background, so the selected tab, filled with the panel's surface (--tabs-panel-bg, default --bg-primary),
+   covers it and opens into the panel. */
+.ui-tabs-attached {
+  align-items: flex-end;
+  background-image: linear-gradient(var(--border-color), var(--border-color));
+  background-size: 100% var(--border-w-1);
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+.ui-tabs-attached > .ui-tabs-item {
+  border: var(--border-w-1) solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+.ui-tabs-attached > .ui-tabs-item[data-selected] {
+  border-color: var(--border-color);
+  background-color: var(--tabs-panel-bg, var(--bg-primary));
+  color: var(--text-primary);
+}
 
 /* SelectableCard (packages/ui/src/choice/SelectableCard.tsx). Copied from the preset cards in
    src/features/settings/components/ConfigurePortModal.tsx: `flex flex-col items-start p-3 rounded-xl

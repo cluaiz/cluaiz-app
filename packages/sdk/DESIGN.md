@@ -76,8 +76,8 @@ In Tailwind write `rounded-[var(--radius-md)]`; `npm run check:sdk` rule 8 flags
 
 Nested radius rule: outer radius = inner radius + padding, never the same radius inside and out. A container sets
 `--nest-r` (its radius) and `--nest-p` (its padding) and takes `.nest-outer`; a rounded child takes `.nest-inner`, which
-computes `max(0px, calc(var(--nest-r) - var(--nest-p)))` (`packages/ui/src/theme/tokens.css`). Used by SegmentedControl, the Tabs pill
-group and the Filter, MultiLevel and Custom dropdown menus.
+computes `max(0px, calc(var(--nest-r) - var(--nest-p)))` (`packages/ui/src/theme/tokens.css`). Used by the Filter, MultiLevel and Custom dropdown
+menus. The Tabs segment track writes the same rule directly: `calc(var(--radius-md) + var(--space-1))`.
 
 ## Using the tokens
 
@@ -323,13 +323,15 @@ or `required` it renders a visually hidden text input that holds the current val
 with the form and `required` blocks submit while it is empty (a `type="hidden"` input would skip browser
 validation). Focus on that input moves to the trigger. The trigger gets `aria-required`.
 
-## SegmentedControl
+## Tabs
 
-`SegmentedControl` is a row of pill options where one is selected, copied from the App's GGUF / ONNX
-switch (`src/features/settings/InferenceSettings.tsx`). Props: `options` (`value`, `label`, `icon?`,
-`disabled?`), `value`, `onChange`, `size` (`sm | md | lg`, padding from `--control-px-*`; md is the App
-look). It is `role="radiogroup"` with `role="radio"` options; only the selected option is a Tab stop, and
-Arrow keys, Home and End move the selection, skipping disabled options. Look: `ui-segmented` in tokens.css.
+`Tabs` (`@cluaiz/ui/navigation`) is the one tab component: rows of tabs, one-of-many switches (the old
+SegmentedControl), vertical section lists and editor file tabs. Props: `items` (`id`, `label`, `icon?`,
+`badge?`, `disabled?`, `title?`, `panel?`, `onClose?`), `value`, `onChange`, `variant` (`underline | pill |
+segment | sidebar | attached`), `size` (`sm | md | lg`, height and padding from `--control-h-*` and
+`--control-px-*`), `fullWidth`. It is an ARIA tablist: only the selected tab is a Tab stop, Arrow keys (Up and
+Down in the sidebar variant), Home and End move the selection and skip disabled tabs. Look: `ui-tabs` in
+tokens.css; the rules are FOUNDATION.md section 11.
 
 ## SelectableCard
 

@@ -174,6 +174,41 @@ moved to the names the same day: the CSS files (`0.15s`, `0.2s`, `0.3s`, `120ms`
 kept theirs).
 When a motion stops for Reduce motion is decided by the system, not by each screen (open).
 
+## 11. Tabs
+
+One component, `Tabs` (`@cluaiz/ui/navigation`), for every row of tabs, every one-of-many switch and every vertical
+section list (owner, 2026-12-13). It replaced `SegmentedControl`, `AttachedTab`, the showcase's own pill tabs and the
+hand-built tab rows in the App. Only `variant` changes the look; the item is the same in all five.
+
+| Part | Value |
+|---|---|
+| Item height and side padding | `sm` `--control-h-sm` / `--control-px-sm`, `md` `--control-h` / `--control-px-md`, `lg` `--control-h-lg` / `--control-px-lg` |
+| Item text | `--text-sm` (sm, md), `--text-base` (lg); `--text-secondary` at rest |
+| Item radius | `--radius-md`; the pill variant uses `--radius-full` |
+| Track radius (segment) | item radius plus the track padding: `calc(var(--radius-md) + var(--space-1))`, section 6 |
+| Hover | `--state-hover` background and `--text-primary` text. Never a white fill |
+| Pressed | `--state-pressed`, plus the global press (section 10) |
+| Disabled | `--opacity-disabled`, not-allowed pointer, no hover; arrow keys skip it |
+| Shadow | none |
+| Motion | colours over `--motion-fast` / `--ease-standard` |
+
+Selected, per variant:
+
+- `underline` (page and dialog sections): `--text-primary` and a `--border-w-2` `--accent-color` bar on the row's line.
+- `pill` (filters, Preview and Code, example pickers): `--state-selected` fill and `--text-primary`. No track.
+- `segment` (a short one-of-many choice, such as GGUF or ONNX): `--accent-color` fill with `--accent-contrast` text, in
+  a bordered `--bg-secondary` track padded by `--space-1`; the whole track is the size's control height.
+- `sidebar` (vertical section lists such as Settings): `--state-selected` fill and `--text-primary`.
+- `attached` (open files over the editor): the tab takes the panel's surface (`--tabs-panel-bg`, default `--bg-primary`)
+  and a border on three sides, and covers the row's line so it opens into the panel. Items may be closable.
+
+Behaviour: an ARIA tablist. Only the selected tab is in the Tab order; Arrow keys (Up and Down in the sidebar
+variant), Home and End move and select, skipping disabled tabs. Items may carry an icon (`--icon-sm`), a badge and a
+panel; with panels the selected one is drawn as the tabpanel. The CSS is the `ui-tabs` block in `tokens.css`.
+
+The cards on top of the chat input (queued prompt, edit, reply, a call waiting for approval) were called tabs but have
+no selection, so they are not a tablist; they are one `ComposerAttachment` card in `src/features/chat/components`.
+
 ## Pending
 
 | Item | Why it is open |
