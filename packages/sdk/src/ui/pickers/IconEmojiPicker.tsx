@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { EmojiPicker } from './EmojiPicker';
 import { IconPicker, type IconPickerProps } from './IconPicker';
 
@@ -17,13 +18,9 @@ export function IconEmojiPicker({ value, onSelect, ...iconProps }: IconEmojiPick
     const [tab, setTab] = useState<'icon' | 'emoji'>(value?.type ?? 'icon');
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <div className="flex shrink-0 gap-xs border-b border-[var(--border-color)]/30 p-sm">
-                {(['icon', 'emoji'] as const).map(t => (
-                    <button key={t} type="button" onClick={() => setTab(t)}
-                        className={`flex-1 cursor-pointer rounded-md py-1.5 text-sm font-bold transition-colors ${tab === t ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
-                        {t === 'icon' ? 'Icons' : 'Emoji'}
-                    </button>
-                ))}
+            <div className="shrink-0 p-sm">
+                <Tabs variant="segment" size="sm" fullWidth aria-label="Icons or emoji" value={tab} onChange={setTab}
+                    items={[{ id: 'icon', label: 'Icons' }, { id: 'emoji', label: 'Emoji' }]} />
             </div>
             {tab === 'icon'
                 ? <IconPicker {...iconProps} value={value?.type === 'icon' ? value.value : undefined} onSelect={name => onSelect({ type: 'icon', value: name })} />

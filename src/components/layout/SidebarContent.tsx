@@ -580,9 +580,10 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             {/* shrink-0 keeps the filter row visible however long the Projects section and chat list get */}
             <div className="mb-xs shrink-0">
                 <Tabs
-                    variant="tags"
-                    bordered={false}
-                    trackPadding={inFlyout ? 'px-md' : 'px-lg'}
+                    variant="pill"
+                    size="sm"
+                    aria-label="Chat filters"
+                    className={inFlyout ? 'px-md' : 'px-lg'}
                     items={filterTabs}
                     value={activeFilter}
                     onChange={(tab) => {

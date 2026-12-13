@@ -49,6 +49,7 @@ function previewPanel(privateChat = false) {
     '@cluaiz/ui/button': { Button: 'Button' },
     '@cluaiz/ui/input': { Input: 'Input' },
     '@cluaiz/ui/display': { Badge: 'Badge' },
+    '@cluaiz/ui/navigation': { Tabs: 'Tabs' },
     '@cluaiz/ui/feedback': { useToastWhen: () => {} },
     '@cluaiz/ui/select': { CustomDropdown: 'CustomDropdown', FLOATING_MENU_ATTR: 'data-floating' },
     '../utils/chatRequest': request,

@@ -78,7 +78,7 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
                 <Icons.MessageSquare size={25} />
                 <div><h1 className="text-2xl font-bold">Website Chat Widget</h1><p className="text-base text-[var(--text-secondary)]">{orgName}</p></div>
             </header>
-            <Tabs items={[...tabs]} value={tab} onChange={setTab} variant="underline" />
+            <Tabs items={[...tabs]} value={tab} onChange={setTab} variant="underline" aria-label="Website widget" />
             {error && <p role="alert" className="text-base">{error}</p>}
             {tab === 'dashboard' && <div className="grid gap-lg md:grid-cols-2">
                 <Card className="space-y-md p-5">

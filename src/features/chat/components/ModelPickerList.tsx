@@ -4,6 +4,7 @@ import type { ModelRegistryEntry } from '../../../api/engine/models/models.types
 import { groupByFamily, useModelLogos, type ModelFamily } from './ChatModelLogo';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
+import { Tabs } from '@cluaiz/ui/navigation';
 
 export interface PickerLocalModel { id: string; label: string; entry?: ModelRegistryEntry }
 export interface PickerCloudModel { model: string; id: string; provider: string }
@@ -60,22 +61,13 @@ export function ModelPickerList({ local, cloud, selected, onPick, extras = [], d
 
     const localShown = local.filter(model => !q || `${model.label} ${model.id}`.toLowerCase().includes(q));
     const cloudShown = cloud.filter(model => !q || `${model.model} ${model.provider}`.toLowerCase().includes(q));
-    const tabButton = (id: 'local' | 'cloud', label: string, count: number, Icon: typeof Cloud) => (
-        <Button variant="bare" type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-sm py-xs text-xs font-semibold transition-colors cursor-pointer ${tab === id ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
-            <Icon className="w-3.5 h-3.5 shrink-0" size={14} />
-            {label}
-            <span className="font-mono text-px-9 text-[var(--accent-color)]">{count}</span>
-        </Button>
-    );
-
     return (
         <div ref={listRef} className="flex flex-col gap-xs p-1.5 overflow-y-auto custom-scrollbar min-h-0">
             {extras.map(extra => row(`extra-${extra.value}`, selected === extra.value, null, extra.label, undefined, () => onPick(extra.value, 'extra')))}
-            <div role="tablist" aria-label="Model place" className="flex gap-xs rounded-lg bg-[var(--bg-tertiary)] p-0.5 mb-0.5 shrink-0">
-                {tabButton('local', 'Local', local.length, HardDrive)}
-                {tabButton('cloud', 'Cloud', cloud.length, Cloud)}
-            </div>
+            <Tabs variant="segment" size="sm" fullWidth aria-label="Model place" className="shrink-0" value={tab} onChange={setTab} items={[
+                { id: 'local', label: 'Local', icon: HardDrive, badge: local.length },
+                { id: 'cloud', label: 'Cloud', icon: Cloud, badge: cloud.length },
+            ]} />
             {(tab === 'local' ? local.length : cloud.length) > 6 && (
                 <Input variant="bare" wrapperClassName="!w-auto mx-xs mb-xs" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${tab} models`} aria-label="Search models"
                     className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-sm text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)] focus:border-[var(--accent-color)]" />

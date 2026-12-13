@@ -132,7 +132,7 @@ export function Inspector({ doc, node, schema, nodes, problems, records, onClose
             </li>)}
         </ul>}
         {node !== 'flow' && <div className="px-md pt-sm">
-            <Tabs variant="underline" items={tabs.map(id => ({ id, label: id === 'yaml' ? 'YAML' : id[0].toUpperCase() + id.slice(1) }))} value={tab} onChange={setTab} />
+            <Tabs variant="underline" size="sm" aria-label="Inspector sections" items={tabs.map(id => ({ id, label: id === 'yaml' ? 'YAML' : id[0].toUpperCase() + id.slice(1) }))} value={tab} onChange={setTab} />
         </div>}
         <div className="flex-1 overflow-y-auto custom-scrollbar p-md">
             {(node === 'flow' || tab === 'settings') && settings()}

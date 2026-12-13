@@ -37,8 +37,9 @@ export function PreviewCodeSection({
                 </div>
                 <div className="flex items-center gap-sm">
                     <Tabs
-                        variant="tags"
-                        bordered={false}
+                        variant="pill"
+                        size="sm"
+                        aria-label="Preview or code"
                         items={[{ id: 'preview', label: 'Preview' }, { id: 'code', label: 'Code' }]}
                         value={mode}
                         onChange={(v) => setMode(v === 'code' ? 'code' : 'preview')}

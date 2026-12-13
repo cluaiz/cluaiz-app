@@ -28,6 +28,6 @@ export function ListingTabs({ value, onChange, browse, installed, installedLabel
 }) {
   return (
     <Tabs<ModelListing> variant="underline" className="px-sm" value={value} onChange={onChange}
-      items={[{ id: 'browse', label: 'Browse', icon: Sparkles, count: browse }, { id: 'installed', label: installedLabel, icon: Boxes, count: installed }]} />
+      items={[{ id: 'browse', label: 'Browse', icon: Sparkles, badge: browse }, { id: 'installed', label: installedLabel, icon: Boxes, badge: installed }]} />
   );
 }

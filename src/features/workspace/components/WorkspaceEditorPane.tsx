@@ -10,6 +10,7 @@ import { CodeEditor } from '../../../components/ui/CodeEditor/CodeEditor';
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { Tooltip } from '@cluaiz/ui/feedback';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { FileIcon } from 'react-material-icon-theme';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { EditorLoadingSkeleton } from '../../../components/preview/EditorLoadingSkeleton';
@@ -535,59 +536,37 @@ export const WorkspaceEditorPane: React.FC = () => {
                 </div>
 
                 {/* Zone 2: SCROLLABLE OPEN FILE TABS (Only tabs scroll horizontally!) */}
-                <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar flex-1 mr-sm px-0.5">
-                    {sortedOpenFilePaths.map((filePath) => {
+                <Tabs
+                    variant="attached"
+                    size="sm"
+                    aria-label="Open files"
+                    className="flex-1 self-end mr-sm"
+                    value={activeProject.activeFilePath ?? ''}
+                    onChange={setActiveFile}
+                    items={sortedOpenFilePaths.flatMap((filePath) => {
                         const file = activeProject.files[filePath];
-                        if (!file) return null;
-                        const isActive = filePath === activeProject.activeFilePath;
+                        if (!file) return [];
                         const isPinned = pinnedFilePaths.includes(filePath);
-
-                        return (
-                            <div
-                                key={filePath}
-                                onClick={() => setActiveFile(filePath)}
-                                onContextMenu={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setTabContextMenu({
-                                        x: e.clientX,
-                                        y: e.clientY,
-                                        filePath,
-                                        fileName: file.name
-                                    });
-                                }}
-                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-t-sm text-sm font-mono transition-colors cursor-pointer flex-shrink-0 group/tab select-none ${
-                                    isActive ? 'ui-tab-active' : 'ui-tab-inactive'
-                                }`}
-                            >
-                                <FileIcon fileName={file.name} fileExtension={getFileExtension(file.name)} languageId={getFileExtension(file.name)} size={13} />
-                                <span className="truncate max-w-[130px]">{file.name}</span>
-                                {isPinned && (
-                                    <Pin className="w-2.5 h-2.5 text-[var(--status-warning)]/80 -rotate-45 shrink-0" />
-                                )}
-                                {file.isModified && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]" />
-                                )}
-                                {!isPinned && (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            closeFile(filePath);
-                                        }}
-                                        className={`p-0.5 rounded-sm transition-all ${
-                                            isActive
-                                                ? 'hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-70 group-hover/tab:opacity-100'
-                                                : 'hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 group-hover/tab:opacity-100'
-                                        }`}
-                                    >
-                                        <X className="w-3 h-3" />
-                                    </button>
-                                )}
-                            </div>
-                        );
+                        return [{
+                            id: filePath,
+                            title: filePath,
+                            icon: <FileIcon fileName={file.name} fileExtension={getFileExtension(file.name)} languageId={getFileExtension(file.name)} size={13} />,
+                            label: (
+                                <span className="flex items-center gap-1.5 font-mono">
+                                    <span className="truncate max-w-[130px]">{file.name}</span>
+                                    {isPinned && <Pin className="w-2.5 h-2.5 text-[var(--status-warning)] -rotate-45 shrink-0" />}
+                                    {file.isModified && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]" />}
+                                </span>
+                            ),
+                            ...(isPinned ? {} : { onClose: () => closeFile(filePath), closeLabel: `Close ${file.name}` }),
+                            onContextMenu: (e: React.MouseEvent) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setTabContextMenu({ x: e.clientX, y: e.clientY, filePath, fileName: file.name });
+                            },
+                        }];
                     })}
-                </div>
+                />
 
                 {/* Right: Actions */}
                 <div className="flex items-center gap-xs flex-shrink-0">

@@ -80,7 +80,7 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
                 <h2 className="text-base font-semibold text-[var(--text-primary)]">{target ? target.name : 'New flow'}</h2>
             </div>
             <div className="flex items-center gap-sm">
-                {!target && <Tabs variant="pill" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]}
+                {!target && <Tabs variant="segment" size="sm" aria-label="Save to" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]}
                     value={scope} onChange={setScope} />}
                 <Button size="sm" variant="outline" disabled={busy || text === null} onClick={() => void validate()}>
                     <CheckCircle2 className="w-3.5 h-3.5 mr-xs" /> Check

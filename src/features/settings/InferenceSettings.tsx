@@ -3,7 +3,7 @@ import { SettingSection, SettingItem, SettingSlider } from './SharedComponents';
 import { useInferenceStore } from '../../api/engine/inference';
 import type { GgufSamplers } from '../../api/engine/inference';
 import { AlertCircle, Check, Loader2 } from '../../../packages/sdk/src/icons/animated/named';
-import { SegmentedControl } from '@cluaiz/ui/choice';
+import { Tabs } from '@cluaiz/ui/navigation';
 
 export function InferenceSettings() {
     const [activeSubTab, setActiveSubTab] = useState<'gguf' | 'onnx'>('gguf');
@@ -32,11 +32,12 @@ export function InferenceSettings() {
         <div className="space-y-2xl select-none">
             {/* Sub-tabs header & Auto-save Status */}
             <div className="flex items-center justify-between">
-                <SegmentedControl
+                <Tabs
+                    variant="segment"
                     aria-label="Model format"
                     value={activeSubTab}
                     onChange={(next) => setActiveSubTab(next as 'gguf' | 'onnx')}
-                    options={[{ value: 'gguf', label: 'GGUF Schemas' }, { value: 'onnx', label: 'ONNX Schemas' }]}
+                    items={[{ id: 'gguf', label: 'GGUF Schemas' }, { id: 'onnx', label: 'ONNX Schemas' }]}
                 />
 
                 <div className="flex items-center gap-sm text-sm font-medium">

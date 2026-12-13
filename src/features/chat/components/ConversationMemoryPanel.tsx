@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/ove
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Badge } from '@cluaiz/ui/display';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { useToastWhen } from '@cluaiz/ui/feedback';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import type { ConversationSearchScope } from '../../../api/engine/chat';
@@ -167,26 +168,12 @@ export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = f
                   </p>
                 )}
 
-                <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-color)] pb-sm" role="tablist" aria-label="Conversation memory sections">
-                  {([
-                    ['search', 'Search & Source'],
-                    ['map', 'Chat Map'],
-                    ['events', `Event Log (${conv.eventsTotal})`],
-                    ['grants', `Permissions & Export (${conv.grants.length})`],
-                  ] as const).map(([key, label]) => (
-                    <Button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === key}
-                      size="sm"
-                      variant={tab === key ? 'secondary' : 'ghost'}
-                      onClick={() => setTab(key)}
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </div>
+                <Tabs variant="underline" size="sm" aria-label="Conversation memory sections" value={tab} onChange={setTab} items={[
+                  { id: 'search', label: 'Search & Source' },
+                  { id: 'map', label: 'Chat Map' },
+                  { id: 'events', label: `Event Log (${conv.eventsTotal})` },
+                  { id: 'grants', label: `Permissions & Export (${conv.grants.length})` },
+                ]} />
 
                 {tab === 'search' && (
                   <div className="space-y-md" data-testid="conv-tab-search">

@@ -7,6 +7,7 @@ import { modelsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
 import { Input } from '@cluaiz/ui/input';
 import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { LoadHistoryPanel } from './LoadHistoryPanel';
 
 interface ModelInspectorModalProps {
@@ -242,89 +243,15 @@ export function ModelInspectorModal({ isOpen, model, onClose }: ModelInspectorMo
 
                     {/* Top Tab Bar */}
                     <div className="flex items-center justify-between px-xl py-md border-b border-[var(--border-color)] bg-[var(--bg-primary)]/30 gap-lg flex-nowrap min-w-0">
-                        <div className="flex items-center gap-sm overflow-x-auto scrollbar-none flex-nowrap shrink min-w-0">
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => handleTabSwitch('probe')}
-                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                    activeTab === 'probe'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                }`}
-                            >
-                                <Zap size={13} />
-                                <span>Installed Metadata</span>
-                            </Button>
-
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => handleTabSwitch('raw_header')}
-                                disabled={!canInspectHeader}
-                                title={canInspectHeader ? 'Inspect raw GGUF header' : 'Raw header inspection currently requires GGUF'}
-                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                    activeTab === 'raw_header'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                }`}
-                            >
-                                <FileCode size={13} />
-                                <span>Inspect Raw Header</span>
-                            </Button>
-
-                            {hasChatTemplate && (
-                                <Button variant="bare"
-                                    type="button"
-                                    onClick={() => handleTabSwitch('template')}
-                                    className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                        activeTab === 'template'
-                                            ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
-                                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                    }`}
-                                >
-                                    <MessageSquare size={13} />
-                                    <span>Chat Template</span>
-                                </Button>
-                            )}
-
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => handleTabSwitch('manifest')}
-                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                    activeTab === 'manifest'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                }`}
-                            >
-                                <FileText size={13} />
-                                <span>Model Manifest</span>
-                            </Button>
-
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => handleTabSwitch('dna')}
-                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                    activeTab === 'dna'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                }`}
-                            >
-                                <Dna size={13} />
-                                <span>Structural DNA</span>
-                            </Button>
-
-                            <Button variant="bare"
-                                type="button"
-                                onClick={() => handleTabSwitch('load_history')}
-                                className={`flex items-center gap-1.5 px-md py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                                    activeTab === 'load_history'
-                                        ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                }`}
-                            >
-                                <History size={13} />
-                                <span>Load History</span>
-                            </Button>
-                        </div>
+                        <Tabs variant="pill" size="sm" aria-label="Model inspector" className="shrink" value={activeTab} onChange={handleTabSwitch} items={[
+                            { id: 'probe', label: 'Installed Metadata', icon: Zap },
+                            { id: 'raw_header', label: 'Inspect Raw Header', icon: FileCode, disabled: !canInspectHeader,
+                                title: canInspectHeader ? 'Inspect raw GGUF header' : 'Raw header inspection currently requires GGUF' },
+                            ...(hasChatTemplate ? [{ id: 'template', label: 'Chat Template', icon: MessageSquare }] : []),
+                            { id: 'manifest', label: 'Model Manifest', icon: FileText },
+                            { id: 'dna', label: 'Structural DNA', icon: Dna },
+                            { id: 'load_history', label: 'Load History', icon: History },
+                        ]} />
 
                         {/* Right Actions: Reload, Copy, Export */}
                         <div className="flex items-center gap-sm shrink-0 flex-nowrap">

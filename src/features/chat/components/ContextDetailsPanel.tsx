@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/ove
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Badge } from '@cluaiz/ui/display';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { useToastWhen } from '@cluaiz/ui/feedback';
 import { CustomDropdown, FLOATING_MENU_ATTR } from '@cluaiz/ui/select';
 import type { ChatMessage as ApiChatMessage, ContextPlanReport, ContextToolsReport } from '../../../api/engine/chat';
@@ -261,25 +262,11 @@ export function ContextDetailsPanel({
           </DialogHeader>
 
           <div className="min-h-0 space-y-lg overflow-y-auto p-lg text-base">
-                        <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-color)] pb-sm" role="tablist" aria-label="Context diagnostic sections">
-              {([
-                ['reports', `Retained Reports (${ctx.reportIds.length})`],
-                ['preview', 'Dry-Run Preview'],
-                ['jobs', 'Background Indexer'],
-              ] as const).map(([key, label]) => (
-                <Button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === key}
-                  size="sm"
-                  variant={tab === key ? 'secondary' : 'ghost'}
-                  onClick={() => setTab(key)}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
+            <Tabs variant="underline" size="sm" aria-label="Context diagnostic sections" value={tab} onChange={setTab} items={[
+              { id: 'reports', label: `Retained Reports (${ctx.reportIds.length})` },
+              { id: 'preview', label: 'Dry-Run Preview' },
+              { id: 'jobs', label: 'Background Indexer' },
+            ]} />
 
             {tab === 'reports' && (
               <div className="space-y-md" data-testid="ctx-tab-reports">

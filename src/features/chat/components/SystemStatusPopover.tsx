@@ -68,7 +68,7 @@ export function SystemStatusPopover() {
                         <span className="shrink-0 text-[var(--text-muted)]">{model.n_gpu_layers === -1 ? 'all' : model.n_gpu_layers ?? '?'} GPU layers · {gb(model.vram_gb)}</span>
                     </div>)}
                 </>}
-            <Tabs items={MODES} value={mode} onChange={setMode} className="w-full" />
+            <Tabs variant="segment" size="sm" fullWidth aria-label="Telemetry mode" items={MODES} value={mode} onChange={setMode} />
             <p className="text-2xs text-[var(--text-muted)]">CPU and GPU use in percent, and the Engine's own RAM, are not reported by the Engine yet.</p>
         </div>}
     </div>;

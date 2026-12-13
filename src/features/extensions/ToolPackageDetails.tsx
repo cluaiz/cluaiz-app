@@ -51,7 +51,7 @@ export function ToolPackageDetails({ item, kind, version, inspected, published }
     const rows = detailRows(item, kind, version);
     return <Card>
         <CardHeader className="pb-0">
-            <Tabs<DetailsTab> variant="underline" bordered={false} value={tab} onChange={setTab}
+            <Tabs<DetailsTab> variant="underline" aria-label="Package details" value={tab} onChange={setTab}
                 items={[{ id: 'details', label: 'Details', icon: Info }, ...(hasFiles ? [{ id: 'files' as const, label: 'Files', icon: FolderOpen }] : [])]} />
         </CardHeader>
         <CardContent className="pt-lg">

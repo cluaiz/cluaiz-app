@@ -41,7 +41,7 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
             <span className="text-base font-semibold text-[var(--text-primary)] truncate">{name}</span>
             {doc.dirty && <span title="Not saved" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />}
         </button>
-        {doc.isNew && <Tabs variant="pill" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]} value={doc.scope} onChange={doc.setScope} />}
+        {doc.isNew && <Tabs variant="segment" size="sm" aria-label="Save to" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]} value={doc.scope} onChange={doc.setScope} />}
         <div className="relative shrink-0">
             <button type="button" onClick={() => problems.length && setListOpen(open => !open)}
                 className={`flex items-center gap-1.5 rounded-full border px-sm py-0.5 text-xs font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${

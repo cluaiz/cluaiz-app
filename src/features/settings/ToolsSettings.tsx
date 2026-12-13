@@ -9,6 +9,7 @@ import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';
 import { CustomDropdown } from '@cluaiz/ui/select';
 import { Input } from '@cluaiz/ui/input';
 import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { ToolMatchTester } from './ToolMatchTester';
 import { SECURITY_POLICY_OPTIONS } from './toolModes';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
@@ -240,22 +241,13 @@ export function ToolsSettings({
             {!hideToolbar && (
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-md p-1.5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)]/70 rounded-xl shadow-[var(--shadow-sm)]">
                     {/* Left: Category Filter Tabs */}
-                    <div className="flex items-center gap-xs p-xs bg-[var(--bg-secondary)]/90 border border-[var(--border-color)]/50 rounded-lg overflow-x-auto custom-scrollbar shrink-0">
-                        {(['all', 'skill', 'plugin', 'mcp'] as const).map((tab) => (
-                            <Button variant="bare"
-                                key={tab}
-                                type="button"
-                                onClick={() => setInternalFilter(tab)}
-                                className={`px-md py-1.5 rounded-lg text-sm font-bold uppercase tracking-wider transition-all cursor-pointer whitespace-nowrap ${
-                                    filter === tab
-                                        ? 'bg-[var(--accent-color)] text-[var(--bg-primary)] shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                }`}
-                            >
-                                {tab === 'all' ? 'All' : tab === 'mcp' ? 'MCP' : `${tab}s`}
-                            </Button>
-                        ))}
-                        <div className="h-4 w-px bg-[var(--border-color)]/60 my-auto mx-xs shrink-0" />
+                    <div className="flex items-center gap-sm min-w-0 shrink-0">
+                        <Tabs variant="segment" size="sm" aria-label="Tool kind" value={filter} onChange={setInternalFilter} items={[
+                            { id: 'all', label: 'All' },
+                            { id: 'skill', label: 'Skills' },
+                            { id: 'plugin', label: 'Plugins' },
+                            { id: 'mcp', label: 'MCP' },
+                        ]} />
                         <span className="text-2xs text-[var(--text-muted)] font-mono font-bold px-sm py-0.5 rounded-sm bg-[var(--bg-tertiary)]/70 whitespace-nowrap shrink-0">
                             {filteredTools.length} {filteredTools.length === 1 ? 'item' : 'items'}
                         </span>

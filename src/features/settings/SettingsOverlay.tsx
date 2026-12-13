@@ -22,6 +22,7 @@ import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { usePanelStyle } from '../../core/panelStyle';
 import { useViewport, isMobileDevice } from '../../core/viewport';
 import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
 /** Width of the always-visible icon rail in SidebarContent. */
@@ -54,6 +55,16 @@ interface SettingsOverlayProps {
 
 type TabId = SettingsTabId;
 
+
+/** A Settings section in the side list: its name, and a short line under it. */
+function sectionLabel(label: string, desc: string) {
+    return (
+        <span className="flex flex-col min-w-0">
+            <span className="font-semibold truncate">{label}</span>
+            <span className="text-2xs text-[var(--text-muted)] truncate">{desc}</span>
+        </span>
+    );
+}
 export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTabChange }: SettingsOverlayProps) {
     const [activeTab, setActiveTab] = useState<TabId>(initialTab);
     const [inTauri, setInTauri] = useState(false);
@@ -276,45 +287,14 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
 
                         {/* Tabs Navigation (Scrollable to prevent zoom overflow / clipping) */}
                         <div className="flex-1 overflow-y-auto px-lg max-lg:px-md py-md custom-scrollbar">
-                            <nav className="space-y-xs">
-                                {navItems.map((item) => {
-                                    const Icon = item.icon;
-                                    const isActive = activeTab === item.id;
-                                    return (
-                                        <Button variant="bare"
-                                            key={item.id}
-                                            onClick={() => handleSelectTab(item.id)}
-                                            className={`w-full flex items-center gap-md px-3.5 py-2.5 rounded-lg transition-all text-left cursor-pointer group ${isActive
-                                                    ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 shadow-[var(--shadow-sm)]'
-                                                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 border border-transparent'
-                                                }`}
-                                        >
-                                            <Icon size={18} className={isActive ? 'w-[18px] h-[18px] text-[var(--accent-color)] shrink-0' : 'w-[18px] h-[18px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] shrink-0'} />
-                                            <div className="flex flex-col min-w-0">
-                                                <span className="text-sm font-extrabold truncate">{item.label}</span>
-                                                <span className="text-px-9 text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">{item.desc}</span>
-                                            </div>
-                                        </Button>
-                                    );
-                                })}
-                            </nav>
+                            <Tabs variant="sidebar" activation="manual" aria-label="Settings sections" value={activeTab} onChange={handleSelectTab}
+                                items={navItems.map(item => ({ id: item.id, icon: item.icon, label: sectionLabel(item.label, item.desc) }))} />
                         </div>
 
                         {/* Bottom Help Trigger / Footer */}
                         <div className="p-lg pt-md border-t border-[var(--border-color)] shrink-0 bg-[var(--bg-secondary)]/30 space-y-sm">
-                            <Button variant="bare"
-                                onClick={() => handleSelectTab('help')}
-                                className={`w-full flex items-center gap-md px-3.5 py-2.5 rounded-lg transition-all text-left cursor-pointer group ${activeTab === 'help'
-                                        ? 'bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 shadow-[var(--shadow-sm)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 border border-transparent'
-                                    }`}
-                            >
-                                <HelpCircle size={18} className={activeTab === 'help' ? 'w-[18px] h-[18px] text-[var(--accent-color)] shrink-0' : 'w-[18px] h-[18px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] shrink-0'} />
-                                <div className="flex flex-col min-w-0">
-                                    <span className="text-sm font-extrabold">Help & Feedback</span>
-                                    <span className="text-px-9 text-[var(--text-muted)] leading-none mt-0.5 font-medium truncate">Docs, shortcuts & support</span>
-                                </div>
-                            </Button>
+                            <Tabs variant="sidebar" activation="manual" aria-label="Help" value={activeTab} onChange={handleSelectTab}
+                                items={[{ id: 'help' as const, icon: HelpCircle, label: sectionLabel('Help & Feedback', 'Docs, shortcuts & support') }]} />
 
                         </div>
                     </div>

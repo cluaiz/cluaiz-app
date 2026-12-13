@@ -68,7 +68,7 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
                 }}>Save changes</Button>
             </div> : !readOnly && <Button variant="outline" onClick={() => setDraft(structuredClone(saved))}>Edit configuration</Button>}
         </div>
-        <Tabs items={[...sections]} value={section} onChange={setSection} variant="underline" />
+        <Tabs items={[...sections]} value={section} onChange={setSection} variant="underline" aria-label="Widget sections" />
         <div className={showLauncherPreview ? 'grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
             <WidgetDesignContext.Provider value={design}>
                 <fieldset disabled={!draft || saving} className="min-w-0"><View /></fieldset>

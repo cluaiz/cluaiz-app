@@ -77,7 +77,7 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
                         <DialogTitle><span className="flex items-center gap-sm text-lg"><Settings2 size={16} /> Manage {title}</span></DialogTitle>
                         <Button type="button" variant="ghost" size="sm" onClick={onClose} aria-label="Close"><X size={16} /></Button>
                     </div>
-                    <Tabs items={tabs} value={tab ?? 'access'} onChange={onTab} variant="underline" bordered={false} />
+                    <Tabs items={tabs} value={tab ?? 'access'} onChange={onTab} variant="underline" aria-label="Tool settings" />
                 </DialogHeader>
 
                 <div className="flex-1 overflow-y-auto p-lg">
@@ -93,7 +93,7 @@ export function ToolManageDialog({ tool, title, hasKeys, tab, onTab, onClose, on
 
                     {tab === 'advanced' && <div className="divide-y divide-[var(--border-color)]">
                         <Row title="When can the AI use it?" info="On its own: when a request matches. Only when I ask: when you name it.">
-                            <Tabs items={RUN_MODES} value={tool.execution_mode === 'manual' ? 'manual' : 'auto'}
+                            <Tabs variant="segment" size="sm" aria-label="When the AI may use it" items={RUN_MODES} value={tool.execution_mode === 'manual' ? 'manual' : 'auto'}
                                 onChange={mode => void setMode({ execution_mode: mode })} />
                         </Row>
                         <Row title="Ask me before each use?" info="Inherit follows the security mode in Settings > Permissions.">

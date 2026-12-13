@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pencil, X, CornerDownRight, Trash2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { ApprovalTabs } from './ApprovalTabs';
+import { ComposerAttachment, composerAttachmentAction, composerAttachmentIcon } from './ComposerAttachment';
 import { Button } from '@cluaiz/ui/button';
 
 
@@ -23,7 +24,7 @@ interface ChatComposerTabsProps {
     onRemoveQueued: (id: string) => void;
 }
 
-/** Renders the attached Approvals, Edit, Reply, and Queued Prompts tabs above the composer. */
+/** The cards on top of the composer: approvals, the message being edited, the reply target and queued prompts. */
 export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
     pendingApprovals,
     editing,
@@ -44,87 +45,57 @@ export const ChatComposerTabs: React.FC<ChatComposerTabsProps> = ({
         <div className="mx-5 -mb-[1px] z-20 relative flex flex-col gap-xs">
             <ApprovalTabs approvals={pendingApprovals} />
             {editing && (
-                <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-sm text-[var(--text-secondary)] select-none">
-                    <div className="flex items-center gap-sm min-w-0 flex-1 mr-md">
-                        <Pencil className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
-                        <span className="text-2xs uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Edit</span>
-                        <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
-                        <span className="truncate text-sm font-medium text-[var(--text-primary)]">{editing.text}</span>
-                    </div>
-                    <Button variant="bare"
-                        type="button"
-                        onClick={onCancelEdit}
-                        className="shrink-0 border-l border-[var(--border-color)] pl-md text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent flex items-center"
-                        title="Cancel edit"
-                    >
-                        <X className="w-3.5 h-3.5" />
-                    </Button>
-                </div>
-            )}
-            {replyingTo && (
-                <div className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-sm text-[var(--text-secondary)] select-none">
-                    <div
-                        onClick={() => onJumpToReplyTarget(replyingTo.messageIndex, replyingTo.text)}
-                        className="flex items-center gap-sm min-w-0 flex-1 mr-md cursor-pointer group/reply hover:opacity-90 transition-opacity"
-                        title="Click to view referenced text in chat"
-                    >
-                        <CornerDownRight className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0 transition-transform group-hover/reply:translate-x-0.5" />
-                        <span className="text-2xs uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Reply</span>
-                        <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
-                        <span className="truncate text-sm font-medium text-[var(--text-primary)] group-hover/reply:underline underline-offset-2">
-                            {replyingTo.text}
-                        </span>
-                    </div>
-                    <div className="flex items-center shrink-0 border-l border-[var(--border-color)] pl-md">
-                        <Button variant="bare"
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); onCancelReply(); }}
-                            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0 flex items-center justify-center"
-                            title="Cancel reply"
-                        >
+                <ComposerAttachment
+                    actions={
+                        <Button variant="bare" type="button" onClick={onCancelEdit} className={composerAttachmentIcon} title="Cancel edit">
                             <X className="w-3.5 h-3.5" />
                         </Button>
-                    </div>
-                </div>
+                    }
+                >
+                    <Pencil className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />
+                    <span className="text-2xs uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Edit</span>
+                    <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
+                    <span className="truncate text-sm font-medium text-[var(--text-primary)]">{editing.text}</span>
+                </ComposerAttachment>
+            )}
+            {replyingTo && (
+                <ComposerAttachment
+                    onClick={() => onJumpToReplyTarget(replyingTo.messageIndex, replyingTo.text)}
+                    title="Click to view referenced text in chat"
+                    actions={
+                        <Button variant="bare" type="button" onClick={(e) => { e.stopPropagation(); onCancelReply(); }} className={composerAttachmentIcon} title="Cancel reply">
+                            <X className="w-3.5 h-3.5" />
+                        </Button>
+                    }
+                >
+                    <CornerDownRight className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0 transition-transform group-hover/attachment:translate-x-0.5" />
+                    <span className="text-2xs uppercase font-bold text-[var(--accent-color)] tracking-wider shrink-0">Reply</span>
+                    <span className="text-[var(--text-muted)] shrink-0 select-none">|</span>
+                    <span className="truncate text-sm font-medium text-[var(--text-primary)] group-hover/attachment:underline underline-offset-2">
+                        {replyingTo.text}
+                    </span>
+                </ComposerAttachment>
             )}
             {pendingQueue.map((item) => (
-                <div
+                <ComposerAttachment
                     key={item.id}
-                    className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-t-[14px] bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-sm text-[var(--text-secondary)] select-none"
-                >
-                    <div className="flex items-center gap-sm min-w-0 flex-1 mr-md">
-                        <CornerDownRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-                        <span className="truncate text-sm font-medium text-[var(--text-primary)]">
-                            {item.text || 'Attached prompt'}
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-md shrink-0 border-l border-[var(--border-color)] pl-md">
-                        <Button variant="bare"
-                            type="button"
-                            onClick={() => onSteer(item)}
-                            className="flex items-center gap-xs text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                            title="Steer"
-                        >
+                    actions={<>
+                        <Button variant="bare" type="button" onClick={() => onSteer(item)} className={composerAttachmentAction} title="Steer">
                             <span>↳ Steer</span>
                         </Button>
-                        <Button variant="bare"
-                            type="button"
-                            onClick={() => onEditQueued(item)}
-                            className="text-[var(--text-muted)] hover:text-[var(--accent-color)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                            title="Edit prompt"
-                        >
+                        <Button variant="bare" type="button" onClick={() => onEditQueued(item)} className={composerAttachmentIcon} title="Edit prompt">
                             <Pencil className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="bare"
-                            type="button"
-                            onClick={() => onRemoveQueued(item.id)}
-                            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer bg-transparent border-0 p-0"
-                            title="Cancel"
-                        >
+                        <Button variant="bare" type="button" onClick={() => onRemoveQueued(item.id)} className={composerAttachmentIcon} title="Cancel">
                             <Trash2 className="w-3.5 h-3.5" />
                         </Button>
-                    </div>
-                </div>
+                    </>}
+                >
+                    <CornerDownRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
+                    <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                        {item.text || 'Attached prompt'}
+                    </span>
+                </ComposerAttachment>
             ))}
         </div>
     );

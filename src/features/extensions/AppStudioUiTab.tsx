@@ -69,7 +69,7 @@ const DEMOS: UiComponentDemo[] = [
         id: 'tabs',
         name: 'Tabs',
         category: 'Layout',
-        description: 'Underline or tag tabs for switching sections inside your extension.',
+        description: 'Tabs for switching sections inside your extension: underline, pill, segment, sidebar or attached.',
         importCode: `import { Tabs } from '@cluaiz/ui';\nimport '@cluaiz/ui/styles.css';`,
         usageCode: () =>
             `const [tab, setTab] = useState('one');\n\n<Tabs\n  variant="underline"\n  items={[{ id: 'one', label: 'Overview' }, { id: 'two', label: 'Settings' }]}\n  value={tab}\n  onChange={setTab}\n/>`,

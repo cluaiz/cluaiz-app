@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ShieldAlert, CheckIcon as Check, X, ChevronDown, ChevronUp, MessageSquare } from '../../../../packages/sdk/src/icons/animated/named';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
-import { AttachedTab } from '@cluaiz/ui/display';
+import { ComposerAttachment } from './ComposerAttachment';
 import { decideChatApproval, messageApprovals, type ChatApproval } from '../approvals';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
@@ -45,7 +45,7 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
     // Two rows instead of one crowded line (owner, 2026-11-29): what wants to run, then the answer buttons.
     const button = 'h-7 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-disabled disabled:cursor-default';
     return (
-        <AttachedTab
+        <ComposerAttachment
             onClick={() => setShowDetails(open => !open)}
             title={showDetails ? 'Hide the arguments' : 'Show the arguments'}
             below={
@@ -95,7 +95,7 @@ function ApprovalTab({ approval }: { approval: ChatApproval }) {
             </span>
             <span className="truncate font-mono text-2xs text-[var(--text-muted)] min-w-0">{oneLine}</span>
             {showDetails ? <ChevronUp className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />}
-        </AttachedTab>
+        </ComposerAttachment>
     );
 }
 

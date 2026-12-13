@@ -3,6 +3,7 @@ import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiDocumentation } from './ApiDocumentation';
 import { CodeEditor } from '../../../components/ui/CodeEditor';
 import { CustomDropdown } from '@cluaiz/ui/select';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '../../../../packages/sdk/src/icons/animated/named';
 
 export const RequestTabs: React.FC = () => {
@@ -46,63 +47,17 @@ export const RequestTabs: React.FC = () => {
 
     return (
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)]">
-            {/* Tab Navigation */}
-            {/* Phone and tablet: the tabs scroll sideways instead of being cut off */}
-            <div className="flex items-center gap-xs px-md pt-sm bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none max-lg:overflow-x-auto max-lg:[scrollbar-width:none]">
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('params')}
-                    className={`flex items-center gap-1.5 px-md py-1.5 text-sm font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
-                        activeTab === 'params'
-                            ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
-                            : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                >
-                    <Braces className="w-3.5 h-3.5" />
-                    <span>Body Payload</span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('headers')}
-                    className={`flex items-center gap-1.5 px-md py-1.5 text-sm font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
-                        activeTab === 'headers'
-                            ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
-                            : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                >
-                    <Sliders className="w-3.5 h-3.5" />
-                    <span>Headers</span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('docs')}
-                    className={`flex items-center gap-1.5 px-md py-1.5 text-sm font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
-                        activeTab === 'docs'
-                            ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
-                            : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Documentation</span>
-                </button>
-
-                <button
-                    type="button"
-                    onClick={() => setActiveTab('snippets')}
-                    className={`flex items-center gap-1.5 px-md py-1.5 text-sm font-medium border-b-2 shrink-0 whitespace-nowrap transition-all cursor-pointer ${
-                        activeTab === 'snippets'
-                            ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
-                            : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                    }`}
-                >
-                    <Code2 className="w-3.5 h-3.5" />
-                    <span>Code Snippets</span>
-                </button>
+            {/* Tab Navigation. Phone and tablet: the tabs scroll sideways instead of being cut off */}
+            <div className="flex items-end px-md pt-sm bg-[var(--bg-secondary)] select-none">
+                <Tabs variant="underline" size="sm" aria-label="Request" className="flex-1" value={activeTab} onChange={setActiveTab} items={[
+                    { id: 'params', label: 'Body Payload', icon: Braces },
+                    { id: 'headers', label: 'Headers', icon: Sliders },
+                    { id: 'docs', label: 'Documentation', icon: FileText },
+                    { id: 'snippets', label: 'Code Snippets', icon: Code2 },
+                ]} />
 
                 {activeTab === 'params' && (
-                    <div className="ml-auto flex items-center gap-1.5 shrink-0 max-lg:pl-sm">
+                    <div className="self-stretch flex items-center gap-1.5 shrink-0 pl-sm border-b border-[var(--border-color)]">
                         <button
                             type="button"
                             onClick={resetPayload}
@@ -246,26 +201,9 @@ export const RequestTabs: React.FC = () => {
                             <>
                                 {/* Snippet Language Pills */}
                                 <div className="flex items-center gap-1.5 pb-2.5 mb-sm border-b border-[var(--border-color)]">
-                                    {examples.map((ex) => {
-                                        const isSelected =
-                                            (activeSnippet?.language || '').toLowerCase() ===
-                                            ex.language.toLowerCase();
-
-                                        return (
-                                            <button
-                                                key={ex.language}
-                                                type="button"
-                                                onClick={() => setActiveSnippetLang(ex.language)}
-                                                className={`px-2.5 py-xs text-sm rounded-md font-medium transition-colors cursor-pointer ${
-                                                    isSelected
-                                                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]'
-                                                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                                                }`}
-                                            >
-                                                {ex.title}
-                                            </button>
-                                        );
-                                    })}
+                                    <Tabs variant="pill" size="sm" aria-label="Snippet language"
+                                        value={activeSnippet?.language ?? ''} onChange={setActiveSnippetLang}
+                                        items={examples.map((ex) => ({ id: ex.language, label: ex.title }))} />
 
                                     {activeSnippet && (
                                         <button
