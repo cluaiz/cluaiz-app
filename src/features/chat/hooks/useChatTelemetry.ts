@@ -1,3 +1,5 @@
+export { formatDuration } from '@cluaiz/ui/chat';
+import { formatDuration } from '@cluaiz/ui/chat';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { chatApi } from '../../../api/engine/chat/chat.api';
@@ -28,32 +30,6 @@ export function formatTokensK(n?: number): string {
     return n.toString();
 }
 
-/**
- * Formats a duration in milliseconds into a dynamic human-friendly unit:
- * - < 1000ms: 'XXXms' (e.g. 795ms)
- * - < 60s: 'X.Xs' or 'Xs' (e.g. 1.8s, 2s)
- * - < 60m: 'Xm Ys' (e.g. 1m 24s)
- * - >= 60m: 'Xh Ym' (e.g. 1h 12m)
- */
-export function formatDuration(ms?: number): string {
-    if (ms === undefined || ms === null || isNaN(ms)) return 'Completed';
-    const rounded = Math.round(ms);
-    if (rounded < 1000) {
-        return `${rounded}ms`;
-    }
-    if (rounded < 60000) {
-        const sec = (ms / 1000).toFixed(1);
-        return `${sec.endsWith('.0') ? sec.slice(0, -2) : sec}s`;
-    }
-    if (rounded < 3600000) {
-        const m = Math.floor(rounded / 60000);
-        const s = Math.floor((rounded % 60000) / 1000);
-        return s > 0 ? `${m}m ${s}s` : `${m}m`;
-    }
-    const h = Math.floor(rounded / 3600000);
-    const m = Math.floor((rounded % 3600000) / 60000);
-    return m > 0 ? `${h}h ${m}m` : `${h}h`;
-}
 
 export function useChatTelemetry() {
     const connection = useConnectionStore(state => `${state.protocol}:${state.getBaseUrl()}`);

@@ -14,16 +14,17 @@ import { ModelLoadCard } from './ModelLoadCard';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
 import { formatBytes, formatDisplayTime, formatSecondsOnly, getEmojiCodepoint } from './messageFormatters';
-import { ThoughtProcessCard } from './ThoughtProcessCard';
 
 import { ChatMessage, useChatStore } from '../../../store/chat/useChatStore';
-import { ToolCallAccordion } from './ToolCallAccordion';
-import { SourcesList } from './SourcesList';
+import { ThoughtProcessCard, ToolCallAccordion, SourcesList } from '@cluaiz/ui/chat';
 import { extractToolSources } from '../utils/toolSources';
 import { PermissionApprovalCard } from './PermissionApprovalCard';
 import { messageApprovals } from '../approvals';
 import { AttachmentStagingDeck, AttachmentCard } from './AttachmentStagingDeck';
 import { Button } from '@cluaiz/ui/button';
+
+/** The thinking text through the App's MarkdownRenderer, as before the card moved into @cluaiz/ui. */
+const renderThought = (text: string, className: string) => <MarkdownRenderer content={text} allowWorkspaceOpen={false} className={className} />;
 
 interface MessageBubbleProps {
     sessionId?: string;
@@ -364,6 +365,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                 isStreaming={Boolean(isStreaming && msg.thinking && !msg.toolCalls?.length && !msg.text?.trim() && !msg.telemetry)}
                                 duration={msg.thinkingDuration || msg.telemetry?.elapsed}
                                 onSkipThinking={onSkipThinking}
+                                renderMarkdown={renderThought}
                             />
                         </div>
                     )}
@@ -394,6 +396,7 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
                                 isStreaming={Boolean(isStreaming && msg.postToolThinking && !msg.text?.trim() && !msg.telemetry)}
                                 duration={msg.postToolThinkingDuration || msg.telemetry?.elapsed}
                                 onSkipThinking={onSkipThinking}
+                                renderMarkdown={renderThought}
                             />
                         </div>
                     )}

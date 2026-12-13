@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Terminal, Check, Loader2, ChevronDown } from '@cluaiz/ui/icon';
-import { formatDuration } from '../hooks/useChatTelemetry';
-import { Button } from '@cluaiz/ui/button';
+import { Terminal, Check, Loader2, ChevronDown } from '../icon';
+import { formatDuration } from './formatters';
+import { Button } from '../button';
 
 export interface ToolCallData {
     id: string;
@@ -15,7 +15,7 @@ export interface ToolCallData {
     iconSvg?: string;
 }
 
-interface ToolCallAccordionProps {
+export interface ToolCallAccordionProps {
     toolCall: ToolCallData;
 }
 

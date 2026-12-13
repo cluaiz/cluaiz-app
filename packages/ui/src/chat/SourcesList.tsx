@@ -1,7 +1,18 @@
 import { useState } from 'react';
-import { Globe, ChevronDown } from '@cluaiz/ui/icon';
-import type { ToolSource } from '../utils/toolSources';
-import { Button } from '@cluaiz/ui/button';
+import { Globe, ChevronDown } from '../icon';
+import { Button } from '../button';
+
+/** One web page a tool call returned (web search, deep research, page fetch). */
+export interface ToolSource {
+    url: string;
+    title: string;
+    snippet?: string;
+    domain: string;
+    /** Page banner (og:image) when the tool gives one */
+    image?: string;
+    /** Site logo when the tool gives one; otherwise the card loads the site's own /favicon.ico */
+    favicon?: string;
+}
 
 /** First sources shown before "Show all" */
 const VISIBLE = 4;

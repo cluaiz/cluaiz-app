@@ -6,16 +6,8 @@
  * in that common shape, so no tool name is listed here. A result cut short (not whole JSON) still gives the
  * links written in it completely.
  */
-export interface ToolSource {
-    url: string;
-    title: string;
-    snippet?: string;
-    domain: string;
-    /** Page banner (og:image) when the tool gives one */
-    image?: string;
-    /** Site logo when the tool gives one; otherwise the card loads the site's own /favicon.ico */
-    favicon?: string;
-}
+import type { ToolSource } from '@cluaiz/ui/chat';
+export type { ToolSource };
 
 const MAX_SOURCES = 12;
 

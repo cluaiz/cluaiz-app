@@ -14,3 +14,7 @@ export * from './ModelPickerList';
 export * from './ChatModelSelector';
 export * from './ChatApprovalPicker';
 export * from './ChatComposerContent';
+export * from './formatters';
+export * from './SourcesList';
+export * from './ToolCallAccordion';
+export * from './ThoughtProcessCard';

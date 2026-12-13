@@ -1,3 +1,4 @@
+export { formatSecondsOnly } from '@cluaiz/ui/chat';
 /** Formats byte counts into human-readable B/KB/MB/GB strings. */
 export function formatBytes(bytes?: number | null): string {
     if (!bytes || bytes === 0) return '';
@@ -32,15 +33,3 @@ export const formatDisplayTime = (time?: string): string => {
     return clean;
 };
 
-/** Formats thinking duration in seconds with concise decimal precision. */
-export const formatSecondsOnly = (val?: string | number): string => {
-    if (val === undefined || val === null || val === '') return '';
-    const num = typeof val === 'number' ? val : parseFloat(String(val));
-    if (isNaN(num) || num < 0) return '';
-    if (num === 0) return '0';
-    if (num < 1) {
-        const formatted = num.toFixed(2);
-        return formatted.endsWith('0') ? num.toFixed(1) : formatted;
-    }
-    return (num % 1 === 0 || num >= 10) ? String(Math.round(num)) : num.toFixed(1);
-};
