@@ -59,7 +59,7 @@
 .sc-root .sc-tile {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s2);
   height: var(--sc-tile-h); padding: 0 var(--sc-s3); border: 1px solid transparent; border-radius: var(--sc-r-tile);
-  background: var(--sc-tile); font-size: 14px; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
+  background: var(--sc-tile); font-size: var(--text-base); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 .sc-root .sc-tile:hover { background: var(--sc-tile-hover); }
 /* The tile is a div with cursor: pointer from this file, so the global press rule (tokens.css) does not see it. */
@@ -73,7 +73,7 @@
 /* Select tile: the SDK Dropdown with trigger="field" (label left, value right). It keeps the Dropdown's own
    look and takes the tile's corner and height so it lines up with the switch and text tiles beside it. */
 .sc-root .sc-field { width: 100%; }
-.sc-root .sc-field .ui-dd-field { height: var(--sc-tile-h); padding: 0 var(--sc-s3); border-radius: var(--sc-r-tile); font-size: 14px; }
+.sc-root .sc-field .ui-dd-field { height: var(--sc-tile-h); padding: 0 var(--sc-s3); border-radius: var(--radius-md); font-size: var(--text-base); }
 
 /* Colour tile: the swatch opens the picker (an SDK Input of type color, hidden under the swatch). */
 .sc-root .sc-swatch { position: relative; width: 16px; height: 16px; border-radius: var(--sc-s1); border: 1px solid var(--sc-border); overflow: hidden; }
