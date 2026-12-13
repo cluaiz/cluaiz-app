@@ -16,7 +16,15 @@ export default defineConfig({
         emptyOutDir: true,
         cssCodeSplit: false,
         // Lib mode keeps whitespace in ES output by default; this page bundle is not re-bundled, so minify fully.
-        rolldownOptions: { output: { minify: true } },
+        rolldownOptions: {
+            output: {
+                minify: true,
+                // React and React DOM in one shared chunk: with the lazy chunks (Mermaid, animated icons) the
+                // bundler otherwise put a second copy of React in a lazy chunk, and hooks there read a null
+                // dispatcher ("Cannot read properties of null (reading 'useRef')").
+                advancedChunks: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
+            },
+        },
         lib: {
             entry: 'src/mount.tsx',
             formats: ['es'],
