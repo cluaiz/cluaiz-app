@@ -44,3 +44,4 @@ export * from './MessageContextMenu';
 export * from './GlobalChatContextMenu';
 export * from './ChatSelectionTools';
 export * from './ChatWindowMenus';
+export * from './useChatSearchHighlight';

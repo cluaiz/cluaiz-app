@@ -11,6 +11,7 @@ import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelec
 import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
 import { ChatSearchField, chatSearchFilterCount, emptyChatSearchFilters, type ChatSearchFilters } from './ChatSearchField';
 import { ChatWindowComposer, type ChatWindowComposerProps } from './ChatWindowComposer';
+import { useChatSearchHighlight } from './useChatSearchHighlight';
 import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
 import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts } from './ChatWindowMessages';
@@ -38,6 +39,8 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     modelStatus?: React.ReactNode;
     showSearch?: boolean;
     showFilters?: boolean;
+    /** Marks every hit of the search words inside the messages. Default true. */
+    showSearchHighlight?: boolean;
     showMenu?: boolean;
     /** Rows of the "..." menu; Search is added first while showSearch is on. */
     menuItems?: ChatWindowMenuItem[];
@@ -123,7 +126,7 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
  */
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
-        modelStatus, showSearch = true, showFilters = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
+        modelStatus, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
         searchShortcut = true, showPaneToggle = false, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
@@ -161,6 +164,8 @@ export function ChatWindow(props: ChatWindowProps) {
         onPick={(id, place) => { setModelOpen(false); models.onPick(id, place); }} />);
     const searchActive = searching && (Boolean(words.trim()) || chatSearchFilterCount(filters) > 0);
     const shown = messages.map((m, i) => ({ m, i })).filter(({ m }) => !searchActive || matches(m, words.trim(), filters));
+    const root = React.useRef<HTMLDivElement>(null);
+    const marks = useChatSearchHighlight({ query: searching ? words.trim() : '', shown: shown.map(s => s.i), active: false, enabled: showSearchHighlight, root });
     const empty = showEmptyState ?? (!messageList && messages.length === 0);
 
     const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
@@ -183,7 +188,7 @@ export function ChatWindow(props: ChatWindowProps) {
         modelSelector={modelPlacement === 'composer' ? selector : undefined} />);
     const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} />));
 
-    return <div className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
+    return <div ref={root} className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
         style={{ background, ...style }} data-chat-window>
         {showHeader && (header ?? <ChatWindowHeader
             modelSelector={modelPlacement === 'header' ? selector : undefined} start={modelStatus}
@@ -234,6 +239,7 @@ export function ChatWindow(props: ChatWindowProps) {
                 </div>)}
             </div>
         </>}
+        {marks}
         {overlay}
         {menu.menus}
     </div>;
