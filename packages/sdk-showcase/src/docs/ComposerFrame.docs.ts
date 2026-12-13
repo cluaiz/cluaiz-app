@@ -1,40 +1,54 @@
 import { createElement as h } from 'react';
-import { ComposerFrame } from '@cluaiz/ui/chat';
-import { changedProps, jsxAttrs } from '../controls';
+import { ComposerDemo } from '../demos/ChatDemos';
+import { jsxAttrs } from '../controls';
 import type { ComponentDoc, ControlField } from '../types';
 
 const fields: ControlField[] = [
-    { name: 'floating', kind: 'boolean', default: false },
+    { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
     { name: 'isPrivate', kind: 'boolean', default: false },
     { name: 'draggingOver', kind: 'boolean', default: false },
     { name: 'voiceActive', kind: 'boolean', default: false },
+    { name: 'streaming', kind: 'boolean', default: false },
 ];
-
-const body = () => h('p', { className: 'text-sm text-[var(--text-muted)] p-xs' }, 'Ask AI...');
+const frameFields = fields.filter(f => ['isPrivate', 'draggingOver', 'voiceActive'].includes(f.name));
+const CODE = (frame = '', placeholder = '', streaming = '') => `<ComposerFrame${frame}>
+  <InlinePromptInput ref={input}${placeholder} onTextChange={setText} onSubmit={send} />
+  <ComposerToolbar
+    left={<ComposerAttachButton open={menuOpen} onClick={toggleMenu} />}
+    right={<ComposerSendButton${streaming} canSend={!!text.trim()} onSend={sendNow} onStop={stop} />}
+  />
+</ComposerFrame>`;
 
 const doc: ComponentDoc = {
     id: 'composer-frame',
-    title: 'ComposerFrame',
+    title: 'Composer',
     group: 'Chat patterns',
-    description: "The App chat's input box, the same component ChatInput renders: a --radius-lg box with no glow (the glow shows only while voice input is on), file drop zone and a dashed border for a private chat. The prompt field and buttons go inside as children.",
-    importLine: "import { ComposerFrame } from '@cluaiz/ui/chat';",
+    order: 3,
+    description: "The App chat's input box, built from the same pieces ChatInput renders: ComposerFrame (the --radius-lg box, file drop zone, dashed border for a private chat, glow only while voice input is on), InlinePromptInput (the prompt field: Enter sends, Shift+Enter adds a line, @ opens mentions) and ComposerToolbar with ComposerAttachButton and ComposerSendButton. Type here: Send turns on, and Enter or Send sends.",
+    importLine: "import { ComposerFrame, InlinePromptInput, ComposerToolbar, ComposerAttachButton, ComposerSendButton } from '@cluaiz/ui/chat';",
     props: [
-        { name: 'children', type: 'ReactNode', description: 'Required. The prompt field and action row.' },
-        { name: 'floating', type: 'boolean', default: 'false', description: 'Empty-chat box. Accepted for callers; it looks the same as the docked box.' },
-        { name: 'isPrivate', type: 'boolean', default: 'false', description: 'Private chat: dashed muted border.' },
-        { name: 'draggingOver', type: 'boolean', default: 'false', description: 'Files dragged over: accent border.' },
-        { name: 'voiceActive', type: 'boolean', default: 'false', description: 'Voice input on: the glow follows voiceFrequency.' },
-        { name: 'voiceFrequency', type: 'number', description: 'Voice level that drives the glow.' },
-        { name: 'onDragOver / onDragLeave / onDrop', type: 'DragEventHandler', description: 'Drop zone handlers.' },
+        { name: 'ComposerFrame.isPrivate / draggingOver / voiceActive', type: 'boolean', default: 'false', description: 'Dashed muted border / accent drop border / glow driven by voiceFrequency.' },
+        { name: 'ComposerFrame.onDragOver / onDragLeave / onDrop', type: 'DragEventHandler', description: 'Drop zone handlers.' },
+        { name: 'InlinePromptInput.placeholder', type: 'string', default: "'Ask AI...'", description: 'Empty-field text.' },
+        { name: 'InlinePromptInput.onTextChange / onSubmit', type: '(text) => void / (text, { files, skills }) => void', description: 'Every edit / Enter.' },
+        { name: 'InlinePromptInput.mentionItems / onMentionPick', type: 'MentionItem[] / (item) => void', description: 'The @ list.' },
+        { name: 'InlinePromptInput.renderChip', type: '({ id, data, onRemove }) => ReactNode', description: 'Draws file and skill chips; the App passes its ContextChip.' },
+        { name: 'InlinePromptInput ref', type: 'InlinePromptInputHandle', description: 'focus, clear, insertText, insertChip, getSerializedContent, isEmpty.' },
+        { name: 'ComposerToolbar.left / right', type: 'ReactNode', description: 'Tools on the left; voice and send on the right.' },
+        { name: 'ComposerAttachButton.open / disabled / onClick', type: 'boolean / boolean / () => void', description: 'The + button; turns 45 degrees while open.' },
+        { name: 'ComposerSendButton.streaming / canSend / disabled / onSend / onStop', type: '…', description: 'Send (muted until canSend), Stop while streaming.' },
     ],
     examples: [
-        { title: 'Default', code: '<ComposerFrame>{prompt}</ComposerFrame>', render: () => h(ComposerFrame, null, body()) },
-        { title: 'Private chat', code: '<ComposerFrame isPrivate>{prompt}</ComposerFrame>', render: () => h(ComposerFrame, { isPrivate: true }, body()) },
+        { title: 'Default', code: CODE(), render: () => h(ComposerDemo) },
+        { title: 'Private chat', code: CODE(' isPrivate'), render: () => h(ComposerDemo, { isPrivate: true }) },
     ],
     controls: {
         fields,
-        render: values => h(ComposerFrame, changedProps(fields, values), body()),
-        code: values => `<ComposerFrame${jsxAttrs(fields, values)}>{prompt}</ComposerFrame>`,
+        render: v => h(ComposerDemo, {
+            placeholder: String(v.placeholder), isPrivate: Boolean(v.isPrivate), draggingOver: Boolean(v.draggingOver),
+            voiceActive: Boolean(v.voiceActive), streaming: Boolean(v.streaming),
+        }),
+        code: v => CODE(jsxAttrs(frameFields, v).replace(/ (\w+)=\{false\}/g, ''), v.placeholder ? ` placeholder="${v.placeholder}"` : '', v.streaming ? ' streaming' : ''),
     },
 };
 
