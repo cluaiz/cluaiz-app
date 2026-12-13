@@ -92,13 +92,16 @@ function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode
     return (
         <div className="sc-stack">
             <div className="sc-row">
-                <Tabs variant="pill" size="sm" aria-label="View" value={tab} onChange={setTab} items={[
+                <Tabs variant="pill" size="sm" className="sc-tabs" aria-label="View" value={tab} onChange={setTab} items={[
                     { id: 'preview', label: 'Preview', icon: <Lucide.Eye size={14} /> },
                     { id: 'code', label: 'Code', icon: <Lucide.Code size={14} /> },
                 ]} />
                 {tab === 'preview' && <div className="sc-iconbar">
-                    <Tabs variant="pill" size="sm" aria-label="Preview width" value={viewport} onChange={setViewport}
-                        items={VIEWPORTS.map(item => ({ id: item.id, icon: item.icon, label: <span className="sr-only">{item.label}</span> }))} />
+                    {VIEWPORTS.map(item => (
+                        <IconButton key={item.id} size="sm" className="sc-icon" aria-label={item.label} active={viewport === item.id} onClick={() => setViewport(item.id)}>
+                            {item.icon}
+                        </IconButton>
+                    ))}
                     <CopyButton code={code} />
                 </div>}
             </div>
@@ -254,7 +257,7 @@ function InstallBlock({ doc }: { doc: ComponentDoc }) {
         <section className="sc-stack">
             <div className="sc-row">
                 <h2 className="sc-h2">Install and import</h2>
-                <Tabs variant="pill" size="sm" aria-label="Install or import" value={tab} onChange={setTab} items={[{ id: 'install', label: 'Install' }, { id: 'import', label: 'Import' }]} />
+                <Tabs variant="pill" size="sm" className="sc-tabs" aria-label="Install or import" value={tab} onChange={setTab} items={[{ id: 'install', label: 'Install' }, { id: 'import', label: 'Import' }]} />
             </div>
             {tab === 'install' ? <Code code={installLine(doc.importLine)} language="bash" /> : <Code code={doc.importLine} />}
         </section>
@@ -269,7 +272,7 @@ function ExamplesBlock({ doc, examples }: { doc: ComponentDoc; examples: Example
         <section className="sc-stack">
             <div className="sc-row">
                 <h2 className="sc-h2">Examples</h2>
-                {examples.length > 1 && <Tabs variant="pill" size="sm" aria-label="Example" value={index} onChange={setIndex}
+                {examples.length > 1 && <Tabs variant="pill" size="sm" className="sc-tabs" aria-label="Example" value={index} onChange={setIndex}
                     items={examples.map((item, i) => ({ id: String(i), label: item.title }))} />}
             </div>
             {example.description && <p className="sc-muted">{example.description}</p>}
