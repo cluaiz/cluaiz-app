@@ -1,6 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-export function useCloseOnOutsideScroll(open: boolean, close: () => void, ...panels: RefObject<HTMLElement | null>[]) {
+/** A panel the scroll may happen in without closing: its ref, or a test for panels that are found at scroll time. */
+export type ScrollInside = RefObject<HTMLElement | null> | ((node: Node) => boolean);
+
+export function useCloseOnOutsideScroll(open: boolean, close: () => void, ...panels: ScrollInside[]) {
     const latest = useRef({ close, panels });
     latest.current = { close, panels };
 
@@ -8,7 +11,8 @@ export function useCloseOnOutsideScroll(open: boolean, close: () => void, ...pan
         if (!open) return;
         const onScroll = (event: Event) => {
             const { close, panels } = latest.current;
-            if (event.target instanceof Node && panels.some((panel) => panel.current?.contains(event.target as Node))) return;
+            const target = event.target;
+            if (target instanceof Node && panels.some((panel) => typeof panel === 'function' ? panel(target) : panel.current?.contains(target))) return;
             close();
         };
         window.addEventListener('scroll', onScroll, true);
