@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Icons as AnimatedIcons } from '../../icons/animated';
 import { FileIcon } from 'react-material-icon-theme';
 import { getFileExtension, extractBaseName } from './filePath';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 const { Bookmark, FileText } = AnimatedIcons;
 
 export function stripMarkdown(text: string): string {
@@ -158,14 +159,14 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
     const getPositionClasses = () => {
         switch (position) {
             case 'right':
-                return 'left-full ml-3 top-1/2 -translate-y-1/2 origin-left';
+                return 'left-full ml-md top-1/2 -translate-y-1/2 origin-left';
             case 'left':
-                return 'right-full mr-3 top-1/2 -translate-y-1/2 origin-right';
+                return 'right-full mr-md top-1/2 -translate-y-1/2 origin-right';
             case 'bottom':
-                return 'top-full mt-2 left-1/2 -translate-x-1/2 origin-top';
+                return 'top-full mt-sm left-1/2 -translate-x-1/2 origin-top';
             case 'top':
             default:
-                return 'bottom-full mb-2 left-1/2 -translate-x-1/2 origin-bottom';
+                return 'bottom-full mb-sm left-1/2 -translate-x-1/2 origin-bottom';
         }
     };
 
@@ -176,7 +177,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                     initial={{ opacity: 0, scale: 0.95, x: position === 'right' ? -6 : 0, y: usePortal ? '-50%' : (position === 'top' ? 6 : 0) }}
                     animate={{ opacity: 1, scale: 1, x: 0, y: usePortal ? '-50%' : 0 }}
                     exit={{ opacity: 0, scale: 0.95, x: position === 'right' ? -4 : 0, y: usePortal ? '-50%' : 0 }}
-                    transition={{ duration: 0.1, ease: 'easeOut' }}
+                    transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                     className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-2.5 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
                     style={usePortal && coords ? {
                         top: coords.top,
@@ -201,10 +202,10 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                     {cleanUser || cleanAi ? (
                             /* Clean Turn Preview: 1-line User SMS (...) + 2-line AI SMS (...) + Bookmark Action */
                             <div className="space-y-1.5 text-left py-0.5">
-                                <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-start justify-between gap-sm">
                                     <div className="flex-1 min-w-0">
                                         {cleanUser && (
-                                            <p className="text-px-12 font-medium text-[var(--text-primary)] truncate leading-snug">
+                                            <p className="text-sm font-medium text-[var(--text-primary)] truncate leading-snug">
                                                 {cleanUser}
                                             </p>
                                         )}
@@ -216,7 +217,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                                 e.stopPropagation();
                                                 onToggleBookmark();
                                             }}
-                                            className={`-mr-1 -mt-0.5 p-1 rounded-[var(--radius-sm)] transition-colors cursor-default shrink-0 ${
+                                            className={`-mr-xs -mt-0.5 p-xs rounded-[var(--radius-sm)] transition-colors cursor-default shrink-0 ${
                                                 isBookmarked
                                                     ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/15'
                                                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/10'
@@ -227,7 +228,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                     )}
                                 </div>
                                 {cleanAi && (
-                                    <p className={`text-px-11.5 leading-relaxed text-[var(--text-primary)] line-clamp-2 ${cleanUser ? 'pt-1.5 border-t border-[var(--border-color)] mt-1' : ''}`}>
+                                    <p className={`text-px-11.5 leading-relaxed text-[var(--text-primary)] line-clamp-2 ${cleanUser ? 'pt-1.5 border-t border-[var(--border-color)] mt-xs' : ''}`}>
                                         {cleanAi}
                                     </p>
                                 )}
@@ -235,8 +236,8 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                         ) : (
                             /* Standard File / Document preview */
                             <>
-                                <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[var(--border-color)]">
-                                    <div className="flex items-center gap-1.5 min-w-0 pr-1">
+                                <div className="flex items-center justify-between gap-sm mb-sm pb-1.5 border-b border-[var(--border-color)]">
+                                    <div className="flex items-center gap-1.5 min-w-0 pr-xs">
                                         {filePath ? (
                                             <span className="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
                                                 <FileIcon fileName={displayName} fileExtension={ext} size={13} />
@@ -248,7 +249,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                             {displayName}
                                         </span>
                                         {lineRange && (
-                                            <span className="text-px-9 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-1 py-0.2 rounded-[var(--radius-sm)] font-semibold shrink-0">
+                                            <span className="text-px-9 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-xs py-0.2 rounded-sm font-semibold shrink-0">
                                                 {lineRange}
                                             </span>
                                         )}
@@ -261,7 +262,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                                 onOpenInEditor();
                                                 setIsOpen(false);
                                             }}
-                                            className="text-px-10 font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-1.5 py-0.5 rounded-[var(--radius-sm)] hover:bg-[var(--text-primary)]/10 transition-colors"
+                                            className="text-2xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-1.5 py-0.5 rounded-sm hover:bg-[var(--text-primary)]/10 transition-colors"
                                         >
                                             Open
                                         </button>
@@ -271,24 +272,24 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                 </div>
 
                                 {stepBadge && (
-                                    <div className="mb-2 text-px-10.5 font-mono font-semibold text-[var(--accent-color)] tracking-wide truncate">
+                                    <div className="mb-sm text-px-10.5 font-mono font-semibold text-[var(--accent-color)] tracking-wide truncate">
                                         {stepBadge}
                                     </div>
                                 )}
 
                                 {isLoading ? (
-                                    <div className="space-y-2 py-2 animate-pulse">
+                                    <div className="space-y-sm py-sm animate-pulse">
                                         <div className="h-2.5 w-3/4 rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
                                         <div className="h-2.5 w-full rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
                                         <div className="h-2.5 w-5/6 rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
                                         <div className="h-2.5 w-1/3 rounded-[var(--radius-full)] bg-[var(--text-primary)]/10" />
                                     </div>
                                 ) : content ? (
-                                    <div className="text-px-11 leading-relaxed text-[var(--text-primary)] font-mono line-clamp-3">
+                                    <div className="text-xs leading-relaxed text-[var(--text-primary)] font-mono line-clamp-3">
                                         {content}
                                     </div>
                                 ) : (
-                                    <div className="text-px-11 text-[var(--text-secondary)] italic font-mono">
+                                    <div className="text-xs text-[var(--text-secondary)] italic font-mono">
                                         {filePath || 'No preview available'}
                                     </div>
                                 )}

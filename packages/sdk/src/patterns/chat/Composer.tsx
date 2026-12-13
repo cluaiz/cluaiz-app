@@ -1,6 +1,6 @@
 import React from 'react';
-import { TextArea } from '../../ui/textarea/TextArea';
-import { IconButton } from '../../ui/icon-button/IconButton';
+import { TextArea } from '@cluaiz/ui/input';
+import { IconButton } from '@cluaiz/ui/button';
 import { Icon } from '../../icons/Icon';
 import { Send, Square } from '../../icons/lucide';
 

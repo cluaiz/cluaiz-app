@@ -53,7 +53,7 @@ export function MermaidDiagram({ content, themeKey }: MermaidDiagramProps) {
         })();
         return () => { active = false; };
     }, [content, id, themeKey]);
-    return <figure className="my-2 max-w-full overflow-auto" data-mermaid-diagram>
+    return <figure className="my-sm max-w-full overflow-auto" data-mermaid-diagram>
         {result.svg ? <div role="img" aria-label="Mermaid diagram" dangerouslySetInnerHTML={{ __html: result.svg }} />
             : result.error ? <><p role="alert" className="text-[var(--text-muted)]">{result.error}</p><pre className="whitespace-pre-wrap">{content}</pre></>
                 : <p role="status" className="text-[var(--text-muted)]">Loading diagram…</p>}

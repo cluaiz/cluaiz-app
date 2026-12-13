@@ -244,9 +244,9 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
 
     return (
         <div
-            className={`flex flex-col bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden transition-all duration-200 ${
+            className={`flex flex-col bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-lg overflow-hidden transition-all duration-normal ${
                 isFullscreen
-                    ? 'fixed inset-0 z-50 rounded-none w-screen h-screen'
+                    ? 'fixed inset-0 z-dropdown rounded-none w-screen h-screen'
                     : 'w-full h-full'
             } ${className}`}
             style={{ minHeight: isFullscreen ? '100vh' : minHeight }}
@@ -354,8 +354,8 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
             </div>
 
             {/* Bottom Status Bar for Diff Overview */}
-            <div className="flex items-center justify-between px-3 py-1 bg-[var(--bg-secondary)] border-t border-[var(--border-color)] text-px-11 text-[var(--text-muted)] select-none">
-                <div className="flex items-center gap-3">
+            <div className="flex items-center justify-between px-md py-xs bg-[var(--bg-secondary)] border-t border-[var(--border-color)] text-xs text-[var(--text-muted)] select-none">
+                <div className="flex items-center gap-md">
                     <span className="font-mono">
                         Original: {originalLineCount} lines
                     </span>
@@ -368,7 +368,7 @@ export const DiffEditor: React.FC<DiffEditorProps> = ({
                         {isSideBySide ? 'Side-by-Side Split' : 'Inline Unified'}
                     </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-md">
                     <span>
                         {totalDiffs > 0 ? `${totalDiffs} differences found` : 'Files are identical'}
                     </span>

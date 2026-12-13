@@ -1,7 +1,7 @@
 # Cluaiz design foundation
 
 Every size, padding, border, radius, shadow, height, layer, duration and font in a Cluaiz component
-comes from a CSS variable (a token) in `src/theme/tokens.css`. Global settings change the tokens, so a
+comes from a CSS variable (a token) in `packages/ui/src/theme/tokens.css`. Global settings change the tokens, so a
 change applies everywhere at once. Outside apps import the same tokens and look like part of the App.
 
 ## Rules
@@ -70,13 +70,13 @@ In Tailwind write `rounded-[var(--radius-md)]`; `npm run check:sdk` rule 8 flags
 |---|---|
 | `--radius-md` | Button, IconButton, Input, TextArea, Select trigger, tab and segment items |
 | `--radius-sm` | Badge, Tag, Tooltip, Chip, ContextChip, inline code |
-| `--radius-lg` | Card, panels, Sidebar rows, SelectableCard, Accordion, CodeBlock, AlertBanner |
+| `--radius-lg` | Card, panels, Sidebar rows, SelectableCard, Accordion, CodeBlock |
 | `--radius-xl` | Dialog, Drawer, ConfirmationModal, menus and dropdowns, popovers, toasts |
 | `--radius-full` | Toggle track and thumb, pill counters, avatars, dots |
 
 Nested radius rule: outer radius = inner radius + padding, never the same radius inside and out. A container sets
 `--nest-r` (its radius) and `--nest-p` (its padding) and takes `.nest-outer`; a rounded child takes `.nest-inner`, which
-computes `max(0px, calc(var(--nest-r) - var(--nest-p)))` (`src/theme/tokens.css`). Used by SegmentedControl, the Tabs pill
+computes `max(0px, calc(var(--nest-r) - var(--nest-p)))` (`packages/ui/src/theme/tokens.css`). Used by SegmentedControl, the Tabs pill
 group and the Filter, MultiLevel and Custom dropdown menus.
 
 ## Using the tokens
@@ -133,11 +133,11 @@ import { Icon, Lucide } from '.../packages/sdk/src/icons';
 
 ## Sidebar
 
-`Sidebar` (`src/layout/sidebar/Sidebar.tsx`) is a navigation column drawn only from props. The caller
+`Sidebar` (`packages/ui/src/layout/Sidebar.tsx`) is a navigation column drawn only from props. The caller
 passes the data and keeps the state; the component reads no store.
 
 ```tsx
-import { Sidebar } from '.../packages/sdk/src/layout';
+import { Sidebar } from '@cluaiz/ui/layout';
 import { Lucide } from '.../packages/sdk/src/icons';
 
 <Sidebar
@@ -158,16 +158,16 @@ import { Lucide } from '.../packages/sdk/src/icons';
   and last. The active item has `aria-current="page"`.
 - `onCollapsedChange` shows the collapse button; leave it out to hide it. `side="right"` moves the border,
   the active mark and the toggle icon to the right side.
-- The look is the `ui-sidebar` rules in `src/theme/tokens.css`, copied from the App's sidebar
+- The look is the `ui-sidebar` rules in `packages/ui/src/theme/tokens.css`, copied from the App's sidebar
   (`src/components/layout/SidebarIconRail.tsx`, `SidebarButtons.tsx`, `SwipeableChatCard.tsx`,
   `SidebarContent.tsx`). The App's own sidebar does not use this component yet.
 
 ## TitleBar
 
-`TitleBar` (`src/layout/title-bar/TitleBar.tsx`) is the window title bar drawn only from props.
+`TitleBar` (`packages/ui/src/layout/TitleBar.tsx`) is the window title bar drawn only from props.
 
 ```tsx
-import { TitleBar } from '.../packages/sdk/src/layout';
+import { TitleBar } from '@cluaiz/ui/layout';
 
 <TitleBar
   icon={<Logo />}
@@ -187,16 +187,16 @@ import { TitleBar } from '.../packages/sdk/src/layout';
 - The title group and the empty center area carry `data-tauri-drag-region`, the attribute the App uses, so
   pressing there moves a Tauri window. Buttons inside the slots stay clickable. `dragRegion={false}` drops it.
 - `bordered={false}` removes the line under the bar (the App does this in the floating panel style).
-- The look is the `ui-titlebar` rules in `src/theme/tokens.css`, copied from the App's title bar
+- The look is the `ui-titlebar` rules in `packages/ui/src/theme/tokens.css`, copied from the App's title bar
   (`src/components/layout/TitleBar.tsx`). The App's own title bar does not use this component yet.
 
 ## SplitView
 
-`SplitView` (`src/layout/split-view/SplitView.tsx`) shows two panes with the SDK `ResizableDivider`
+`SplitView` (`packages/ui/src/layout/SplitView.tsx`) shows two panes with the SDK `ResizableDivider`
 between them.
 
 ```tsx
-import { SplitView } from '.../packages/sdk/src/layout';
+import { SplitView } from '@cluaiz/ui/layout';
 
 <SplitView
   primary={<Chat />}
@@ -217,17 +217,17 @@ import { SplitView } from '.../packages/sdk/src/layout';
   percent (default 2), Home and End go to `minSize` and `maxSize`. Drag works with the mouse.
 - `ResizableDivider` takes `orientation` (`vertical` default, `horizontal` for stacked panes) and passes
   other div attributes to the handle.
-- The look is the `ui-split` rules in `src/theme/tokens.css`, copied from the App's chat split
+- The look is the `ui-split` rules in `packages/ui/src/theme/tokens.css`, copied from the App's chat split
   (`src/features/chat/components/ChatWorkspace.tsx`, `ChatSplitSidePane.tsx`). The App's splits do not use
   this component yet.
 
 ## AppFrame
 
-`AppFrame` (`src/layout/app-frame/AppFrame.tsx`) is the window layout made of slots only: the title bar on
+`AppFrame` (`packages/ui/src/layout/AppFrame.tsx`) is the window layout made of slots only: the title bar on
 top, then one row with the sidebar, the main content and an optional right panel.
 
 ```tsx
-import { AppFrame, TitleBar, Sidebar, SplitView } from '.../packages/sdk/src/layout';
+import { AppFrame, TitleBar, Sidebar, SplitView } from '@cluaiz/ui/layout';
 
 <AppFrame
   titleBar={<TitleBar title="Cluaiz" />}
@@ -241,7 +241,7 @@ import { AppFrame, TitleBar, Sidebar, SplitView } from '.../packages/sdk/src/lay
   `<aside>` named by `rightPanelLabel`.
 - `sidebarSide="right"` mirrors the row like the App: sidebar on the right edge, right panel on the left.
 - `overlay` is drawn over the whole frame, for a window-wide tint or a modal host.
-- The look is the `ui-frame` rules in `src/theme/tokens.css`, copied from the App's shell
+- The look is the `ui-frame` rules in `packages/ui/src/theme/tokens.css`, copied from the App's shell
   (`src/components/layout/AppShell.tsx`). The App's shell does not use this component yet.
 
 ## Patterns: ChatWindow
@@ -274,14 +274,14 @@ export function MyChat() {
   after they scroll up. It is `role="log"` with `aria-live="polite"`. `renderMessage` replaces the bubble.
 - `Composer`: Enter sends, Shift+Enter adds a line, Enter never sends while an IME is composing. `busy`
   swaps send for a stop button that calls `onStop`.
-- The look is the `ui-bubble`, `ui-msglist`, `ui-composer` and `ui-chatwin` rules in `src/theme/tokens.css`,
+- The look is the `ui-bubble`, `ui-msglist`, `ui-composer` and `ui-chatwin` rules in `packages/ui/src/theme/tokens.css`,
   copied from the App's chat (`src/features/chat/components/MessageBubble.tsx`, `ChatWorkspace.tsx`,
   `ChatInput.tsx`, `ChatInputContent.tsx`, `ChatTopBar.tsx`). The App's own chat does not use these
   components.
 
 ## Adding or changing a token
 
-A new token goes into `src/theme/tokens.css` with a comment that says where its default comes from,
+A new token goes into `packages/ui/src/theme/tokens.css` with a comment that says where its default comes from,
 and into the table above. A token is never renamed in one place only: every component and this file
 change in the same commit.
 
@@ -309,13 +309,12 @@ The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--ico
 icon size needs no `!` classes. Without `iconSize` the variable is unset and the look is unchanged.
 `size="xs"` is 28px (`--control-h-xs`, the old `w-7 h-7` close buttons) with the `--icon-sm` icon.
 
-## RangeSlider
+## Slider
 
-`<RangeSlider>` is a native `<input type="range">` with the class `ui-range` (tokens.css): full width,
-`accent-color` from `--ui-range-accent` or `--accent-color`, the focus ring and the disabled look. The
-`accentColor` prop sets `--ui-range-accent` (for example the blue and purple booster sliders in
-EngineSettings). Native, so keyboard steps and the slider role come from the browser. `ElasticSlider` and
-`WakeSlider` are unchanged.
+`ElasticSlider` is the only slider (owner, 2026-12-13; RangeSlider and WakeSlider were removed). It has the box
+of Input and Button md (`--control-h`, `--radius-md`, `--space-md`, `--text-base`), a filled background and no
+border: label at the left, tick dots in the middle, the value or percent at the right, and a native range
+input over the track for keys and screen readers. CSS: `ui-elastic*` in tokens.css.
 
 ## Select in forms
 

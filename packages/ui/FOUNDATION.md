@@ -1,0 +1,186 @@
+# Foundation
+
+The values every screen of the App, the SDK showcase and extensions is built from. Each one is a CSS
+variable in [src/theme/tokens.css](src/theme/tokens.css) or is set by `deriveThemeVars`
+([src/theme/deriveThemeVars.ts](src/theme/deriveThemeVars.ts)) from the theme and Settings > Theme. Each
+group has a page in the SDK showcase under Foundations with a live preview, a Customize panel, the code and
+the variable table.
+
+The rule: **code writes `var(--name)`, never a raw value.** No hex, `rgb()`, Tailwind palette colour
+(`red-500`, `white/10`), radius number, shadow or duration.
+
+## 1. Colour: 8 variables
+
+| Group | Variable | Used for |
+|---|---|---|
+| Surface | `--bg-primary` | page background, chat area, drawers |
+| Surface | `--bg-secondary` | sidebar, title bar, cards, panels, chat input |
+| Surface | `--bg-tertiary` | hovered and active rows, wells inside a card |
+| Text | `--text-primary` | headings, body text, active items |
+| Text | `--text-secondary` | labels, descriptions, idle rows |
+| Text | `--text-muted` | hints, placeholders, times, disabled text |
+| Border | `--border-color` | every border and divider line |
+| Accent | `--accent-color` | primary buttons, selected items, switches, focus ring |
+
+How they are set:
+
+- Each theme in `themes.ts` gives its own value for all 8. Dark themes give dark surfaces and light text;
+  light themes the reverse.
+- Each theme keeps its own accent; `THEME_ACCENTS` lists the ones offered on its card (`ThemePreviewCard`,
+  the card Settings > Theme shows).
+- Settings > Theme adds Background glow (a little accent mixed into the surfaces and the border) and Borders
+  and contrast (fades or strengthens the border and the secondary and muted text).
+- `deriveThemeVars()` turns theme plus settings into the variables; `ThemeProvider` sets them on `<html>`.
+
+Rules:
+
+- The accent is used as it is: no glow, tint, or lighter or darker copy.
+- Hover moves to the next surface (`--bg-secondary` to `--bg-tertiary`) and `--text-primary`. It never lowers
+  opacity and never adds a colour.
+- Selected is the hover look plus an `--accent-color` border, or an accent fill.
+- Disabled is `--text-muted` with no hover. It does not lower opacity.
+- Text on an accent fill is black or white, picked by `deriveThemeVars` from the accent's brightness
+  (`--accent-contrast`).
+
+## 2. Typography
+
+Six named sizes, each one fixed rem value. A screen writes the name, never a number. There is no ratio or
+multiplier a developer can change: a bigger or smaller UI is a user setting (Settings > Theme), not a choice a
+screen makes. The font is `--font-family` (Settings > Theme > Font).
+
+| Name | Value | Use | Replaces |
+|---|---|---|---|
+| `--text-xl` | 1.125rem | page and dialog titles | `text-lg` |
+| `--text-lg` | 1rem | card and section titles | `text-base` |
+| `--text-base` | 0.875rem | reading text, chat, inputs | `text-sm` |
+| `--text-sm` | 0.75rem | lists, menus, settings rows, buttons | `text-xs` |
+| `--text-xs` | 0.6875rem | meta text, times, field help | `text-px-11` |
+| `--text-2xs` | 0.625rem | badges, counters, keyboard hints | `text-px-10` |
+
+Code writes the class with the name: `text-base`, `text-sm`, `text-2xs`. On 2026-12-12 every size class in the
+App moved up one name (`text-sm` became `text-base`, `text-xs` became `text-sm`, `text-px-11` became `text-xs`,
+`text-px-10` became `text-2xs`; display sizes too, `text-xl` became `text-2xl`), 1,939 changes in 282 files. The
+`@theme` block in `tokens.css` keeps each name's old size and line height, and a check of the built CSS showed
+every renamed class with the same size and line height as before. Two small changes came with it: the old
+`text-px-10` and `text-px-11` (562 uses) were px and are now rem, so they shrink with Compact mode like the rest;
+`text-px-12`, `-14` and `-16` (16 uses) now follow Text size and take the line height of their new name. Sizes
+off the scale stay `text-px-13` and so on (121 uses, listed in Pending). A ratio formula was tried and dropped: at
+a ratio of 1.35 the smallest step is 0.36rem, too small to read.
+
+## 3. Spacing
+
+`--space-xs` 0.25rem, `--space-sm` 0.5rem, `--space-md` 0.75rem, `--space-lg` 1rem, `--space-xl` 1.5rem,
+`--space-2xl` 2rem. Label to its own field is closer than field to field; space between cards is at least the
+space inside them. Space between children is one gap on the parent, not a margin on each child (a margin on
+every row adds extra space after the last one). Compact mode shrinks the whole App to 93.75%. Code writes
+`gap-sm`, `p-lg`, `-mt-xs` (Tailwind reads `--spacing-*`, set to these names in `tokens.css`) or `var(--space-sm)`
+in CSS. On 2026-12-12 the App's `gap-1`, `-2`, `-3`, `-4`, `-6` and `-8` (and the same steps of p, m and
+space-x/y) moved to the names, 3,509 changes in 296 files, same values; a check of the built CSS found no other
+rule changed. `max-w-*`, `w-*`, `min-w-*` and `basis-*` are pinned to Tailwind's container sizes so `max-w-md` stays
+28rem. Steps between the names (`gap-1.5`, `p-2.5`, `py-0.5`, `gap-5`; 1,515 uses) are listed in Pending.
+
+## 4. Sizing
+
+Control heights: `--control-h-xs` 28px (toolbars, icon buttons), `--control-h-sm` 32px (inside cards and menus),
+`--control-h-md` 40px (default inputs and buttons), `--control-h-lg` 44px (the main action, touch). Controls on one
+line take the same step. Icons: `--icon-xs` 12px, `--icon-sm` 14px, `--icon-md` 16px, `--icon-lg` 20px, each with
+one text size. An icon button's click area is at least 24px (WCAG 2.2, 2.5.8 Target Size, level AA); the App uses
+28px. Text stops at `--reading-w` 70ch (new; replaces max-w-2xl, -3xl and -4xl in the chat code). Sidebar
+`--sidebar-w` 352px, closed `--sidebar-w-collapsed` 52px.
+
+## 5. Border
+
+Widths `--border-w-hair` 0.5px (dense tables; drawn as 1px on a 1x screen), `--border-w-1` 1px (almost
+everything), `--border-w-2` 2px (rare). One colour per theme, `--border-color` (moved by Settings > Theme >
+Borders), with `--border-subtle` (50% of it) and `--border-strong` (30% text colour mixed in) around it, and
+`--border-error` (`--status-error`). Fields use `motion-border`: a 1px border whose colour changes over `--motion-fast`
+(pointer strong, focus accent, `aria-invalid` red, disabled subtle); the width never changes and there is no
+ring. WCAG 2.2 level AA (2.4.7 Focus Visible, 1.4.11 Non-text Contrast) is met by the colour change; the AAA
+size rule (2.4.13, a 2px perimeter) is not, by choice. A border goes only where space or a surface colour cannot
+separate things: fields, cards on the same colour, panel edges, table rows. List rows, filled buttons and items
+inside a bordered card get no border. The classes live in `tokens.css`. Since 2026-12-12 the App's `.ui-input`
+and the chat composer use the same rules: 1px always, strong under the pointer, accent on focus, no ring or halo.
+
+## 6. Border radius
+
+`--radius-sm` 0.25rem (badges, chips), `--radius-md` 0.5rem (buttons, inputs), `--radius-lg` 0.75rem (cards,
+panels, rows), `--radius-xl` 1rem (dialogs, menus, popovers), `--radius-full` round (switches, pills). Inside
+a rounded, padded box, the two radii differ by exactly the padding step. Outer set first: inner =
+`calc(outer - padding)`. Inner set first: outer = `calc(inner + padding)`. Subtract or add the same step that is
+used as the padding.
+
+## 7. Shadow
+
+`--shadow-overlay` for anything that floats above the page (menus, dropdowns, dialogs, drawers, toasts).
+`--shadow-sm`, `--shadow-md`, `--shadow-lg` only for a small lift. Things on the page have no shadow. Every
+shadow on a light theme is a soft dark shade mixed from `--text-primary`. On a dark theme it is a black shadow plus
+a lighter face: an inset fill of 5% (sm), 7% (md), 9% (lg) or 11% (overlay) `--text-primary`, the elevation
+overlay of Material Design's dark theme. A black shadow alone cannot show on a pure black (OLED) page; the lighter
+face can. No border, edge or glow. The values are `SHADOW_VALUES` in `src/theme/shadows.ts`; `deriveThemeVars`
+sets them per theme, so ThemeProvider puts them on the App and the showcase uses the same set. Code writes
+`shadow-[var(--shadow-sm)]` and so on; Tailwind's black `shadow-sm` ... `shadow-2xl` and `--popup-shadow` were
+replaced on 2026-12-12 (212 changes: xl and 2xl became the overlay shadow). Which floating thing sits above which
+is the Layers section.
+
+## 8. States
+
+One class, `state-layer`, gives a row, menu item or icon button its four states. Hover is `--state-hover` (6%
+`--text-primary`), pressed is `--state-pressed` (10%), both laid over whatever surface the item is on. Selected
+(`aria-selected`, `aria-current="page"`, `aria-pressed`, `data-selected`) is `--state-selected` (14% accent) with
+the full text colour. Disabled (`:disabled`, `aria-disabled`) is `--opacity-disabled` (0.5), the not-allowed
+pointer and no hover. They are made from theme colours, never from white or black: `hover:bg-white/5` (27 uses in
+`src/` on 2026-12-12) is white on white on the light themes. Faint text is `--text-secondary` or `--text-muted`,
+not an opacity class; opacity is only for disabled. `motion-hover` uses the same `--state-hover`.
+
+## 9. Layers
+
+Everything that floats uses one z-index name, bottom to top: `--z-base` 0, `--z-sticky` 10 (new: bars that stay
+while the page scrolls), `--z-dropdown` 50, `--z-overlay` 100, `--z-modal` 200, `--z-toast` 9999, `--z-tooltip`
+99999. The App picks its own numbers today (`z-10` 63 uses, `z-50` 53, `z-[9999]` 5, `z-[300]` 3), so a menu can
+open under a bar. Code writes `z-sticky`, `z-dropdown`, `z-modal` and so on. On 2026-12-12 the uses whose number
+already equals a name moved to it (`z-0`, `z-10`, `z-50`, `z-[100]`, `z-[200]`, `z-[9999]`; 137 changes, same
+values). Blur only over moving content: `layer-bar` (`--blur-bar` 8px, a sticky bar) and `layer-scrim` (`--scrim`
+black 55% with `--blur-backdrop` 4px, behind a dialog); `.ui-modal-overlay` uses the same two variables.
+
+## 10. Motion
+
+`--motion-fast` 150ms (hover, press, switches), `--motion-normal` 200ms (menus opening and closing),
+`--motion-slow` 300ms (drawers, panel width, expand). Three curves: `--ease-standard` (appearing and moving),
+`--ease-exit` (leaving, speeds up) and `--ease-spring` (ToggleSwitch's spring in `linear()`, for press). framer-motion
+reads the same durations from `motionDuration` and `motionEase` (`@cluaiz/ui/motion`); scroll reveal is `<Reveal>`.
+Each motion has one short class built on these tokens. Appear: `animate-fade`, `animate-pop`, `animate-blur`,
+`animate-slide-right` / `-left` / `-up` / `-down`, with `stagger-1` ... `stagger-5` for lists. Leave:
+`animate-fade-out`, `animate-pop-out` (remove the element on animationend). React: `motion-hover`, `motion-press`,
+`motion-rotate`, `motion-focus`, `motion-expand`, `motion-width`, `animate-shake`. Wait: `animate-shimmer` next to
+Tailwind's spin, pulse, bounce and ping. `duration-fast` / `-normal` / `-slow` and `ease-standard` / `-exit` /
+`-spring` time any other transition; `duration-150`, `-200` and `-300` moved to the names on 2026-12-12 (90 uses), so
+they now stop with Reduce motion. The motion, border, state and layer classes live at the end of `tokens.css`
+(moved from the showcase on 2026-12-12). Radius uses Tailwind's own `rounded-sm` ... `rounded-full`, which read the
+`--radius-*` tokens; `rounded-[var(--radius-lg)]` became `rounded-lg` and bare `rounded` (a fixed 0.25rem that
+ignored the theme) became `rounded-sm` (299 changes).
+Press (2026-12-12): everything that is clicked (buttons, links, menu items, options, tabs, checkboxes, dropdown and
+picker triggers, any `cursor-pointer` element) shrinks to `--press-scale` (97% wide, 92% tall) while held and springs back with
+`--ease-spring`. One rule at the end of `tokens.css` does it, in `@layer base` inside `:where()`, so any class on the
+element wins; it uses the `scale` property, so it adds to translate, rotate, framer-motion and drag transforms.
+Switches (own spring), text fields, full-screen layers (`fixed`, `inset-0`), disabled items and `data-no-press` are
+left out. The 16px Checkbox shrinks to 90%, because 97% of 16px cannot be seen. `transition-colors`, `-opacity` and
+`-shadow` get `scale` added to their list, and the component classes (`.ui-btn`, `.ui-icon-btn`, sidebar rows, tabs,
+segmented items, `state-layer`, `motion-hover`) list it too, so the press eases instead of jumping. The old presses
+(`.ui-btn` 98%, rail and send button 95%, `motion-press` squash 97% by 92%) now use the same value. Fixed durations
+moved to the names the same day: the CSS files (`0.15s`, `0.2s`, `0.3s`, `120ms` to `240ms`), Tailwind
+`duration-75` to `-700` and `ease-in` / `-out` / `-in-out` (50 uses), and framer-motion menus, dialogs and tooltips
+(`motionDuration` / `motionEase`, 22 uses). Hover on a row with no fill of its own moved from
+`hover:bg-[var(--bg-tertiary)]` / `--bg-secondary` to `--state-hover` (152 uses; 43 that sit on a filled surface
+kept theirs).
+When a motion stops for Reduce motion is decided by the system, not by each screen (open).
+
+## Pending
+
+| Item | Why it is open |
+|---|---|
+| Spacing between the names | 1,515 uses sit between two steps: `gap-1.5` / `p-1.5` (670), `py-0.5` (313), `p-2.5` (283), `gap-5` (140), `3.5` (67), and 18 `py-0.2`, which Tailwind does not generate, so they add nothing today. Moving each to the nearer name changes the look by 2px; the owner decides snap or a new step. |
+| Text sizes off the scale | 121 `text-px-*` (`-9` 57, `-13` 26, `-10.5` 18, others) and 14 `text-[Npx]`. |
+| Colours left | 410 palette classes not tied to a meaning (purple, violet, indigo, pink, cyan, teal, orange, greys), 191 solid or strong `white` / `black` (text on fixed dark parts such as the editor menus, `bg-zinc-950`), and hex values in components. Each needs a look at its screen. Status colours (red, rose, green, emerald, amber, yellow, 568 uses) now read `--status-error`, `--status-success`, `--status-warning`; hard blue (74) reads `--accent-color`. |
+| Layers left | 69 z values that equal no name (`z-20`, `z-30`, `z-40`, `z-[300]`, `z-[1000]`, `z-[2147483647]` and others), and dialogs still on `--z-dropdown` (50) through `.ui-modal-overlay`. Moving them changes what covers what, so each needs a test of its screen. |
+| Opacity and the rest | 120 opacity classes used to fade text or icons (should be `--text-secondary` / `--text-muted`), 18 durations off the scale (`duration-500` and others), 16 corners in px, 48 custom shadows (glows and side panels). |
+| `--status-*` per theme | The three status colours are Tailwind's red-500, emerald-500 and amber-500 for every theme; a theme may set its own. |

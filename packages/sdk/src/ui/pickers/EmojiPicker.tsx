@@ -4,7 +4,7 @@ import { Activity, Cat, Clock, Coffee, Flag, Hash, Lightbulb, Plane, Smile, User
 import { SearchIcon } from '../../icons/animated/search';
 import { EmojiMeta, type EmojiMetadata } from './emojiMeta';
 import { LottieEmoji } from '../overlay/context-menu/LottieEmoji';
-import { Input } from '../input/Input';
+import { Input } from '@cluaiz/ui/input';
 
 export interface EmojiPickerProps {
     onSelect: (emoji: string) => void;
@@ -87,10 +87,10 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
     return (
         <ContainerComponent
             {...animationProps}
-            className="w-[320px] max-w-[calc(100vw-1rem)] h-[360px] bg-[var(--bg-secondary)] backdrop-blur-md border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-[var(--popup-shadow)] flex flex-col overflow-hidden text-[var(--text-primary)]"
+            className="w-[320px] max-w-[calc(100vw-1rem)] h-[360px] bg-[var(--bg-secondary)] backdrop-blur-md border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] flex flex-col overflow-hidden text-[var(--text-primary)]"
         >
             {/* Header with Search and Categories - shrink-0 prevents cut-off */}
-            <div className="p-3 border-b border-[var(--border-color)]/30 bg-[var(--bg-tertiary)]/40 space-y-3 shrink-0">
+            <div className="p-md border-b border-[var(--border-color)]/30 bg-[var(--bg-tertiary)]/40 space-y-md shrink-0">
                 <Input
                     placeholder="Search emojis..."
                     value={search}
@@ -110,7 +110,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                 />
 
                 {/* Categories */}
-                <div className="flex gap-1 overflow-x-auto pb-1 no-scrollbar scroll-smooth">
+                <div className="flex gap-xs overflow-x-auto pb-xs no-scrollbar scroll-smooth">
                     {CATEGORIES.map(cat => {
                         const Icon = cat.icon;
                         const isActive = !search && activeCategory === cat.id;
@@ -125,7 +125,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                                     "flex h-9 w-9 items-center justify-center rounded-[var(--radius-full)] transition-all flex-shrink-0 group relative cursor-pointer",
                                     isActive
                                         ? "text-[var(--accent-color)] bg-[var(--accent-color)]/10"
-                                        : "text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
+                                        : "text-[var(--text-muted)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]"
                                 )}
                                 title={cat.label}
                             >
@@ -144,19 +144,19 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
             </div>
 
             {/* List scroll container */}
-            <div className="flex-1 p-2 overflow-y-auto no-scrollbar">
+            <div className="flex-1 p-sm overflow-y-auto no-scrollbar">
                 {activeCategory === 'recent' && !search && recent.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] gap-2 min-h-[200px]">
+                    <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] gap-sm min-h-[200px]">
                         <Clock className="w-8 h-8 opacity-50" />
-                        <span className="text-sm">No recent emojis</span>
+                        <span className="text-base">No recent emojis</span>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-6 gap-2 pb-2">
+                    <div className="grid grid-cols-6 gap-sm pb-sm">
                         {filteredEmojis.map(([code, data]) => (
                             <button
                                 key={code}
                                 onClick={() => handleSelect(getEmojiFromCodepoint(code), code)}
-                                className="aspect-square flex items-center justify-center hover:bg-[var(--bg-tertiary)] rounded-[var(--radius-lg)] transition-transform hover:scale-115 active:scale-95 cursor-pointer"
+                                className="aspect-square flex items-center justify-center hover:bg-[var(--state-hover)] rounded-lg transition-transform hover:scale-115 active:scale-95 cursor-pointer"
                                 title={data.name}
                             >
                                 <LottieEmoji
@@ -172,9 +172,9 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                     </div>
                 )}
                 {filteredEmojis.length === 0 && search && (
-                    <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] gap-2 pt-10 min-h-[200px]">
-                        <span className="text-xl">😕</span>
-                        <span className="text-sm">No emojis found</span>
+                    <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] gap-sm pt-10 min-h-[200px]">
+                        <span className="text-2xl">😕</span>
+                        <span className="text-base">No emojis found</span>
                     </div>
                 )}
             </div>

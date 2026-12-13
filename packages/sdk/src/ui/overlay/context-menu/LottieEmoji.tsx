@@ -64,7 +64,7 @@ export const LottieEmoji: React.FC<LottieEmojiProps> = ({
     if (!isLoaded || !animationData) {
         return (
             <div style={{ ...style, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <span className="text-xl leading-none select-none">{alt || ''}</span>
+                <span className="text-2xl leading-none select-none">{alt || ''}</span>
             </div>
         );
     }
@@ -138,7 +138,7 @@ const LottieInner: React.FC<{
     return (
         <div 
             style={{ ...style, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            className={`transition-transform duration-200 select-none ${playOnHover ? 'hover:scale-115 active:scale-95' : ''}`}
+            className={`transition-transform duration-normal select-none ${playOnHover ? 'hover:scale-115 active:scale-95' : ''}`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >

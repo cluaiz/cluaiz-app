@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconButton } from '../../ui/icon-button/IconButton';
+import { IconButton } from '@cluaiz/ui/button';
 import { Icon } from '../../icons/Icon';
 import { ChevronDown } from '../../icons/lucide';
 import { MessageBubble, type MessageRole, type MessageStatus } from './MessageBubble';

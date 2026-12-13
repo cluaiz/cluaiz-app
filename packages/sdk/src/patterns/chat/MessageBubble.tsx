@@ -1,5 +1,5 @@
 import React from 'react';
-import { TypingDots } from '../../ui/display/TypingDots';
+import { TypingDots } from '@cluaiz/ui/feedback';
 import { Icon } from '../../icons/Icon';
 import { AlertCircle } from '../../icons/lucide';
 

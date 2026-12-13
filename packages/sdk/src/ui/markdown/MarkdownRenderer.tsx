@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Icons as AnimatedIcons } from '../../icons/animated';
-import { cn } from '../../utils/cn';
+import { cn } from '@cluaiz/ui/utils';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
 const { Check, Copy, Maximize2, Minimize2, Table: TableIcon } = AnimatedIcons;
@@ -37,11 +37,11 @@ const baseName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() || 
 type CalloutType = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 
 const CALLOUT_CFG: Record<CalloutType, { icon: string; label: string; border: string; bg: string; text: string }> = {
-    note:      { icon: '■', label: 'NOTE',      border: 'border-blue-500',   bg: 'bg-blue-500/10',   text: 'text-blue-400' },
-    tip:       { icon: '◆', label: 'TIP',       border: 'border-emerald-500',bg: 'bg-emerald-500/10',text: 'text-emerald-400' },
+    note:      { icon: '■', label: 'NOTE',      border: 'border-[var(--accent-color)]',   bg: 'bg-[var(--accent-color)]/10',   text: 'text-[var(--accent-color)]' },
+    tip:       { icon: '◆', label: 'TIP',       border: 'border-[var(--status-success)]',bg: 'bg-[var(--status-success)]/10',text: 'text-[var(--status-success)]' },
     important: { icon: '●', label: 'IMPORTANT', border: 'border-purple-500', bg: 'bg-purple-500/10', text: 'text-purple-400' },
-    warning:   { icon: '▲', label: 'WARNING',   border: 'border-amber-500',  bg: 'bg-amber-500/10',  text: 'text-amber-400' },
-    caution:   { icon: '⬟', label: 'CAUTION',   border: 'border-rose-500',   bg: 'bg-rose-500/10',   text: 'text-rose-400' },
+    warning:   { icon: '▲', label: 'WARNING',   border: 'border-[var(--status-warning)]',  bg: 'bg-[var(--status-warning)]/10',  text: 'text-[var(--status-warning)]' },
+    caution:   { icon: '⬟', label: 'CAUTION',   border: 'border-[var(--status-error)]',   bg: 'bg-[var(--status-error)]/10',   text: 'text-[var(--status-error)]' },
 };
 
 function extractPlainText(node: React.ReactNode): string {
@@ -82,15 +82,15 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <>
             {isExpanded && (
                 <div 
-                    className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 sm:p-8 animate-in fade-in duration-200"
+                    className="fixed inset-0 bg-black/80 backdrop-blur-md z-dropdown flex items-center justify-center p-lg sm:p-2xl animate-in fade-in duration-normal"
                     onClick={() => setIsExpanded(false)}
                 >
                     <div 
-                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-xl)] shadow-2xl w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden"
+                        className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] w-full max-w-6xl max-h-[85vh] flex flex-col overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex-shrink-0">
-                            <span className="flex items-center gap-2 text-xs font-bold font-mono text-[var(--text-primary)]">
+                        <div className="flex items-center justify-between px-lg py-2.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] flex-shrink-0">
+                            <span className="flex items-center gap-sm text-sm font-bold font-mono text-[var(--text-primary)]">
                                 <TableIcon className="w-4 h-4 text-[var(--accent-color)]" />
                                 <span>Expanded Table View</span>
                             </span>
@@ -99,27 +99,27 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                                     type="button"
                                     onClick={handleCopyTable}
                                     className={cn(
-                                        "p-1.5 rounded-[var(--radius-md)] transition-all select-none cursor-pointer border",
+                                        "p-1.5 rounded-md transition-all select-none cursor-pointer border",
                                         copied
-                                            ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
-                                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
+                                            ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
+                                            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
                                     )}
                                     title={copied ? "Copied table data!" : "Copy Table Data"}
                                 >
-                                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                                    {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setIsExpanded(false)}
-                                    className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] transition-colors cursor-pointer"
                                     title="Minimize"
                                 >
                                     <Minimize2 className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                                 </button>
                             </div>
                         </div>
-                        <div className="flex-1 overflow-auto custom-scrollbar p-4 bg-[var(--bg-primary)]">
-                            <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-[var(--radius-lg)]">
+                        <div className="flex-1 overflow-auto custom-scrollbar p-lg bg-[var(--bg-primary)]">
+                            <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-lg">
                                 {children}
                             </table>
                         </div>
@@ -127,8 +127,8 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </div>
             )}
 
-            <div className="my-6 w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-[var(--radius-lg)] overflow-hidden group shadow-xs">
-                <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-px-10 font-mono text-[var(--text-muted)] flex-shrink-0">
+            <div className="my-xl w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-lg overflow-hidden group shadow-xs">
+                <div className="flex items-center justify-between px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-2xs font-mono text-[var(--text-muted)] flex-shrink-0">
                     <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                         <TableIcon className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                         <span>Table</span>
@@ -138,19 +138,19 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                             type="button"
                             onClick={handleCopyTable}
                             className={cn(
-                                "p-1.5 rounded-[var(--radius-md)] transition-all select-none cursor-pointer border",
+                                "p-1.5 rounded-md transition-all select-none cursor-pointer border",
                                 copied
-                                    ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40"
-                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-color)]"
+                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
+                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
                             )}
                             title={copied ? "Copied table data!" : "Copy Table Data"}
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                         <button
                             type="button"
                             onClick={() => setIsExpanded(true)}
-                            className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] transition-colors cursor-pointer"
                             title="Expand Table (Full View)"
                         >
                             <Maximize2 className="w-3.5 h-3.5" />
@@ -230,43 +230,43 @@ export function parseMarkdownWithFrontmatter(text: string): {
 
 const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ metadata }) => {
     return (
-        <div className="mb-8 p-5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 backdrop-blur-sm space-y-3.5 select-none shadow-sm">
-            <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="mb-2xl p-5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 backdrop-blur-sm space-y-3.5 select-none shadow-[var(--shadow-sm)]">
+            <div className="flex items-center justify-between flex-wrap gap-sm">
                 <div className="flex items-center gap-2.5">
                     {metadata.name && (
-                        <span className="font-bold text-base text-[var(--text-primary)]">
+                        <span className="font-bold text-lg text-[var(--text-primary)]">
                             {metadata.name}
                         </span>
                     )}
                     {metadata.version && (
-                        <span className="text-px-10 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-2 py-0.5 rounded-[var(--radius-sm)] border border-[var(--accent-color)]/20 font-bold">
+                        <span className="text-2xs font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-sm py-0.5 rounded-sm border border-[var(--accent-color)]/20 font-bold">
                             v{metadata.version}
                         </span>
                     )}
                 </div>
                 {metadata.author && (
-                    <span className="text-px-11 text-[var(--text-muted)] font-mono">
+                    <span className="text-xs text-[var(--text-muted)] font-mono">
                         author: {metadata.author}
                     </span>
                 )}
             </div>
 
             {metadata.description && (
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed font-sans">
+                <p className="text-sm text-[var(--text-secondary)] leading-relaxed font-sans">
                     {metadata.description}
                 </p>
             )}
 
             {metadata.triggers && Array.isArray(metadata.triggers) && metadata.triggers.length > 0 && (
-                <div className="space-y-1.5 pt-1">
-                    <span className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
+                <div className="space-y-1.5 pt-xs">
+                    <span className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
                         Semantic Triggers ({metadata.triggers.length})
                     </span>
                     <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto custom-scrollbar">
                         {metadata.triggers.map((t: string, idx: number) => (
                             <span 
                                 key={idx} 
-                                className="text-px-10 font-mono px-2 py-0.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
+                                className="text-2xs font-mono px-sm py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
                             >
                                 {t}
                             </span>
@@ -277,14 +277,14 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
 
             {metadata.allowedTools && Array.isArray(metadata.allowedTools) && metadata.allowedTools.length > 0 && (
                 <div className="space-y-1.5 pt-1.5 border-t border-[var(--border-color)]/40">
-                    <span className="text-px-10 font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
+                    <span className="text-2xs font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
                         Allowed Capabilities
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                         {metadata.allowedTools.map((t: string, idx: number) => (
                             <span 
                                 key={idx} 
-                                className="text-px-10 font-mono px-2 py-0.5 rounded-[var(--radius-md)] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
+                                className="text-2xs font-mono px-sm py-0.5 rounded-md bg-[var(--status-success)]/10 text-[var(--status-success)] border border-[var(--status-success)]/20 font-semibold"
                             >
                                 ✓ {t}
                             </span>
@@ -340,7 +340,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
                         return (
                             <code
-                                className="px-1.5 py-0.5 text-px-11 font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-[var(--radius-sm)] whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
+                                className="px-1.5 py-0.5 text-xs font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
                                 {...props}
                             >
                                 {children}
@@ -349,63 +349,63 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     },
                     h1({ children, id }: any) {
                         return (
-                            <h1 id={id} className="scroll-mt-28 mt-6 mb-4 text-[1.7em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
+                            <h1 id={id} className="scroll-mt-28 mt-xl mb-lg text-[1.7em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
                                 {children}
                             </h1>
                         );
                     },
                     h2({ children, id }: any) {
                         return (
-                            <h2 id={id} className="scroll-mt-24 mt-8 mb-3 text-[1.45em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
+                            <h2 id={id} className="scroll-mt-24 mt-2xl mb-md text-[1.45em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
                                 {children}
                             </h2>
                         );
                     },
                     h3({ children, id }: any) {
                         return (
-                            <h3 id={id} className="scroll-mt-24 mt-6 mb-3 text-[1.1em] font-black uppercase tracking-widest text-[var(--text-primary)] first:mt-0">
+                            <h3 id={id} className="scroll-mt-24 mt-xl mb-md text-[1.1em] font-black uppercase tracking-widest text-[var(--text-primary)] first:mt-0">
                                 {children}
                             </h3>
                         );
                     },
                     h4({ children, id }: any) {
                         return (
-                            <h4 id={id} className="scroll-mt-24 mt-5 mb-2 text-[1em] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">
+                            <h4 id={id} className="scroll-mt-24 mt-5 mb-sm text-[1em] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">
                                 {children}
                             </h4>
                         );
                     },
                     h5({ children, id }: any) {
                         return (
-                            <h5 id={id} className="scroll-mt-24 mt-4 mb-2 text-[0.85em] font-black uppercase tracking-[0.25em] text-[var(--text-muted)]">
+                            <h5 id={id} className="scroll-mt-24 mt-lg mb-sm text-[0.85em] font-black uppercase tracking-[0.25em] text-[var(--text-muted)]">
                                 {children}
                             </h5>
                         );
                     },
                     h6({ children, id }: any) {
                         return (
-                            <h6 id={id} className="scroll-mt-24 mt-4 mb-2 text-[0.72em] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">
+                            <h6 id={id} className="scroll-mt-24 mt-lg mb-sm text-[0.72em] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">
                                 {children}
                             </h6>
                         );
                     },
                     p({ children }: any) {
                         return (
-                            <p dir="auto" className="mb-4 text-start text-[1em] leading-relaxed text-[var(--text-secondary)] font-normal last:mb-0">
+                            <p dir="auto" className="mb-lg text-start text-[1em] leading-relaxed text-[var(--text-secondary)] font-normal last:mb-0">
                                 {children}
                             </p>
                         );
                     },
                     ul({ children }: any) {
                         return (
-                            <ul className="mb-4 space-y-2 list-none pl-3">
+                            <ul className="mb-lg space-y-sm list-none pl-md">
                                 {children}
                             </ul>
                         );
                     },
                     ol({ children }: any) {
                         return (
-                            <ol className="mb-4 space-y-2 list-decimal pl-6 text-[1em] text-[var(--text-secondary)] leading-relaxed">
+                            <ol className="mb-lg space-y-sm list-decimal pl-xl text-[1em] text-[var(--text-secondary)] leading-relaxed">
                                 {children}
                             </ol>
                         );
@@ -433,12 +433,12 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                         if (callout && CALLOUT_CFG[callout.type]) {
                             const cfg = CALLOUT_CFG[callout.type];
                             return (
-                                <div className={cn("my-6 p-5 border-l-4 rounded-r-[var(--radius-lg)] select-text shadow-sm", cfg.border, cfg.bg)}>
-                                    <div className={cn("flex items-center gap-2 mb-2 text-px-10 font-black uppercase tracking-widest select-none", cfg.text)}>
+                                <div className={cn("my-xl p-5 border-l-4 rounded-r-lg select-text shadow-[var(--shadow-sm)]", cfg.border, cfg.bg)}>
+                                    <div className={cn("flex items-center gap-sm mb-sm text-2xs font-black uppercase tracking-widest select-none", cfg.text)}>
                                         <span>{cfg.icon}</span>
                                         <span>{cfg.label}</span>
                                     </div>
-                                    <div className="text-sm leading-relaxed text-[var(--text-secondary)] m-0">
+                                    <div className="text-base leading-relaxed text-[var(--text-secondary)] m-0">
                                         {callout.content || children}
                                     </div>
                                 </div>
@@ -446,7 +446,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                         }
 
                         return (
-                            <blockquote className="my-6 pl-5 border-l-4 border-[var(--border-color)] italic text-[var(--text-secondary)] text-[1em] select-text">
+                            <blockquote className="my-xl pl-5 border-l-4 border-[var(--border-color)] italic text-[var(--text-secondary)] text-[1em] select-text">
                                 {children}
                             </blockquote>
                         );
@@ -475,14 +475,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     },
                     th({ children }: any) {
                         return (
-                            <th className="px-4 py-2.5 text-[0.72em] font-black uppercase tracking-widest text-[var(--text-muted)] whitespace-nowrap border-r border-[var(--border-color)] last:border-r-0 select-none bg-[var(--bg-secondary)]/50">
+                            <th className="px-lg py-2.5 text-[0.72em] font-black uppercase tracking-widest text-[var(--text-muted)] whitespace-nowrap border-r border-[var(--border-color)] last:border-r-0 select-none bg-[var(--bg-secondary)]/50">
                                 {children}
                             </th>
                         );
                     },
                     td({ children }: any) {
                         return (
-                            <td className="px-4 py-2.5 text-[0.85em] font-mono text-[var(--text-primary)] align-top border-r border-[var(--border-color)] last:border-r-0">
+                            <td className="px-lg py-2.5 text-[0.85em] font-mono text-[var(--text-primary)] align-top border-r border-[var(--border-color)] last:border-r-0">
                                 <div className="w-max max-w-[350px] whitespace-normal break-words leading-relaxed">
                                     {children}
                                 </div>
@@ -564,10 +564,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     },
                     img({ src, alt }: any) {
                         return (
-                            <figure className="my-8">
-                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-sm" />
+                            <figure className="my-2xl">
+                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-sm)]" />
                                 {alt && (
-                                    <figcaption className="mt-2 text-center text-px-10 font-mono uppercase tracking-widest text-[var(--text-muted)]">
+                                    <figcaption className="mt-sm text-center text-2xs font-mono uppercase tracking-widest text-[var(--text-muted)]">
                                         {alt}
                                     </figcaption>
                                 )}

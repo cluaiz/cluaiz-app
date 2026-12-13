@@ -5,7 +5,9 @@
   "type": "module",
   "files": [
     "dist",
+    "src",
     "README.md",
+    "FOUNDATION.md",
     "LICENSE"
   ],
   "sideEffects": [
@@ -16,7 +18,24 @@
       "types": "./dist/types/packages/extension-sdk/src/ui.d.ts",
       "import": "./dist/ui.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./button": "./src/button/index.ts",
+    "./choice": "./src/choice/index.ts",
+    "./display": "./src/display/index.ts",
+    "./effects": "./src/effects/index.ts",
+    "./feedback": "./src/feedback/index.ts",
+    "./form": "./src/form/index.ts",
+    "./hooks": "./src/hooks/index.ts",
+    "./input": "./src/input/index.ts",
+    "./layout": "./src/layout/index.ts",
+    "./menu": "./src/menu/index.ts",
+    "./motion": "./src/motion/index.ts",
+    "./navigation": "./src/navigation/index.ts",
+    "./overlay": "./src/overlay/index.ts",
+    "./select": "./src/select/index.ts",
+    "./theme": "./src/theme/index.ts",
+    "./utils": "./src/utils/index.ts",
+    "./theme/tokens.css": "./src/theme/tokens.css"
   },
   "peerDependencies": {
     "react": "^19.0.0",

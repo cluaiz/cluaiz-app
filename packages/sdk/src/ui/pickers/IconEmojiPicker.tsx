@@ -17,17 +17,17 @@ export function IconEmojiPicker({ value, onSelect, ...iconProps }: IconEmojiPick
     const [tab, setTab] = useState<'icon' | 'emoji'>(value?.type ?? 'icon');
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <div className="flex shrink-0 gap-1 border-b border-[var(--border-color)]/30 p-2">
+            <div className="flex shrink-0 gap-xs border-b border-[var(--border-color)]/30 p-sm">
                 {(['icon', 'emoji'] as const).map(t => (
                     <button key={t} type="button" onClick={() => setTab(t)}
-                        className={`flex-1 cursor-pointer rounded-[var(--radius-md)] py-1.5 text-xs font-bold transition-colors ${tab === t ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
+                        className={`flex-1 cursor-pointer rounded-md py-1.5 text-sm font-bold transition-colors ${tab === t ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                         {t === 'icon' ? 'Icons' : 'Emoji'}
                     </button>
                 ))}
             </div>
             {tab === 'icon'
                 ? <IconPicker {...iconProps} value={value?.type === 'icon' ? value.value : undefined} onSelect={name => onSelect({ type: 'icon', value: name })} />
-                : <div className="min-h-0 flex-1 [&>div]:!h-full [&>div]:!w-full [&>div]:!rounded-[var(--radius-none)] [&>div]:!border-0 [&>div]:!shadow-none">
+                : <div className="min-h-0 flex-1 [&>div]:!h-full [&>div]:!w-full [&>div]:!rounded-none [&>div]:!border-0 [&>div]:!shadow-none">
                     <EmojiPicker noAnimation onSelect={emoji => onSelect({ type: 'emoji', value: emoji })} />
                 </div>}
         </div>

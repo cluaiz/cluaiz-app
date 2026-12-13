@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Icons as AnimatedIcons } from '../../icons/animated';
+import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 const { ChevronLeft, ChevronRight } = AnimatedIcons;
 
 export interface DateRange {
@@ -285,22 +286,22 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-2xl z-50 rounded-[var(--radius-xl)] backdrop-blur-md overflow-hidden select-none ${
+                    transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
+                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown rounded-xl backdrop-blur-md overflow-hidden select-none ${
                         align === 'right' ? 'right-2' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-2'
                     }`}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-3 py-2.5 border-b border-[var(--border-color)]">
+                    <div className="flex items-center justify-between px-md py-2.5 border-b border-[var(--border-color)]">
                         <button
                             type="button"
                             aria-label="Previous month"
                             onClick={prevMonth}
-                            className="p-1 rounded-[var(--radius-lg)] hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-xs rounded-lg hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <ChevronLeft size={14} />
                         </button>
-                        <span className="text-px-11 font-bold text-[var(--text-primary)] tracking-wide select-none">
+                        <span className="text-xs font-bold text-[var(--text-primary)] tracking-wide select-none">
                             {monthNames[currentMonth]} {currentYear}
                         </span>
                         <button
@@ -308,14 +309,14 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             aria-label="Next month"
                             onClick={nextMonth}
                             disabled={isFutureMonthDisabled}
-                            className={`p-1 rounded-[var(--radius-lg)] transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
+                            className={`p-xs rounded-lg transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
                         >
                             <ChevronRight size={14} />
                         </button>
                     </div>
 
                     {/* Weekday headers */}
-                    <div className="grid grid-cols-7 gap-0.5 px-2.5 pt-2 text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest text-center select-none">
+                    <div className="grid grid-cols-7 gap-0.5 px-2.5 pt-sm text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest text-center select-none">
                         <span>Su</span>
                         <span>Mo</span>
                         <span>Tu</span>
@@ -341,23 +342,23 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             } else {
                                 dayClasses += "cursor-pointer ";
                                 if (selection === 'single') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-[var(--radius-md)] font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-sticky";
                                 } else if (selection === 'start') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-[var(--radius-md)] font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-sticky";
                                 } else if (selection === 'end') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-[var(--radius-md)] font-bold shadow-[0_0_12px_var(--accent-glow)] z-10";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-sticky";
                                 } else if (selection === 'middle') {
                                     dayClasses += "bg-[var(--accent-color)]/20 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/30";
                                 } else {
                                     // Default state
                                     if (isCurrentMonth) {
-                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 rounded-[var(--radius-md)]";
+                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 rounded-md";
                                     } else {
-                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--text-primary)]/5 rounded-[var(--radius-md)]";
+                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--text-primary)]/5 rounded-md";
                                     }
 
                                     if (isToday) {
-                                        dayClasses += " border border-[var(--border-color)] shadow-inner";
+                                        dayClasses += " border border-[var(--border-color)] shadow-[var(--shadow-inset)]";
                                     }
                                 }
                             }
@@ -396,10 +397,10 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                     </div>
 
                     {/* Footer */}
-                    {props.mode !== 'single' && <div className="px-2.5 py-2 border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
+                    {props.mode !== 'single' && <div className="px-2.5 py-sm border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-[var(--radius-full)] bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
                         {dateRange?.from ? (
-                            <span className="truncate max-w-full px-1">
+                            <span className="truncate max-w-full px-xs">
                                 {formatDate(dateRange.from)}
                                 {dateRange.to && !isSameDay(dateRange.from, dateRange.to) ? ` - ${formatDate(dateRange.to)}` : ''} : {props.filteredChatsCount} chats found
                             </span>

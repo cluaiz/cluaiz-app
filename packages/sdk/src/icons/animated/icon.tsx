@@ -11,9 +11,9 @@ import {
   type HTMLMotionProps,
 } from 'framer-motion';
 
-import { cn } from '../../utils/cn';
-import { useIsInView } from '../../hooks/use-is-in-view';
-import { Slot, type WithAsChild } from '../../motion/primitives/slot';
+import { cn } from '@cluaiz/ui/utils';
+import { useIsInView } from '@cluaiz/ui/hooks';
+import { Slot, type WithAsChild } from '@cluaiz/ui/motion';
 
 const staticAnimations = {
   path: {

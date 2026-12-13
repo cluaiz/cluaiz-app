@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const APP_SRC = join(ROOT, 'src');
 const SDK_SRC = join(ROOT, 'packages', 'sdk', 'src');
+const UI_SRC = join(ROOT, 'packages', 'ui', 'src');
+// Package sources checked by rules 1, 8, 9 and 10: the base package plus what is still in packages/sdk.
+const walkPkgs = (exts) => [...walk(UI_SRC, exts), ...walk(SDK_SRC, exts)];
 const strict = process.argv.includes('--strict');
 
 const rel = (p) => relative(ROOT, p).split(sep).join('/');
@@ -75,7 +78,7 @@ const rules = [];
 
 // 1. packages/sdk/src importing from the App's src/.
 {
-  const files = walk(SDK_SRC, ['.ts', '.tsx', '.mts', '.js', '.mjs']);
+  const files = walkPkgs(['.ts', '.tsx', '.mts', '.js', '.mjs']);
   const hits = scan(files, IMPORT_RE).filter((h) => {
     const spec = h.text.match(/['"]([^'"]+)['"]/)[1];
     const t = appSrcTarget(join(ROOT, h.file), spec);
@@ -83,7 +86,7 @@ const rules = [];
     h.text = `${spec}  (src/${t})`;
     return true;
   });
-  rules.push({ id: 1, name: 'packages/sdk/src imports App src/', hits });
+  rules.push({ id: 1, name: 'packages/{ui,sdk}/src imports App src/', hits });
 }
 
 // 2. Raw HTML controls in features and components/layout.
@@ -159,10 +162,10 @@ rules.push({ id: 4, name: 'style={{ in features', hits: scan(featTsx, /style=\{\
 // 8. Hardcoded Tailwind radius in packages/sdk/src. Allowed: rounded-[var(--radius-*)] (any side), rounded-[inherit],
 // rounded-none and the nest-outer / nest-inner classes (tokens.css). Everything else (rounded, rounded-lg,
 // rounded-[5px]) skips the radius scale. Baseline 0 (DESIGN.md, Radius rules).
-const sdkTsx = walk(SDK_SRC, ['.ts', '.tsx']);
+const sdkTsx = walkPkgs(['.ts', '.tsx']);
 rules.push({
   id: 8,
-  name: 'hardcoded rounded-* in packages/sdk/src',
+  name: 'hardcoded rounded-* in packages/{ui,sdk}/src',
   hits: scan(sdkTsx, /(?<![\w\[-])rounded(?:-[\w.\[\]()%-]+)?/g,
     (m) => !/^rounded(?:-[a-z]{1,2})?-(?:\[var\(--radius-(?:none|sm|md|lg|xl|full)\)\]|\[inherit\]|none)$/.test(m[0])),
 });
@@ -171,16 +174,28 @@ rules.push({
 rules.push({
   id: 9,
   name: 'old radius tokens (--radius-btn|badge|card|modal|pill)',
-  hits: scan([...sdkTsx, ...walk(SDK_SRC, ['.css']), ...walk(APP_SRC, ['.ts', '.tsx', '.css'])], /--radius-(?:btn|badge|card|modal|pill)\b/g),
+  hits: scan([...sdkTsx, ...walkPkgs(['.css']), ...walk(APP_SRC, ['.ts', '.tsx', '.css'])], /--radius-(?:btn|badge|card|modal|pill)\b/g),
 });
 
 // 10. Hardcoded Tailwind durations in packages/sdk/src (duration-150, duration-[200ms]). Transitions read the
-// motion tokens (--motion-hover, --motion-press, --motion-enter, --motion-exit). Baseline 0.
+// motion tokens (--motion-fast, --motion-normal, --motion-slow; packages/ui/FOUNDATION.md). Baseline 0.
 rules.push({
   id: 10,
-  name: 'hardcoded duration-NNN in packages/sdk/src',
+  name: 'hardcoded duration-NNN in packages/{ui,sdk}/src',
   hits: scan(sdkTsx, /(?<![\w-])duration-(?:\d+|\[\d+m?s\])(?![\w-])/g),
 });
+
+// 11. The base package @cluaiz/ui must stand alone (npm i @cluaiz/ui pulls no other @cluaiz package):
+// no import from another @cluaiz package and no relative path out of packages/ui.
+{
+  const hits = scan(walk(UI_SRC, ['.ts', '.tsx']), IMPORT_RE).filter((h) => {
+    const spec = h.text.match(/['"]([^'"]+)['"]/)[1];
+    if (spec.startsWith('@cluaiz/')) return !spec.startsWith('@cluaiz/ui/');
+    if (!spec.startsWith('.')) return false;
+    return relative(UI_SRC, resolve(dirname(join(ROOT, h.file)), spec)).startsWith('..');
+  });
+  rules.push({ id: 11, name: 'packages/ui/src imports outside @cluaiz/ui', hits });
+}
 
 // Output.
 const fileCount = (hits) => new Set(hits.map((h) => h.file)).size;

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../button/Button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../overlay/Dialog';
+import { Button } from '@cluaiz/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@cluaiz/ui/overlay';
 import { X } from '../../icons/lucide';
 import { iconByName } from '../../icons/iconByName';
 import { IconPicker, type IconPickerProps } from './IconPicker';
-import { PickerPopover } from './PickerPopover';
+import { PickerPopover } from '@cluaiz/ui/overlay';
 
 export interface MultiIconPickerProps extends Omit<IconPickerProps, 'onSelect' | 'value'> {
     /** The saved selection. The picker edits a copy; Done applies it, Cancel drops it. */
@@ -25,18 +25,18 @@ function Panel({ value, onDone, onCancel, ...pickerProps }: Omit<IconPickerProps
     const toggle = (name: string) => setDraft(prev => prev.includes(name) ? prev.filter(n => n !== name) : [...prev, name]);
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-[var(--border-color)]/30 p-2">
-                <span className="px-1 text-xs text-[var(--text-muted)]">{draft.length} selected</span>
+            <div className="flex shrink-0 flex-wrap items-center gap-xs border-b border-[var(--border-color)]/30 p-sm">
+                <span className="px-xs text-sm text-[var(--text-muted)]">{draft.length} selected</span>
                 {draft.map(name => {
                     const Icon = iconByName(name);
-                    return <span key={name} className="ui-tag ui-tag-active inline-flex items-center gap-1">
+                    return <span key={name} className="ui-tag ui-tag-active inline-flex items-center gap-xs">
                         {Icon && <Icon className="h-3.5 w-3.5" />}{name}
                         <button type="button" aria-label={`Remove ${name}`} className="cursor-pointer opacity-70 hover:opacity-100" onClick={() => toggle(name)}><X size={12} /></button>
                     </span>;
                 })}
             </div>
             <IconPicker {...pickerProps} value={draft} onSelect={toggle} />
-            <div className="flex shrink-0 justify-end gap-2 border-t border-[var(--border-color)]/30 p-2">
+            <div className="flex shrink-0 justify-end gap-sm border-t border-[var(--border-color)]/30 p-sm">
                 <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
                 <Button size="sm" onClick={() => onDone(draft)}>Done</Button>
             </div>
