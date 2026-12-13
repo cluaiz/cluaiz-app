@@ -15,7 +15,7 @@ import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon'
 import { toast } from '@cluaiz/ui/feedback';
 import { DynamicGreeting } from './DynamicGreeting';
 import { ChatInput } from './ChatInput';
-import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
+import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from '@cluaiz/ui/chat';
 import { ChatContextMenus, ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionAndMenus';
 import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';

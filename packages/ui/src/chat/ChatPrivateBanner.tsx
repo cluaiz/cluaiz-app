@@ -1,8 +1,8 @@
 import React from 'react';
-import * as Icons from '@cluaiz/ui/icon';
-import { useIconHover } from '@cluaiz/ui/icon';
-import { Tooltip } from '@cluaiz/ui/feedback';
-import { Button } from '@cluaiz/ui/button';
+import * as Icons from '../icon';
+import { useIconHover } from '../icon';
+import { Tooltip } from '../feedback';
+import { Button } from '../button';
 
 
 /** Empty-chat heading shown in private mode instead of the normal greeting. */
@@ -46,6 +46,3 @@ export const PrivateModeToggleButton: React.FC<{
         </Tooltip>
     );
 };
-
-/** Moved to @cluaiz/ui/chat so the SDK ChatWindow and the App draw the same button. */
-export { ChatScrollToBottomButton } from '@cluaiz/ui/chat';

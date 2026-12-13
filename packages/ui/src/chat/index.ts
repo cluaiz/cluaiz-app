@@ -32,3 +32,4 @@ export * from './ComposerAttachment';
 export * from './ChatComposerTabs';
 export * from './ChatSettingsDialog';
 export * from './ContextWindowPopover';
+export * from './ChatPrivateBanner';
