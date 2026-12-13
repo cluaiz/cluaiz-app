@@ -174,7 +174,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-60 bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
+                className="w-60 bg-zinc-950/95 border border-white/10 rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
@@ -204,7 +204,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                             <button
                                 key={item.id}
                                 onClick={() => handleAction(item.id)}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all text-zinc-300 hover:bg-white/[0.08] hover:text-white group text-left cursor-pointer"
+                                className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] text-sm transition-all text-zinc-300 hover:bg-white/[0.08] hover:text-white group text-left cursor-pointer"
                             >
                                 <Icon className="w-3.5 h-3.5 text-zinc-400 group-hover:text-[var(--accent-color)] transition-colors flex-shrink-0" />
                                 <span className="font-normal flex-1 truncate">{item.label}</span>

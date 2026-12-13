@@ -35,11 +35,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ id, name, description,
     };
 
     return (
-        <div className="my-2.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 p-3.5 shadow-[var(--shadow-sm)] max-w-xl font-mono select-none">
+        <div className="my-2.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/70 p-3.5 shadow-[var(--shadow-sm)] max-w-xl font-mono select-none">
             {/* Header */}
             <div className="flex items-start justify-between gap-md mb-2.5">
                 <div className="flex items-center gap-sm">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 flex items-center justify-center text-[var(--accent-color)] flex-shrink-0">
+                    <div className="w-8 h-8 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 flex items-center justify-center text-[var(--accent-color)] flex-shrink-0">
                         <FolderGit2 className="w-4 h-4" />
                     </div>
                     <div>
@@ -52,7 +52,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ id, name, description,
                     type="button"
                     disabled={isOpening}
                     onClick={() => handleOpenWorkspace()}
-                    className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast, #ffffff)] text-sm font-semibold hover:opacity-90 transition-all shadow-[var(--shadow-sm)] active:scale-95 cursor-pointer disabled:opacity-disabled"
+                    className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast, #ffffff)] text-sm font-semibold hover:opacity-90 transition-all shadow-[var(--shadow-sm)] active:scale-95 cursor-pointer disabled:opacity-disabled"
                 >
                     {isOpening ? (
                         <>
@@ -82,7 +82,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ id, name, description,
                         <div
                             key={filePath}
                             onClick={() => handleOpenWorkspace(filePath)}
-                            className="flex items-center justify-between gap-sm px-2.5 py-1.5 rounded-md bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white cursor-pointer transition-colors text-sm group"
+                            className="flex items-center justify-between gap-sm px-2.5 py-1.5 rounded-[var(--radius-md)] bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white cursor-pointer transition-colors text-sm group"
                         >
                             <div className="flex items-center gap-1.5 truncate">
                                 <FileCode className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[var(--accent-color)] transition-colors flex-shrink-0" />

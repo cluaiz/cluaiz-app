@@ -130,7 +130,7 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-64 min-w-[260px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-sm"
+                className="w-64 min-w-[260px] bg-zinc-950/95 border border-white/10 rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-sm"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
@@ -167,7 +167,7 @@ export const FileTreeContextMenu: React.FC<FileTreeContextMenuProps> = ({
                                     onAction(act.id, target);
                                     onClose();
                                 }}
-                                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-[var(--state-hover)] text-left cursor-pointer group ${
+                                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-[var(--state-hover)] text-left cursor-pointer group ${
                                     act.color || 'text-zinc-300 hover:text-white'
                                 }`}
                             >

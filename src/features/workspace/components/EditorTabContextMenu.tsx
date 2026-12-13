@@ -82,7 +82,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                     left: adjustedX,
                     zIndex: 99999
                 }}
-                className="w-56 min-w-[220px] bg-zinc-950/95 border border-white/10 rounded-xl shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-sm"
+                className="w-56 min-w-[220px] bg-zinc-950/95 border border-white/10 rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] backdrop-blur-md overflow-hidden flex flex-col select-none py-1.5 font-mono text-sm"
                 onClick={(e) => e.stopPropagation()}
                 onContextMenu={(e) => e.preventDefault()}
             >
@@ -108,7 +108,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                             onCloseTab(filePath);
                             onClose();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
                         <X className="w-3.5 h-3.5 text-zinc-400" />
                         <span className="flex-1 truncate">Close</span>
@@ -123,7 +123,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                             onCloseOthers(filePath);
                             onClose();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
                         <XCircle className="w-3.5 h-3.5 text-zinc-400" />
                         <span className="flex-1 truncate">Close Others</span>
@@ -135,7 +135,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                             onCloseAll();
                             onClose();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
                         <X className="w-3.5 h-3.5 text-[var(--status-error)]/80" />
                         <span className="flex-1 truncate text-[var(--status-error)]/90">Close All</span>
@@ -149,7 +149,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                             onTogglePin(filePath);
                             onClose();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
                         {isPinned ? (
                             <>
@@ -172,7 +172,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                             onCopyPath(filePath);
                             onClose();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
                         <Link2 className="w-3.5 h-3.5 text-zinc-400" />
                         <span className="flex-1 truncate">Copy Path</span>
@@ -187,7 +187,7 @@ export const EditorTabContextMenu: React.FC<EditorTabContextMenuProps> = ({
                             onCopyRelativePath(filePath);
                             onClose();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-md)] transition-all hover:bg-white/[0.08] text-left cursor-pointer text-zinc-300 hover:text-white"
                     >
                         <Copy className="w-3.5 h-3.5 text-zinc-400" />
                         <span className="flex-1 truncate">Copy Relative Path</span>

@@ -680,7 +680,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                 type="button"
                                 onClick={() => setIsCaseSensitive(prev => !prev)}
                                 title="Match Case"
-                                className={`p-0.5 rounded-md text-2xs font-bold ${
+                                className={`p-0.5 rounded-[var(--radius-md)] text-2xs font-bold ${
                                     isCaseSensitive 
                                         ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/10' 
                                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
