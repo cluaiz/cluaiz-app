@@ -340,22 +340,23 @@
 /* ==========================================================================
    6. DROPDOWN & PORTAL SUITE
    ========================================================================== */
+/* The floating surface look of packages/ui (.ui-surface, --radius-surface): the Dropdown panel's radius,
+   fill, solid border and shadow, clipped corners. */
 .ui-dropdown {
-  border-radius: var(--radius-lg);
-  background-color: color-mix(in srgb, var(--bg-secondary) 95%, transparent);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border-color);
-  border-style: var(--border-style, solid);
-  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.4), 0 0 1px rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-surface, var(--radius-lg));
+  background-color: var(--bg-secondary);
+  border: var(--border-w-1, 1px) solid var(--border-color);
+  box-shadow: var(--shadow-md);
   color: var(--text-primary);
-  padding: 0.375rem;
+  overflow: clip;
+  padding: var(--surface-p, 0.25rem);
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
 }
 
 .ui-dropdown-item {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-surface-inner, var(--radius-md));
   color: var(--text-secondary);
   padding: 0.375rem 0.625rem;
   display: flex;
@@ -422,18 +423,7 @@
 /* ==========================================================================
    8. TOOLTIP & TOGGLE SUITE
    ========================================================================== */
-.ui-tooltip {
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-style: var(--border-style, solid);
-  color: var(--text-primary);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(12px);
-  padding: 0.25rem 0.625rem;
-  font-size: 0.75rem;
-  pointer-events: none;
-}
+/* .ui-tooltip lives in packages/ui/src/theme/tokens.css (floating surface section). */
 
 /* ==========================================================================
    9. TREE NAVIGATION UTILITIES (tabs are the Tabs component, packages/ui/src/navigation/Tabs.tsx)

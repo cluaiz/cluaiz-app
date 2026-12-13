@@ -33,7 +33,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
     return (
         <>
             <div className="fixed inset-0 z-40" onClick={onClose} />
-            <div className="absolute left-0 mt-1.5 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] bg-[var(--bg-primary)] border border-[var(--status-error)]/30 z-dropdown flex flex-col font-mono text-sm">
+            <div className="ui-surface absolute left-0 mt-1.5 w-80 max-w-[calc(100vw-1rem)] max-h-72 border-[var(--status-error)]/30 z-dropdown flex flex-col font-mono text-sm">
                 {/* Header */}
                 <div className="flex items-center justify-between px-md py-sm bg-[var(--status-error)]/10 border-b border-[var(--status-error)]/20 text-[var(--status-error)]">
                     <div className="flex items-center gap-1.5 font-bold">
@@ -45,7 +45,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
                             type="button"
                             onClick={onPrevError}
                             title="Previous Error (Shift+F8)"
-                            className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--status-error)] transition-colors cursor-pointer"
+                            className="p-xs rounded-[var(--radius-surface-inner)] hover:bg-[var(--state-hover)] text-[var(--status-error)] transition-colors cursor-pointer"
                         >
                             <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -53,7 +53,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
                             type="button"
                             onClick={onNextError}
                             title="Next Error (F8)"
-                            className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--status-error)] transition-colors cursor-pointer"
+                            className="p-xs rounded-[var(--radius-surface-inner)] hover:bg-[var(--state-hover)] text-[var(--status-error)] transition-colors cursor-pointer"
                         >
                             <ChevronDown className="w-3.5 h-3.5" />
                         </button>
@@ -61,7 +61,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
                             type="button"
                             onClick={onClose}
                             title="Close"
-                            className="p-xs rounded-sm hover:bg-[var(--state-hover)] text-[var(--status-error)] transition-colors cursor-pointer ml-xs"
+                            className="p-xs rounded-[var(--radius-surface-inner)] hover:bg-[var(--state-hover)] text-[var(--status-error)] transition-colors cursor-pointer ml-xs"
                         >
                             <X className="w-3.5 h-3.5" />
                         </button>
@@ -79,7 +79,7 @@ export const ErrorDiagnosticsPopover: React.FC<ErrorDiagnosticsPopoverProps> = (
                                     onJumpToMarker(marker);
                                     onClose();
                                 }}
-                                className="w-full text-left p-sm rounded-sm hover:bg-[var(--status-error)]/[0.08] transition-colors cursor-pointer flex flex-col gap-xs group"
+                                className="w-full text-left p-sm rounded-[var(--radius-surface-inner)] hover:bg-[var(--status-error)]/[0.08] transition-colors cursor-pointer flex flex-col gap-xs group"
                             >
                                 <div className="flex items-center justify-between text-2xs text-[var(--status-error)]">
                                     <span className="font-semibold bg-[var(--status-error)]/10 px-1.5 py-0.5 rounded-sm border border-[var(--status-error)]/20">

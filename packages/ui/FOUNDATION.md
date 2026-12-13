@@ -114,6 +114,14 @@ the padding step: outer set first, inner = `calc(outer - padding)`; inner set fi
 padding)`. Controls carry no shadow and no glow (the primary button glow was removed), so the corner is drawn by
 the fill alone and reads the same on every control.
 
+Floating surfaces (owner, 2026-12-13): every popup has one radius, `--radius-surface` (= `--radius-lg`), and one
+look, the Dropdown panel: `--bg-secondary`, a solid 1px `--border-color` border (never dashed, whatever the Borders
+setting), `--shadow-md`. That covers Dropdown and select panels, popovers, context and action menus, Dialog, Drawer,
+the date picker (it sits in a Dropdown panel), Toast and Tooltip (one fill step up, `--bg-tertiary`). Use the
+`.ui-surface` class: it clips its children (`overflow: clip`), so a header, a sticky search box, a highlighted
+first or last row or a scrollbar never pokes out of the rounded corner. A row inside a surface takes
+`--radius-surface-inner` (surface radius minus the `--surface-p` padding).
+
 ## 7. Shadow
 
 `--shadow-overlay` for anything that floats above the page (menus, dropdowns, drawers, toasts). Dialogs take
