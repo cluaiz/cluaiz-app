@@ -10,6 +10,7 @@ import { ChatSettingsDialog, type ChatSamplingSettings } from './ChatSettingsDia
 import { ChatComposerTabs, type ChatQueuedPrompt } from './ChatComposerTabs';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatVoiceButton } from './ChatVoiceButton';
+import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
 import { InlinePromptInput, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
 
@@ -72,6 +73,8 @@ export interface ChatWindowComposerProps {
     onSteer?(item: ChatQueuedPrompt): void;
     onEditQueued?(item: ChatQueuedPrompt): void;
     onRemoveQueued?(id: string): void;
+    /** The Engine is offline: the status line with Retry over the field (ChatOfflineNotice). */
+    offline?: ChatOfflineNoticeProps | null;
     /** Files dropped on the box (the accent border shows while dragging). */
     onDropFiles?(files: File[]): void;
 }
@@ -85,7 +88,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     mentionItems, showAttach = true, attachMenu, tools, onUpload, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
     showApproval = true, approval, onApprovalChange, showEffort = true, effort, onEffortChange,
     showVoice = true, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend = true,
-    approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles }: ChatWindowComposerProps) {
+    approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
     const [text, setText] = React.useState('');
@@ -143,6 +146,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             onSteer={item => onSteer?.(item)} onEditQueued={item => onEditQueued?.(item)} onRemoveQueued={id => onRemoveQueued?.(id)} />}>
         <ChatComposerContent
             sparkCanvasRef={sparkCanvas}
+            notice={offline && <ChatOfflineNotice {...offline} />}
             staging={attachments.length > 0 && <AttachmentStagingDeck attachments={attachments} onRemove={onRemoveAttachment}
                 onExpandPastedText={onExpandPastedText} onPreview={onPreviewAttachment} />}
             input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentionItems}

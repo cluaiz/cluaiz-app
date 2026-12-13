@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
-import { RotateCw } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
+import { ChatOfflineNotice } from '@cluaiz/ui/chat';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 
 /** Reuse settings initialization: native boot for FFI, reconnect for HTTP. */
@@ -32,15 +31,5 @@ export function EngineReconnectNotice() {
         }
     };
 
-    return (
-        <div className="flex items-center gap-xs text-base font-medium text-[var(--text-muted)]">
-            <span role="status" aria-live="polite" className="min-w-0 break-words">
-                {loading ? 'Connecting to Cluaiz Engine...' : (message ?? 'Cluaiz Engine is offline...')}
-            </span>
-            <Button type="button" variant="ghost" size="icon" onClick={retry} disabled={loading}
-                className="h-6 w-6 shrink-0" title="Retry Engine connection" aria-label="Retry Engine connection" aria-busy={loading}>
-                <RotateCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            </Button>
-        </div>
-    );
+    return <ChatOfflineNotice loading={loading} message={message} onRetry={retry} />;
 }

@@ -24,8 +24,15 @@ function setup(initialStatus = 'error') {
   const useEngineStore = selector => selector(state);
   useEngineStore.getState = () => state;
   const jsx = (type, props) => ({ type, props });
+  // The view is @cluaiz/ui ChatOfflineNotice; the App file keeps the retry logic
+  const { ChatOfflineNotice } = load('packages/ui/src/chat/ChatOfflineNotice.tsx', {
+    'react/jsx-runtime': { jsx, jsxs: jsx },
+    '../icon': namedIcons({ RotateCw: 'RotateCw' }),
+    '../button': { Button: 'Button' },
+  });
   const { EngineReconnectNotice } = load('src/features/chat/components/EngineReconnectNotice.tsx', {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@cluaiz/ui/chat': { ChatOfflineNotice },
     'lucide-react': { RotateCw: 'RotateCw' },
     '@cluaiz/ui/icon': namedIcons({ RotateCw: 'RotateCw' }),
     '@cluaiz/ui/button': { Button: 'Button' },
@@ -33,7 +40,8 @@ function setup(initialStatus = 'error') {
   });
   const render = () => {
     cursor = 0;
-    const row = EngineReconnectNotice();
+    const view = EngineReconnectNotice();
+    const row = view.type(view.props);
     const [label, button] = row.props.children;
     return { message: label.props.children, ...button.props };
   };

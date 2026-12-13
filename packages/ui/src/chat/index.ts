@@ -49,3 +49,4 @@ export * from './ModelLoadCard';
 export * from './CompactionCard';
 export * from './PermissionApprovalCard';
 export * from './ChatUserText';
+export * from './ChatOfflineNotice';
