@@ -4,3 +4,5 @@ export * from './MessageTelemetry';
 export * from './WaitingIndicator';
 export * from './UserMessageBubble';
 export * from './AssistantMessage';
+export * from './ComposerToolbar';
+export * from './InlinePromptInput';

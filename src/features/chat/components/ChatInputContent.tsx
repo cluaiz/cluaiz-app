@@ -1,6 +1,5 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Square, Plus } from '@cluaiz/ui/icon';
 import { toast } from '@cluaiz/ui/feedback';
 import { InlinePromptInput, InlinePromptInputHandle, type MentionItem } from '../../../components/ui/InlinePromptInput';
 import { VoiceInputControl, VoiceInputHandle, type VoiceMode } from '../../../components/ui/VoiceInputControl';
@@ -10,7 +9,7 @@ import { ChatSettingsDialog } from './ChatSettingsDialog';
 import { ChatApprovalPicker } from './ChatApprovalPicker';
 import { cloudAccepts } from '../utils/cloudAttachments';
 import { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from './chatInputHelpers';
-import { Button } from '@cluaiz/ui/button';
+import { ComposerAttachButton, ComposerSendButton, ComposerToolbar } from '@cluaiz/ui/chat';
 
 
 interface ChatInputContentProps {
@@ -123,20 +122,12 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
             />
         </div>
 
-        <div className="flex items-center justify-between pt-xs">
-            <div className="flex items-center gap-xs @lg/chat:gap-1.5 min-w-0">
+        <ComposerToolbar
+            left={<>
                 <div className="relative">
                     {!textOnly && isAttachOpen && attachmentMenu}
-                    <Button variant="bare"
-                        ref={attachButtonRef}
-                        disabled={textOnly}
-                        type="button"
-                        onClick={onToggleAttach}
-                        className={`transition-colors p-1.5 rounded-full cursor-pointer disabled:opacity-100 ${isAttachOpen ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent-color)]'}`}
-                        title={textOnly ? 'Files and tools are not connected to extension chat yet' : 'Add context, files, or skills'}
-                    >
-                        <Plus className={`w-5 h-5 transition-transform duration-slow ${isAttachOpen ? 'rotate-45' : 'rotate-0'}`} />
-                    </Button>
+                    <ComposerAttachButton ref={attachButtonRef} open={isAttachOpen} disabled={textOnly} onClick={onToggleAttach}
+                        title={textOnly ? 'Files and tools are not connected to extension chat yet' : undefined} />
                 </div>
 
                 {!textOnly && <ChatSettingsDialog thinking={{
@@ -148,9 +139,8 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                 </> : renderModelSelector()}
 
                 {!textOnly && renderEffortControl()}
-            </div>
-
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            </>}
+            right={<>
                 {!textOnly && <VoiceInputControl
                     ref={voiceInputRef}
                     isAnswering={isStreaming}
@@ -169,33 +159,14 @@ export const ChatInputContent: React.FC<ChatInputContentProps> = ({
                     onVoiceFrequencyChange={(freq) => setVoiceFrequency(freq)}
                 />}
 
-                <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                    {isStreaming ? (
-                        <Button variant="bare"
-                            type="button"
-                            onClick={onStopStreaming}
-                            className="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 shadow-[var(--shadow-sm)] transition-transform active:scale-95 cursor-pointer"
-                            title="Stop generating"
-                        >
-                            <Square className="w-2.5 h-2.5 fill-current" />
-                        </Button>
-                    ) : (
-                        <Button variant="bare"
-                            type="button"
-                            onClick={onSendWithAttachments}
-                            disabled={!isEngineOnline || !(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
-                            className={`w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center motion-safe:transition-transform motion-safe:duration-fast motion-safe:active:scale-95 ${
-                                (inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) && isEngineOnline
-                                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer shadow-[var(--shadow-sm)]'
-                                    : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] opacity-35 border border-[var(--border-color)]/30 cursor-not-allowed'
-                            }`}
-                            title={(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0) ? "Send message" : "Type a message to send"}
-                        >
-                            <Send className="w-3 h-3 -ml-0.5" />
-                        </Button>
-                    )}
-                </div>
-            </div>
-        </div>
+                <ComposerSendButton
+                    streaming={isStreaming}
+                    canSend={Boolean(inputValue.trim() || !inlineInputRef.current?.isEmpty() || stagedAttachments.length > 0)}
+                    disabled={!isEngineOnline}
+                    onSend={onSendWithAttachments}
+                    onStop={onStopStreaming}
+                />
+            </>}
+        />
     </>
 );
