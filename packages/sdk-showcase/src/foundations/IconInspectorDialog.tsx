@@ -6,7 +6,7 @@ import { Button } from '@cluaiz/ui/button';
 import { IconButton } from '@cluaiz/ui/button';
 import { CodeBlock } from '../../../sdk/src/ui/markdown/CodeBlock';
 import { Dialog, DialogContent } from '@cluaiz/ui/overlay';
-import { SegmentedControl } from '@cluaiz/ui/choice';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 
 const COLOR_OPTIONS = [
@@ -224,15 +224,16 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                     <div className="flex flex-col gap-lg md:col-span-7">
                         <div className="space-y-1.5">
                             <span className="block text-sm font-medium text-[var(--text-secondary)]">Trigger</span>
-                            <SegmentedControl
+                            <Tabs
+                                variant="segment"
                                 size="sm"
                                 aria-label="Animation trigger"
                                 value={trigger}
                                 onChange={(v) => setTrigger(v as AnimatedIconTrigger)}
-                                options={[
-                                    { value: 'hover', label: 'Hover' },
-                                    { value: 'click', label: 'Click' },
-                                    { value: 'loop', label: 'Loop' },
+                                items={[
+                                    { id: 'hover', label: 'Hover' },
+                                    { id: 'click', label: 'Click' },
+                                    { id: 'loop', label: 'Loop' },
                                 ]}
                             />
                         </div>

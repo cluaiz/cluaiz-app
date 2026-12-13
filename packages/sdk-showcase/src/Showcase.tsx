@@ -10,7 +10,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Select } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { CodeBlock } from '../../sdk/src/ui/markdown/CodeBlock';
-import { SegmentedControl } from '@cluaiz/ui/choice';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { COMPONENT_DOCS, GROUP_ORDER } from './registry';
 import { defaultValues } from './controls';
@@ -80,12 +80,6 @@ function Code({ code, language = 'tsx' }: { code: string; language?: string }) {
     return <div className="sc-code"><CodeBlock language={language} value={code} /></div>;
 }
 
-function PillTabs<T extends string>({ label, value, onChange, options }: {
-    label: string; value: T; onChange: (value: NoInfer<T>) => void; options: { value: NoInfer<T>; label: string; icon?: React.ReactNode }[];
-}) {
-    return <SegmentedControl className="sc-tabs" aria-label={label} value={value} onChange={next => onChange(next as T)} options={options} />;
-}
-
 /** Preview | Code pill tabs, viewport and copy buttons, over the preview card with a reset button. */
 function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode; code: string; onReset?: () => void }) {
     const [tab, setTab] = useState<'preview' | 'code'>('preview');
@@ -95,9 +89,9 @@ function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode
     return (
         <div className="sc-stack">
             <div className="sc-row">
-                <PillTabs label="View" value={tab} onChange={setTab} options={[
-                    { value: 'preview', label: 'Preview', icon: <Lucide.Eye size={14} /> },
-                    { value: 'code', label: 'Code', icon: <Lucide.Code size={14} /> },
+                <Tabs variant="pill" size="sm" aria-label="View" value={tab} onChange={setTab} items={[
+                    { id: 'preview', label: 'Preview', icon: <Lucide.Eye size={14} /> },
+                    { id: 'code', label: 'Code', icon: <Lucide.Code size={14} /> },
                 ]} />
                 {tab === 'preview' && <div className="sc-iconbar">
                     {VIEWPORTS.map(item => (
@@ -266,7 +260,7 @@ function InstallBlock({ doc }: { doc: ComponentDoc }) {
         <section className="sc-stack">
             <div className="sc-row">
                 <h2 className="sc-h2">Install and import</h2>
-                <PillTabs label="Install or import" value={tab} onChange={setTab} options={[{ value: 'install', label: 'Install' }, { value: 'import', label: 'Import' }]} />
+                <Tabs variant="pill" size="sm" aria-label="Install or import" value={tab} onChange={setTab} items={[{ id: 'install', label: 'Install' }, { id: 'import', label: 'Import' }]} />
             </div>
             {tab === 'install' ? <Code code={installLine(doc.importLine)} language="bash" /> : <Code code={doc.importLine} />}
         </section>
@@ -281,8 +275,8 @@ function ExamplesBlock({ doc, examples }: { doc: ComponentDoc; examples: Example
         <section className="sc-stack">
             <div className="sc-row">
                 <h2 className="sc-h2">Examples</h2>
-                {examples.length > 1 && <PillTabs label="Example" value={index} onChange={setIndex}
-                    options={examples.map((item, i) => ({ value: String(i), label: item.title }))} />}
+                {examples.length > 1 && <Tabs variant="pill" size="sm" aria-label="Example" value={index} onChange={setIndex}
+                    items={examples.map((item, i) => ({ id: String(i), label: item.title }))} />}
             </div>
             {example.description && <p className="sc-muted">{example.description}</p>}
             {example.copy

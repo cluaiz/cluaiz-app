@@ -31,17 +31,6 @@
 .sc-root .sc-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sc-s3); flex-wrap: wrap; }
 .sc-root .sc-stack { display: flex; flex-direction: column; gap: var(--sc-s3); }
 
-/* Pill tabs (SDK SegmentedControl). The active tab is a solid light pill with dark text; nothing fades. */
-.sc-root .ui-segmented.sc-tabs { height: auto; align-items: center; gap: var(--sc-s1); padding: var(--sc-s1); border: 1px solid var(--sc-border); border-radius: var(--sc-r-pill); background: var(--sc-surface); }
-.sc-root .sc-tabs .ui-segmented-item {
-  height: 32px; padding: 0 var(--sc-s3); gap: var(--sc-s2); border-radius: var(--sc-r-pill);
-  font-size: 14px; font-weight: 500; color: var(--sc-muted); background: transparent; opacity: 1; box-shadow: none;
-  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
-}
-.sc-root .sc-tabs .ui-segmented-item * { opacity: 1; color: inherit; }
-.sc-root .sc-tabs .ui-segmented-item:hover:not(.ui-segmented-item-active) { color: var(--sc-text); background: var(--sc-tile); }
-.sc-root .sc-tabs .ui-segmented-item.ui-segmented-item-active { background: var(--sc-text); color: var(--sc-surface); }
-
 /* Pill icon buttons (SDK IconButton) */
 .sc-root .ui-icon-btn.sc-icon { width: 32px; height: 32px; border-radius: var(--sc-r-pill); color: var(--sc-muted); background: transparent; opacity: 1; transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
 .sc-root .ui-icon-btn.sc-icon:hover { color: var(--sc-text); background: var(--sc-tile-hover); }

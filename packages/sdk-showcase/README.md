@@ -13,7 +13,8 @@ cluaiz.com show the same pages.
 - `src/Showcase.tsx` draws the page: an SDK `Sidebar` with one entry per component (grouped, with
   search), then title, main example with `Preview | Code` tabs, install and import lines, more examples
   and the props table. Controls come from the SDK (`Sidebar`, `Tabs`, `Input`, `IconButton`, `Card`,
-  `Badge`, `Button`, `SegmentedControl`, `ToggleSwitch`).
+  `Badge`, `Button`, `ToggleSwitch`). Every tab row on the page (Preview | Code, Install | Import, the
+  example picker) is the SDK `Tabs` with `variant="pill"`; the showcase has no tab CSS of its own.
 - Customize panel: a docs file may set `controls` (`fields` of kind `select`, `boolean` or `text`, plus
   `render(values)` and `code(values)`). The page then shows a live preview, one SDK control per field
   and the matching code. Helpers in `src/controls.ts` drop select and boolean values at their default

@@ -64,11 +64,11 @@ export function IconPage() {
     );
 
     const categoryTabs: TabItem<IconCategory>[] = useMemo(() => [
-        { id: 'all', label: 'All', count: searchMatched.length },
+        { id: 'all', label: 'All', badge: searchMatched.length },
         ...CATEGORY_MATCHERS.map(cat => ({
             id: cat.id,
             label: cat.label,
-            count: searchMatched.filter(name => matchesCategory(name, cat.id)).length,
+            badge: searchMatched.filter(name => matchesCategory(name, cat.id)).length,
         })),
     ], [searchMatched]);
 
@@ -91,8 +91,9 @@ export function IconPage() {
             />
 
             <Tabs
-                variant="tags"
-                bordered={false}
+                variant="pill"
+                size="sm"
+                aria-label="Icon category"
                 items={categoryTabs}
                 value={category}
                 onChange={(next) => { setCategory(next); setShown(PAGE); }}
