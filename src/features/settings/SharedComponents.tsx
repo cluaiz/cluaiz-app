@@ -3,6 +3,7 @@ import { Dropdown, DropdownOption } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { ToggleSwitch, ToggleSwitchProps } from '@cluaiz/ui/choice';
 import { Button } from '@cluaiz/ui/button';
+import { Input } from '@cluaiz/ui/input';
 
 export { ToggleSwitch };
 export type { ToggleSwitchProps, DropdownOption };
@@ -190,7 +191,8 @@ export const ThemeCard = ({
 export const InputGroup = ({ label, value }: { label: string, value: string }) => (
     <div className="flex flex-col gap-sm p-5 bg-[var(--bg-secondary)]/40 border border-[var(--border-color)] rounded-xl focus-within:border-[var(--accent-color)]/30 transition-all">
         <label className="text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest">{label}</label>
-        <input
+        <Input
+            variant="bare"
             type="text"
             defaultValue={value}
             className="bg-transparent border-none outline-none text-[var(--text-primary)] text-base font-bold"

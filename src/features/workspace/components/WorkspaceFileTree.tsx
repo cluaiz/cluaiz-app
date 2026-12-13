@@ -310,7 +310,8 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         </span>
                         <FolderIcon folderName={node.name} isOpen={isExpanded} size={15} />
                         {renamingPath === node.path ? (
-                            <input
+                            <Input
+                                variant="bare"
                                 type="text"
                                 value={renameVal}
                                 autoFocus
@@ -346,7 +347,8 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                     ) : (
                                         <FolderIcon folderName={newItemName || 'folder'} isOpen={false} size={15} />
                                     )}
-                                    <input
+                                    <Input
+                                        variant="bare"
                                         type="text"
                                         value={newItemName}
                                         autoFocus
@@ -423,7 +425,8 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                     size={15} 
                 />
                 {renamingPath === node.path ? (
-                    <input
+                    <Input
+                        variant="bare"
                         type="text"
                         value={renameVal}
                         autoFocus
@@ -766,7 +769,8 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                 ) : (
                                     <FolderIcon folderName={newItemName || 'folder'} isOpen={false} size={15} />
                                 )}
-                                <input
+                                <Input
+                                    variant="bare"
                                     type="text"
                                     value={newItemName}
                                     autoFocus

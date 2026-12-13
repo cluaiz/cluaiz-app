@@ -185,6 +185,7 @@ test('real Explorer components render native model selection and the payload-typ
     const state = {'../../../store/api/useApiStore':{useApiStore:storeHook,fetchActiveBearerToken:async()=>null}};
     const {RequestHeader} = load('src/features/api/components/RequestHeader.tsx', {
         ...common,...dropdown,...state,'../types':{},
+        '@cluaiz/ui/input':{Input:({sizeVariant:_s,wrapperClassName:_w,...props})=>React.createElement('input',props)},
         '../../../store/engine/useConnectionStore':{useConnectionStore:()=>({host:'127.0.0.1',port:8000})},
         '../services/apiTransport':{executeApiRequest:()=>{}},'../utils/modelFilter':filter,
         '../../../api/engine/audio/audio.api':{audioApi:{voiceCatalog:async()=>({data:[]})}},

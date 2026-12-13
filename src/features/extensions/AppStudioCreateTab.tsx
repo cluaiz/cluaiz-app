@@ -3,6 +3,7 @@ import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
+import { Checkbox } from '@cluaiz/ui/choice';
 
 interface TemplateSpec {
     id: string;
@@ -243,11 +244,10 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
                             <div className="space-y-1.5">
                                 {CAPABILITY_OPTIONS.map(cap => (
                                     <label key={cap.id} className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[var(--border-color)] p-2.5 text-sm hover:bg-[var(--state-hover)]">
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             checked={caps.includes(cap.id)}
                                             onChange={() => toggleCap(cap.id)}
-                                            className="mt-0.5 accent-[var(--accent-color)]"
+                                            className="mt-0.5"
                                         />
                                         <span>
                                             <strong className="block font-medium text-[var(--text-primary)]">{cap.label} <code className="text-[11px] text-[var(--text-muted)]">({cap.id})</code></strong>

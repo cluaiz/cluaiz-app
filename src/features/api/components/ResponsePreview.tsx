@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Monitor, Tablet, Smartphone, Maximize2, Minimize2, RotateCcw, ExternalLink, Terminal, Search, ChevronRight, ChevronDown, Copy, Check, ZoomIn, ZoomOut, Sparkles, Globe, FileText, Code2, Layers, Image as ImageIcon, PlayCircle } from '../../../../packages/sdk/src/icons/animated/named';
 import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
 import { MarkdownRenderer } from '../../../components/ui/MarkdownRenderer';
+import { Input } from '@cluaiz/ui/input';
 
 export type DetectedFormat = 'ready' | 'html' | 'markdown' | 'svg' | 'json' | 'image' | 'text';
 export type ViewportMode = 'full' | 'desktop' | 'tablet' | 'mobile';
@@ -498,24 +499,18 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {detectedFormat === 'json' && parsedJson && (
                     <div className="flex-1 flex flex-col overflow-hidden bg-[var(--bg-primary)]">
                         {/* Search Filter */}
-                        <div className="flex items-center gap-sm px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
-                            <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                            <input
+                        <div className="px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
+                            <Input
                                 type="text"
+                                sizeVariant="sm"
                                 value={jsonSearchQuery}
                                 onChange={(e) => setJsonSearchQuery(e.target.value)}
                                 placeholder="Filter keys or values..."
-                                className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none"
+                                leftIcon={<Search className="w-3.5 h-3.5" />}
+                                clearable
+                                onClear={() => setJsonSearchQuery('')}
+                                clearLabel="Clear filter"
                             />
-                            {jsonSearchQuery && (
-                                <button
-                                    type="button"
-                                    onClick={() => setJsonSearchQuery('')}
-                                    className="text-2xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                                >
-                                    Clear
-                                </button>
-                            )}
                         </div>
 
                         {/* Interactive Tree View */}

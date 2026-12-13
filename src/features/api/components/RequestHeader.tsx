@@ -4,6 +4,7 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { ApiProtocol } from '../types';
 import { executeApiRequest } from '../services/apiTransport';
 import { Dropdown } from '@cluaiz/ui/select';
+import { Input } from '@cluaiz/ui/input';
 import { endpointUsesModel, getFilteredModelsForEndpoint, isEmbeddingModel } from '../utils/modelFilter';
 import { Play, RotateCcw, Loader2 } from '../../../../packages/sdk/src/icons/animated/named';
 import { audioApi } from '../../../api/engine/audio/audio.api';
@@ -233,12 +234,14 @@ export const RequestHeader: React.FC = () => {
 
             {/* URL Bar & Send Button Row */}
             <div className="flex items-center gap-sm">
-                <input
+                <Input
                     type="text"
+                    sizeVariant="sm"
                     value={reqUrl}
                     onChange={(e) => setReqUrl(e.target.value)}
                     placeholder="http://localhost:8000/v1/..."
-                    className="flex-1 h-9 px-md text-sm font-mono rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-color)] transition-colors shadow-[var(--shadow-inset)]"
+                    wrapperClassName="flex-1"
+                    className="font-mono"
                 />
                 <button
                     type="button"

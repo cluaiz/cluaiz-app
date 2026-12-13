@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { FolderInput, Plus, Power, PowerOff, Search, Trash2, Upload, X } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
+import { Checkbox } from '@cluaiz/ui/choice';
+import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
@@ -59,11 +61,17 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
 
         <div className="min-w-0 space-y-md">
             <div className="flex flex-wrap items-center gap-sm">
-                <label className="flex min-w-[180px] flex-1 items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm focus-within:border-[var(--accent-color)]">
-                    <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                    <input value={query} onChange={event => { setQuery(event.target.value); setLimit(PAGE); }} placeholder="Search name, description, tag or folder" aria-label="Search workflows"
-                        className="w-full min-w-0 border-0 bg-transparent text-base text-[var(--text-primary)] outline-none placeholder-[var(--text-muted)]" />
-                </label>
+                <Input
+                    value={query}
+                    onChange={event => { setQuery(event.target.value); setLimit(PAGE); }}
+                    placeholder="Search name, description, tag or folder"
+                    aria-label="Search workflows"
+                    sizeVariant="sm"
+                    wrapperClassName="min-w-[180px] flex-1"
+                    leftIcon={<Search className="h-4 w-4 text-[var(--text-muted)]" />}
+                    clearable
+                    onClear={() => { setQuery(''); setLimit(PAGE); }}
+                />
                 <Dropdown className="w-40" options={STATUS} value={status} onChange={value => setStatus(value as StatusFilter)} />
                 <Dropdown className="w-40" options={triggerOptions} value={triggerKind} onChange={setTriggerKind} />
                 <Dropdown className="w-44" options={SORT} value={sortBy} onChange={value => setSortBy(value as SortBy)} />
@@ -83,9 +91,8 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
 
             <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]">
                 <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-lg py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
-                    <input type="checkbox" checked={allShownPicked} aria-label="Select all shown"
-                        onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())}
-                        className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]" />
+                    <Checkbox checked={allShownPicked} aria-label="Select all shown"
+                        onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())} />
                     <span>Workflow · {shown.length}</span><span className="hidden lg:block">Trigger</span><span className="hidden lg:block">Last run</span><span className="hidden lg:block">Runs 24h</span><span className="text-right">Status</span>
                 </div>
                 {shown.length === 0

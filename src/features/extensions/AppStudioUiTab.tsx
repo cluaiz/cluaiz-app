@@ -3,6 +3,7 @@ import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
+import { Checkbox } from '@cluaiz/ui/choice';
 import { Tabs } from '@cluaiz/ui/navigation';
 
 interface UiComponentDemo {
@@ -220,7 +221,7 @@ export function AppStudioUiTab({ onOpenFullGallery }: { onOpenFullGallery?: () =
                                                     </div>
                                                 )}
                                                 <label className="flex cursor-pointer items-center gap-1.5">
-                                                    <input type="checkbox" checked={disabled} onChange={e => setDisabled(e.target.checked)} className="accent-[var(--accent-color)]" />
+                                                    <Checkbox checked={disabled} onChange={e => setDisabled(e.target.checked)} />
                                                     Disabled
                                                 </label>
                                             </div>

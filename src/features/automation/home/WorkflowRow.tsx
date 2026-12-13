@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '../../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
-import { ToggleSwitch } from '@cluaiz/ui/choice';
+import { Checkbox, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
@@ -48,7 +48,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
     const look = last ? LAST[last.status] : undefined;
 
     return <div className={`${ROW_GRID} group border-b border-[var(--border-color)]/60 px-lg py-2.5 transition-colors last:border-b-0 ${selected ? 'bg-[var(--accent-color)]/5' : 'hover:bg-[var(--bg-tertiary)]/40'}`}>
-        <input type="checkbox" checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} className="h-4 w-4 cursor-pointer accent-[var(--accent-color)]" />
+        <Checkbox checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} />
         <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 items-center gap-md text-left cursor-pointer">
             <FlowIcon flow={flow} />
             <span className="min-w-0">
