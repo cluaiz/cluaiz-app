@@ -74,7 +74,7 @@ export const Toast: React.FC<ToastProps> = ({ toast: t, position = 'bottom-right
     const dismissible = t.type !== 'loading' && t.dismissible !== false;
     const swipe = dismissible && t.swipe !== false;
     const tone = TONE[t.type];
-    const icon = t.icon === false ? null : (t.icon ?? ICON[t.type]);
+    const icon = t.icon === false || (t.type === 'loading' && t.spinner === false) ? null : (t.icon ?? ICON[t.type]);
     const heading = t.title || t.message;
     const body = t.title ? t.message : undefined;
 
@@ -204,7 +204,7 @@ export const Toast: React.FC<ToastProps> = ({ toast: t, position = 'bottom-right
             data-type={t.type}
             data-swiping={swiping ? '' : undefined}
             style={{ y, opacity: fade, ['--toast-tone' as string]: tone }}
-            className={`pointer-events-auto relative flex w-full items-start gap-sm overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-[var(--text-primary)] shadow-[var(--shadow-md)] outline-none select-none focus-visible:border-[var(--accent-color)] ${swipe ? 'cursor-grab touch-none data-[swiping]:cursor-grabbing' : ''}`}
+            className={`ui-surface ui-toast pointer-events-auto relative flex w-full items-start gap-sm outline-none select-none focus-visible:border-[var(--accent-color)] ${swipe ? 'cursor-grab touch-none data-[swiping]:cursor-grabbing' : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -278,7 +278,7 @@ export const Toast: React.FC<ToastProps> = ({ toast: t, position = 'bottom-right
                     </div>
                 ) : null}
             </div>
-            {dismissible ? (
+            {dismissible && t.closeButton !== false ? (
                 <IconButton aria-label="Close" size="xs" className="-mr-xs -mt-xs flex-none" onClick={() => close('close')}>
                     <HugeiconsIcon icon={Cancel01Icon} className="size-[var(--icon-xs)]" strokeWidth={2.5} />
                 </IconButton>

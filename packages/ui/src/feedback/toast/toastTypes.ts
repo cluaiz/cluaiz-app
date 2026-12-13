@@ -45,6 +45,11 @@ export interface ToastOptions {
     position?: ToastPosition;
     /** A custom icon, or false for no icon. Default: the icon of the type. */
     icon?: ReactNode | false;
+    /** Shows the close (X) button. Default true. With false the toast still closes on Escape, swipe and its timer
+     *  when it is dismissible; only the button is hidden. */
+    closeButton?: boolean;
+    /** Shows the spinning loader of a loading toast. Default true. With false a loading toast has no icon. */
+    spinner?: boolean;
     /** Called once when the toast closes, with the reason. */
     onDismiss?: (reason: ToastCloseReason) => void;
 }

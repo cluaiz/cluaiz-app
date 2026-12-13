@@ -19,6 +19,8 @@ const fields: ControlField[] = [
     { name: 'swipe', kind: 'boolean', default: true },
     { name: 'position', kind: 'select', options: POSITIONS, default: 'bottom-right' },
     { name: 'icon', kind: 'boolean', default: true },
+    { name: 'closeButton', kind: 'boolean', default: true },
+    { name: 'spinner', kind: 'boolean', default: true },
 ];
 
 /** The options object the Customize values stand for (only what differs from the defaults). */
@@ -33,6 +35,8 @@ function optionsOf(v: ControlValues): ToastOptions {
     if (v.swipe === false) o.swipe = false;
     if (v.position !== 'bottom-right') o.position = v.position as ToastPosition;
     if (v.icon === false) o.icon = false;
+    if (v.closeButton === false) o.closeButton = false;
+    if (v.spinner === false) o.spinner = false;
     return o;
 }
 
@@ -67,6 +71,8 @@ const doc: ComponentDoc = {
         { name: 'swipe', type: 'boolean', default: 'true', description: 'Swipe toward the screen edge to close.' },
         { name: 'position', type: "'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'", description: "This toast's stack; default is the container's position ('bottom-right')." },
         { name: 'icon', type: 'ReactNode | false', description: 'Custom icon, or false for none.' },
+        { name: 'closeButton', type: 'boolean', default: 'true', description: 'Shows the close (X) button. With false a dismissible toast still closes on Escape, swipe and its timer.' },
+        { name: 'spinner', type: 'boolean', default: 'true', description: 'Shows the spinning loader of a loading toast; false leaves the loading toast without an icon.' },
         { name: 'onDismiss', type: '(reason) => void', description: "Called once on close: 'timeout', 'swipe', 'action', 'cancel', 'close' or 'escape'." },
         { name: 'toast.success / error / warning / info / loading', type: '(message, options?) => string', description: 'toast() with that type.' },
         { name: 'toast.prompt', type: '(message, action, options?) => string', description: 'A toast with an action button; stays until closed unless a duration is given.' },
