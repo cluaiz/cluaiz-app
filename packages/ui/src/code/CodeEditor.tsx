@@ -6,6 +6,7 @@ import { setupMonacoEnvironment, getMonacoThemeName, defineCluaizThemes } from '
 // Bundles Monaco and its workers with the page instead of loading them from a CDN.
 import './monacoLoader';
 import { ErrorDiagnosticsPopover, type ErrorMarker } from '../feedback';
+import { Input } from '../input';
 import { StatusBar } from '../layout';
 import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
 import { DiffView } from './DiffView';
@@ -350,12 +351,15 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
                                         />
                                         <div className="absolute left-0 mt-xs w-64 max-h-80 overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] bg-[var(--bg-primary)] border border-[var(--border-color)] py-xs z-dropdown flex flex-col">
                                             <div className="p-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
-                                                <input
+                                                <Input
                                                     type="text"
+                                                    sizeVariant="sm"
                                                     value={langSearch}
                                                     onChange={(e) => setLangSearch(e.target.value)}
                                                     placeholder={`Search ${monacoLanguagesList.length}+ languages...`}
-                                                    className="w-full px-sm py-xs text-sm rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-color)] font-mono"
+                                                    className="font-mono"
+                                                    clearable
+                                                    onClear={() => setLangSearch('')}
                                                     autoFocus
                                                 />
                                             </div>
@@ -406,7 +410,7 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
                         {/* Interactive Error Diagnostics Badge & Navigation */}
                         <div className="relative flex items-center">
                             {markers.length > 0 ? (
-                                <div className="flex items-center rounded-sm overflow-hidden border border-[var(--status-error)]/30 bg-[var(--status-error)]/10 text-[var(--status-error)]">
+                                <div className="flex items-center rounded-[var(--radius-sm)] overflow-hidden border border-[var(--status-error)]/30 bg-[var(--status-error)]/10 text-[var(--status-error)]">
                                     <button
                                         type="button"
                                         onClick={() => setIsDiagnosticsOpen(!isDiagnosticsOpen)}
