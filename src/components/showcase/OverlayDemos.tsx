@@ -1,6 +1,6 @@
 import { Smile } from '../../../packages/sdk/src/icons/animated/named';
 import { Button } from '@cluaiz/ui/button';
-import { ConfirmationModal } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
 
 import { LabelModal } from '../ui/LabelModal';
@@ -42,27 +42,26 @@ return <>
                             </div>
                         </div>
                     )}
-{selectedId === 'confirmationmodal' && (
+{selectedId === 'dialog' && (
                         <div className="p-xl rounded-xl bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] space-y-lg max-w-md">
                             <div>
-                                <h4 className="text-sm font-bold text-[var(--text-primary)]">ConfirmationModal (Destructive)</h4>
-                                <p className="text-xs text-[var(--text-muted)]">Triggers a dialog with backdrop dimming and confirmation button.</p>
+                                <h4 className="text-sm font-bold text-[var(--text-primary)]">Dialog (tone danger)</h4>
+                                <p className="text-xs text-[var(--text-muted)]">A destructive confirm: the one Dialog with tone="danger".</p>
                             </div>
                             <Button variant="destructive" size="sm" onClick={() => setIsConfirmOpen(true)}>
                                 Trigger Confirmation Dialog
                             </Button>
-                            <ConfirmationModal
-                                open={isConfirmOpen}
-                                onCancel={() => setIsConfirmOpen(false)}
-                                onConfirm={() => {
+                            <Dialog open={isConfirmOpen} size="sm" tone="danger"
+                                title="Purge Active Inference Context?"
+                                description="This will reset the current KV cache in VRAM. All unsaved tokens will be discarded."
+                                onClose={() => setIsConfirmOpen(false)}
+                                actions={[
+                                    { label: 'Cancel', onClick: () => setIsConfirmOpen(false) },
+                                    { label: 'Purge VRAM', danger: true, onClick: () => {
                                     setIsConfirmOpen(false);
                                     toast.success('Action successfully confirmed.');
-                                }}
-                                title="Purge Active Inference Context?"
-                                message="This will reset the current KV cache in VRAM. All unsaved tokens will be discarded."
-                                confirmText="Purge VRAM"
-                                isDestructive={true}
-                            />
+                                } },
+                                ]} />
                         </div>
                     )}
 {selectedId === 'portmodal' && (

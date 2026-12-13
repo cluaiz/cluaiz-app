@@ -31,11 +31,11 @@ const doc: ComponentDoc = {
     title: 'Layers',
     group: 'Foundations',
     order: 9,
-    description: 'Which thing sits on top of which: the page, sticky bars, menus, popovers, dialogs, toasts and tooltips. Each has one z-index name. Things on top also get the overlay shadow (Shadow page), and a dialog gets the dark backdrop.',
+    description: 'Which thing sits on top of which: the page, sticky bars, menus, popovers, dialogs, toasts and tooltips. Each has one z-index name. Things on top also get the overlay shadow (Shadow page), and a dialog gets the light backdrop.',
     importLine: "import '@cluaiz/ui/theme/tokens.css';",
     props: [
         ...LAYERS.map(layer => ({ name: layer.name, type: layer.value, default: layer.name === '--z-sticky' ? 'new' : 'tokens.css', description: layer.use })),
-        { name: '--scrim', type: 'black 55%', default: 'new', description: 'the dark backdrop behind a dialog' },
+        { name: '--scrim', type: '--bg-primary 60%', default: 'new', description: 'the light backdrop behind a dialog' },
         ...BLUR_STEPS.map(step => ({ name: step.name, type: step.value, default: 'new', description: step.use })),
     ],
     examples: [],

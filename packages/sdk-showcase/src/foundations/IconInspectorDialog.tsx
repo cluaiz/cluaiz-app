@@ -3,9 +3,8 @@ import type { AnimatedIconTrigger } from '../../../sdk/src/icons/animated';
 import { iconByName } from '../../../sdk/src/icons/iconByName';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
-import { IconButton } from '@cluaiz/ui/button';
 import { CodeBlock } from '../../../sdk/src/ui/markdown/CodeBlock';
-import { Dialog, DialogContent } from '@cluaiz/ui/overlay';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 
@@ -56,7 +55,6 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
     const iconRef = useRef<{ startAnimation?: () => void; stopAnimation?: () => void }>(null);
     const colorInputRef = useRef<HTMLInputElement>(null);
 
-    const CloseIcon = iconByName('X');
     const PlayIcon = iconByName('Play');
     const ResetIcon = iconByName('RotateCcw');
     const PlusIcon = iconByName('Plus');
@@ -81,23 +79,9 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
     const usageCode = iconName ? buildUsageCode(iconName, size, duration, color, trigger) : '';
 
     return (
-        <Dialog open={Boolean(iconName)} onOpenChange={(open) => !open && onClose()} className="max-w-4xl">
-            <DialogContent className="overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-xl shadow-2xl">
-                <div className="mb-5 flex items-start justify-between gap-lg">
-                    <div>
-                        <div className="flex items-center gap-2.5">
-                            <h2 className="text-xl font-bold text-[var(--text-primary)]">{iconName}</h2>
-                            <Badge variant="secondary">Animated</Badge>
-                        </div>
-                        <p className="mt-xs text-sm text-[var(--text-secondary)]">
-                            Tweak size, duration, color, and trigger mode, then copy the snippet.
-                        </p>
-                    </div>
-                    <IconButton size="sm" aria-label="Close icon inspector" onClick={onClose}>
-                        {CloseIcon ? <CloseIcon size={16} /> : '×'}
-                    </IconButton>
-                </div>
-
+        <Dialog open={Boolean(iconName)} onClose={onClose} size="xl"
+            title={<span className="flex items-center gap-2.5">{iconName}<Badge variant="secondary">Animated</Badge></span>}
+            description="Tweak size, duration, color, and trigger mode, then copy the snippet.">
                 <div className="grid grid-cols-1 gap-xl md:grid-cols-12">
                     {/* Left: Preview Stage, Replay/Reset, ElasticSliders & Dynamic Color */}
                     <div className="flex flex-col gap-lg md:col-span-5">
@@ -249,7 +233,6 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                         </div>
                     </div>
                 </div>
-            </DialogContent>
         </Dialog>
     );
 }

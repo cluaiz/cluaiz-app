@@ -15,7 +15,7 @@ export type ComponentId =
     | 'calendardropdown'
     | 'filterdropdown'
     | 'actiondropdown'
-    | 'confirmationmodal'
+    | 'dialog'
     | 'portmodal'
     | 'labelmodal'
     | 'emojipicker'

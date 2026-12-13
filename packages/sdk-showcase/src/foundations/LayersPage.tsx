@@ -16,7 +16,7 @@ export const LAYERS: { name: string; value: string; use: string }[] = [
 /** Blur steps and the dialog backdrop. */
 export const BLUR_STEPS: { name: string; value: string; cls: string; use: string }[] = [
     { name: '--blur-bar', value: '8px', cls: 'layer-bar', use: 'a sticky bar over scrolling content' },
-    { name: '--blur-backdrop', value: '4px', cls: 'layer-scrim', use: 'the dark backdrop behind a dialog (with --scrim)' },
+    { name: '--blur-backdrop', value: '4px', cls: 'layer-scrim', use: 'the light backdrop behind a dialog (with --scrim)' },
 ];
 
 const Z: Record<string, string> = {
@@ -74,7 +74,7 @@ export function LiveDemo() {
                 )}
                 {dialog && (
                     <div className={`animate-fade layer-scrim absolute inset-0 flex items-center justify-center ${zClass('--z-modal')}`}>
-                        <div className="animate-pop flex w-56 flex-col gap-[var(--space-sm)] rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] p-[var(--space-lg)] shadow-[var(--shadow-overlay)]">
+                        <div className="animate-pop flex w-56 flex-col gap-[var(--space-sm)] rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-[var(--space-lg)] shadow-[var(--shadow-lg)]">
                             <span className="text-[length:var(--text-base)] font-semibold">Delete chat?</span>
                             <code className="font-mono text-[length:var(--text-2xs)] text-[var(--text-muted)]">--z-modal, --scrim, --blur-backdrop</code>
                         </div>
@@ -135,7 +135,7 @@ const DIALOG = (backdrop: ReactNode) => (
         {backdrop}
     </div>
 );
-const DIALOG_BOX = <div className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] px-[var(--space-md)] py-[var(--space-sm)] text-[length:var(--text-sm)] font-semibold shadow-[var(--shadow-overlay)]">Delete chat?</div>;
+const DIALOG_BOX = <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] px-[var(--space-md)] py-[var(--space-sm)] text-[length:var(--text-sm)] font-semibold shadow-[var(--shadow-lg)]">Delete chat?</div>;
 
 export function LayersFeel() {
     return (

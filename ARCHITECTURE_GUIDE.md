@@ -36,7 +36,7 @@ graph TD
 
     subgraph Reusable UI Primitives [src/components/ui - Atomic Building Blocks]
         U_Buttons[Button.tsx, Slider.tsx, Toggle.tsx]
-        U_Overlays[ActionDropdown.tsx, ConfirmationModal.tsx, Dialog.tsx]
+        U_Overlays[ActionDropdown.tsx, Dialog.tsx]
         U_Pickers[EmojiPicker.tsx, ContextMenu.tsx]
         U_Editors[CodeEditor/, Terminal/]
     end
@@ -196,12 +196,10 @@ Derived directly from the verified file tree in [Files.md](file:///c:/Users/Arya
 * **Role & Purpose:** Generic, domain-agnostic UI primitives used across all features. Every component here must be reusable and uncoupled from business logic.
 * **Internal Structure & Files:**
   * `Button.tsx`: Universal button with variants (`primary`, `outline`, `ghost`, `danger`) and size tokens.
-  * `Dialog.tsx`: Radix-based accessible modal container for heavy focused overlays.
+  * `Dialog.tsx` (`@cluaiz/ui/overlay`): the one modal window. Size, tone (a destructive confirm is `tone="danger"`), title, description, icon, body and footer actions are props.
   * `dropdown/ActionDropdown.tsx`:
     * Smart floating popover using `createPortal(..., document.body)` with `floating={true}`.
     * Automatically calculates viewport bounds and opens directly anchored to the trigger button without clipping or black modal overlays.
-  * `modal/ConfirmationModal.tsx`:
-    * Standardized destructive/affirmative modal dialog with clean buttons and title/message props.
   * `context-menu/EmojiPicker.tsx`:
     * Categorized, searchable emoji selector with fast tabs and localized storage for recent emojis.
   * `CodeEditor/`:
@@ -329,7 +327,7 @@ Each sub-directory in `features/` represents an isolated functional application 
 Before creating any new component, icon, helper function, modal, or dropdown:
 1. **Search `src/components/ui/`:** Check if a generic primitive already exists.
 2. **Reuse `ActionDropdown`:** Never write custom floating menus or full-screen dialogs for small anchored popovers.
-3. **Reuse `ConfirmationModal`:** Never recreate ad-hoc delete confirmation dialogs.
+3. **Reuse `Dialog`:** Every modal, including a delete confirm (`<Dialog tone="danger" ...>`), is the one `Dialog`; never build a `fixed inset-0` modal.
 4. **Reuse `Button`:** Never write inline `<button className="...">` with custom styles if standard variants (`primary`, `outline`, `ghost`, `danger`) satisfy the design.
 5. **Abstract Repeat Logic:** If a block of code appears in two different features, extract it immediately to `src/components/ui/` (if UI) or `src/utils/` (if logic).
 
