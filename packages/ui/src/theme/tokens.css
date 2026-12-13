@@ -436,6 +436,52 @@
   }
 }
 
+/* Calendar (packages/ui/src/select/Calendar.tsx), the month grid inside a Dropdown panel (the date picker). Seven
+   --control-h-sm square cells, the same grid for the weekday names and the days, so every column lines up. Header:
+   previous / month name / next on a three-column grid, so the name stays centred. Day cells: --text-sm, the
+   Dropdown row radius (--radius-surface-inner) and hover; a range is one band (start and end rounded on the outside). */
+@layer components {
+  .ui-cal { --cal-cell: var(--control-h-sm); display: flex; flex-direction: column; gap: var(--space-1); width: calc(var(--cal-cell) * 7 + var(--space-2) * 2); padding: var(--space-1) var(--space-2); user-select: none; }
+  .ui-cal-header { display: grid; grid-template-columns: var(--cal-cell) 1fr var(--cal-cell); align-items: center; height: var(--cal-cell); }
+  .ui-cal-title { text-align: center; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+  .ui-cal-nav {
+    display: inline-flex; align-items: center; justify-content: center; width: var(--cal-cell); height: var(--cal-cell);
+    border: 0; border-radius: var(--radius-surface-inner); background: transparent; color: var(--text-secondary); cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+  }
+  .ui-cal-nav:hover { background-color: var(--state-hover); color: var(--text-primary); }
+  .ui-cal-nav:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); }
+  .ui-cal-grid { display: grid; grid-template-columns: repeat(7, var(--cal-cell)); row-gap: calc(var(--space-unit) * 0.5); }
+  .ui-cal-weekdays { padding-bottom: var(--space-1); border-bottom: var(--border-w-1) solid var(--border-color); }
+  .ui-cal-weekdays > span { display: flex; align-items: center; justify-content: center; height: var(--space-6); font-size: var(--text-2xs); font-weight: 600; color: var(--text-muted); }
+  .ui-cal-day {
+    position: relative; display: flex; align-items: center; justify-content: center; width: var(--cal-cell); height: var(--cal-cell);
+    padding: 0; border: 0; border-radius: var(--radius-surface-inner); background: transparent;
+    font: inherit; font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--text-primary); cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+  }
+  .ui-cal-day:hover { background-color: var(--state-hover); }
+  .ui-cal-day:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
+  .ui-cal-day[data-outside] { color: var(--text-muted); }
+  .ui-cal-day[data-today] { box-shadow: inset 0 0 0 var(--border-w-1) var(--border-strong); }
+  .ui-cal-day[data-booked] { font-weight: 700; color: var(--accent-color); }
+  .ui-cal-day[data-future] { opacity: var(--opacity-disabled); cursor: not-allowed; background: transparent; }
+  .ui-cal-day[data-selection='single'], .ui-cal-day[data-selection='start'], .ui-cal-day[data-selection='end'] {
+    background-color: var(--accent-color); color: var(--accent-contrast); font-weight: 600; box-shadow: none;
+  }
+  .ui-cal-day[data-selection='start'] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .ui-cal-day[data-selection='end'] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .ui-cal-day[data-selection='middle'] { border-radius: 0; background-color: color-mix(in srgb, var(--accent-color) 18%, transparent); color: var(--text-primary); }
+  .ui-cal-day[data-selection='middle']:hover { background-color: color-mix(in srgb, var(--accent-color) 28%, transparent); }
+  .ui-cal-dot { position: absolute; bottom: calc(var(--space-unit) * 0.75); width: calc(var(--space-unit) * 1); height: calc(var(--space-unit) * 1); border-radius: var(--radius-full); background-color: currentColor; }
+  .ui-cal-footer {
+    display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0;
+    padding-top: var(--space-2); border-top: var(--border-w-1) solid var(--border-color);
+    font-size: var(--text-2xs); color: var(--text-muted);
+  }
+  .ui-cal-footer-dot { flex-shrink: 0; width: calc(var(--space-unit) * 1.5); height: calc(var(--space-unit) * 1.5); border-radius: var(--radius-full); background-color: var(--accent-color); }
+}
+
 /* Dialog (packages/ui/src/overlay/Dialog.tsx), the one modal window. FOUNDATION.md: radius-lg, bg-secondary,
    a 1px border, shadow-lg (the overlay shadow was too heavy for a centred window), space-lg padding in the
    header, body and footer. Width is one of the --dialog-w-* tokens; the body scrolls inside --dialog-max-h.

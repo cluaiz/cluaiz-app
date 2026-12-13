@@ -254,129 +254,79 @@ export function Calendar(props: CalendarProps) {
     };
 
     return (
-                <div
-                    ref={dropdownRef}
-                    role={single ? 'group' : undefined}
-                    aria-label={single ? 'Choose a date' : undefined}
-                    className={`w-60 select-none ${props.className ?? ''}`}
-                >
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-xs pb-sm border-b border-[var(--border-color)]">
-                        <button
-                            type="button"
-                            aria-label="Previous month"
-                            onClick={prevMonth}
-                            className="p-xs rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                        >
-                            <ChevronLeft size={14} />
+        <div
+            ref={dropdownRef}
+            role={single ? 'group' : undefined}
+            aria-label={single ? 'Choose a date' : undefined}
+            className={`ui-cal ${props.className ?? ''}`}
+        >
+            <div className="ui-cal-header">
+                <button type="button" aria-label="Previous month" onClick={prevMonth} className="ui-cal-nav">
+                    <ChevronLeft size={14} />
+                </button>
+                <span className="ui-cal-title">{monthNames[currentMonth]} {currentYear}</span>
+                {/* Hidden, not removed, so the month name stays centred when the next month is not allowed. */}
+                <button type="button" aria-label="Next month" onClick={nextMonth} disabled={isFutureMonthDisabled}
+                    aria-hidden={isFutureMonthDisabled || undefined} tabIndex={isFutureMonthDisabled ? -1 : undefined}
+                    className="ui-cal-nav" style={isFutureMonthDisabled ? { visibility: 'hidden' } : undefined}>
+                    <ChevronRight size={14} />
+                </button>
+            </div>
+
+            <div className="ui-cal-grid ui-cal-weekdays" aria-hidden="true">
+                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => <span key={d}>{d}</span>)}
+            </div>
+
+            <div className="ui-cal-grid">
+                {gridDays.map(({ date, isCurrentMonth }, idx) => {
+                    const selection = getSelectionState(date);
+                    const hasHistory = isBooked(date);
+                    const isToday = isSameDay(today, date);
+                    const isDateFuture = isFuture(date);
+                    const dayProps = {
+                        className: 'ui-cal-day',
+                        'data-selection': selection === 'none' ? undefined : selection,
+                        'data-outside': isCurrentMonth ? undefined : '',
+                        'data-today': isToday ? '' : undefined,
+                        'data-booked': hasHistory ? '' : undefined,
+                        'data-future': isDateFuture ? '' : undefined,
+                    };
+
+                    if (single) return (
+                        <button key={idx} type="button" aria-label={formatDate(date)} aria-pressed={selection === 'single'}
+                            disabled={isDateFuture} onClick={() => selectDay(date)} {...dayProps}>
+                            {date.getDate()}
                         </button>
-                        <span className="text-xs font-bold text-[var(--text-primary)] tracking-wide select-none">
-                            {monthNames[currentMonth]} {currentYear}
+                    );
+
+                    return (
+                        <div
+                            key={idx}
+                            onMouseDown={() => handleDayMouseDown(date)}
+                            onMouseEnter={() => handleDayMouseEnter(date, isCurrentMonth)}
+                            onDoubleClick={(e) => handleDayDoubleClick(e)}
+                            {...dayProps}
+                        >
+                            <span>{date.getDate()}</span>
+                            {hasHistory && selection !== 'none' && <span className="ui-cal-dot" />}
+                        </div>
+                    );
+                })}
+            </div>
+
+            {props.mode !== 'single' && (
+                <div className="ui-cal-footer">
+                    <span className="ui-cal-footer-dot" />
+                    {dateRange?.from ? (
+                        <span className="truncate">
+                            {formatDate(dateRange.from)}
+                            {dateRange.to && !isSameDay(dateRange.from, dateRange.to) ? ` - ${formatDate(dateRange.to)}` : ''}: {props.filteredChatsCount} chats found
                         </span>
-                        <button
-                            type="button"
-                            aria-label="Next month"
-                            onClick={nextMonth}
-                            disabled={isFutureMonthDisabled}
-                            className={`p-xs rounded-[var(--radius-md)] transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
-                        >
-                            <ChevronRight size={14} />
-                        </button>
-                    </div>
-
-                    {/* Weekday headers */}
-                    <div className="grid grid-cols-7 gap-0.5 px-2.5 pt-sm text-px-9 font-black text-[var(--text-muted)] uppercase tracking-widest text-center select-none">
-                        <span>Su</span>
-                        <span>Mo</span>
-                        <span>Tu</span>
-                        <span>We</span>
-                        <span>Th</span>
-                        <span>Fr</span>
-                        <span>Sa</span>
-                    </div>
-
-                    {/* Days grid */}
-                    <div className="grid grid-cols-7 gap-y-0.5 gap-x-0.5 p-2.5">
-                        {gridDays.map(({ date, isCurrentMonth }, idx) => {
-                            const selection = getSelectionState(date);
-                            const hasHistory = isBooked(date);
-                            const isToday = isSameDay(today, date);
-
-                            // Determine day classes
-                            let dayClasses = "relative aspect-square flex items-center justify-center text-px-10.5 font-medium transition-all select-none ";
-                            const isDateFuture = isFuture(date);
-                            
-                            if (isDateFuture) {
-                                dayClasses += "text-[var(--text-muted)] opacity-30 cursor-not-allowed";
-                            } else {
-                                dayClasses += "cursor-pointer ";
-                                if (selection === 'single') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-[var(--radius-md)] font-bold z-sticky";
-                                } else if (selection === 'start') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-md font-bold z-sticky";
-                                } else if (selection === 'end') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-md font-bold z-sticky";
-                                } else if (selection === 'middle') {
-                                    dayClasses += "bg-[var(--accent-color)]/20 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/30";
-                                } else {
-                                    // Default state
-                                    if (isCurrentMonth) {
-                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--state-hover)] rounded-[var(--radius-md)]";
-                                    } else {
-                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--state-hover)] rounded-[var(--radius-md)]";
-                                    }
-
-                                    if (isToday) {
-                                        dayClasses += " border border-[var(--border-color)] shadow-[var(--shadow-inset)]";
-                                    }
-                                }
-                            }
-
-                            // Booked style (chat history exists) overrides
-                            const itemStyle: React.CSSProperties = {};
-                            if (hasHistory && selection === 'none') {
-                                itemStyle.fontWeight = '900';
-                                itemStyle.color = 'var(--accent-color)';
-                            }
-
-                            if (single) return (
-                                <button key={idx} type="button" aria-label={formatDate(date)} aria-pressed={selection === 'single'}
-                                    disabled={isDateFuture} onClick={() => selectDay(date)} className={dayClasses}>
-                                    {date.getDate()}
-                                </button>
-                            );
-
-                            return (
-                                <div
-                                    key={idx}
-                                    onMouseDown={() => handleDayMouseDown(date)}
-                                    onMouseEnter={() => handleDayMouseEnter(date, isCurrentMonth)}
-                                    onDoubleClick={(e) => handleDayDoubleClick(e)}
-                                    className={dayClasses}
-                                    style={itemStyle}
-                                >
-                                    <span>{date.getDate()}</span>
-                                    {/* Optional microdot indicator for chat history */}
-                                    {hasHistory && selection !== 'none' && (
-                                        <span className="absolute bottom-0.5 w-1 h-1 bg-[var(--accent-contrast)] rounded-[var(--radius-full)]" />
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    {/* Footer */}
-                    {props.mode !== 'single' && <div className="px-2.5 pt-sm border-t border-[var(--border-color)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-[var(--radius-full)] bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
-                        {dateRange?.from ? (
-                            <span className="truncate max-w-full px-xs">
-                                {formatDate(dateRange.from)}
-                                {dateRange.to && !isSameDay(dateRange.from, dateRange.to) ? ` - ${formatDate(dateRange.to)}` : ''} : {props.filteredChatsCount} chats found
-                            </span>
-                        ) : (
-                            <span>Bold dates have chat history</span>
-                        )}
-                    </div>}
+                    ) : (
+                        <span className="truncate">Bold dates have chat history</span>
+                    )}
                 </div>
+            )}
+        </div>
     );
 }
