@@ -8,7 +8,7 @@ import { Check } from 'lucide-react';
  *
  * Semantics: on its own the card is a toggle button with `aria-pressed`. Inside a `role="radiogroup"`
  * pass `role="radio"`, and the card uses `aria-checked` instead. Arrow key movement in a radio group is
- * the caller's job (or use SegmentedControl for short text options).
+ * the caller's job (or use Tabs variant="segment" for short text options).
  */
 export interface SelectableCardProps
     extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'role' | 'aria-pressed' | 'aria-checked'> {

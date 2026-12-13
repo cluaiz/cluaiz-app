@@ -27,15 +27,15 @@ that folder only.
 | `/effects` | `Backlight`, `BorderGlow`, `ClickSpark` |
 | `/button` | `Button`, `IconButton`, `HoldButton` |
 | `/input` | `Input`, `PasswordInput`, `TextArea` |
-| `/choice` | `Checkbox`, `ToggleSwitch`, `SegmentedControl`, `SelectableCard`, `ElasticSlider` |
+| `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Select`, `CustomDropdown`, `FilterDropdown`, `MultiLevelDropdown`, `ActionDropdown` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider`, `AttachedTab` |
+| `/display` | `Card`, `Accordion`, `Badge`, `Tag`, `DateDivider` |
 | `/feedback` | `EmptyState`, `Spinner`, `TypingDots`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/overlay` | `Dialog`, `ConfirmationModal`, `Drawer`, `PickerPopover` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `Sidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
-| `/navigation` | `Tabs` |
+| `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
 
 The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extension entry from
 `npm run build:extensions`; they are unchanged by the subpath layout.

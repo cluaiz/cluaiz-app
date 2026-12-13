@@ -44,10 +44,6 @@ export const themeTokens = {
         root: 'ui-tag',
         active: 'ui-tag-active',
     },
-    tab: {
-        active: 'ui-tab-active',
-        inactive: 'ui-tab-inactive',
-    },
     treeItem: {
         active: 'ui-tree-item-active',
         inactive: 'ui-tree-item-inactive',

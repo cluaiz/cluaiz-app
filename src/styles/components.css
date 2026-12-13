@@ -517,42 +517,8 @@
 }
 
 /* ==========================================================================
-   9. TAB & TREE NAVIGATION UTILITIES
+   9. TREE NAVIGATION UTILITIES (tabs are the Tabs component, packages/ui/src/navigation/Tabs.tsx)
    ========================================================================== */
-.ui-tab-active {
-  position: relative;
-  background-color: color-mix(in srgb, var(--accent-color) 8%, var(--bg-primary));
-  color: var(--text-primary);
-  font-weight: 600;
-  border: none !important;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-}
-
-.ui-tab-active::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background-color: var(--accent-color);
-  box-shadow: 0 0 8px var(--accent-glow);
-  pointer-events: none;
-}
-
-.ui-tab-inactive {
-  position: relative;
-  background-color: transparent;
-  color: var(--text-muted);
-  border: none !important;
-  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
-}
-
-.ui-tab-inactive:hover {
-  color: var(--text-primary);
-  background-color: color-mix(in srgb, var(--bg-primary) 50%, transparent);
-}
-
 .ui-tree-item-active {
   position: relative;
   background-color: color-mix(in srgb, var(--accent-color) 5%, var(--bg-tertiary)) !important;
