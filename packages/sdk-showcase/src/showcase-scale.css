@@ -7,7 +7,7 @@
   --sc-s4: 16px;
   --sc-s6: 24px;
   --sc-s8: 32px;
-  --sc-r-tile: 10px;
+  --sc-r-tile: var(--radius-md);
   --sc-r-card: 16px;
   --sc-r-pill: 999px;
   --sc-tile-h: 40px;
@@ -65,6 +65,8 @@
 /* The tile is a div with cursor: pointer from this file, so the global press rule (tokens.css) does not see it. */
 .sc-root .sc-tile:active { scale: var(--press-scale); }
 .sc-root .sc-tile:focus-within { border-color: var(--sc-muted); }
+/* A tile with an open menu sits above the tiles after it, so the menu is never drawn under the next tile. */
+.sc-root .sc-tile:focus-within, .sc-root .sc-tile:has([aria-expanded='true']) { z-index: var(--z-dropdown); }
 .sc-root .sc-tile-label { position: relative; z-index: 1; font-weight: 500; color: var(--sc-text); white-space: nowrap; pointer-events: none; }
 .sc-root .sc-tile-value { position: relative; z-index: 1; color: var(--sc-muted); white-space: nowrap; pointer-events: none; }
 

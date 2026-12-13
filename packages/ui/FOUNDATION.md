@@ -103,11 +103,14 @@ and the chat composer use the same rules: 1px always, strong under the pointer, 
 
 ## 6. Border radius
 
-`--radius-sm` 0.25rem (badges, chips), `--radius-md` 0.5rem (buttons, inputs), `--radius-lg` 0.75rem (cards,
-panels, rows), `--radius-xl` 1rem (dialogs, menus, popovers), `--radius-full` round (switches, pills). Inside
-a rounded, padded box, the two radii differ by exactly the padding step. Outer set first: inner =
-`calc(outer - padding)`. Inner set first: outer = `calc(inner + padding)`. Subtract or add the same step that is
-used as the padding.
+One control radius (owner, 2026-12-13): `--radius-md` 10px is the corner of every control: buttons, inputs,
+select and dropdown triggers, tab items (pill included), Customize tiles, slider, HoldButton. `--radius-lg` 14px
+is every box that holds controls (cards, panels, menus, dialogs): it is `--radius-md` plus the `--space-1` inset,
+so a control inside it nests evenly. `--radius-sm` 4px stays for badges and chips, `--radius-full` for switches,
+avatars and dots. `--radius-xl` is not for new work. Inside a rounded, padded box the two radii differ by exactly
+the padding step: outer set first, inner = `calc(outer - padding)`; inner set first, outer = `calc(inner +
+padding)`. Controls carry no shadow and no glow (the primary button glow was removed), so the corner is drawn by
+the fill alone and reads the same on every control.
 
 ## 7. Shadow
 
@@ -184,7 +187,7 @@ hand-built tab rows in the App. Only `variant` changes the look; the item is the
 |---|---|
 | Item height and side padding | `sm` `--control-h-sm` / `--control-px-sm`, `md` `--control-h` / `--control-px-md`, `lg` `--control-h-lg` / `--control-px-lg` |
 | Item text | `--text-sm` (sm, md), `--text-base` (lg); `--text-secondary` at rest |
-| Item radius | `--radius-md`; the pill variant uses `--radius-full` |
+| Item radius | `--radius-md`, the pill variant included (one control radius, section 6) |
 | Track radius (segment) | item radius plus the track padding: `calc(var(--radius-md) + var(--space-1))`, section 6 |
 | Hover | `--state-hover` background and `--text-primary` text. Never a white fill |
 | Pressed | `--state-pressed`, plus the global press (section 10) |

@@ -9,8 +9,8 @@
      step to 0. Components pick a step; the default picks are in packages/sdk/DESIGN.md (Radius rules). */
   --radius-none: 0px;     /* square corners */
   --radius-sm: 4px;       /* badges, tags, chips, tooltips */
-  --radius-md: 8px;       /* controls: buttons, inputs, select triggers, tab and segment items */
-  --radius-lg: 12px;      /* cards, panels, code blocks, sidebars */
+  --radius-md: 10px;      /* controls: buttons, inputs, select triggers, tabs, Customize tiles: one control radius */
+  --radius-lg: 14px;      /* cards, panels, menus, dialogs: --radius-md + --space-1, so a control inset by --space-1 nests evenly */
   --radius-xl: 16px;      /* dialogs, drawers, menus, popovers, toasts */
   --radius-full: 9999px;  /* toggles, pills, avatars, dots */
 }
@@ -1326,7 +1326,7 @@
 }
 
 /* pill: round items (--radius-full) and no track; the selected one is --state-selected with --text-primary. */
-.ui-tabs-pill > .ui-tabs-item { border-radius: var(--radius-full); }
+.ui-tabs-pill > .ui-tabs-item { border-radius: var(--radius-md); }
 .ui-tabs-pill > .ui-tabs-item[data-selected] { background-color: var(--state-selected); color: var(--text-primary); }
 
 /* segment: a bordered --bg-secondary track padded by --space-1, radius = item radius + padding

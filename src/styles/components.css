@@ -103,12 +103,12 @@
   background-color: var(--accent-color) !important;
   color: var(--accent-contrast, #ffffff) !important;
   border: 1px solid transparent !important;
-  box-shadow: 0 0 6px var(--accent-glow, rgba(var(--accent-color-rgb), 0.25));
+  box-shadow: none;
 }
 
 .ui-btn-primary:hover:not(:disabled) {
   opacity: 0.92;
-  box-shadow: 0 0 12px var(--accent-glow, rgba(var(--accent-color-rgb), 0.35));
+  box-shadow: none;
 }
 
 .ui-btn-secondary {
