@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon, type IconGlyph } from '../icon/Icon';
 import { PanelLeftClose, PanelLeftOpen } from '../icon/lucide';
 import { IconButton } from '../button/IconButton';
@@ -11,6 +11,13 @@ import { Tooltip } from '../feedback/Tooltip';
  * collapsed, it is a narrow rail of square icon buttons with an edge mark on the active one and the label in
  * a tooltip (the look of the App's icon rail). The look lives in the `ui-sidebar` rules of the SDK theme CSS
  * and uses tokens only, including `--sidebar-w` and `--sidebar-w-collapsed` for the two widths.
+ *
+ * Resizable by default, like the App's own sidebar (src/components/layout/ResizableSidebar.tsx): an 8px drag
+ * zone sits centred on the sidebar's border and shows a --divider-line-w accent line on hover and while
+ * dragging; the width stays between `minWidth` (260px, the App's minimum) and `maxWidth` (30% of the window,
+ * the App's maximum). The handle is a keyboard `separator` too: Arrow Left / Right move it by 16px, Home and
+ * End go to the minimum and maximum, a double click goes back to `defaultWidth`. The width is controlled
+ * (`width` + `onWidthChange`) or kept inside and saved to localStorage under `storageKey`.
  *
  * Keyboard: every item is a button, so Tab reaches it and Enter or Space selects it. Arrow Up and Arrow Down
  * move focus to the previous or next item, Home and End to the first and last. The active item has
@@ -57,6 +64,39 @@ export interface SidebarProps {
     /** Label of the collapse button when collapsed. Default: "Open Sidebar". */
     expandLabel?: string;
     className?: string;
+    /** Drag handle on the inner edge. Default: true. */
+    resizable?: boolean;
+    /** Controlled width in px (expanded). Leave it out to let the sidebar keep its own width. */
+    width?: number;
+    /** Starting width in px when uncontrolled, and the width a double click on the handle returns to. Default: 352 (--sidebar-w). */
+    defaultWidth?: number;
+    /** Narrowest width in px. Default: 260. */
+    minWidth?: number;
+    /** Widest width: px, or a fraction of the window (0.3 = 30%). Default: 0.3, never under minWidth. */
+    maxWidth?: number;
+    /** Called while dragging and on keyboard moves with the new width. */
+    onWidthChange?: (width: number) => void;
+    /** localStorage key; when set, an uncontrolled width is saved there and read back on the next mount. */
+    storageKey?: string;
+    /** Accessible name of the resize handle. Default: "Resize sidebar". */
+    resizeLabel?: string;
+}
+
+export const SIDEBAR_DEFAULT_WIDTH = 352;
+export const SIDEBAR_MIN_WIDTH = 260;
+const KEY_STEP = 16;
+
+function readStored(key: string | undefined): number | null {
+    if (!key || typeof window === 'undefined') return null;
+    try {
+        const value = Number(window.localStorage.getItem(key));
+        return Number.isFinite(value) && value > 0 ? value : null;
+    } catch { return null; }
+}
+
+function maxPx(maxWidth: number, minWidth: number): number {
+    const raw = maxWidth <= 1 ? (typeof window === 'undefined' ? 1200 : window.innerWidth) * maxWidth : maxWidth;
+    return Math.max(raw, minWidth);
 }
 
 const NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
@@ -83,9 +123,67 @@ export function Sidebar({
     'aria-label': ariaLabel = 'Sidebar',
     collapseLabel = 'Close Sidebar',
     expandLabel = 'Open Sidebar',
-    className = ''
+    className = '',
+    resizable = true,
+    width: controlledWidth,
+    defaultWidth = SIDEBAR_DEFAULT_WIDTH,
+    minWidth = SIDEBAR_MIN_WIDTH,
+    maxWidth = 0.3,
+    onWidthChange,
+    storageKey,
+    resizeLabel = 'Resize sidebar'
 }: SidebarProps) {
     const navRef = useRef<HTMLElement>(null);
+    const [ownWidth, setOwnWidth] = useState(() => readStored(storageKey) ?? defaultWidth);
+    const [resizing, setResizing] = useState(false);
+    const clamp = useCallback((value: number) => Math.round(Math.min(maxPx(maxWidth, minWidth), Math.max(minWidth, value))), [maxWidth, minWidth]);
+    const width = clamp(controlledWidth ?? ownWidth);
+
+    const setWidth = useCallback((next: number) => {
+        const value = clamp(next);
+        if (controlledWidth === undefined) setOwnWidth(value);
+        onWidthChange?.(value);
+    }, [clamp, controlledWidth, onWidthChange]);
+
+    useEffect(() => {
+        if (!storageKey || controlledWidth !== undefined) return;
+        try { window.localStorage.setItem(storageKey, String(ownWidth)); } catch { /* storage full or blocked: keep the width in memory */ }
+    }, [storageKey, ownWidth, controlledWidth]);
+
+    const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        const handle = event.currentTarget;
+        handle.setPointerCapture(event.pointerId);
+        const edge = navRef.current?.getBoundingClientRect();
+        if (!edge) return;
+        setResizing(true);
+        const { cursor, userSelect } = document.body.style;
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        const move = (e: PointerEvent) => setWidth(side === 'left' ? e.clientX - edge.left : edge.right - e.clientX);
+        const stop = () => {
+            setResizing(false);
+            document.body.style.cursor = cursor;
+            document.body.style.userSelect = userSelect;
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', stop);
+            handle.removeEventListener('pointercancel', stop);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', stop);
+        handle.addEventListener('pointercancel', stop);
+    };
+
+    const onHandleKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const grow = side === 'left' ? 'ArrowRight' : 'ArrowLeft';
+        const shrink = side === 'left' ? 'ArrowLeft' : 'ArrowRight';
+        const next = event.key === grow ? width + KEY_STEP : event.key === shrink ? width - KEY_STEP
+            : event.key === 'Home' ? minWidth : event.key === 'End' ? maxPx(maxWidth, minWidth) : null;
+        if (next === null) return;
+        event.preventDefault();
+        setWidth(next);
+    };
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
         if (!NAV_KEYS.has(event.key)) return;
@@ -174,7 +272,9 @@ export function Sidebar({
             onKeyDown={onKeyDown}
             data-side={side}
             data-collapsed={collapsed ? 'true' : 'false'}
+            data-resizing={resizing || undefined}
             className={`ui-sidebar ${collapsed ? 'ui-sidebar-collapsed' : ''} ${className}`}
+            style={collapsed ? undefined : { width }}
         >
             {(header || toggle) && (
                 <div className="ui-sidebar-header">
@@ -200,6 +300,25 @@ export function Sidebar({
                 <div className="ui-sidebar-footer">
                     {collapsed && <div aria-hidden="true" className="ui-sidebar-divider" />}
                     {footer}
+                </div>
+            )}
+
+            {resizable && !collapsed && (
+                <div
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label={resizeLabel}
+                    aria-valuenow={width}
+                    aria-valuemin={minWidth}
+                    aria-valuemax={Math.round(maxPx(maxWidth, minWidth))}
+                    tabIndex={0}
+                    title="Drag to resize sidebar"
+                    className="ui-sidebar-resize"
+                    onPointerDown={startDrag}
+                    onKeyDown={onHandleKey}
+                    onDoubleClick={() => setWidth(defaultWidth)}
+                >
+                    <span aria-hidden="true" className="ui-sidebar-resize-line" />
                 </div>
             )}
         </nav>

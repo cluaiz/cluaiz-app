@@ -148,7 +148,7 @@
   --focus-ring-w: 1px;
   --focus-ring-color: var(--accent-color);
 
-  /* Sidebar layout (fixed, like the App's own sidebar). Source: sidebarWidth 352 in
+  /* Sidebar layout (the default width; the Sidebar is resizable like the App's own sidebar). Source: sidebarWidth 352 in
      src/store/ui/useLayoutStore.ts (52px icon rail + 300px panel), w-[52px] on the rail in
      src/components/layout/SidebarIconRail.tsx, and the w-[3px] active edge mark in
      src/components/layout/SidebarButtons.tsx. */
@@ -645,7 +645,8 @@
   min-height: 0;
   width: var(--sidebar-w);
   flex-shrink: 0;
-  overflow: hidden;
+  position: relative;
+  overflow: visible;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
   font-family: var(--font-family);
@@ -657,6 +658,37 @@
 .ui-sidebar[data-side='left'] { border-right-width: var(--border-w-1); }
 .ui-sidebar[data-side='right'] { border-left-width: var(--border-w-1); }
 .ui-sidebar.ui-sidebar-collapsed { width: var(--sidebar-w-collapsed); }
+.ui-sidebar[data-resizing] { transition: none; }
+
+/* Resize handle: the App's own (src/components/layout/ResizableSidebar.tsx). An 8px zone centred on the
+   sidebar's border; a --divider-line-w line in --accent-color shows on hover, focus and while dragging. */
+.ui-sidebar-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  width: var(--space-sm);
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.ui-sidebar[data-side='left'] > .ui-sidebar-resize { right: 0; translate: 50% 0; }
+.ui-sidebar[data-side='right'] > .ui-sidebar-resize { left: 0; translate: -50% 0; }
+.ui-sidebar-resize-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--divider-line-w);
+  translate: -50% 0;
+  background-color: var(--accent-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+.ui-sidebar-resize:hover > .ui-sidebar-resize-line,
+.ui-sidebar-resize:focus-visible > .ui-sidebar-resize-line,
+.ui-sidebar[data-resizing] .ui-sidebar-resize-line { opacity: 1; }
 
 .ui-sidebar-header {
   display: flex;
@@ -683,6 +715,7 @@
 .ui-sidebar-body {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

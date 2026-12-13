@@ -88,7 +88,7 @@ one text size. An icon button's click area is at least 24px (WCAG 2.2, 2.5.8 Tar
 28px. Dialog widths (one per `size` of `Dialog`): `--dialog-w-sm` 24rem (confirms, one-field edits), `--dialog-w-md`
 32rem (short forms), `--dialog-w-lg` 42rem (panels with lists or tabs), `--dialog-w-xl` 56rem (inspectors), `--dialog-w-full`
 (window minus `--space-xl` on each side); height stops at `--dialog-max-h` and the body scrolls. Text stops at `--reading-w` 70ch (new; replaces max-w-2xl, -3xl and -4xl in the chat code). Sidebar
-`--sidebar-w` 352px, closed `--sidebar-w-collapsed` 52px.
+`--sidebar-w` 352px, closed `--sidebar-w-collapsed` 52px. The `Sidebar` is resizable by default like the App's sidebar: 260px minimum, 30% of the window maximum, an 8px handle on its border that shows a `--divider-line-w` accent line on hover and drag (owner, 2026-12-13).
 
 ## 5. Border
 
