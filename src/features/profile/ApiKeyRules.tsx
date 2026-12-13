@@ -4,7 +4,7 @@ import { Input } from '@cluaiz/ui/input';
 import { Checkbox } from '@cluaiz/ui/choice';
 import type { RateWindow } from '../../api/engine/profile/security.api';
 
-const selectClass = 'rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-base';
+const selectClass = 'rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-base';
 
 export function RateWindowFields({ initial = [], disabled }: { initial?: RateWindow[]; disabled: boolean }) {
     const [rows, setRows] = useState(() => initial.map((window, id) => ({ id, window })));
@@ -37,7 +37,7 @@ export function readRateWindows(values: FormData): RateWindow[] {
 export function ApiKeyRules({ disabled }: { disabled: boolean }) {
     const [expiry, setExpiry] = useState('none');
     const [scopes, setScopes] = useState<string[]>([]);
-    return <details className="space-y-md rounded-lg border border-[var(--border-color)] p-md">
+    return <details className="space-y-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
         <summary className="cursor-pointer text-base font-medium">Expiry and access limits</summary>
         <fieldset disabled={disabled} className="space-y-md">
             <div className="grid gap-md sm:grid-cols-2">

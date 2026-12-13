@@ -116,7 +116,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
     if (!audioBase64) return null;
 
     return (
-        <div className="flex flex-col gap-md p-lg bg-[var(--bg-secondary)]/60 rounded-lg border border-[var(--border-color)] shadow-[var(--shadow-sm)]">
+        <div className="flex flex-col gap-md p-lg bg-[var(--bg-secondary)]/60 rounded-[var(--radius-lg)] border border-[var(--border-color)] shadow-[var(--shadow-sm)]">
             <div className="flex items-center justify-between text-sm font-semibold text-[var(--accent-color)]">
                 <div className="flex items-center gap-1.5">
                     <Volume2 className="w-4 h-4" />
@@ -134,7 +134,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
                 src={audioSrc}
                 controls
                 autoPlay={autoPlay}
-                className="w-full h-10 rounded-lg outline-none custom-audio-player"
+                className="w-full h-10 rounded-[var(--radius-lg)] outline-none custom-audio-player"
             />
 
             {/* Real-time Spectrum / Waveform Canvas */}
@@ -146,7 +146,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ audioBase64, a
                     ref={canvasRef}
                     width={600}
                     height={80}
-                    className="w-full h-20 bg-black rounded-lg border border-[var(--border-color)]"
+                    className="w-full h-20 bg-black rounded-[var(--radius-lg)] border border-[var(--border-color)]"
                 />
             </div>
         </div>

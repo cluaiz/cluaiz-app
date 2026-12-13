@@ -407,7 +407,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {/* 1. Ready / Empty State Placeholder */}
                 {detectedFormat === 'ready' && (
                     <div className="flex-1 flex flex-col items-center justify-center p-2xl text-center">
-                        <div className="w-14 h-14 rounded-xl bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 flex items-center justify-center mb-lg text-[var(--accent-color)] shadow-[var(--shadow-inset)]">
+                        <div className="w-14 h-14 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/20 flex items-center justify-center mb-lg text-[var(--accent-color)] shadow-[var(--shadow-inset)]">
                             <Sparkles className="w-7 h-7" />
                         </div>
                         <h4 className="text-base font-semibold text-[var(--text-primary)] mb-xs">
@@ -423,7 +423,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {detectedFormat === 'html' && (
                     <div className="flex-1 flex items-center justify-center p-md overflow-auto custom-scrollbar bg-black/20">
                         <div 
-                            className={`h-full shadow-[var(--shadow-overlay)] transition-all duration-normal border border-[var(--border-color)] rounded-lg overflow-hidden bg-white ${viewportWidthStyle}`}
+                            className={`h-full shadow-[var(--shadow-overlay)] transition-all duration-normal border border-[var(--border-color)] rounded-[var(--radius-lg)] overflow-hidden bg-white ${viewportWidthStyle}`}
                             style={{
                                 width: viewport === 'full' ? '100%' : undefined,
                                 height: '100%'
@@ -444,7 +444,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {detectedFormat === 'svg' && (
                     <div className="flex-1 flex flex-col p-lg items-center justify-center overflow-auto custom-scrollbar relative bg-[#090d16]">
                         <div 
-                            className="p-xl rounded-lg border border-[var(--border-color)] shadow-[var(--shadow-overlay)] overflow-auto flex items-center justify-center"
+                            className="p-xl rounded-[var(--radius-lg)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] overflow-auto flex items-center justify-center"
                             style={{
                                 background: isAppDark
                                     ? 'radial-gradient(#1e293b 1px, transparent 1px)' 
@@ -457,7 +457,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                         />
 
                         {/* Zoom Controls */}
-                        <div className="absolute bottom-3 right-3 flex items-center gap-xs bg-[var(--bg-secondary)]/90 backdrop-blur border border-[var(--border-color)] rounded-lg p-xs text-sm shadow-[var(--shadow-lg)]">
+                        <div className="absolute bottom-3 right-3 flex items-center gap-xs bg-[var(--bg-secondary)]/90 backdrop-blur border border-[var(--border-color)] rounded-[var(--radius-lg)] p-xs text-sm shadow-[var(--shadow-lg)]">
                             <button
                                 type="button"
                                 onClick={() => setZoom(z => Math.max(z - 25, 25))}
@@ -535,7 +535,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                         <img 
                             src={content.trim()} 
                             alt="Preview" 
-                            className="max-w-full max-h-full rounded-lg shadow-[var(--shadow-overlay)] border border-[var(--border-color)] object-contain"
+                            className="max-w-full max-h-full rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] border border-[var(--border-color)] object-contain"
                         />
                     </div>
                 )}
@@ -543,7 +543,7 @@ export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, class
                 {/* 7. Plain Text Output Fallback */}
                 {detectedFormat === 'text' && (
                     <div className="flex-1 p-lg overflow-auto custom-scrollbar bg-[var(--bg-primary)]">
-                        <pre className="m-0 p-md text-sm font-mono leading-relaxed rounded-lg bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] text-[var(--text-primary)] select-text">
+                        <pre className="m-0 p-md text-sm font-mono leading-relaxed rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/50 border border-[var(--border-color)] text-[var(--text-primary)] select-text">
                             <code>{content}</code>
                         </pre>
                     </div>

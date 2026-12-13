@@ -23,7 +23,7 @@ const shell = (selected: boolean, ring: string) =>
 
 function KindIcon({ view }: { view: KindView }) {
     const Icon = view.icon;
-    return <div className="w-9 h-9 shrink-0 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center">
+    return <div className="w-9 h-9 shrink-0 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center">
         <Icon className={`w-[18px] h-[18px] ${view.tint}`} />
     </div>;
 }
@@ -69,7 +69,7 @@ export const StepNode = memo(({ id, data, selected }: NodeProps<Node<StepData>>)
     const view = STEP_KINDS[data.kind];
     const branches = data.outlets.filter(outlet => outlet.tone !== 'error');
     const error = data.outlets.find(outlet => outlet.tone === 'error');
-    return <div className={`${shell(selected, ring)} rounded-lg`} style={NODE_SIZE.step}>
+    return <div className={`${shell(selected, ring)} rounded-[var(--radius-lg)]`} style={NODE_SIZE.step}>
         <ReviewPill mark={mark} />
         <Handle type="target" position={Position.Top} />
         {data.loops && <Handle type="target" id="loop" position={Position.Left} />}
@@ -85,7 +85,7 @@ export const StepNode = memo(({ id, data, selected }: NodeProps<Node<StepData>>)
             </div>
         </div>
         {data.marks.length > 0 && <div className="absolute left-3 right-3 bottom-1.5 flex gap-xs overflow-hidden">
-            {data.marks.map(mark => <span key={mark} className="shrink-0 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-color)] px-1.5 text-px-9 leading-4 text-[var(--text-secondary)]">{mark}</span>)}
+            {data.marks.map(mark => <span key={mark} className="shrink-0 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] px-1.5 text-px-9 leading-4 text-[var(--text-secondary)]">{mark}</span>)}
         </div>}
         {branches.length ? branches.map((outlet, index) => {
             const left = `${((index + 1) / (branches.length + 1)) * 100}%`;

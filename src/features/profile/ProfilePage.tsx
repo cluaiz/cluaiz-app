@@ -119,7 +119,7 @@ function Profile({ onNewChat, engine }: { onNewChat: (orgId: string) => void; en
                         onOpen={() => useProfileSection.getState().select('notifications')} />}
                 </header>
                 {showTabs && <ProfileNavigation />}
-                {actionError && <p role="alert" className="rounded-lg border border-[var(--border-color)] p-md text-base">{actionError}</p>}
+                {actionError && <p role="alert" className="rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md text-base">{actionError}</p>}
                 {notice && <p role="status" className="text-base text-[var(--accent-color)]">{notice}</p>}
                 {error || directory.error ? (
                     <Card className="space-y-md p-5">

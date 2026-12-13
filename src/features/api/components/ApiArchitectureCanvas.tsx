@@ -66,7 +66,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                 const title = item.title;
                 const expanded = view.items.some(child => child.parentId === item.id);
                 return <div key={item.id} ref={item.kind === 'detail' ? process : undefined} data-architecture-item={item.id} data-architecture-active={active} data-architecture-card={item.kind}
-                    className={'absolute flex flex-col transition-opacity duration-fast motion-reduce:transition-none ' + (item.kind === 'detail' ? '' : 'rounded-lg border bg-[var(--bg-secondary)] shadow-[var(--shadow-sm)] ') + (active ? 'opacity-100' : 'opacity-40 hover:opacity-100 focus-within:opacity-100')}
+                    className={'absolute flex flex-col transition-opacity duration-fast motion-reduce:transition-none ' + (item.kind === 'detail' ? '' : 'rounded-[var(--radius-lg)] border bg-[var(--bg-secondary)] shadow-[var(--shadow-sm)] ') + (active ? 'opacity-100' : 'opacity-40 hover:opacity-100 focus-within:opacity-100')}
                     style={{ left: box.x, top: box.y, width: box.width, height: item.kind === 'detail' ? 'auto' : box.height,
                         borderColor: engaged && active ? 'var(--accent-color)' : 'var(--border-color)' }}>
                     {item.kind === 'detail' ? <>
@@ -78,7 +78,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                     </> : <button type="button" data-architecture-node={item.owner.id} data-architecture-kind={item.kind}
                         aria-label={'Expand ' + title} aria-expanded={expanded} onClick={() => onNavigate(item.path)}
                         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) viewport.reveal(box); }}
-                        className="flex h-full w-full cursor-pointer flex-col rounded-lg p-lg text-left outline-none transition-colors hover:bg-[var(--state-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
+                        className="flex h-full w-full cursor-pointer flex-col rounded-[var(--radius-md)] p-lg text-left outline-none transition-colors hover:bg-[var(--state-hover)] focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]">
                         <span className="mb-sm flex w-full items-center justify-between gap-sm text-2xs uppercase tracking-wider text-[var(--text-muted)]">
                             <Icon size={17} className="text-[var(--accent-color)]" />
                             {item.matchCount ? item.matchCount + ' matches' : item.endpoint ? architectureTransport(item.endpoint) : item.kind === 'group' ? 'API group' : count ? count + ' APIs' : item.owner.lane}
@@ -93,7 +93,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
         <div className="absolute inset-x-0 top-0 z-sticky flex flex-wrap items-center gap-1.5 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 px-5 py-sm shadow-[var(--shadow-sm)]" data-architecture-interactive data-architecture-toolbar>
             {toolbar}
         </div>
-        <div className="absolute bottom-3 right-3 z-sticky flex items-center gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-xs shadow-[var(--shadow-sm)]" data-architecture-interactive>
+        <div className="absolute bottom-3 right-3 z-sticky flex items-center gap-0.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-xs shadow-[var(--shadow-sm)]" data-architecture-interactive>
             <Button size="icon" variant="ghost" aria-label="Reset graph" title="Reset graph to initial overview" onClick={onReset}><RotateCcw size={15} /></Button>
             <Button size="icon" variant="ghost" aria-label="Zoom out" onClick={() => viewport.zoom(1 / 1.2)}><ZoomOut size={15} /></Button>
             <span ref={viewport.label} aria-label="Graph zoom" className="min-w-9 text-center text-2xs text-[var(--text-secondary)]">100%</span>

@@ -9,7 +9,7 @@ export function ApprovalsPage({ runs, busy, onRerun }: { runs: FlowRun[]; busy: 
     return <div className="space-y-lg">
         <p className="max-w-2xl text-base text-[var(--text-secondary)]">Runs that stopped to wait for you. Open one to see the step it waits at.</p>
         {waiting.length === 0
-            ? <section className="rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center">
+            ? <section className="rounded-[var(--radius-lg)] border border-dashed border-[var(--border-color)] p-10 text-center">
                 <ShieldCheck className="mx-auto h-8 w-8 text-[var(--status-success)]" />
                 <h2 className="mt-md text-lg font-semibold text-[var(--text-primary)]">Nothing waits for you</h2>
                 <p className="mt-xs text-base text-[var(--text-secondary)]">When a workflow reaches an approval step, it shows here.</p>

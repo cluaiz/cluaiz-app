@@ -21,7 +21,7 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
         </div>
 
         {agents.length === 0
-            ? <section className="rounded-xl border border-dashed border-[var(--border-color)] p-10 text-center">
+            ? <section className="rounded-[var(--radius-md)] border border-dashed border-[var(--border-color)] p-10 text-center">
                 <Bot className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
                 <h2 className="mt-md text-lg font-semibold text-[var(--text-primary)]">No agents yet</h2>
                 <p className="mx-auto mt-xs max-w-md text-base text-[var(--text-secondary)]">Give it a name, say what it does and which tools it may use. It becomes a tool in your chats.</p>
@@ -31,9 +31,9 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
                 {agents.map(agent => {
                     const key = flowKey(agent);
                     const errors = errorsOf(agent);
-                    return <article key={key} className="flex flex-col gap-md rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg">
+                    return <article key={key} className="flex flex-col gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg">
                         <div className="flex items-start gap-md">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Bot className="h-5 w-5" /></span>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Bot className="h-5 w-5" /></span>
                             <button type="button" onClick={() => onOpen(agent)} className="min-w-0 flex-1 text-left cursor-pointer">
                                 <span className="block truncate text-base font-semibold text-[var(--text-primary)] hover:text-[var(--accent-color)]">{agent.name}</span>
                                 <span className="mt-0.5 line-clamp-2 text-sm text-[var(--text-secondary)]">{agent.description || 'No description: chats will not know when to call it.'}</span>

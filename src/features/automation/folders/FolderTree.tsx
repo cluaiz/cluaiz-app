@@ -5,7 +5,7 @@ import type { FolderNode } from './flowFolders';
 /** `null` shows every workflow; '' shows those without a folder; a path shows that folder and its subfolders */
 export type FolderPick = string | null;
 
-const rowClass = (active: boolean) => `flex w-full items-center gap-sm rounded-lg px-sm py-1.5 text-left text-base transition-colors cursor-pointer ${active
+const rowClass = (active: boolean) => `flex w-full items-center gap-sm rounded-[var(--radius-md)] px-sm py-1.5 text-left text-base transition-colors cursor-pointer ${active
     ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/50 hover:text-[var(--text-primary)]'}`;
 
 function Node({ node, depth, value, onPick }: { node: FolderNode; depth: number; value: FolderPick; onPick: (pick: FolderPick) => void }) {

@@ -12,7 +12,7 @@ const ICON: Record<string, { icon: typeof CheckCircle2; tone: string }> = {
 };
 
 export const Panel = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) =>
-    <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg">
+    <section className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg">
         <div className="mb-md flex items-center justify-between gap-sm">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">{title}</h2>{action}
         </div>
@@ -29,7 +29,7 @@ export function RecentRuns({ runs, onAll }: { runs: FlowRun[]; onAll: () => void
             : <ul className="space-y-xs">
                 {latest.map(run => {
                     const look = ICON[run.status] ?? { icon: CircleAlert, tone: 'text-[var(--text-muted)]' };
-                    return <li key={run.run_id} className="flex items-center gap-md rounded-lg px-sm py-sm hover:bg-[var(--bg-tertiary)]/40">
+                    return <li key={run.run_id} className="flex items-center gap-md rounded-[var(--radius-lg)] px-sm py-sm hover:bg-[var(--bg-tertiary)]/40">
                         <look.icon className={`h-4 w-4 shrink-0 ${look.tone}`} />
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-base text-[var(--text-primary)]">{run.flow}</div>
