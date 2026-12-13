@@ -102,7 +102,7 @@ flowchart LR
   (`recall`, `open_memory`, `remember`). The connected App shell long-polls `system.events`.
   While a local turn waits for its model, the existing processing label shows that model's
   load message and reported percentage. When loading ends or no matching event exists,
-  the normal Chat label applies. `ModelLoadCard.tsx` shows the actual activity as it arrives
+  the normal Chat label applies. `ModelLoadCard.tsx` (the `@cluaiz/ui/chat` view plus the installed model from the Engine store) shows the actual activity as it arrives
   and retains it on the answer with the final placement report. Consecutive weights updates
   for an attempt share one row, and absent steps are omitted.
   The collapsed summary shows the outcome, time and placement. The expanded card groups installed
@@ -110,7 +110,7 @@ flowchart LR
   measured VRAM from planned memory, list RAM experts separately from full layers, and show
   SSD only when the plan uses disk streaming.
   Run `node --test test/cep_model_load_ui.test.cjs` to check the label against Engine event sequences.
-- **approvals.ts, components/ApprovalTabs.tsx, components/PermissionApprovalCard.tsx:**
+- **approvals.ts, components/ApprovalTabs.tsx, `PermissionApprovalCard` (`@cluaiz/ui/chat`):**
   a waiting call is a card above the input (Approve, Allow in chat, Reject); the chat notes
   each call of an answer and its outcome in order (`messageApprovals`), and a call still
   waiting when its turn ends is marked expired.
@@ -172,7 +172,7 @@ another settings copy. An empty preview sends no synthetic user prompt.
 
 `utils/compactChat.ts`: the model summarizes the chat (a non-streaming completion with
 `temporary_chat: "lite"`, thinking off, no tools) and a `compaction` card holding the summary is
-added to the chat (`CompactionCard`, expandable). `buildChatHistory` then sends that summary plus
+added to the chat (`CompactionCard` from `@cluaiz/ui/chat`, expandable). `buildChatHistory` then sends that summary plus
 the messages after it; the earlier messages stay visible but are no longer sent. It runs from
 "Compact now" in the context popover, or on its own when an answer leaves the context
 `AUTO_COMPACT_PERCENT` (80%) full and at least 4 messages came after the last compaction

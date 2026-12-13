@@ -26,7 +26,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { ChatWindowMessage } from '@cluaiz/ui/chat';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { LiveTelemetryBar } from './LiveTelemetryBar';
-import { CompactionCard } from './CompactionCard';
+import { CompactionCard } from '@cluaiz/ui/chat';
 import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useChatTelemetry } from '../hooks/useChatTelemetry';

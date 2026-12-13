@@ -45,3 +45,7 @@ export * from './GlobalChatContextMenu';
 export * from './ChatSelectionTools';
 export * from './ChatWindowMenus';
 export * from './useChatSearchHighlight';
+export * from './ModelLoadCard';
+export * from './CompactionCard';
+export * from './PermissionApprovalCard';
+export * from './ChatUserText';

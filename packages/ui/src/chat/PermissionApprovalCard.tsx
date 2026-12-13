@@ -1,10 +1,16 @@
 import React from 'react';
-import { Check, X, Clock, ShieldAlert } from '@cluaiz/ui/icon';
-import type { ChatPermissionRequest } from '../../../store/chat/types';
+import { Check, X, Clock, ShieldAlert } from '../icon';
+/** A tool call that asked for approval, and its outcome. */
+export interface ChatToolApproval {
+    toolName: string;
+    status: 'pending' | 'approved' | 'rejected' | 'timeout';
+    feedback?: string;
+}
 
-interface PermissionApprovalCardProps {
-    sessionId: string;
-    permissionRequest: ChatPermissionRequest;
+export interface PermissionApprovalCardProps {
+    /** Kept for callers that pass it; the card does not use it. */
+    sessionId?: string;
+    permissionRequest: ChatToolApproval;
 }
 
 const line = 'flex items-center gap-sm px-md py-1.5 rounded-[var(--radius-lg)] text-sm font-medium my-1.5 w-fit bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-secondary)]';

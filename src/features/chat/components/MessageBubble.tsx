@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChatMessageBubble, type ChatWindowRowHandlers } from '@cluaiz/ui/chat';
+import { ChatMessageBubble, ChatUserText, type ChatWindowRowHandlers } from '@cluaiz/ui/chat';
 import { ContextChip } from '../../../components/connected/ContextChip';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -10,7 +10,7 @@ import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
 
 import { ChatMessage, useChatStore } from '../../../store/chat/useChatStore';
 import { extractToolSources } from '../utils/toolSources';
-import { PermissionApprovalCard } from './PermissionApprovalCard';
+import { PermissionApprovalCard } from '@cluaiz/ui/chat';
 import { messageApprovals } from '../approvals';
 
 /** The thinking text through the App's MarkdownRenderer, as before the card moved into @cluaiz/ui. */
@@ -78,47 +78,6 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         openDeck({ messageId: msgAudioId, text: msg.text || '', isStreaming: true });
     }, [autoSpeech, isUser, isStreaming, voiceMode, msgAudioId, msg.text, openDeck]);
 
-    const renderTextWithHighlights = (text: string, highlights?: string[]) => {
-        if (!highlights || highlights.length === 0) return text;
-
-        const escapeRegExp = (string: string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const pattern = new RegExp(`(${highlights.map(escapeRegExp).join('|')})`, 'g');
-
-        const parts = text.split(pattern);
-
-        return parts.map((part, i) => {
-            if (highlights.includes(part)) {
-                return (
-                    <mark
-                        key={i}
-                        className="relative inline-block text-inherit bg-transparent group/mark cursor-pointer z-base"
-                        onMouseDown={(e) => {
-                            e.stopPropagation();
-                            const rect = (e.target as HTMLElement).getBoundingClientRect();
-                            onHighlightClick?.({
-                                x: rect.left + rect.width / 2,
-                                y: rect.top - 5,
-                                text: part,
-                                messageIndex: index
-                            });
-                        }}
-                    >
-                        <span
-                            className="absolute inset-0 bg-[var(--accent-color)] opacity-40 rounded-sm transition-all duration-slow group-hover/mark:opacity-60"
-                            style={{
-                                borderRadius: '4px 10px 3px 8px / 8px 3px 12px 5px',
-                                transform: 'rotate(-1.5deg) scale(1.04) skew(-3deg, 1deg)',
-                                zIndex: -1
-                            }}
-                        />
-                        <span className="relative z-sticky px-xs font-bold text-[var(--text-primary)] drop-shadow-md mix-blend-plus-lighter">{part}</span>
-                    </mark>
-                );
-            }
-            return part;
-        });
-    };
-
     const previewReference = React.useCallback((path: string, isFolder: boolean) => {
         const name = extractBaseName(path);
         const absolute = /^(?:[a-z]:[\\/]|[\\/])/i.test(path);
@@ -136,57 +95,13 @@ const MessageBubbleComponent: React.FC<MessageBubbleProps> = ({
         });
     }, [referenceRoot]);
 
-    const renderUserMessageContent = (text: string, highlights?: string[]) => {
-        if (!text) return null;
-
-        // If search highlights are active, maintain text snippet highlighting
-        if (highlights && highlights.length > 0) {
-            const chipPattern = /(@\[[^\]]+\])/g;
-            const parts = text.split(chipPattern);
-
-            return parts.map((part, idx) => {
-                if (part.startsWith('@[') && part.endsWith(']')) {
-                    const inner = part.slice(2, -1).trim();
-                    if (!inner) return null;
-
-                    const lineMatch = inner.match(/:(L\d+(?:-L\d+)?)$/i);
-                    const rawPath = lineMatch ? inner.slice(0, -lineMatch[0].length) : inner;
-                    const lineRange = lineMatch ? lineMatch[1] : undefined;
-                    const fileName = extractBaseName(rawPath);
-                    const isFolder = /[\\/]$/.test(rawPath);
-
-                    return (
-                        <ContextChip
-                            key={`msg-chip-${idx}`}
-                            id={rawPath}
-                            rawPath={rawPath}
-                            name={fileName}
-                            type={isFolder ? 'folder' : 'file'}
-                            onPreview={() => previewReference(rawPath, isFolder)}
-                            lineRange={lineRange}
-                            className="inline-flex align-middle mx-0.5 my-0.5 shadow-xs"
-                        />
-                    );
-                }
-
-                return (
-                    <React.Fragment key={`text-${idx}`}>
-                        {renderTextWithHighlights(part, highlights)}
-                    </React.Fragment>
-                );
-            });
-        }
-
-        // Standard user messages render cleanly through rich MarkdownRenderer
-        return (
-            <MarkdownRenderer
-                content={text}
-                allowWorkspaceOpen={true}
-                onPreviewReference={previewReference}
-                className="user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md"
-            />
-        );
-    };
+    // @cluaiz/ui ChatUserText draws highlights and @[path] chips; the App adds its connected chip and Markdown
+    const renderUserMessageContent = (text: string, highlights?: string[]) => <ChatUserText text={text} index={index} highlights={highlights}
+        onHighlightClick={onHighlightClick}
+        renderChip={chip => <ContextChip key={chip.key} id={chip.rawPath} rawPath={chip.rawPath} name={chip.name} type={chip.isFolder ? 'folder' : 'file'}
+            onPreview={() => previewReference(chip.rawPath, chip.isFolder)} lineRange={chip.lineRange} className="inline-flex align-middle mx-0.5 my-0.5 shadow-xs" />}
+        renderMarkdown={content => <MarkdownRenderer content={content} allowWorkspaceOpen={true} onPreviewReference={previewReference}
+            className="user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md" />} />;
 
     // A sent file's preview URL or text comes from the message parts when the attachment has none
     const attachments = msg.attachments?.map((att, attIdx) => {

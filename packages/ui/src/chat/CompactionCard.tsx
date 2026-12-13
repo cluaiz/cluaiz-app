@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '@cluaiz/ui/icon';
-import type { ChatMessage } from '../../../store/chat/types';
-import { Button } from '@cluaiz/ui/button';
+import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '../icon';
+import { Button } from '../button';
 
-interface CompactionCardProps {
-    compaction: NonNullable<ChatMessage['compaction']>;
+/** A compaction: the model's summary replaces the messages before it in later requests. */
+export interface ChatCompaction {
+    summary: string;
+    replacedMessages: number;
+    auto: boolean;
+    status: 'running' | 'done' | 'failed';
+    error?: string;
+}
+
+export interface CompactionCardProps {
+    compaction: ChatCompaction;
 }
 
 /** The chat was compacted here: what happened, and the summary the model now works from. */
