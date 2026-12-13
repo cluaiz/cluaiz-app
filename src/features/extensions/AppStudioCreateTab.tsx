@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
@@ -22,7 +22,7 @@ const TEMPLATES: TemplateSpec[] = [
         badge: 'Starter',
         defaultCaps: ['ui.theme'],
         starterCode: (appName) => `import { useEffect } from 'react';
-import { cluaiz, bindExtensionTheme } from '@cluaiz/sdk';
+import { cluaiz, bindExtensionTheme } from '@cluaiz/extension-sdk/guest';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -50,7 +50,7 @@ export function App() {
         badge: 'Engine AI',
         defaultCaps: ['ui.theme', 'cep.call', 'ai.chat'],
         starterCode: (appName) => `import { useState } from 'react';
-import { cluaiz } from '@cluaiz/sdk';
+import { cluaiz } from '@cluaiz/extension-sdk/guest';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -83,7 +83,7 @@ export function App() {
         badge: 'CEP Tools',
         defaultCaps: ['ui.theme', 'cep.call', 'tools.read'],
         starterCode: (appName) => `import { useState } from 'react';
-import { cluaiz } from '@cluaiz/sdk';
+import { cluaiz } from '@cluaiz/extension-sdk/guest';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -114,7 +114,7 @@ export function App() {
         badge: 'Storage',
         defaultCaps: ['ui.theme', 'storage'],
         starterCode: (appName) => `import { useEffect, useState } from 'react';
-import { cluaiz } from '@cluaiz/sdk';
+import { cluaiz } from '@cluaiz/extension-sdk/guest';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -201,7 +201,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
         <div className="mx-auto w-full max-w-5xl space-y-xl p-xl">
             <div>
                 <h2 className="text-lg font-semibold">1. Choose a Template</h2>
-                <p className="text-sm text-[var(--text-secondary)]">Pick a starting layout. Each template wires @cluaiz/ui and @cluaiz/sdk for you.</p>
+                <p className="text-sm text-[var(--text-secondary)]">Pick a starting layout. Each template wires @cluaiz/ui and @cluaiz/extension-sdk for you.</p>
                 <div className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-4">
                     {TEMPLATES.map(item => {
                         const active = item.id === templateId;

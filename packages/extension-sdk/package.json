@@ -3,13 +3,18 @@
   "version": "0.1.0-alpha.1",
   "private": true,
   "type": "module",
-  "files": ["dist", "README.md"],
+  "files": ["dist", "README.md", "LICENSE"],
   "sideEffects": ["**/*.css"],
   "exports": {
     ".": { "types": "./dist/types/packages/extension-sdk/src/index.d.ts", "import": "./dist/index.js" },
     "./ui": { "types": "./dist/types/packages/extension-sdk/src/ui.d.ts", "import": "./dist/ui.js" },
     "./guest": { "types": "./dist/types/packages/extension-sdk/src/guest.d.ts", "import": "./dist/guest.js" },
+    "./preview": { "types": "./dist/preview.d.ts", "import": "./dist/preview.js" },
     "./ui.css": "./dist/ui.css"
   },
-  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" }
+  "bin": { "cluaiz-extension": "./dist/cli.mjs" },
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "dependencies": { "typescript": "~5.8.3", "vite": "^7.3.6" },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "license": "Apache-2.0"
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import * as Icons from '../../../packages/sdk/src/icons/animated/named';
+import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 
@@ -19,11 +19,11 @@ const GUIDE_SECTIONS: GuideSection[] = [
         subtitle: 'Your app runs inside a sandboxed WebView. It never receives raw Engine tokens.',
         points: [
             'UI layer (@cluaiz/ui) renders buttons, cards, inputs, and syncs with the user theme.',
-            'SDK layer (@cluaiz/sdk) connects your frontend to the Cluaiz App host over a private bridge.',
+            'SDK layer (@cluaiz/extension-sdk) connects your frontend to the Cluaiz App host over a private bridge.',
             'Engine layer runs AI models, tools, MCP connectors, and audio only after the user approves permissions.',
         ],
         codeLabel: 'Connect and bind theme on mount',
-        code: `import { cluaiz, bindExtensionTheme } from '@cluaiz/sdk';
+        code: `import { cluaiz, bindExtensionTheme } from '@cluaiz/extension-sdk/guest';
 
 const connection = await cluaiz.connect();
 const unbind = bindExtensionTheme(connection.sdk.theme, document.documentElement);
@@ -67,7 +67,7 @@ export function MyPanel() {
             'Handle ExtensionBusyError (HTTP 429) gracefully if the Engine is busy with another chat.',
         ],
         codeLabel: 'Calling Engine over CEP',
-        code: `import { cluaiz, ExtensionBusyError } from '@cluaiz/sdk';
+        code: `import { cluaiz, ExtensionBusyError } from '@cluaiz/extension-sdk/guest';
 
 await cluaiz.connect();
 
@@ -91,7 +91,7 @@ try {
             'Keep secrets out of local storage — Engine keys stay managed by the App.',
         ],
         codeLabel: 'Read and write extension storage',
-        code: `import { cluaiz } from '@cluaiz/sdk';
+        code: `import { cluaiz } from '@cluaiz/extension-sdk/guest';
 
 await cluaiz.connect();
 await cluaiz.app.storage.set('preferences', { compactMode: true });
@@ -173,7 +173,7 @@ export function AppStudioGuideTab({ onOpenUiSdk, onOpenLaunch }: { onOpenUiSdk: 
                                 </div>
                                 <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
                                     <strong className="block text-[var(--text-primary)]">2. Guest Bridge</strong>
-                                    <span className="text-[var(--text-muted)]">@cluaiz/sdk (CEP)</span>
+                                    <span className="text-[var(--text-muted)]">@cluaiz/extension-sdk (CEP)</span>
                                 </div>
                                 <div className="rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5">
                                     <strong className="block text-[var(--text-primary)]">3. Cluaiz Engine</strong>

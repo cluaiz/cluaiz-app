@@ -35,7 +35,7 @@ def ready(port, process):
 try:
     preview_port, app_port = free_port(), free_port()
     while app_port == preview_port: app_port = free_port()
-    preview = launch([node, str(project/'node_modules/@cluaiz/sdk/dist/cli.mjs'), 'dev', '--port', str(preview_port)], project, 'preview-server')
+    preview = launch([node, str(project/'node_modules/@cluaiz/extension-sdk/dist/cli.mjs'), 'dev', '--port', str(preview_port)], project, 'preview-server')
     ready(preview_port, preview)
     app = launch([node, str(root/'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', str(app_port), '--strictPort'], root/'app', 'app-server')
     ready(app_port, app)

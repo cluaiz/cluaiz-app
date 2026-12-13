@@ -83,7 +83,7 @@ test('generated paths reject traversal, absolute paths and output junctions', as
     assert.deepEqual(await fs.readdir(outside), []);
 });
 
-test('short-package scaffold needs only SDK and UI packs and validates companions before writing', async t => {
+test('short-package scaffold needs only extension-sdk and UI packs and validates companions before writing', async t => {
     const root = await temporary(t);
     const archive = path.join(root, 'fixture.tgz');
     await fs.writeFile(archive, 'local archive path fixture');
@@ -93,18 +93,17 @@ test('short-package scaffold needs only SDK and UI packs and validates companion
     await assert.rejects(fs.stat(target), { code: 'ENOENT' });
     await scaffold(target, { id: 'test.short', sdk: archive, ui: archive });
     const pkg = await readJson(path.join(target, 'package.json'));
-    assert.match(pkg.dependencies['@cluaiz/sdk'], /^file:/);
+    assert.match(pkg.dependencies['@cluaiz/extension-sdk'], /^file:/);
     assert.match(pkg.dependencies['@cluaiz/ui'], /^file:/);
-    assert.equal(pkg.dependencies['@cluaiz/extension-sdk'], undefined);
     assert.equal(pkg.devDependencies['@cluaiz/extension-devkit'], undefined);
     assert.equal(pkg.scripts.pack, 'cluaiz-extension pack');
     const main = await fs.readFile(path.join(target, 'src/main.tsx'), 'utf8');
     const workspace = await fs.readFile(path.join(target, 'src/Workspace.tsx'), 'utf8');
-    assert.match(main, /from '@cluaiz\/sdk'/);
-    assert.match(main, /import\('@cluaiz\/sdk\/preview'\)/);
+    assert.match(main, /from '@cluaiz\/extension-sdk\/guest'/);
+    assert.match(main, /import\('@cluaiz\/extension-sdk\/preview'\)/);
     assert.match(main, /@cluaiz\/ui\/styles.css/);
     assert.match(workspace, /from '@cluaiz\/ui'/);
-    assert.doesNotMatch(main + workspace, /@cluaiz\/extension-/);
+    assert.doesNotMatch(main + workspace, /@cluaiz\/extension-devkit/);
     const before = await fs.readFile(path.join(target, 'package.json'));
     await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: archive }), { code: 'EEXIST' });
     assert.deepEqual(await fs.readFile(path.join(target, 'package.json')), before);

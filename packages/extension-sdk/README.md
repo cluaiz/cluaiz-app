@@ -83,13 +83,16 @@ The App guest/surface READMEs document protocol/resource limits and platform pro
 
 ## Files and build
 
-The same build also prepares the short local author packages at `packages/ui`
-and `packages/sdk`. Their public entries reuse this package's compiled UI and
-guest client. The UI stylesheet is exported as `@cluaiz/ui/styles.css`.
+The same build also prepares the short local UI package at `packages/ui`. Its root
+entry reuses this package's compiled UI. The UI stylesheet is exported as
+`@cluaiz/ui/styles.css`. The author command (`dist/cli.mjs`, bin `cluaiz-extension`)
+and the preview (`@cluaiz/extension-sdk/preview`) are bundled into this package's
+`dist`, so a short project needs only this package and `@cluaiz/ui`.
 The proposed CEP call surface remains pending host credential integration.
 
 - `src/index.ts`: pure metadata validation and type exports only.
 - `src/ui.ts`: direct shared UI entry; `src/guest.ts`: author connection entry.
+- `src/client.ts`: the lazy `cluaiz` client, exported from `src/guest.ts`.
 - Generated `dist`: ESM, compiled CSS and the complete declaration dependency
   graph, so consumers need no App source checkout. Do not hand-edit generated files.
 - Declaration generation checks TypeScript sources individually. JSON dependencies
@@ -103,3 +106,49 @@ Failures from the existing validator propagate as errors. There is no fake SDK.
 Services require a real supplied host connection. External installation and
 publisher verification are not provided by this tarball. Importing SDK types
 does not grant a capability or establish a native/OS sandbox.
+
+## Lazy client
+
+`src/client.ts` gives an independent frontend one lazy connection to an App-issued
+private extension endpoint.
+
+```ts
+import { cluaiz, bindExtensionTheme } from '@cluaiz/extension-sdk/guest';
+
+const connection = await cluaiz.connect();
+const unbind = bindExtensionTheme(connection.sdk.theme, document.documentElement);
+await cluaiz.app.storage.set('view', { tab: 'overview' });
+// Requires cep.call and Engine access approved in the App permissions screen.
+const tools = await cluaiz.call('tools.list', { kind: 'skill' });
+// On frontend disposal:
+unbind();
+cluaiz.close();
+```
+
+Importing performs no connection. `cluaiz.connect()` rejects outside an App-issued
+endpoint; lower-level `bootstrapExtension()` returns null. Concurrent calls share one
+connection. `cluaiz.app.theme.current()` and `subscribe(listener)` are asynchronous;
+the latter resolves to an unsubscribe function. `cluaiz.call` preserves Engine method
+names, results and CEP error code/data. HTTP busy responses throw `ExtensionBusyError`
+with `status: 429` and optional `retryAfterSeconds`; no automatic guest retry is performed.
+The manifest declares `cep.call` plus Engine groups, scopes and rate limits. A user
+explicitly creates the extension key in App permissions; guest code receives no token.
+Test: `node --test test/extension_public_sdk.test.cjs`.
+
+Until 2026-12-13 this client lived in a separate SDK package together with
+UI components. That package was removed: the UI components moved into `@cluaiz/ui`
+subpaths and this client moved here, so each import names the package that owns it.
+
+## Author command
+
+Install the local extension-sdk tarball in an author-tools folder, then run its command:
+
+```powershell
+npm install --save-dev C:/packages/cluaiz-extension-sdk-0.1.0-alpha.1.tgz
+npm exec -- cluaiz-extension create C:/work/my-notes --id author.notes --sdk C:/packages/cluaiz-extension-sdk-0.1.0-alpha.1.tgz --ui C:/packages/cluaiz-ui-0.1.0-alpha.1.tgz
+```
+
+The target must be new. In the generated project, run `npm install`, `npm run dev`,
+`npm run check`, `npm run build` and `npm run pack`. Missing companion packs, existing
+targets and invalid metadata fail before source files are written. The end-to-end
+consumer run is `npm run test:sdk-consumer`.

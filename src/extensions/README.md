@@ -2,7 +2,7 @@
 
 ## App-mediated CEP calls
 
-The short author package `@cluaiz/sdk` exposes lazy `cluaiz.call(method, params)`.
+The author client `@cluaiz/extension-sdk/guest` exposes lazy `cluaiz.call(method, params)`.
 The private guest bridge requires `cep.call`; the manifest also declares nonempty
 Engine groups, scopes and request limits. Method names, results and CEP error
 code/data retain their Engine meaning. `engineConnection.ts` uses only the

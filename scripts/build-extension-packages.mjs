@@ -12,7 +12,6 @@ const { default: tailwind } = await import(pathToFileURL(appRequire.resolve('@ta
 const sdk = path.join(root, 'packages/extension-sdk');
 const devkit = path.join(root, 'packages/extension-devkit');
 const entries = ['index', 'ui', 'guest'].map(name => path.join(sdk, 'src', `${name}.ts`));
-const publicSdkEntry = path.join(root, 'packages/sdk/src/index.ts');
 await fs.mkdir(path.join(sdk, 'dist'), { recursive: true });
 await bundle({ entryPoints: entries, bundle: true, format: 'esm', platform: 'browser', jsx: 'automatic',
     outdir: path.join(sdk, 'dist'), external: ['react', 'react/*', 'react-dom', 'react-dom/*'], logLevel: 'warning' });
@@ -28,7 +27,7 @@ try {
     await fs.rm(actual, { recursive: true, force: true });
 } catch (error) { if (error.code !== 'ENOENT') throw error; }
 
-const program = ts.createProgram([...entries, publicSdkEntry], {
+const program = ts.createProgram(entries, {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
     strict: true, skipLibCheck: true, types: ['vite/client'], declaration: true, emitDeclarationOnly: true,
@@ -62,33 +61,27 @@ await fs.mkdir(path.join(devkit, 'dist'), { recursive: true });
 await bundle({ entryPoints: [path.join(devkit, 'src/preview.tsx')], bundle: true, format: 'esm',
     platform: 'browser', jsx: 'automatic', external: ['react', 'react/*', 'react-dom', 'react-dom/*'],
     outfile: path.join(devkit, 'dist/preview.js'), logLevel: 'warning' });
-// Short public entries reuse the exact built client/UI and declaration graph.
-for (const [name, entry] of [['ui', 'ui'], ['sdk', 'guest']]) {
-    const output = path.join(root, 'packages', name, 'dist');
-    // These directories contain generated output only. Refuse linked package roots
-    // as well as linked dist directories before removing obsolete bundle files.
-    const packageRoot = path.dirname(output);
-    if (await fs.realpath(packageRoot) !== packageRoot) {
-        throw new Error('Refusing package cleanup through a linked package directory.');
-    }
-    try {
-        if ((await fs.lstat(output)).isSymbolicLink() || await fs.realpath(output) !== output) {
-            throw new Error('Refusing package cleanup outside generated output.');
-        }
-        await fs.rm(output, { recursive: true, force: true });
-    } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    await fs.mkdir(output, { recursive: true });
-    if (name === 'sdk') await bundle({ entryPoints: [publicSdkEntry], bundle: true, format: 'esm', platform: 'browser',
-        outfile: path.join(output, 'index.js'), logLevel: 'warning' });
-    else await fs.copyFile(path.join(sdk, 'dist', `${entry}.js`), path.join(output, `${entry}.js`));
-    await fs.cp(types, path.join(output, 'types'), { recursive: true });
-    if (name === 'ui') await fs.copyFile(path.join(sdk, 'dist/ui.css'), path.join(output, 'styles.css'));
-    if (name === 'sdk') {
-        await bundle({ entryPoints: [path.join(devkit, 'src/cli.mjs')], bundle: true, format: 'esm', platform: 'node',
-            external: ['typescript', 'vite'], outfile: path.join(output, 'cli.mjs'), logLevel: 'warning' });
-        await fs.copyFile(path.join(devkit, 'dist/preview.js'), path.join(output, 'preview.js'));
-        const preview = await fs.readFile(path.join(devkit, 'src/preview.d.ts'), 'utf8');
-        await fs.writeFile(path.join(output, 'preview.d.ts'), preview.replace('@cluaiz/extension-sdk/guest', '@cluaiz/sdk'));
-    }
+// The author CLI and preview ship inside @cluaiz/extension-sdk, so a short project needs only it and @cluaiz/ui.
+await bundle({ entryPoints: [path.join(devkit, 'src/cli.mjs')], bundle: true, format: 'esm', platform: 'node',
+    external: ['typescript', 'vite'], outfile: path.join(sdk, 'dist/cli.mjs'), logLevel: 'warning' });
+await fs.copyFile(path.join(devkit, 'dist/preview.js'), path.join(sdk, 'dist/preview.js'));
+await fs.copyFile(path.join(devkit, 'src/preview.d.ts'), path.join(sdk, 'dist/preview.d.ts'));
+// The short @cluaiz/ui entry reuses the exact built UI and declaration graph.
+const output = path.join(root, 'packages/ui/dist');
+// This directory contains generated output only. Refuse a linked package root
+// as well as a linked dist directory before removing obsolete bundle files.
+const packageRoot = path.dirname(output);
+if (await fs.realpath(packageRoot) !== packageRoot) {
+    throw new Error('Refusing package cleanup through a linked package directory.');
 }
-console.log('Built SDK ESM/types, @cluaiz/ui, @cluaiz/sdk, shared CSS and devkit preview. No packages published.');
+try {
+    if ((await fs.lstat(output)).isSymbolicLink() || await fs.realpath(output) !== output) {
+        throw new Error('Refusing package cleanup outside generated output.');
+    }
+    await fs.rm(output, { recursive: true, force: true });
+} catch (error) { if (error.code !== 'ENOENT') throw error; }
+await fs.mkdir(output, { recursive: true });
+await fs.copyFile(path.join(sdk, 'dist/ui.js'), path.join(output, 'ui.js'));
+await fs.cp(types, path.join(output, 'types'), { recursive: true });
+await fs.copyFile(path.join(sdk, 'dist/ui.css'), path.join(output, 'styles.css'));
+console.log('Built SDK ESM/types with author CLI and preview, @cluaiz/ui, shared CSS and devkit preview. No packages published.');

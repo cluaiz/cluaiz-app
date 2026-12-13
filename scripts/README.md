@@ -30,7 +30,7 @@ implementation imports. It writes only package `dist` files. It does not publish
 the Engine or enable external execution. Compiler errors are fatal; generated
 files are ignored by Git and must not be hand-maintained as another source owner.
 
-The short `packages/ui/dist` and `packages/sdk/dist` directories are replaced on
+The short `packages/ui/dist` directory is replaced on
 each build so removed entry points cannot remain in a later tarball. Cleanup
 rejects linked package/output directories or a different canonical path. Keep
 source files outside `dist`; a failed build must be rerun before packing.

@@ -7,3 +7,5 @@ export { ExtensionError, ExtensionCepError, ExtensionBusyError } from '../../../
 export type { GuestExtensionSDK, ExtensionConnection, GuestHost, GuestErrorCode } from '../../../src/extensions/guest/contract';
 export type { GuestTransport } from '../../../src/extensions/guest/transport';
 export type { GuestTheme } from '../../../src/extensions/guest/theme';
+/** Lazy one-connection client for an extension frontend: `cluaiz.call(method, params)`. Imports alone perform no I/O. */
+export { cluaiz } from './client';

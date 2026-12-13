@@ -1,8 +1,7 @@
-import { bootstrapExtension } from '../../extension-sdk/src/guest';
+import { bootstrapExtension } from '../../../src/extensions/guest/bootstrap';
 import { ExtensionError } from '../../../src/extensions/guest/contract';
 import type { ExtensionConnection } from '../../../src/extensions/guest/contract';
 import type { JsonValue } from '../../../src/extensions/storage';
-export * from '../../extension-sdk/src/guest';
 
 let active: { task: Promise<ExtensionConnection>; abort: AbortController } | undefined;
 function connection(): Promise<ExtensionConnection> {

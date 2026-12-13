@@ -8,7 +8,7 @@ export async function scaffold(target, options) {
         throw new Error('create needs --id, --sdk <local.tgz> and either --ui or legacy --devkit <local.tgz>.');
     }
     const short = !!options.ui;
-    const clientImport = short ? '@cluaiz/sdk' : '@cluaiz/extension-sdk/guest';
+    const clientImport = '@cluaiz/extension-sdk/guest';
     const uiImport = short ? '@cluaiz/ui' : '@cluaiz/extension-sdk/ui';
     const app = validateExtensionContract({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension',
         id: options.id, name: options.name || options.id, version: '0.1.0',
@@ -26,7 +26,7 @@ export async function scaffold(target, options) {
     const [publisher, name] = app.id.split('.');
     const pkg = { name: `@${publisher}/${name}`, version: app.version, private: true, type: 'module', hub_type: 'extension', app,
         scripts: { dev: 'cluaiz-extension dev', check: 'cluaiz-extension check', build: 'cluaiz-extension build', pack: 'cluaiz-extension pack' },
-        dependencies: { ...(short ? { '@cluaiz/sdk': sdk, '@cluaiz/ui': companion } : { '@cluaiz/extension-sdk': sdk }), react: '^19.0.0', 'react-dom': '^19.0.0' },
+        dependencies: { '@cluaiz/extension-sdk': sdk, ...(short && { '@cluaiz/ui': companion }), react: '^19.0.0', 'react-dom': '^19.0.0' },
         devDependencies: { ...(!short && { '@cluaiz/extension-devkit': companion }), '@types/react': '^19.0.0', '@types/react-dom': '^19.0.0' } };
     // Fail before any file writes if the author's target already exists.
     await fs.mkdir(target);
@@ -47,7 +47,7 @@ const root = createRoot(document.getElementById('root')!);
 export async function mountWorkspace(connection?: ExtensionConnection) {
     let unbind = () => {};
     if (import.meta.env.DEV) {
-        const { ExtensionPreview } = await import('${short ? '@cluaiz/sdk' : '@cluaiz/extension-devkit'}/preview');
+        const { ExtensionPreview } = await import('${short ? '@cluaiz/extension-sdk' : '@cluaiz/extension-devkit'}/preview');
         root.render(<ExtensionPreview connection={connection}><Workspace sdk={connection?.sdk} /></ExtensionPreview>);
     } else {
         if (connection) unbind = bindExtensionTheme(connection.sdk.theme, document.documentElement);

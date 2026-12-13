@@ -1,9 +1,9 @@
 # Extension author tooling
 
 The supported two-package author workflow packages this implementation into
-`@cluaiz/sdk` as `cluaiz-extension` and `@cluaiz/sdk/preview`. See the
-[SDK author command](../sdk/README.md#author-command). Generated projects import
-`@cluaiz/sdk` and `@cluaiz/ui`. The `--devkit` path below preserves the existing
+`@cluaiz/extension-sdk` as `cluaiz-extension` and `@cluaiz/extension-sdk/preview`. See the
+[author command](../extension-sdk/README.md#author-command). Generated projects import
+`@cluaiz/extension-sdk/guest` and `@cluaiz/ui`. The `--devkit` path below preserves the existing
 internal workflow; it is not a third required public package.
 
 - **Purpose:** create, typecheck, preview, build and package an independent web UI project.

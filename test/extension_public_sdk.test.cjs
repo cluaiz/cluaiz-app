@@ -13,9 +13,9 @@ function fixture(available = true) {
         theme: { current: () => theme, subscribe: listener => { listener(theme); return () => calls.push('unsubscribed'); } },
     };
     class ExtensionError extends Error {}
-    const { cluaiz } = load('packages/sdk/src/index.ts', {
+    const { cluaiz } = load('packages/extension-sdk/src/client.ts', {
         '../../../src/extensions/guest/contract': { ExtensionError },
-        '../../extension-sdk/src/guest': { ExtensionError, bootstrapExtension: async options => {
+        '../../../src/extensions/guest/bootstrap': { bootstrapExtension: async options => {
             starts++; signal = options.signal;
             return available ? { sdk, close: () => { closes++; } } : null;
         } },
