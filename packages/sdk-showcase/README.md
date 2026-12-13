@@ -53,7 +53,7 @@ npm run build:showcase
 
 Writes `dist/sdk-showcase.js` (ES module) and `dist/sdk-showcase.css` (git-ignored). Measured on
 2026-12-11 with 38 pages: JS 2,475,916 bytes (471 KB gzip), CSS 113,208 bytes (18.6 KB gzip). Most of the JS is the
-animated icon set that `CustomDropdown` (used by `Select`) imports.
+animated icon set that `Dropdown` imports.
 
 The CodeEditor and MarkdownRenderer pages load their SDK module with `React.lazy`, so Monaco,
 react-markdown and mermaid are separate chunk files in `dist/` and the page must serve the whole folder.
@@ -75,4 +75,4 @@ then open it in a browser.
 | cluaiz.com route mounts this bundle | later piece |
 | Remove the old App showcase in `src/components/showcase` | no App screen imports it now; tests (`test/component_reference.test.tsx`, `test/build_extension_runtime_artifact.mjs`) still import it |
 | Static-site build | plan 4a, later piece |
-| Bundle size (animated icons via `CustomDropdown`) | needs an SDK change |
+| Bundle size (animated icons via `Dropdown`) | needs an SDK change |
