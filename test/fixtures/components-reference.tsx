@@ -42,7 +42,7 @@ async function run() {
         const target = [...document.querySelectorAll<HTMLButtonElement>('aside button')].find(value => value.textContent?.includes(label));
         if (!target) throw Error('Missing entry ' + label); target.click(); await pause();
     };
-    await select('CustomDropdown');
+    await select('Dropdown: select');
     button('Rust Native Engine').click(); await pause();
     button('Cross-Vendor Vulkan').click(); await pause();
     assert(Boolean([...document.querySelectorAll('button')].find(value => value.textContent?.trim() === 'Cross-Vendor Vulkan')), 'shared dropdown changes its value');

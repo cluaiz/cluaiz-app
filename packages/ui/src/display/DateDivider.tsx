@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
 
-import { CalendarDropdown, DateRange } from '../../../sdk/src/ui/select/CalendarDropdown';
+import { Calendar, type DateRange } from '../select/Calendar';
+import { Dropdown } from '../select/Dropdown';
 const { ChevronDown, X } = AnimatedIcons;
 
 interface DateDividerProps {
@@ -52,7 +53,6 @@ export const DateDivider: React.FC<DateDividerProps> = ({
     }
 
     const [isOpen, setIsOpen] = useState(false);
-    const triggerRef = useRef<HTMLButtonElement>(null);
 
     const handleSelect = (range: DateRange | undefined) => {
         if (onDateRangeChange) {
@@ -67,15 +67,21 @@ export const DateDivider: React.FC<DateDividerProps> = ({
         >
             <div className="pointer-events-auto relative">
                 <div className="flex items-center">
-                    <button
-                        ref={triggerRef}
-                        onClick={() => setIsOpen(!isOpen)}
+                    <Dropdown open={isOpen} onOpenChange={setIsOpen} align="center" popupRole="dialog" trigger={<button
+                        type="button"
                         className={`px-sm py-0.5 md:px-2.5 md:py-0.5 rounded-[var(--radius-full)] text-px-8 md:text-px-9 font-black uppercase tracking-[0.15em] shadow-[var(--shadow-overlay)] border cursor-pointer transition-all flex items-center gap-1.5 select-none bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] border-[var(--border-color)] ${dateRange?.from ? 'text-[var(--accent-color)] border-[var(--accent-color)]' : 'text-[var(--text-muted)] hover:text-[var(--accent-color)]'}`}
                         style={{ borderStyle: 'var(--border-style)' }}
                     >
                         {label}
                         <ChevronDown size={9} className={`transition-transform duration-slow ${isOpen ? 'rotate-180' : ''}`} />
-                    </button>
+                    </button>}>
+                        <Calendar
+                            dateRange={dateRange || { from: date }}
+                            onDateRangeChange={handleSelect}
+                            bookedDates={bookedDates || []}
+                            filteredChatsCount={filteredMessagesCount || 0}
+                        />
+                    </Dropdown>
                     {dateRange?.from && onDateRangeChange && (
                         <button
                             onClick={(e) => {
@@ -89,18 +95,6 @@ export const DateDivider: React.FC<DateDividerProps> = ({
                             <X size={10}/>
                         </button>
                     )}
-                </div>
-                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-sm">
-                    <CalendarDropdown
-                        isOpen={isOpen}
-                        onClose={() => setIsOpen(false)}
-                        dateRange={dateRange || { from: date }}
-                        onDateRangeChange={handleSelect}
-                        bookedDates={bookedDates || []}
-                        filteredChatsCount={filteredMessagesCount || 0}
-                        align="center"
-                        triggerRef={triggerRef}
-                    />
                 </div>
             </div>
         </div>

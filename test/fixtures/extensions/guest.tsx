@@ -4,7 +4,7 @@ import { ThemeProvider } from '../../../src/core/ThemeProvider';
 import { useThemeStore } from '../../../src/store/ui/useThemeStore';
 import { THEMES } from '@cluaiz/ui/theme';
 import { Button } from '@cluaiz/ui/button';
-import { CustomDropdown } from '@cluaiz/ui/select';
+import { Dropdown } from '@cluaiz/ui/select';
 import { createExtensionSession, type ExtensionServices } from '../../../src/extensions/sdk';
 import { attachExtensionHost } from '../../../src/extensions/guest/host';
 import { documentThemeSource } from '../../../src/extensions/guest/theme';
@@ -41,7 +41,7 @@ function Fixture() {
     return <ThemeProvider><main style={{ padding: '1rem' }}>
         <h1>Guest channel and separate-document theme fixture</h1>
         <p>Test services: owned memory storage only. No Engine, downloaded runtime or native isolation certification.</p>
-        <div className="max-w-xs"><span>Host theme</span><CustomDropdown value={theme}
+        <div className="max-w-xs"><span>Host theme</span><Dropdown value={theme}
             onChange={value => useThemeStore.getState().setTheme(value as typeof theme)}
             options={Object.entries(THEMES).map(([value, entry]) => ({ value, label: entry.name }))} /></div>
         <Button data-testid="host-primary">Host button</Button>

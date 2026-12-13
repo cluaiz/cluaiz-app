@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { profileApi } from '../../api/engine/profile/profile.api';
 import * as Icons from '../../../packages/sdk/src/icons/animated/named';
 import { Card } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
-import { CalendarDropdown } from '../../components/ui/dropdown/CalendarDropdown';
+import { Calendar, Dropdown } from '@cluaiz/ui/select';
 import { downloadFile } from '../workspace/utils/zipExport';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
@@ -73,15 +73,13 @@ export function ProfileUsage({ orgId, owner, busy, run }: {
 }
 
 function DateField({ name, value, max, onChange }: { name: string; value: string; max: string; onChange: (date: string) => void }) {
-    const [open, setOpen] = useState(false);
-    const trigger = useRef<HTMLButtonElement>(null);
     return <div className="relative min-w-36">
         <span className="mb-xs block text-sm text-[var(--text-secondary)]">{name}</span>
-        <Button ref={trigger} variant="outline" aria-label={`${name}, ${label.format(calendarDate(value))}`} aria-expanded={open}
-            onClick={() => setOpen(current => !current)}>
+        <Dropdown popupRole="dialog" trigger={<Button variant="outline" aria-label={`${name}, ${label.format(calendarDate(value))}`}>
             {label.format(calendarDate(value))}<Icons.Calendar size={15} />
-        </Button>
-        <CalendarDropdown mode="single" isOpen={open} onClose={() => setOpen(false)} triggerRef={trigger}
-            date={calendarDate(value)} maxDate={calendarDate(max)} onDateChange={day => onChange(dateKey(day))} align="left" />
+        </Button>}>
+            {({ close }) => <Calendar mode="single" date={calendarDate(value)} maxDate={calendarDate(max)}
+                onDateChange={day => { onChange(dateKey(day)); close(); }} />}
+        </Dropdown>
     </div>;
 }

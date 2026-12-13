@@ -22,7 +22,7 @@ import { Button, Input, Card, themeTokens } from '@cluaiz/extension-sdk/ui';
 import '@cluaiz/extension-sdk/ui.css';
 ```
 
-The UI entry also exports Badge, Tag, ToggleSwitch, CustomDropdown
+The UI entry also exports Badge, Tag, ToggleSwitch, Dropdown, DropdownItem
 and Tooltip, with their owning public props types. React and ReactDOM 19 are
 peer dependencies; the package does not embed a second React renderer. Card's
 header/title/description/content/footer exports remain available.

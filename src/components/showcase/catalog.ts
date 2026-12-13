@@ -29,10 +29,10 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
     {
         group: 'Dropdowns & Portals',
         items: [
-            { id: 'actiondropdown', label: 'ActionDropdown', path: 'packages/ui/src/select/ActionDropdown.tsx', description: 'Floating portal menu anchored to a button.' },
-            { id: 'customdropdown', label: 'CustomDropdown', path: 'packages/ui/src/select/CustomDropdown.tsx', description: 'Searchable dropdown supporting custom values & icons.' },
-            { id: 'calendardropdown', label: 'CalendarDropdown', path: 'packages/sdk/src/ui/select/CalendarDropdown.tsx', description: 'Drag-to-select date range picker with booked chats count.' },
-            { id: 'filterdropdown', label: 'FilterDropdown', path: 'packages/ui/src/select/FilterDropdown.tsx', description: 'Status and category filtering checklist.' },
+            { id: 'actiondropdown', label: 'Dropdown: action menu', path: 'packages/ui/src/select/Dropdown.tsx', description: 'The SDK Dropdown as a menu of actions under your own button.' },
+            { id: 'customdropdown', label: 'Dropdown: select', path: 'packages/ui/src/select/Dropdown.tsx', description: 'The SDK Dropdown picking one value, with a search box from 10 options.' },
+            { id: 'calendardropdown', label: 'Dropdown: calendar', path: 'packages/ui/src/select/Calendar.tsx', description: 'A drag-to-select date range Calendar as Dropdown content.' },
+            { id: 'filterdropdown', label: 'Dropdown: filter', path: 'packages/ui/src/select/Dropdown.tsx', description: 'The SDK Dropdown as a filter chip with sections, icons and a count.' },
             { id: 'emojipicker', label: 'EmojiPicker', path: 'packages/sdk/src/ui/pickers/EmojiPicker.tsx', description: 'Floating reaction emoji picker grid.' }
         ]
     },

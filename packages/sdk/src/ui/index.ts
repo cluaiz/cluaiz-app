@@ -1,5 +1,4 @@
 
-export * from './select';
 export * from './overlay/context-menu/LottieEmoji';
 export * from './markdown';
 export * from './hover-card';

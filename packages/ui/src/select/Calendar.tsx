@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Icons as AnimatedIcons } from '../../icons/animated';
-import { motionDuration, motionEase } from '@cluaiz/ui/motion';
+import { Icons as AnimatedIcons } from '../../../sdk/src/icons/animated';
 const { ChevronLeft, ChevronRight } = AnimatedIcons;
 
 export interface DateRange {
@@ -9,11 +7,14 @@ export interface DateRange {
     to?: Date | undefined;
 }
 
-type CalendarDropdownProps = {
-    isOpen: boolean;
-    onClose: () => void;
-    align?: 'left' | 'right' | 'center';
-    triggerRef?: React.RefObject<HTMLElement | null>;
+/**
+ * A month grid. It is content, not a popup: put it inside a Dropdown (`<Dropdown trigger={...} popupRole="dialog">
+ * {({ close }) => <Calendar ... />}</Dropdown>`) so it opens in the same panel as every other dropdown.
+ * Range mode: press a day and drag to pick a range; a double click clears it; bold days are `bookedDates`.
+ * Single mode: a click picks one day, never after `maxDate`.
+ */
+export type CalendarProps = {
+    className?: string;
 } & ({
     mode?: 'range';
     dateRange: DateRange | undefined;
@@ -36,13 +37,11 @@ const formatDate = (date: Date | undefined) => {
     return `${day} ${month} ${year}`;
 };
 
-export function CalendarDropdown(props: CalendarDropdownProps) {
-    const { isOpen, onClose, align = 'right', triggerRef } = props;
+export function Calendar(props: CalendarProps) {
     const single = props.mode === 'single';
     const range = single ? undefined : props.dateRange;
     const dateRange = single ? { from: props.date } : range;
     const selectedDay = dateRange?.from?.getTime();
-    const resetOnOpen = single && isOpen;
     const dropdownRef = useRef<HTMLDivElement>(null);
     
     // Drag-to-select range states
@@ -59,16 +58,14 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
 
     // Update viewDate if dateRange changes from outside
     useEffect(() => {
-        if ((!single || resetOnOpen) && selectedDay !== undefined) {
+        if (selectedDay !== undefined) {
             setViewDate(new Date(selectedDay));
         }
-    }, [selectedDay, range, single, resetOnOpen]);
+    }, [selectedDay, range, single]);
 
     const selectDay = (date: Date) => {
         if (props.mode !== 'single') return;
         props.onDateChange(date);
-        onClose();
-        triggerRef?.current?.focus();
     };
 
     const currentMonth = viewDate.getMonth();
@@ -142,26 +139,6 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
             window.removeEventListener('mousemove', handleMouseMove);
         };
     }, [isDragging]);
-
-    // Click outside handler
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node) &&
-                (!triggerRef?.current || !triggerRef.current.contains(event.target as Node))
-            ) {
-                onClose();
-            }
-        };
-
-        if (isOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [isOpen, onClose, triggerRef]);
 
     // Helper to compare dates ignoring hours
     const isSameDay = (d1: Date | undefined, d2: Date) => {
@@ -277,27 +254,19 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
     };
 
     return (
-        <AnimatePresence>
-            {isOpen && (
-                <motion.div
+                <div
                     ref={dropdownRef}
                     role={single ? 'group' : undefined}
                     aria-label={single ? 'Choose a date' : undefined}
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                    className={`absolute top-full mt-1.5 w-[240px] bg-[var(--bg-secondary)]/95 border border-[var(--border-color)] shadow-[var(--shadow-overlay)] z-dropdown rounded-xl backdrop-blur-md overflow-hidden select-none ${
-                        align === 'right' ? 'right-2' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-2'
-                    }`}
+                    className={`w-60 select-none ${props.className ?? ''}`}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between px-md py-2.5 border-b border-[var(--border-color)]">
+                    <div className="flex items-center justify-between px-xs pb-sm border-b border-[var(--border-color)]">
                         <button
                             type="button"
                             aria-label="Previous month"
                             onClick={prevMonth}
-                            className="p-xs rounded-lg hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            className="p-xs rounded-md hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                         >
                             <ChevronLeft size={14} />
                         </button>
@@ -309,7 +278,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             aria-label="Next month"
                             onClick={nextMonth}
                             disabled={isFutureMonthDisabled}
-                            className={`p-xs rounded-lg transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--text-primary)]/5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
+                            className={`p-xs rounded-md transition-colors ${isFutureMonthDisabled ? 'hidden' : 'hover:bg-[var(--state-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer'}`}
                         >
                             <ChevronRight size={14} />
                         </button>
@@ -342,19 +311,19 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             } else {
                                 dayClasses += "cursor-pointer ";
                                 if (selection === 'single') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-sticky";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-md font-bold z-sticky";
                                 } else if (selection === 'start') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-sticky";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-l-md font-bold z-sticky";
                                 } else if (selection === 'end') {
-                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-md font-bold shadow-[0_0_12px_var(--accent-glow)] z-sticky";
+                                    dayClasses += "bg-[var(--accent-color)] text-[var(--accent-contrast)] rounded-r-md font-bold z-sticky";
                                 } else if (selection === 'middle') {
                                     dayClasses += "bg-[var(--accent-color)]/20 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/30";
                                 } else {
                                     // Default state
                                     if (isCurrentMonth) {
-                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--text-primary)]/5 rounded-md";
+                                        dayClasses += "text-[var(--text-primary)] hover:bg-[var(--state-hover)] rounded-md";
                                     } else {
-                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--text-primary)]/5 rounded-md";
+                                        dayClasses += "text-[var(--text-muted)] hover:bg-[var(--state-hover)] rounded-md";
                                     }
 
                                     if (isToday) {
@@ -397,7 +366,7 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                     </div>
 
                     {/* Footer */}
-                    {props.mode !== 'single' && <div className="px-2.5 py-sm border-t border-[var(--border-color)] bg-[var(--bg-primary)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
+                    {props.mode !== 'single' && <div className="px-2.5 pt-sm border-t border-[var(--border-color)] text-px-9 text-center text-[var(--text-muted)] font-bold select-none flex items-center justify-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-[var(--radius-full)] bg-[var(--accent-color)] animate-pulse flex-shrink-0" />
                         {dateRange?.from ? (
                             <span className="truncate max-w-full px-xs">
@@ -408,8 +377,6 @@ export function CalendarDropdown(props: CalendarDropdownProps) {
                             <span>Bold dates have chat history</span>
                         )}
                     </div>}
-                </motion.div>
-            )}
-        </AnimatePresence>
+                </div>
     );
 }

@@ -1,6 +1,6 @@
 import { createElement as h, useState } from 'react';
 import { DateDivider } from '@cluaiz/ui/display';
-import type { DateRange } from '../../../sdk/src/ui/select/CalendarDropdown';
+import type { DateRange } from '@cluaiz/ui/select';
 import type { ComponentDoc } from '../types';
 
 function Demo() {

@@ -22,7 +22,7 @@ import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { MessageBubble } from './MessageBubble';
 import { ChatScrollbarMinimap } from './ChatScrollbarMinimap';
-import { DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
+import type { DateRange } from '@cluaiz/ui/select';
 import { useChatScroll } from '../hooks/useChatScroll';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useScrollReveal } from '@cluaiz/ui/hooks';

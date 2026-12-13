@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, SlidersHorizontal, Star, X } from '../../../../packages/sdk/src/icons/animated/named';
 import * as Icons from '../../../../packages/sdk/src/icons/animated/named';
-import { ActionDropdown, ActionDropdownItem } from '@cluaiz/ui/select';
-import { CalendarDropdown, type DateRange } from '../../../components/ui/dropdown/CalendarDropdown';
+import { Calendar, Dropdown, DropdownItem, type DateRange, type DropdownEntry } from '@cluaiz/ui/select';
 import type { ChatMessage } from '../../../store/chat/types';
 import { messageKinds, type MessageKind } from '../utils/chatExport';
 import { Button } from '@cluaiz/ui/button';
@@ -98,27 +97,30 @@ export function ChatSearchBar({ messages, onClose }: { messages: ChatMessage[]; 
             <Button variant="bare" type="button" aria-label="Close search" title="Close search" onClick={() => { clear(); onClose(); }}
                 className="shrink-0 p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"><Icons.X className="w-3.5 h-3.5" /></Button>
         </div>
-        <ActionDropdown isOpen={menu} onClose={() => setMenu(false)} floating triggerRef={trigger} className="w-56">
-            <div className="px-md pb-xs pt-1.5 text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Show messages with</div>
-            {KINDS.map(kind => <ActionDropdownItem key={kind.id} active={kinds.has(kind.id)} icon={<kind.icon size={14} />}
-                onClick={() => setKinds(toggle(kinds, kind.id))}>{kind.label}</ActionDropdownItem>)}
-            <ActionDropdownItem active={starred} icon={<Star size={14} />} onClick={() => setStarred(!starred)}>Starred</ActionDropdownItem>
-            <ActionDropdownItem active={Boolean(range?.from)} icon={<CalendarDays size={14} />} onClick={() => { setMenu(false); setCalendar(true); }}>
-                {range?.from ? `${range.from.toLocaleDateString()}${range.to ? ` – ${range.to.toLocaleDateString()}` : ''}` : 'Date'}
-            </ActionDropdownItem>
+        <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56" options={[
+            { type: 'section', label: 'Show messages with' },
+            ...KINDS.map((kind): DropdownEntry => ({ value: kind.id, label: kind.label, icon: kind.icon, selected: kinds.has(kind.id), keepOpen: true,
+                onSelect: () => setKinds(toggle(kinds, kind.id)) })),
+            { value: 'starred', label: 'Starred', icon: Star, selected: starred, keepOpen: true, onSelect: () => setStarred(!starred) },
+            { value: 'date', label: range?.from ? `${range.from.toLocaleDateString()}${range.to ? ` – ${range.to.toLocaleDateString()}` : ''}` : 'Date',
+                icon: CalendarDays, selected: Boolean(range?.from), onSelect: () => setCalendar(true) },
+        ]} footer={filterCount > 0 && <>
+            <div role="separator" className="ui-dd-separator" />
+            <DropdownItem keepOpen icon={X} onClick={() => { setKinds(new Set()); setReactions(new Set()); setStarred(false); setRange(undefined); }}>Clear filters</DropdownItem>
+        </>}>
             {allReactions.length > 0 && <>
-                <div className="px-md pb-xs pt-sm text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Reactions</div>
+                <div className="ui-dd-section">Reactions</div>
                 <div className="flex flex-wrap gap-xs px-sm pb-xs">
                     {allReactions.map(reaction => <Button variant="bare" key={reaction} type="button" aria-pressed={reactions.has(reaction)}
                         onClick={() => setReactions(toggle(reactions, reaction))}
-                        className={`rounded-lg border px-1.5 py-0.5 text-base cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)]/50 bg-[var(--accent-color)]/15' : 'border-transparent hover:bg-[var(--bg-tertiary)]'}`}>{reaction}</Button>)}
+                        className={`rounded-md border px-1.5 py-0.5 text-base cursor-pointer ${reactions.has(reaction) ? 'border-[var(--accent-color)] bg-[var(--state-selected)]' : 'border-transparent hover:bg-[var(--state-hover)]'}`}>{reaction}</Button>)}
                 </div>
             </>}
-            {filterCount > 0 && <><div className="my-xs h-px bg-[var(--border-color)]/60" />
-                <ActionDropdownItem icon={<X size={14} />} onClick={() => { setKinds(new Set()); setReactions(new Set()); setStarred(false); setRange(undefined); }}>Clear filters</ActionDropdownItem></>}
-        </ActionDropdown>
-        <CalendarDropdown isOpen={calendar} onClose={() => setCalendar(false)} dateRange={range} onDateRangeChange={setRange}
-            bookedDates={messages.map(message => new Date(message.date))} filteredChatsCount={shown.length} align="right" triggerRef={trigger} />
+        </Dropdown>
+        <Dropdown open={calendar} onOpenChange={setCalendar} anchorRef={trigger} align="end" popupRole="dialog">
+            <Calendar dateRange={range} onDateRangeChange={setRange}
+                bookedDates={messages.map(message => new Date(message.date))} filteredChatsCount={shown.length} />
+        </Dropdown>
     </div>;
 }
 

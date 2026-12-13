@@ -51,7 +51,7 @@ test('SDK UI graph contains no App store, engine client or host API implementati
         metafile: true, format: 'esm', platform: 'browser', jsx: 'automatic',
         external: ['react', 'react/*', 'react-dom', 'react-dom/*'] });
     const inputs = Object.keys(result.metafile!.inputs).map(value => value.replaceAll('\\', '/'));
-    assert.ok(inputs.some(value => value.endsWith('/CustomDropdown.tsx')));
+    assert.ok(inputs.some(value => value.endsWith('/select/Dropdown.tsx')));
     assert.ok(inputs.every(value => !/^src\/(store|api|core|features)\//.test(value)));
     const output = result.outputFiles![0].text;
     assert.match(output, /from "react-dom"/);

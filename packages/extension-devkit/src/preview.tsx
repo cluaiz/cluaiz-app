@@ -4,7 +4,7 @@ import type { ExtensionConnection } from '../../../src/extensions/guest/contract
 import { ThemeProvider } from '../../../src/core/ThemeProvider';
 import { THEMES } from '../../../src/config/themes';
 import { useThemeStore } from '../../../src/store/ui/useThemeStore';
-import { CustomDropdown } from '../../../src/extensions/ui';
+import { Dropdown } from '../../../src/extensions/ui';
 
 /** Standalone is UI-only; an explicitly supplied developer connection may bind host services/theme. */
 export function ExtensionPreview({ children, connection }: PropsWithChildren<{ connection?: ExtensionConnection }>) {
@@ -28,7 +28,7 @@ function DisconnectedPreview({ children }: PropsWithChildren) {
         <aside style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)' }}>
             <strong>Cluaiz — UI-only developer preview</strong>
             <p>App services are not connected. This page is not an installed extension.</p>
-            <div className="max-w-xs"><span>Preview theme</span><CustomDropdown value={theme}
+            <div className="max-w-xs"><span>Preview theme</span><Dropdown value={theme}
                 onChange={value => useThemeStore.getState().setTheme(value as typeof theme)}
                 options={Object.entries(THEMES).map(([value, entry]) => ({ value, label: entry.name }))} /></div>
         </aside>

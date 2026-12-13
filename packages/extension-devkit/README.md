@@ -52,7 +52,7 @@ Existing ThemeProvider/theme settings power preview themes. Source changes use
 Vite's development reload; no native App rebuild is required. This is a developer
 server, not the production extension communication transport.
 
-The preview theme control reuses the SDK's existing CustomDropdown and THEMES
+The preview theme control reuses the SDK's existing Dropdown and THEMES
 metadata; it is not a native select or a separately maintained theme list. Toolkit
 → UI components & SDK is the shared component reference and author guide. In a
 development App, Toolkit → Extensions → Developer preview opens the existing

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Contrast, Moon, Sun } from '../../../packages/sdk/src/icons/animated/named';
-import { DateRange } from '../ui/dropdown/CalendarDropdown';
+import type { DateRange } from '@cluaiz/ui/select';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { AppTheme } from '@cluaiz/ui/theme';
 import { COMPONENT_GROUPS } from './catalog';
@@ -30,18 +30,12 @@ const [demoDateRange, setDemoDateRange] = useState<DateRange | undefined>({
         from: new Date(),
         to: new Date(Date.now() + 86400000 * 3)
     });
-const [isActionDropdownOpen, setIsActionDropdownOpen] = useState(false);
-const [isCalendarDropdownOpen, setIsCalendarDropdownOpen] = useState(false);
-const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
 const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 const [isPortModalOpen, setIsPortModalOpen] = useState(false);
 const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
 const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
 const [selectedEmoji, setSelectedEmoji] = useState('⚡');
 const [copiedText, setCopiedText] = useState<string | null>(null);
-const actionDropdownRef = useRef<HTMLButtonElement>(null);
-const calendarDropdownRef = useRef<HTMLButtonElement>(null);
-const filterDropdownRef = useRef<HTMLButtonElement>(null);
 const emojiTriggerRef = useRef<HTMLButtonElement>(null);
 const [copyError, setCopyError] = useState('');
 const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -74,6 +68,6 @@ const themeModes: { id: AppTheme; label: string; icon: React.ReactNode; desc: st
         { id: 'light', label: 'Light Modern', icon: <Sun className="w-4 h-4 text-[var(--status-warning)]" />, desc: 'Clean white surfaces with high daytime readability' },
         { id: 'classic', label: 'Light Classic', icon: <Contrast className="w-4 h-4 text-sky-400" />, desc: 'Warm paper tones, softer than pure white' },
     ];
-return { theme, setTheme, darkAccent, setDarkAccent, lightAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, setSelectedId, searchQuery, setSearchQuery, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isActionDropdownOpen, setIsActionDropdownOpen, isCalendarDropdownOpen, setIsCalendarDropdownOpen, isFilterDropdownOpen, setIsFilterDropdownOpen, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, copiedText, setCopiedText, copyError, actionDropdownRef, calendarDropdownRef, filterDropdownRef, emojiTriggerRef, copyToClipboard, filteredGroups, activeItem, accentOptions, themeModes };
+return { theme, setTheme, darkAccent, setDarkAccent, lightAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, setSelectedId, searchQuery, setSearchQuery, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal, customDropdownVal, setCustomDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, copiedText, setCopiedText, copyError, emojiTriggerRef, copyToClipboard, filteredGroups, activeItem, accentOptions, themeModes };
 }
 export type ShowcaseDemoState = ReturnType<typeof useShowcaseState>;
