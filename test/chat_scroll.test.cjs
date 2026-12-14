@@ -4,7 +4,7 @@ const { load } = require('./cepHarness.cjs');
 
 test('scroll events without a state change do not schedule React updates', () => {
     const updates = [];
-    const { useChatScroll } = load('src/features/chat/hooks/useChatScroll.ts', {
+    const { useChatScroll } = load('packages/ui/src/chat/useChatScroll.ts', {
         react: {
             useState: value => [value, next => updates.push(next)],
             useRef: current => ({ current }),

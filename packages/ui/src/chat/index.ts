@@ -63,3 +63,4 @@ export * from './ChatContextDiagnosticsDialog';
 export * from './ChatWindowPanels';
 export type * from './conversationMemory.types';
 export type * from './contextDiagnostics.types';
+export * from './useChatScroll';

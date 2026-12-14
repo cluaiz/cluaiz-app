@@ -122,9 +122,10 @@ export function ChatMessageBubble(p: ChatMessageBubbleProps) {
     return <div id={`msg-turn-${p.id || index}`} data-message-index={index}
         className={`flex relative w-full gap-md group group/turn ${isUser ? 'justify-end items-end' : 'justify-start items-start'}`}
         onClick={() => { if (selectable && onToggleSelect) onToggleSelect(); }}>
-        {selectable && <div className={`w-5 h-5 rounded-md flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer mt-xs ${selected
- ? 'bg-[var(--accent-color)] '
- : ' '}`}>
+        {/* The selection checkbox keeps its border: without it an unticked box is invisible (it is a control, not a card) */}
+        {selectable && <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer mt-xs ${selected
+            ? 'bg-[var(--accent-color)] border-[var(--accent-color)]'
+            : 'border-[var(--border-color)] group-hover:border-[var(--text-muted)]'}`}>
             {selected && <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-white"><polyline points="20 6 9 17 4 12" /></svg>}
         </div>}
 

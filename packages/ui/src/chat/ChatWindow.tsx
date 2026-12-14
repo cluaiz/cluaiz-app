@@ -19,6 +19,7 @@ import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandler
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
 import { PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
 import { chatPart } from './chatItems';
+import { useChatScroll } from './useChatScroll';
 import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers } from './ChatWindowMessages';
 
 export type ChatModelPlacement = 'header' | 'composer' | 'none';
@@ -199,7 +200,6 @@ export function ChatWindow(props: ChatWindowProps) {
     const [searching, setSearching] = React.useState(false);
     const [words, setWords] = React.useState('');
     const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
-    const [awayFromBottom, setAwayFromBottom] = React.useState(false);
     const list = React.useRef<HTMLDivElement>(null);
     const menu = useChatWindowMenus(props, messages, onSpeak || (builtInDeck && speech.supported) ? m => speak(m) : undefined);
     const selecting = menu.selecting;
@@ -212,12 +212,14 @@ export function ChatWindow(props: ChatWindowProps) {
     const reveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streaming || selecting });
     const setList = (el: HTMLDivElement | null) => {
         list.current = el;
+        scroll.viewportRef.current = el;
         if (typeof listRef === 'function') listRef(el);
         else if (listRef) (listRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
     };
 
+    // With no models the list still opens when it can offer Install models / Add provider, as in the App
     const noModels = Boolean(models && !models.loading && !models.error && models.local.length + models.cloud.length === 0);
-    const selector = modelPlacement === 'none' ? null : modelSelector ?? (models && <ChatModelSelector {...models} disabled={noModels} side={modelPlacement === 'header' ? 'bottom' : 'top'}
+    const selector = modelPlacement === 'none' ? null : modelSelector ?? (models && <ChatModelSelector {...models} disabled={noModels && !models.onOpenModelsPage} side={modelPlacement === 'header' ? 'bottom' : 'top'}
         isModelOpen={modelOpen} onToggleOpen={() => setModelOpen(o => !o)} onClose={() => setModelOpen(false)}
         onPick={(id, place) => { setModelOpen(false); models.onPick(id, place); }} />);
     const searchActive = searching && (Boolean(words.trim()) || chatSearchFilterCount(filters) > 0);
@@ -225,6 +227,7 @@ export function ChatWindow(props: ChatWindowProps) {
     const root = React.useRef<HTMLDivElement>(null);
     const marks = useChatSearchHighlight({ query: searching ? words.trim() : '', shown: shown.map(s => s.i), active: false, enabled: showSearchHighlight, root });
     const empty = showEmptyState ?? (!messageList && messages.length === 0);
+    const scroll = useChatScroll({ messages, isStreaming: streaming, listKey: empty || Boolean(messageList) });
     // The show rule (chatPart): search needs messages, close and the pane toggle need their callback, Read aloud needs onSpeak or browser speech
     const searchOn = chatPart(showSearch, messageList ?? (messages.length > 0 || undefined));
     const canSpeak = Boolean(onSpeak) || (builtInDeck && speech.supported);
@@ -245,21 +248,9 @@ export function ChatWindow(props: ChatWindowProps) {
     const headerDefaults = groups.filter(g => g.length).flatMap((g, i) => i ? [{ separator: true as const, id: `sep-${i}` }, ...g] : g);
     const headerItems = typeof menuItems === 'function' ? menuItems(headerDefaults) : headerDefaults;
 
-    const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
-    React.useEffect(() => { if (!scrollButton && !awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
-    // Content that grows after a render (code blocks, images, a streaming answer) keeps the list pinned to the bottom
+    // The App's scroll logic (useChatScroll): follow the streaming answer at the bottom, never fight a manual
+    // scroll, the scroll-to-bottom button with the unread count. A host with its own scrollButton keeps its own.
     const column = React.useRef<HTMLDivElement>(null);
-    const away = React.useRef(false);
-    away.current = awayFromBottom;
-    const ownerScrolls = React.useRef(false);
-    ownerScrolls.current = Boolean(scrollButton);
-    React.useEffect(() => {
-        const el = column.current;
-        if (!el || typeof ResizeObserver === 'undefined') return;
-        const ro = new ResizeObserver(() => { if (!ownerScrolls.current && !away.current) toBottom(false); });
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, [messageList, messages.length === 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // One composer element moves between the empty state and the bottom (layoutId), as in the App
     const composerNode = showComposer && <motion.div layout layoutId="chat-window-composer" className="relative w-full">
@@ -273,7 +264,7 @@ export function ChatWindow(props: ChatWindowProps) {
     return <div ref={root} className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
         style={{ background, ...style }} data-chat-window>
         {showHeader && (header ?? <ChatWindowHeader
-            modelSelector={modelPlacement === 'header' ? selector : undefined}
+            modelSelector={modelPlacement === 'header' && !selecting ? selector : undefined}
             start={modelStatus ?? (onUnloadModel && <ChatUnloadButton model={loadedModel} onUnload={onUnloadModel} />)}
             searchOpen={searchOn && searching} searchShortcut={searchOn && searchShortcut} onSearchOpenChange={setSearching}
             showPaneToggle={chatPart(showPaneToggle ?? false, onPaneToggle)} paneOpen={paneOpen} paneSide={paneSide} paneLabel={paneLabel} onPaneToggle={onPaneToggle}
@@ -303,7 +294,7 @@ export function ChatWindow(props: ChatWindowProps) {
                 <div ref={setList} className="flex-1 overflow-y-auto p-lg font-[family-name:var(--font-family)] text-px-13 leading-relaxed relative z-base @4xl/chat:px-14"
                     style={{ fontFamily: 'var(--font-family)', backgroundColor: 'var(--bg-primary)' }}
                     onContextMenu={e => { menu.onListContextMenu(e); onListContextMenu?.(e); }}
-                    onScroll={e => { const el = e.currentTarget; setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120); onListScroll?.(e); }}>
+                    onScroll={e => { scroll.handleScroll(e); onListScroll?.(e); }}>
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
                             {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={m} index={i} {...parts} row={menu.rowHandlers(i)}
@@ -321,7 +312,7 @@ export function ChatWindow(props: ChatWindowProps) {
                 <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-sticky" />
                 {showScrollToBottom && (scrollButton
                     ? <ChatScrollToBottomButton show={scrollButton.show} streamingHere={streaming} unreadCount={scrollButton.unreadCount ?? 0} onClick={scrollButton.onClick} />
-                    : !messageList && <ChatScrollToBottomButton show={awayFromBottom} streamingHere={streaming} unreadCount={0} onClick={() => toBottom()} />)}
+                    : !messageList && <ChatScrollToBottomButton show={scroll.showScrollButton} streamingHere={streaming} unreadCount={scroll.unreadCount} onClick={() => scroll.scrollToBottom()} />)}
                 {bottomBar ?? menu.selectionBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl ${contextNode ? "" : "pb-sm @lg/chat:pb-md"}`}>
                     {composerNode}
                     {contextNode}

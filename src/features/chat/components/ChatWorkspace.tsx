@@ -29,7 +29,6 @@ import { useEngineSpeech } from '../hooks/useEngineSpeech';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
 import type { ChatWindowComposerHandle, ChatWindowMenuItem } from '@cluaiz/ui/chat';
 import type { DateRange } from '@cluaiz/ui/select';
-import { useChatScroll } from '../hooks/useChatScroll';
 import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { formatTokensK, useChatTelemetry } from '../hooks/useChatTelemetry';
@@ -455,16 +454,6 @@ main().catch(console.error);`);
     const { panels, openPanel } = useChatPanels({ enabled: !isBoundChat, chatId: activeSessionId, privateChat: privateNow,
         workspacePath: memoryWorkspace, messages, draftText: inputValue, getRequestOptions: () => previewOptionsRef.current?.() });
 
-    const {
-        viewportRef,
-        bottomRef,
-        unreadCount,
-        showScrollButton,
-        isHeaderVisible,
-        handleScroll,
-        scrollToBottom
-    } = useChatScroll({ messages: filteredMessages, isStreaming: streamingHere });
-
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
             if (!isDragging || !containerRef.current) return;
@@ -569,10 +558,7 @@ main().catch(console.error);`);
                 onChatAction={action => void handleGlobalAction(action)}
                 panels={panels}
                 onReplySelection={setReplyingTo}
-                listRef={viewportRef}
-                listEndRef={bottomRef}
                 onListScroll={(event) => {
-                    handleScroll(event);
                     if (event.currentTarget.scrollTop < 80 && activeSessionId && activeSession?.hasOlderMessages) {
                         void useChatStore.getState().loadOlderMessages(activeSessionId).catch(console.error);
                     }
@@ -580,7 +566,6 @@ main().catch(console.error);`);
                 minimapMessages={messages}
                 minimapId={activeSessionId}
                 loadPreview={readProjectPreview}
-                scrollButton={{ show: showScrollButton, unreadCount, onClick: () => scrollToBottom() }}
                 {...composerProps}
                 key={isBoundChat ? activeSessionId ?? 'bound' : undefined}
                 editing={isBoundChat ? null : editing}

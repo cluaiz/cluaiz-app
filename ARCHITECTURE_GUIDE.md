@@ -258,7 +258,7 @@ Each sub-directory in `features/` represents an isolated functional application 
   * `ChatMessageList.tsx`: Virtualized list rendering user prompts, AI replies, thoughts/reasoning blocks, and code copy widgets.
   * `ChatInputArea.tsx`: Multi-line prompt composer with attachment badges, model picker, and submit handler.
   * `ChatAttachments.tsx`: Attached context chips (files, images, document snippets).
-  * `hooks/`: Specialized chat hooks (`useChatSend.ts`, `useChatScroll.ts`).
+  * `hooks/`: Specialized chat hooks (`useChatSend.ts`; the scroll logic is `useChatScroll` in `@cluaiz/ui/chat`).
 
 #### 2. `features/notebook/` — Hierarchical Knowledge Base & Document Studio
 * **Files:**

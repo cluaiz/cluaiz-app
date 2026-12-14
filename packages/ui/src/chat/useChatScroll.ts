@@ -1,11 +1,23 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-interface UseChatScrollProps {
-    messages: any[];
+/** The parts of a message whose growth keeps the list pinned to the bottom while an answer streams. */
+export interface ChatScrollMessage { text?: string; thinking?: string; postToolThinking?: string }
+
+export interface UseChatScrollProps {
+    messages: ChatScrollMessage[];
     isStreaming?: boolean;
+    /** Changes when the list element mounts again (ChatWindow passes whether the list is shown), so the
+     * wheel and size listeners attach to the new element. */
+    listKey?: unknown;
 }
 
-export const useChatScroll = ({ messages, isStreaming = false }: UseChatScrollProps) => {
+/**
+ * The chat's scroll logic, the same one the App used before it moved here: it follows a streaming answer
+ * while the reader is at the bottom, never fights a manual wheel or touch scroll (800 ms guard), shows the
+ * scroll-to-bottom button 300 px from the bottom, counts unread new messages while the reader is scrolled up,
+ * and hides the header on a downward scroll. ChatWindow uses it for its built-in list.
+ */
+export const useChatScroll = ({ messages, isStreaming = false, listKey }: UseChatScrollProps) => {
     const viewportRef = useRef<HTMLDivElement>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
     const prevMsgLengthRef = useRef(messages.length);
@@ -117,7 +129,7 @@ export const useChatScroll = ({ messages, isStreaming = false }: UseChatScrollPr
             viewport.removeEventListener('touchmove', markUserInteracting);
             if (userInteractionTimerRef.current) clearTimeout(userInteractionTimerRef.current);
         };
-    }, []);
+    }, [listKey]);
 
     // Initial Scroll
     useEffect(() => {
@@ -125,7 +137,7 @@ export const useChatScroll = ({ messages, isStreaming = false }: UseChatScrollPr
             scrollToBottom(true);
         }, 100);
         return () => clearTimeout(timer);
-    }, [scrollToBottom]);
+    }, [scrollToBottom, listKey]);
 
     // Handle New Messages
     useEffect(() => {
@@ -182,7 +194,7 @@ export const useChatScroll = ({ messages, isStreaming = false }: UseChatScrollPr
             resizeObserver.disconnect();
             if (rafId) cancelAnimationFrame(rafId);
         };
-    }, [isAtBottom, scrollToBottom]);
+    }, [isAtBottom, scrollToBottom, listKey]);
 
     return {
         viewportRef,
