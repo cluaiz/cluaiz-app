@@ -130,18 +130,24 @@ export async function buildCatalog(engineRoot = defaultEngine) {
         }
         await addPage(path, true);
     }
-    // Automation is a separate layer at the same /v1/cep; its methods are not in openrpc.json.
+    // Automation methods live under docs/automation/methods/ and are included in openrpc.json.
     const automation = await readdir(resolve(engineRoot, automationMethods)).catch(error => {
         if (error.code === 'ENOENT') return [];
         throw error;
     });
     for (const file of automation.filter(file => file.endsWith('.md') && file !== 'README.md').sort()) {
-        await addPage(`${automationMethods}/${file}`, false);
+        await addPage(`${automationMethods}/${file}`, true);
     }
     const discovery = JSON.parse(await readFile(resolve(engineRoot, 'docs/api/cep/openrpc.json'), 'utf8'));
     const methods = discovery.methods.map(method => method.name);
-    if (methods.length !== documented.size || methods.some(method => !documented.has(method))) {
-        throw Error('CEP docs/navigation does not match openrpc.json');
+    const missingFromDocs = methods.filter(method => !documented.has(method));
+    const extraInDocs = [...documented].filter(method => !methods.includes(method));
+    if (missingFromDocs.length || extraInDocs.length) {
+        throw Error(
+            `CEP docs/navigation does not match openrpc.json`
+            + (missingFromDocs.length ? ` | missing in docs: ${missingFromDocs.join(', ')}` : '')
+            + (extraInDocs.length ? ` | extra in docs: ${extraInDocs.join(', ')}` : '')
+        );
     }
     for (const group of groups.values()) group.endpoints.sort((a, b) => a.path.localeCompare(b.path));
     return [...groups.values()];
