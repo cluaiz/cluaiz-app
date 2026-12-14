@@ -56,8 +56,9 @@ function resolveColour(colour: string, scope: HTMLElement): string | null {
     return `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** The theme's own colours, read when the picker opens, so the swatches follow the active theme. */
-export const THEME_SWATCHES = ['--accent-color', '--status-info', '--status-success', '--status-warning', '--status-error', '--text-primary', '--text-muted', '--bg-tertiary'];
+/** The theme's own colours, read when the picker opens, so the swatches follow the active theme. No status
+ * colours (red, yellow, green): they read as error, warning and success, not as a theme colour (owner, 2026-12-14). */
+export const THEME_SWATCHES = ['--accent-color', '--text-primary', '--text-secondary', '--text-muted', '--border-color', '--bg-tertiary'];
 
 /** Drag inside an element: calls `onMove` with the pointer as fractions (0..1) of its box. */
 function useDrag(onMove: (x: number, y: number) => void) {

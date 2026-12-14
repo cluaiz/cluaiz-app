@@ -10,13 +10,13 @@ const fields: ControlField[] = [
 ];
 
 function FieldDemo({ options = {} }: { options?: ControlValues }) {
-    const [value, setValue] = useState('#4f46e5');
+    const [value, setValue] = useState('#6b98ad');
     return h('div', { style: { width: 320 } },
         h(ColorField, { label: 'Accent', value, onChange: setValue, ...(options as Record<string, never>) }));
 }
 
 function InlineDemo() {
-    const [value, setValue] = useState('#22c55e');
+    const [value, setValue] = useState('#6fa898');
     return h(ColorPicker, { value, onChange: setValue });
 }
 
@@ -27,7 +27,7 @@ const doc: ComponentDoc = {
     description: 'The one colour picker: a shade area, a hue bar, a live preview with the hex field and the eyedropper, and the theme\'s own colours as quick picks. ColorField opens it from a field or a round swatch in the dropdown panel.',
     importLine: "import { ColorField, ColorPicker } from '@cluaiz/ui/picker';",
     props: [
-        { name: 'value', type: 'string', description: 'Required. The colour as hex (#4f46e5).' },
+        { name: 'value', type: 'string', description: 'Required. The colour as hex (#6b98ad).' },
         { name: 'onChange', type: '(hex: string) => void', description: 'Required. Called with the new colour as lower-case #rrggbb.' },
         { name: 'swatches', type: 'string[]', default: 'THEME_SWATCHES', description: 'Quick picks: hex colours or CSS variable names. The default reads the active theme. [] hides them.' },
         { name: 'label', type: 'ReactNode', description: 'ColorField only. The name at the left; also the accessible name.' },
@@ -39,19 +39,19 @@ const doc: ComponentDoc = {
     examples: [
         {
             title: 'Field',
-            code: "const [value, setValue] = useState('#4f46e5');\n<ColorField label=\"Accent\" value={value} onChange={setValue} />",
+            code: "const [value, setValue] = useState('#6b98ad');\n<ColorField label=\"Accent\" value={value} onChange={setValue} />",
             render: () => h(FieldDemo),
         },
         {
             title: 'Inline picker',
-            code: "const [value, setValue] = useState('#22c55e');\n<ColorPicker value={value} onChange={setValue} />",
+            code: "const [value, setValue] = useState('#6fa898');\n<ColorPicker value={value} onChange={setValue} />",
             render: () => h(InlineDemo),
         },
     ],
     controls: {
         fields,
         render: values => h(FieldDemo, { options: values }),
-        code: values => `const [value, setValue] = useState('#4f46e5');\n<ColorField value={value} onChange={setValue}${jsxAttrs(fields, values)} />`,
+        code: values => `const [value, setValue] = useState('#6b98ad');\n<ColorField value={value} onChange={setValue}${jsxAttrs(fields, values)} />`,
     },
 };
 

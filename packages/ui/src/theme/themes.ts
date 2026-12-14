@@ -45,23 +45,24 @@ const FAMILY_NAMES: Record<string, string> = {
     light: 'White', 'jade-light': 'Jade Light', 'ocean-light': 'Ocean Light', 'aubergine-light': 'Aubergine Light',
 };
 
-/** The six variants of each family, first = the default. Black: OLED black, then deeper to lighter greys. */
+/** The six variants of each family, first = the default. Black: OLED black, then deeper to lighter greys. Accents
+ * are muted shades of the family colour, never a bright or glowing one (owner, 2026-12-14). */
 export const THEME_VARIANTS: Record<string, ThemeVariant[]> = {
     dark: [
         { bg: '#000000', accent: '#fafafa' }, { bg: '#0c0c0d', accent: '#e4e4e7' }, { bg: '#141416', accent: '#d4d4d8' },
         { bg: '#1b1b1e', accent: '#a1a1aa' }, { bg: '#222226', accent: '#f4f4f5' }, { bg: '#0b0d11', accent: '#cbd5e1' },
     ],
     jade: [
-        { bg: '#021411', accent: '#3fc0a6' }, { bg: '#04201a', accent: '#8cdcc9' }, { bg: '#051f20', accent: '#8eb69b' },
-        { bg: '#08261e', accent: '#5fd3b9' }, { bg: '#0b2b26', accent: '#daf1de' }, { bg: '#062a23', accent: '#12987f' },
+        { bg: '#021411', accent: '#6fa898' }, { bg: '#04201a', accent: '#8fbfb0' }, { bg: '#051f20', accent: '#8eb69b' },
+        { bg: '#08261e', accent: '#a9cfc2' }, { bg: '#0b2b26', accent: '#c9e3d4' }, { bg: '#062a23', accent: '#5b9c8a' },
     ],
     ocean: [
-        { bg: '#01131a', accent: '#65a7c2' }, { bg: '#021d24', accent: '#93c4d8' }, { bg: '#042933', accent: '#c7e5f2' },
-        { bg: '#0a1a24', accent: '#7fb8d0' }, { bg: '#063442', accent: '#9fd3e6' }, { bg: '#03222a', accent: '#4a9fc4' },
+        { bg: '#01131a', accent: '#6b98ad' }, { bg: '#021d24', accent: '#8fb3c4' }, { bg: '#042933', accent: '#b7d3df' },
+        { bg: '#0a1a24', accent: '#7aa3b5' }, { bg: '#063442', accent: '#a9c8d6' }, { bg: '#03222a', accent: '#5c8aa0' },
     ],
     aubergine: [
-        { bg: '#0f0914', accent: '#b79ad6' }, { bg: '#150d1b', accent: '#d3c0e8' }, { bg: '#1c1324', accent: '#c4a7e7' },
-        { bg: '#1a1020', accent: '#9f86c0' }, { bg: '#22162b', accent: '#eadff5' }, { bg: '#120c18', accent: '#a58cc9' },
+        { bg: '#0f0914', accent: '#9d88b5' }, { bg: '#150d1b', accent: '#b6a5cb' }, { bg: '#1c1324', accent: '#a893c0' },
+        { bg: '#1a1020', accent: '#8a77a3' }, { bg: '#22162b', accent: '#cbbfdb' }, { bg: '#120c18', accent: '#9481ad' },
     ],
     light: [
         { bg: '#ffffff', accent: '#18181b' }, { bg: '#fafafa', accent: '#27272a' }, { bg: '#f5f5f4', accent: '#3f3f46' },
@@ -69,15 +70,15 @@ export const THEME_VARIANTS: Record<string, ThemeVariant[]> = {
     ],
     'jade-light': [
         { bg: '#f4fbf8', accent: '#0c6b5b' }, { bg: '#ddf4ed', accent: '#08453a' }, { bg: '#daf1de', accent: '#235347' },
-        { bg: '#eef7f2', accent: '#12987f' }, { bg: '#e8f5f0', accent: '#05261f' }, { bg: '#f7fcfa', accent: '#0b2b26' },
+        { bg: '#eef7f2', accent: '#2f6f60' }, { bg: '#e8f5f0', accent: '#05261f' }, { bg: '#f7fcfa', accent: '#0b2b26' },
     ],
     'ocean-light': [
         { bg: '#f3f9fc', accent: '#216a85' }, { bg: '#e6f2f8', accent: '#093f52' }, { bg: '#e0eff6', accent: '#063442' },
-        { bg: '#f7fbfd', accent: '#2f7fa0' }, { bg: '#eaf4f9', accent: '#021d24' }, { bg: '#edf6fa', accent: '#1b5670' },
+        { bg: '#f7fbfd', accent: '#2c6680' }, { bg: '#eaf4f9', accent: '#021d24' }, { bg: '#edf6fa', accent: '#1b5670' },
     ],
     'aubergine-light': [
-        { bg: '#faf7fc', accent: '#6b4a8c' }, { bg: '#f2ecf7', accent: '#553872' }, { bg: '#f7f2fa', accent: '#8462a8' },
-        { bg: '#efe7f5', accent: '#3e2754' }, { bg: '#fcfafd', accent: '#1d1325' }, { bg: '#f4eef8', accent: '#7a5a9c' },
+        { bg: '#faf7fc', accent: '#6b4a8c' }, { bg: '#f2ecf7', accent: '#553872' }, { bg: '#f7f2fa', accent: '#75598f' },
+        { bg: '#efe7f5', accent: '#3e2754' }, { bg: '#fcfafd', accent: '#1d1325' }, { bg: '#f4eef8', accent: '#5f4a78' },
     ],
 };
 
