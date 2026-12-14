@@ -255,7 +255,7 @@ export function ChatWindow(props: ChatWindowProps) {
                 {showScrollToBottom && (scrollButton
                     ? <ChatScrollToBottomButton show={scrollButton.show} streamingHere={streaming} unreadCount={scrollButton.unreadCount ?? 0} onClick={scrollButton.onClick} />
                     : !messageList && <ChatScrollToBottomButton show={awayFromBottom} streamingHere={streaming} unreadCount={0} onClick={() => toBottom()} />)}
-                {bottomBar ?? menu.selectionBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>
+                {bottomBar ?? menu.selectionBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl ${contextNode ? "" : "pb-sm @lg/chat:pb-md"}`}>
                     {composerNode}
                     {contextNode}
                 </div>)}

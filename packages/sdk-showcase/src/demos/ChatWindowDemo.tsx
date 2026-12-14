@@ -136,7 +136,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const name = local?.label ?? cloud?.id ?? model;
     const used = messages.reduce((n, m) => n + Math.round(m.text.length / 4), 0);
 
-    return <div className="w-full h-[640px] rounded-[var(--radius-lg)] border border-[var(--border-color)] overflow-hidden">
+    return <div className="w-full h-[640px] overflow-hidden">
         <ChatWindow {...flags} searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={() => setPaneOpen(o => !o)} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
             attachments={staged} onRemoveAttachment={id => setStaged(list => list.filter(a => a.id !== id))}
             onDropFiles={files => setStaged(list => [...files.map((f, i) => ({ id: `d${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list])}

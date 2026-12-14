@@ -119,8 +119,26 @@ const code = (input: ControlValues) => {
     return `<ChatWindow\n${lines.join('\n')}\n/>`;
 };
 
+/** A use case's code: only what differs from the defaults, plus the data it gives. A prop left at its default is not written. */
+const shortCode = (input: ControlValues) => {
+    const v = { ...DEFAULTS, ...input } as unknown as Record<string, unknown>;
+    const calls = v.withCallbacks !== false;
+    const lines = ['messages={messages}', calls && 'onSend={send}',
+        v.modelPlacement !== 'none' && v.withModels !== false && 'models={{ currentModel, local, cloud, onPick }}',
+        v.withTools !== false && v.attachMode !== 'picker' && 'tools={{ skills, plugins, mcp }}',
+        v.withContext !== false && v.showContext !== false && 'context={{ used, total }}',
+        calls && v.showVoice !== false && 'onVoiceStart={record} onVoiceStop={stopRecording}',
+        calls && v.attachMode === 'picker' && 'onFiles={addFiles}',
+        ...LITERAL.filter(n => v[n] !== (DEFAULTS as unknown as Record<string, unknown>)[n]).map(n => typeof v[n] === 'string' ? `${n}="${v[n]}"` : v[n] === true ? n : `${n}={false}`),
+        v.customMenus && 'messageMenuItems={d => [...d.filter(i => i.id !== \'pin\'), summarize]}',
+        ...FLAGS.filter(f => v[f] === false).map(f => `${f}={false}`),
+    ].filter(Boolean);
+    return `<ChatWindow\n${lines.map(l => `  ${l}`).join('\n')}\n/>`;
+};
+
 const doc: ComponentDoc = {
     id: 'chat-window',
+    fill: true,
     title: 'Chat window',
     group: 'Chat patterns',
     order: 0,
@@ -128,7 +146,7 @@ const doc: ComponentDoc = {
     importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
     props: CHAT_WINDOW_PROPS,
     examples: [{ title: '1. Full App chat', description: 'Everything on: the App chat window.', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }, ...USE_CASES.map(([title, description, v]) => ({
-        title, description, code: code(v), render: () => h(ChatWindowDemo, props(v)),
+        title, description, code: shortCode(v), render: () => h(ChatWindowDemo, props(v)),
     }))],
     controls: {
         fields,

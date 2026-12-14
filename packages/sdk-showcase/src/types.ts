@@ -32,6 +32,8 @@ export interface SectionDoc {
 
 /** The content of one `<Name>.docs.ts` file. Each file becomes one page in the showcase sidebar. */
 export interface ComponentDoc {
+    /** The preview has no padding: the component fills the whole preview box (a full window like ChatWindow). */
+    fill?: boolean;
     /** Unique page id, used in the sidebar. */
     id: string;
     title: string;

@@ -84,7 +84,7 @@ function Code({ code, language = 'tsx' }: { code: string; language?: string }) {
 }
 
 /** Preview | Code track tabs, viewport and copy buttons, over the preview card with a reset button. */
-function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode; code: string; onReset?: () => void }) {
+function PreviewBlock({ render, code, onReset, fill }: { render: () => React.ReactNode; code: string; onReset?: () => void; fill?: boolean }) {
     const [tab, setTab] = useState<'preview' | 'code'>('preview');
     const [viewport, setViewport] = useState<Viewport>('desktop');
     const [run, setRun] = useState(0);
@@ -102,16 +102,14 @@ function PreviewBlock({ render, code, onReset }: { render: () => React.ReactNode
                             {item.icon}
                         </IconButton>
                     ))}
+                    <IconButton size="sm" aria-label="Reset preview" onClick={() => { setRun(value => value + 1); onReset?.(); }}>
+                        <Lucide.RotateCcw size={14} />
+                    </IconButton>
                     <CopyButton code={code} />
                 </div>}
             </div>
             {tab === 'preview' ? (
-                <div className="sc-preview">
-                    <div className="sc-preview-reset">
-                        <IconButton size="sm" className="sc-icon" aria-label="Reset preview" onClick={() => { setRun(value => value + 1); onReset?.(); }}>
-                            <Lucide.RotateCcw size={14} />
-                        </IconButton>
-                    </div>
+                <div className={fill ? 'sc-preview sc-preview-fill' : 'sc-preview'}>
                     <div key={run} className="flex w-full flex-wrap items-center justify-center gap-[var(--sc-s3)]" style={{ maxWidth: width }}>
                         {render()}
                     </div>
@@ -229,13 +227,13 @@ function MainPreview({ doc }: { doc: ComponentDoc }) {
     const controls = doc.controls;
     const [values, setValues] = useState<ControlValues>(() => controls ? defaultValues(controls.fields) : {});
     const main = doc.examples[0];
-    if (!controls) return main ? <PreviewBlock render={main.render} code={`${doc.importLine}\n\n${main.code}`} /> : null;
+    if (!controls) return main ? <PreviewBlock fill={doc.fill} render={main.render} code={`${doc.importLine}\n\n${main.code}`} /> : null;
     const reset = () => setValues(defaultValues(controls.fields));
     return (
         <>
             {controls.copy
                 ? <CopyPreview render={() => controls.render(values, next => setValues(prev => ({ ...prev, ...next })))} copy={controls.copy(values)} onReset={reset} />
-                : <PreviewBlock render={() => controls.render(values, next => setValues(prev => ({ ...prev, ...next })))} code={`${doc.importLine}\n\n${controls.code(values)}`} onReset={reset} />}
+                : <PreviewBlock fill={doc.fill} render={() => controls.render(values, next => setValues(prev => ({ ...prev, ...next })))} code={`${doc.importLine}\n\n${controls.code(values)}`} onReset={reset} />}
             {controls.fields.length > 0 && <section className="sc-stack">
                 <div className="sc-row">
                     <h2 className="sc-h2">Customize</h2>
@@ -278,7 +276,7 @@ function ExamplesBlock({ doc, examples }: { doc: ComponentDoc; examples: Example
             {example.description && <p className="sc-muted">{example.description}</p>}
             {example.copy
                 ? <CopyPreview key={doc.id + example.title} render={example.render} copy={example.copy} />
-                : <PreviewBlock key={doc.id + example.title} render={example.render} code={`${doc.importLine}\n\n${example.code}`} />}
+                : <PreviewBlock fill={doc.fill} key={doc.id + example.title} render={example.render} code={`${doc.importLine}\n\n${example.code}`} />}
         </section>
     );
 }

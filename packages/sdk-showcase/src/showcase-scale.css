@@ -43,6 +43,7 @@
 /* Cards */
 .sc-root .sc-card { border: 1px solid var(--sc-border); border-radius: var(--sc-r-card); }
 .sc-root .sc-preview { position: relative; display: flex; align-items: center; justify-content: center; min-height: 420px; padding: var(--sc-s8); border: 1px solid var(--sc-border); border-radius: var(--sc-r-card); background: var(--sc-surface); }
+.sc-root .sc-preview-fill { padding: 0; overflow: hidden; }
 .sc-root .sc-preview-compact { min-height: 0; padding: var(--sc-s8) var(--sc-s6); }
 .sc-root .sc-copy-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-s2); }
 .sc-root .sc-copy-label { font-size: 13px; color: var(--sc-muted); }
