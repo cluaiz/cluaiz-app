@@ -1,3 +1,4 @@
+import { parseConversation } from './conversation';
 import { chatApi } from '../api/engine/chat/chat.api';
 import { errorMessage } from '../api/client/errors';
 import type { ChatCompletionRequest } from '../api/engine/chat/chat.types';
@@ -11,7 +12,14 @@ export function extensionTextPayload(request: ExtensionTextRequest): ChatComplet
         || (request.maxTokens !== undefined && (!Number.isSafeInteger(request.maxTokens) || request.maxTokens <= 0))) {
         throw new Error('Select a model and supply text with a valid output token limit.');
     }
-    return { model: request.model, messages: [{ role: 'user', content: request.input }],
+    const { history = [], images = [], systemPrompt, ...controls } = request.conversation ? parseConversation(request.conversation) : {};
+    const messages: ChatCompletionRequest['messages'] = [];
+    if (systemPrompt) messages.push({ role: 'system', content: systemPrompt });
+    const userContent = (text: string, urls: string[] = []): ChatCompletionRequest['messages'][number]['content'] =>
+        urls.length ? [{ type: 'text', text }, ...urls.map(url => ({ type: 'image_url' as const, image_url: { url } }))] : text;
+    for (const row of history) messages.push({ role: row.role, content: userContent(row.content, row.images) });
+    messages.push({ role: 'user', content: userContent(request.input, images) });
+    return { ...controls, model: request.model, messages,
         max_tokens: request.maxTokens, temporary_chat: 'strict', tools: [], tool_choice: 'none' };
 }
 

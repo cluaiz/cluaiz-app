@@ -371,3 +371,22 @@ test('one host session cannot be attached to two endpoints', t => {
     assert.throws(() => attachExtensionHost({ transport: messagePortTransport(second.port1),
         session: owned, kind: 'web', supportedCapabilities: EXTENSION_CAPABILITIES }), code('INVALID_REQUEST'));
 });
+
+test('chat window streams history and settings across the guest boundary and refuses privileged fields', async t => {
+    const services = providers();
+    const received: unknown[] = [];
+    services.stream = async (value, emit) => { received.push(value); emit({ type: 'text', text: 'received' }); };
+    const { connection: { sdk } } = await fixture(t, { services, grants: ['ai.stream'] });
+    const conversation = { history: [{ role: 'user' as const, content: 'first' }], temperature: 0.25,
+        think_mode: 'on' as const, reasoning_effort: 'medium', images: ['data:image/png;base64,YQ=='] };
+    const output: string[] = [];
+    await sdk.ai.stream({ ...request, conversation }, event => output.push(event.text)).result;
+    assert.deepEqual(output, ['received']);
+    assert.deepEqual(received, [{ ...request, conversation }]);
+    for (const invalid of [{ session_id: 'owner' }, { tools: [] }, { approval_mode: 'full_access' },
+        { history: [{ role: 'tool', content: 'untrusted' }] }, { images: ['file:///secret'] },
+        { images: ['https://example.org/'] }, { temperature: 'NaN' }, { think_mode: 'unknown' }]) {
+        await assert.rejects(sdk.ai.stream({ ...request, conversation: invalid as any }, () => {}).result, code('INVALID_REQUEST'));
+    }
+    assert.equal(received.length, 1);
+});

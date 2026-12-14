@@ -1,3 +1,4 @@
+import { parseConversation } from '../conversation';
 import type { createExtensionSession } from '../sdk';
 import type { ExtensionChatHandle, ExtensionTextRequest, ExtensionChatOptions, ExtensionTranscriptionRequest } from '../client';
 import type { ExtensionJob } from '../jobs';
@@ -102,7 +103,13 @@ export function attachExtensionHost(options: GuestHostOptions) {
             case 'storage.remove': sdk.storage.remove(string(args[0])); return Promise.resolve(null);
             case 'models.list': return sdk.models.list();
             case 'ai.generate': case 'ai.stream': {
-                const request = fields(args[0], { model: 'string', input: 'string', maxTokens: 'number' }, ['model', 'input']);
+                const { conversation, ...rest } = wireRecord(args[0]);
+                const request = fields(rest, { model: 'string', input: 'string', maxTokens: 'number' }, ['model', 'input']);
+                if (conversation !== undefined) {
+                    if (method !== 'ai.stream') return invalid();
+                    try { return sdk.ai.stream({ ...request as unknown as ExtensionTextRequest, conversation: parseConversation(conversation) }, event); }
+                    catch { return invalid(); }
+                }
                 if (method === 'ai.generate') return sdk.ai.generate(request as unknown as ExtensionTextRequest);
                 return sdk.ai.stream(request as unknown as ExtensionTextRequest, event);
             }

@@ -9,7 +9,13 @@ import type { EXTENSION_HOST } from './compatibility';
 import type { ExtensionJob, ExtensionJobSnapshot } from './jobs';
 import type { JsonValue } from './storage';
 
-export interface ExtensionTextRequest { model: string; input: string; maxTokens?: number; }
+export interface ExtensionTextRequest {
+    model: string;
+    input: string;
+    maxTokens?: number;
+    /** Stateless ai.stream only. Session chats always use the host's own saved history. */
+    conversation?: import('./conversation').Conversation;
+}
 export type ExtensionStreamEvent = Readonly<{ type: 'text' | 'reasoning'; text: string }>;
 export type ExtensionStreamListener = (event: ExtensionStreamEvent) => void;
 export interface ExtensionTranscriptionRequest { file: string; model?: string; language?: string; }
