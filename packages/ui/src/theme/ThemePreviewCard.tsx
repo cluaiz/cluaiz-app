@@ -10,8 +10,8 @@ import { THEMES, THEME_VARIANTS, themePalette, type AppTheme } from './themes';
  * same card the App's theme picker uses.
  *
  * A theme family drawn as a small App window in the colours of its chosen variant (themePalette): sidebar with chat
- * rows, a reply, your message in the accent colour and the input bar. Clicking it applies the theme. Each dot at
- * the top right is a variant: half its background, half its accent, and a click sets both (owner, 2026-12-14).
+ * rows, a reply, your message in the accent colour and the input bar. Clicking it applies the theme. Each dot in
+ * the row under the picture is a variant: half its background, half its accent, and a click sets both (owner, 2026-12-14).
  */
 export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
     id: AppTheme; accent: string; active: boolean; onClick: () => void; onAccent: (color: string) => void;
@@ -21,7 +21,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
     const variants = THEME_VARIANTS[id] ?? [];
     const presets = variants.map(variant => variant.accent);
     const custom = !presets.some(color => color.toLowerCase() === accent.toLowerCase());
-    const ring = `0 0 0 2px ${t['--bg-secondary']}, 0 0 0 3.5px ${t['--text-primary']}`;
+    const ring = '0 0 0 2px var(--bg-primary), 0 0 0 3.5px var(--text-primary)';
     // No press on the whole card (owner, 2026-12-14): the press belongs to the colour dot that is clicked.
     return (
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} data-no-press="" className="group flex flex-col gap-2.5 text-left cursor-pointer">
@@ -32,44 +32,6 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                 )}
                 style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}
             >
-                {/* This family's variants, top right: a click sets background and accent and selects the theme */}
-                <div className="absolute top-2 right-2 max-sm:top-1.5 max-sm:right-1.5 z-sticky flex items-center gap-1.5 max-sm:gap-1 rounded-[var(--radius-full)] px-1.5 py-1 max-sm:px-1 shadow-[var(--shadow-sm)]" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
-                    {variants.map(({ bg, accent: color }) => (
-                        <span
-                            key={color}
-                            role="button"
-                            tabIndex={0}
-                            title={color}
-                            onClick={event => { event.stopPropagation(); onAccent(color); }}
-                            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
-                            className="w-3.5 h-3.5 max-sm:w-3 max-sm:h-3 shrink-0 rounded-[var(--radius-full)] cursor-pointer transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
-                            style={{ background: `linear-gradient(135deg, ${bg} 50%, ${color} 50%)`, boxShadow: color.toLowerCase() === accent.toLowerCase() ? ring : `inset 0 0 0 1px ${t['--border-color']}` }}
-                        />
-                    ))}
-                    {/* Any colour (owner, 2026-12-14): the last dot opens the SDK colour picker. It shows the colour
-                        wheel, or the picked colour once a colour outside the dots is chosen. A span, not a button,
-                        because the card itself is a button; clicks inside the picker do not reach the card. */}
-                    <span aria-hidden="true" className="w-px h-3 max-sm:h-2.5 shrink-0" style={{ background: t['--border-color'] }} />
-                    <span className="contents" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
-                        <ColorField
-                            value={accent}
-                            onChange={onAccent}
-                            swatches={presets}
-                            aria-label={`${THEMES[id].name}: any accent colour`}
-                            trigger={
-                                <span
-                                    role="button"
-                                    tabIndex={0}
-                                    title="Any colour"
-                                    data-custom={custom || undefined}
-                                    onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); (event.currentTarget as HTMLElement).click(); } }}
-                                    className="ui-cp-wheel w-3.5 h-3.5 max-sm:w-3 max-sm:h-3 shrink-0 rounded-[var(--radius-full)] cursor-pointer transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
-                                    style={{ ['--ui-cp-colour' as string]: accent, boxShadow: custom ? ring : undefined } as CSSProperties}
-                                />
-                            }
-                        />
-                    </span>
-                </div>
                 <div className="absolute inset-y-0 left-0 w-[30%] p-sm flex flex-col gap-1.5" style={{ background: t['--bg-secondary'], borderRight: `1px solid ${t['--border-color']}` }}>
                     <div className="w-3 h-3 rounded-[var(--radius-full)] mb-xs" style={{ background: t['--text-muted'], opacity: 0.6 }} />
                     {line('80%', t['--text-muted'])}
@@ -90,6 +52,45 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                         <div className="w-2 h-2 rounded-[var(--radius-full)]" style={{ background: accent }} />
                     </div>
                 </div>
+            </div>
+            {/* This family's variants, under the picture (owner, 2026-12-14: inside the picture the row ran out of narrow
+            cards). A click sets background and accent and selects the theme. */}
+            <div className="flex items-center justify-between gap-1 px-0.5">
+                {variants.map(({ bg, accent: color }) => (
+                    <span
+                        key={color}
+                        role="button"
+                        tabIndex={0}
+                        title={color}
+                        onClick={event => { event.stopPropagation(); onAccent(color); }}
+                        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
+                        className="w-4 h-4 max-sm:w-3.5 max-sm:h-3.5 shrink-0 rounded-[var(--radius-full)] cursor-pointer transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
+                        style={{ background: `linear-gradient(135deg, ${bg} 50%, ${color} 50%)`, boxShadow: color.toLowerCase() === accent.toLowerCase() ? ring : 'inset 0 0 0 1px var(--border-color)' }}
+                    />
+                ))}
+                {/* Any colour (owner, 2026-12-14): the last dot opens the SDK colour picker. It shows the colour
+                    wheel, or the picked colour once a colour outside the dots is chosen. A span, not a button,
+                    because the card itself is a button; clicks inside the picker do not reach the card. */}
+                <span aria-hidden="true" className="w-px h-3.5 max-sm:h-3 shrink-0 bg-[var(--border-color)]" />
+                <span className="contents" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+                    <ColorField
+                        value={accent}
+                        onChange={onAccent}
+                        swatches={presets}
+                        aria-label={`${THEMES[id].name}: any accent colour`}
+                        trigger={
+                            <span
+                                role="button"
+                                tabIndex={0}
+                                title="Any colour"
+                                data-custom={custom || undefined}
+                                onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); (event.currentTarget as HTMLElement).click(); } }}
+                                className="ui-cp-wheel w-4 h-4 max-sm:w-3.5 max-sm:h-3.5 shrink-0 rounded-[var(--radius-full)] cursor-pointer transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
+                                style={{ ['--ui-cp-colour' as string]: accent, boxShadow: custom ? ring : undefined } as CSSProperties}
+                            />
+                        }
+                    />
+                </span>
             </div>
             <div className="flex items-center justify-between px-0.5">
                 <span className={cn('text-sm font-semibold', active ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]')}>{THEMES[id].name}</span>
