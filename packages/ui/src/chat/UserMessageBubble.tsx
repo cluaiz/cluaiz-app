@@ -29,23 +29,17 @@ export function UserMessageBubble({ children, time, starred, replyTo, selectable
     return (
         <div
             onContextMenu={onContextMenu}
-            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-md border border-[var(--border-color)] relative transition-all duration-slow self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn: ${selectable ? 'cursor-pointer hover:scale-[1.01]' : ''}`}
+            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-md relative transition-all duration-slow self-end select-text break-words [overflow-wrap:anywhere] min-w-0 ${selectable ? 'cursor-pointer hover:scale-[1.01]' : ''}`}
             style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
         >
-            {/* Top-right tail, flush with the top border. Its outline is part of the bubble's border, so it
-                takes the accent too when the message is highlighted. */}
-            <svg className="absolute pointer-events-none z-sticky" style={{ right: '-4px', top: '-1px' }} width="7" height="10" viewBox="0 0 7 10" fill="none">
+            {/* Top-right tail, the bubble's fill only (no outline: borders are only on the composer box) */}
+            <svg className="absolute pointer-events-none z-sticky" style={{ right: '-4px', top: '0' }} width="7" height="10" viewBox="0 0 7 10" fill="none">
                 <path d="M0 0.5H5.5C6.2 0.5 6.7 1.0 6.6 1.8C6.3 3.5 3.5 6.5 3.5 8.5L0 8.5Z" fill="var(--bg-secondary)" />
-                <path
-                    d="M0 0.5H5.5C6.2 0.5 6.7 1.0 6.6 1.8C6.3 3.5 3.5 6.5 3.5 8.5"
-                    className="stroke-[var(--border-color)] transition-[stroke] duration-slow group-[.chat-turn-focused]/turn:stroke-[var(--accent-color)]"
-                    strokeWidth="1"
-                />
             </svg>
             {starred && <MessageStarBadge />}
 
             {replyTo?.text && (
-                <div className="mb-sm px-2.5 py-1.5 rounded-lg bg-[var(--bg-tertiary)] border-l-2 border-[var(--border-color)] text-sm text-[var(--text-secondary)] text-left select-none">
+                <div className="mb-sm px-2.5 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-sm text-[var(--text-secondary)] text-left select-none">
                     <div className="font-semibold text-2xs opacity-75 uppercase tracking-wider mb-0.5">Replying to {replyTo.from}</div>
                     <div className="line-clamp-2 italic text-xs leading-snug">{replyTo.text}</div>
                 </div>

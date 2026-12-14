@@ -56,7 +56,7 @@ export function ChatSearchField({ value, onChange, filters, onFiltersChange, cou
     const close = () => { onChange(''); onFiltersChange(emptyChatSearchFilters()); onClose(); };
 
     return <div className="relative flex min-w-0 items-center gap-xs" data-chat-search>
-        <div className="relative flex w-48 items-center gap-sm rounded-[var(--radius-lg)] bg-[var(--bg-primary)] px-md py-1.5 themed-border transition-all duration-normal focus-within:border-[var(--accent-color)] @lg/chat:w-72"
+        <div className="relative flex w-48 items-center gap-sm rounded-[var(--radius-lg)] bg-[var(--bg-primary)] px-md py-1.5 transition-all duration-normal @lg/chat:w-72"
             style={{ borderStyle: 'var(--border-style)' }}>
             <Search className="w-4 h-4 shrink-0 text-[var(--text-muted)]" size={16} />
             <Input variant="bare" wrapperClassName="min-w-0" autoFocus type="text" value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder}
@@ -71,7 +71,7 @@ export function ChatSearchField({ value, onChange, filters, onFiltersChange, cou
             <Button variant="bare" type="button" aria-label="Close search" title="Close search" onClick={close}
                 className="shrink-0 p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"><X className="w-3.5 h-3.5" /></Button>
         </div>
-        {showFilters && <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56" options={[
+        {showFilters && <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56 !border-0" options={[
             { type: 'section', label: 'Show messages with' },
             ...KINDS.map((kind): DropdownEntry => ({ value: kind.id, label: kind.label, icon: kind.icon, selected: filters.kinds.has(kind.id), keepOpen: true,
                 onSelect: () => set({ kinds: toggled(filters.kinds, kind.id) }) })),
@@ -87,11 +87,11 @@ export function ChatSearchField({ value, onChange, filters, onFiltersChange, cou
                 <div className="flex flex-wrap gap-xs px-sm pb-xs">
                     {reactions.map(reaction => <Button variant="bare" key={reaction} type="button" aria-pressed={filters.reactions.has(reaction)}
                         onClick={() => set({ reactions: toggled(filters.reactions, reaction) })}
-                        className={`rounded-[var(--radius-md)] border px-1.5 py-0.5 text-base cursor-pointer ${filters.reactions.has(reaction) ? 'border-[var(--accent-color)] bg-[var(--state-selected)]' : 'border-transparent hover:bg-[var(--state-hover)]'}`}>{reaction}</Button>)}
+                        className={`rounded-[var(--radius-md)] px-1.5 py-0.5 text-base cursor-pointer ${filters.reactions.has(reaction) ? ' bg-[var(--state-selected)]' : 'border-transparent hover:bg-[var(--state-hover)]'}`}>{reaction}</Button>)}
                 </div>
             </>}
         </Dropdown>}
-        {showFilters && <Dropdown open={calendar} onOpenChange={setCalendar} anchorRef={trigger} align="end" popupRole="dialog">
+        {showFilters && <Dropdown open={calendar} onOpenChange={setCalendar} anchorRef={trigger} align="end" popupRole="dialog" panelClassName="!border-0">
             <Calendar dateRange={filters.range} onDateRangeChange={range => set({ range })} bookedDates={dates ?? []} filteredChatsCount={count ?? 0} />
         </Dropdown>}
     </div>;

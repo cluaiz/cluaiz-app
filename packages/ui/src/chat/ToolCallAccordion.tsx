@@ -113,17 +113,17 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
 
             {/* Live running execution indicator */}
             {toolCall.status === 'running' && (
-                <div className="border-l-2 border-[var(--accent-color)]/40 pl-3.5 my-1.5 py-xs font-mono text-[var(--accent-color)] flex items-center gap-sm animate-pulse" style={{ fontSize: '0.9em' }}>
+                <div className=" pl-3.5 my-1.5 py-xs font-mono text-[var(--accent-color)] flex items-center gap-sm animate-pulse" style={{ fontSize: '0.9em' }}>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-color)]" />
                     <span>Executing {toolCall.name}...</span>
                 </div>
             )}
 
             {isOpen && (
-                <div className="border-l-2 border-[var(--border-color)] pl-3.5 my-sm flex flex-col gap-sm font-mono select-text" style={{ fontSize: 'inherit' }}>
+                <div className=" pl-3.5 my-sm flex flex-col gap-sm font-mono select-text" style={{ fontSize: 'inherit' }}>
                     {terminal && (
-                        <section aria-label="Terminal output" dir="ltr" className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)]">
-                            <header className="flex items-center justify-between gap-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm">
+                        <section aria-label="Terminal output" dir="ltr" className="overflow-hidden rounded-[var(--radius-lg)] bg-[var(--bg-primary)]">
+                            <header className="flex items-center justify-between gap-md bg-[var(--bg-secondary)] px-md py-sm">
                                 <span className="inline-flex items-center gap-sm"><Terminal className="h-4 w-4" /> Terminal</span>
                                 <span className={terminal.exitCode === 0 ? 'text-[var(--text-muted)]' : 'text-[var(--status-error)]'}>Exit {terminal.exitCode}</span>
                             </header>
@@ -141,7 +141,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                             <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Arguments
                             </div>
-                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm border border-[var(--border-color)] text-[var(--text-primary)] max-h-40 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
+                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm text-[var(--text-primary)] max-h-40 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
                                 {toolCall.arguments}
                             </pre>
                         </div>
@@ -153,7 +153,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                             <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Trace
                             </div>
-                            <div className="bg-[var(--bg-primary)] p-sm rounded-sm border border-[var(--border-color)] text-[var(--text-secondary)] font-mono flex flex-col gap-0.5 max-h-32 overflow-y-auto" style={{ fontSize: '0.9em' }}>
+                            <div className="bg-[var(--bg-primary)] p-sm rounded-sm text-[var(--text-secondary)] font-mono flex flex-col gap-0.5 max-h-32 overflow-y-auto" style={{ fontSize: '0.9em' }}>
                                 {toolCall.logs.map((log, i) => (
                                     <div key={i}>{log}</div>
                                 ))}
@@ -167,7 +167,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                             <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Result
                             </div>
-                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm border border-[var(--border-color)] text-[var(--text-primary)] max-h-48 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
+                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm text-[var(--text-primary)] max-h-48 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
                                 {toolCall.result}
                             </pre>
                         </div>

@@ -151,7 +151,7 @@ export function ModelLoadCard({ modelLoad, installed }: ModelLoadCardProps) {
                 <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
             </Button>
             {open && (
-                <div className="mt-xs space-y-2.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/40 px-md py-2.5">
+                <div className="mt-xs space-y-2.5 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/40 px-md py-2.5">
                     {(model || modelFacts || contextFacts) && (
                         <section aria-label="Model and context" className="space-y-0.5">
                             {model && <p className="break-all font-semibold text-[var(--text-primary)]">{model}</p>}
@@ -160,7 +160,7 @@ export function ModelLoadCard({ modelLoad, installed }: ModelLoadCardProps) {
                         </section>
                     )}
                     {((hasGpu && gpuDetail) || ramDetail || hasDiskStreaming || runtimeFacts || plan?.planner) && (
-                        <section aria-label="Placement" className="space-y-xs border-t border-[var(--border-color)] pt-sm">
+                        <section aria-label="Placement" className="space-y-xs pt-sm">
                             <p className="font-semibold text-[var(--text-primary)]">Placement{placement ? ` · ${placement}` : ''}</p>
                             <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-md gap-y-0.5 text-[var(--text-secondary)]">
                             {hasGpu && gpuDetail && <><dt className="font-medium text-[var(--accent-color)]">GPU / VRAM</dt><dd>{gpuDetail}</dd></>}
@@ -174,7 +174,7 @@ export function ModelLoadCard({ modelLoad, installed }: ModelLoadCardProps) {
                             </details>}
                         </section>
                     )}
-                    {steps.length > 0 && <section className="space-y-xs border-t border-[var(--border-color)] pt-sm">
+                    {steps.length > 0 && <section className="space-y-xs pt-sm">
                         <p className="font-semibold text-[var(--text-primary)]">Load activity</p>
                         <LoadActivity steps={steps} />
                     </section>}

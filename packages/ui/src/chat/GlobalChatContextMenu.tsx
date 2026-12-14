@@ -58,7 +58,7 @@ export const GlobalChatContextMenu: React.FC<GlobalChatContextMenuProps> = ({
     const items = customizeActions ? customizeActions(builtIn) : builtIn;
 
     return <ActionListMenu x={x} y={y} isOpen={isOpen} onClose={onClose} onAction={id => items.find(i => i.id === id)?.onSelect?.()}
-        title={viewMode === 'widget' ? 'Cluaiz Menu' : 'Chat Options'}
+        title={viewMode === 'widget' ? 'Cluaiz Menu' : 'Chat Options'} className="!border-0"
         actions={items.map(({ onSelect: _run, ...act }) => ({ ...act, icon: act.icon ?? NoIcon,
             color: (act as { color?: string }).color }))} />;
 };

@@ -22,7 +22,7 @@ export function AssistantMessage({ children, starred, replyTo, selectable, onCon
         >
             {starred && <MessageStarBadge />}
             {replyTo?.text && (
-                <div className="mb-sm px-md py-1.5 rounded-lg bg-[var(--bg-secondary)] border-l-2 border-[var(--accent-color)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
+                <div className="mb-sm px-md py-1.5 rounded-lg bg-[var(--bg-secondary)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
                     <div className="font-semibold text-2xs text-[var(--accent-color)] uppercase tracking-wider mb-0.5">In reply to {replyTo.from}</div>
                     <div className="line-clamp-2 italic text-xs leading-snug">{replyTo.text}</div>
                 </div>
@@ -65,7 +65,7 @@ export interface AssistantMessageFooterProps {
 export function AssistantMessageFooter({ telemetry, reactions, actions, time }: AssistantMessageFooterProps) {
     return (
         <div
-            className="flex items-center justify-between gap-md mt-2.5 pt-1.5 font-[family-name:var(--font-family)] text-[var(--text-muted)] select-none w-full border-t border-[var(--border-color)]/10"
+            className="flex items-center justify-between gap-md mt-2.5 pt-1.5 font-[family-name:var(--font-family)] text-[var(--text-muted)] select-none w-full "
             style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14px) * 0.78)', fontFamily: 'var(--font-family)' }}
         >
             <div className="flex items-center gap-sm flex-wrap min-w-0" style={{ fontSize: 'inherit' }}>

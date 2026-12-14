@@ -302,7 +302,7 @@ export const AttachmentCard: React.FC<{
 
                 onPreview?.(assetToPreview);
             }}
-            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-[var(--radius-md)] border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
+            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-[var(--radius-md)] ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
         >
             {/* Inner Card Content */}
             <div className="w-full h-full rounded-[var(--radius-lg)] overflow-hidden relative">
@@ -311,13 +311,13 @@ export const AttachmentCard: React.FC<{
 
             {/* Floating Rich Tooltip on Hover */}
             <div className="absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-all duration-fast transform scale-95 group-hover:scale-100 z-dropdown flex flex-col items-center">
-                <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-overlay)] rounded-[var(--radius-lg)] px-md py-sm text-center min-w-max max-w-[240px]">
+                <div className="bg-[var(--bg-primary)] shadow-[var(--shadow-overlay)] rounded-[var(--radius-lg)] px-md py-sm text-center min-w-max max-w-[240px]">
                     <div className="text-sm font-semibold text-[var(--text-primary)] truncate max-w-[220px]" title={item.name}>
                         {item.name}
                     </div>
                     <div className="flex items-center justify-center gap-sm text-2xs text-[var(--text-muted)] mt-xs">
                         <span className="font-mono">{formatBytes(item.size)}</span>
-                        <span className="text-px-9 font-mono uppercase bg-[var(--bg-secondary)] border border-[var(--border-color)] px-xs rounded-sm text-[var(--accent-color)] font-bold">
+                        <span className="text-px-9 font-mono uppercase bg-[var(--bg-secondary)] px-xs rounded-sm text-[var(--accent-color)] font-bold">
                             {getFileExt(item.name, item.type).toUpperCase() || 'FILE'}
                         </span>
                         {item.isPastedText && (
@@ -327,7 +327,7 @@ export const AttachmentCard: React.FC<{
                         )}
                     </div>
                 </div>
-                <div className="w-2.5 h-2.5 rotate-45 bg-[var(--bg-primary)] border-r border-b border-[var(--border-color)] -mt-xs" />
+                <div className="w-2.5 h-2.5 rotate-45 bg-[var(--bg-primary)] -mt-xs" />
             </div>
 
             {/* Expand Pasted Text Action */}
@@ -353,7 +353,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onRemove();
                     }}
-                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] hover:scale-110 active:scale-95 transition-all cursor-pointer border border-white/25"
+                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] hover:scale-110 active:scale-95 transition-all cursor-pointer "
                     title="Remove file"
                 >
                     <X className="w-3.5 h-3.5" />
@@ -424,7 +424,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('left')}
-                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
+                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
                             title="Previous attachment"
                         >
                             <ChevronLeft className="w-3.5 h-3.5" />
@@ -438,7 +438,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('right')}
-                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
+                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
                             title="Next attachment"
                         >
                             <ChevronRight className="w-3.5 h-3.5" />

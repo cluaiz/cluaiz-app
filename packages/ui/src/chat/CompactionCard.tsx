@@ -31,7 +31,7 @@ export const CompactionCard: React.FC<CompactionCardProps> = ({ compaction }) =>
                 type="button"
                 disabled={status !== 'done'}
                 onClick={() => setOpen(value => !value)}
-                className="flex items-center gap-sm rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer disabled:cursor-default disabled:opacity-100"
+                className="flex items-center gap-sm rounded-full bg-[var(--bg-secondary)] px-md py-xs text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer disabled:cursor-default disabled:opacity-100"
             >
                 <Icon className={`w-3.5 h-3.5 ${status === 'running' ? 'animate-spin' : ''} ${status === 'failed' ? 'text-[var(--status-error)]' : ''}`} />
                 <span>{title}</span>
@@ -41,7 +41,7 @@ export const CompactionCard: React.FC<CompactionCardProps> = ({ compaction }) =>
                 <p className="mt-xs text-2xs text-[var(--text-muted)]">{error}. The full conversation is still sent.</p>
             )}
             {open && status === 'done' && (
-                <div className="mt-sm w-full max-w-2xl rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
+                <div className="mt-sm w-full max-w-2xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] p-md text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
                     <p className="mb-xs text-2xs uppercase tracking-wide text-[var(--text-muted)]">
                         The model continues from this summary; the messages above stay visible but are no longer sent
                     </p>

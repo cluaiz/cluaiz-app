@@ -8,7 +8,7 @@ import { Button } from '../button';
 /** Empty-chat heading shown in private mode instead of the normal greeting. */
 export const PrivateGreeting: React.FC = () => (
     <div className="flex flex-col items-center text-center gap-sm mb-xl @lg/chat:mb-2xl px-lg select-none">
-        <div className="w-11 h-11 rounded-full border border-dashed border-[var(--text-muted)] flex items-center justify-center text-[var(--text-primary)]">
+        <div className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--text-primary)]">
             <Icons.Ghost className="w-5 h-5" size={20} />
         </div>
         <h2 className="text-2xl @lg/chat:text-3xl font-semibold text-[var(--text-primary)]">Private chat</h2>
@@ -35,11 +35,11 @@ export const PrivateModeToggleButton: React.FC<{
                 onClick={onClick}
                 onMouseEnter={triggerProps.onMouseEnter}
                 onMouseLeave={triggerProps.onMouseLeave}
-                className={`ui-chat-icon border transition-colors cursor-pointer ${
-                    isIncognito
-                        ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]'
-                        : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)]'
-                }`}
+                className={`ui-chat-icon transition-colors cursor-pointer ${
+ isIncognito
+ ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] '
+ : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] '
+ }`}
             >
                 <Icons.Ghost ref={iconRef} className="w-4 h-4" size={16} />
             </Button>

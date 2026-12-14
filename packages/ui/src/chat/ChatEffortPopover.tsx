@@ -88,7 +88,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
 
             {isOpen && (
                 <div
-                    className="absolute bottom-full left-0 mb-sm w-64 max-w-full bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-md z-dropdown flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-fast"
+                    className="absolute bottom-full left-0 mb-sm w-64 max-w-full bg-[var(--bg-secondary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-md z-dropdown flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-fast"
                     role="dialog"
                     aria-label="Reasoning Effort Control"
                 >
@@ -109,11 +109,11 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={() => onChooseEffort(effort === 'auto' ? 'medium' : 'auto')}
-                            className={`ml-auto px-sm py-0.5 text-2xs font-medium rounded-full transition-colors cursor-pointer border ${
-                                effort === 'auto'
-                                    ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border-[var(--accent-color)]/40 font-semibold'
-                                    : 'text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-                            }`}
+                            className={`ml-auto px-sm py-0.5 text-2xs font-medium rounded-full transition-colors cursor-pointer ${
+ effort === 'auto'
+ ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] font-semibold'
+ : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
+ }`}
                         >
                             Auto
                         </Button>

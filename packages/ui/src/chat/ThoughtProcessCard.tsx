@@ -103,7 +103,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                 <div
                     ref={scrollRef}
                     onScroll={handleScroll}
-                    className="border-l-2 border-[var(--border-color)] pl-3.5 my-sm py-0.5 text-[var(--text-secondary)] font-[family-name:var(--font-family)] max-h-60 overflow-y-auto select-text custom-scrollbar"
+                    className=" pl-3.5 my-sm py-0.5 text-[var(--text-secondary)] font-[family-name:var(--font-family)] max-h-60 overflow-y-auto select-text custom-scrollbar"
                     style={{ fontSize: 'inherit', fontFamily: 'var(--font-family)' }}
                 >
                     {renderMarkdown ? renderMarkdown(thinking, THOUGHT_TEXT) : <MarkdownRenderer content={thinking} className={THOUGHT_TEXT} />}

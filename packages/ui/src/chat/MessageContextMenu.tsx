@@ -112,7 +112,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 }}
                 className={cn(
                     "flex flex-col select-none",
-                    showPicker ? "bg-transparent shadow-none border-none animate-fade" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] px-xs py-xs w-64"
+                    showPicker ? "bg-transparent shadow-none border-none animate-fade" : "bg-[var(--bg-secondary)]/95 backdrop-blur-xl rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] px-xs py-xs w-64"
                 )}
                 onClick={(e) => e.stopPropagation()}
             >

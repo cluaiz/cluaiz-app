@@ -79,7 +79,7 @@ export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, se
                 <Button ref={trigger} variant="ghost" size="icon" aria-label="Chat menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
                     <MoreHorizontal size={18} />
                 </Button>
-                <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56">
+                <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56 !border-0">
                     {menuItems.map((item, i) => 'separator' in item
                         ? <div key={item.id ?? `sep-${i}`} role="separator" className="ui-dd-separator" />
                         : <DropdownItem key={item.id} danger={item.danger} icon={item.icon} onClick={() => { setMenu(false); item.onSelect(); }}>{item.label}</DropdownItem>)}

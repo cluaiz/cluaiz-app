@@ -90,14 +90,14 @@ export function ChatSettingsDialog({ open, onOpenChange: setOpen, controls, onCh
         </div>;
     };
 
-    return <Dialog open onOpenChange={setOpen} size="md" icon={<SlidersHorizontal />} title="Chat settings"
+    return <Dialog open onOpenChange={setOpen} size="md" className="!border-0" icon={<SlidersHorizontal />} title="Chat settings"
         description={`${forThisChat ? 'For this chat.' : 'For new chats.'} Auto lets the Engine choose.`}
         headerExtra={<Button variant="ghost" size="sm" onClick={() => onReset()} title="Everything back to Auto"><RotateCcw size={13} /> Reset</Button>}>
             <div className="space-y-5">
                 <TextArea label="Instructions" value={controls.systemPrompt ?? ''} rows={3} placeholder="For example: answer in short, simple sentences"
                     onChange={event => onChange({ systemPrompt: event.target.value })} />
                 {MAIN.map(row)}
-                <div className="space-y-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
+                <div className="space-y-md rounded-[var(--radius-lg)] p-md">
                     <div className="flex items-center justify-between gap-sm text-base">
                         <span className="flex items-center gap-sm font-semibold text-[var(--text-primary)]"><Brain size={14} /> Thinking budget</span>
                         <span className="flex items-center gap-xs">

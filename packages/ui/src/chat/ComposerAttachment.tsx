@@ -24,7 +24,7 @@ export function ComposerAttachment({ children, actions, below, onClick, title }:
     title?: string;
 }) {
     return (
-        <div className="w-full rounded-t-lg bg-[var(--bg-secondary)] border border-b-0 border-[var(--border-color)]/60 group-focus-within/composer:border-[var(--accent-color)]/40 transition-colors text-sm text-[var(--text-secondary)] select-none">
+        <div className="w-full rounded-t-lg bg-[var(--bg-secondary)] border-b-0 transition-colors text-sm text-[var(--text-secondary)] select-none">
             <div className="flex items-center justify-between px-3.5 py-sm">
                 <div
                     onClick={onClick}
@@ -34,7 +34,7 @@ export function ComposerAttachment({ children, actions, below, onClick, title }:
                     {children}
                 </div>
                 {actions && (
-                    <div className="flex items-center gap-md shrink-0 border-l border-[var(--border-color)] pl-md">{actions}</div>
+                    <div className="flex items-center gap-md shrink-0 pl-md">{actions}</div>
                 )}
             </div>
             {below && <div className="px-3.5 pb-2.5">{below}</div>}

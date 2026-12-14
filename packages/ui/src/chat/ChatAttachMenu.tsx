@@ -128,7 +128,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                     {mutedIcon}
                     <span>{label}</span>
                 </div>
-                <span className="text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)]">Not Installed</span>
+                <span className="text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-secondary)] text-[var(--text-muted)]">Not Installed</span>
             </Button>
         );
 
@@ -146,7 +146,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                     <span>Upload File</span>
                 </div>
                 {!currentModelIsCloud && !isVisionSupported && (
-                    <span className="text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] font-mono">
+                    <span className="text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-secondary)] text-[var(--text-muted)] font-mono">
                         Docs only
                     </span>
                 )}
@@ -172,7 +172,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'skills' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {backendTools.skills.length === 0 ? (
                                 <div className="p-2.5 text-xs text-[var(--text-muted)] text-center italic">No skills installed</div>
                             ) : backendTools.skills.map(sk => (
@@ -207,7 +207,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'plugins' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-64 overflow-y-auto custom-scrollbar">
                             {renderBuiltinPluginRow('Web Search', isWebSearchInstalled,
                                 <Globe className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />,
                                 <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />)}
@@ -246,7 +246,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'mcp' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
+                        <div className="w-52 bg-[var(--bg-primary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs flex flex-col gap-0.5 max-h-56 overflow-y-auto custom-scrollbar">
                             {backendTools.mcp.length === 0 ? (
                                 <div className="p-2.5 text-xs text-[var(--text-muted)] text-center italic">No connectors (MCP servers) installed</div>
                             ) : backendTools.mcp.map(mc => (
@@ -288,7 +288,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                 </Button>
                 {activeSubmenu === 'think_mode' && (
                     <div className="absolute left-8 @lg/chat:left-[97%] bottom-0 pl-xs z-dropdown">
-                        <div className="w-52 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-1.5 flex flex-col gap-0.5">
+                        <div className="w-52 bg-[var(--bg-primary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-1.5 flex flex-col gap-0.5">
                             <div className="px-sm pt-xs pb-1.5 text-2xs leading-4 text-[var(--text-muted)]">Default for all chats</div>
                             <div className="flex flex-col gap-0.5">
                                 {([
@@ -308,7 +308,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                         <div className="flex items-center gap-sm">
                                             <span className="capitalize">{item.label}</span>
                                             {'badge' in item && item.badge && (
-                                                <span className="text-px-8 px-xs py-0.2 rounded-sm bg-[var(--accent-color)]/10 text-[var(--accent-color)] border border-[var(--accent-color)]/20 font-mono">
+                                                <span className="text-px-8 px-xs py-0.2 rounded-sm bg-[var(--accent-color)]/10 text-[var(--accent-color)] font-mono">
                                                     {item.badge}
                                                 </span>
                                             )}
@@ -344,7 +344,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
     return (
         <div
             ref={attachMenuRef}
-            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
+            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
             onMouseLeave={closeAllSubmenus}
         >
             {rows.map(row => <React.Fragment key={row.id}>

@@ -20,7 +20,7 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
     onClear,
     onDeleteIndices,
 }) => (
-    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-md mx-sm mb-sm rounded-[var(--radius-lg)] flex items-center justify-between">
+    <div className="flex-shrink-0 bg-[var(--bg-primary)] p-md mx-sm mb-sm rounded-[var(--radius-lg)] flex items-center justify-between">
         <div className="flex items-center gap-md">
             <Button variant="bare"
                 onClick={onClear}
@@ -83,7 +83,7 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
     ];
     const items = customizeActions ? customizeActions(builtIn) : builtIn;
     return <div
-        className="fixed z-overlay flex items-center gap-0.5 p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[var(--shadow-overlay)] -translate-x-1/2 -translate-y-full select-none"
+        className="fixed z-overlay flex items-center gap-0.5 p-xs rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[var(--shadow-overlay)] -translate-x-1/2 -translate-y-full select-none"
         style={{ left: selectionMenu.x, top: selectionMenu.y - 10, borderStyle: 'var(--border-style)' }}
         onMouseDown={(e) => e.stopPropagation()}
     >

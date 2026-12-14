@@ -72,7 +72,7 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
                             </Button>
 
                             {showDetails && (
-                                <div className="mt-1.5 p-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)]/50 text-xs font-mono text-[var(--status-error)]/90 break-words break-all leading-tight">
+                                <div className="mt-1.5 p-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] text-xs font-mono text-[var(--status-error)]/90 break-words break-all leading-tight">
                                     {sanitizedError}
                                 </div>
                             )}
@@ -85,7 +85,7 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
                             <Button variant="bare"
                                 type="button"
                                 onClick={onRetry}
-                                className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/30 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 active:scale-95 text-sm font-semibold transition-all cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)]/15 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 active:scale-95 text-sm font-semibold transition-all cursor-pointer"
                             >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>{hasPartialContent ? 'Resume Generating' : 'Retry Request'}</span>
