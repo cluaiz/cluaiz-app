@@ -18,7 +18,7 @@ const FLAGS = [
     'showHeader', 'showSearch', 'showFilters', 'showSearchHighlight', 'showMenu', 'showClose',
     'showAttachments', 'showThinking', 'showTools', 'showSources', 'showTelemetry', 'showTime', 'showReactions', 'showSpeaker', 'showAudioDeck', 'showModelLoad', 'showApprovals', 'showCompaction',
     'showMessageMenu', 'showChatMenu', 'showSelectionPopover', 'showSelectionBar',
-    'showMinimap', 'showScrollToBottom', 'showComposer', 'showAttach', 'showApproval', 'showEffort', 'showVoice', 'showSend', 'showContext',
+    'showMinimap', 'showScrollToBottom', 'showComposer', 'showAttach', 'showApproval', 'showEffort', 'showVoice', 'showSend', 'showContext', 'showContextDetails',
 ] as const;
 
 const fields: ControlField[] = [
@@ -105,6 +105,7 @@ const doc: ComponentDoc = {
         { name: 'editing / replyingTo / queue', type: 'object / object / ChatQueuedPrompt[]', description: 'Edit, Reply and queued prompt cards on top of the composer (ChatComposerTabs), with onCancelEdit, onCancelReply, onSteer, onEditQueued, onRemoveQueued.' },
         { name: 'chatSettings / onChatSettingsChange', type: 'ChatSamplingSettings / function', description: 'The ChatSettingsDialog opened from Chat settings in the + menu or the effort popover; it keeps its own values when not controlled.' },
         { name: 'renderMessage / listTop / showMinimap', type: 'function / ReactNode / boolean', description: 'Draw each message yourself, put a node over the list (the audio player), and the minimap rail with bookmarks.' },
+        { name: 'showContextDetails / contextDetails', type: 'boolean / ContextWindowPopoverProps', default: 'true', description: 'The details popup of the context line: token breakdown (messages, system prompt, skills, plugins, MCP, free), the model and compaction. Hover opens it, a click keeps it open.' },
         { name: 'context / contextMeter', type: 'ChatContextMeterProps / ReactNode', description: '"Context: used / total" with live speed while streaming, or your own line.' },
         { name: 'onSpeak / speakingId', type: 'function / string', description: 'Read aloud under an answer.' },
         { name: 'showAudioDeck / audio', type: 'boolean / ChatAudioDeckProps & { messageId }', default: 'true', description: 'The sound bar over the list after Read aloud. Without audio the browser speechSynthesis reads the message; pass audio to drive it from your own TTS, or listTop to draw your own.' },

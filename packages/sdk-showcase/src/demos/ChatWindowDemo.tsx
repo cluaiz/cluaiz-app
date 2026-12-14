@@ -141,6 +141,10 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             onChatAction={() => {}} onReplySelection={() => {}}
             onDeleteMessages={indices => setMessages(list => list.filter((_, j) => !indices.includes(j)))}
             emptyState={incognito ? <PrivateGreeting /> : <h2 className="mb-lg text-2xl font-semibold text-[var(--text-primary)]">What can I help with?</h2>}
-            context={{ used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }} />
+            context={{ used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }}
+            contextDetails={{ model: { label: 'Qwen3 4B', cloud: false }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,
+                total_active_tokens: used, active_percentage: used / 10485.76, messages_tokens: Math.max(0, used - 300), messages_percentage: 0.01,
+                system_prompt_tokens: 180, system_prompt_percentage: 0.02, skills_tokens: 60, skills_percentage: 0.01, plugins_tokens: 40, plugins_percentage: 0,
+                mcp_tools_tokens: 20, mcp_tools_percentage: 0, free_space_tokens: 1048576 - used, free_space_percentage: 99.9 } }} />
     </div>;
 }

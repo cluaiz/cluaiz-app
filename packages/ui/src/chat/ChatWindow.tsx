@@ -7,6 +7,7 @@ import { Search } from '../icon';
 import { useScrollReveal } from '../hooks';
 import { ChatScrollbarMinimap, type ChatMinimapMessage } from './ChatScrollbarMinimap';
 import { ChatContextMeter, type ChatContextMeterProps } from './ChatContextMeter';
+import { ContextWindowPopover, type ContextWindowPopoverProps } from './ContextWindowPopover';
 import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelector';
 import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
 import { ChatSearchField, chatSearchFilterCount, emptyChatSearchFilters, type ChatSearchFilters } from './ChatSearchField';
@@ -97,6 +98,10 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     context?: ChatContextMeterProps;
     /** Your own line under the composer in place of ChatContextMeter. */
     contextMeter?: React.ReactNode;
+    /** The details popup of the context line (hover opens it, a click keeps it open). On by default; data from contextDetails. */
+    showContextDetails?: boolean;
+    /** What the context popup shows: the token breakdown, the model, compaction. Without it the popup shows the used/total only. */
+    contextDetails?: Omit<ContextWindowPopoverProps, 'isOpen' | 'onClose' | 'isPinned' | 'breakdown'> & { breakdown?: ContextWindowPopoverProps['breakdown'] };
     /** Replaces the whole bottom area (composer and context line), e.g. a selection bar. */
     bottomBar?: React.ReactNode;
     /** Drawn over the window (popups, side panels, menus). */
@@ -131,7 +136,7 @@ export function ChatWindow(props: ChatWindowProps) {
         searchShortcut = true, showPaneToggle = false, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
-        showComposer = true, composer, showContext = true, context, contextMeter, bottomBar, overlay, streaming = false, ...rest } = props;
+        showComposer = true, composer, showContext = true, context, contextMeter, showContextDetails = true, contextDetails, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker,
         showModelLoad: rest.showModelLoad, showApprovals: rest.showApprovals, showCompaction: rest.showCompaction };
@@ -188,7 +193,8 @@ export function ChatWindow(props: ChatWindowProps) {
 
     const composerNode = showComposer && (composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
         modelSelector={modelPlacement === 'composer' ? selector : undefined} />);
-    const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} />));
+    const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} popover={context.popover ?? (showContextDetails ? (api => <ContextWindowPopover {...contextDetails}
+        breakdown={contextDetails?.breakdown ?? null} isOpen={api.open} isPinned={api.pinned} onClose={api.close} />) : undefined)} />));
 
     return <div ref={root} className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
         style={{ background, ...style }} data-chat-window>
