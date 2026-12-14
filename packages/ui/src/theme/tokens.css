@@ -243,6 +243,16 @@
   width: var(--control-h-xs); height: var(--control-h-xs); margin-right: calc(var(--space-1) * -1);
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer;
 }
+/* An IconButton at the end of a field (copy, show/hide) sits --space-1 from the top, the right and the bottom
+   edge alike (owner, 2026-12-14: the right gap was wider than the top and bottom). Its size follows the field
+   height, so every field size keeps the same equal gap. */
+.ui-field-box { --ui-field-h: var(--control-h); --ui-field-px: var(--control-px-md); }
+.ui-field-box.ui-field-sm { --ui-field-h: var(--control-h-sm); --ui-field-px: var(--control-px-sm); }
+.ui-field-box.ui-field-lg { --ui-field-h: var(--control-h-lg); --ui-field-px: var(--control-px-lg); }
+.ui-field-box > .ui-field-end:last-child > .ui-icon-btn:last-child {
+  width: calc(var(--ui-field-h) - var(--space-1) * 2); height: calc(var(--ui-field-h) - var(--space-1) * 2);
+  margin-right: calc(var(--space-1) - var(--ui-field-px)); border-radius: var(--radius-sm);
+}
 .ui-field-clear:hover { background-color: var(--state-hover); color: var(--text-primary); }
 .ui-field-clear:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); }
 .ui-field-clear > svg { width: var(--icon-sm); height: var(--icon-sm); }
