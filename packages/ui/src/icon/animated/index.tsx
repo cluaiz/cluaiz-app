@@ -255,20 +255,40 @@ export function wrapLucideIcon(Component: LucideIcon): React.ForwardRefExoticCom
   return PureIcon;
 }
 
+export type AnimatedIconTrigger = 'hover' | 'click' | 'loop';
+
 // Helper to wrap @animateicons/react animated components with consistent sizing and ref forwarding
 export function createAnimateIconsIcon(Component: React.ComponentType<any>): React.ForwardRefExoticComponent<any> {
-  const AnimateIconWrapped = React.forwardRef<any, IconProps & { duration?: number; isAnimated?: boolean; color?: string }>(
-    ({ size, className = '', duration = 1, isAnimated: isAnimatedProp = true, color = 'currentColor', ...props }, ref) => {
+  const AnimateIconWrapped = React.forwardRef<any, IconProps & { duration?: number; isAnimated?: boolean; color?: string; trigger?: AnimatedIconTrigger }>(
+    ({ size, className = '', duration = 1, isAnimated: isAnimatedProp = true, color = 'currentColor', trigger = 'hover', onClick, ...props }, ref) => {
       const resolvedSize = resolveIconSize(size, className);
       // Reduce motion (Settings > Theme) also stops the icon's own hover animation
-      const isAnimated = isAnimatedProp && !useReducedMotion();
+      const reducedMotion = useReducedMotion();
+      const isAnimated = trigger === 'hover' && isAnimatedProp && !reducedMotion;
       const iconRef = React.useRef<any>(null);
       const anchorRef = React.useRef<HTMLSpanElement>(null);
       React.useImperativeHandle(ref, () => ({
         startAnimation: () => iconRef.current?.startAnimation?.(),
         stopAnimation: () => iconRef.current?.stopAnimation?.(),
       }), []);
-      useSectionHover(anchorRef, () => { if (isAnimated) iconRef.current?.startAnimation?.(); }, () => iconRef.current?.stopAnimation?.());
+      useSectionHover(anchorRef, () => { if (isAnimated) iconRef.current?.startAnimation?.(); }, () => { if (isAnimated) iconRef.current?.stopAnimation?.(); });
+      React.useEffect(() => {
+        if (trigger !== 'loop' || reducedMotion) return;
+        const play = () => {
+          iconRef.current?.stopAnimation?.();
+          requestAnimationFrame(() => iconRef.current?.startAnimation?.());
+        };
+        play();
+        const timer = setInterval(play, Math.max(400, Math.round(duration * 1000) + 200));
+        return () => clearInterval(timer);
+      }, [trigger, duration, reducedMotion]);
+      const handleClick = (e: React.MouseEvent<any>) => {
+        if (trigger === 'click' && !reducedMotion) {
+          iconRef.current?.stopAnimation?.();
+          requestAnimationFrame(() => iconRef.current?.startAnimation?.());
+        }
+        if (typeof onClick === 'function') onClick(e);
+      };
       return (
         <span ref={anchorRef} className="contents">
           <Component
@@ -277,6 +297,7 @@ export function createAnimateIconsIcon(Component: React.ComponentType<any>): Rea
             duration={duration}
             isAnimated={isAnimated}
             color={color}
+            onClick={handleClick}
             className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}
             {...props}
           />
