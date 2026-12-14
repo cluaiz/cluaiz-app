@@ -162,7 +162,7 @@ export function ChatWindow(props: ChatWindowProps) {
     const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
     const [awayFromBottom, setAwayFromBottom] = React.useState(false);
     const list = React.useRef<HTMLDivElement>(null);
-    const menu = useChatWindowMenus(props, messages);
+    const menu = useChatWindowMenus(props, messages, onSpeak || (builtInDeck && speech.supported) ? m => speak(m) : undefined);
     const selecting = menu.selecting;
     const reveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streaming || selecting });
     const setList = (el: HTMLDivElement | null) => {
