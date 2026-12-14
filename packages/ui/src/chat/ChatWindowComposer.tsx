@@ -24,6 +24,7 @@ export interface ChatWindowComposerProps {
     isPrivate?: boolean;
     /** Empty chat: wider box with the animated glow. */
     floating?: boolean;
+    /** The "@" list in the field. Default: the skills, plugins and connectors of `tools`. */
     mentionItems?: MentionItem[];
 
     showAttach?: boolean;
@@ -110,6 +111,12 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const fileInput = React.useRef<HTMLInputElement>(null);
+    // "@" in the field lists the tools of the + menu (as the App does) unless the owner passes its own mentionItems
+    const mentions = React.useMemo<MentionItem[]>(() => mentionItems ?? [
+        ...(tools?.skills ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Skill' })),
+        ...(tools?.plugins ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Plugin' })),
+        ...(tools?.mcp ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Connector' })),
+    ], [mentionItems, tools]);
     // Upload: the owner's own picker (onUpload) or the built-in one that reports to onFiles
     const upload = onUpload ?? (onFiles && (() => fileInput.current?.click()));
     const onDrop = onDropFiles ?? onFiles;
@@ -176,7 +183,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             notice={offline && <ChatOfflineNotice {...offline} />}
             staging={attachments.length > 0 && <AttachmentStagingDeck attachments={attachments} onRemove={onRemoveAttachment}
                 onExpandPastedText={onExpandPastedText} onPreview={onPreviewAttachment} />}
-            input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentionItems}
+            input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentions}
                 onMentionPick={item => toggleSkill(item.name)}
                 onTextChange={value => { setText(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }} onSubmit={send}
                 disabled={disabled} minHeight="22px" maxHeight="160px" />}

@@ -1871,23 +1871,21 @@ span.ui-tag-main { cursor: default; }
   backdrop-filter: blur(var(--blur-bar));
 }
 
-/* --- Press on everything that is clicked (owner, 2026-12-12) ---
-   Buttons, links, menu items, options, tabs, checkboxes, dropdown and picker triggers, and any element marked
-   cursor-pointer squash to --press-scale (the ToggleSwitch press) while held and spring back on release. The rules sit in @layer base
+/* --- Press on action buttons only (owner, 2026-12-12; narrowed 2026-12-14) ---
+   Buttons, links, tabs, checkboxes, dropdown and picker triggers squash to --press-scale (the ToggleSwitch press) while held and spring back on release. The rules sit in @layer base
    inside :where(), so any Tailwind class on the element (active:scale-100, scale-*, transition-*) wins.
-   Left out: switches (ToggleSwitch has its own spring), sliders (the press would squash the bars while dragging), text fields, full-screen layers (fixed, inset-0) and
+   Left out: rows inside a menu or list (role menu or listbox: a picked row closes the menu, it is not an action
+   button), plain elements that only carry cursor-pointer (a waveform, a card, a message row), switches (ToggleSwitch has its own spring), sliders (the press would squash the bars while dragging), text fields, full-screen layers (fixed, inset-0) and
    anything marked data-no-press. Disabled things do not press. */
 :root, .cluaiz-showcase, [class*="theme-"] { --press-scale: 0.97 0.92; }
 @layer base {
-  :where(button, [role='button'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'],
-         [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href], label:has(> input[type='checkbox']),
-         input[type='button'], input[type='submit'], input[type='reset'], .cursor-pointer) {
+  :where(button, [role='button'], [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href],
+         label:has(> input[type='checkbox']), input[type='button'], input[type='submit'], input[type='reset']) {
     transition: scale var(--motion-slow) var(--ease-spring);
   }
-  :where(button, [role='button'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'],
-         [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href], label:has(> input[type='checkbox']),
-         input[type='button'], input[type='submit'], input[type='reset'], .cursor-pointer):where(:not(:disabled,
-         [aria-disabled='true'], [role='switch'], [role='slider'], [data-no-press], .fixed, .inset-0, textarea, [contenteditable='true'],
+  :where(button, [role='button'], [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href],
+         label:has(> input[type='checkbox']), input[type='button'], input[type='submit'], input[type='reset']):where(:not(:disabled,
+         [aria-disabled='true'], [role='switch'], [role='slider'], [data-no-press], [role='menu'] *, [role='listbox'] *, [data-ui-menu] *, .ui-dd-panel *, .fixed, .inset-0, textarea, [contenteditable='true'],
          input:not([type='button'], [type='submit'], [type='reset'])):active) {
     scale: var(--press-scale);
   }

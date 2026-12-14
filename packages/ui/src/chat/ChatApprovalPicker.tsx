@@ -36,7 +36,7 @@ export function ChatApprovalPicker({ value, onChange }: ChatApprovalPickerProps)
             className={`ui-chat-chip font-medium transition-colors cursor-pointer ${open ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
             <Icon className="w-3.5 h-3.5 shrink-0" /> <span className="hidden @sm/chat:inline truncate">{current.label}</span>
         </Button>
-        {open && <div className="absolute bottom-full left-0 mb-sm w-64 max-w-full z-dropdown rounded-[var(--radius-md)] bg-[var(--bg-secondary)] p-1.5 shadow-[var(--shadow-overlay)]">
+        {open && <div data-ui-menu className="absolute bottom-full left-0 mb-sm w-64 max-w-full z-dropdown rounded-[var(--radius-md)] bg-[var(--bg-secondary)] p-1.5 shadow-[var(--shadow-overlay)]">
             <div className="px-sm py-xs text-2xs uppercase tracking-wider font-semibold text-[var(--text-muted)]">Approvals for this chat</div>
             {MODES.map(mode => {
                 const ModeIcon = mode.icon, chosen = mode.id === current.id;

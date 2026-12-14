@@ -80,7 +80,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
                     onMouseDown={e => { if (seekable) { setDragging(true); seek(e.clientX); } }}
                     onMouseMove={e => { if (seekable) { const f = fractionAt(e.clientX); if (f !== null) setHover(f); } }}
                     onMouseLeave={() => setHover(null)}
-                    className={`flex-1 relative flex items-center justify-between gap-[2px] h-7 px-xs mx-sm select-none ${seekable ? 'cursor-pointer group/wave' : 'cursor-default'}`}>
+                    data-no-press className={`flex-1 relative flex items-center justify-between gap-[2px] h-7 px-xs mx-sm select-none ${seekable ? 'cursor-pointer group/wave' : 'cursor-default'}`}>
                     {CHAT_AUDIO_DECK_BARS.map((base, idx) => {
                         const ratio = (idx + 0.5) / bars;
                         const played = !live && ratio <= percent / 100;

@@ -78,7 +78,7 @@ export const ROWS: Row[] = [
     ['placeholder', 'string', "'Ask AI...'", 'Prompt field placeholder.'],
     ['onSend / onStop / streaming / disabled', 'function / function / boolean / boolean', '- / - / false / false', 'Send is disabled without onSend; Stop shows while streaming.'],
     ['isPrivate', 'boolean', 'false', 'Private chat: dashed composer border; the private toggle reads it.'],
-    ['mentionItems', 'MentionItem[]', undefined, '@ mentions in the field.'],
+    ['mentionItems', 'MentionItem[]', 'the tools', 'The @ list in the field; by default the skills, plugins and connectors of tools.'],
     ['showAttach / attachMenu', 'boolean / ReactNode', 'true', 'The + button; shown when the menu has anything (upload, a tools list, thinking mode, settings, attachMenuItems) or with your own attachMenu.'],
     ['attachMenuItems', items(''), undefined, 'Rows of the + menu (upload, skills, plugins, mcp, think_mode, settings). A built-in row passed back keeps its submenu.'],
     ['tools', '{ skills?, plugins?, mcp? }', undefined, 'Each + menu section shows only with its list.'],

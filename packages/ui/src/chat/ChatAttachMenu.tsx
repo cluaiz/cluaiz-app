@@ -344,6 +344,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
     return (
         <div
             ref={attachMenuRef}
+            data-ui-menu
             className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
             onMouseLeave={closeAllSubmenus}
         >

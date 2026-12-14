@@ -90,6 +90,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                 <div
                     className="absolute bottom-full left-0 mb-sm w-64 max-w-full bg-[var(--bg-secondary)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-md z-dropdown flex flex-col select-none animate-in fade-in slide-in-from-bottom-2 duration-fast"
                     role="dialog"
+                    data-ui-menu
                     aria-label="Reasoning Effort Control"
                 >
                     <div className="flex items-center gap-1.5 text-sm">

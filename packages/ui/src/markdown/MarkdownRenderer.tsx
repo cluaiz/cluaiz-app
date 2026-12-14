@@ -278,8 +278,7 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
     );
 };
 
-/** Pure Markdown renderer: GFM, callouts, frontmatter card, tables, code and mermaid blocks. */
-export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
+const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
     content,
     className = '',
     renderCodeBlock,
@@ -569,3 +568,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         </article>
     );
 };
+
+/**
+ * Pure Markdown renderer: GFM, callouts, frontmatter card, tables, code and mermaid blocks.
+ * Memoised: react-markdown builds new element types on every render, so a parent re-render (a chat opening its
+ * selection popover) would replace the text nodes and drop the user's text selection. Same props, same DOM.
+ */
+export const MarkdownRenderer = React.memo(MarkdownRendererBase);
