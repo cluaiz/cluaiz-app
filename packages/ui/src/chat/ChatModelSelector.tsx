@@ -18,6 +18,8 @@ export interface ChatModelSelectorProps {
     local: PickerLocalModel[];
     cloud: PickerCloudModel[];
     logos?: ModelPickerLogos;
+    /** The trigger does not open (ChatWindow sets it when there is no model to pick). */
+    disabled?: boolean;
     /** True while the Engine switches the model: rows do not react. */
     selecting?: boolean;
     loading?: boolean;
@@ -36,13 +38,14 @@ export interface ChatModelSelectorProps {
  */
 export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
     modelRef, modelListRef, isModelOpen, onToggleOpen, onClose, side = 'top', currentModel, currentLogo,
-    local, cloud, logos, selecting, loading, error, onRetry, onPick, onOpenModelsPage,
+    local, cloud, logos, disabled = false, selecting, loading, error, onRetry, onPick, onOpenModelsPage,
 }) => (
     <div className="relative" ref={modelRef}>
-        <Dropdown open={isModelOpen} onOpenChange={open => (open ? onToggleOpen() : onClose())} side={side} align="start"
+        <Dropdown open={isModelOpen && !disabled} onOpenChange={open => (open && !disabled ? onToggleOpen() : onClose())} side={side} align="start"
             panelClassName="w-72 max-w-[calc(100cqw-1rem)] max-h-[min(30rem,70vh)] overflow-x-hidden" trigger={<Button variant="bare"
             type="button"
-            className={`ui-chat-chip transition-colors font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+            disabled={disabled}
+            className={`ui-chat-chip disabled:opacity-disabled disabled:cursor-not-allowed transition-colors font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
             title={currentModel.fullName}
         >
             {currentLogo}

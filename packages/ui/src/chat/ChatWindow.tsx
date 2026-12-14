@@ -15,6 +15,8 @@ import { ChatWindowComposer, type ChatWindowComposerProps } from './ChatWindowCo
 import { useChatSearchHighlight } from './useChatSearchHighlight';
 import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
+import { PrivateModeToggleButton } from './ChatPrivateBanner';
+import { chatPart } from './chatItems';
 import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts } from './ChatWindowMessages';
 
 export type ChatModelPlacement = 'header' | 'composer' | 'none';
@@ -43,8 +45,11 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     /** Marks every hit of the search words inside the messages. Default true. */
     showSearchHighlight?: boolean;
     showMenu?: boolean;
-    /** Rows of the "..." menu; Search is added first while showSearch is on. */
-    menuItems?: ChatWindowMenuItem[];
+    /** Rows of the "..." menu: a list (added after Search), or a function of the built-in rows (Search while showSearch is on). */
+    menuItems?: ChatWindowMenuItem[] | ((defaults: ChatWindowMenuItem[]) => ChatWindowMenuItem[]);
+    /** The private-chat toggle in the header (the ghost button); shown with onPrivateChange. It reads isPrivate. */
+    showPrivateToggle?: boolean;
+    onPrivateChange?(isPrivate: boolean): void;
     headerEnd?: React.ReactNode;
     /** Ctrl+F opens and closes Search this chat while showSearch is on. Default true. */
     searchShortcut?: boolean;
@@ -132,11 +137,11 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
  */
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
-        modelStatus, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose = true, onClose,
-        searchShortcut = true, showPaneToggle = false, paneOpen, paneSide, paneLabel, onPaneToggle,
+        modelStatus, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, onPrivateChange,
+        searchShortcut = true, showPaneToggle, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
-        showComposer = true, composer, showContext = true, context, contextMeter, showContextDetails = true, contextDetails, bottomBar, overlay, streaming = false, ...rest } = props;
+        showComposer = true, composer, showContext = true, context, contextMeter, showContextDetails, contextDetails, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker,
         showModelLoad: rest.showModelLoad, showApprovals: rest.showApprovals, showCompaction: rest.showCompaction };
@@ -166,7 +171,8 @@ export function ChatWindow(props: ChatWindowProps) {
         else if (listRef) (listRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
     };
 
-    const selector = modelPlacement === 'none' ? null : modelSelector ?? (models && <ChatModelSelector {...models} side={modelPlacement === 'header' ? 'bottom' : 'top'}
+    const noModels = Boolean(models && !models.loading && !models.error && models.local.length + models.cloud.length === 0);
+    const selector = modelPlacement === 'none' ? null : modelSelector ?? (models && <ChatModelSelector {...models} disabled={noModels} side={modelPlacement === 'header' ? 'bottom' : 'top'}
         isModelOpen={modelOpen} onToggleOpen={() => setModelOpen(o => !o)} onClose={() => setModelOpen(false)}
         onPick={(id, place) => { setModelOpen(false); models.onPick(id, place); }} />);
     const searchActive = searching && (Boolean(words.trim()) || chatSearchFilterCount(filters) > 0);
@@ -174,6 +180,11 @@ export function ChatWindow(props: ChatWindowProps) {
     const root = React.useRef<HTMLDivElement>(null);
     const marks = useChatSearchHighlight({ query: searching ? words.trim() : '', shown: shown.map(s => s.i), active: false, enabled: showSearchHighlight, root });
     const empty = showEmptyState ?? (!messageList && messages.length === 0);
+    // The show rule (chatPart): search needs messages, close and the pane toggle need their callback, Read aloud needs onSpeak or browser speech
+    const searchOn = chatPart(showSearch, messageList ?? (messages.length > 0 || undefined));
+    const canSpeak = Boolean(onSpeak) || (builtInDeck && speech.supported);
+    const headerDefaults: ChatWindowMenuItem[] = searchOn ? [{ id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) }] : [];
+    const headerItems = typeof menuItems === 'function' ? menuItems(headerDefaults) : [...headerDefaults, ...menuItems];
 
     const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
     React.useEffect(() => { if (!scrollButton && !awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -193,21 +204,22 @@ export function ChatWindow(props: ChatWindowProps) {
 
     const composerNode = showComposer && (composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
         modelSelector={modelPlacement === 'composer' ? selector : undefined} />);
-    const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} popover={context.popover ?? (showContextDetails ? (api => <ContextWindowPopover {...contextDetails}
+    const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} popover={context.popover ?? (chatPart(showContextDetails, contextDetails) ? (api => <ContextWindowPopover {...contextDetails}
         breakdown={contextDetails?.breakdown ?? null} isOpen={api.open} isPinned={api.pinned} onClose={api.close} />) : undefined)} />));
 
     return <div ref={root} className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
         style={{ background, ...style }} data-chat-window>
         {showHeader && (header ?? <ChatWindowHeader
             modelSelector={modelPlacement === 'header' ? selector : undefined} start={modelStatus}
-            searchOpen={showSearch && searching} searchShortcut={showSearch && searchShortcut} onSearchOpenChange={setSearching}
-            showPaneToggle={showPaneToggle} paneOpen={paneOpen} paneSide={paneSide} paneLabel={paneLabel} onPaneToggle={onPaneToggle}
+            searchOpen={searchOn && searching} searchShortcut={searchOn && searchShortcut} onSearchOpenChange={setSearching}
+            showPaneToggle={chatPart(showPaneToggle ?? false, onPaneToggle)} paneOpen={paneOpen} paneSide={paneSide} paneLabel={paneLabel} onPaneToggle={onPaneToggle}
             search={<ChatSearchField value={words} onChange={setWords} filters={filters} onFiltersChange={setFilters} showFilters={showFilters}
                 count={shown.length} reactions={[...new Set(messages.flatMap(m => m.reactions ?? []))]}
                 dates={messages.flatMap(m => m.date === undefined ? [] : [new Date(m.date)])} onClose={() => setSearching(false)} />}
             showMenu={showMenu}
-            menuItems={[...(showSearch ? [{ id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) }] : []), ...menuItems]}
-            end={headerEnd} showClose={showClose} onClose={onClose} />)}
+            menuItems={headerItems}
+            end={<>{chatPart(showPrivateToggle, onPrivateChange) && <PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} />}{headerEnd}</>}
+            showClose={chatPart(showClose, onClose)} onClose={onClose} />)}
 
         {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
             {emptyState}
@@ -227,7 +239,7 @@ export function ChatWindow(props: ChatWindowProps) {
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
                             {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={m} index={i} {...parts} row={menu.rowHandlers(i)}
-                                renderMarkdown={renderMarkdown} onSpeak={onSpeak || builtInDeck ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
+                                renderMarkdown={renderMarkdown} onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
                         </motion.div>)}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
                     </div>

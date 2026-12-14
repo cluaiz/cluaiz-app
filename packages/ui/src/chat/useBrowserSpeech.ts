@@ -4,6 +4,8 @@ import React from 'react';
 const CHARS_PER_SECOND = 14;
 
 export interface BrowserSpeech {
+    /** The browser has speechSynthesis. */
+    supported: boolean;
     id?: string;
     playing: boolean;
     progress: number;
@@ -45,7 +47,7 @@ export function useBrowserSpeech(): BrowserSpeech {
     React.useEffect(() => () => { if (supported) window.speechSynthesis.cancel(); }, [supported]);
 
     return {
-        id, playing, level, progress: char / CHARS_PER_SECOND, duration: text.current.length / CHARS_PER_SECOND,
+        supported, id, playing, level, progress: char / CHARS_PER_SECOND, duration: text.current.length / CHARS_PER_SECOND,
         speak(next, words) { text.current = words.replace(/[*_`#>|~]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'); setId(next); start(0); },
         play() {
             if (!supported) return;
