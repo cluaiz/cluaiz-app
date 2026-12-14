@@ -85,7 +85,7 @@ export const ChatErrorCard: React.FC<ChatErrorCardProps> = ({
                             <Button variant="bare"
                                 type="button"
                                 onClick={onRetry}
-                                className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)]/15 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 active:scale-95 text-sm font-semibold transition-all cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)]/15 text-[var(--accent-color)] hover:bg-[var(--accent-color)]/25 text-sm font-semibold transition-all cursor-pointer"
                             >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>{hasPartialContent ? 'Resume Generating' : 'Retry Request'}</span>

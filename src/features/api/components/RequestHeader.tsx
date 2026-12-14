@@ -247,7 +247,7 @@ export const RequestHeader: React.FC = () => {
                     type="button"
                     onClick={handleSend}
                     disabled={isExecuting || !activeEndpoint}
-                    className="h-9 px-5 flex items-center gap-sm text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
+                    className="h-9 px-5 flex items-center gap-sm text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
                 >
                     {isExecuting ? (
                         <>

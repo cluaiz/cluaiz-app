@@ -692,7 +692,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                     <button
                                         ref={plusBtnRef}
                                         onClick={startSidebarChat}
-                                        className="w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors active:scale-95 cursor-pointer shrink-0"
+                                        className="w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
                                     >
                                         <LucidePlus className="w-4 h-4 text-[var(--text-primary)]" strokeWidth={2.2} />
                                     </button>

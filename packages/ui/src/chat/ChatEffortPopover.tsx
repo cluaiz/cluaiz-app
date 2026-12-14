@@ -176,7 +176,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                         ))}
 
                         <span
-                            className="absolute top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.8)] transition-all duration-fast pointer-events-none ring-2 ring-white/80 active:scale-95"
+                            className="absolute top-1/2 -translate-y-1/2 w-[22px] h-[22px] rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.5),0_0_12px_rgba(255,255,255,0.8)] transition-all duration-fast pointer-events-none ring-2 ring-white/80"
                             style={{ left: thumbLeft(sliderIdx, PROMPT_EFFORTS.length) }}
                         />
                     </div>

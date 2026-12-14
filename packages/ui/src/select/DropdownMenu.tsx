@@ -4,7 +4,10 @@ import { motion } from 'framer-motion';
 import { Icons as AnimatedIcons, useIconHover } from '../icon/animated';
 import { motionDuration, motionEase } from '../motion';
 import { placePanel, type DropdownAlign, type DropdownSide } from './dropdownPlace';
-const { Check, ChevronRight } = AnimatedIcons;
+// The check of a selected row is the static Lucide check: the animated one replayed every time the pointer
+// crossed the row (owner, 2026-12-14). A check marks a state; it is not an action.
+import { Check } from 'lucide-react';
+const { ChevronRight } = AnimatedIcons;
 
 /** An icon element (`<Star size={14} />`) or an icon component (`Star`), drawn at --icon-sm. */
 export type DropdownIcon = React.ReactNode | React.ComponentType<{ size?: number; className?: string }>;

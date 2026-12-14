@@ -52,7 +52,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ id, name, description,
                     type="button"
                     disabled={isOpening}
                     onClick={() => handleOpenWorkspace()}
-                    className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast, #ffffff)] text-sm font-semibold hover:opacity-90 transition-all shadow-[var(--shadow-sm)] active:scale-95 cursor-pointer disabled:opacity-disabled"
+                    className="inline-flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast, #ffffff)] text-sm font-semibold hover:opacity-90 transition-all shadow-[var(--shadow-sm)] cursor-pointer disabled:opacity-disabled"
                 >
                     {isOpening ? (
                         <>

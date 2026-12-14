@@ -145,7 +145,7 @@ const LottieInner: React.FC<{
     return (
         <div 
             style={{ ...style, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            className={`transition-transform duration-normal select-none ${playOnHover ? 'hover:scale-115 active:scale-95' : ''}`}
+            className={`transition-transform duration-normal select-none `}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >

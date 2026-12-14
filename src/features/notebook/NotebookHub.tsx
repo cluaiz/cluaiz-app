@@ -187,7 +187,7 @@ export const NotebookHub: React.FC = () => {
                             variant="ghost"
                             size="icon"
                             onClick={handleBack}
-                            className="h-8 w-8 rounded-[var(--radius-md)] transition-all active:scale-95 text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                            className="h-8 w-8 rounded-[var(--radius-md)] transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
                         >
                             <NotebookIcons.ArrowLeft />
                         </Button>

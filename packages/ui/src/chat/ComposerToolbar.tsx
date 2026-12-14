@@ -48,14 +48,14 @@ export function ComposerSendButton({ streaming = false, canSend = false, disable
         <div className="flex items-center justify-center flex-shrink-0">
             {streaming ? (
                 <Button variant="bare" type="button" onClick={onStop} title="Stop generating"
-                    className="ui-chat-icon flex-shrink-0 bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-transform active:scale-95 cursor-pointer"
+                    className="ui-chat-icon flex-shrink-0 bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 cursor-pointer"
                 >
                     <Square className="w-3 h-3 fill-current" />
                 </Button>
             ) : (
                 <Button variant="bare" type="button" onClick={onSend} disabled={!ready}
                     title={canSend ? 'Send message' : 'Type a message to send'}
-                    className={`ui-chat-icon flex-shrink-0 motion-safe:transition-transform motion-safe:duration-fast motion-safe:active:scale-95 bg-[var(--accent-color)] text-[var(--accent-contrast)] ${ready
+                    className={`ui-chat-icon flex-shrink-0 bg-[var(--accent-color)] text-[var(--accent-contrast)] ${ready
  ? 'cursor-pointer hover:opacity-90' : 'opacity-disabled cursor-not-allowed'}`}
                 >
                     <Send className="w-4 h-4 -ml-0.5" />

@@ -70,7 +70,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
         <div className="relative">
             <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] backdrop-blur-md transition-all duration-normal overflow-hidden">
                 <button type="button" onClick={() => (playing ? onPause() : onPlay())} title={playing ? 'Pause' : 'Play'}
-                    className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors active:scale-90 cursor-pointer flex-shrink-0 z-sticky p-xs">
+                    className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors cursor-pointer flex-shrink-0 z-sticky p-xs">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-color)]" />
                         : playing ? <PauseIcon size={18} isAnimated /> : <PlayIcon size={18} isAnimated className="ml-0.5" />}
                 </button>
@@ -102,7 +102,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
                         {live ? (loading ? 'Preparing…' : formatDeckTime(progress)) : `${formatDeckTime(progress)} / ${formatDeckTime(duration)}`}
                     </button>
                     {onSpeedChange && <button type="button" onClick={onSpeedChange} title="Click to cycle playback speed"
-                        className="px-1.5 py-0.5 text-px-10.5 font-mono font-semibold rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] active:scale-95 transition-all select-none cursor-pointer">
+                        className="px-1.5 py-0.5 text-px-10.5 font-mono font-semibold rounded-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-all select-none cursor-pointer">
                         {speed ?? 1}x
                     </button>}
                 </div>
@@ -110,7 +110,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
 
             {/* Close button centred on the bar's bottom border, shown on hover */}
             <button type="button" onClick={onClose} title="Close audio player"
-                className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:scale-110 active:scale-95 opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-fast cursor-pointer">
+                className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-fast cursor-pointer">
                 <X className="w-3 h-3" />
             </button>
         </div>

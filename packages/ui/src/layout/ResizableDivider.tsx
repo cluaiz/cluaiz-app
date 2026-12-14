@@ -52,7 +52,7 @@ export const ResizableDivider: React.FC<ResizableDividerProps> = ({
                                 e.stopPropagation();
                                 centerAction.onClick(e);
                             }}
-                            className="p-xs rounded-[var(--radius-full)] bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:border-[var(--accent-color)] shadow-[var(--shadow-md)] transition-all cursor-pointer flex items-center justify-center hover:scale-110 active:scale-95"
+                            className="p-xs rounded-[var(--radius-full)] bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--accent-color)] hover:border-[var(--accent-color)] shadow-[var(--shadow-md)] transition-all cursor-pointer flex items-center justify-center"
                         >
                             {centerAction.icon}
                         </button>

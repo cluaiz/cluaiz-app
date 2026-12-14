@@ -1761,7 +1761,8 @@ span.ui-tag-main { cursor: default; }
    release with --ease-spring over --motion-slow. It uses the scale property, not transform, so it adds to a
    Tailwind translate, a framer-motion transform or a drag offset instead of replacing them. will-change and
    backface-visibility keep the element on its own layer so text does not shimmer while it scales.
-   motion-press is the same press for an element the global rule does not reach (a plain div with no pointer). */
+   motion-press is the same press for an element the global rule does not reach (a plain div with no pointer).
+   Wide elements take the small press, --press-scale-sm (half): see the press rules at the end of this file. */
 .motion-press { transition: scale var(--motion-slow) var(--ease-spring); will-change: scale; backface-visibility: hidden; }
 .motion-press:not(:disabled, [aria-disabled='true']):active { scale: var(--press-scale); }
 
@@ -1877,7 +1878,7 @@ span.ui-tag-main { cursor: default; }
    Left out: rows inside a menu or list (role menu or listbox: a picked row closes the menu, it is not an action
    button), plain elements that only carry cursor-pointer (a waveform, a card, a message row), switches (ToggleSwitch has its own spring), sliders (the press would squash the bars while dragging), text fields, full-screen layers (fixed, inset-0) and
    anything marked data-no-press. Disabled things do not press. */
-:root, .cluaiz-showcase, [class*="theme-"] { --press-scale: 0.97 0.92; }
+:root, .cluaiz-showcase, [class*="theme-"] { --press-scale: 0.97 0.92; --press-scale-sm: 0.985 0.96; }
 @layer base {
   :where(button, [role='button'], [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href],
          label:has(> input[type='checkbox']), input[type='button'], input[type='submit'], input[type='reset']) {
@@ -1888,6 +1889,15 @@ span.ui-tag-main { cursor: default; }
          [aria-disabled='true'], [role='switch'], [role='slider'], [data-no-press], [role='menu'] *, [role='listbox'] *, [data-ui-menu] *, .ui-dd-panel *, .fixed, .inset-0, textarea, [contenteditable='true'],
          input:not([type='button'], [type='submit'], [type='reset'])):active) {
     scale: var(--press-scale);
+  }
+  /* Two press sizes, nothing else (owner, 2026-12-14). Default --press-scale is for small things: buttons, tabs,
+     icons. Wide things take --press-scale-sm, half of it: dropdown triggers, clickable cards, sidebar rows and
+     anything marked data-press="sm". On a 350px dropdown trigger the default squash moved the edges by 10px and
+     read as a zoom. data-press (any value) also gives the press to an element the rule above does not reach. */
+  :where([data-press]):where(:not(:disabled, [aria-disabled='true']):active) { scale: var(--press-scale); }
+  :where(.ui-dd-trigger, .ui-card[data-interactive], .ui-selcard, .ui-sidebar-row, [data-press='sm']):where(:not(:disabled,
+         [aria-disabled='true']):active) {
+    scale: var(--press-scale-sm);
   }
 }
 

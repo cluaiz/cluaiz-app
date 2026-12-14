@@ -149,7 +149,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                             <button
                                 key={code}
                                 onClick={() => handleSelect(getEmojiFromCodepoint(code), code)}
-                                className="aspect-square flex items-center justify-center hover:bg-[var(--state-hover)] rounded-lg transition-transform hover:scale-115 active:scale-95 cursor-pointer"
+                                className="aspect-square flex items-center justify-center hover:bg-[var(--state-hover)] rounded-lg cursor-pointer"
                                 title={data.name}
                             >
                                 <LottieEmoji

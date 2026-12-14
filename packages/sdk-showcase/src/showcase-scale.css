@@ -62,8 +62,9 @@
   background: var(--sc-tile); font-size: var(--text-base); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
 }
 .sc-root .sc-tile:hover { background: var(--sc-tile-hover); }
-/* The tile is a div with cursor: pointer from this file, so the global press rule (tokens.css) does not see it. */
-.sc-root .sc-tile:active { scale: var(--press-scale); }
+/* The tile is a div with cursor: pointer from this file, so the global press rule (tokens.css) does not see it.
+   A tile is wide, so it takes the small press. */
+.sc-root .sc-tile:active { scale: var(--press-scale-sm); }
 /* A tile with an open menu sits above the tiles after it, so the menu is never drawn under the next tile. */
 .sc-root .sc-tile:focus-within, .sc-root .sc-tile:has([aria-expanded='true']) { z-index: var(--z-dropdown); }
 .sc-root .sc-tile-label { position: relative; z-index: 1; font-weight: 500; color: var(--sc-text); white-space: nowrap; pointer-events: none; }

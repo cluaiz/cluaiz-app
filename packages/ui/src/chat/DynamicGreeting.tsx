@@ -187,7 +187,7 @@ const ControlledLottie: React.FC<{ path: string; alt: string }> = ({ path, alt }
     return (
         <div
             style={{ width: 40, height: 40, minWidth: 40, minHeight: 40 }}
-            className="flex items-center justify-center cursor-pointer transition-transform duration-normal hover:scale-110 active:scale-95 flex-shrink-0"
+            className="flex items-center justify-center cursor-pointer transition-transform flex-shrink-0" data-press=""
             onMouseEnter={handleMouseEnter}
             title={alt}
         >

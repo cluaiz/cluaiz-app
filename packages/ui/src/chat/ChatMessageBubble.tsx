@@ -74,7 +74,7 @@ export function ChatReactions({ reactions }: { reactions?: string[] }) {
     if (!reactions?.length) return null;
     return <>{reactions.map((r, ri) => {
         const meta = EmojiMeta[getEmojiCodepoint(r)];
-        return <span key={ri} className="flex items-center justify-center w-4.5 h-4.5 cursor-pointer transition-transform hover:scale-125 active:scale-95" title={r}>
+        return <span key={ri} className="flex items-center justify-center w-4.5 h-4.5 cursor-pointer transition-transform" data-press="" title={r}>
             {meta?.path
                 ? <LottieEmoji path={meta.path} loop={false} autoplay={true} playOnHover={true} shouldPreload={true} alt={r} style={{ width: 16, height: 16 }} />
                 : <span className="text-sm leading-none">{r}</span>}

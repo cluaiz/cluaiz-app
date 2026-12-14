@@ -281,7 +281,7 @@ export function SecuritySettings() {
                                 <Button variant="bare"
                                     onClick={handleGenerateKey}
                                     disabled={isMaxKeysReached || Boolean(pendingKeys['generate_token']) || !isEngineOnline}
-                                    className="px-md py-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-sm font-semibold text-[var(--text-primary)] flex items-center gap-sm transition-all cursor-pointer shadow-[var(--shadow-sm)] active:scale-95 disabled:opacity-disabled disabled:cursor-not-allowed"
+                                    className="px-md py-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--text-primary)]/10 text-sm font-semibold text-[var(--text-primary)] flex items-center gap-sm transition-all cursor-pointer shadow-[var(--shadow-sm)] disabled:opacity-disabled disabled:cursor-not-allowed"
                                     title={isMaxKeysReached ? `Maximum limit of ${MAX_API_KEYS} keys reached` : undefined}
                                 >
                                     {Boolean(pendingKeys['generate_token']) ? (

@@ -167,7 +167,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         onTogglePin(chat.id);
                         snapTo(0);
                     }}
-                    className="h-full w-[42px] flex items-center justify-center bg-[color-mix(in_srgb,var(--accent-color)_20%,var(--bg-tertiary))] hover:bg-[color-mix(in_srgb,var(--accent-color)_30%,var(--bg-tertiary))] text-[var(--accent-color)] cursor-pointer transition-colors active:scale-95 border-0 rounded-none"
+                    className="h-full w-[42px] flex items-center justify-center bg-[color-mix(in_srgb,var(--accent-color)_20%,var(--bg-tertiary))] hover:bg-[color-mix(in_srgb,var(--accent-color)_30%,var(--bg-tertiary))] text-[var(--accent-color)] cursor-pointer transition-colors border-0 rounded-none"
                     title={chat.pinned ? 'Unpin chat' : 'Pin chat'}
                     aria-label={chat.pinned ? 'Unpin chat' : 'Pin chat'}
                 >
@@ -189,7 +189,7 @@ export const SwipeableChatCard: React.FC<SwipeableChatCardProps> = ({
                         onToggleArchive(chat.id);
                         snapTo(0);
                     }}
-                    className="h-full w-10 flex items-center justify-center bg-[var(--bg-tertiary)] hover:bg-[color-mix(in_srgb,var(--text-muted)_20%,var(--bg-tertiary))] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-0 cursor-pointer transition-colors active:scale-95 rounded-none"
+                    className="h-full w-10 flex items-center justify-center bg-[var(--bg-tertiary)] hover:bg-[color-mix(in_srgb,var(--text-muted)_20%,var(--bg-tertiary))] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-0 cursor-pointer transition-colors rounded-none"
                     title={chat.archived ? 'Restore chat' : 'Archive chat'}
                     aria-label={chat.archived ? 'Restore chat' : 'Archive chat'}
                 >

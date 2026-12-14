@@ -338,7 +338,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onExpandPastedText();
                     }}
-                    className="absolute bottom-2 right-2 z-20 w-6 h-6 rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:opacity-90 hover:scale-110 active:scale-95 cursor-pointer"
+                    className="absolute bottom-2 right-2 z-20 w-6 h-6 rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:opacity-90 cursor-pointer"
                     title="Unpack into prompt input"
                 >
                     <CornerDownRight className="w-3.5 h-3.5" />
@@ -353,7 +353,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onRemove();
                     }}
-                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] hover:scale-110 active:scale-95 transition-all cursor-pointer "
+                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] transition-all cursor-pointer "
                     title="Remove file"
                 >
                     <X className="w-3.5 h-3.5" />
