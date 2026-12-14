@@ -3,6 +3,7 @@ import { MessageContextMenu } from './MessageContextMenu';
 import { GlobalChatContextMenu } from './GlobalChatContextMenu';
 import { ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionTools';
 import type { ChatWindowMessage } from './ChatWindowMessages';
+import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 
 /** Right-click menu rows of a message: edit, reply, copy, pin, star, select, delete. */
 export type ChatMessageAction = 'edit' | 'reply' | 'copy' | 'pin' | 'star' | 'select' | 'delete';
@@ -35,7 +36,18 @@ export interface ChatWindowMenuProps {
     onSelectedIndicesChange?(indices: number[]): void;
     /** Delete in the selection bar, highest index first. */
     onDeleteMessages?(indices: number[]): void;
+    /** Rows of the message menu: a list, or a function of the built-in rows, the message and its index (hide, reorder, add). */
+    messageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
+    /** The reactions row of the message menu; shown only with onMessageReact. Default true. */
+    showMessageMenuReactions?: boolean;
+    /** Rows of the chat menu (right-click outside a message). */
+    chatMenuItems?: ChatMenuItems;
+    /** Buttons of the selection popover (Copy, Reply), with the selected text and its message index. */
+    selectionMenuItems?: ChatMenuItems<[string, number]>;
 }
+
+/** Message menu rows that only call onMessageAction; without it they are hidden (Copy and Select work on their own). */
+const HOST_ACTIONS = new Set(['edit', 'reply', 'pin', 'star', 'delete']);
 
 /** What a row needs to open the menus; renderMessage gets it as its third argument. */
 export interface ChatWindowRowHandlers {
@@ -88,7 +100,7 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
         },
     });
     const onListContextMenu = (e: React.MouseEvent) => {
-        if (!showChatMenu || !p.onChatAction || messages.length === 0) return;
+        if (!chatPart(showChatMenu, p.onChatAction ?? p.chatMenuItems) || messages.length === 0) return;
         if (e.target instanceof Element && e.target.closest('[data-message-index]')) return;
         e.preventDefault();
         setChatMenu({ x: e.clientX, y: e.clientY });
@@ -108,11 +120,15 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
     const menus = <>
         {msgMenu && target && <MessageContextMenu x={msgMenu.x} y={msgMenu.y} isOpen isPinned={Boolean(target.pinned)} isStarred={Boolean(target.starred)}
             readOnly={readOnly} canEdit={!readOnly && Boolean(p.canEditMessage?.(target, msgMenu.index))} onClose={() => setMsgMenu(null)}
-            onAction={runAction} onReact={emoji => { if (!readOnly) p.onMessageReact?.(emoji, target, msgMenu.index); }} />}
+            onAction={runAction} onReact={emoji => { if (!readOnly) p.onMessageReact?.(emoji, target, msgMenu.index); }}
+            showReactions={chatPart(p.showMessageMenuReactions, p.onMessageReact)}
+            customizeActions={d => resolveChatMenuItems(p.onMessageAction ? d : d.filter(r => !HOST_ACTIONS.has(r.id)), p.messageMenuItems, target, msgMenu.index)} />}
         {chatMenu && <GlobalChatContextMenu x={chatMenu.x} y={chatMenu.y} isOpen onClose={() => setChatMenu(null)}
-            onAction={a => p.onChatAction?.(a)} isArchived={p.chatMenu?.isArchived} isPrivateChat={p.chatMenu?.isPrivateChat} allowArchive={p.chatMenu?.allowArchive} />}
+            onAction={a => p.onChatAction?.(a)} isArchived={p.chatMenu?.isArchived} isPrivateChat={p.chatMenu?.isPrivateChat} allowArchive={p.chatMenu?.allowArchive}
+            customizeActions={p.chatMenuItems && (d => resolveChatMenuItems(d, p.chatMenuItems))} />}
         {textMenu && <TextSelectionPopover selectionMenu={textMenu} readOnly={readOnly || !p.onReplySelection}
-            onReply={r => p.onReplySelection?.(r)} onClose={() => setTextMenu(null)} />}
+            onReply={r => p.onReplySelection?.(r)} onClose={() => setTextMenu(null)}
+            customizeActions={p.selectionMenuItems && (d => resolveChatMenuItems(d, p.selectionMenuItems, textMenu.text, textMenu.messageIndex))} />}
     </>;
     const selectionBar = showSelectionBar && selecting ? <ChatMessageSelectionBar selectedIndices={selected} messages={messages}
         readOnly={readOnly || !p.onDeleteMessages} onClear={() => { setSelecting(false); setSelected([]); }}

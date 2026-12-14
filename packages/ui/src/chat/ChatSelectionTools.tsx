@@ -1,6 +1,7 @@
 import React from 'react';
 import { Copy, Trash2, X, Reply } from '../icon';
 import { Button } from '../button';
+import type { ChatMenuItem } from './chatItems';
 
 export interface ChatMessageSelectionBarProps {
     selectedIndices: number[];
@@ -19,7 +20,7 @@ export const ChatMessageSelectionBar: React.FC<ChatMessageSelectionBarProps> = (
     onClear,
     onDeleteIndices,
 }) => (
-    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-md mx-sm mb-sm rounded-[var(--radius-lg)] flex items-center justify-between shadow-[var(--shadow-lg)]">
+    <div className="flex-shrink-0 bg-[var(--bg-primary)] border border-[var(--border-color)] p-md mx-sm mb-sm rounded-[var(--radius-lg)] flex items-center justify-between">
         <div className="flex items-center gap-md">
             <Button variant="bare"
                 onClick={onClear}
@@ -64,6 +65,8 @@ export interface TextSelectionPopoverProps {
     readOnly: boolean;
     onReply: (reply: { text: string; messageIndex: number; type: 'selection' }) => void;
     onClose: () => void;
+    /** Changes the buttons: gets the built-in Copy and Reply and returns the buttons to draw. */
+    customizeActions?: (defaults: ChatMenuItem[]) => ChatMenuItem[];
 }
 
 /** Floating Copy/Reply popover shown above highlighted message text. */
@@ -72,30 +75,34 @@ export const TextSelectionPopover: React.FC<TextSelectionPopoverProps> = ({
     readOnly,
     onReply,
     onClose,
-}) => (
-    <div
-        className="fixed z-overlay flex items-center gap-0.5 p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] -translate-x-1/2 -translate-y-full select-none"
+    customizeActions,
+}) => {
+    const builtIn: ChatMenuItem[] = [
+        { id: 'copy', label: 'Copy', icon: Copy, onSelect: () => void navigator.clipboard.writeText(selectionMenu.text) },
+        ...(!readOnly ? [{ id: 'reply', label: 'Reply', icon: Reply, onSelect: () => onReply({ text: selectionMenu.text, messageIndex: selectionMenu.messageIndex, type: 'selection' }) }] : []),
+    ];
+    const items = customizeActions ? customizeActions(builtIn) : builtIn;
+    return <div
+        className="fixed z-overlay flex items-center gap-0.5 p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl shadow-[var(--shadow-overlay)] -translate-x-1/2 -translate-y-full select-none"
         style={{ left: selectionMenu.x, top: selectionMenu.y - 10, borderStyle: 'var(--border-style)' }}
         onMouseDown={(e) => e.stopPropagation()}
     >
-        {[
-            { label: 'Copy', icon: Copy, run: () => navigator.clipboard.writeText(selectionMenu.text) },
-            ...(!readOnly ? [{ label: 'Reply', icon: Reply, run: () => onReply({ text: selectionMenu.text, messageIndex: selectionMenu.messageIndex, type: 'selection' }) }] : []),
-        ].map(({ label, icon: Icon, run }) => (
+        {items.map(({ id, label, icon: Icon, onSelect, disabled }) => (
             <Button variant="bare"
-                key={label}
+                key={id}
+                disabled={disabled}
                 type="button"
-                className="group flex items-center gap-1.5 h-8 px-2.5 rounded-[var(--radius-md)] text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                className="group flex items-center gap-1.5 h-[var(--control-h-sm)] px-2.5 rounded-[var(--radius-md)] text-px-13 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                 onMouseDown={(e) => {
                     e.preventDefault();
-                    run();
+                    onSelect?.();
                     onClose();
                     window.getSelection()?.removeAllRanges();
                 }}
             >
-                <Icon size={15} className="opacity-70 group-hover:opacity-100 transition-opacity" />
+                {Icon && <Icon size={15} className="opacity-70 group-hover:opacity-100 transition-opacity" />}
                 {label}
             </Button>
         ))}
-    </div>
-);
+    </div>;
+};

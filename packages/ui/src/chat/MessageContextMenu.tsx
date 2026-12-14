@@ -7,6 +7,7 @@ import { LottieEmoji } from '../emoji';
 import { EmojiPicker } from '../emoji';
 import { Plus } from '../icon/animated/plus';
 import { AnimateIcon } from '../icon/animated/icon';
+import type { ChatMenuItem } from './chatItems';
 
 export interface MessageContextMenuProps {
     x: number;
@@ -22,6 +23,10 @@ export interface MessageContextMenuProps {
     onAction: (action: string) => void;
     onReact: (emoji: string) => void;
     viewMode?: 'widget' | 'dashboard';
+    /** The reactions row on top (six emoji and + for the picker). Default true. */
+    showReactions?: boolean;
+    /** Changes the action rows: gets the built-in rows (each runs onAction with its id) and returns the rows to draw. */
+    customizeActions?: (defaults: ChatMenuItem[]) => ChatMenuItem[];
 }
 
 function cn(...classes: (string | boolean | undefined | null)[]) {
@@ -39,7 +44,9 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
     readOnly = false,
     onClose,
     onAction,
-    onReact
+    onReact,
+    showReactions = true,
+    customizeActions,
 }) => {
     const menuRef = useRef<HTMLDivElement>(null);
     const [showPicker, setShowPicker] = useState(false);
@@ -67,15 +74,18 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
         { emoji: '🙏', label: 'Pray' },
     ];
 
-    const actions = [
+    const builtIn: ChatMenuItem[] = [
         ...(canEdit ? [{ id: 'edit', label: 'Edit', icon: Pencil }] : []),
         { id: 'reply', label: 'Reply', icon: Reply },
         { id: 'copy', label: 'Copy', icon: Copy },
         { id: 'pin', label: isPinned ? 'Unpin Message' : 'Pin Message', icon: isPinned ? PinOff : Pin },
         { id: 'star', label: isStarred ? 'Unstar' : 'Star', icon: isStarred ? StarOff : Star },
         { id: 'select', label: 'Select', icon: CheckSquare },
-        { id: 'delete', label: 'Delete', icon: Trash2, color: 'text-[var(--status-error)]' },
-    ].filter(action => !readOnly || action.id === 'copy' || action.id === 'select');
+        { id: 'delete', label: 'Delete', icon: Trash2, danger: true },
+    ].filter(action => !readOnly || action.id === 'copy' || action.id === 'select')
+        .filter(act => !isDeleted || ['delete', 'select'].includes(act.id))
+        .map((act, index) => ({ ...act, divider: index > 0 && (act.id === 'pin' || act.id === 'delete') && !isDeleted, onSelect: () => onAction(act.id) }));
+    const actions = customizeActions ? customizeActions(builtIn) : builtIn;
 
     // Adjust coordinates to fit view
     const menuWidth = 230;
@@ -109,7 +119,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                 {!showPicker ? (
                     <>
                         {/* reactions row */}
-                        {!readOnly && !isDeleted && (
+                        {showReactions && !readOnly && !isDeleted && (
                             <div className="flex items-center gap-sm px-2.5 py-sm bg-transparent rounded-t-xl">
                                 <div className="flex items-center gap-0.5">
                                     {reactions.map((r) => {
@@ -162,25 +172,24 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
 
                         {/* actions list */}
                         <div className="flex flex-col py-xs">
-                            {actions
-                                .filter(act => !isDeleted || ['delete', 'select'].includes(act.id))
-                                .map((act, index) => (
+                            {actions.map(act => (
                                     <React.Fragment key={act.id}>
-                                        {index > 0 && (act.id === 'pin' || act.id === 'delete') && !isDeleted && <div className="h-[1px] bg-[var(--border-color)] mx-sm my-xs" />}
+                                        {act.divider && <div className="h-[1px] bg-[var(--border-color)] mx-sm my-xs" />}
                                         <button
+                                            disabled={act.disabled}
                                             onClick={() => {
-                                                onAction(act.id);
+                                                act.onSelect?.();
                                                 onClose();
                                             }}
                                             className={cn(
-                                                "w-full flex items-center gap-md px-md py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:rounded-[var(--radius-md)] hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer",
-                                                act.color
+                                                "w-full flex items-center gap-md px-md py-2.5 transition-all text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:rounded-[var(--radius-md)] hover:text-[var(--text-primary)] group text-left text-px-13 font-medium cursor-pointer disabled:opacity-disabled disabled:cursor-not-allowed disabled:hover:bg-transparent",
+                                                act.danger && 'text-[var(--status-error)]'
                                             )}
                                         >
-                                            <act.icon
+                                            {act.icon && <act.icon
                                                 size={16}
-                                                className={cn("opacity-70 group-hover:opacity-100 transition-opacity", act.color)}
-                                            />
+                                                className={cn("opacity-70 group-hover:opacity-100 transition-opacity", act.danger && 'text-[var(--status-error)]')}
+                                            />}
                                             {act.label}
                                         </button>
                                     </React.Fragment>

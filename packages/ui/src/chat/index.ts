@@ -8,6 +8,7 @@ export * from './ComposerToolbar';
 export * from './InlinePromptInput';
 export * from './effort';
 export * from './chatMenuIcons';
+export * from './chatItems';
 export * from './ChatAttachMenu';
 export * from './ChatEffortPopover';
 export * from './ModelPickerList';
