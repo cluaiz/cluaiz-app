@@ -4,12 +4,12 @@ import { persist } from 'zustand/middleware';
 export type PanelStyle = 'flat' | 'floating' | 'islands' | 'bordered';
 export type PanelShadow = 'none' | 'outside' | 'inside';
 
-import type { AppTheme } from '@cluaiz/ui/theme';
+import { LIGHT_THEMES, RENAMED_THEMES, THEME_ACCENTS, type AppTheme } from '@cluaiz/ui/theme';
 export type { AppTheme };
 export type FontFamily = string;
 
-/** Themes with a light background; every other theme is dark */
-export const LIGHT_THEMES: readonly AppTheme[] = ['light', 'classic', 'mint', 'rose'];
+/** Themes with a light background; every other theme is dark (the list lives in the SDK) */
+export { LIGHT_THEMES };
 export const isThemeDark = (theme: AppTheme): boolean => !LIGHT_THEMES.includes(theme);
 
 interface ThemeState {
@@ -82,11 +82,11 @@ export const applyRadiusToDom = (_radius: number) => {
 export const useThemeStore = create<ThemeState>()(
     persist(
         (set) => ({
-            theme: 'dark', // Clean balanced Dark Modern default
+            theme: 'dark', // Black, OLED variant
             textScale: 1.0,
             fontFamily: 'system', // the operating system's own interface font
-            darkAccent: '#4f46e5', // Balanced Royal Indigo (high contrast, non-chamkila)
-            lightAccent: '#2563eb', // Balanced Cobalt Blue
+            darkAccent: THEME_ACCENTS.dark[0], // the first dot of Black: OLED black with white
+            lightAccent: THEME_ACCENTS.light[0], // the first dot of White
             themeAccents: {},
             localFontSize: 14,
             compactMode: false,
@@ -107,7 +107,8 @@ export const useThemeStore = create<ThemeState>()(
             borderRadius: 12,
 
             setTheme: (theme) => set(state => {
-                const accent = state.themeAccents[theme];
+                // A theme never borrows another family's accent: without a saved dot it starts on its first dot
+                const accent = state.themeAccents[theme] ?? THEME_ACCENTS[theme]?.[0];
                 const remembered = isThemeDark(theme) ? { preferredDark: theme } : { preferredLight: theme };
                 if (!accent) return { theme, ...remembered };
                 return isThemeDark(theme) ? { theme, darkAccent: accent, ...remembered } : { theme, lightAccent: accent, ...remembered };
@@ -149,7 +150,9 @@ export const useThemeStore = create<ThemeState>()(
             // Version 2: the High contrast switch became the Borders slider (on = 100, off = 50).
             // Version 3: the chat-only text size (default 14.5) became the App text size, 11 to 18 (default 14).
             // Version 4: Body / Sidebar shade range cut from -100..100 to -30..30 (owner, 2026-11-29).
-            version: 4,
+            // Version 5 (2026-12-14): eight themes became four dark and four light colour families; an old theme
+            // moves to the family that replaced it, on that family's first dot.
+            version: 5,
             migrate: (persisted, version) => {
                 const state = (persisted ?? {}) as Partial<ThemeState> & { highContrast?: boolean };
                 if (version < 1) state.panelStyle = 'floating';
@@ -164,6 +167,15 @@ export const useThemeStore = create<ThemeState>()(
                 if (version < 3) {
                     const old = state.localFontSize ?? 14;
                     state.localFontSize = old === 14.5 ? 14 : Math.max(11, Math.min(18, Math.round(old)));
+                }
+                if (version < 5) {
+                    const move = (id: AppTheme | undefined): AppTheme | undefined => id && (RENAMED_THEMES[id] ?? id);
+                    state.theme = move(state.theme) ?? 'dark';
+                    state.preferredDark = move(state.preferredDark) ?? 'dark';
+                    state.preferredLight = move(state.preferredLight) ?? 'light';
+                    state.themeAccents = {};
+                    state.darkAccent = THEME_ACCENTS[state.preferredDark]?.[0] ?? THEME_ACCENTS.dark[0];
+                    state.lightAccent = THEME_ACCENTS[state.preferredLight]?.[0] ?? THEME_ACCENTS.light[0];
                 }
                 return state as ThemeState;
             },

@@ -2,7 +2,14 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {load}=require('./cepHarness.cjs');
 
-const {THEMES}=load('packages/ui/src/theme/themes.ts',{});
+const {THEMES,THEME_CHOICES,THEME_VARIANTS,LIGHT_THEMES,RENAMED_THEMES,themePalette}=load('packages/ui/src/theme/themes.ts',{});
+// The derivation rules are checked on a fixed theme (the Dark Modern values of 2026-11), so a change of the
+// Settings palettes does not change what these tests pin.
+const DARK_MODERN={name:'Dark Modern',class:'theme-dark',properties:{
+    '--bg-primary':'#09090b','--bg-secondary':'#121214','--bg-tertiary':'#18181b','--border-color':'#27272a',
+    '--accent-color':'#4f46e5','--accent-glow':'rgba(79, 70, 229, 0.25)','--text-primary':'#f4f4f5',
+    '--text-secondary':'#d4d4d8','--text-muted':'#9ca3af','--radius-base':'8px',
+    '--font-family':'system-ui, -apple-system, sans-serif','--border-style':'solid','--glow-effect':'0 0 10px rgba(79, 70, 229, 0.15)'}};
 const shadows=load('packages/ui/src/theme/shadows.ts',{});
 const {deriveThemeVars,deriveRadii}=load('packages/ui/src/theme/deriveThemeVars.ts',{'./shadows':shadows});
 const SYSTEM_STACK='system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -10,7 +17,7 @@ const SYSTEM_STACK='system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neu
 const DEFAULTS={dark:true,accent:'#4f46e5',bgGlowOpacity:15,borderStrength:50,fontSize:14,textScale:1,fontFamily:SYSTEM_STACK,compactMode:false};
 
 test('dark theme with default knobs gives the values ThemeProvider set before the move',()=>{
-    const {vars,rootFontSize}=deriveThemeVars(THEMES.dark,DEFAULTS);
+    const {vars,rootFontSize}=deriveThemeVars(DARK_MODERN,DEFAULTS);
     assert.equal(rootFontSize,'100%');
     assert.deepEqual({...vars},{
         '--accent-color-rgb':'79, 70, 229',
@@ -48,9 +55,9 @@ test('dark theme with default knobs gives the values ThemeProvider set before th
 });
 
 test('border strength, compact mode and a sharp theme follow the ThemeProvider rules',()=>{
-    const low=deriveThemeVars(THEMES.dark,{...DEFAULTS,borderStrength:20}).vars;
+    const low=deriveThemeVars(DARK_MODERN,{...DEFAULTS,borderStrength:20}).vars;
     assert.equal(low['--border-color'],'color-mix(in srgb, color-mix(in srgb, #4f46e5 calc(var(--bg-glow-opacity) * 15%), #27272a) 40%, transparent)');
-    const high=deriveThemeVars(THEMES.dark,{...DEFAULTS,borderStrength:100,compactMode:true});
+    const high=deriveThemeVars(DARK_MODERN,{...DEFAULTS,borderStrength:100,compactMode:true});
     assert.equal(high.vars['--text-secondary'],'color-mix(in srgb, #f4f4f5 100%, #d4d4d8)');
     assert.equal(high.rootFontSize,'93.75%');
     assert.deepEqual({...deriveRadii('0px')},{'--radius-none':'0px','--radius-md':'0px','--radius-sm':'0px','--radius-lg':'0px','--radius-xl':'0px','--radius-full':'0px'});
@@ -59,4 +66,30 @@ test('border strength, compact mode and a sharp theme follow the ThemeProvider r
 test('radius scale follows the theme radius base',()=>{
     assert.deepEqual({...deriveRadii('4px')},{'--radius-none':'0px','--radius-sm':'2px','--radius-md':'4px','--radius-lg':'4px','--radius-xl':'8px','--radius-full':'9999px'});
     assert.deepEqual({...deriveRadii('12px')},{'--radius-none':'0px','--radius-sm':'6px','--radius-md':'12px','--radius-lg':'12px','--radius-xl':'24px','--radius-full':'9999px'});
+});
+
+test('each Settings theme is a family of six variants; a dot sets background and accent together',()=>{
+    assert.equal(THEME_CHOICES.length,8);
+    assert.equal(THEME_CHOICES.filter(id=>LIGHT_THEMES.includes(id)).length,4);
+    for(const id of THEME_CHOICES){
+        const variants=THEME_VARIANTS[id];
+        assert.equal(variants.length,6,id);
+        assert.equal(new Set(variants.map(v=>v.accent)).size,6,`${id} accents are unique`);
+        for(const {bg,accent} of variants){
+            const p=themePalette(id,accent).properties;
+            assert.equal(p['--bg-primary'],bg);
+            assert.equal(p['--accent-color'],accent);
+        }
+        assert.equal(THEMES[id].properties['--bg-primary'],variants[0].bg,`${id} default is its first dot`);
+    }
+    assert.equal(THEMES.dark.properties['--bg-primary'],'#000000');
+});
+
+test('a colour from the picker tints the background too, and old theme names move to a family',()=>{
+    const dark=themePalette('dark','#ff0000').properties;
+    assert.notEqual(dark['--bg-primary'],'#000000');
+    assert.equal(dark['--accent-color'],'#ff0000');
+    const light=themePalette('light','#0000ff').properties;
+    assert.notEqual(light['--bg-primary'],'#ffffff');
+    for(const target of Object.values(RENAMED_THEMES)) assert.ok(THEME_CHOICES.includes(target),target);
 });

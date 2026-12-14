@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { useThemeStore, applyRadiusToDom, isThemeDark } from '../store/ui/useThemeStore';
-import { THEMES } from '@cluaiz/ui/theme';
+import { THEMES, THEME_CHOICES, themePalette } from '@cluaiz/ui/theme';
 import { fontStack, loadFonts } from '../config/fonts';
 import { resolveCodeTheme } from '../config/codeThemes';
 import { deriveThemeVars } from '@cluaiz/ui/theme';
@@ -70,7 +70,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
     useEffect(() => {
         const root = document.documentElement;
-        const activeTheme = THEMES[theme] || THEMES.dark;
+        // A Settings theme is its family's variant for the chosen accent (background, accent and text together)
+        const accent = isThemeDark(theme) ? darkAccent : lightAccent;
+        const activeTheme = THEME_CHOICES.includes(theme) ? themePalette(theme, accent) : (THEMES[theme] || THEMES.dark);
 
         // Remove previous theme classes
         Object.values(THEMES).forEach((t) => {

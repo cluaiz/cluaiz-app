@@ -63,10 +63,10 @@ const accentOptions = [
         { label: 'Pure White', dark: '#f8fafc', light: '#0f172a' }
     ];
 const themeModes: { id: AppTheme; label: string; icon: React.ReactNode; desc: string }[] = [
-        { id: 'dark', label: 'Dark Modern', icon: <Moon className="w-4 h-4 text-violet-400" />, desc: 'Deep zinc surfaces with balanced shadows' },
-        { id: 'oled', label: 'OLED Black', icon: <Contrast className="w-4 h-4 text-gray-300" />, desc: 'Pitch #000000 for pure battery & contrast' },
-        { id: 'light', label: 'Light Modern', icon: <Sun className="w-4 h-4 text-[var(--status-warning)]" />, desc: 'Clean white surfaces with high daytime readability' },
-        { id: 'classic', label: 'Light Classic', icon: <Contrast className="w-4 h-4 text-sky-400" />, desc: 'Warm paper tones, softer than pure white' },
+        { id: 'dark', label: 'Black', icon: <Moon className="w-4 h-4 text-violet-400" />, desc: 'Pure black to soft greys; the dot picks the shade' },
+        { id: 'jade', label: 'Jade', icon: <Contrast className="w-4 h-4 text-gray-300" />, desc: 'Deep greens, one colour family' },
+        { id: 'light', label: 'White', icon: <Sun className="w-4 h-4 text-[var(--status-warning)]" />, desc: 'Clean white surfaces with high daytime readability' },
+        { id: 'ocean-light', label: 'Ocean Light', icon: <Contrast className="w-4 h-4 text-sky-400" />, desc: 'Pale sea blues, one colour family' },
     ];
 return { theme, setTheme, darkAccent, setDarkAccent, lightAccent, setLightAccent, fontFamily, setFontFamily, borderRadius, setBorderRadius, selectedId, setSelectedId, searchQuery, setSearchQuery, inputVal, setInputVal, inputError, setInputError, toggle1, setToggle1, toggle2, setToggle2, sliderVal, setSliderVal, dropdownVal, setDropdownVal, selectedFilter, setSelectedFilter, demoDateRange, setDemoDateRange, isConfirmOpen, setIsConfirmOpen, isPortModalOpen, setIsPortModalOpen, isLabelModalOpen, setIsLabelModalOpen, isEmojiPickerOpen, setIsEmojiPickerOpen, selectedEmoji, setSelectedEmoji, copiedText, setCopiedText, copyError, emojiTriggerRef, copyToClipboard, filteredGroups, activeItem, accentOptions, themeModes };
 }

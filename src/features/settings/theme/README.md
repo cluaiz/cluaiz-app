@@ -8,7 +8,7 @@ reduce motion, and borders and contrast.
 | File | What it holds |
 |---|---|
 | `ThemeSettings.tsx` | The page. It only reads and writes the theme store; it applies nothing itself. |
-| `ThemePreviewCard` (`@cluaiz/ui/theme`, `packages/ui/src/theme/ThemePreviewCard.tsx`) | One theme card: a small App window drawn in that theme's colours, with its accent dots and a last dot that opens the SDK colour picker (`ColorField`) for any accent colour. It lives in the UI package so the showcase Colors page shows the same card. |
+| `ThemePreviewCard` (`@cluaiz/ui/theme`, `packages/ui/src/theme/ThemePreviewCard.tsx`) | One theme card: a small App window drawn in that theme's colours, with six variant dots (each sets the background and the accent together) and a last dot that opens the SDK colour picker (`ColorField`) for any accent colour. It lives in the UI package so the showcase Colors page shows the same card. |
 | `themeControls.tsx` | The page's building blocks: `ThemeRow`, `Switch`, `Segmented`, `OptionTile`, `ValueBadge` and others. Settings > Notifications uses them too. |
 
 ## Where each setting takes effect

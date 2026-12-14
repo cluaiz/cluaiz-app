@@ -1,5 +1,5 @@
 // Monaco setup: CEL Tokenizer & Dynamic Cluaiz Custom Themes
-// Synchronized 1:1 with app themes (dark, light, oled, cyberpunk, matrix, pixel)
+// Synchronized 1:1 with app themes (THEMES in theme/themes.ts)
 
 import { THEMES } from '../theme';
 
@@ -86,8 +86,8 @@ export const defineCluaizThemes = (monaco: any, accentColor?: string, lightTheme
         let bg = props['--bg-primary'] || '#000000';
         if (isLightTheme) {
             bg = props['--bg-primary'] || '#fafafa';
-        } else if (key === 'oled') {
-            bg = '#000000'; // Pure blackout for OLED
+        } else if (key === 'dark') {
+            bg = '#000000'; // Black theme: pure black (OLED)
         } else if (key === 'pixel') {
             bg = props['--bg-primary'] || '#1c120c';
         } else if (key === 'matrix') {

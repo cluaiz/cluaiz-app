@@ -1,5 +1,5 @@
 /** Every theme name the App knows (cyberpunk, matrix and pixel stay in the code but are not offered in Settings) */
-export type AppTheme = 'dark' | 'oled' | 'midnight' | 'graphite' | 'light' | 'classic' | 'mint' | 'rose' | 'cyberpunk' | 'matrix' | 'pixel';
+export type AppTheme = 'dark' | 'jade' | 'ocean' | 'aubergine' | 'light' | 'jade-light' | 'ocean-light' | 'aubergine-light' | 'cyberpunk' | 'matrix' | 'pixel';
 
 export interface ThemeVariables {
     name: string;
@@ -21,161 +21,114 @@ export interface ThemeVariables {
     };
 }
 
+/**
+ * Settings themes (owner, 2026-12-14): four dark and four light families. Each family is one colour (black, jade,
+ * ocean, aubergine), and each of its six dots is a full variant: the dot sets the background, the accent and the
+ * text together, all shades of that colour. Only the background and the accent are written here; every other
+ * surface and text colour is mixed from them (themePalette), so a variant never has a stray colour.
+ */
+export const THEME_CHOICES: AppTheme[] = ['dark', 'jade', 'ocean', 'aubergine', 'light', 'jade-light', 'ocean-light', 'aubergine-light'];
+
+/** Themes with a light background; every other theme is dark. */
+export const LIGHT_THEMES: readonly AppTheme[] = ['light', 'jade-light', 'ocean-light', 'aubergine-light'];
+
+/** Themes saved by an older App and the theme that replaced each (2026-12-14). */
+export const RENAMED_THEMES: Record<string, AppTheme> = {
+    oled: 'dark', graphite: 'dark', midnight: 'ocean', classic: 'light', mint: 'jade-light', rose: 'aubergine-light',
+};
+
+/** One dot of a theme card: the background and the accent of that variant. */
+export interface ThemeVariant { bg: string; accent: string }
+
+const FAMILY_NAMES: Record<string, string> = {
+    dark: 'Black', jade: 'Jade', ocean: 'Ocean', aubergine: 'Aubergine',
+    light: 'White', 'jade-light': 'Jade Light', 'ocean-light': 'Ocean Light', 'aubergine-light': 'Aubergine Light',
+};
+
+/** The six variants of each family, first = the default. Black: OLED black, then deeper to lighter greys. */
+export const THEME_VARIANTS: Record<string, ThemeVariant[]> = {
+    dark: [
+        { bg: '#000000', accent: '#fafafa' }, { bg: '#0c0c0d', accent: '#e4e4e7' }, { bg: '#141416', accent: '#d4d4d8' },
+        { bg: '#1b1b1e', accent: '#a1a1aa' }, { bg: '#222226', accent: '#f4f4f5' }, { bg: '#0b0d11', accent: '#cbd5e1' },
+    ],
+    jade: [
+        { bg: '#021411', accent: '#3fc0a6' }, { bg: '#04201a', accent: '#8cdcc9' }, { bg: '#051f20', accent: '#8eb69b' },
+        { bg: '#08261e', accent: '#5fd3b9' }, { bg: '#0b2b26', accent: '#daf1de' }, { bg: '#062a23', accent: '#12987f' },
+    ],
+    ocean: [
+        { bg: '#01131a', accent: '#65a7c2' }, { bg: '#021d24', accent: '#93c4d8' }, { bg: '#042933', accent: '#c7e5f2' },
+        { bg: '#0a1a24', accent: '#7fb8d0' }, { bg: '#063442', accent: '#9fd3e6' }, { bg: '#03222a', accent: '#4a9fc4' },
+    ],
+    aubergine: [
+        { bg: '#0f0914', accent: '#b79ad6' }, { bg: '#150d1b', accent: '#d3c0e8' }, { bg: '#1c1324', accent: '#c4a7e7' },
+        { bg: '#1a1020', accent: '#9f86c0' }, { bg: '#22162b', accent: '#eadff5' }, { bg: '#120c18', accent: '#a58cc9' },
+    ],
+    light: [
+        { bg: '#ffffff', accent: '#18181b' }, { bg: '#fafafa', accent: '#27272a' }, { bg: '#f5f5f4', accent: '#3f3f46' },
+        { bg: '#f4f4f5', accent: '#52525b' }, { bg: '#f8fafc', accent: '#334155' }, { bg: '#f0f0f0', accent: '#000000' },
+    ],
+    'jade-light': [
+        { bg: '#f4fbf8', accent: '#0c6b5b' }, { bg: '#ddf4ed', accent: '#08453a' }, { bg: '#daf1de', accent: '#235347' },
+        { bg: '#eef7f2', accent: '#12987f' }, { bg: '#e8f5f0', accent: '#05261f' }, { bg: '#f7fcfa', accent: '#0b2b26' },
+    ],
+    'ocean-light': [
+        { bg: '#f3f9fc', accent: '#216a85' }, { bg: '#e6f2f8', accent: '#093f52' }, { bg: '#e0eff6', accent: '#063442' },
+        { bg: '#f7fbfd', accent: '#2f7fa0' }, { bg: '#eaf4f9', accent: '#021d24' }, { bg: '#edf6fa', accent: '#1b5670' },
+    ],
+    'aubergine-light': [
+        { bg: '#faf7fc', accent: '#6b4a8c' }, { bg: '#f2ecf7', accent: '#553872' }, { bg: '#f7f2fa', accent: '#8462a8' },
+        { bg: '#efe7f5', accent: '#3e2754' }, { bg: '#fcfafd', accent: '#1d1325' }, { bg: '#f4eef8', accent: '#7a5a9c' },
+    ],
+};
+
+/** The accents of each card's dots (first = the default). */
+export const THEME_ACCENTS: Record<string, string[]> = Object.fromEntries(
+    Object.entries(THEME_VARIANTS).map(([id, variants]) => [id, variants.map(variant => variant.accent)]),
+);
+
+/** a and b as '#rrggbb', `amount` of b (0..1) mixed into a. */
+function mixHex(a: string, b: string, amount: number): string {
+    const ca = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16));
+    const cb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
+    return `#${ca.map((c, i) => Math.round(c + (cb[i] - c) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * The full theme for a family and an accent. A dot's accent gives that dot's background; any other accent (from
+ * the colour picker) gets a background mixed from it, so the picked colour also tints the background.
+ */
+export function themePalette(id: string, accent?: string): ThemeVariables {
+    const variants = THEME_VARIANTS[id] ?? THEME_VARIANTS.dark;
+    const dark = !LIGHT_THEMES.includes(id as AppTheme);
+    const hex = /^#[0-9a-f]{6}$/i.test(accent ?? '') ? accent!.toLowerCase() : variants[0].accent;
+    const bg = variants.find(variant => variant.accent === hex)?.bg ?? (dark ? mixHex('#050505', hex, 0.08) : mixHex('#ffffff', hex, 0.05));
+    // Surfaces step from the background toward the accent; text is the accent's own tint near white or black.
+    const text = dark ? mixHex('#fafafa', hex, 0.12) : mixHex('#0a0a0a', hex, 0.25);
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return {
+        name: FAMILY_NAMES[id] ?? id,
+        class: `theme-${id}`,
+        properties: {
+            '--bg-primary': bg,
+            '--bg-secondary': mixHex(bg, hex, dark ? 0.04 : 0.035),
+            '--bg-tertiary': mixHex(bg, hex, dark ? 0.08 : 0.07),
+            '--border-color': mixHex(bg, hex, dark ? 0.16 : 0.15),
+            '--accent-color': hex,
+            '--accent-glow': `rgba(${r}, ${g}, ${b}, ${dark ? 0.25 : 0.15})`,
+            '--text-primary': text,
+            '--text-secondary': mixHex(bg, text, 0.8),
+            '--text-muted': mixHex(bg, text, 0.55),
+            '--radius-base': '8px',
+            '--font-family': 'system-ui, -apple-system, sans-serif',
+            '--border-style': 'solid',
+            '--glow-effect': 'none',
+        },
+    };
+}
+
+/** Every theme with its default variant (the cards and the App apply themePalette with the chosen accent). */
 export const THEMES: Record<string, ThemeVariables> = {
-    dark: {
-        name: 'Dark Modern',
-        class: 'theme-dark',
-        properties: {
-            '--bg-primary': '#09090b',
-            '--bg-secondary': '#121214',
-            '--bg-tertiary': '#18181b',
-            '--border-color': '#27272a',
-            '--accent-color': '#4f46e5',
-            '--accent-glow': 'rgba(79, 70, 229, 0.25)',
-            '--text-primary': '#f4f4f5',
-            '--text-secondary': '#d4d4d8',
-            '--text-muted': '#9ca3af',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': '0 0 10px rgba(79, 70, 229, 0.15)',
-        },
-    },
-    oled: {
-        name: 'OLED Black',
-        class: 'theme-oled',
-        properties: {
-            '--bg-primary': '#000000',
-            '--bg-secondary': '#080808',
-            '--bg-tertiary': '#101010',
-            '--border-color': '#1f1f1f',
-            '--accent-color': '#ffffff',
-            '--accent-glow': 'rgba(255, 255, 255, 0.15)',
-            '--text-primary': '#ffffff',
-            '--text-secondary': '#d4d4d4',
-            '--text-muted': '#858585',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
-    light: {
-        name: 'Light Modern',
-        class: 'theme-light',
-        properties: {
-            '--bg-primary': '#f8fafc',
-            '--bg-secondary': '#f1f5f9',
-            '--bg-tertiary': '#e2e8f0',
-            '--border-color': '#cbd5e1',
-            '--accent-color': '#2563eb',
-            '--accent-glow': 'rgba(37, 99, 235, 0.15)',
-            '--text-primary': '#0f172a',
-            '--text-secondary': '#334155',
-            '--text-muted': '#64748b',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
-    classic: {
-        name: 'Light Classic',
-        class: 'theme-classic',
-        // Warm paper tones (cream background, brown-grey text), so it is clearly different from the cool
-        // blue-grey Light Modern; before 2026-11-29 the two were near-identical whites.
-        properties: {
-            '--bg-primary': '#fbf8f1',
-            '--bg-secondary': '#f4eee2',
-            '--bg-tertiary': '#ebe2d0',
-            '--border-color': '#dccfb8',
-            '--accent-color': '#b45309',
-            '--accent-glow': 'rgba(180, 83, 9, 0.15)',
-            '--text-primary': '#2b2420',
-            '--text-secondary': '#4a3f36',
-            '--text-muted': '#85776a',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
-    midnight: {
-        name: 'Midnight Blue',
-        class: 'theme-midnight',
-        properties: {
-            '--bg-primary': '#0b1120',
-            '--bg-secondary': '#111a2e',
-            '--bg-tertiary': '#17223a',
-            '--border-color': '#243149',
-            '--accent-color': '#3b82f6',
-            '--accent-glow': 'rgba(59, 130, 246, 0.25)',
-            '--text-primary': '#e6edf7',
-            '--text-secondary': '#c3cede',
-            '--text-muted': '#8693a8',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
-    graphite: {
-        name: 'Graphite',
-        class: 'theme-graphite',
-        properties: {
-            '--bg-primary': '#1c1c1e',
-            '--bg-secondary': '#232325',
-            '--bg-tertiary': '#2c2c2f',
-            '--border-color': '#3a3a3d',
-            '--accent-color': '#a1a1aa',
-            '--accent-glow': 'rgba(161, 161, 170, 0.2)',
-            '--text-primary': '#ececee',
-            '--text-secondary': '#cfcfd3',
-            '--text-muted': '#97979d',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
-    mint: {
-        name: 'Soft Mint',
-        class: 'theme-mint',
-        properties: {
-            '--bg-primary': '#f4faf7',
-            '--bg-secondary': '#e9f4ee',
-            '--bg-tertiary': '#dcede4',
-            '--border-color': '#c3dccf',
-            '--accent-color': '#0f766e',
-            '--accent-glow': 'rgba(15, 118, 110, 0.15)',
-            '--text-primary': '#12302a',
-            '--text-secondary': '#2e4a43',
-            '--text-muted': '#5f7a72',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
-    rose: {
-        name: 'Soft Rose',
-        class: 'theme-rose',
-        properties: {
-            '--bg-primary': '#fdf6f7',
-            '--bg-secondary': '#f8ecee',
-            '--bg-tertiary': '#f1dfe3',
-            '--border-color': '#e6cbd1',
-            '--accent-color': '#be185d',
-            '--accent-glow': 'rgba(190, 24, 93, 0.15)',
-            '--text-primary': '#33191f',
-            '--text-secondary': '#53333b',
-            '--text-muted': '#8a6a71',
-            '--radius-base': '8px',
-            '--font-family': 'system-ui, -apple-system, sans-serif',
-            '--border-style': 'solid',
-            '--glow-effect': 'none',
-        },
-    },
+    ...Object.fromEntries(THEME_CHOICES.map(id => [id, themePalette(id)])),
     cyberpunk: {
         name: 'Cyberpunk Neon',
         class: 'theme-cyberpunk',
@@ -233,25 +186,4 @@ export const THEMES: Record<string, ThemeVariables> = {
             '--glow-effect': 'none',
         },
     },
-};
-
-/** Themes offered in Settings, dark ones first (cyberpunk, matrix and pixel stay in the code but are not offered) */
-export const THEME_CHOICES: AppTheme[] = ['dark', 'oled', 'midnight', 'graphite', 'light', 'classic', 'mint', 'rose'];
-
-/**
- * Accents offered on each theme's card (first = its default, unchanged). Each set stays in the theme's own colour
- * family, so every dot suits that background: no red, yellow or green that reads as an error, warning or success.
- * dark: cool jewel tones on neutral grey; oled: bright on pure black; midnight: blues and violets on navy;
- * graphite: greys and one muted amber; light: deep blues and teal; classic: warm browns on cream; mint: greens and
- * teals; rose: pinks and wines.
- */
-export const THEME_ACCENTS: Record<string, string[]> = {
-    dark: ['#4f46e5', '#7c3aed', '#0284c7', '#0d9488', '#64748b', '#ffffff'],
-    oled: ['#ffffff', '#d4d4d8', '#22d3ee', '#3b82f6', '#a855f7', '#10b981'],
-    midnight: ['#3b82f6', '#60a5fa', '#6366f1', '#8b5cf6', '#06b6d4', '#e2e8f0'],
-    graphite: ['#a1a1aa', '#fafafa', '#d4d4d8', '#94a3b8', '#a8a29e', '#d97706'],
-    light: ['#2563eb', '#1d4ed8', '#4f46e5', '#0369a1', '#0f766e', '#000000'],
-    classic: ['#b45309', '#92400e', '#78350f', '#a16207', '#9a3412', '#292524'],
-    mint: ['#0f766e', '#047857', '#15803d', '#0e7490', '#4d7c0f', '#111827'],
-    rose: ['#be185d', '#9f1239', '#db2777', '#a21caf', '#e11d48', '#1f2937'],
 };

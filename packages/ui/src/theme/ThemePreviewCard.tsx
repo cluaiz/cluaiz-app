@@ -3,22 +3,23 @@ import { Check } from '../icon/animated/named';
 import { Button } from '../button';
 import { cn } from '../utils';
 import { ColorField } from '../picker/ColorPicker';
-import { THEMES, THEME_ACCENTS, type AppTheme } from './themes';
+import { THEMES, THEME_VARIANTS, themePalette, type AppTheme } from './themes';
 
 /**
  * Moved from the App's Settings > Theme (src/features/settings/theme) so the showcase Colors page shows the
  * same card the App's theme picker uses.
  *
- * A theme choice drawn as a small App window in that theme's own colours (THEMES): sidebar with chat rows, a
- * reply, your message in the accent colour and the input bar. Clicking it applies the theme; the dots at the top
- * right set that theme's accent.
+ * A theme family drawn as a small App window in the colours of its chosen variant (themePalette): sidebar with chat
+ * rows, a reply, your message in the accent colour and the input bar. Clicking it applies the theme. Each dot at
+ * the top right is a variant: half its background, half its accent, and a click sets both (owner, 2026-12-14).
  */
 export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
     id: AppTheme; accent: string; active: boolean; onClick: () => void; onAccent: (color: string) => void;
 }) {
-    const t = THEMES[id].properties;
+    const t = themePalette(id, accent).properties;
     const line = (width: string, color: string, height = 4) => <div className="rounded-[var(--radius-full)]" style={{ width, height, background: color }} />;
-    const presets = THEME_ACCENTS[id] ?? [];
+    const variants = THEME_VARIANTS[id] ?? [];
+    const presets = variants.map(variant => variant.accent);
     const custom = !presets.some(color => color.toLowerCase() === accent.toLowerCase());
     const ring = `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}`;
     // No press on the whole card (owner, 2026-12-14): the press belongs to the colour dot that is clicked.
@@ -31,9 +32,9 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                 )}
                 style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}
             >
-                {/* This theme's accents, top right: a click sets the accent and selects the theme */}
+                {/* This family's variants, top right: a click sets background and accent and selects the theme */}
                 <div className="absolute top-1.5 right-1.5 z-sticky flex items-center gap-xs max-sm:gap-0.5 rounded-[var(--radius-full)] px-xs py-0.5" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
-                    {presets.map(color => (
+                    {variants.map(({ bg, accent: color }) => (
                         <span
                             key={color}
                             role="button"
@@ -42,7 +43,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                             onClick={event => { event.stopPropagation(); onAccent(color); }}
                             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
                             className="w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer"
-                            style={{ background: color, boxShadow: color.toLowerCase() === accent.toLowerCase() ? ring : `inset 0 0 0 1px ${t['--border-color']}` }}
+                            style={{ background: `linear-gradient(135deg, ${bg} 50%, ${color} 50%)`, boxShadow: color.toLowerCase() === accent.toLowerCase() ? ring : `inset 0 0 0 1px ${t['--border-color']}` }}
                         />
                     ))}
                     {/* Any colour (owner, 2026-12-14): the last dot opens the SDK colour picker. It shows the colour

@@ -1,9 +1,8 @@
 import React from 'react';
-import { SHADOW_VALUES, THEMES, THEME_ACCENTS, deriveThemeVars } from '@cluaiz/ui/theme';
+import { LIGHT_THEMES, SHADOW_VALUES, THEMES, THEME_ACCENTS, deriveThemeVars, themePalette } from '@cluaiz/ui/theme';
 
-/** Light themes among THEME_CHOICES (same split as isThemeDark in the App's theme store). */
-const LIGHT_THEMES = ['light', 'classic', 'mint', 'rose'];
-export const isDarkTheme = (theme: string) => !LIGHT_THEMES.includes(theme);
+/** Light themes come from the SDK (the App's theme store uses the same list). */
+export const isDarkTheme = (theme: string) => !(LIGHT_THEMES as readonly string[]).includes(theme);
 
 /**
  * The foundation scale, as it will be. Every step is a name with one fixed rem value; a developer writes only the
@@ -71,9 +70,10 @@ export const SANDBOX_DEFAULTS = { theme: 'dark', accent: THEME_ACCENTS.dark[0], 
 /** The CSS variables ThemeProvider would set for these settings, plus the scale, for one element only. */
 export function sandboxStyle(settings: SandboxSettings = {}): React.CSSProperties {
     const theme = settings.theme && THEMES[settings.theme] ? settings.theme : SANDBOX_DEFAULTS.theme;
-    const { vars } = deriveThemeVars(THEMES[theme], {
+    const accent = settings.accent || THEME_ACCENTS[theme]?.[0] || SANDBOX_DEFAULTS.accent;
+    const { vars } = deriveThemeVars(themePalette(theme, accent), {
         dark: isDarkTheme(theme),
-        accent: settings.accent || THEME_ACCENTS[theme]?.[0] || SANDBOX_DEFAULTS.accent,
+        accent,
         bgGlowOpacity: settings.glow ?? SANDBOX_DEFAULTS.glow,
         borderStrength: settings.borders ?? SANDBOX_DEFAULTS.borders,
         fontSize: 14,
