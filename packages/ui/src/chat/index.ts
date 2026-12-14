@@ -51,3 +51,4 @@ export * from './CompactionCard';
 export * from './PermissionApprovalCard';
 export * from './ChatUserText';
 export * from './ChatOfflineNotice';
+export { DynamicGreeting } from './DynamicGreeting';

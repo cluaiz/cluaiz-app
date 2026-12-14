@@ -10,12 +10,13 @@ import { ChatContextMeter, type ChatContextMeterProps } from './ChatContextMeter
 import { ContextWindowPopover, type ContextWindowPopoverProps } from './ContextWindowPopover';
 import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelector';
 import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
+import { DynamicGreeting } from './DynamicGreeting';
 import { ChatSearchField, chatSearchFilterCount, emptyChatSearchFilters, type ChatSearchFilters } from './ChatSearchField';
 import { ChatWindowComposer, type ChatWindowComposerProps } from './ChatWindowComposer';
 import { useChatSearchHighlight } from './useChatSearchHighlight';
 import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
-import { PrivateModeToggleButton } from './ChatPrivateBanner';
+import { PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
 import { chatPart } from './chatItems';
 import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts } from './ChatWindowMessages';
 
@@ -218,13 +219,13 @@ export function ChatWindow(props: ChatWindowProps) {
             search={<ChatSearchField value={words} onChange={setWords} filters={filters} onFiltersChange={setFilters} showFilters={showFilters}
                 count={shown.length} reactions={[...new Set(messages.flatMap(m => m.reactions ?? []))]}
                 dates={messages.flatMap(m => m.date === undefined ? [] : [new Date(m.date)])} onClose={() => setSearching(false)} />}
-            showMenu={showMenu}
+            showMenu={showMenu && messages.length > 0}
             menuItems={headerItems}
             end={<>{chatPart(showPrivateToggle, onPrivateChange) && (privateToggleWhen === 'always' || messages.length === 0 || rest.isPrivate) && <PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} />}{headerEnd}</>}
-            showClose={chatPart(showClose, onClose)} onClose={onClose} />)}
+            showClose={chatPart(showClose, onClose) && messages.length > 0} onClose={onClose} />)}
 
         {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
-            {emptyState}
+            {emptyState ?? (rest.isPrivate ? <PrivateGreeting /> : <DynamicGreeting />)}
             {composerNode && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>{composerNode}</div>}
         </div> : <>
             {messageList ?? <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">

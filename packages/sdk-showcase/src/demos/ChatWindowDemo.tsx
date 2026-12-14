@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatWindow, PrivateGreeting, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type StagedAttachment, type ToolSource } from '@cluaiz/ui/chat';
+import { ChatWindow, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type StagedAttachment, type ToolSource } from '@cluaiz/ui/chat';
 import { FileText, Trash2 } from '@cluaiz/ui/icon';
 import { Sparkles } from '@cluaiz/ui/icon/lucide';
 
@@ -167,7 +167,6 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             onMessageReact={on((emoji: string, _: ChatWindowMessage, i: number) => setMessages(list => list.map((m, j) => j !== i ? m : { ...m, reactions: m.reactions?.includes(emoji) ? [] : [emoji] })))}
             onChatAction={on(() => {})} onReplySelection={on(() => {})}
             onDeleteMessages={on((indices: number[]) => setMessages(list => list.filter((_, j) => !indices.includes(j))))}
-            emptyState={incognito ? <PrivateGreeting /> : <h2 className="mb-lg text-2xl font-semibold text-[var(--text-primary)]">What can I help with?</h2>}
             context={!withContext ? undefined : { used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }}
             contextDetails={!withContext ? undefined : { model: { label: 'Qwen3 4B', cloud: false }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,
                 total_active_tokens: used, active_percentage: used / 10485.76, messages_tokens: Math.max(0, used - 300), messages_percentage: 0.01,

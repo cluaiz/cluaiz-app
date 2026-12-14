@@ -42,7 +42,7 @@ export const ROWS: Row[] = [
     ['listRef / listEndRef', 'Ref<HTMLDivElement>', undefined, 'The scrolling element and the empty element after the last message.'],
     ['onListScroll / onListContextMenu', fn, undefined, 'Scroll and right-click on the list.'],
     ['showMinimap / minimapId / minimapMessages / loadPreview', 'boolean / string | null / ChatMinimapMessage[] / function', 'true', 'The minimap rail beside the scrollbar, its bookmark key, its messages and file previews.'],
-    ['showEmptyState / emptyState', 'boolean / ReactNode', 'no messages / -', 'The empty view (a greeting) with the floating composer.'],
+    ['showEmptyState / emptyState', 'boolean / ReactNode', 'no messages / DynamicGreeting', 'The empty view with the floating composer: the App greeting (PrivateGreeting while private), or your own node. The ... menu and close show only once the chat has messages.'],
     ['showScrollToBottom / scrollButton', 'boolean / { show, unreadCount?, onClick }', 'true', 'The scroll-to-bottom button, built in or driven by you.'],
     // Message parts
     ['showAttachments', 'boolean', 'true', 'File cards of a message; shown with message.attachments.'],

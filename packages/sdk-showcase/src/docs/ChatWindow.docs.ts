@@ -60,8 +60,8 @@ const props = (v: ControlValues) => ({ ...DEFAULTS, ...v, streamSpeed: Number(v.
 /** Use cases, from everything on to the smallest window: each one turns parts off with props or leaves data out. */
 const off = (...names: (typeof FLAGS)[number][]) => Object.fromEntries(names.map(n => [n, false]));
 const USE_CASES: [title: string, description: string, values: ControlValues][] = [
-    ['2. Website chat widget', 'A support widget: no model choice, no thinking, tools, speed line, minimap, approval or effort. Header keeps search and close.',
-        { modelPlacement: 'none', ...off('showThinking', 'showTools', 'showTelemetry', 'showMinimap', 'showApproval', 'showEffort', 'showSettings', 'showContext', 'showPrivateToggle', 'showApprovals', 'showModelLoad', 'showCompaction') }],
+    ['2. Website chat widget', 'A support widget: + opens the file picker straight away (no menu, no skills, plugins, MCP or thinking mode: the developer fixes those). No model choice, thinking, tools, speed line, minimap, approval or effort.',
+        { modelPlacement: 'none', attachMode: 'picker', withTools: false, ...off('showThinking', 'showTools', 'showTelemetry', 'showMinimap', 'showApproval', 'showEffort', 'showSettings', 'showContext', 'showPrivateToggle', 'showApprovals', 'showModelLoad', 'showCompaction') }],
     ['3. Notes or editor side panel', 'An assistant beside a document: no header, model in the composer, no voice, no minimap, no context line.',
         { modelPlacement: 'composer', ...off('showHeader', 'showMinimap', 'showVoice', 'showContext', 'showAudioDeck', 'showSpeaker') }],
     ['4. Voice typing only', 'A command bar for a video or photo editor: only the composer with voice and Send. No header, no + menu, no settings.',

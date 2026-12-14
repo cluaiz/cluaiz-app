@@ -678,7 +678,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         <div ref={rootRef} className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
             {/* Native placeholder when empty */}
             {isEmpty && (
-                <div className="absolute left-0 top-0.5 pointer-events-none select-none text-base font-medium text-[var(--text-muted)] truncate max-w-full">
+                <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none select-none text-base font-medium leading-[24px] text-[var(--text-muted)] truncate max-w-full">
                     {placeholder}
                 </div>
             )}

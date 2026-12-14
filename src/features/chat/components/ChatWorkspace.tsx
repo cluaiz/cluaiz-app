@@ -13,7 +13,7 @@ import { useIconHover } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 import { toast } from '@cluaiz/ui/feedback';
-import { DynamicGreeting } from './DynamicGreeting';
+import { DynamicGreeting } from '@cluaiz/ui/chat';
 import { ChatInput } from './ChatInput';
 import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from '@cluaiz/ui/chat';
 import { ChatSplitSidePane } from './ChatSplitSidePane';
