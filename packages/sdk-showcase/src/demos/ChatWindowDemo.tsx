@@ -148,6 +148,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: withModels ? LOCAL : [], cloud: withModels ? CLOUD : [],
                 onPick: id => setModel(id), onOpenModelsPage: () => {} }}
             tools={withTools ? TOOLS : undefined} accept={accept || undefined}
+            modelInputs={local ? { vision: false, maxFileBytes: 25_000_000 } : { isCloud: true, inputs: ['text', 'pdf', 'image', 'video', 'audio'], maxFileBytes: 25_000_000, docs: 'https://ai.google.dev/gemini-api/docs/models' }}
             onFiles={on((files: File[]) => setStaged(list => [...files.map((f, i) => ({ id: `p${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list]))}
             onApprovalChange={on(() => {})} onEffortChange={on(() => {})} onThinkModeChange={on(() => {})} onChatSettingsChange={on(() => {})}
             messageMenuItems={customMenus ? customize('pin', 'Summarize') : undefined}

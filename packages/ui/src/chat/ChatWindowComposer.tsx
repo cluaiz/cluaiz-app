@@ -13,6 +13,7 @@ import { ChatVoiceButton } from './ChatVoiceButton';
 import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
+import { chatFileKind, modelAcceptList, modelAccepts, type ChatModelInputs } from './modelInputs';
 import { InlinePromptInput, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
 
 export interface ChatWindowComposerProps {
@@ -48,6 +49,19 @@ export interface ChatWindowComposerProps {
     accept?: string;
     /** More than one file per pick. Default true. */
     multiple?: boolean;
+    /** What the chosen model takes as input. Sets the picker's file types (unless accept is given), drops files the
+     *  model cannot read or that pass maxFileBytes, and fills the Upload row's info (inputs, limit, docs). */
+    modelInputs?: ChatModelInputs;
+    /** The Upload row's info line (inputs, file limit, docs links, "Docs only"). Default true; shown with modelInputs. */
+    showUploadInfo?: boolean;
+    /** Files left out by modelInputs: the kind the model does not take, or over the size limit. */
+    onFilesRejected?(files: File[], reason: 'type' | 'size'): void;
+    /** A long paste becomes a pasted-text file in the staging deck; return true when you took it. */
+    onPasteLargeText?(text: string): boolean;
+    /** Text-only chat (an extension chat): the + button is disabled with this title. */
+    textOnly?: boolean | string;
+    /** Draws a tool's logo in the + menu and the @ list; default the section icon. */
+    toolLogo?(id: string, iconSvg: string | null | undefined, fallback: React.ReactNode): React.ReactNode;
     /** What the + button does: 'menu' opens the + menu (upload, skills, plugins...), 'picker' opens the file picker straight away. Default 'menu'. */
     attachMode?: 'menu' | 'picker';
     /** Your own settings screen; without it "Chat settings" opens the App's ChatSettingsDialog. */
@@ -105,7 +119,7 @@ export interface ChatWindowComposerProps {
  * the owner does not control them.
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
-    mentionItems, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, onUpload, onFiles, accept, multiple = true, attachMode = 'menu', chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
+    mentionItems, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, onUpload, onFiles, accept, multiple = true, attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, onPasteLargeText, textOnly, toolLogo, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
     showVoice, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend,
     approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
@@ -113,13 +127,25 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     const fileInput = React.useRef<HTMLInputElement>(null);
     // "@" in the field lists the tools of the + menu (as the App does) unless the owner passes its own mentionItems
     const mentions = React.useMemo<MentionItem[]>(() => mentionItems ?? [
-        ...(tools?.skills ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Skill' })),
-        ...(tools?.plugins ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Plugin' })),
-        ...(tools?.mcp ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Connector' })),
-    ], [mentionItems, tools]);
+        ...(tools?.skills ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Skill', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
+        ...(tools?.plugins ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Plugin', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
+        ...(tools?.mcp ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Connector', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
+    ], [mentionItems, tools, toolLogo]); // eslint-disable-line react-hooks/exhaustive-deps
     // Upload: the owner's own picker (onUpload) or the built-in one that reports to onFiles
     const upload = onUpload ?? (onFiles && (() => fileInput.current?.click()));
-    const onDrop = onDropFiles ?? onFiles;
+    // Files the model cannot take, or over the limit, never reach the owner's handler
+    const takeFiles = (picked: File[]) => {
+        if (!modelInputs) return picked;
+        const wrongType = picked.filter(f => !modelAccepts(modelInputs, chatFileKind(f.name, f.type)));
+        const tooBig = picked.filter(f => !wrongType.includes(f) && modelInputs.maxFileBytes && f.size > modelInputs.maxFileBytes);
+        if (wrongType.length) onFilesRejected?.(wrongType, 'type');
+        if (tooBig.length) onFilesRejected?.(tooBig, 'size');
+        return picked.filter(f => !wrongType.includes(f) && !tooBig.includes(f));
+    };
+    const giveFiles = (handler: ((files: File[]) => void) | undefined) => handler && ((files: File[]) => { const ok = takeFiles(files); if (ok.length) handler(ok); });
+    const onDrop = giveFiles(onDropFiles ?? onFiles);
+    const pickAccept = accept ?? (modelInputs ? modelAcceptList(modelInputs) : undefined);
+    const tool = (name: string) => [...(tools?.skills ?? []), ...(tools?.plugins ?? []), ...(tools?.mcp ?? [])].find(t => t.name === name || t.id === name);
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
     const [text, setText] = React.useState('');
     const [attachOpen, setAttachOpen] = React.useState(false), [effortOpen, setEffortOpen] = React.useState(false);
@@ -162,7 +188,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         setText('');
     };
     const toggleSkill = (name: string) => {
-        input.current?.insertChip({ type: 'skill', name });
+        { const t = tool(name); input.current?.insertChip({ type: 'skill', name, icon: t && toolLogo ? toolLogo(t.id, t.icon_svg, undefined) : undefined }); }
         setSkills(s => s.includes(name) ? s.filter(x => x !== name) : [...s, name]);
         setAttachOpen(false);
     };
@@ -186,16 +212,23 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentions}
                 onMentionPick={item => toggleSkill(item.name)}
                 onTextChange={value => { setText(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }} onSubmit={send}
+                onDropFiles={onDrop && (files => onDrop(Array.from(files as FileList)))} onPasteLargeText={onPasteLargeText}
                 disabled={disabled} minHeight="22px" maxHeight="160px" />}
             showAttach={attachOn}
+            attachDisabled={Boolean(textOnly)}
+            attachTitle={typeof textOnly === 'string' ? textOnly : textOnly ? 'Files and tools are off in this chat' : undefined}
             attachButtonRef={attachButton}
             attachOpen={attachOpen}
             onToggleAttach={() => { if (attachMode === 'picker' && upload) { upload(); return; } setAttachOpen(o => !o); setEffortOpen(false); }}
             attachMenu={attachMenu ?? <ChatAttachMenu attachMenuRef={attachRef} onUpload={() => { setAttachOpen(false); upload?.(); }}
                 onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(upload)} onBrowse={onBrowseTools}
+                toolLogo={toolLogo}
+                currentModelIsCloud={modelInputs?.isCloud} isVisionSupported={!showUploadInfo || !modelInputs || modelAccepts(modelInputs, 'image')}
+                cloudMetadata={showUploadInfo && modelInputs ? { pdfLimitBytes: modelInputs.pdfLimitBytes, fileInputDocs: modelInputs.fileInputDocs, docs: modelInputs.docs } : undefined}
+                activeCloudInputs={modelInputs && (modelInputs.isCloud ? modelInputs.inputs : (['text', 'pdf', 'image', 'video', 'audio'] as const).filter(k => modelAccepts(modelInputs, k)))} maxAttachmentBytes={modelInputs?.maxFileBytes}
                 showSkills={Boolean(tools?.skills)} showPlugins={Boolean(tools?.plugins)} showConnectors={Boolean(tools?.mcp)} showThinkMode={thinkOn} showSettings={settingsOn}
                 backendTools={{ skills: tools?.skills ?? [], plugins: tools?.plugins ?? [], mcp: tools?.mcp ?? [] }} selectedSkills={skills} onToggleSkill={toggleSkill}
-                isWebSearchInstalled={false} isDeepResearchInstalled={false} thinkMode={thinkValue ?? thinkMode} onChangeThinkMode={mode => { setThinkMode(mode); onThinkModeChange?.(mode); }}
+                isWebSearchInstalled={Boolean(tool('web-search') || tools?.plugins?.some(p => /search/i.test(p.name)))} isDeepResearchInstalled={Boolean(tool('deep-research') || tools?.plugins?.some(p => /deep/i.test(p.name)))} thinkMode={thinkValue ?? thinkMode} onChangeThinkMode={mode => { setThinkMode(mode); onThinkModeChange?.(mode); }}
                 customizeItems={attachMenuItems && (d => resolveChatMenuItems(d, attachMenuItems))} />}
             modelSelector={modelSelector}
             approval={chatPart(showApproval, onApprovalChange) && <ChatApprovalPicker value={approval ?? ownApproval}
@@ -212,8 +245,8 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             onSend={() => send(input.current?.getSerializedContent().text ?? text)}
             onStop={onStop}
         />
-        {onFiles && <input ref={fileInput} type="file" hidden accept={accept} multiple={multiple}
-            onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ''; if (files.length) onFiles(files); }} />}
+        {onFiles && <input ref={fileInput} type="file" hidden accept={pickAccept} multiple={multiple}
+            onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ''; giveFiles(onFiles)?.(files); }} />}
         {settingsOn && !onOpenSettings && <ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen}
             controls={chatSettings ?? ownSettings}
             onChange={patch => { setOwnSettings(c => ({ ...c, ...patch })); onChatSettingsChange?.(patch); }}

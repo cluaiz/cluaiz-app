@@ -7,8 +7,7 @@ import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolk
 import { useToolkitNavStore } from '../../extensions/toolkitStore';
 
 
-export const BASE_DOC_AND_CODE_ACCEPT = ".pdf,.docx,.doc,.txt,.md,.csv,.json,.toml,.yaml,.yml,.rs,.ts,.tsx,.js,.jsx,.py,.c,.cpp,.h,.go,.html,.css,.sql,.sh,.log";
-export const VISION_MEDIA_ACCEPT = ".png,.jpg,.jpeg,.webp,.gif,.bmp,image/*";
+export { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from '@cluaiz/ui/chat';
 export const BANNED_ARCHIVE_OR_BINARY_REGEX = /\.(zip|tar|gz|tgz|rar|7z|bz2|xz|exe|msi|bin|dll|iso|dmg|apk|sys)$/i;
 
 /** Scrolls to and flashes the message or text snippet referenced by a Reply tab. */

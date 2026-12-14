@@ -13,12 +13,8 @@ export function cloudInputs(metadata: ProviderModelMetadata) {
     return Array.isArray(metadata.inputs) ? metadata.inputs.filter(input => typeof input === 'string' && input.trim()) : undefined;
 }
 
-export function cloudAccepts(inputs: string[] | undefined, kind: ReturnType<typeof cloudAttachmentKind>) {
-    if (!inputs) return true;
-    // The Engine extracts documents to text, so a text model can read that text.
-    if (kind === 'pdf' || kind === 'text') return inputs.includes(kind) || inputs.includes('text');
-    return inputs.includes(kind);
-}
+/** One owner for the rule: the SDK's cloudAccepts (documents count as text, the Engine extracts them). */
+export { cloudAccepts } from '@cluaiz/ui/chat';
 
 export function attachmentByteLimit(limit: unknown): number | undefined {
     return typeof limit === 'number' && Number.isSafeInteger(limit) && limit > 0 ? limit : undefined;
