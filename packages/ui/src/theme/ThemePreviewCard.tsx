@@ -21,7 +21,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
     const variants = THEME_VARIANTS[id] ?? [];
     const presets = variants.map(variant => variant.accent);
     const custom = !presets.some(color => color.toLowerCase() === accent.toLowerCase());
-    const ring = `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}`;
+    const ring = `0 0 0 2px ${t['--bg-secondary']}, 0 0 0 3.5px ${t['--text-primary']}`;
     // No press on the whole card (owner, 2026-12-14): the press belongs to the colour dot that is clicked.
     return (
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} data-no-press="" className="group flex flex-col gap-2.5 text-left cursor-pointer">
@@ -33,7 +33,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                 style={{ background: t['--bg-primary'], borderColor: active ? 'var(--accent-color)' : t['--border-color'] }}
             >
                 {/* This family's variants, top right: a click sets background and accent and selects the theme */}
-                <div className="absolute top-1.5 right-1.5 z-sticky flex items-center gap-xs max-sm:gap-0.5 rounded-[var(--radius-full)] px-xs py-0.5" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
+                <div className="absolute top-2 right-2 max-sm:top-1.5 max-sm:right-1.5 z-sticky flex items-center gap-1.5 max-sm:gap-1 rounded-[var(--radius-full)] px-1.5 py-1 max-sm:px-1 shadow-[var(--shadow-sm)]" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
                     {variants.map(({ bg, accent: color }) => (
                         <span
                             key={color}
@@ -42,13 +42,14 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                             title={color}
                             onClick={event => { event.stopPropagation(); onAccent(color); }}
                             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
-                            className="w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer"
+                            className="w-3.5 h-3.5 max-sm:w-3 max-sm:h-3 shrink-0 rounded-[var(--radius-full)] cursor-pointer transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
                             style={{ background: `linear-gradient(135deg, ${bg} 50%, ${color} 50%)`, boxShadow: color.toLowerCase() === accent.toLowerCase() ? ring : `inset 0 0 0 1px ${t['--border-color']}` }}
                         />
                     ))}
                     {/* Any colour (owner, 2026-12-14): the last dot opens the SDK colour picker. It shows the colour
                         wheel, or the picked colour once a colour outside the dots is chosen. A span, not a button,
                         because the card itself is a button; clicks inside the picker do not reach the card. */}
+                    <span aria-hidden="true" className="w-px h-3 max-sm:h-2.5 shrink-0" style={{ background: t['--border-color'] }} />
                     <span className="contents" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
                         <ColorField
                             value={accent}
@@ -62,7 +63,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                                     title="Any colour"
                                     data-custom={custom || undefined}
                                     onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); (event.currentTarget as HTMLElement).click(); } }}
-                                    className="ui-cp-wheel w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer"
+                                    className="ui-cp-wheel w-3.5 h-3.5 max-sm:w-3 max-sm:h-3 shrink-0 rounded-[var(--radius-full)] cursor-pointer transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]"
                                     style={{ ['--ui-cp-colour' as string]: accent, boxShadow: custom ? ring : undefined } as CSSProperties}
                                 />
                             }
