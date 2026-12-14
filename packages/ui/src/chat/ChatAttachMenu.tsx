@@ -309,7 +309,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                         type="button"
                                         onClick={() => onChangeThinkMode(item.id)}
                                         className={`group w-full flex items-center justify-between px-sm py-1.5 rounded-[var(--radius-md)] text-sm font-medium transition-all cursor-pointer ${thinkMode === item.id
-                                            ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)] font-semibold shadow-[var(--shadow-sm)]'
+                                            ? 'bg-[var(--bg-secondary)] text-[var(--accent-color)] font-semibold'
                                             : 'text-[var(--text-primary)] hover:bg-[var(--state-hover)] hover:text-[var(--accent-color)]'
                                         }`}
                                     >

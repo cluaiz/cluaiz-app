@@ -528,8 +528,6 @@ export const VoicePill: React.FC<VoicePillProps> = ({
           inset: listening ? `0 0 0 -${extra}px` : '0 0 0 0',
           borderRadius: `${radius}px`,
           background: listening ? 'var(--bg-tertiary)' : 'transparent',
-          border: listening ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid transparent',
-          boxShadow: listening ? '0 2px 8px rgba(0, 0, 0, 0.25)' : 'none',
           transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
         }}
         aria-hidden="true"

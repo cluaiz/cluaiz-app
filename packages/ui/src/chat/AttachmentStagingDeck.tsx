@@ -302,7 +302,7 @@ export const AttachmentCard: React.FC<{
 
                 onPreview?.(assetToPreview);
             }}
-            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-[var(--radius-md)] border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 shadow-[var(--shadow-sm)] ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
+            className={`group relative shrink-0 w-24 h-28 @lg/chat:w-26 @lg/chat:h-30 rounded-[var(--radius-md)] border border-[var(--border-color)]/80 hover:border-[var(--accent-color)]/70 ${isMedia ? 'bg-transparent' : 'bg-[var(--bg-secondary)]'} overflow-hidden transition-colors duration-fast cursor-pointer ${item.isPastedText ? 'cursor-grab active:cursor-grabbing' : ''} ${className}`}
         >
             {/* Inner Card Content */}
             <div className="w-full h-full rounded-[var(--radius-lg)] overflow-hidden relative">
@@ -338,7 +338,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onExpandPastedText();
                     }}
-                    className="absolute bottom-2 right-2 z-20 w-6 h-6 rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-md)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:opacity-90 hover:scale-110 active:scale-95 cursor-pointer"
+                    className="absolute bottom-2 right-2 z-20 w-6 h-6 rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:opacity-90 hover:scale-110 active:scale-95 cursor-pointer"
                     title="Unpack into prompt input"
                 >
                     <CornerDownRight className="w-3.5 h-3.5" />
@@ -353,7 +353,7 @@ export const AttachmentCard: React.FC<{
                         e.stopPropagation();
                         onRemove();
                     }}
-                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white shadow-[var(--shadow-lg)] flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] hover:scale-110 active:scale-95 transition-all cursor-pointer border border-white/25"
+                    className="absolute top-2 right-2 z-30 w-6 h-6 rounded-full bg-[var(--status-error)]/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-[var(--status-error)] hover:scale-110 active:scale-95 transition-all cursor-pointer border border-white/25"
                     title="Remove file"
                 >
                     <X className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
     const shouldShowControls = hasOverflow;
 
     return (
-        <div className="relative w-full max-w-full min-w-0 mb-1.5 pt-0 pb-0 select-none bg-transparent border-0 shadow-none overflow-hidden">
+        <div className="relative w-full max-w-full min-w-0 mb-1.5 pt-0 pb-0 select-none bg-transparent border-0 overflow-hidden">
             {/* Slider Outer Container */}
             <div className="relative flex items-center bg-transparent w-full max-w-full min-w-0 overflow-hidden">
                 {/* Left Navigation Arrow with Edge Gradient Fade */}
@@ -424,7 +424,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('left')}
-                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-[var(--shadow-md)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
+                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
                             title="Previous attachment"
                         >
                             <ChevronLeft className="w-3.5 h-3.5" />
@@ -438,7 +438,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                         <Button variant="bare"
                             type="button"
                             onClick={() => handleScroll('right')}
-                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] shadow-[var(--shadow-md)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
+                            className="pointer-events-auto w-6 h-6 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] flex items-center justify-center transition-colors duration-fast cursor-pointer"
                             title="Next attachment"
                         >
                             <ChevronRight className="w-3.5 h-3.5" />

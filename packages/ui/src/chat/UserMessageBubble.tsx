@@ -3,7 +3,7 @@ import React from 'react';
 /** Small star badge on the top-left corner of a starred message (user bubble and answer). */
 export function MessageStarBadge() {
     return (
-        <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky shadow-[var(--shadow-sm)] backdrop-blur-sm">
+        <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky backdrop-blur-sm">
             <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
         </div>
     );
@@ -29,7 +29,7 @@ export function UserMessageBubble({ children, time, starred, replyTo, selectable
     return (
         <div
             onContextMenu={onContextMenu}
-            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-md shadow-xs border border-[var(--border-color)] relative transition-all duration-slow self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn:shadow-[0_0_12px_color-mix(in_srgb,var(--accent-color)_35%,transparent)] ${selectable ? 'cursor-pointer hover:scale-[1.01]' : ''}`}
+            className={`flex flex-col w-fit max-w-full rounded-xl rounded-tr-none p-md border border-[var(--border-color)] relative transition-all duration-slow self-end select-text break-words [overflow-wrap:anywhere] min-w-0 group-[.chat-turn-focused]/turn:border-[var(--accent-color)] group-[.chat-turn-focused]/turn: ${selectable ? 'cursor-pointer hover:scale-[1.01]' : ''}`}
             style={{ backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)' }}
         >
             {/* Top-right tail, flush with the top border. Its outline is part of the bubble's border, so it

@@ -25,7 +25,7 @@ export const ChatScrollToBottomButton: React.FC<{
                 <ChevronDown size={18} className={streamingHere ? 'hidden group-hover:block' : undefined} />
                 {unreadCount > 0 && (
                     <span
-                        className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-2xs font-bold min-w-[1.25rem] h-5 px-xs flex items-center justify-center rounded-full shadow-[var(--shadow-md)] pointer-events-none select-none"
+                        className="absolute -top-1 -right-1 bg-[var(--accent-color)] text-[var(--accent-contrast)] text-2xs font-bold min-w-[1.25rem] h-5 px-xs flex items-center justify-center rounded-full pointer-events-none select-none"
                     >
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>

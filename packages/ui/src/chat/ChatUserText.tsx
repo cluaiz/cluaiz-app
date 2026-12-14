@@ -71,7 +71,7 @@ export function ChatUserText({ text, index, highlights, onHighlightClick, render
             const chip = { rawPath, name: baseName(rawPath), isFolder: /[\\/]$/.test(rawPath), lineRange: lineMatch?.[1], key: `msg-chip-${idx}` };
             return renderChip ? <React.Fragment key={chip.key}>{renderChip(chip)}</React.Fragment>
                 : <ContextChip key={chip.key} id={rawPath} rawPath={rawPath} name={chip.name} type={chip.isFolder ? 'folder' : 'file'} lineRange={chip.lineRange}
-                    className="inline-flex align-middle mx-0.5 my-0.5 shadow-xs" />;
+                    className="inline-flex align-middle mx-0.5 my-0.5" />;
         }
         return <React.Fragment key={`text-${idx}`}>{marked(part, highlights, index, onHighlightClick)}</React.Fragment>;
     })}</>;

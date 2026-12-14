@@ -68,7 +68,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
 
     return <div className={`group/deck relative w-full max-w-full font-[family-name:var(--font-family)] select-none ${className}`} data-chat-audio-deck>
         <div className="relative">
-            <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 shadow-[var(--shadow-lg)] backdrop-blur-md transition-all duration-normal overflow-hidden">
+            <div className="relative flex items-center justify-between gap-md px-3.5 py-sm rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)]/70 backdrop-blur-md transition-all duration-normal overflow-hidden">
                 <button type="button" onClick={() => (playing ? onPause() : onPlay())} title={playing ? 'Pause' : 'Play'}
                     className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors active:scale-90 cursor-pointer flex-shrink-0 z-sticky p-xs">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-color)]" />
@@ -91,7 +91,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
                         return <span key={idx} style={{ height: loading ? undefined : `${height}px`, animationDelay: loading || live ? delay : undefined }}
                             className={`w-[2.5px] rounded-full transition-all duration-fast flex-shrink-0 ${loading ? 'cluaiz-loading-bar bg-[var(--accent-color)]/80'
                                 : live ? (playing ? 'cluaiz-pulse-bar bg-[var(--accent-color)]/80' : 'bg-[var(--accent-color)]/40 opacity-40')
-                                : played ? 'bg-[var(--accent-color)]/80 shadow-[0_0_4px_var(--accent-color)]/25'
+                                : played ? 'bg-[var(--accent-color)]/80'
                                 : hovered ? 'bg-[var(--accent-color)]/50' : 'bg-[var(--text-muted)]/55'}`} />;
                     })}
                 </div>
@@ -110,7 +110,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
 
             {/* Close button centred on the bar's bottom border, shown on hover */}
             <button type="button" onClick={onClose} title="Close audio player"
-                className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] hover:scale-110 active:scale-95 shadow-[var(--shadow-md)] opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-fast cursor-pointer">
+                className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 z-20 flex items-center justify-center w-5 h-5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--accent-color)] hover:scale-110 active:scale-95 opacity-0 pointer-events-none group-hover/deck:opacity-100 group-hover/deck:pointer-events-auto transition-all duration-fast cursor-pointer">
                 <X className="w-3 h-3" />
             </button>
         </div>
