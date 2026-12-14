@@ -37,9 +37,8 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
         time: msg.time,
         date: msg.date,
         pinned: msg.pinned,
-        starred: msg.isStarred,
+        bookmarked: msg.isBookmarked,
         reactions: msg.reactions,
-        highlights: msg.highlights,
         kinds: [...messageKinds(msg)],
         replyTo: msg.replyTo?.text ? { from: msg.replyTo.sender === 'user' ? 'You' : (msg.replyTo.sender || (isUser ? 'Assistant' : 'Context')), text: msg.replyTo.text } : undefined,
         // A sent file's preview URL or text comes from the message parts when the attachment has none

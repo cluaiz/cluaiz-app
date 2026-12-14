@@ -1,11 +1,11 @@
 import React from 'react';
 import { MessageTelemetry, type MessageTelemetryProps } from './MessageTelemetry';
-import { MessageStarBadge } from './UserMessageBubble';
+import { MessageBookmarkBadge } from './UserMessageBubble';
 
 export interface AssistantMessageProps {
     /** The answer parts in order: thinking, tools, AssistantMessageText, WaitingIndicator, AssistantMessageFooter. */
     children: React.ReactNode;
-    starred?: boolean;
+    bookmarked?: boolean;
     /** Quote of the message this answer replies to. `from` is the sender label ("You", "Context"). */
     replyTo?: { from: string; text: string };
     /** Selection mode: the answer dims a little on hover. */
@@ -14,13 +14,13 @@ export interface AssistantMessageProps {
 }
 
 /** The App chat's answer: no box, full width, on the chat background. */
-export function AssistantMessage({ children, starred, replyTo, selectable, onContextMenu }: AssistantMessageProps) {
+export function AssistantMessage({ children, bookmarked, replyTo, selectable, onContextMenu }: AssistantMessageProps) {
     return (
         <div
             onContextMenu={onContextMenu}
             className={`flex flex-col w-full max-w-full bg-transparent border-0 p-0 shadow-none text-[var(--text-primary)] relative group/bubble transition-opacity duration-normal select-text ${selectable ? 'cursor-pointer hover:opacity-90' : ''}`}
         >
-            {starred && <MessageStarBadge />}
+            {bookmarked && <MessageBookmarkBadge />}
             {replyTo?.text && (
                 <div className="mb-sm px-md py-1.5 rounded-lg bg-[var(--bg-secondary)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
                     <div className="font-semibold text-2xs text-[var(--accent-color)] uppercase tracking-wider mb-0.5">In reply to {replyTo.from}</div>

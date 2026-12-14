@@ -13,7 +13,7 @@ export interface ChatComposerTabsProps<Q extends ChatQueuedPrompt = ChatQueuedPr
     /** Cards for calls waiting for approval, drawn first (the App passes its ApprovalTabs). */
     approvals?: React.ReactNode;
     editing: { messageIndex: number; text: string } | null;
-    replyingTo: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
+    replyingTo: { text: string; messageIndex: number; type?: 'message' } | null;
     pendingQueue: Q[];
     onCancelEdit: () => void;
     onCancelReply: () => void;

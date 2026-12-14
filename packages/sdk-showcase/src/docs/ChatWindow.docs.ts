@@ -46,7 +46,6 @@ const fields: ControlField[] = [
     { name: 'failedAnswer', kind: 'boolean', default: false },
     { name: 'compactionRow', kind: 'boolean', default: false },
     { name: 'engineOffline', kind: 'boolean', default: false },
-    { name: 'userHighlight', kind: 'boolean', default: false },
     { name: 'empty', kind: 'boolean', default: false },
     { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
     { name: 'answer', kind: 'text', default: ANSWER },
@@ -83,7 +82,7 @@ const USE_CASES: [title: string, description: string, values: ControlValues][] =
 
 /** Callbacks the demo passes while withCallbacks is on; every other callback is written as a commented line. */
 const DEMO_CALLBACKS = new Set(['onSend', 'onStop', 'onPrivateChange', 'onFiles', 'onApprovalChange', 'onEffortChange', 'onThinkModeChange', 'onChatSettingsChange',
-    'onVoiceStart', 'onVoiceStop', 'onClose', 'onMessageAction', 'onMessageReact', 'onChatAction', 'onReplySelection', 'onDeleteMessages', 'canEditMessage',
+    'onVoiceStart', 'onVoiceStop', 'onClose', 'onMessageAction', 'onMessageReact', 'onChatAction', 'onDeleteMessages', 'canEditMessage',
     'onRemoveAttachment', 'onDropFiles', 'onRemoveQueued', 'onPaneToggle']);
 const MENUS = new Set(['menuItems', 'messageMenuItems', 'userMessageMenuItems', 'assistantMessageMenuItems', 'chatMenuItems', 'selectionMenuItems', 'attachMenuItems']);
 /** Props written with their value from the controls. */

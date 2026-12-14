@@ -4,15 +4,13 @@ import { Button } from '../button';
 
 export interface CollapsibleUserMessageProps {
     text: string;
-    highlights?: string[];
-    renderContent: (text: string, highlights?: string[]) => React.ReactNode;
+    renderContent: (text: string) => React.ReactNode;
     onMouseUp?: () => void;
 }
 
 /** The App chat's user message text: long messages fold at 170px with a Show more / Show less toggle. */
 export const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
     text,
-    highlights,
     renderContent,
     onMouseUp,
 }) => {
@@ -47,7 +45,7 @@ export const CollapsibleUserMessage: React.FC<CollapsibleUserMessageProps> = ({
                 style={{ fontSize: 'var(--chat-bubble-font-size, 14px)', fontFamily: 'var(--font-family)' }}
                 onMouseUp={onMouseUp}
             >
-                {renderContent(text, highlights)}
+                {renderContent(text)}
             </div>
 
             {/* Bottom Gradient Fade when Collapsed */}

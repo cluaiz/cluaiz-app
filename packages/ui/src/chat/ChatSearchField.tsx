@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, Search, SlidersHorizontal, Star, X } from '../icon';
+import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, Search, SlidersHorizontal, Bookmark, X } from '../icon';
 import { Button } from '../button';
 import { Input } from '../input';
 import { Calendar, Dropdown, DropdownItem, type DateRange, type DropdownEntry } from '../select';
@@ -10,14 +10,14 @@ export type ChatSearchKind = 'image' | 'document' | 'code' | 'media';
 export interface ChatSearchFilters {
     kinds: Set<ChatSearchKind>;
     reactions: Set<string>;
-    starred: boolean;
+    bookmarked: boolean;
     range?: DateRange;
 }
 
-export const emptyChatSearchFilters = (): ChatSearchFilters => ({ kinds: new Set(), reactions: new Set(), starred: false });
+export const emptyChatSearchFilters = (): ChatSearchFilters => ({ kinds: new Set(), reactions: new Set(), bookmarked: false });
 
 /** Number of active filters (the badge on the filter button). */
-export const chatSearchFilterCount = (f: ChatSearchFilters) => f.kinds.size + f.reactions.size + (f.starred ? 1 : 0) + (f.range?.from ? 1 : 0);
+export const chatSearchFilterCount = (f: ChatSearchFilters) => f.kinds.size + f.reactions.size + (f.bookmarked ? 1 : 0) + (f.range?.from ? 1 : 0);
 
 const KINDS: { id: ChatSearchKind; label: string; icon: typeof ImageIcon }[] = [
     { id: 'image', label: 'Images', icon: ImageIcon }, { id: 'document', label: 'Documents', icon: FileText },
@@ -44,7 +44,7 @@ export interface ChatSearchFieldProps {
 const toggled = <T,>(set: Set<T>, value: T) => { const next = new Set(set); if (next.has(value)) next.delete(value); else next.add(value); return next; };
 
 /**
- * The App's "Search this chat" field: words, a match count, the filter menu (what a message holds, starred,
+ * The App's "Search this chat" field: words, a match count, the filter menu (what a message holds, bookmarked,
  * reactions, date) and close. Controlled: the owner matches messages and passes the count back.
  */
 export function ChatSearchField({ value, onChange, filters, onFiltersChange, count, reactions = [], dates, showFilters = true, onClose, placeholder = 'Search this chat...' }: ChatSearchFieldProps) {
@@ -75,7 +75,7 @@ export function ChatSearchField({ value, onChange, filters, onFiltersChange, cou
             { type: 'section', label: 'Show messages with' },
             ...KINDS.map((kind): DropdownEntry => ({ value: kind.id, label: kind.label, icon: kind.icon, selected: filters.kinds.has(kind.id), keepOpen: true,
                 onSelect: () => set({ kinds: toggled(filters.kinds, kind.id) }) })),
-            { value: 'starred', label: 'Starred', icon: Star, selected: filters.starred, keepOpen: true, onSelect: () => set({ starred: !filters.starred }) },
+            { value: 'bookmarked', label: 'Bookmarked', icon: Bookmark, selected: filters.bookmarked, keepOpen: true, onSelect: () => set({ bookmarked: !filters.bookmarked }) },
             { value: 'date', label: filters.range?.from ? `${filters.range.from.toLocaleDateString()}${filters.range.to ? ` – ${filters.range.to.toLocaleDateString()}` : ''}` : 'Date',
                 icon: CalendarDays, selected: Boolean(filters.range?.from), onSelect: () => setCalendar(true) },
         ]} footer={filterCount > 0 && <>

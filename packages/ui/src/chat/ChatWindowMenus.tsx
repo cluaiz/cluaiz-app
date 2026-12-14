@@ -3,28 +3,27 @@ import { MessageContextMenu } from './MessageContextMenu';
 import { GlobalChatContextMenu } from './GlobalChatContextMenu';
 import { ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionTools';
 import type { ChatWindowMessage } from './ChatWindowMessages';
-import { RotateCcw, Volume2, Lucide } from '../icon';
-import { Button } from '../button';
+import { RotateCcw, Volume2 } from '../icon';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 import { CHAT_PANEL_IDS, ChatWindowPanelDialogs, hasChatPanel, type ChatPanelId, type ChatWindowPanels } from './ChatWindowPanels';
 
-/** Right-click menu rows of a message: edit, reply, copy, pin, star, select, delete. */
-export type ChatMessageAction = 'edit' | 'reply' | 'copy' | 'pin' | 'star' | 'select' | 'delete';
+/** Right-click menu rows of a message: edit, reply, copy, pin, bookmark, select, delete. */
+export type ChatMessageAction = 'edit' | 'reply' | 'copy' | 'pin' | 'bookmark' | 'select' | 'delete';
 
 export interface ChatWindowMenuProps {
-    /** Right-click on a message opens the message menu (reactions row, Edit, Reply, Copy, Pin, Star, Select, Delete). */
+    /** Right-click on a message opens the message menu (reactions row, Edit, Reply, Copy, Pin, Bookmark, Select, Delete). */
     showMessageMenu?: boolean;
     /** Right-click on the list outside a message opens the chat menu (AI Memory, Conversation Memory, Context Diagnostics, Archive, Close chat). */
     showChatMenu?: boolean;
-    /** Selecting text in a message shows the Copy / Reply popover. */
+    /** Selecting text in a message shows the Copy / Ask popover. */
     showSelectionPopover?: boolean;
     /** In selection mode the bottom area becomes the "N Selected" bar with Copy and Delete. */
     showSelectionBar?: boolean;
-    /** Only Copy and Select stay in the message menu; no reactions, no Reply in the popover, no Delete in the bar. */
+    /** Only Copy and Select stay in the message menu; no reactions, no Ask in the popover, no Delete in the bar. */
     readOnly?: boolean;
     /** Edit shows for a message when this returns true. */
     canEditMessage?(message: ChatWindowMessage, index: number): boolean;
-    /** Any message menu row. Copy and Select are also done by the window itself. */
+    /** Any message menu row. Copy and Select are also done by the window itself. Bookmark also comes from the minimap card. */
     onMessageAction?(action: ChatMessageAction, message: ChatWindowMessage, index: number): void;
     onMessageReact?(emoji: string, message: ChatWindowMessage, index: number): void;
     /** Archive and Close chat rows of the chat menu (action ids of GlobalChatContextMenu); without it those rows are hidden. */
@@ -32,8 +31,9 @@ export interface ChatWindowMenuProps {
     /** AI Memory, Conversation Memory and Context Diagnostics: their data opens the dialog from the chat menu; a dialog without data has no row. */
     panels?: ChatWindowPanels;
     chatMenu?: { isArchived?: boolean; isPrivateChat?: boolean; allowArchive?: boolean };
-    /** Reply in the selection popover. */
-    onReplySelection?(reply: { text: string; messageIndex: number; type: 'selection' }): void;
+    /** Ask in the selection popover. Default: the selected text goes into the built-in composer as a quote at the caret.
+     *  Pass it to handle Ask yourself (needed with your own `composer`). */
+    onAskSelection?(text: string, messageIndex: number): void;
     /** Selection mode, controlled or own state. */
     selecting?: boolean;
     onSelectingChange?(selecting: boolean): void;
@@ -43,24 +43,20 @@ export interface ChatWindowMenuProps {
     onDeleteMessages?(indices: number[]): void;
     /** Rows of the message menu: a list, or a function of the built-in rows, the message and its index (hide, reorder, add). */
     messageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
-    /** Rows of the menu on your own messages (after messageMenuItems): Edit, Reply, Copy, Pin, Star, Select, Delete; no reactions. */
+    /** Rows of the menu on your own messages (after messageMenuItems): Edit, Reply, Copy, Pin, Bookmark, Select, Delete; no reactions. */
     userMessageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
-    /** Rows of the menu on answers (after messageMenuItems): Reply, Copy, Read aloud, Retry, Pin, Star, Select, Delete. */
+    /** Rows of the menu on answers (after messageMenuItems): Reply, Copy, Read aloud, Retry, Pin, Bookmark, Select, Delete. */
     assistantMessageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
     /** The reactions row of the message menu, on answers only; shown only with onMessageReact. Default true. */
     showMessageMenuReactions?: boolean;
     /** Rows of the chat menu (right-click outside a message). */
     chatMenuItems?: ChatMenuItems;
-    /** Highlight in the selection popover: marks the selected text in the message (saved by the host in `highlights`). */
-    onHighlightSelection?(text: string, messageIndex: number): void;
-    /** A click on a saved highlight opens a "Remove highlight" menu. */
-    onRemoveHighlight?(text: string, messageIndex: number): void;
-    /** Buttons of the selection popover (Copy, Reply, Highlight), with the selected text and its message index. */
+    /** Buttons of the selection popover (Copy, Ask), with the selected text and its message index. */
     selectionMenuItems?: ChatMenuItems<[string, number]>;
 }
 
 /** Message menu rows that only call onMessageAction; without it they are hidden (Copy and Select work on their own). */
-const HOST_ACTIONS = new Set(['edit', 'reply', 'pin', 'star', 'delete']);
+const HOST_ACTIONS = new Set(['edit', 'reply', 'pin', 'bookmark', 'delete']);
 
 /** What a row needs to open the menus; renderMessage gets it as its third argument. */
 export interface ChatWindowRowHandlers {
@@ -73,13 +69,14 @@ export interface ChatWindowRowHandlers {
 
 type Point = { x: number; y: number };
 
-/** State and menus of ChatWindow's right-click menus, selection popover and selection bar. */
-export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowMessage[], speak?: (message: ChatWindowMessage) => void) {
+/** State and menus of ChatWindow's right-click menus, selection popover and selection bar.
+ *  `ask` is the window's built-in Ask (quote into its own composer); p.onAskSelection replaces it. */
+export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowMessage[], speak?: (message: ChatWindowMessage) => void,
+    ask?: (text: string, messageIndex: number) => void) {
     const { showMessageMenu = true, showChatMenu = true, showSelectionPopover = true, showSelectionBar = true, readOnly = false } = p;
     const [msgMenu, setMsgMenu] = React.useState<Point & { index: number } | null>(null);
     const [chatMenu, setChatMenu] = React.useState<Point | null>(null);
     const [textMenu, setTextMenu] = React.useState<Point & { text: string; messageIndex: number } | null>(null);
-    const [markMenu, setMarkMenu] = React.useState<Point & { text: string; messageIndex: number } | null>(null);
     const [ownSelecting, setOwnSelecting] = React.useState(false);
     const [ownSelected, setOwnSelected] = React.useState<number[]>([]);
     const selecting = p.selecting ?? ownSelecting, selected = p.selectedIndices ?? ownSelected;
@@ -92,14 +89,6 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
         document.addEventListener('mousedown', close);
         return () => document.removeEventListener('mousedown', close);
     }, [textMenu]);
-    React.useEffect(() => {
-        if (!markMenu) return;
-        const close = (e: MouseEvent) => { if (!(e.target instanceof Element && e.target.closest('[data-highlight-menu]'))) setMarkMenu(null); };
-        document.addEventListener('mousedown', close);
-        return () => document.removeEventListener('mousedown', close);
-    }, [markMenu]);
-    /** A saved highlight was clicked (ChatUserText): the Remove highlight menu opens there. */
-    const onHighlightClick = p.onRemoveHighlight && !readOnly ? (at: Point & { text: string; messageIndex: number }) => setMarkMenu(at) : undefined;
 
     // Rows may be memoised (the App's MessageBubble), so their handlers read the latest state through a ref
     const live = React.useRef({ selected, setSelected, showMessageMenu, showSelectionPopover });
@@ -140,7 +129,7 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
     };
 
     const menus = <>
-        {msgMenu && target && <MessageContextMenu x={msgMenu.x} y={msgMenu.y} isOpen isPinned={Boolean(target.pinned)} isStarred={Boolean(target.starred)}
+        {msgMenu && target && <MessageContextMenu x={msgMenu.x} y={msgMenu.y} isOpen isPinned={Boolean(target.pinned)} isBookmarked={Boolean(target.bookmarked)}
             readOnly={readOnly} canEdit={!readOnly && target.role === 'user' && Boolean(p.canEditMessage?.(target, msgMenu.index))} onClose={() => setMsgMenu(null)}
             onAction={runAction} onReact={emoji => { if (!readOnly) p.onMessageReact?.(emoji, target, msgMenu.index); }}
             showReactions={target.role === 'assistant' && chatPart(p.showMessageMenuReactions, p.onMessageReact)}
@@ -162,23 +151,13 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
                 return p.chatMenuItems ? resolveChatMenuItems(rows, p.chatMenuItems) : rows;
             }} />}
         <ChatWindowPanelDialogs panels={p.panels} />
-        {textMenu && <TextSelectionPopover selectionMenu={textMenu} readOnly={readOnly || !p.onReplySelection}
-            onReply={r => p.onReplySelection?.(r)} onClose={() => setTextMenu(null)}
-            customizeActions={d => {
-                const rows = p.onHighlightSelection && !readOnly ? [...d, { id: 'highlight', label: 'Highlight', icon: Lucide.Highlighter,
-                    onSelect: () => { p.onHighlightSelection?.(textMenu.text, textMenu.messageIndex); window.getSelection()?.removeAllRanges(); } }] : d;
-                return p.selectionMenuItems ? resolveChatMenuItems(rows, p.selectionMenuItems, textMenu.text, textMenu.messageIndex) : rows;
-            }} />}
-        {markMenu && <div data-highlight-menu data-ui-menu role="menu" className="fixed z-overlay -translate-x-1/2 -translate-y-full rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl p-xs shadow-[var(--shadow-overlay)] select-none"
-            style={{ left: markMenu.x, top: markMenu.y }}>
-            <Button variant="ghost" size="sm" role="menuitem" className="gap-xs" onClick={() => { p.onRemoveHighlight?.(markMenu.text, markMenu.messageIndex); setMarkMenu(null); }}>
-                <Lucide.Eraser size={14} /> Remove highlight
-            </Button>
-        </div>}
+        {textMenu && <TextSelectionPopover selectionMenu={textMenu} readOnly={readOnly}
+            onAsk={p.onAskSelection ?? ask} onClose={() => setTextMenu(null)}
+            customizeActions={p.selectionMenuItems ? d => resolveChatMenuItems(d, p.selectionMenuItems, textMenu.text, textMenu.messageIndex) : undefined} />}
     </>;
     const selectionBar = showSelectionBar && selecting ? <ChatMessageSelectionBar selectedIndices={selected} messages={messages}
         readOnly={readOnly || !p.onDeleteMessages} onClear={() => { setSelecting(false); setSelected([]); }}
         onDeleteIndices={indices => p.onDeleteMessages?.(indices)} /> : undefined;
 
-    return { rowHandlers, onListContextMenu, menus, selectionBar, selecting, setSelecting, onHighlightClick };
+    return { rowHandlers, onListContextMenu, menus, selectionBar, selecting, setSelecting };
 }

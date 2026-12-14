@@ -13,7 +13,7 @@ import { ChatModelSelector, type ChatModelSelectorProps } from './ChatModelSelec
 import { ChatScrollToBottomButton } from './ChatScrollToBottomButton';
 import { DynamicGreeting } from './DynamicGreeting';
 import { ChatSearchField, chatSearchFilterCount, emptyChatSearchFilters, type ChatSearchFilters } from './ChatSearchField';
-import { ChatWindowComposer, type ChatWindowComposerProps } from './ChatWindowComposer';
+import { ChatWindowComposer, type ChatWindowComposerHandle, type ChatWindowComposerProps } from './ChatWindowComposer';
 import { useChatSearchHighlight } from './useChatSearchHighlight';
 import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
@@ -97,9 +97,8 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMessa
     listEndRef?: React.Ref<HTMLDivElement>;
     onListScroll?(event: React.UIEvent<HTMLDivElement>): void;
     onListContextMenu?(event: React.MouseEvent<HTMLDivElement>): void;
-    /** The minimap rail beside the scrollbar (bookmarks per `minimapId`). */
+    /** The minimap rail beside the scrollbar. A turn's card bookmarks its message (Bookmark through onMessageAction). */
     showMinimap?: boolean;
-    minimapId?: string | null;
     /** The minimap's messages when they differ from `messages` (the App keeps the whole chat there while a search filters the list). */
     minimapMessages?: ChatMinimapMessage[];
     loadPreview?(filePath: string, displayName: string): string | null | undefined;
@@ -153,7 +152,7 @@ const COLUMN = 'w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto
 function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
     if (m.compaction) return false;
     if (words && !m.text.toLowerCase().includes(words.toLowerCase())) return false;
-    if (f.starred && !m.starred) return false;
+    if (f.bookmarked && !m.bookmarked) return false;
     if (f.reactions.size && !(m.reactions ?? []).some(r => f.reactions.has(r))) return false;
     if (f.kinds.size) {
         const kinds = m.kinds ?? [...(m.attachments ?? []).flatMap(a => a.kind ? [a.kind] : []), ...(/```/.test(m.text) ? ['code' as const] : [])];
@@ -176,10 +175,10 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, loadedModel, onUnloadModel, onModelMenuOpen, showSelectMessages, onExport, archived, onArchiveChange, onDeleteChat, chatTitle, readOnlyLabel,
-        renderThought, renderMessageChip, onSkipThinking, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange,
+        renderThought, onSkipThinking, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange,
         searchShortcut = true, showPaneToggle, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
-        showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, speech: hostSpeech, useSpeechEngine, showScrollToBottom = true, scrollButton,
+        showMinimap = true, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, speech: hostSpeech, useSpeechEngine, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, showContextDetails, contextDetails, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker,
@@ -201,7 +200,23 @@ export function ChatWindow(props: ChatWindowProps) {
     const [words, setWords] = React.useState('');
     const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
     const list = React.useRef<HTMLDivElement>(null);
-    const menu = useChatWindowMenus(props, messages, onSpeak || (builtInDeck && speech.supported) ? m => speak(m) : undefined);
+    // The built-in composer's handle, shared with the host's composerRef: Ask in the selection popover quotes into it
+    const ownComposer = React.useRef<ChatWindowComposerHandle | null>(null);
+    const hostComposerRef = rest.composerRef;
+    const composerRef = React.useCallback((handle: ChatWindowComposerHandle | null) => {
+        ownComposer.current = handle;
+        if (typeof hostComposerRef === 'function') hostComposerRef(handle);
+        else if (hostComposerRef) (hostComposerRef as React.MutableRefObject<ChatWindowComposerHandle | null>).current = handle;
+    }, [hostComposerRef]);
+    /** Ask: the selected text goes in as a quote at the composer's caret (or the end), so you can write around it. */
+    const askInComposer = (text: string) => {
+        const handle = ownComposer.current;
+        if (!handle) return;
+        handle.focus();
+        handle.insertText(`"${text.replace(/\s+/g, ' ').trim()}" `);
+    };
+    const menu = useChatWindowMenus(props, messages, onSpeak || (builtInDeck && speech.supported) ? m => speak(m) : undefined,
+        showComposer && !composer && !rest.readOnly ? askInComposer : undefined);
     const selecting = menu.selecting;
     // Opening the model list: the host reads its lists again, and the chosen model scrolls into view
     React.useEffect(() => {
@@ -255,7 +270,7 @@ export function ChatWindow(props: ChatWindowProps) {
     // One composer element moves between the empty state and the bottom (layoutId), as in the App
     const composerNode = showComposer && <motion.div layout layoutId="chat-window-composer" className="relative w-full">
         {rest.readOnly && !composer ? <p role="status" className={`text-center text-base text-[var(--text-secondary)] ${empty ? '' : 'pb-md'}`}>{readOnlyLabel ?? 'Read only'}</p>
-            : composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
+            : composer ?? <ChatWindowComposer {...rest} composerRef={composerRef} streaming={streaming} floating={empty}
                 modelSelector={modelPlacement === 'composer' ? selector : undefined} />}
     </motion.div>;
     const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} popover={context.popover ?? (chatPart(showContextDetails, contextDetails) ? (api => <ContextWindowPopover {...contextDetails}
@@ -298,14 +313,17 @@ export function ChatWindow(props: ChatWindowProps) {
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
                             {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={m} index={i} {...parts} row={menu.rowHandlers(i)}
-                                renderMarkdown={renderMarkdown} renderThought={renderThought} renderMessageChip={renderMessageChip} onSkipThinking={onSkipThinking}
-                                onHighlightClick={menu.onHighlightClick} onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
+                                renderMarkdown={renderMarkdown} renderThought={renderThought} onSkipThinking={onSkipThinking}
+                                onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
                         </motion.div>)}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
                     </div>
                 </div>
-                {showMinimap && <ChatScrollbarMinimap messages={minimapMessages ?? messages.map(m => ({ id: m.id, sender: m.role, text: m.text, time: m.time }))}
-                    containerRef={list} sessionId={minimapId} loadPreview={loadPreview} />}
+                {showMinimap && <ChatScrollbarMinimap messages={minimapMessages ?? messages.map(m => ({ id: m.id, sender: m.role, text: m.text, time: m.time, bookmarked: m.bookmarked }))}
+                    containerRef={list} loadPreview={loadPreview} onToggleBookmark={rest.onMessageAction && !rest.readOnly ? id => {
+                        const i = messages.findIndex(m => m.id === id);
+                        if (i >= 0) rest.onMessageAction?.('bookmark', messages[i], i);
+                    } : undefined} />}
             </div>}
             <div className="relative">
                 {/* Full-width fade from the list into the composer */}

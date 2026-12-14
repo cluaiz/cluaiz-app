@@ -49,7 +49,6 @@ export * from './useChatSearchHighlight';
 export * from './ModelLoadCard';
 export * from './CompactionCard';
 export * from './PermissionApprovalCard';
-export * from './ChatUserText';
 export * from './ChatOfflineNotice';
 export { DynamicGreeting } from './DynamicGreeting';
 export * from './modelInputs';

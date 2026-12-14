@@ -52,8 +52,7 @@ export interface ChatMessage {
     date: number; // Stored as timestamp
     reactions?: string[];
     pinned?: boolean;
-    isStarred?: boolean;
-    highlights?: string[];
+    isBookmarked?: boolean;
     telemetry?: {
         tps: string;
         elapsed: string;

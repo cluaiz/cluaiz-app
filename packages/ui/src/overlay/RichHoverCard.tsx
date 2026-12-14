@@ -5,6 +5,7 @@ import { Icons as AnimatedIcons } from '../icon/animated';
 import { FileIcon } from 'react-material-icon-theme';
 import { getFileExtension, extractBaseName } from '../utils/filePath';
 import { motionDuration, motionEase } from '../motion';
+import { Bookmark as BookmarkMark } from '../icon/lucide';
 const { Bookmark, FileText } = AnimatedIcons;
 
 export function stripMarkdown(text: string): string {
@@ -178,7 +179,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                     animate={{ opacity: 1, scale: 1, x: 0, y: usePortal ? '-50%' : 0 }}
                     exit={{ opacity: 0, scale: 0.95, x: position === 'right' ? -4 : 0, y: usePortal ? '-50%' : 0 }}
                     transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-2.5 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
+                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-md rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
                     style={usePortal && coords ? {
                         top: coords.top,
                         left: coords.left,
@@ -201,8 +202,8 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
 
                     {cleanUser || cleanAi ? (
                             /* Clean Turn Preview: 1-line User SMS (...) + 2-line AI SMS (...) + Bookmark Action */
-                            <div className="space-y-1.5 text-left py-0.5">
-                                <div className="flex items-start justify-between gap-sm">
+                            <div className="text-left">
+                                <div className="flex items-center justify-between gap-sm">
                                     <div className="flex-1 min-w-0">
                                         {cleanUser && (
                                             <p className="text-sm font-medium text-[var(--text-primary)] truncate leading-snug">
@@ -213,22 +214,23 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                     {onToggleBookmark && (
                                         <button
                                             type="button"
+                                            aria-pressed={Boolean(isBookmarked)}
+                                            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
+                                            title={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 onToggleBookmark();
                                             }}
-                                            className={`-mr-xs -mt-0.5 p-xs rounded-[var(--radius-sm)] transition-colors cursor-default shrink-0 ${
-                                                isBookmarked
-                                                    ? 'text-[var(--accent-color)] bg-[var(--accent-color)]/15'
-                                                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/10'
-                                            }`}
+                                            data-no-press
+                                            className="group/bookmark -mr-xs flex h-6 w-6 shrink-0 items-center justify-center bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] aria-pressed:text-[var(--text-primary)] transition-colors cursor-pointer"
                                         >
-                                            <Bookmark size={12} className={isBookmarked ? "fill-current" : ""} />
+                                            {/* Outline at rest, solid on hover; a saved turn stays solid. No background in any state. */}
+                                            <BookmarkMark size={14} strokeWidth={2} className={`transition-[fill] duration-fast ${isBookmarked ? 'fill-current' : 'fill-transparent group-hover/bookmark:fill-current'}`} />
                                         </button>
                                     )}
                                 </div>
                                 {cleanAi && (
-                                    <p className={`text-px-11.5 leading-relaxed text-[var(--text-primary)] line-clamp-2 ${cleanUser ? 'pt-1.5 border-t border-[var(--border-color)] mt-xs' : ''}`}>
+                                    <p className={`text-px-11.5 leading-relaxed text-[var(--text-primary)] line-clamp-2 ${cleanUser ? 'mt-sm pt-sm border-t border-[var(--border-color)]' : ''}`}>
                                         {cleanAi}
                                     </p>
                                 )}

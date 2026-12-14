@@ -21,7 +21,7 @@ export interface ChatMessageBubbleProps {
     text: string;
     /** Raw time ("14:05:22" or an ISO date); drawn as HH:mm. */
     time?: string;
-    starred?: boolean;
+    bookmarked?: boolean;
     replyTo?: { from: string; text: string };
     /** Reaction emojis, animated (Lottie) when the emoji has an animation. */
     reactions?: string[];
@@ -37,9 +37,8 @@ export interface ChatMessageBubbleProps {
     /** User message: the files, drawn as the same deck the composer stages them in. */
     attachments?: StagedAttachment[];
     onPreviewAttachment?(asset: AttachmentPreviewAsset): void;
-    /** User message text; default plain text with line breaks. The App draws Markdown, chips and search highlights. */
-    renderUserText?(text: string, highlights?: string[]): React.ReactNode;
-    highlights?: string[];
+    /** User message text; default plain text with line breaks. The App draws Markdown and `@[path]` chips. */
+    renderUserText?(text: string): React.ReactNode;
 
     /** Answer parts, in order. `before` comes first (the App's model load steps). */
     before?: React.ReactNode;
@@ -100,7 +99,7 @@ export function ChatSpeakerButton({ active, onToggle }: { active: boolean; onTog
  * and the footer with speed, reactions, time and Read aloud. It holds no store; every part comes in as a prop.
  */
 export function ChatMessageBubble(p: ChatMessageBubbleProps) {
-    const { index, role, text, starred, replyTo, selectable, selected, onToggleSelect, onContextMenu, onMouseUp } = p;
+    const { index, role, text, bookmarked, replyTo, selectable, selected, onToggleSelect, onContextMenu, onMouseUp } = p;
     const isUser = role === 'user';
     const time = formatDisplayTime(p.time);
     const reactions = p.reactions?.length ? <ChatReactions reactions={p.reactions} /> : null;
@@ -133,13 +132,13 @@ export function ChatMessageBubble(p: ChatMessageBubbleProps) {
             {p.attachments && p.attachments.length > 0 && <div className="w-full max-w-full overflow-hidden">
                 <AttachmentStagingDeck attachments={p.attachments} onPreview={p.onPreviewAttachment} />
             </div>}
-            {text ? <UserMessageBubble onContextMenu={contextMenu} selectable={selectable} starred={starred} replyTo={replyTo} time={time} reactions={reactions}>
-                <CollapsibleUserMessage text={text} highlights={p.highlights} renderContent={p.renderUserText ?? plain} onMouseUp={onMouseUp} />
+            {text ? <UserMessageBubble onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo} time={time} reactions={reactions}>
+                <CollapsibleUserMessage text={text} renderContent={p.renderUserText ?? plain} onMouseUp={onMouseUp} />
             </UserMessageBubble> : <div className="flex items-center justify-end gap-xs px-sm py-0.5 rounded-full bg-[var(--bg-secondary)] font-[family-name:var(--font-family)] text-2xs text-[var(--text-muted)] select-none ml-auto"
                 style={{ fontFamily: 'var(--font-family)' }}>
                 <span>{time}</span>
             </div>}
-        </div> : <AssistantMessage onContextMenu={contextMenu} selectable={selectable} starred={starred} replyTo={replyTo}>
+        </div> : <AssistantMessage onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo}>
             {p.before}
             {p.thinking && <div className="w-full mb-xs">
                 <ThoughtProcessCard thinking={p.thinking} isStreaming={Boolean(p.thinkingStreaming)} duration={p.thinkingDuration}

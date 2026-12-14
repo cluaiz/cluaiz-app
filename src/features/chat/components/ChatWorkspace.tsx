@@ -15,7 +15,6 @@ import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { isEngineOwner } from '../../../api/engine/profile/profile.api';
 import { readProjectPreview } from '../../../components/connected/RichHoverCard';
-import { ContextChip } from '../../../components/connected/ContextChip';
 import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { downloadFile } from '../../workspace/utils/zipExport';
@@ -230,7 +229,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
 
     /** Your last message being edited in the input: on send it and the answer after it are replaced */
     const [editing, setEditing] = useState<{ text: string; messageIndex: number } | null>(null);
-    const [replyingTo, setReplyingTo] = useState<{ text: string, messageIndex: number, type?: 'message' | 'selection' } | null>(null);
+    const [replyingTo, setReplyingTo] = useState<{ text: string, messageIndex: number, type?: 'message' } | null>(null);
 
 
     const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -255,8 +254,8 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             } else {
                 updateMessage(activeSessionId, index, (m) => ({ ...m, pinned: !m.pinned }));
             }
-        } else if (action === 'star') {
-            updateMessage(activeSessionId, index, (m) => ({ ...m, isStarred: !m.isStarred }));
+        } else if (action === 'bookmark') {
+            updateMessage(activeSessionId, index, (m) => ({ ...m, isBookmarked: !m.isBookmarked }));
         } else if (action === 'reply') {
             setReplyingTo({ text: messages[index].text, messageIndex: index, type: 'message' });
         } else if (action === 'edit') {
@@ -273,26 +272,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             // Single reaction rule: Clicking same emoji toggles off, clicking different emoji replaces it
             const newReactions = currentReactions.includes(emoji) ? [] : [emoji];
             return { ...m, reactions: newReactions };
-        });
-    };
-
-    const handleMessageHighlight = (index: number, text: string) => {
-        if (!activeSessionId) return;
-        updateMessage(activeSessionId, index, (m) => {
-            const currentHighlights = m.highlights || [];
-            if (!currentHighlights.includes(text)) {
-                return { ...m, highlights: [...currentHighlights, text] };
-            }
-            return m;
-        });
-        window.getSelection()?.removeAllRanges();
-    };
-
-    const handleMessageRemoveHighlight = (index: number, text: string) => {
-        if (!activeSessionId) return;
-        updateMessage(activeSessionId, index, (m) => {
-            const currentHighlights = m.highlights || [];
-            return { ...m, highlights: currentHighlights.filter(h => h !== text) };
         });
     };
 
@@ -535,8 +514,6 @@ main().catch(console.error);`);
                     messageId={message?.role === 'assistant' ? message.id : undefined}
                     className={message?.role === 'user' ? USER_MARKDOWN : undefined} />}
                 renderThought={(text, className) => <MarkdownRenderer content={text} allowWorkspaceOpen={false} className={className} />}
-                renderMessageChip={chip => <ContextChip key={chip.key} id={chip.rawPath} rawPath={chip.rawPath} name={chip.name} type={chip.isFolder ? 'folder' : 'file'}
-                    onPreview={() => previewReference(chip.rawPath, chip.isFolder)} lineRange={chip.lineRange} className="inline-flex align-middle mx-0.5 my-0.5 shadow-xs" />}
                 onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
                 onPreviewAttachment={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
                 onSpeak={m => activeAudioDeck?.messageId === m.id ? closeAudioDeck() : openAudioDeck({ messageId: m.id, text: m.text, isStreaming: Boolean(m.streaming) })}
@@ -551,20 +528,16 @@ main().catch(console.error);`);
                 canEditMessage={(_, i) => !streamingHere && messages[i]?.sender === 'user' && !messages.slice(i + 1).some(m => m.sender === 'user')}
                 onMessageAction={(action, _, i) => handleMessageAction(action, i)}
                 onMessageReact={(emoji, _, i) => handleMessageReact(emoji, i)}
-                onHighlightSelection={readOnly ? undefined : (text, i) => handleMessageHighlight(i, text)}
-                onRemoveHighlight={readOnly ? undefined : (text, i) => handleMessageRemoveHighlight(i, text)}
                 showChatMenu={!isBoundChat && Boolean(activeSessionId) && messages.length > 0}
                 chatMenu={{ isArchived: Boolean(activeSession?.archived), isPrivateChat: privateNow, allowArchive: !readOnly && !projectChat }}
                 onChatAction={action => void handleGlobalAction(action)}
                 panels={panels}
-                onReplySelection={setReplyingTo}
                 onListScroll={(event) => {
                     if (event.currentTarget.scrollTop < 80 && activeSessionId && activeSession?.hasOlderMessages) {
                         void useChatStore.getState().loadOlderMessages(activeSessionId).catch(console.error);
                     }
                 }}
-                minimapMessages={messages}
-                minimapId={activeSessionId}
+                minimapMessages={messages.map(m => ({ id: m.id, sender: m.sender, text: m.text, time: m.time, bookmarked: m.isBookmarked }))}
                 loadPreview={readProjectPreview}
                 {...composerProps}
                 key={isBoundChat ? activeSessionId ?? 'bound' : undefined}

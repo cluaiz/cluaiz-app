@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Star, StarOff, Trash2 } from '../icon';
+import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Bookmark, Trash2 } from '../icon';
 import { EmojiMeta } from '../emoji';
 import { LottieEmoji } from '../emoji';
 import { EmojiPicker } from '../emoji';
@@ -14,7 +14,7 @@ export interface MessageContextMenuProps {
     y: number;
     isOpen: boolean;
     isPinned: boolean;
-    isStarred: boolean;
+    isBookmarked: boolean;
     isDeleted?: boolean;
     /** The chat's last message of yours: Edit puts it back in the input to change and send again */
     canEdit?: boolean;
@@ -38,7 +38,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
     y,
     isOpen,
     isPinned,
-    isStarred,
+    isBookmarked,
     isDeleted = false,
     canEdit = false,
     readOnly = false,
@@ -79,7 +79,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
         { id: 'reply', label: 'Reply', icon: Reply },
         { id: 'copy', label: 'Copy', icon: Copy },
         { id: 'pin', label: isPinned ? 'Unpin Message' : 'Pin Message', icon: isPinned ? PinOff : Pin },
-        { id: 'star', label: isStarred ? 'Unstar' : 'Star', icon: isStarred ? StarOff : Star },
+        { id: 'bookmark', label: isBookmarked ? 'Remove bookmark' : 'Bookmark', icon: Bookmark },
         { id: 'select', label: 'Select', icon: CheckSquare },
         { id: 'delete', label: 'Delete', icon: Trash2, danger: true },
     ].filter(action => !readOnly || action.id === 'copy' || action.id === 'select')

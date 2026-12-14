@@ -50,7 +50,7 @@ export { useSectionHover } from './index';
 
 // Icons the SDK draws itself (useanimations or bespoke), exported as they are.
 export {
-    Activity, Archive, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, Bell, BookOpen, Box, Boxes,
+    Activity, Archive, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, Bell, BookOpen, Bookmark, Box, Boxes,
     Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clipboard, Code, Code2, Copy, Download,
     Edit3, Eye, FileCode, FileText, FolderGit2, GitBranch, Image, Info, Layers, LayoutGrid, Link, List, Lock,
     Maximize, MessageSquare, MoreHorizontal, MoreVertical, Package, Pencil, RotateCcw, RotateCw, Send, Star,

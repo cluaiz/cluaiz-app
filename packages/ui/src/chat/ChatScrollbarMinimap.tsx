@@ -15,13 +15,15 @@ export interface ChatMinimapMessage {
     sender: string;
     text?: string;
     time?: string;
+    /** The message is bookmarked (the same flag as Bookmark in the message menu). */
+    bookmarked?: boolean;
 }
 
 export interface ChatScrollbarMinimapProps {
     messages: ChatMinimapMessage[];
     containerRef: React.RefObject<HTMLDivElement | null>;
-    /** Bookmarks are kept per chat under this id (localStorage). */
-    sessionId?: string | null;
+    /** Bookmark on a turn's card: toggles the bookmark of that turn's message (its id). Without it the card has no bookmark button. */
+    onToggleBookmark?: (messageId: string) => void;
     /** File previews in the hover card (the App reads the open project). */
     loadPreview?: (filePath: string, displayName: string) => string | null | undefined;
 }
@@ -33,6 +35,9 @@ export interface MinimapTick {
     userPrompt?: string;
     aiSnippet?: string;
     time?: string;
+    /** The message id the turn's bookmark belongs to. */
+    messageId?: string;
+    bookmarked?: boolean;
 }
 
 const STEP_REGEX = /\[(STEP \d+\/\d+[^\]\n]*)\]/i;
@@ -57,7 +62,7 @@ interface DragState {
 export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
     messages,
     containerRef,
-    sessionId,
+    onToggleBookmark,
     loadPreview,
 }) => {
     const [isScrollActive, setIsScrollActive] = useState(false);
@@ -78,34 +83,6 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
     const railAnimationRef = useRef<number | null>(null);
     const railCenteredRef = useRef(false);
 
-    const storageKey = `cluaiz_minimap_bookmarks_${sessionId || 'global'}`;
-    const [bookmarkedTurnIds, setBookmarkedTurnIds] = useState<Set<string>>(
-        () => {
-            try {
-                const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) || '[]');
-                if (Array.isArray(parsed)) {
-                    return new Set(parsed.filter((id): id is string => typeof id === 'string'));
-                }
-            } catch {
-                // Storage may be unavailable (private mode / server render).
-            }
-            return new Set();
-        },
-    );
-
-    useEffect(() => {
-        try {
-            const parsed: unknown = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            setBookmarkedTurnIds(
-                Array.isArray(parsed)
-                    ? new Set(parsed.filter((id): id is string => typeof id === 'string'))
-                    : new Set(),
-            );
-        } catch {
-            setBookmarkedTurnIds(new Set());
-        }
-    }, [storageKey]);
-
     const ticks = useMemo(() => {
         if (!messages?.length) return [] as MinimapTick[];
 
@@ -124,6 +101,8 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                     turnIndex: items.length + 1,
                     userPrompt: stripMarkdown(rawText).slice(0, 200),
                     time: msg.time,
+                    messageId: msg.id,
+                    bookmarked: Boolean(msg.bookmarked),
                 };
                 items.push(currentTurn);
             } else if (msg.sender === 'assistant') {
@@ -417,20 +396,6 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
         dragRef.current = null;
     };
 
-    const handleToggleBookmark = (turnId: string) => {
-        setBookmarkedTurnIds((previous) => {
-            const next = new Set(previous);
-            if (next.has(turnId)) next.delete(turnId);
-            else next.add(turnId);
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(Array.from(next)));
-            } catch {
-                // Bookmark still works for this mounted session.
-            }
-            return next;
-        });
-    };
-
     // EXACTLY ONE luminous focal line: hover overrides the scroll-active line.
     // On pointer exit it smoothly returns to the actual active chat turn.
     const focusedIndex = hoveredIndex ?? scrollActiveIdx;
@@ -499,7 +464,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                 />
                 <div className="flex flex-col items-start shrink-0" style={{ gap: `${gapPx}px` }}>
                     {ticks.map((tick, index) => {
-                        const isBookmarked = bookmarkedTurnIds.has(tick.id);
+                        const isBookmarked = Boolean(tick.bookmarked);
                         const isActive = index === scrollActiveIdx;
                         const isFocal = index === focusedIndex; // Never isActive || isHovered.
                         const distance = Math.abs(index - focusedIndex);
@@ -530,7 +495,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                                     userPrompt={tick.userPrompt}
                                     aiSnippet={tick.aiSnippet}
                                     isBookmarked={isBookmarked}
-                                    onToggleBookmark={() => handleToggleBookmark(tick.id)}
+                                    onToggleBookmark={onToggleBookmark && tick.messageId ? () => onToggleBookmark(tick.messageId as string) : undefined}
                                     position="right"
                                 >
                                     <Button variant="bare"

@@ -10,7 +10,6 @@ import type { ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ModelLoadCard, type ChatInstalledModelFacts, type ChatModelLoad } from './ModelLoadCard';
 import { PermissionApprovalCard, type ChatToolApproval } from './PermissionApprovalCard';
 import { CompactionCard, type ChatCompaction } from './CompactionCard';
-import { ChatUserText } from './ChatUserText';
 
 /** A file sent with a message. `kind` feeds the search filter (Images, Documents, Code, Audio & video). */
 export interface ChatWindowAttachment {
@@ -45,7 +44,8 @@ export interface ChatWindowMessage {
     streaming?: boolean;
     /** Shown while streaming with no text yet, e.g. "Loading model". */
     waitingLabel?: string;
-    starred?: boolean;
+    /** Bookmarked: a bookmark badge on the message; the message menu shows Remove bookmark. */
+    bookmarked?: boolean;
     /** Pinned: the message menu shows Unpin. */
     pinned?: boolean;
     reactions?: string[];
@@ -60,8 +60,6 @@ export interface ChatWindowMessage {
     modelInstalled?: ChatInstalledModelFacts;
     /** Tool calls of this answer that asked for approval, with their outcome. */
     approvals?: ChatToolApproval[];
-    /** Saved highlights in a user message (marker strokes; `@[path]` chips inline). */
-    highlights?: string[];
     /** This row is a compaction card in place of a message. */
     compaction?: ChatCompaction;
 }
@@ -88,8 +86,6 @@ export interface ChatWindowMessageRenderers {
     renderMarkdown?: (text: string, message?: ChatWindowMessage) => React.ReactNode;
     /** The thinking text inside the thought card. Default renderMarkdown. */
     renderThought?: (text: string, className: string) => React.ReactNode;
-    /** A `@[path]` chip in a user message (the App's chip opens a preview). */
-    renderMessageChip?: (chip: { rawPath: string; name: string; isFolder: boolean; lineRange?: string; key: string }) => React.ReactNode;
     /** "Skip thinking" on the answer that is thinking now. */
     onSkipThinking?: () => void;
 }
@@ -98,8 +94,6 @@ export interface ChatWindowMessageViewProps extends ChatWindowMessageParts, Chat
     message: ChatWindowMessage;
     /** Index in the list, written to data-message-index (the search hides non-matching rows by it). */
     index: number;
-    /** A saved highlight was clicked (opens Remove highlight). */
-    onHighlightClick?: (at: { x: number; y: number; text: string; messageIndex: number }) => void;
     onSpeak?: (message: ChatWindowMessage) => void;
     /** The message being read aloud, to show the speaker as active. */
     speaking?: boolean;
@@ -110,19 +104,17 @@ export interface ChatWindowMessageViewProps extends ChatWindowMessageParts, Chat
 }
 
 /** One message as the App draws it: ChatMessageBubble, the same component the App's MessageBubble renders. */
-function MessageView({ message: m, index, renderMarkdown, renderThought, renderMessageChip, onSkipThinking, onHighlightClick, onSpeak, speaking = false, onPreviewAttachment, row,
+function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipThinking, onSpeak, speaking = false, onPreviewAttachment, row,
     showAttachments = true, showThinking = true, showTools = true, showSources = true, showTelemetry = true,
     showTime = true, showReactions = true, showSpeaker = true, showModelLoad = true, showApprovals = true, showCompaction = true }: ChatWindowMessageViewProps) {
     if (m.compaction) return showCompaction ? <CompactionCard compaction={m.compaction} /> : null;
     const failed = Boolean(m.failed || m.text.startsWith('Request failed:') || m.text.includes('\n\nRequest failed:'));
     return <ChatMessageBubble id={m.id} index={index} role={m.role} text={m.text} time={showTime ? m.time : undefined}
         selectable={row?.selectable} selected={row?.selected} onToggleSelect={row?.onToggleSelect} onContextMenu={row?.onContextMenu} onMouseUp={row?.onMouseUp}
-        starred={m.starred} replyTo={m.replyTo} reactions={showReactions ? m.reactions : undefined}
+        bookmarked={m.bookmarked} replyTo={m.replyTo} reactions={showReactions ? m.reactions : undefined}
         attachments={showAttachments ? m.attachments?.map(a => ({ id: a.id, name: a.name, size: a.size ?? 0, type: a.type ?? '', previewUrl: a.previewUrl, pastedContent: a.pastedContent })) : undefined}
         onPreviewAttachment={onPreviewAttachment}
-        highlights={m.highlights}
-        renderUserText={(text, highlights) => <ChatUserText text={text} index={index} highlights={highlights} onHighlightClick={onHighlightClick}
-            renderChip={renderMessageChip} renderMarkdown={t => (renderMarkdown ?? markdown)(t, m)} />}
+        renderUserText={t => (renderMarkdown ?? markdown)(t, m)}
         thinking={showThinking ? m.thinking : undefined} thinkingStreaming={Boolean(m.streaming && m.thinking && !m.toolCalls?.length && !m.text.trim() && !m.telemetry)}
         thinkingDuration={m.thinkingDuration ?? m.telemetry?.elapsed}
         onSkipThinking={m.streaming ? onSkipThinking : undefined}

@@ -54,7 +54,7 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   `src/chat/chatItems.ts`, and every part calls it instead of its own check. So a host hides a part by leaving its
   data out: no `tools.skills` hides that + menu section, no `context` hides the context line, no `onVoiceStart`
   hides voice, no `onApprovalChange` / `onEffortChange` / `onThinkModeChange` hides those pickers, no `onClose` hides
-  close, no `onMessageAction` hides Edit, Reply, Pin, Star and Delete. Two parts are disabled, not hidden, because
+  close, no `onMessageAction` hides Edit, Reply, Pin, Bookmark and Delete. Two parts are disabled, not hidden, because
   they still say something: Send without `onSend`, and the model selector when `models` has no local and no cloud
   model. An empty list counts as given (the part shows its empty line). The alternative, show flags that default to
   true, drew pickers that changed nothing in a host that had not wired them. Every menu is a `ChatMenuItem` list

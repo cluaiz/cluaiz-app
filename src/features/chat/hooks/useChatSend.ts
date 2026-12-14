@@ -16,7 +16,7 @@ import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore
 import { appendChatLoadActivity } from '../utils/chatLoadActivity';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
 
-type Reply = { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
+type Reply = { text: string; messageIndex: number; type?: 'message' } | null;
 interface SendState {
     inputValue: string;
     setInputValue: Dispatch<SetStateAction<string>>;

@@ -40,8 +40,6 @@ export interface ChatWindowDemoProps {
     failedAnswer: boolean;
     /** A compaction card row between the messages. */
     compactionRow: boolean;
-    /** A saved highlight and a file chip in the user message. */
-    userHighlight: boolean;
     /** The Engine offline line with Retry in the composer. */
     engineOffline: boolean;
     /** Start the fake voice recording (no microphone). */
@@ -69,16 +67,15 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, engineOffline, recording, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, engineOffline, recording, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
     const on = <T,>(value: T) => withCallbacks ? value : undefined;
     const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
-        { id: 'u1', role: 'user', text: userHighlight ? 'What does the chat use to draw a message? See @[src/chat/Message.tsx:L3-L9]' : 'What does the chat use to draw a message?',
-            highlights: userHighlight ? ['draw a message'] : undefined, time: now(), date: Date.now(),
+        { id: 'u1', role: 'user', text: 'What does the chat use to draw a message?', time: now(), date: Date.now(),
             attachments: [{ id: 'f1', name: 'notes.md', kind: 'document', size: 2048, type: 'text/markdown' }], reactions: ['👍', '🔥'] },
         { id: 'a1', role: 'assistant', text: answer, time: now(), date: Date.now(), thinking, thinkingDuration: '1.2',
             toolCalls: [{ id: 'call-0', name: 'web_search', arguments: '{"query":"chat message parts"}', status: 'completed', latencyMs: 380, result: '{"results":2}' }],
-            sources: SOURCES, telemetry: { tps: 42.5, elapsed: '3.2', ttft: '0.4', tokens: 136 }, starred: true,
+            sources: SOURCES, telemetry: { tps: 42.5, elapsed: '3.2', ttft: '0.4', tokens: 136 }, bookmarked: true,
             modelLoad: { status: 'loaded', model: 'qwen3-4b:q4_k_m', loadMs: 2140, steps: [{ kind: 'started', model: 'qwen3-4b:q4_k_m', n_ctx: 8192, n_gpu_layers: 37, vram_planned_gb: 2.6 }, { kind: 'loaded', model: 'qwen3-4b:q4_k_m', vram_taken_gb: 2.48, ms: 2140 }],
                 plan: { total_layers: 36, n_gpu_layers: 37, n_ctx: 8192, cache_type: 'f16', offload_kqv: true } },
             approvals: [{ toolName: 'web_search', status: 'approved' }] },
@@ -99,7 +96,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const timer = useRef<ReturnType<typeof setInterval>>(undefined);
     const streaming = messages.some(m => m.streaming);
     useEffect(() => () => clearInterval(timer.current), []);
-    useEffect(() => { setMessages(seed()); }, [empty, failedAnswer, compactionRow, userHighlight]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { setMessages(seed()); }, [empty, failedAnswer, compactionRow]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { setVoice(recording); }, [recording]);
     const [staged, setStaged] = useState<StagedAttachment[]>([]);
     useEffect(() => { setStaged(stagedFile ? [{ id: 's1', name: 'report.pdf', size: 184320, type: 'application/pdf' },
@@ -163,10 +160,10 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             canEditMessage={(m, i) => m.role === 'user' && !messages.slice(i + 1).some(n => n.role === 'user')}
             onMessageAction={on((action: string, _: ChatWindowMessage, i: number) => {
                 if (action === 'delete') setMessages(list => list.filter((_, j) => j !== i));
-                if (action === 'pin' || action === 'star') setMessages(list => list.map((m, j) => j !== i ? m : action === 'pin' ? { ...m, pinned: !m.pinned } : { ...m, starred: !m.starred }));
+                if (action === 'pin' || action === 'bookmark') setMessages(list => list.map((m, j) => j !== i ? m : action === 'pin' ? { ...m, pinned: !m.pinned } : { ...m, bookmarked: !m.bookmarked }));
             })}
             onMessageReact={on((emoji: string, _: ChatWindowMessage, i: number) => setMessages(list => list.map((m, j) => j !== i ? m : { ...m, reactions: m.reactions?.includes(emoji) ? [] : [emoji] })))}
-            onChatAction={on(() => {})} onReplySelection={on(() => {})}
+            onChatAction={on(() => {})}
             onDeleteMessages={on((indices: number[]) => setMessages(list => list.filter((_, j) => !indices.includes(j))))}
             context={!withContext ? undefined : { used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }}
             contextDetails={!withContext ? undefined : { model: { label: 'Qwen3 4B', cloud: false }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,

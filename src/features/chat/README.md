@@ -274,7 +274,7 @@ organization role. The Engine enforces read-only access.
 Search opens in the top bar (ChatWindow's `ChatSearchField`), styled like the sidebar's "Search chats" field, with the filter
 button inside it. Typing marks every match in the shown messages at once with the CSS Custom Highlight API
 (`::highlight(chat-search)`), so message rendering is not changed. The filter menu (the shared `Dropdown`,
-several at once) narrows to messages with images, documents, code (a ``` block), audio or video, starred
+several at once) narrows to messages with images, documents, code (a ``` block), audio or video, bookmarked
 ones, chosen reactions, or a date range (`Calendar` inside the `Dropdown`). ChatWindow shows only the matching
 messages (the kinds come from `toWindowMessage`, `kinds`); Escape or the close button clears it. An earlier version
 put search in a popup; the owner wanted it in the header, opened from the menu, so it changed.
@@ -294,4 +294,13 @@ committed.
   text; each spoken sentence is searched after the previous one, and only its n-th word is marked, with the
   CSS Custom Highlight API. The old per-paragraph search marked repeated words ("the") in several places.
 - **Reply mark** (`utils/textRange.ts`): the quoted text becomes one Range across bold, code and paragraph
-  breaks and is marked for 2.2 seconds; Copy or Reply on a selection also clears the selection.
+  breaks and is marked for 2.2 seconds.
+- **Selection popover** (`ChatSelectionTools.tsx`): Copy, and Ask. Ask puts the selected text into the
+  composer as a quote ("...") at the caret, so a question can be written around it in the middle of a long
+  draft. Reply is for a whole message and lives in the right-click menu. Both buttons clear the selection.
+  The earlier Highlight button (marker strokes saved in the message) was removed by the owner (2026-12-14).
+- **Bookmark**: one flag per message (`isBookmarked` in the store). The message menu's Bookmark row and the
+  bookmark button on a minimap turn card toggle the same flag; bookmarked messages show a small badge and
+  the search filter has "Bookmarked". It replaced Star (owner, 2026-12-14). The minimap used to keep its own
+  bookmarks in localStorage; those were dropped so there is one bookmark list. Old `isStarred` values in
+  saved chats are not read.

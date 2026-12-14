@@ -1,10 +1,11 @@
 import React from 'react';
+import { Bookmark } from '../icon/lucide';
 
-/** Small star badge on the top-left corner of a starred message (user bubble and answer). */
-export function MessageStarBadge() {
+/** Small bookmark badge on the top-left corner of a bookmarked message (user bubble and answer). */
+export function MessageBookmarkBadge() {
     return (
-        <div className="absolute -top-2 -left-2 bg-[var(--status-warning)]/20 text-[var(--status-warning)] p-0.5 rounded-full z-sticky backdrop-blur-sm">
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+        <div aria-label="Bookmarked" className="absolute -top-2 -left-2 bg-[var(--accent-color)]/20 text-[var(--accent-color)] p-0.5 rounded-full z-sticky backdrop-blur-sm">
+            <Bookmark size={10} strokeWidth={2} className="fill-current" aria-hidden="true" />
         </div>
     );
 }
@@ -14,7 +15,7 @@ export interface UserMessageBubbleProps {
     children: React.ReactNode;
     /** Time shown at the bottom right, already formatted. */
     time?: React.ReactNode;
-    starred?: boolean;
+    bookmarked?: boolean;
     /** Quote of the message this one replies to. `from` is the sender label ("You", "Assistant"). */
     replyTo?: { from: string; text: string };
     /** Selection mode: the bubble grows a little on hover. */
@@ -25,7 +26,7 @@ export interface UserMessageBubbleProps {
 }
 
 /** The App chat's user message: a --bg-secondary bubble with a top-right tail, reply quote, time and reactions. */
-export function UserMessageBubble({ children, time, starred, replyTo, selectable, reactions, onContextMenu }: UserMessageBubbleProps) {
+export function UserMessageBubble({ children, time, bookmarked, replyTo, selectable, reactions, onContextMenu }: UserMessageBubbleProps) {
     return (
         <div
             onContextMenu={onContextMenu}
@@ -36,7 +37,7 @@ export function UserMessageBubble({ children, time, starred, replyTo, selectable
             <svg className="absolute pointer-events-none z-sticky" style={{ right: '-4px', top: '0' }} width="7" height="10" viewBox="0 0 7 10" fill="none">
                 <path d="M0 0.5H5.5C6.2 0.5 6.7 1.0 6.6 1.8C6.3 3.5 3.5 6.5 3.5 8.5L0 8.5Z" fill="var(--bg-secondary)" />
             </svg>
-            {starred && <MessageStarBadge />}
+            {bookmarked && <MessageBookmarkBadge />}
 
             {replyTo?.text && (
                 <div className="mb-sm px-2.5 py-1.5 rounded-lg bg-[var(--bg-tertiary)] text-sm text-[var(--text-secondary)] text-left select-none">

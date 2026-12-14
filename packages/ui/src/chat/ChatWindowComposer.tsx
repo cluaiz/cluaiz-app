@@ -159,7 +159,7 @@ export interface ChatWindowComposerProps {
     editing?: { messageIndex: number; text: string } | null;
     onCancelEdit?(): void;
     /** The message or selection being answered: a Reply card on top. */
-    replyingTo?: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
+    replyingTo?: { text: string; messageIndex: number; type?: 'message' } | null;
     onCancelReply?(): void;
     /** A click on the Reply card; default scrolls to the message and flashes the quoted text. */
     onJumpToReplyTarget?(messageIndex: number, text?: string): void;
