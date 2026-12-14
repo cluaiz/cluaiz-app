@@ -139,15 +139,15 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
                 const at = own.findIndex(r => r.id === 'copy') + 1;
                 const extra = target.role !== 'assistant' || target.streaming ? [] : [
                     ...(speak && target.text ? [{ id: 'speak', label: 'Read aloud', icon: Volume2, onSelect: () => speak(target) }] : []),
-                    ...(target.onRetry ? [{ id: 'retry', label: 'Retry', icon: RotateCcw, onSelect: () => target.onRetry?.() }] : []),
+                    ...(!readOnly && target.onRetry ? [{ id: 'retry', label: 'Retry', icon: RotateCcw, onSelect: () => target.onRetry?.() }] : []),
                 ];
                 const rows = resolveChatMenuItems([...own.slice(0, at), ...extra, ...own.slice(at)], p.messageMenuItems, target, msgMenu.index);
                 return resolveChatMenuItems(rows, target.role === 'user' ? p.userMessageMenuItems : p.assistantMessageMenuItems, target, msgMenu.index);
             }} />}
         {chatMenu && <GlobalChatContextMenu x={chatMenu.x} y={chatMenu.y} isOpen onClose={() => setChatMenu(null)}
-            onAction={a => p.onChatAction?.(a)} isArchived={p.chatMenu?.isArchived} isPrivateChat={p.chatMenu?.isPrivateChat} allowArchive={p.chatMenu?.allowArchive}
+            onAction={a => p.onChatAction?.(a)} isArchived={p.chatMenu?.isArchived} isPrivateChat={p.chatMenu?.isPrivateChat} allowArchive={!readOnly && p.chatMenu?.allowArchive !== false}
             customizeActions={d => {
-                const rows = d.filter(r => CHAT_PANEL_IDS.includes(r.id as ChatPanelId) ? hasChatPanel(p.panels, r.id) : Boolean(p.onChatAction))
+                const rows = d.filter(r => CHAT_PANEL_IDS.includes(r.id as ChatPanelId) ? hasChatPanel(p.panels, r.id) : Boolean(p.onChatAction) && (!readOnly || r.id !== 'archive'))
                     .map(r => CHAT_PANEL_IDS.includes(r.id as ChatPanelId) ? { ...r, onSelect: () => p.panels?.onOpenChange(r.id as ChatPanelId) } : r);
                 return p.chatMenuItems ? resolveChatMenuItems(rows, p.chatMenuItems) : rows;
             }} />}

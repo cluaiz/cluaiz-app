@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatSession } from '../../../store/chat/types';
+import type { ChatMessage } from '../../../store/chat/types';
 
 /** What a message holds, for the search filters */
 export type MessageKind = 'image' | 'document' | 'code' | 'media';
@@ -20,28 +20,4 @@ export function messageKinds(message: ChatMessage): Set<MessageKind> {
     return kinds;
 }
 
-const when = (message: ChatMessage) => new Date(message.date).toISOString();
-const safeName = (title: string) => (title || 'chat').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'chat';
-
-/** The chat as Markdown: each message under its sender and time, files listed by name */
-export function chatToMarkdown(session: ChatSession): string {
-    const lines = [`# ${session.title || 'Chat'}`, '', `Exported ${new Date().toISOString()}`, ''];
-    for (const message of session.messages) {
-        if (message.compaction) continue;
-        lines.push(`## ${message.sender === 'user' ? 'You' : message.sender === 'assistant' ? (message.model || 'Assistant') : 'System'} · ${when(message)}`, '');
-        if (message.text) lines.push(message.text, '');
-        for (const file of message.attachments ?? []) lines.push(`- Attached: ${file.name}`);
-        if (message.attachments?.length) lines.push('');
-    }
-    return lines.join('\n');
-}
-
-/** The chat as JSON: title, times and every message as saved (preview images left out, they are local blobs) */
-export function chatToJson(session: ChatSession): string {
-    const messages = session.messages.map(message => ({
-        ...message, attachments: message.attachments?.map(({ previewUrl: _preview, ...file }) => file),
-    }));
-    return JSON.stringify({ id: session.id, title: session.title, createdAt: session.createdAt, updatedAt: session.updatedAt, messages }, null, 2);
-}
-
-export const chatFileName = (session: ChatSession, extension: 'md' | 'json') => `${safeName(session.title)}.${extension}`;
+export { chatFileName, chatToJson, chatToMarkdown } from '@cluaiz/ui/chat';

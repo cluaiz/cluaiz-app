@@ -169,6 +169,8 @@ export interface ChatWindowComposerProps {
     queueWhileStreaming?: boolean;
     /** The queue, when the host keeps it; without it the composer keeps its own. */
     queue?: ChatQueuedPrompt[];
+    /** Accept a prompt into a controlled queue. Return false to retain the draft. */
+    onEnqueue?(item: ChatQueuedPrompt & { extra: ChatSendExtra }): boolean | void;
     onSteer?(item: ChatQueuedPrompt): void;
     onEditQueued?(item: ChatQueuedPrompt): void;
     onRemoveQueued?(id: string): void;
@@ -194,7 +196,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
     showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend,
     approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
-    queueWhileStreaming = true, queue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
+    queueWhileStreaming = true, queue, onEnqueue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const fileInput = React.useRef<HTMLInputElement>(null);
     const filesOff = Boolean(textOnly);
@@ -288,7 +290,10 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         if (!value && !extra.attachments.length && !extra.files.length && !extra.skills.length) return;
         if (streaming) {
             if (!queueWhileStreaming) return;
-            setOwnQueue(q => [...q, { id: `queue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text: value, extra }]);
+            const item = { id: `queue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text: value, extra };
+            if (queue) {
+                if (!onEnqueue || onEnqueue(item) === false) return;
+            } else setOwnQueue(q => [...q, item]);
             clearAll();
             return;
         }
@@ -322,6 +327,8 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     };
     const removeQueued = (id: string) => { if (queue) onRemoveQueued?.(id); else setOwnQueue(q => q.filter(x => x.id !== id)); };
 
+    const currentSend = React.useRef(send);
+    currentSend.current = send;
     React.useImperativeHandle(composerRef, () => ({
         focus: () => input.current?.focus(),
         clear: clearAll,
@@ -332,7 +339,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         insertPath: files.insertPath,
         stageText: files.stageText,
         stageFiles: files.stageFiles,
-        send: value => { if (value !== undefined) setText(value); setTimeout(() => send(value), 0); },
+        send: value => { if (value !== undefined) setText(value); setTimeout(() => currentSend.current(value), 0); },
         getContent: () => input.current?.getSerializedContent() ?? { text, files: [], skills },
     }));
 
@@ -407,7 +414,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             showSend={showSend !== false}
             streaming={streaming}
             canSend={Boolean(text.trim()) || files.staged.length > 0}
-            sendDisabled={disabled || isOffline || !onSend}
+            sendDisabled={disabled || isOffline || !onSend || (streaming && (!queueWhileStreaming || Boolean(queue && !onEnqueue)))}
             onSend={() => send()}
             onStop={onStop}
         />
@@ -417,6 +424,6 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             controls={chatSettings ?? ownSettings} forThisChat={chatSettingsForThisChat}
             onChange={patch => { setOwnSettings(c => ({ ...c, ...patch })); onChatSettingsChange?.(patch); }}
             onReset={() => { setOwnSettings({}); if (onResetChatSettings) onResetChatSettings(); else onChatSettingsChange?.(Object.fromEntries(Object.keys(chatSettings ?? ownSettings).map(k => [k, undefined]))); }}
-            thinking={{ effort: effort ?? ownEffort, chooseEffort, budgetMessage: budget, setBudgetMessage: setBudget, saveBudgetMessage: () => onBudgetMessageChange?.(budget.trim()) }} />}
+            thinking={{ showBudgetMessage: Boolean(onBudgetMessageChange), effort: effort ?? ownEffort, chooseEffort, budgetMessage: budget, setBudgetMessage: setBudget, saveBudgetMessage: () => onBudgetMessageChange?.(budget.trim()) }} />}
     </ChatComposer>;
 }

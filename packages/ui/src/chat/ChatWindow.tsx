@@ -169,8 +169,7 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
 /**
  * The App's chat window as one component: header (model, search with filters, "..." menu, close), the message
  * list with every part of a message, scroll-to-bottom, the composer and the context line. Every part has a show*
- * prop (all on by default) and every big part can be replaced by your own node; the App passes its own list and
- * composer through `messageList` and `composer`, and draws everything else from here.
+ * prop. Pass data and callbacks directly, or use the props returned by useAppChat or useChatSession.
  */
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
@@ -313,8 +312,8 @@ export function ChatWindow(props: ChatWindowProps) {
                     onScroll={e => { scroll.handleScroll(e); onListScroll?.(e); }}>
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
-                            {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={m} index={i} {...parts} row={menu.rowHandlers(i)}
-                                renderMarkdown={renderMarkdown} renderThought={renderThought} onSkipThinking={onSkipThinking}
+                            {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={rest.readOnly && m.onRetry ? { ...m, onRetry: undefined } : m} index={i} {...parts} row={menu.rowHandlers(i)}
+                                renderMarkdown={renderMarkdown} renderThought={renderThought} onSkipThinking={rest.readOnly ? undefined : onSkipThinking}
                                 onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
                         </motion.div>)}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />

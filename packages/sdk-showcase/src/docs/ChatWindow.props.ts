@@ -126,7 +126,7 @@ export const ROWS: Row[] = [
     ['approvals', node, undefined, 'Cards on top of the box for calls waiting for approval.'],
     ['editing / onCancelEdit', '{ messageIndex, text } | null / function', 'null', 'Edit card on top of the box.'],
     ['replyingTo / onCancelReply / onJumpToReplyTarget', '{ text, messageIndex, type? } | null / function', 'null', 'Reply card on top of the box.'],
-    ['queue / onSteer / onEditQueued / onRemoveQueued', 'ChatQueuedPrompt[] / function', '[]', 'Queued prompt cards.'],
+    ['queue / onEnqueue / onSteer / onEditQueued / onRemoveQueued', 'ChatQueuedPrompt[] / function', '[]', 'Queued prompt cards.'],
     ['offline', '{ loading?, message?, onRetry } | null', 'null', 'Engine offline line with Retry over the field.'],
     // Bottom
     ['showContext / context / contextMeter', 'boolean / ChatContextMeterProps / ReactNode', 'true', 'The context line under the composer; shown with context (or your own contextMeter).'],

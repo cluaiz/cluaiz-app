@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatWindow, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type StagedAttachment, type ToolSource } from '@cluaiz/ui/chat';
-import { FileText, Trash2 } from '@cluaiz/ui/icon';
-import { Sparkles } from '@cluaiz/ui/icon/lucide';
+import { ChatWindow, useChatSession, type ChatResponder, type ChatWindowComposerHandle, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type ToolSource } from '@cluaiz/ui/chat';
 
-/** The demo's custom row, added to every menu by the customMenus switch. */
-const custom = (label: string): ChatMenuItem => ({ id: 'custom', label, icon: Sparkles, onSelect: () => {} });
-/** Hides one built-in row and adds the custom row at the end. */
-const customize = (hide: string, label: string) => (defaults: ChatMenuItem[]) => [...defaults.filter(d => d.id !== hide), custom(label)];
+import { Sparkles } from '@cluaiz/ui/icon/lucide';
 
 /** Sample models for the picker: two local, two cloud. */
 const LOCAL = [{ id: 'qwen3-4b:q4_k_m', label: 'Qwen3 4B' }, { id: 'llama-3.2-3b:q4_k_m', label: 'Llama 3.2 3B' }];
@@ -80,95 +75,81 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
                 plan: { total_layers: 36, n_gpu_layers: 37, n_ctx: 8192, cache_type: 'f16', offload_kqv: true } },
             approvals: [{ toolName: 'web_search', status: 'approved' }] },
         ...(compactionRow ? [{ id: 'c1', role: 'assistant' as const, text: '', compaction: { status: 'done' as const, replacedMessages: 12, auto: true, summary: 'The user asked which parts draw a message; the answer listed the header, the answer parts and the composer.' } }] : []),
-        ...(failedAnswer ? [{ id: 'a2', role: 'assistant' as const, text: 'Request failed: Engine connection failed', time: now(), date: Date.now(), onRetry: () => {} }] : []),
+        ...(failedAnswer ? [{ id: 'u2', role: 'user' as const, text: 'Try this example again' }, { id: 'a2', role: 'assistant' as const, text: 'Request failed: Engine connection failed', time: now(), date: Date.now(), failed: true }] : []),
     ];
-    const [messages, setMessages] = useState<ChatWindowMessage[]>(seed);
     const [model, setModel] = useState(LOCAL[0].id);
-    const [voice, setVoice] = useState(false);
-    const [level, setLevel] = useState(0);
-    // Fake recording: no microphone, a level that rises and falls like speech
-    useEffect(() => {
-        if (!voice) { setLevel(0); return; }
-        const started = performance.now();
-        const id = setInterval(() => { const t = (performance.now() - started) / 1000; setLevel(0.35 + 0.3 * Math.sin(t * 7) * Math.sin(t * 1.3)); }, 60);
-        return () => clearInterval(id);
-    }, [voice]);
-    const timer = useRef<ReturnType<typeof setInterval>>(undefined);
-    const streaming = messages.some(m => m.streaming);
-    useEffect(() => () => clearInterval(timer.current), []);
-    useEffect(() => { setMessages(seed()); }, [empty, failedAnswer, compactionRow]); // eslint-disable-line react-hooks/exhaustive-deps
-    useEffect(() => { setVoice(recording); }, [recording]);
-    const [staged, setStaged] = useState<StagedAttachment[]>([]);
-    useEffect(() => { setStaged(stagedFile ? [{ id: 's1', name: 'report.pdf', size: 184320, type: 'application/pdf' },
-        { id: 's2', name: 'snippet', size: 120, type: 'text/plain', isPastedText: true, pastedContent: 'const answer = 42;', lineCount: 1 }] : []); }, [stagedFile]);
-    const [queue, setQueue] = useState<ChatQueuedPrompt[]>([]);
-    useEffect(() => { setQueue(queueCard ? [{ id: 'q1', text: 'Then list the composer parts.' }] : []); }, [queueCard]);
     const [incognito, setIncognito] = useState(isPrivate);
-    useEffect(() => { setIncognito(isPrivate); }, [isPrivate]);
-
-    const send = (text: string) => {
-        setStaged([]);
-        const id = String(Date.now()), started = performance.now();
-        setMessages(list => [...list, { id: `u${id}`, role: 'user', text, time: now(), date: Date.now() },
-            { id, role: 'assistant', text: '', time: now(), streaming: true, thinking: '',
-                toolCalls: [{ id: `t${id}`, name: 'web_search', arguments: '{"query":"chat message parts"}', status: 'running' }] }]);
-        let thought = 0, shown = 0, ttft = 0;
-        const step = Math.max(1, streamSpeed);
-        clearInterval(timer.current);
-        timer.current = setInterval(() => {
-            if (thought < thinking.length) thought = Math.min(thinking.length, thought + step);
-            else { if (!ttft) ttft = performance.now() - started; shown = Math.min(answer.length, shown + step); }
-            const done = shown >= answer.length, seconds = (performance.now() - started) / 1000, tokens = Math.max(1, Math.round(shown / 4));
-            setMessages(list => list.map(m => m.id !== id ? m : {
-                ...m, thinking: thinking.slice(0, thought), text: answer.slice(0, shown), streaming: !done,
-                toolCalls: m.toolCalls?.map(c => shown > 0 ? { ...c, status: 'completed', latencyMs: Math.round(ttft), result: '{"results":2}' } : c),
+    const [offline, setOffline] = useState(engineOffline);
+    const [queue, setQueue] = useState<ChatQueuedPrompt[]>([]);
+    const composer = useRef<ChatWindowComposerHandle>(null);
+    const [notice, setNotice] = useState('');
+    const sample: ChatResponder = (_, update, signal) => new Promise(resolve => {
+        const start = performance.now();
+        let cursor = 0;
+        const finish = () => { clearInterval(timer); signal.removeEventListener('abort', finish); resolve(); };
+        const timer = setInterval(() => {
+            cursor += Math.max(1, streamSpeed);
+            const shown = Math.max(0, cursor - thinking.length);
+            const done = shown >= answer.length;
+            const elapsed = (performance.now() - start) / 1000;
+            const tokens = Math.ceil(answer.slice(0, shown).length / 4);
+            update({ thinking: thinking.slice(0, cursor), text: answer.slice(0, shown),
+                toolCalls: [{ id: 'sample-search', name: 'web_search', arguments: '{}', status: done ? 'completed' : 'running' }],
                 sources: done ? SOURCES : undefined,
-                telemetry: done ? { tps: (tokens / seconds).toFixed(1), elapsed: seconds.toFixed(1), ttft: (ttft / 1000).toFixed(1), tokens } : undefined,
-            }));
-            if (done) clearInterval(timer.current);
+                telemetry: done ? { tps: (tokens / elapsed).toFixed(1), elapsed: elapsed.toFixed(1), tokens } : undefined });
+            if (done) finish();
         }, 30);
-    };
-    const stop = () => { clearInterval(timer.current); setMessages(list => list.map(m => m.streaming ? { ...m, streaming: false } : m)); };
+        signal.addEventListener('abort', finish, { once: true });
+    });
+    const session = useChatSession(sample, seed(), incognito);
+    const { messages, reset, edit, reply } = session;
+    const streaming = session.props.streaming;
+    useEffect(() => { reset(seed()); }, [empty, failedAnswer, compactionRow, answer, thinking]);
+    useEffect(() => { setOffline(engineOffline); }, [engineOffline]);
+    useEffect(() => { setIncognito(isPrivate); }, [isPrivate]);
+    useEffect(() => { edit(editCard ? { messageIndex: 0, text: 'What does the chat use to draw a message?' } : null); }, [editCard]);
+    useEffect(() => { reply(replyCard ? { messageIndex: 1, text: 'This window is ChatWindow' } : null); }, [replyCard]);
+    useEffect(() => { setQueue(queueCard ? [{ id: 'q1', text: 'Then list the composer parts.' }] : []); }, [queueCard]);
+    useEffect(() => {
+        if (stagedFile) composer.current?.stageText('const answer = 42;', 'snippet');
+    }, [stagedFile]);
+    const summarize = () => composer.current?.setText('Summarize this conversation.');
+    const customize = (hide: string, label: string) => (defaults: ChatMenuItem[]) => [
+        ...defaults.filter(d => d.id !== hide), { id: 'custom', label, icon: Sparkles, onSelect: summarize }];
+    const clear = () => { reset(); composer.current?.clear(); setQueue([]); setNotice(''); };
     const local = LOCAL.find(m => m.id === model), cloud = CLOUD.find(m => m.model === model);
     const name = local?.label ?? cloud?.id ?? model;
     const used = messages.reduce((n, m) => n + Math.round(m.text.length / 4), 0);
 
-    return <div className="w-full h-[640px] overflow-hidden">
-        <ChatWindow {...flags} searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={() => setPaneOpen(o => !o)} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
-            attachments={staged} onRemoveAttachment={id => setStaged(list => list.filter(a => a.id !== id))}
-            onDropFiles={files => setStaged(list => [...files.map((f, i) => ({ id: `d${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list])}
-            editing={editCard ? { messageIndex: 0, text: 'What does the chat use to draw a message?' } : null}
-            replyingTo={replyCard ? { messageIndex: 1, text: 'This window is ChatWindow' } : null}
-            queue={queue} onRemoveQueued={id => setQueue(list => list.filter(q => q.id !== id))}
-            onPrivateChange={on(setIncognito)}
-            messages={messages} streaming={streaming} onSend={on(send)} onStop={on(stop)}
+    return <div className="w-full h-[640px] overflow-hidden flex flex-col">
+        {notice && <div role="status">{notice}</div>}
+        <div className="flex-1 min-h-0">
+        <ChatWindow {...flags} {...(withCallbacks ? session.props : { messages })} composerRef={composer}
+            searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={on(() => setPaneOpen(o => !o))}
+            background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
+            queue={queue.length ? queue : undefined}
+            onRemoveQueued={id => setQueue(list => list.filter(q => q.id !== id))}
+            onEditQueued={q => { setQueue([]); composer.current?.setText(q.text); }}
+            onSteer={q => { setQueue([]); session.props.onStop?.(); session.props.onSend?.(q.text, { attachments: [], files: [], skills: [] }); }}
+            onPrivateChange={on(value => { clear(); setIncognito(value); })}
+            onFilesRejected={(_, reason) => setNotice('File refused: ' + reason)}
             models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: withModels ? LOCAL : [], cloud: withModels ? CLOUD : [],
-                onPick: id => setModel(id), onOpenModelsPage: () => {} }}
+                onPick: id => { setModel(id); setNotice(''); } }}
             tools={withTools ? TOOLS : undefined} accept={accept || undefined}
             modelInputs={local ? { vision: false, maxFileBytes: 25_000_000 } : { isCloud: true, inputs: ['text', 'pdf', 'image', 'video', 'audio'], maxFileBytes: 25_000_000, docs: 'https://ai.google.dev/gemini-api/docs/models' }}
-            onFiles={on((files: File[]) => setStaged(list => [...files.map((f, i) => ({ id: `p${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list]))}
-            onApprovalChange={on(() => {})} onEffortChange={on(() => {})} onThinkModeChange={on(() => {})} onChatSettingsChange={on(() => {})}
             messageMenuItems={customMenus ? customize('pin', 'Summarize') : undefined}
-            chatMenuItems={customMenus ? customize('context_diagnostics', 'Summarize chat') : undefined}
+            chatMenuItems={customMenus ? customize('close', 'Summarize chat') : session.props.chatMenuItems}
             selectionMenuItems={customMenus ? customize('reply', 'Summarize') : undefined}
             attachMenuItems={customMenus ? customize('upload', 'Summarize chat') : undefined}
-            voiceActive={voice} voiceLevel={level} onVoiceStart={on(() => setVoice(true))} onVoiceStop={() => setVoice(false)}
-            menuItems={customMenus ? d => [...d.filter(i => !('id' in i && i.id === 'search')), { id: 'custom', label: 'Summarize chat', icon: Sparkles, onSelect: () => {} }] : [{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
-                { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}
-            onClose={on(() => setMessages([]))}
-            offline={engineOffline ? { onRetry: () => {} } : null}
-            canEditMessage={(m, i) => m.role === 'user' && !messages.slice(i + 1).some(n => n.role === 'user')}
-            onMessageAction={on((action: string, _: ChatWindowMessage, i: number) => {
-                if (action === 'delete') setMessages(list => list.filter((_, j) => j !== i));
-                if (action === 'pin' || action === 'bookmark') setMessages(list => list.map((m, j) => j !== i ? m : action === 'pin' ? { ...m, pinned: !m.pinned } : { ...m, bookmarked: !m.bookmarked }));
-            })}
-            onMessageReact={on((emoji: string, _: ChatWindowMessage, i: number) => setMessages(list => list.map((m, j) => j !== i ? m : { ...m, reactions: m.reactions?.includes(emoji) ? [] : [emoji] })))}
-            onChatAction={on(() => {})}
-            onDeleteMessages={on((indices: number[]) => setMessages(list => list.filter((_, j) => !indices.includes(j))))}
+            voiceActive={recording}
+            menuItems={customMenus ? rows => [...rows.filter(i => i.id !== 'search'), { id: 'custom', label: 'Summarize chat', icon: Sparkles, onSelect: summarize }] : undefined}
+            onClose={on(clear)}
+            offline={offline ? { onRetry: () => setOffline(false) } : null}
             context={!withContext ? undefined : { used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }}
-            contextDetails={!withContext ? undefined : { model: { label: 'Qwen3 4B', cloud: false }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,
+            contextDetails={!withContext ? undefined : { model: { label: name, cloud: !local }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,
                 total_active_tokens: used, active_percentage: used / 10485.76, messages_tokens: Math.max(0, used - 300), messages_percentage: 0.01,
                 system_prompt_tokens: 180, system_prompt_percentage: 0.02, skills_tokens: 60, skills_percentage: 0.01, plugins_tokens: 40, plugins_percentage: 0,
                 mcp_tools_tokens: 20, mcp_tools_percentage: 0, free_space_tokens: 1048576 - used, free_space_percentage: 99.9 } }} />
+        </div>
     </div>;
 }

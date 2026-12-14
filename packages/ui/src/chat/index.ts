@@ -63,3 +63,8 @@ export * from './ChatWindowPanels';
 export type * from './conversationMemory.types';
 export type * from './contextDiagnostics.types';
 export * from './useChatScroll';
+export * from './useChatSession';
+export * from './chatExport';
+export * from './useDictation';
+export * from './useAppChat';
+export * from './useSavedChat';

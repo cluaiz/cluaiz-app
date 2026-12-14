@@ -46,6 +46,7 @@ const FIXED_SEED = 42;
 export interface ThinkingControls {
     effort: string | number;
     chooseEffort(value: string | number): void;
+    showBudgetMessage?: boolean;
     budgetMessage: string;
     setBudgetMessage(text: string): void;
     saveBudgetMessage(): void;
@@ -109,8 +110,8 @@ export function ChatSettingsDialog({ open, onOpenChange: setOpen, controls, onCh
                     <p className="text-xs text-[var(--text-muted)]">How long the model may think, in tokens. The effort button in the input picks Low to Max; this sets an exact number. Saved for every chat.</p>
                     <Slider min={0} max={32768} step={256} value={typeof thinking.effort === 'number' ? thinking.effort : 4096}
                         onChange={next => thinking.chooseEffort(Math.round(next))} />
-                    <Input label="When thinking runs out, write" labelPosition="stacked" value={thinking.budgetMessage} placeholder="For example: I have to answer now."
-                        onChange={event => thinking.setBudgetMessage(event.target.value)} onBlur={thinking.saveBudgetMessage} />
+                    {thinking.showBudgetMessage !== false && <Input label="When thinking runs out, write" labelPosition="stacked" value={thinking.budgetMessage} placeholder="For example: I have to answer now."
+                        onChange={event => thinking.setBudgetMessage(event.target.value)} onBlur={thinking.saveBudgetMessage} />}
                 </div>
                 <AccordionGroup icon={<Settings2 size={13} />} title="Advanced" count={changed ? `${changed} changed` : ''}
                     open={advanced} onToggle={() => setAdvanced(value => !value)}>

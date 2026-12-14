@@ -94,6 +94,18 @@ const SAMPLE: Record<string, string> = {
 };
 
 /** Every prop of ChatWindow, one per line, with its value in this use case and, on the right, its default and what it does. A prop not used here is a commented line. */
+const connectedExample = `import { ChatWindow, useAppChat } from '@cluaiz/ui/chat';
+import '@cluaiz/ui/styles.css';
+
+// Pass the App connection and an installed model ID. Use ai.stream permission for sending.
+export function Conversation({ sdk, model }) {
+    const { props, issue } = useAppChat(sdk, model);
+    return <div style={{ height: '100%' }}>
+        {issue && <div role="alert">{issue}</div>}
+        <ChatWindow {...props} />
+    </div>;
+}`;
+
 const code = (input: ControlValues) => {
     const v = { ...DEFAULTS, ...input } as unknown as Record<string, unknown>;
     const lines = ROWS.flatMap(([names, , def, description]) => {
@@ -115,7 +127,7 @@ const code = (input: ControlValues) => {
             return `${line.padEnd(52)} ${note}`;
         });
     });
-    return `<ChatWindow\n${lines.join('\n')}\n/>`;
+    return `${connectedExample}\n\n// Controlled window reference\n<ChatWindow\n${lines.join('\n')}\n/>`;
 };
 
 /** A use case's code: only what differs from the defaults, plus the data it gives. A prop left at its default is not written. */
@@ -144,7 +156,7 @@ const doc: ComponentDoc = {
     description: "The App's chat window. Every part is a prop. The Code tab lists every prop with its default.",
     importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
     props: CHAT_WINDOW_PROPS,
-    examples: [{ title: '1. Full App chat', description: 'Everything on: the App chat window.', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }, ...USE_CASES.map(([title, description, v]) => ({
+    examples: [{ title: '1. Chat with sample data', description: 'Try the controls with a sample response. The code example connects to the App.', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }, ...USE_CASES.map(([title, description, v]) => ({
         title, description, code: shortCode(v), render: () => h(ChatWindowDemo, props(v)),
     }))],
     controls: {
