@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Plus, ChevronRight, Layers, Globe, Telescope, Box, Server, Check } from '../icon';
 import { formatBytes, MenuIcon } from './chatMenuIcons';
 import { Button } from '../button';
+import type { ChatMenuItem } from './chatItems';
 
 
 /** One installed skill, plugin or connector in the + menu. */
@@ -51,6 +52,12 @@ export interface ChatAttachMenuProps {
     isDeepResearchInstalled: boolean;
     thinkMode: string;
     onChangeThinkMode: (mode: 'auto' | 'on' | 'off') => void;
+    /**
+     * Changes the rows: gets the built-in sections (upload, skills, plugins, mcp, think_mode, settings; the ones
+     * turned off by show* are left out) and returns the rows to draw. A built-in row passed back as it is keeps its
+     * own look and submenu; any other row is drawn as a plain row with icon, label, onSelect and disabled.
+     */
+    customizeItems?: (defaults: ChatMenuItem[]) => ChatMenuItem[];
 }
 
 /** Composer "+" menu (the App's own; the App feeds it store data) for file uploads, skills, plugins, MCP connectors, thinking mode, and chat settings. */
@@ -79,6 +86,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
     isDeepResearchInstalled,
     thinkMode,
     onChangeThinkMode,
+    customizeItems,
 }) => {
     const [activeSubmenu, setActiveSubmenu] = useState<'skills' | 'plugins' | 'mcp' | 'think_mode' | null>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -124,13 +132,8 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
             </Button>
         );
 
-    return (
-        <div
-            ref={attachMenuRef}
-            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
-            onMouseLeave={closeAllSubmenus}
-        >
-            {showUpload && <Button variant="bare"
+    const builtInRows: Record<string, React.ReactNode> = {
+        upload: <><Button variant="bare"
                 onClick={() => {
                     onUpload();
                     onClose();
@@ -147,8 +150,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                         Docs only
                     </span>
                 )}
-            </Button>}
-
+            </Button>
             {cloudMetadata && (
                 <div className="space-y-xs px-2.5 pb-xs text-2xs text-[var(--text-muted)]">
                     <p>{activeCloudInputs?.length ? activeCloudInputs.map(input => input === 'pdf' ? 'PDF' : input[0].toUpperCase() + input.slice(1)).join(' · ') : 'Model inputs not listed'}</p>
@@ -162,12 +164,8 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                         <a href={cloudMetadata.docs} target="_blank" rel="noreferrer noopener" className="block underline">Model documentation</a>
                     )}
                 </div>
-            )}
-
-            <div className="h-px bg-[var(--border-color)] my-xs mx-sm" onMouseEnter={closeAllSubmenusImmediate} />
-
-            {/* Skills Submenu */}
-            {showSkills &&             <div className={`relative ${activeSubmenu === 'skills' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('skills')}>
+            )}</>,
+        skills: <div className={`relative ${activeSubmenu === 'skills' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('skills')}>
                 <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer">
                     <div className="flex items-center gap-2.5"><MenuIcon.Skills />Skills</div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -201,10 +199,8 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                         </div>
                     </div>
                 )}
-            </div>}
-
-            {/* Plugins Submenu */}
-            {showPlugins &&             <div className={`relative ${activeSubmenu === 'plugins' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('plugins')}>
+            </div>,
+        plugins: <div className={`relative ${activeSubmenu === 'plugins' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('plugins')}>
                 <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer">
                     <div className="flex items-center gap-2.5"><MenuIcon.Plugins />Plugins</div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -242,10 +238,8 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                         </div>
                     </div>
                 )}
-            </div>}
-
-            {/* Connectors (MCP) Submenu */}
-            {showConnectors &&             <div className={`relative ${activeSubmenu === 'mcp' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('mcp')}>
+            </div>,
+        mcp: <div className={`relative ${activeSubmenu === 'mcp' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('mcp')}>
                 <Button variant="bare" className="w-full flex items-center justify-between px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer">
                     <div className="flex items-center gap-2.5"><MenuIcon.Connectors />Connectors</div>
                     <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -279,10 +273,8 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                         </div>
                     </div>
                 )}
-            </div>}
-
-            {/* Thinking Mode Submenu */}
-            {showThinkMode &&             <div className={`relative ${activeSubmenu === 'think_mode' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('think_mode')}>
+            </div>,
+        think_mode: <div className={`relative ${activeSubmenu === 'think_mode' ? 'z-dropdown' : ''}`} onMouseEnter={() => openSubmenu('think_mode')}>
                 <Button variant="bare"
                     type="button"
                     title="Saved as the default for all chats (same as Settings > Inference > Think Mode)"
@@ -328,19 +320,42 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                         </div>
                     </div>
                 )}
-            </div>}
-
-            {showSettings && <>
-            <div className="my-xs h-px bg-[var(--border-color)]/60" />
-            <Button variant="bare"
+            </div>,
+        settings: <Button variant="bare"
                 type="button"
                 onClick={() => { onClose(); onOpenSettings?.(); }}
                 className="w-full flex items-center gap-2.5 px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
             >
                 <MenuIcon.Settings />
                 <span>Chat settings</span>
-            </Button>
-            </>}
+            </Button>,
+    };
+    const builtIn: ChatMenuItem[] = [
+        ...(showUpload ? [{ id: 'upload', label: 'Upload File', icon: MenuIcon.Upload, onSelect: onUpload }] : []),
+        ...(showSkills ? [{ id: 'skills', label: 'Skills', icon: MenuIcon.Skills }] : []),
+        ...(showPlugins ? [{ id: 'plugins', label: 'Plugins', icon: MenuIcon.Plugins }] : []),
+        ...(showConnectors ? [{ id: 'mcp', label: 'Connectors', icon: MenuIcon.Connectors }] : []),
+        ...(showThinkMode ? [{ id: 'think_mode', label: 'Thinking Mode', icon: MenuIcon.Thinking }] : []),
+        ...(showSettings ? [{ id: 'settings', label: 'Chat settings', icon: MenuIcon.Settings, onSelect: onOpenSettings }] : []),
+    ].map((row, i, all) => ({ ...row, divider: row.id === 'settings' || (i > 0 && all[i - 1].id === 'upload') }));
+    const rows = customizeItems ? customizeItems(builtIn) : builtIn;
+    const own = (row: ChatMenuItem) => builtIn.find(d => d.id === row.id) === row;
+
+    return (
+        <div
+            ref={attachMenuRef}
+            className="absolute bottom-[calc(100%+8px)] left-0 w-56 bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] p-xs z-dropdown flex flex-col gap-0.5"
+            onMouseLeave={closeAllSubmenus}
+        >
+            {rows.map(row => <React.Fragment key={row.id}>
+                {row.divider && <div className="h-px bg-[var(--border-color)] my-xs mx-sm" onMouseEnter={closeAllSubmenusImmediate} />}
+                {own(row) ? builtInRows[row.id] : <Button variant="bare" type="button" disabled={row.disabled}
+                    onClick={() => { onClose(); row.onSelect?.(); }} onMouseEnter={closeAllSubmenusImmediate}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer disabled:opacity-disabled disabled:cursor-not-allowed ${row.danger ? 'text-[var(--status-error)]' : 'text-[var(--text-primary)] hover:text-[var(--accent-color)]'}`}>
+                    {row.icon && <row.icon size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />}
+                    <span>{row.label}</span>
+                </Button>}
+            </React.Fragment>)}
         </div>
     );
 };
