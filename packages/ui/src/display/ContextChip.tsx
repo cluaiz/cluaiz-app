@@ -177,6 +177,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
         return <Tooltip title={tooltipTitle} subtitle="Click to preview" position="top">{chipBody}</Tooltip>;
     }
 
+    // The card is portaled: inside the composer the message list above would cover it
     if (type === 'file') {
         return (
             <RichHoverCard
@@ -184,6 +185,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
                 filePath={fullPath}
                 lineRange={lineRange}
                 position="top"
+                usePortal
                 loadPreview={loadPreview}
                 onOpenInEditor={() => handleChipClick({ preventDefault: () => {}, stopPropagation: () => {} } as any)}
             >
