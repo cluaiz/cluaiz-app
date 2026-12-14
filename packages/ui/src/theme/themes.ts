@@ -45,40 +45,41 @@ const FAMILY_NAMES: Record<string, string> = {
     light: 'White', 'jade-light': 'Jade Light', 'ocean-light': 'Ocean Light', 'aubergine-light': 'Aubergine Light',
 };
 
-/** The six variants of each family, first = the default. Black: OLED black, then deeper to lighter greys. Accents
- * are muted shades of the family colour, never a bright or glowing one (owner, 2026-12-14). */
+/** The six variants of each family, first = the default. Black: OLED black, then deeper to lighter greys. Every
+ * background is a near-neutral black or white with only a hint of the family colour, and the accents are muted
+ * shades of it; never a saturated background or a glowing accent (owner, 2026-12-14). */
 export const THEME_VARIANTS: Record<string, ThemeVariant[]> = {
     dark: [
         { bg: '#000000', accent: '#fafafa' }, { bg: '#0c0c0d', accent: '#e4e4e7' }, { bg: '#141416', accent: '#d4d4d8' },
         { bg: '#1b1b1e', accent: '#a1a1aa' }, { bg: '#222226', accent: '#f4f4f5' }, { bg: '#0b0d11', accent: '#cbd5e1' },
     ],
     jade: [
-        { bg: '#021411', accent: '#6fa898' }, { bg: '#04201a', accent: '#8fbfb0' }, { bg: '#051f20', accent: '#8eb69b' },
-        { bg: '#08261e', accent: '#a9cfc2' }, { bg: '#0b2b26', accent: '#c9e3d4' }, { bg: '#062a23', accent: '#5b9c8a' },
+        { bg: '#080c0b', accent: '#6fa898' }, { bg: '#0b100f', accent: '#8fbfb0' }, { bg: '#0e1413', accent: '#8eb69b' },
+        { bg: '#111816', accent: '#a9cfc2' }, { bg: '#141c1a', accent: '#c9e3d4' }, { bg: '#0a0e0d', accent: '#5b9c8a' },
     ],
     ocean: [
-        { bg: '#01131a', accent: '#6b98ad' }, { bg: '#021d24', accent: '#8fb3c4' }, { bg: '#042933', accent: '#b7d3df' },
-        { bg: '#0a1a24', accent: '#7aa3b5' }, { bg: '#063442', accent: '#a9c8d6' }, { bg: '#03222a', accent: '#5c8aa0' },
+        { bg: '#080b0d', accent: '#6b98ad' }, { bg: '#0a0e11', accent: '#8fb3c4' }, { bg: '#0d1215', accent: '#b7d3df' },
+        { bg: '#10161a', accent: '#7aa3b5' }, { bg: '#131a1f', accent: '#a9c8d6' }, { bg: '#090c0f', accent: '#5c8aa0' },
     ],
     aubergine: [
-        { bg: '#0f0914', accent: '#9d88b5' }, { bg: '#150d1b', accent: '#b6a5cb' }, { bg: '#1c1324', accent: '#a893c0' },
-        { bg: '#1a1020', accent: '#8a77a3' }, { bg: '#22162b', accent: '#cbbfdb' }, { bg: '#120c18', accent: '#9481ad' },
+        { bg: '#0b090d', accent: '#9d88b5' }, { bg: '#0e0b11', accent: '#b6a5cb' }, { bg: '#121015', accent: '#a893c0' },
+        { bg: '#16131a', accent: '#8a77a3' }, { bg: '#19161e', accent: '#cbbfdb' }, { bg: '#0c0a0f', accent: '#9481ad' },
     ],
     light: [
         { bg: '#ffffff', accent: '#18181b' }, { bg: '#fafafa', accent: '#27272a' }, { bg: '#f5f5f4', accent: '#3f3f46' },
         { bg: '#f4f4f5', accent: '#52525b' }, { bg: '#f8fafc', accent: '#334155' }, { bg: '#f0f0f0', accent: '#000000' },
     ],
     'jade-light': [
-        { bg: '#f4fbf8', accent: '#0c6b5b' }, { bg: '#ddf4ed', accent: '#08453a' }, { bg: '#daf1de', accent: '#235347' },
-        { bg: '#eef7f2', accent: '#2f6f60' }, { bg: '#e8f5f0', accent: '#05261f' }, { bg: '#f7fcfa', accent: '#0b2b26' },
+        { bg: '#fafcfb', accent: '#0c6b5b' }, { bg: '#f5f8f7', accent: '#08453a' }, { bg: '#f1f5f3', accent: '#235347' },
+        { bg: '#fcfdfc', accent: '#2f6f60' }, { bg: '#f7faf9', accent: '#05261f' }, { bg: '#eef3f1', accent: '#0b2b26' },
     ],
     'ocean-light': [
-        { bg: '#f3f9fc', accent: '#216a85' }, { bg: '#e6f2f8', accent: '#093f52' }, { bg: '#e0eff6', accent: '#063442' },
-        { bg: '#f7fbfd', accent: '#2c6680' }, { bg: '#eaf4f9', accent: '#021d24' }, { bg: '#edf6fa', accent: '#1b5670' },
+        { bg: '#fafbfc', accent: '#216a85' }, { bg: '#f5f8fa', accent: '#093f52' }, { bg: '#f0f4f7', accent: '#063442' },
+        { bg: '#fcfdfe', accent: '#2c6680' }, { bg: '#f7f9fb', accent: '#021d24' }, { bg: '#eef2f5', accent: '#1b5670' },
     ],
     'aubergine-light': [
-        { bg: '#faf7fc', accent: '#6b4a8c' }, { bg: '#f2ecf7', accent: '#553872' }, { bg: '#f7f2fa', accent: '#75598f' },
-        { bg: '#efe7f5', accent: '#3e2754' }, { bg: '#fcfafd', accent: '#1d1325' }, { bg: '#f4eef8', accent: '#5f4a78' },
+        { bg: '#fbfafc', accent: '#6b4a8c' }, { bg: '#f7f5f9', accent: '#553872' }, { bg: '#f3f0f6', accent: '#75598f' },
+        { bg: '#fdfcfe', accent: '#3e2754' }, { bg: '#f9f7fa', accent: '#1d1325' }, { bg: '#f0edf3', accent: '#5f4a78' },
     ],
 };
 
@@ -102,7 +103,7 @@ export function themePalette(id: string, accent?: string): ThemeVariables {
     const variants = THEME_VARIANTS[id] ?? THEME_VARIANTS.dark;
     const dark = !LIGHT_THEMES.includes(id as AppTheme);
     const hex = /^#[0-9a-f]{6}$/i.test(accent ?? '') ? accent!.toLowerCase() : variants[0].accent;
-    const bg = variants.find(variant => variant.accent === hex)?.bg ?? (dark ? mixHex('#050505', hex, 0.08) : mixHex('#ffffff', hex, 0.05));
+    const bg = variants.find(variant => variant.accent === hex)?.bg ?? (dark ? mixHex('#050505', hex, 0.05) : mixHex('#ffffff', hex, 0.03));
     // Surfaces step from the background toward the accent; text is the accent's own tint near white or black.
     const text = dark ? mixHex('#fafafa', hex, 0.12) : mixHex('#0a0a0a', hex, 0.25);
     const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
@@ -111,9 +112,9 @@ export function themePalette(id: string, accent?: string): ThemeVariables {
         class: `theme-${id}`,
         properties: {
             '--bg-primary': bg,
-            '--bg-secondary': mixHex(bg, hex, dark ? 0.04 : 0.035),
-            '--bg-tertiary': mixHex(bg, hex, dark ? 0.08 : 0.07),
-            '--border-color': mixHex(bg, hex, dark ? 0.16 : 0.15),
+            '--bg-secondary': mixHex(bg, hex, dark ? 0.035 : 0.03),
+            '--bg-tertiary': mixHex(bg, hex, dark ? 0.07 : 0.06),
+            '--border-color': mixHex(bg, hex, dark ? 0.13 : 0.13),
             '--accent-color': hex,
             '--accent-glow': `rgba(${r}, ${g}, ${b}, ${dark ? 0.25 : 0.15})`,
             '--text-primary': text,
