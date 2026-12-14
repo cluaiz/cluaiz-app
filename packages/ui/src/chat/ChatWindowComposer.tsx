@@ -12,6 +12,7 @@ import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachme
 import { ChatVoiceButton } from './ChatVoiceButton';
 import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
+import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 import { InlinePromptInput, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
 
 export interface ChatWindowComposerProps {
@@ -28,7 +29,17 @@ export interface ChatWindowComposerProps {
     showAttach?: boolean;
     /** Your own + menu; without it ChatAttachMenu is drawn from `tools`. */
     attachMenu?: React.ReactNode;
-    tools?: { skills: ChatToolItem[]; plugins: ChatToolItem[]; mcp: ChatToolItem[] };
+    /** The + menu's Skills, Plugins and Connectors; a section whose list is left out is hidden. */
+    tools?: { skills?: ChatToolItem[]; plugins?: ChatToolItem[]; mcp?: ChatToolItem[] };
+    /** Rows of the + menu: a list, or a function of the built-in sections (upload, skills, plugins, mcp, think_mode, settings). */
+    attachMenuItems?: ChatMenuItems;
+    /** "Browse Skills / Plugins / Connectors" in the + menu submenus. */
+    onBrowseTools?(section: 'skills' | 'plugins' | 'mcp'): void;
+    /** Thinking Mode in the + menu; shown with onThinkModeChange. */
+    thinkMode?: 'auto' | 'on' | 'off';
+    onThinkModeChange?(mode: 'auto' | 'on' | 'off'): void;
+    /** Chat settings in the + menu and the effort popover; shown with onOpenSettings or onChatSettingsChange. */
+    showSettings?: boolean;
     onUpload?(): void;
     /** Your own settings screen; without it "Chat settings" opens the App's ChatSettingsDialog. */
     onOpenSettings?(): void;
@@ -85,9 +96,9 @@ export interface ChatWindowComposerProps {
  * the owner does not control them.
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
-    mentionItems, showAttach = true, attachMenu, tools, onUpload, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
-    showApproval = true, approval, onApprovalChange, showEffort = true, effort, onEffortChange,
-    showVoice = true, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend = true,
+    mentionItems, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, onUpload, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
+    showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
+    showVoice, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend,
     approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
@@ -102,6 +113,10 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     const [ownSettings, setOwnSettings] = React.useState<ChatSamplingSettings>({});
     const [budgetMessage, setBudgetMessage] = React.useState('');
     const openSettings = onOpenSettings ?? (() => setSettingsOpen(true));
+    // The show rule (chatPart): a part that only reports to a callback is drawn only when that callback is given
+    const settingsOn = chatPart(showSettings, onOpenSettings ?? onChatSettingsChange);
+    const thinkOn = Boolean(onThinkModeChange);
+    const attachOn = chatPart(showAttach, attachMenu ?? (onUpload || tools?.skills || tools?.plugins || tools?.mcp || thinkOn || settingsOn || attachMenuItems));
     // The App's effort sparks behind the box: a burst on send and on a new effort, energy while typing
     const sparkCanvas = React.useRef<HTMLCanvasElement>(null), burstUntil = React.useRef(0), typing = React.useRef({ energy: 0, strokes: 0 });
     const effortNorm = String(effort ?? ownEffort).toLowerCase();
@@ -153,30 +168,32 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
                 onMentionPick={item => toggleSkill(item.name)}
                 onTextChange={value => { setText(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }} onSubmit={send}
                 disabled={disabled} minHeight="22px" maxHeight="160px" />}
-            showAttach={showAttach}
+            showAttach={attachOn}
             attachButtonRef={attachButton}
             attachOpen={attachOpen}
             onToggleAttach={() => { setAttachOpen(o => !o); setEffortOpen(false); }}
             attachMenu={attachMenu ?? <ChatAttachMenu attachMenuRef={attachRef} onUpload={() => { setAttachOpen(false); onUpload?.(); }}
-                onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(onUpload)}
-                backendTools={tools ?? { skills: [], plugins: [], mcp: [] }} selectedSkills={skills} onToggleSkill={toggleSkill}
-                isWebSearchInstalled={false} isDeepResearchInstalled={false} thinkMode={thinkMode} onChangeThinkMode={setThinkMode} />}
+                onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(onUpload)} onBrowse={onBrowseTools}
+                showSkills={Boolean(tools?.skills)} showPlugins={Boolean(tools?.plugins)} showConnectors={Boolean(tools?.mcp)} showThinkMode={thinkOn} showSettings={settingsOn}
+                backendTools={{ skills: tools?.skills ?? [], plugins: tools?.plugins ?? [], mcp: tools?.mcp ?? [] }} selectedSkills={skills} onToggleSkill={toggleSkill}
+                isWebSearchInstalled={false} isDeepResearchInstalled={false} thinkMode={thinkValue ?? thinkMode} onChangeThinkMode={mode => { setThinkMode(mode); onThinkModeChange?.(mode); }}
+                customizeItems={attachMenuItems && (d => resolveChatMenuItems(d, attachMenuItems))} />}
             modelSelector={modelSelector}
-            approval={showApproval && <ChatApprovalPicker value={approval ?? ownApproval}
+            approval={chatPart(showApproval, onApprovalChange) && <ChatApprovalPicker value={approval ?? ownApproval}
                 onChange={mode => { setOwnApproval(mode); onApprovalChange?.(mode); }} />}
-            effort={showEffort && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
+            effort={chatPart(showEffort, onEffortChange) && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
-                onChooseEffort={chooseEffort} onOpenSettings={openSettings} />}
-            voice={showVoice && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled}
+                onChooseEffort={chooseEffort} onOpenSettings={settingsOn ? openSettings : undefined} />}
+            voice={chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
-            showSend={showSend}
+            showSend={showSend !== false}
             streaming={streaming}
             canSend={Boolean(text.trim()) || attachments.length > 0}
-            sendDisabled={disabled}
+            sendDisabled={disabled || !onSend}
             onSend={() => send(input.current?.getSerializedContent().text ?? text)}
             onStop={onStop}
         />
-        {!onOpenSettings && <ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen}
+        {settingsOn && !onOpenSettings && <ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen}
             controls={chatSettings ?? ownSettings}
             onChange={patch => { setOwnSettings(c => ({ ...c, ...patch })); onChatSettingsChange?.(patch); }}
             onReset={() => { setOwnSettings({}); onChatSettingsChange?.(Object.fromEntries(Object.keys(chatSettings ?? ownSettings).map(k => [k, undefined]))); }}
