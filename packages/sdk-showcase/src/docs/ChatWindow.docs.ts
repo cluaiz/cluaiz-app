@@ -54,6 +54,24 @@ const DEFAULTS = Object.fromEntries(fields.map(f => [f.name, f.default])) as unk
 
 const props = (v: ControlValues) => ({ ...DEFAULTS, ...v, streamSpeed: Number(v.streamSpeed ?? DEFAULTS.streamSpeed) }) as ChatWindowDemoProps;
 
+/** Use cases, from everything on to the smallest window: each one turns parts off with props or leaves data out. */
+const off = (...names: (typeof FLAGS)[number][]) => Object.fromEntries(names.map(n => [n, false]));
+const USE_CASES: [title: string, description: string, values: ControlValues][] = [
+    ['2. Website chat widget', 'A support widget: no model choice, no thinking, tools, speed line, minimap, approval or effort. Header keeps search and close.',
+        { modelPlacement: 'none', ...off('showThinking', 'showTools', 'showTelemetry', 'showMinimap', 'showApproval', 'showEffort', 'showSettings', 'showContext', 'showPrivateToggle', 'showApprovals', 'showModelLoad', 'showCompaction') }],
+    ['3. Notes or editor side panel', 'An assistant beside a document: no header, model in the composer, no voice, no minimap, no context line.',
+        { modelPlacement: 'composer', ...off('showHeader', 'showMinimap', 'showVoice', 'showContext', 'showAudioDeck', 'showSpeaker') }],
+    ['4. Voice typing only', 'A command bar for a video or photo editor: only the composer with voice and Send. No header, no + menu, no settings.',
+        { modelPlacement: 'none', empty: true, ...off('showHeader', 'showAttach', 'showSettings', 'showApproval', 'showEffort', 'showContext', 'showMinimap') }],
+    ['5. Read-only transcript', 'A saved chat to read or share: no composer, no menus that change messages.',
+        { readOnly: true, ...off('showComposer', 'showMessageMenu', 'showChatMenu', 'showSelectionBar', 'showMinimap') }],
+    ['6. No data given', 'No models, no tools, no context, no callbacks: the selector and Send are disabled, the + menu sections, close, private, voice and context line hide on their own.',
+        { withModels: false, withTools: false, withContext: false, withCallbacks: false }],
+    ['7. Custom menus', 'Every menu is a function of its built-in rows: here one row is hidden and a Summarize row is added in each.',
+        { customMenus: true }],
+    ['8. Private chat', 'isPrivate: the ghost greeting and private look, on an empty chat.', { isPrivate: true, empty: true }],
+];
+
 const code = (v: ControlValues) => {
     const off = FLAGS.filter(f => v[f] === false).map(f => `\n  ${f}={false}`).join('');
     const extra = [
@@ -91,10 +109,12 @@ const doc: ComponentDoc = {
     title: 'Chat window',
     group: 'Chat patterns',
     order: 0,
-    description: "The App's chat window as one component. The App renders this same ChatWindow. The header has the model (top-left, or in the composer, or hidden), Search this chat with its filter menu (what a message holds, starred, reactions, date), the ... menu and close. Messages show files, thinking, tool calls, Markdown, sources, the speed line, reactions and Read aloud. The composer has the + menu, approval, effort, voice and Send; without left toolbar parts (settings, model, approval, effort) it is one pill row, [+] [field] [voice] [Send], and eases back to the box radius when a left part shows or the text reaches two lines. Under it is the Context line. Every part has a show* prop, all on by default, and the big parts (header, message list, composer, context line) can be replaced by your own node. One rule decides the rest: a part is drawn only when its show prop is not false and its data or callback is given, so leaving data out hides it (no tools list: that + menu section is hidden; no context: no line; no onSend: Send is disabled; no models: the selector is disabled). Every menu (..., message menus per role, chat menu, selection popover, + menu) takes a list or a function of its built-in rows to hide, reorder or add rows.",
+    description: "The App's chat window as one component. Every part is a prop: turn it off with show*={false}, or leave its data out and it hides on its own. See the use cases below and the Props table at the end.",
     importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
     props: CHAT_WINDOW_PROPS,
-    examples: [{ title: 'Chat window', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }],
+    examples: [{ title: '1. Full App chat', description: 'Everything on: the App chat window.', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }, ...USE_CASES.map(([title, description, v]) => ({
+        title, description, code: code(v), render: () => h(ChatWindowDemo, props(v)),
+    }))],
     controls: {
         fields,
         render: v => h(ChatWindowDemo, props(v)),
