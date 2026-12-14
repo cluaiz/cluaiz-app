@@ -88,7 +88,7 @@ export const ROWS: Row[] = [
     ['showComposer / composer', 'boolean / ReactNode', 'true', 'The composer, or your own.'],
     ['placeholder', 'string', "'Ask AI...'", 'Prompt field placeholder.'],
     ['onSend / onStop / streaming / disabled', '(text, { attachments, skills, files }) => void | boolean | Promise / function / boolean / boolean', '- / - / false / false', 'Send is disabled without onSend; Stop shows while streaming. Return false to keep the field.'],
-    ['composerRef', 'Ref<ChatWindowComposerHandle>', undefined, 'focus, setText, insertText, insertPath, stageText, stageFiles, send, getContent.'],
+    ['composerRef', 'Ref<ChatWindowComposerHandle>', undefined, 'focus, setText, insertText, insertQuote, insertPath, stageText, stageFiles, send, getContent.'],
     ['onTextChange', '(text) => void', undefined, 'The field text on every change.'],
     ['renderChip', '(chip) => ReactNode', 'name pill', 'A file, folder or skill chip in the field.'],
     ['queueWhileStreaming', 'boolean', 'true', 'A send while an answer streams waits in the queue and goes out after it.'],

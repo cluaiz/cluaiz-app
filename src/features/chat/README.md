@@ -296,11 +296,16 @@ committed.
 - **Reply mark** (`utils/textRange.ts`): the quoted text becomes one Range across bold, code and paragraph
   breaks and is marked for 2.2 seconds.
 - **Selection popover** (`ChatSelectionTools.tsx`): Copy, and Ask. Ask puts the selected text into the
-  composer as a quote ("...") at the caret, so a question can be written around it in the middle of a long
-  draft. Reply is for a whole message and lives in the right-click menu. Both buttons clear the selection.
-  The earlier Highlight button (marker strokes saved in the message) was removed by the owner (2026-12-14).
-- **Bookmark**: one flag per message (`isBookmarked` in the store). The message menu's Bookmark row and the
-  bookmark button on a minimap turn card toggle the same flag; bookmarked messages show a small badge and
+  composer as a quote chip at the caret (`insertQuote` on the composer handle), so a question can be written
+  around it in the middle of a long draft. The chip is drawn as a link: a click scrolls back to the message and
+  marks the quoted text with the Reply mark above; hovering shows a remove button on its right. It is sent as
+  `"quoted text"`. The first version inserted plain `"..."` text with no way back to the source; the owner
+  asked for the link (2026-12-14). Reply is for a whole message and lives in the right-click menu. Both
+  buttons clear the selection. The earlier Highlight button was removed by the owner (2026-12-14).
+- **Bookmark**: one flag per answer (`isBookmarked` in the store). A turn is your question plus its answer,
+  and the bookmark always belongs to the answer: your own messages have no Bookmark row, and the minimap
+  card of a turn toggles its answer (owner, 2026-12-14). The answer menu's Bookmark row and the
+  card's bookmark button toggle the same flag; bookmarked answers show a small badge and
   the search filter has "Bookmarked". It replaced Star (owner, 2026-12-14). The minimap used to keep its own
   bookmarks in localStorage; those were dropped so there is one bookmark list. Old `isStarred` values in
   saved chats are not read.

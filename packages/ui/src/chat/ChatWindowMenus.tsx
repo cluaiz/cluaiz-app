@@ -43,7 +43,7 @@ export interface ChatWindowMenuProps {
     onDeleteMessages?(indices: number[]): void;
     /** Rows of the message menu: a list, or a function of the built-in rows, the message and its index (hide, reorder, add). */
     messageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
-    /** Rows of the menu on your own messages (after messageMenuItems): Edit, Reply, Copy, Pin, Bookmark, Select, Delete; no reactions. */
+    /** Rows of the menu on your own messages (after messageMenuItems): Edit, Reply, Copy, Pin, Select, Delete; no reactions, no Bookmark (a turn's bookmark is on its answer). */
     userMessageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
     /** Rows of the menu on answers (after messageMenuItems): Reply, Copy, Read aloud, Retry, Pin, Bookmark, Select, Delete. */
     assistantMessageMenuItems?: ChatMenuItems<[ChatWindowMessage, number]>;
@@ -134,7 +134,8 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
             onAction={runAction} onReact={emoji => { if (!readOnly) p.onMessageReact?.(emoji, target, msgMenu.index); }}
             showReactions={target.role === 'assistant' && chatPart(p.showMessageMenuReactions, p.onMessageReact)}
             customizeActions={d => {
-                const own = p.onMessageAction ? d : d.filter(r => !HOST_ACTIONS.has(r.id));
+                // A turn's bookmark belongs to its answer, so your own messages have no Bookmark row
+                const own = (p.onMessageAction ? d : d.filter(r => !HOST_ACTIONS.has(r.id))).filter(r => target.role === 'assistant' || r.id !== 'bookmark');
                 const at = own.findIndex(r => r.id === 'copy') + 1;
                 const extra = target.role !== 'assistant' || target.streaming ? [] : [
                     ...(speak && target.text ? [{ id: 'speak', label: 'Read aloud', icon: Volume2, onSelect: () => speak(target) }] : []),

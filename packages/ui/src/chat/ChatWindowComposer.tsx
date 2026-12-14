@@ -17,7 +17,7 @@ import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems'
 import { modelAcceptList, modelAccepts, type ChatModelInputs } from './modelInputs';
 import { useComposerFiles, type ChatFileRejectReason } from './useComposerFiles';
 import { jumpToChatMessage } from './textRange';
-import { InlinePromptInput, type InlineChipData, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
+import { InlinePromptInput, type InlineRefChipData, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
 
 /** What a send carries besides the text: the staged files, the picked skills (chips and @) and the project paths in the text. */
 export interface ChatSendExtra {
@@ -34,6 +34,8 @@ export interface ChatWindowComposerHandle {
     /** Replaces the field's text. */
     setText(text: string): void;
     insertText(text: string): void;
+    /** Text from a message as a quote chip at the caret; clicking the chip jumps back to that message. */
+    insertQuote(text: string, messageIndex?: number): void;
     /** A project file or folder as a chip in the text. */
     insertPath(path: string, isFolder?: boolean, name?: string, lineRange?: string): void;
     /** Text as a pasted-text card in the deck; false when files are off. */
@@ -62,7 +64,7 @@ export interface ChatWindowComposerProps {
     /** The "@" list in the field. Default: the skills, plugins and connectors of `tools`. */
     mentionItems?: MentionItem[];
     /** Draws a file, folder or skill chip in the text (the App's chip has a hover preview). */
-    renderChip?(chip: { id: string; data: InlineChipData; onRemove(): void }): React.ReactNode;
+    renderChip?(chip: { id: string; data: InlineRefChipData; onRemove(): void }): React.ReactNode;
 
     showAttach?: boolean;
     /** Your own + menu; without it ChatAttachMenu is drawn from `tools`. */
@@ -326,6 +328,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         getText: () => input.current?.getSerializedContent().text ?? text,
         setText,
         insertText: value => input.current?.insertText(value),
+        insertQuote: (value, messageIndex) => input.current?.insertChip({ type: 'quote', quote: value.replace(/\s+/g, ' ').trim(), messageIndex }),
         insertPath: files.insertPath,
         stageText: files.stageText,
         stageFiles: files.stageFiles,

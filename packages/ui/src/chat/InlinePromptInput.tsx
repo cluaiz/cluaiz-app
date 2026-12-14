@@ -1,5 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, forwardRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { Quote, X } from '../icon';
+import { jumpToChatMessage } from './textRange';
 
 /** Last part of a file path ("src/a.ts" gives "a.ts"). */
 function extractBaseName(pathStr: string): string {
@@ -18,13 +20,53 @@ function PlainChip({ data, onRemove }: { data: InlineChipData; onRemove: () => v
     );
 }
 
+/**
+ * Quote chip: text picked with Ask in a message. Drawn as a link; clicking it scrolls to the message and paints the
+ * quoted text there; hovering shows the remove button on its right. Sent as "text" in the message.
+ */
+function QuoteChip({ data, onRemove }: { data: InlineChipData; onRemove: () => void }) {
+    const quote = data.quote ?? '';
+    const open = (e: React.SyntheticEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (data.messageIndex !== undefined) jumpToChatMessage(data.messageIndex, quote);
+    };
+    return (
+        <span data-quote-chip role="link" tabIndex={-1} title={quote} onMouseDown={e => e.preventDefault()} onClick={open}
+            className="group/quote relative inline-flex items-center align-middle gap-xs max-w-[240px] pl-1.5 pr-1.5 hover:pr-5 py-0.5 mx-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-color)]/10 text-xs font-medium text-[var(--accent-color)] cursor-pointer select-none transition-[padding] duration-fast">
+            <Quote size={11} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
+            <span className="truncate underline-offset-2 group-hover/quote:underline">{quote}</span>
+            <button type="button" aria-label="Remove quote" title="Remove quote"
+                onMouseDown={e => e.preventDefault()}
+                onClick={e => { e.preventDefault(); e.stopPropagation(); onRemove(); }}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 grid place-items-center w-4 h-4 rounded-[var(--radius-xs)] opacity-0 group-hover/quote:opacity-100 text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/15 transition-opacity duration-fast cursor-pointer">
+                <X size={10} strokeWidth={2.5} aria-hidden="true" />
+            </button>
+        </span>
+    );
+}
+
 export interface InlineChipData {
     id: string;
-    type: 'file' | 'folder' | 'skill';
+    type: 'file' | 'folder' | 'skill' | 'quote';
     name?: string;
     rawPath?: string;
     lineRange?: string;
     icon?: React.ReactNode;
+    /** type 'quote': the quoted text */
+    quote?: string;
+    /** type 'quote': index of the message the text was picked in (the chip jumps back to it) */
+    messageIndex?: number;
+}
+
+/** A file, folder or skill chip: the ones a host draws with renderChip (quote chips are always drawn here). */
+export type InlineRefChipData = InlineChipData & { type: 'file' | 'folder' | 'skill' };
+
+/** How a chip is written in the sent text: @[path], @[path:L1-L2], @[skill] or "quote" */
+function chipTag(chip: Omit<InlineChipData, 'id'>): string {
+    if (chip.type === 'quote') return `"${chip.quote ?? ''}"`;
+    const path = chip.rawPath || chip.name || '';
+    return chip.lineRange ? `@[${path}:${chip.lineRange}]` : `@[${path}]`;
 }
 
 export interface ActiveMountedChip {
@@ -76,7 +118,7 @@ export interface InlinePromptInputProps {
     minHeight?: string;
     maxHeight?: string;
     /** Draws a file, folder or skill chip inside the text. Defaults to a plain name pill. */
-    renderChip?: (chip: { id: string; data: InlineChipData; onRemove: () => void }) => React.ReactNode;
+    renderChip?: (chip: { id: string; data: InlineRefChipData; onRemove: () => void }) => React.ReactNode;
 }
 
 export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromptInputProps>(({
@@ -246,6 +288,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                         const skillName = chip.name || chip.id;
                         skills.push(skillName);
                         return ` @[${skillName}] `;
+                    } else if (chip.type === 'quote') {
+                        return ` ${chipTag(chip)} `;
                     }
                 }
                 return '';
@@ -316,8 +360,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         const hostSpan = document.createElement('span');
         hostSpan.setAttribute('data-context-chip-host', 'true');
         hostSpan.setAttribute('data-chip-id', id);
-        const tag = newChipData.lineRange ? `@[${newChipData.rawPath || newChipData.name}:${newChipData.lineRange}]` : `@[${newChipData.rawPath || newChipData.name}]`;
-        hostSpan.setAttribute('data-chip-tag', tag);
+        hostSpan.setAttribute('data-chip-tag', chipTag(newChipData));
         hostSpan.setAttribute('contenteditable', 'false');
         hostSpan.className = 'inline-block align-middle select-all pointer-events-auto';
 
@@ -528,9 +571,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                     const chipId = el.getAttribute('data-chip-id');
                     const chip = chipId ? chipLookup.get(chipId) : undefined;
                     if (chip) {
-                        const rawPath = chip.rawPath || chip.name || '';
-                        const tag = chip.lineRange ? `@[${rawPath}:${chip.lineRange}]` : `@[${rawPath}]`;
-                        copiedText += tag;
+                        copiedText += chipTag(chip);
                     } else {
                         copiedText += el.getAttribute('data-chip-tag') || '';
                     }
@@ -754,8 +795,10 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
             {activeChips.map(chip => (
                 createPortal(
                     <React.Fragment key={chip.id}>
-                        {renderChip
-                            ? renderChip({ id: chip.id, data: chip.data, onRemove: () => handleRemoveChip(chip.id) })
+                        {chip.data.type === 'quote'
+                            ? <QuoteChip data={chip.data} onRemove={() => handleRemoveChip(chip.id)} />
+                            : renderChip
+                            ? renderChip({ id: chip.id, data: chip.data as InlineRefChipData, onRemove: () => handleRemoveChip(chip.id) })
                             : <PlainChip data={chip.data} onRemove={() => handleRemoveChip(chip.id)} />}
                     </React.Fragment>,
                     chip.el,

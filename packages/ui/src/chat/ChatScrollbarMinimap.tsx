@@ -101,13 +101,14 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                     turnIndex: items.length + 1,
                     userPrompt: stripMarkdown(rawText).slice(0, 200),
                     time: msg.time,
-                    messageId: msg.id,
-                    bookmarked: Boolean(msg.bookmarked),
                 };
                 items.push(currentTurn);
             } else if (msg.sender === 'assistant') {
+                // A turn is your question plus its answer; the bookmark always belongs to the answer.
                 if (currentTurn && !currentTurn.aiSnippet) {
                     currentTurn.aiSnippet = cleanText.slice(0, 260);
+                    currentTurn.messageId = msg.id;
+                    currentTurn.bookmarked = Boolean(msg.bookmarked);
                 } else {
                     items.push({
                         id: String(msg.id || `turn-${idx}`),
@@ -115,6 +116,8 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                         turnIndex: items.length + 1,
                         aiSnippet: cleanText.slice(0, 260),
                         time: msg.time,
+                        messageId: msg.id,
+                        bookmarked: Boolean(msg.bookmarked),
                     });
                 }
             }

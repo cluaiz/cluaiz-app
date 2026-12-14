@@ -208,12 +208,13 @@ export function ChatWindow(props: ChatWindowProps) {
         if (typeof hostComposerRef === 'function') hostComposerRef(handle);
         else if (hostComposerRef) (hostComposerRef as React.MutableRefObject<ChatWindowComposerHandle | null>).current = handle;
     }, [hostComposerRef]);
-    /** Ask: the selected text goes in as a quote at the composer's caret (or the end), so you can write around it. */
-    const askInComposer = (text: string) => {
+    /** Ask: the selected text goes in as a quote chip at the composer's caret (or the end), so you can write around it.
+     *  The chip is a link back to the message: click it and the quoted text is painted there. */
+    const askInComposer = (text: string, messageIndex: number) => {
         const handle = ownComposer.current;
         if (!handle) return;
         handle.focus();
-        handle.insertText(`"${text.replace(/\s+/g, ' ').trim()}" `);
+        handle.insertQuote(text, messageIndex);
     };
     const menu = useChatWindowMenus(props, messages, onSpeak || (builtInDeck && speech.supported) ? m => speak(m) : undefined,
         showComposer && !composer && !rest.readOnly ? askInComposer : undefined);
