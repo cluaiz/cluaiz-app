@@ -2,7 +2,7 @@ import React, { useEffect, type PropsWithChildren } from 'react';
 import { bindExtensionTheme } from '../../../src/extensions/guest/theme';
 import type { ExtensionConnection } from '../../../src/extensions/guest/contract';
 import { ThemeProvider } from '../../../src/core/ThemeProvider';
-import { THEMES } from '../../../src/config/themes';
+import { THEMES } from '@cluaiz/ui/theme';
 import { useThemeStore } from '../../../src/store/ui/useThemeStore';
 import { Dropdown } from '../../../src/extensions/ui';
 
