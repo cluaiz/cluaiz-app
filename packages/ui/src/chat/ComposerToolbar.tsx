@@ -45,21 +45,20 @@ export interface ComposerSendButtonProps {
 export function ComposerSendButton({ streaming = false, canSend = false, disabled = false, onSend, onStop }: ComposerSendButtonProps) {
     const ready = canSend && !disabled;
     return (
-        <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
+        <div className="flex items-center justify-center flex-shrink-0">
             {streaming ? (
                 <Button variant="bare" type="button" onClick={onStop} title="Stop generating"
-                    className="ui-chat-icon flex-shrink-0 bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-transform active:scale-95 cursor-pointer"
+                    className="ui-chat-icon flex-shrink-0 border border-[var(--border-color)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-transform active:scale-95 cursor-pointer"
                 >
-                    <Square className="w-2.5 h-2.5 fill-current" />
+                    <Square className="w-3 h-3 fill-current" />
                 </Button>
             ) : (
                 <Button variant="bare" type="button" onClick={onSend} disabled={!ready}
                     title={canSend ? 'Send message' : 'Type a message to send'}
-                    className={`ui-chat-icon flex-shrink-0 motion-safe:transition-transform motion-safe:duration-fast motion-safe:active:scale-95 ${ready
-                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] cursor-pointer'
-                        : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] opacity-35 border border-[var(--border-color)]/30 cursor-not-allowed'}`}
+                    className={`ui-chat-icon flex-shrink-0 motion-safe:transition-transform motion-safe:duration-fast motion-safe:active:scale-95 border border-[var(--border-color)] bg-[var(--accent-color)] text-[var(--accent-contrast)] ${ready
+                        ? 'cursor-pointer hover:opacity-90' : 'opacity-disabled cursor-not-allowed'}`}
                 >
-                    <Send className="w-3 h-3 -ml-0.5" />
+                    <Send className="w-4 h-4 -ml-0.5" />
                 </Button>
             )}
         </div>
