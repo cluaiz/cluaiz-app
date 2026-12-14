@@ -1267,6 +1267,59 @@
 .ui-elastic-input::-moz-range-thumb { width: 1px; height: var(--control-h); border: 0; }
 @media (prefers-reduced-motion: reduce) { .ui-elastic, .ui-elastic-fill, .ui-elastic-dot, .ui-elastic-handle { transition: none; } }
 
+/* ColorPicker (packages/ui/src/picker/ColorPicker.tsx): the one colour picker of the SDK. The component sets
+   --ui-cp-h (hue 0..360), --ui-cp-s and --ui-cp-v (0..1) and --ui-cp-colour (the hex); everything else is tokens.
+   The shade area and the hue bar are colour maths, so their gradients use pure white, black and the hue wheel:
+   they are the colour space itself, not theme colours. Handles glide (--motion-fast) to a new value and grow
+   with --ease-spring while dragged; the preview fades with --motion-normal. */
+.ui-cp { display: flex; flex-direction: column; gap: var(--space-3); width: calc(var(--space-unit) * 60); padding: var(--space-2); }
+.ui-cp-area {
+  position: relative; height: calc(var(--space-unit) * 36); border-radius: var(--radius-md); cursor: crosshair; touch-action: none; outline: none;
+  background: linear-gradient(to top, black, transparent), linear-gradient(to right, white, hsl(calc(var(--ui-cp-h) * 1deg) 100% 50%));
+  box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color);
+}
+.ui-cp-hue {
+  position: relative; height: var(--space-3); border-radius: var(--radius-full); cursor: ew-resize; touch-action: none; outline: none;
+  background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%));
+}
+.ui-cp-thumb {
+  position: absolute; width: var(--space-4); height: var(--space-4); translate: -50% -50%; border-radius: var(--radius-full);
+  border: var(--border-w-2) solid white; box-shadow: var(--shadow-sm); pointer-events: none;
+  transition: left var(--motion-fast) var(--ease-standard), top var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring);
+}
+/* The handle's centre travels from half a handle in from one edge to half a handle in from the other, so a handle
+   at a corner or an end stays whole inside the area or the bar (owner, 2026-12-14: it hung over the edge). */
+.ui-cp-area-thumb { left: calc(var(--space-2) + var(--ui-cp-s) * (100% - var(--space-4))); top: calc(var(--space-2) + (1 - var(--ui-cp-v)) * (100% - var(--space-4))); background: var(--ui-cp-colour); }
+.ui-cp-hue-thumb { left: calc(var(--space-2) + var(--ui-cp-h) / 360 * (100% - var(--space-4))); top: 50%; background: hsl(calc(var(--ui-cp-h) * 1deg) 100% 50%); }
+.ui-cp-area[data-dragging] .ui-cp-thumb, .ui-cp-hue[data-dragging] .ui-cp-thumb { transition: scale var(--motion-slow) var(--ease-spring); scale: 1.35; }
+.ui-cp-area:focus-visible .ui-cp-thumb, .ui-cp-hue:focus-visible .ui-cp-thumb { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: var(--focus-ring-w); }
+.ui-cp-row { display: flex; align-items: center; gap: var(--space-2); }
+.ui-cp-row > :nth-child(2) { flex: 1; min-width: 0; }
+.ui-cp-hex { font-family: var(--font-mono); text-transform: lowercase; }
+.ui-cp-preview {
+  flex-shrink: 0; width: var(--control-h-sm); height: var(--control-h-sm); border-radius: var(--radius-md);
+  background: var(--ui-cp-colour); box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color);
+  transition: background-color var(--motion-normal) var(--ease-standard);
+}
+.ui-cp-swatches { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ui-cp-swatch {
+  position: relative; width: var(--space-5); height: var(--space-5); padding: 0; border: 0; border-radius: var(--radius-full); cursor: pointer;
+  background: var(--ui-cp-swatch); box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color);
+}
+.ui-cp-ring { position: absolute; inset: calc(var(--space-1) * -1); border-radius: var(--radius-full); border: var(--border-w-2) solid var(--text-primary); pointer-events: none; }
+/* The trigger's colour chip: beside the hex in the field, alone in the swatch trigger. */
+.ui-cp-chip {
+  display: inline-block; flex-shrink: 0; width: var(--space-4); height: var(--space-4); border-radius: var(--radius-sm);
+  background: var(--ui-cp-colour); box-shadow: inset 0 0 0 var(--border-w-1) var(--border-color);
+  transition: background-color var(--motion-normal) var(--ease-standard);
+}
+/* The field form fills its row, like the Dropdown field in a form. */
+.ui-cp-field { width: 100%; }
+.ui-cp-field-value { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2); font-family: var(--font-mono); }
+.ui-cp-swatch-trigger { display: inline-flex; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: var(--radius-full); }
+.ui-cp-swatch-trigger .ui-cp-chip { width: var(--space-7); height: var(--space-7); border-radius: var(--radius-full); }
+@media (prefers-reduced-motion: reduce) { .ui-cp-thumb, .ui-cp-preview, .ui-cp-chip { transition: none; } }
+
 /* Tabs (packages/ui/src/navigation/Tabs.tsx), the one tab look of the App, the showcase and extensions
    (FOUNDATION.md section 11). Every variant shares the item: --radius-md, --control-* height and padding per
    size, --text-secondary at rest, --state-hover with --text-primary on hover (never a white fill),

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import type { AnimatedIconTrigger } from '@cluaiz/ui/icon';
-import { Play as PlayIcon, Plus as PlusIcon, RotateCcw as ResetIcon } from '@cluaiz/ui/icon';
-import { PickedIcon } from '@cluaiz/ui/picker';
+import { Play as PlayIcon, RotateCcw as ResetIcon } from '@cluaiz/ui/icon';
+import { ColorField, PickedIcon } from '@cluaiz/ui/picker';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { CodeBlock } from '@cluaiz/ui/markdown';
@@ -54,7 +54,6 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
     const [trigger, setTrigger] = useState<AnimatedIconTrigger>('hover');
 
     const iconRef = useRef<{ startAnimation?: () => void; stopAnimation?: () => void }>(null);
-    const colorInputRef = useRef<HTMLInputElement>(null);
 
 
     const replay = () => {
@@ -171,29 +170,14 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                                             />
                                         );
                                     })}
-                                    <Button
-                                        type="button"
-                                        variant="bare"
+                                    {/* A custom colour: the SDK ColorField as a round swatch, opening the SDK ColorPicker. */}
+                                    <ColorField
+                                        variant="swatch"
                                         aria-label="Pick custom color"
-                                        title="Pick custom color"
-                                        onClick={() => colorInputRef.current?.click()}
-                                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-full)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] ${
-                                            customColor && color === customColor
-                                                ? 'ring-2 ring-[var(--accent-color)] ring-offset-2 ring-offset-[var(--bg-secondary)]'
-                                                : ''
-                                        }`}
-                                        style={customColor ? { backgroundColor: customColor } : undefined}
-                                    >
-                                        {!customColor && <PlusIcon size={14} />}
-                                    </Button>
-                                    <input
-                                        ref={colorInputRef}
-                                        type="color"
-                                        aria-label="Dynamic color picker"
-                                        className="sr-only"
-                                        onChange={(e) => {
-                                            setCustomColor(e.target.value);
-                                            setColor(e.target.value);
+                                        value={customColor ?? (color.startsWith('#') ? color : '#ffffff')}
+                                        onChange={(next) => {
+                                            setCustomColor(next);
+                                            setColor(next);
                                         }}
                                     />
                                 </div>

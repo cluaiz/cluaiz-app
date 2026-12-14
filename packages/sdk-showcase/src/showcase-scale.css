@@ -76,9 +76,6 @@
 .sc-root .sc-field .ui-dd-field { height: var(--sc-tile-h); padding: 0 var(--sc-s3); border-radius: var(--radius-md); font-size: var(--text-base); }
 
 /* Colour tile: the swatch opens the picker (an SDK Input of type color, hidden under the swatch). */
-.sc-root .sc-swatch { position: relative; width: 16px; height: 16px; border-radius: var(--sc-s1); border: 1px solid var(--sc-border); overflow: hidden; }
-.sc-root .sc-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.sc-root .sc-colour { display: flex; align-items: center; gap: var(--sc-s2); position: relative; z-index: 1; }
 
 /* Text tile: the SDK Input with an inline label (packages/ui/src/input/Input.tsx); it needs no rules here. */
 

@@ -37,7 +37,7 @@ that folder only.
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown`, `LabelModal` |
 | `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`, `ToolIcon`, `LogoMark`, `useOneColourLogo`, `isOneColourSvg`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
 | `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
-| `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES` |
+| `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES`, `ColorPicker` and `ColorField` (the one colour picker; never `<input type="color">`, owner 2026-12-14), `THEME_SWATCHES`, `normaliseHex` |
 | `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `Sidebar`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |

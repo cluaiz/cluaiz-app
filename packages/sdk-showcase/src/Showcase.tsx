@@ -8,6 +8,7 @@ import type { SidebarSection } from '@cluaiz/ui/layout';
 import * as Lucide from '@cluaiz/ui/icon/lucide';
 import { Button } from '@cluaiz/ui/button';
 import { Dropdown } from '@cluaiz/ui/select';
+import { ColorField } from '@cluaiz/ui/picker';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { CodeBlock } from '@cluaiz/ui/markdown';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -182,17 +183,8 @@ function ControlTile({ field, value, onChange }: { field: ControlField; value: C
         );
     }
     if (field.kind === 'color') {
-        return (
-            <label htmlFor={id} className="sc-tile">
-                {label}
-                <span className="sc-colour">
-                    <span className="sc-tile-value">{String(value)}</span>
-                    <span className="sc-swatch" style={{ background: String(value) }}>
-                        <Input id={id} type="color" variant="bare" aria-label={titleCase(field.name)} value={String(value)} onChange={event => onChange(event.target.value)} />
-                    </span>
-                </span>
-            </label>
-        );
+        // The SDK ColorField: the same field trigger as the select tile, opening the SDK ColorPicker.
+        return <ColorField className="sc-field" label={titleCase(field.name)} value={String(value)} onChange={onChange} />;
     }
     // The SDK Input with an inline label: the same box as the select and slider tiles.
     return <Input id={id} label={titleCase(field.name)} value={String(value)} onChange={event => onChange(event.target.value)} />;
