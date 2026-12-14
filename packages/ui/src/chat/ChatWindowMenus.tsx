@@ -3,7 +3,8 @@ import { MessageContextMenu } from './MessageContextMenu';
 import { GlobalChatContextMenu } from './GlobalChatContextMenu';
 import { ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionTools';
 import type { ChatWindowMessage } from './ChatWindowMessages';
-import { RotateCcw, Volume2 } from '../icon';
+import { RotateCcw, Volume2, Lucide } from '../icon';
+import { Button } from '../button';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 
 /** Right-click menu rows of a message: edit, reply, copy, pin, star, select, delete. */
@@ -47,7 +48,11 @@ export interface ChatWindowMenuProps {
     showMessageMenuReactions?: boolean;
     /** Rows of the chat menu (right-click outside a message). */
     chatMenuItems?: ChatMenuItems;
-    /** Buttons of the selection popover (Copy, Reply), with the selected text and its message index. */
+    /** Highlight in the selection popover: marks the selected text in the message (saved by the host in `highlights`). */
+    onHighlightSelection?(text: string, messageIndex: number): void;
+    /** A click on a saved highlight opens a "Remove highlight" menu. */
+    onRemoveHighlight?(text: string, messageIndex: number): void;
+    /** Buttons of the selection popover (Copy, Reply, Highlight), with the selected text and its message index. */
     selectionMenuItems?: ChatMenuItems<[string, number]>;
 }
 
@@ -71,6 +76,7 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
     const [msgMenu, setMsgMenu] = React.useState<Point & { index: number } | null>(null);
     const [chatMenu, setChatMenu] = React.useState<Point | null>(null);
     const [textMenu, setTextMenu] = React.useState<Point & { text: string; messageIndex: number } | null>(null);
+    const [markMenu, setMarkMenu] = React.useState<Point & { text: string; messageIndex: number } | null>(null);
     const [ownSelecting, setOwnSelecting] = React.useState(false);
     const [ownSelected, setOwnSelected] = React.useState<number[]>([]);
     const selecting = p.selecting ?? ownSelecting, selected = p.selectedIndices ?? ownSelected;
@@ -83,6 +89,14 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
         document.addEventListener('mousedown', close);
         return () => document.removeEventListener('mousedown', close);
     }, [textMenu]);
+    React.useEffect(() => {
+        if (!markMenu) return;
+        const close = (e: MouseEvent) => { if (!(e.target instanceof Element && e.target.closest('[data-highlight-menu]'))) setMarkMenu(null); };
+        document.addEventListener('mousedown', close);
+        return () => document.removeEventListener('mousedown', close);
+    }, [markMenu]);
+    /** A saved highlight was clicked (ChatUserText): the Remove highlight menu opens there. */
+    const onHighlightClick = p.onRemoveHighlight && !readOnly ? (at: Point & { text: string; messageIndex: number }) => setMarkMenu(at) : undefined;
 
     // Rows may be memoised (the App's MessageBubble), so their handlers read the latest state through a ref
     const live = React.useRef({ selected, setSelected, showMessageMenu, showSelectionPopover });
@@ -142,11 +156,21 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
             customizeActions={p.chatMenuItems && (d => resolveChatMenuItems(d, p.chatMenuItems))} />}
         {textMenu && <TextSelectionPopover selectionMenu={textMenu} readOnly={readOnly || !p.onReplySelection}
             onReply={r => p.onReplySelection?.(r)} onClose={() => setTextMenu(null)}
-            customizeActions={p.selectionMenuItems && (d => resolveChatMenuItems(d, p.selectionMenuItems, textMenu.text, textMenu.messageIndex))} />}
+            customizeActions={d => {
+                const rows = p.onHighlightSelection && !readOnly ? [...d, { id: 'highlight', label: 'Highlight', icon: Lucide.Highlighter,
+                    onSelect: () => { p.onHighlightSelection?.(textMenu.text, textMenu.messageIndex); window.getSelection()?.removeAllRanges(); } }] : d;
+                return p.selectionMenuItems ? resolveChatMenuItems(rows, p.selectionMenuItems, textMenu.text, textMenu.messageIndex) : rows;
+            }} />}
+        {markMenu && <div data-highlight-menu data-ui-menu role="menu" className="fixed z-overlay -translate-x-1/2 -translate-y-full rounded-[var(--radius-lg)] bg-[var(--bg-secondary)]/95 backdrop-blur-xl p-xs shadow-[var(--shadow-overlay)] select-none"
+            style={{ left: markMenu.x, top: markMenu.y }}>
+            <Button variant="ghost" size="sm" role="menuitem" className="gap-xs" onClick={() => { p.onRemoveHighlight?.(markMenu.text, markMenu.messageIndex); setMarkMenu(null); }}>
+                <Lucide.Eraser size={14} /> Remove highlight
+            </Button>
+        </div>}
     </>;
     const selectionBar = showSelectionBar && selecting ? <ChatMessageSelectionBar selectedIndices={selected} messages={messages}
         readOnly={readOnly || !p.onDeleteMessages} onClear={() => { setSelecting(false); setSelected([]); }}
         onDeleteIndices={indices => p.onDeleteMessages?.(indices)} /> : undefined;
 
-    return { rowHandlers, onListContextMenu, menus, selectionBar, selecting };
+    return { rowHandlers, onListContextMenu, menus, selectionBar, selecting, setSelecting, onHighlightClick };
 }

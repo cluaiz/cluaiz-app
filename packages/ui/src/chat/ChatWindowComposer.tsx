@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChatApprovalPicker, type ChatApprovalMode } from './ChatApprovalPicker';
+import { ChatApprovalCards, type ChatApprovalDecision, type ChatPendingApproval } from './ChatApprovalCards';
 import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
 import { ChatComposerContent } from './ChatComposerContent';
 import { ChatEffortPopover } from './ChatEffortPopover';
@@ -13,20 +14,55 @@ import { ChatVoiceButton } from './ChatVoiceButton';
 import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
-import { chatFileKind, modelAcceptList, modelAccepts, type ChatModelInputs } from './modelInputs';
-import { InlinePromptInput, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
+import { modelAcceptList, modelAccepts, type ChatModelInputs } from './modelInputs';
+import { useComposerFiles, type ChatFileRejectReason } from './useComposerFiles';
+import { jumpToChatMessage } from './textRange';
+import { InlinePromptInput, type InlineChipData, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
+
+/** What a send carries besides the text: the staged files, the picked skills (chips and @) and the project paths in the text. */
+export interface ChatSendExtra {
+    attachments: StagedAttachment[];
+    skills: string[];
+    files: { path: string; lineRange?: string; name: string }[];
+}
+
+/** The composer from outside (ChatWindow's composerRef): voice turns, "insert into chat" from other screens. */
+export interface ChatWindowComposerHandle {
+    focus(): void;
+    clear(): void;
+    getText(): string;
+    /** Replaces the field's text. */
+    setText(text: string): void;
+    insertText(text: string): void;
+    /** A project file or folder as a chip in the text. */
+    insertPath(path: string, isFolder?: boolean, name?: string, lineRange?: string): void;
+    /** Text as a pasted-text card in the deck; false when files are off. */
+    stageText(text: string, name?: string): boolean;
+    stageFiles(files: File[]): void;
+    /** Sends the field, or this text in place of it. */
+    send(text?: string): void;
+    /** The field as it would be sent: text, project paths and skills. */
+    getContent(): { text: string; files: { path: string; lineRange?: string; name: string }[]; skills: string[] };
+}
 
 export interface ChatWindowComposerProps {
     placeholder?: string;
-    onSend?(text: string): void;
+    /** Send: the text and its extras. Return false (or a promise of false) to keep the field; anything else clears it. */
+    onSend?(text: string, extra: ChatSendExtra): void | boolean | Promise<unknown>;
     onStop?(): void;
     streaming?: boolean;
     disabled?: boolean;
     isPrivate?: boolean;
     /** Empty chat: wider box with the animated glow. */
     floating?: boolean;
+    /** The field's text on every change. */
+    onTextChange?(text: string): void;
+    /** The composer handle (focus, setText, insertPath, stageText, send). */
+    composerRef?: React.Ref<ChatWindowComposerHandle>;
     /** The "@" list in the field. Default: the skills, plugins and connectors of `tools`. */
     mentionItems?: MentionItem[];
+    /** Draws a file, folder or skill chip in the text (the App's chip has a hover preview). */
+    renderChip?(chip: { id: string; data: InlineChipData; onRemove(): void }): React.ReactNode;
 
     showAttach?: boolean;
     /** Your own + menu; without it ChatAttachMenu is drawn from `tools`. */
@@ -42,34 +78,49 @@ export interface ChatWindowComposerProps {
     onThinkModeChange?(mode: 'auto' | 'on' | 'off'): void;
     /** Chat settings in the + menu and the effort popover; shown with onOpenSettings or onChatSettingsChange. */
     showSettings?: boolean;
+    /** The Upload row. Default on while files can go somewhere (onUpload, onFiles, or onSend with the built-in staging). */
+    showUpload?: boolean;
     onUpload?(): void;
-    /** Files picked with the built-in file picker (Upload row, or the + button in 'picker' mode) or dropped on the box. Upload is shown with onUpload or onFiles. */
+    /** Files picked or dropped, after the model filter. Without `attachments` the composer also stages them itself and sends them in onSend's extra. */
     onFiles?(files: File[]): void;
-    /** File types the built-in picker allows, as in <input accept>: 'image/*' only images, 'video/*' only videos, '.pdf,.txt'. Default: every file. */
+    /** File types the built-in picker allows, as in <input accept>: 'image/*' only images, 'video/*' only videos, '.pdf,.txt'. Default: the model's inputs, else every file. */
     accept?: string;
     /** More than one file per pick. Default true. */
     multiple?: boolean;
     /** What the chosen model takes as input. Sets the picker's file types (unless accept is given), drops files the
-     *  model cannot read or that pass maxFileBytes, and fills the Upload row's info (inputs, limit, docs). */
+     *  model cannot read or that pass maxFileBytes, takes images and video out of the deck when the model loses vision,
+     *  and fills the Upload row's info (inputs, limit, docs). */
     modelInputs?: ChatModelInputs;
     /** The Upload row's info line (inputs, file limit, docs links, "Docs only"). Default true; shown with modelInputs. */
     showUploadInfo?: boolean;
-    /** Files left out by modelInputs: the kind the model does not take, or over the size limit. */
-    onFilesRejected?(files: File[], reason: 'type' | 'size'): void;
-    /** A long paste becomes a pasted-text file in the staging deck; return true when you took it. */
+    /** Files left out: the model does not take the kind, over the size limit, or an archive / program ('blocked'). */
+    onFilesRejected?(files: File[], reason: ChatFileRejectReason): void;
+    /** Archives and programs (.zip, .exe...) pass the filter. Default false. */
+    allowBlockedFiles?: boolean;
+    /** A long paste; return true when you took it. Default: a pasted-text card in the deck. */
     onPasteLargeText?(text: string): boolean;
-    /** Text-only chat (an extension chat): the + button is disabled with this title. */
+    /** Text-only chat (an extension chat): the + button is disabled with this title, drops and long pastes are refused. */
     textOnly?: boolean | string;
     /** Draws a tool's logo in the + menu and the @ list; default the section icon. */
     toolLogo?(id: string, iconSvg: string | null | undefined, fallback: React.ReactNode): React.ReactNode;
     /** What the + button does: 'menu' opens the + menu (upload, skills, plugins...), 'picker' opens the file picker straight away. Default 'menu'. */
     attachMode?: 'menu' | 'picker';
-    /** Your own settings screen; without it "Chat settings" opens the App's ChatSettingsDialog. */
+    /** Your own settings screen; without it "Chat settings" opens ChatSettingsDialog. */
     onOpenSettings?(): void;
+    /** The settings dialog's open state, when the host keeps it (another screen opens it). */
+    settingsOpen?: boolean;
+    onSettingsOpenChange?(open: boolean): void;
     /** The chat's run settings in ChatSettingsDialog; without them the dialog keeps its own. */
     chatSettings?: ChatSamplingSettings;
     onChatSettingsChange?(patch: Partial<ChatSamplingSettings>): void;
-    /** Files waiting to be sent, drawn as the App's staging deck above the field. */
+    /** Reset in the settings dialog; default every field back to Auto through onChatSettingsChange. */
+    onResetChatSettings?(): void;
+    /** "For this chat." (true, default) or "For new chats." (false) in the dialog. */
+    chatSettingsForThisChat?: boolean;
+    /** The text written when the thinking budget runs out (settings dialog, Thinking). Saved with onBudgetMessageChange. */
+    budgetMessage?: string;
+    onBudgetMessageChange?(text: string): void;
+    /** Files waiting to be sent, when the host keeps them; without it the composer stages files itself. */
     attachments?: StagedAttachment[];
     onRemoveAttachment?(id: string): void;
     onExpandPastedText?(item: StagedAttachment): void;
@@ -83,91 +134,116 @@ export interface ChatWindowComposerProps {
     effort?: string | number;
     onEffortChange?(level: string): void;
     showVoice?: boolean;
-    /** Your own voice control; without it the App's ChatVoiceButton (VoicePill with waveform) is drawn. */
+    /** Your own voice control; without it ChatVoiceButton (VoicePill with waveform) is drawn. */
     voice?: React.ReactNode;
     /** Recording: the pill opens with the waveform and the time, and the composer border glows. */
     voiceActive?: boolean;
     /** Live voice level 0..1 for the waveform. */
     voiceLevel?: number;
+    /** What has been heard since the microphone started: the field shows its text from before plus this. */
+    voiceText?: string;
     onVoiceStart?(): void;
     onVoiceStop?(reason: VoicePillStopReason): void;
+    /** The user typed or pasted while recording: stop and drop what is not typed yet. */
+    onVoiceCancel?(): void;
     showSend?: boolean;
 
-    /** Cards on top of the box: calls waiting for approval (your own node). */
+    /** Cards on top of the box: your own node for calls waiting for approval. */
     approvals?: React.ReactNode;
-    /** Your last message being edited: an Edit card on top. */
+    /** Calls waiting for approval as cards on the box (Reason, Reject, Allow in this chat, Approve). */
+    pendingApprovals?: ChatPendingApproval[];
+    onDecideApproval?: ChatApprovalDecision;
+    /** "Allow in this chat" on the approval cards. Default true. */
+    allowApprovalInChat?: boolean;
+    /** Your last message being edited: its text goes into the field and an Edit card sits on top. */
     editing?: { messageIndex: number; text: string } | null;
     onCancelEdit?(): void;
     /** The message or selection being answered: a Reply card on top. */
     replyingTo?: { text: string; messageIndex: number; type?: 'message' | 'selection' } | null;
     onCancelReply?(): void;
+    /** A click on the Reply card; default scrolls to the message and flashes the quoted text. */
     onJumpToReplyTarget?(messageIndex: number, text?: string): void;
-    /** Prompts typed while an answer streams: Steer, edit and remove on each card. */
+    /** A send while an answer streams waits in a queue (Steer, edit, remove on each card) and goes out when it ends. Default true. */
+    queueWhileStreaming?: boolean;
+    /** The queue, when the host keeps it; without it the composer keeps its own. */
     queue?: ChatQueuedPrompt[];
     onSteer?(item: ChatQueuedPrompt): void;
     onEditQueued?(item: ChatQueuedPrompt): void;
     onRemoveQueued?(id: string): void;
-    /** The Engine is offline: the status line with Retry over the field (ChatOfflineNotice). */
+    /** The Engine is offline: the status line with Retry over the field; the field and Send are off. */
     offline?: ChatOfflineNoticeProps | null;
-    /** Files dropped on the box (the accent border shows while dragging). */
+    /** Files dropped on the box, in place of the built-in staging. */
     onDropFiles?(files: File[]): void;
 }
 
+type Queued = ChatQueuedPrompt & { extra: ChatSendExtra };
+
 /**
  * The composer a ChatWindow draws when no `composer` is passed: ComposerFrame + ChatComposerContent with the
- * App's + menu, approval picker, effort popover, voice and Send. Approval and effort keep their own value when
- * the owner does not control them.
+ * App's + menu, approval picker, effort popover, voice and Send, and the App's behaviour: file staging with the
+ * model filter, project-path chips, the queue while an answer streams, edit back into the field, dictation into
+ * the field, approval cards. Every value the host does not control is kept here.
  */
-export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
-    mentionItems, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, onUpload, onFiles, accept, multiple = true, attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, onPasteLargeText, textOnly, toolLogo, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
+export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
+    mentionItems, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
+    attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly, toolLogo,
+    onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
+    attachments, onRemoveAttachment, onExpandPastedText, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
-    showVoice, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend,
-    approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
+    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend,
+    approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
+    queueWhileStreaming = true, queue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const fileInput = React.useRef<HTMLInputElement>(null);
+    const filesOff = Boolean(textOnly);
+    const files = useComposerFiles({ input, controlled: attachments, modelInputs, allowBlocked: allowBlockedFiles, off: filesOff,
+        onRejected: onFilesRejected, onFiles, onPasteLargeText });
     // "@" in the field lists the tools of the + menu (as the App does) unless the owner passes its own mentionItems
     const mentions = React.useMemo<MentionItem[]>(() => mentionItems ?? [
         ...(tools?.skills ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Skill', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
         ...(tools?.plugins ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Plugin', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
         ...(tools?.mcp ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Connector', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
     ], [mentionItems, tools, toolLogo]); // eslint-disable-line react-hooks/exhaustive-deps
-    // Upload: the owner's own picker (onUpload) or the built-in one that reports to onFiles
-    const upload = onUpload ?? (onFiles && (() => fileInput.current?.click()));
-    // Files the model cannot take, or over the limit, never reach the owner's handler
-    const takeFiles = (picked: File[]) => {
-        if (!modelInputs) return picked;
-        const wrongType = picked.filter(f => !modelAccepts(modelInputs, chatFileKind(f.name, f.type)));
-        const tooBig = picked.filter(f => !wrongType.includes(f) && modelInputs.maxFileBytes && f.size > modelInputs.maxFileBytes);
-        if (wrongType.length) onFilesRejected?.(wrongType, 'type');
-        if (tooBig.length) onFilesRejected?.(tooBig, 'size');
-        return picked.filter(f => !wrongType.includes(f) && !tooBig.includes(f));
-    };
-    const giveFiles = (handler: ((files: File[]) => void) | undefined) => handler && ((files: File[]) => { const ok = takeFiles(files); if (ok.length) handler(ok); });
-    const onDrop = giveFiles(onDropFiles ?? onFiles);
+    // Files can go somewhere: the owner's picker, the owner's handler, or the built-in staging that onSend carries
+    const canStage = !filesOff && Boolean(onFiles || (onSend && !attachments));
+    const upload = chatPart(showUpload, onUpload ?? (canStage || undefined)) ? (onUpload ?? (() => fileInput.current?.click())) : undefined;
     const pickAccept = accept ?? (modelInputs ? modelAcceptList(modelInputs) : undefined);
     const tool = (name: string) => [...(tools?.skills ?? []), ...(tools?.plugins ?? []), ...(tools?.mcp ?? [])].find(t => t.name === name || t.id === name);
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
-    const [text, setText] = React.useState('');
+    const [text, setTextState] = React.useState('');
     const [attachOpen, setAttachOpen] = React.useState(false), [effortOpen, setEffortOpen] = React.useState(false);
     const [ownApproval, setOwnApproval] = React.useState<ChatApprovalMode>('');
     const [ownEffort, setOwnEffort] = React.useState<string | number>('medium');
     const [thinkMode, setThinkMode] = React.useState('auto');
     const [skills, setSkills] = React.useState<string[]>([]);
     const [dragging, setDragging] = React.useState(false);
-    const [settingsOpen, setSettingsOpen] = React.useState(false);
+    const [ownSettingsOpen, setOwnSettingsOpen] = React.useState(false);
     const [ownSettings, setOwnSettings] = React.useState<ChatSamplingSettings>({});
-    const [budgetMessage, setBudgetMessage] = React.useState('');
+    const [budget, setBudget] = React.useState(budgetMessage ?? '');
+    React.useEffect(() => { setBudget(budgetMessage ?? ''); }, [budgetMessage]);
+    const [ownQueue, setOwnQueue] = React.useState<Queued[]>([]);
+    const isSettingsOpen = settingsOpen ?? ownSettingsOpen;
+    const setSettingsOpen = (open: boolean) => { setOwnSettingsOpen(open); onSettingsOpenChange?.(open); };
     const openSettings = onOpenSettings ?? (() => setSettingsOpen(true));
     // The show rule (chatPart): a part that only reports to a callback is drawn only when that callback is given
-    const settingsOn = chatPart(showSettings, onOpenSettings ?? onChatSettingsChange);
+    const settingsOn = chatPart(showSettings, onOpenSettings ?? onChatSettingsChange ?? onSettingsOpenChange);
     const thinkOn = Boolean(onThinkModeChange);
     const attachOn = chatPart(showAttach, attachMenu ?? (upload || tools?.skills || tools?.plugins || tools?.mcp || thinkOn || settingsOn || attachMenuItems));
+    const isOffline = Boolean(offline);
     // The App's effort sparks behind the box: a burst on send and on a new effort, energy while typing
     const sparkCanvas = React.useRef<HTMLCanvasElement>(null), burstUntil = React.useRef(0), typing = React.useRef({ energy: 0, strokes: 0 });
     const effortNorm = String(effort ?? ownEffort).toLowerCase();
     const effortConfig = React.useMemo(() => getEffortConfig(effortNorm), [effortNorm]);
     useEffortSparkCanvas(sparkCanvas, burstUntil, typing, effortConfig, effortNorm);
     const burst = (ms: number) => { burstUntil.current = performance.now() + ms; };
+
+    const setText = (value: string) => {
+        input.current?.clear();
+        if (value) input.current?.insertText(value);
+        setTextState(value);
+        onTextChange?.(value);
+    };
+    const clearAll = () => { input.current?.clear(); setTextState(''); onTextChange?.(''); files.clear(); setSkills([]); };
 
     React.useEffect(() => {
         if (!attachOpen && !effortOpen) return;
@@ -180,13 +256,83 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         return () => document.removeEventListener('mousedown', away);
     }, [attachOpen, effortOpen]);
 
-    const send = (value: string) => {
-        if ((!value.trim() && attachments.length === 0) || streaming || disabled) return;
+    // Edit from a message's menu: the field takes that message's text, ready to change and send
+    React.useEffect(() => {
+        if (!editing) return;
+        setText(editing.text);
+        input.current?.focus();
+    }, [editing?.messageIndex, editing?.text]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Dictation: the field shows what was typed before the microphone started plus what has been heard
+    const voiceBase = React.useRef('');
+    React.useEffect(() => { voiceBase.current = voiceActive ? (input.current?.getSerializedContent().text ?? '') : ''; }, [voiceActive]);
+    React.useEffect(() => {
+        if (!voiceActive || voiceText === undefined) return;
+        setText([voiceBase.current.trim(), voiceText.trim()].filter(Boolean).join(' '));
+    }, [voiceText]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const dispatch = (value: string, extra: ChatSendExtra, clear: boolean) => {
         burst(2200);
-        onSend?.(value.trim());
-        input.current?.clear();
-        setText('');
+        const result = onSend?.(value, extra);
+        if (!clear) return;
+        if (result instanceof Promise) void result.then(ok => { if (ok !== false) clearAll(); });
+        else if (result !== false) clearAll();
     };
+    const send = (override?: string) => {
+        if (disabled || isOffline || !onSend) return;
+        const content = input.current?.getSerializedContent() ?? { text: override ?? text, files: [], skills: [] };
+        const value = (override ?? content.text).trim();
+        const extra: ChatSendExtra = { attachments: files.staged, skills: content.skills.length ? content.skills : skills, files: content.files };
+        if (!value && !extra.attachments.length && !extra.files.length && !extra.skills.length) return;
+        if (streaming) {
+            if (!queueWhileStreaming) return;
+            setOwnQueue(q => [...q, { id: `queue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text: value, extra }]);
+            clearAll();
+            return;
+        }
+        dispatch(value, extra, true);
+    };
+    // A queued prompt goes out when the answer ends; the timer survives re-renders
+    const wasStreaming = React.useRef(streaming), queueRef = React.useRef(ownQueue), sendRef = React.useRef(dispatch);
+    queueRef.current = ownQueue; sendRef.current = dispatch;
+    React.useEffect(() => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        if (wasStreaming.current && !streaming && !queue && queueRef.current.length) {
+            const next = queueRef.current[0];
+            setOwnQueue(q => q.filter(item => item.id !== next.id));
+            timer = setTimeout(() => sendRef.current(next.text, next.extra, false), 120);
+        }
+        wasStreaming.current = streaming;
+        return () => { if (timer) clearTimeout(timer); };
+    }, [streaming]); // eslint-disable-line react-hooks/exhaustive-deps
+    const steer = (item: ChatQueuedPrompt) => {
+        if (queue) { onSteer?.(item); return; }
+        const own = ownQueue.find(q => q.id === item.id);
+        onStop?.();
+        setOwnQueue(q => q.filter(x => x.id !== item.id));
+        if (own) setTimeout(() => sendRef.current(own.text, own.extra, false), 150);
+    };
+    const editQueued = (item: ChatQueuedPrompt) => {
+        if (queue) { onEditQueued?.(item); return; }
+        setOwnQueue(q => q.filter(x => x.id !== item.id));
+        setText(item.text);
+        input.current?.focus();
+    };
+    const removeQueued = (id: string) => { if (queue) onRemoveQueued?.(id); else setOwnQueue(q => q.filter(x => x.id !== id)); };
+
+    React.useImperativeHandle(composerRef, () => ({
+        focus: () => input.current?.focus(),
+        clear: clearAll,
+        getText: () => input.current?.getSerializedContent().text ?? text,
+        setText,
+        insertText: value => input.current?.insertText(value),
+        insertPath: files.insertPath,
+        stageText: files.stageText,
+        stageFiles: files.stageFiles,
+        send: value => { if (value !== undefined) setText(value); setTimeout(() => send(value), 0); },
+        getContent: () => input.current?.getSerializedContent() ?? { text, files: [], skills },
+    }));
+
     const toggleSkill = (name: string) => {
         { const t = tool(name); input.current?.insertChip({ type: 'skill', name, icon: t && toolLogo ? toolLogo(t.id, t.icon_svg, undefined) : undefined }); }
         setSkills(s => s.includes(name) ? s.filter(x => x !== name) : [...s, name]);
@@ -194,34 +340,51 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     };
     const chooseEffort = (level: string | number) => { setOwnEffort(level); burst(2000); onEffortChange?.(String(level)); };
 
-    const drop = onDrop && {
-        onDragOver: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(true); },
-        onDragLeave: () => setDragging(false),
-        onDrop: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(false); onDrop(Array.from(e.dataTransfer.files)); },
+    const drop = !filesOff && {
+        onDragOver: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); e.stopPropagation(); setDragging(true); },
+        onDragLeave: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); e.stopPropagation(); setDragging(false); },
+        onDrop: (e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault(); e.stopPropagation(); setDragging(false);
+            if (onDropFiles && e.dataTransfer.files?.length) { onDropFiles(Array.from(e.dataTransfer.files)); return; }
+            files.drop(e);
+        },
     };
+    const removeStaged = (id: string) => { if (attachments) onRemoveAttachment?.(id); else files.remove(id); };
+    const expandStaged = (item: StagedAttachment) => { if (attachments) onExpandPastedText?.(item); else files.expand(item); };
+    const queueShown = queue ?? ownQueue;
+    const approvalCards = approvals ?? (pendingApprovals?.length && onDecideApproval
+        ? <ChatApprovalCards approvals={pendingApprovals} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} /> : null);
 
-    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} draggingOver={dragging} {...drop}
-        tabs={<ChatComposerTabs approvals={approvals} editing={editing} replyingTo={replyingTo} pendingQueue={queue}
-            onCancelEdit={() => onCancelEdit?.()} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => onJumpToReplyTarget?.(i, t)}
-            onSteer={item => onSteer?.(item)} onEditQueued={item => onEditQueued?.(item)} onRemoveQueued={id => onRemoveQueued?.(id)} />}>
+    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} draggingOver={dragging} {...(drop || {})}
+        tabs={<ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
+            onCancelEdit={() => { onCancelEdit?.(); setText(''); }} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => (onJumpToReplyTarget ?? jumpToChatMessage)(i, t)}
+            onSteer={steer} onEditQueued={editQueued} onRemoveQueued={removeQueued} />}>
         <ChatComposerContent
             sparkCanvasRef={sparkCanvas}
             notice={offline && <ChatOfflineNotice {...offline} />}
-            staging={attachments.length > 0 && <AttachmentStagingDeck attachments={attachments} onRemove={onRemoveAttachment}
-                onExpandPastedText={onExpandPastedText} onPreview={onPreviewAttachment} />}
-            input={<InlinePromptInput ref={input} placeholder={placeholder} mentionItems={mentions}
+            staging={files.staged.length > 0 && <AttachmentStagingDeck attachments={files.staged} onRemove={removeStaged}
+                onExpandPastedText={expandStaged} onPreview={onPreviewAttachment} />}
+            inputAreaProps={{
+                'data-chat-composer': !textOnly || undefined,
+                onInput: () => { if (voiceActive) onVoiceCancel?.(); },
+                onPaste: () => { if (voiceActive) onVoiceCancel?.(); },
+            }}
+            input={<InlinePromptInput ref={input} placeholder={isOffline ? '' : placeholder} mentionItems={mentions} renderChip={renderChip}
                 onMentionPick={item => toggleSkill(item.name)}
-                onTextChange={value => { setText(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }} onSubmit={send}
-                onDropFiles={onDrop && (files => onDrop(Array.from(files as FileList)))} onPasteLargeText={onPasteLargeText}
-                disabled={disabled} minHeight="22px" maxHeight="160px" />}
+                onTextChange={value => { setTextState(value); onTextChange?.(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }}
+                onSubmit={() => send()}
+                onDropFiles={filesOff ? undefined : (dropped => onDropFiles ? onDropFiles(Array.from(dropped as FileList)) : files.stageFiles(Array.from(dropped as FileList)))}
+                onPasteLargeText={filesOff ? undefined : (pasted => files.stageText(pasted))}
+                onDropSnippet={id => removeStaged(id)}
+                disabled={disabled || isOffline} minHeight={isOffline ? '0px' : '22px'} maxHeight="160px" />}
             showAttach={attachOn}
-            attachDisabled={Boolean(textOnly)}
+            attachDisabled={filesOff}
             attachTitle={typeof textOnly === 'string' ? textOnly : textOnly ? 'Files and tools are off in this chat' : undefined}
             attachButtonRef={attachButton}
             attachOpen={attachOpen}
             onToggleAttach={() => { if (attachMode === 'picker' && upload) { upload(); return; } setAttachOpen(o => !o); setEffortOpen(false); }}
             attachMenu={attachMenu ?? <ChatAttachMenu attachMenuRef={attachRef} onUpload={() => { setAttachOpen(false); upload?.(); }}
-                onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(upload)} onBrowse={onBrowseTools}
+                onClose={() => setAttachOpen(false)} onOpenSettings={() => { setAttachOpen(false); openSettings(); }} showUpload={Boolean(upload)} onBrowse={onBrowseTools}
                 toolLogo={toolLogo}
                 currentModelIsCloud={modelInputs?.isCloud} isVisionSupported={!showUploadInfo || !modelInputs || modelAccepts(modelInputs, 'image')}
                 cloudMetadata={showUploadInfo && modelInputs ? { pdfLimitBytes: modelInputs.pdfLimitBytes, fileInputDocs: modelInputs.fileInputDocs, docs: modelInputs.docs } : undefined}
@@ -236,21 +399,21 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             effort={chatPart(showEffort, onEffortChange) && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
                 onChooseEffort={chooseEffort} onOpenSettings={settingsOn ? openSettings : undefined} />}
-            voice={chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled}
+            voice={chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
             showSend={showSend !== false}
             streaming={streaming}
-            canSend={Boolean(text.trim()) || attachments.length > 0}
-            sendDisabled={disabled || !onSend}
-            onSend={() => send(input.current?.getSerializedContent().text ?? text)}
+            canSend={Boolean(text.trim()) || files.staged.length > 0}
+            sendDisabled={disabled || isOffline || !onSend}
+            onSend={() => send()}
             onStop={onStop}
         />
-        {onFiles && <input ref={fileInput} type="file" hidden accept={pickAccept} multiple={multiple}
-            onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ''; giveFiles(onFiles)?.(files); }} />}
-        {settingsOn && !onOpenSettings && <ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen}
-            controls={chatSettings ?? ownSettings}
+        {upload && !onUpload && <input ref={fileInput} type="file" hidden accept={pickAccept} multiple={multiple}
+            onChange={e => { const picked = Array.from(e.target.files ?? []); e.target.value = ''; setAttachOpen(false); files.stageFiles(picked); }} />}
+        {settingsOn && !onOpenSettings && <ChatSettingsDialog open={isSettingsOpen} onOpenChange={setSettingsOpen}
+            controls={chatSettings ?? ownSettings} forThisChat={chatSettingsForThisChat}
             onChange={patch => { setOwnSettings(c => ({ ...c, ...patch })); onChatSettingsChange?.(patch); }}
-            onReset={() => { setOwnSettings({}); onChatSettingsChange?.(Object.fromEntries(Object.keys(chatSettings ?? ownSettings).map(k => [k, undefined]))); }}
-            thinking={{ effort: effort ?? ownEffort, chooseEffort, budgetMessage, setBudgetMessage, saveBudgetMessage: () => {} }} />}
+            onReset={() => { setOwnSettings({}); if (onResetChatSettings) onResetChatSettings(); else onChatSettingsChange?.(Object.fromEntries(Object.keys(chatSettings ?? ownSettings).map(k => [k, undefined]))); }}
+            thinking={{ effort: effort ?? ownEffort, chooseEffort, budgetMessage: budget, setBudgetMessage: setBudget, saveBudgetMessage: () => onBudgetMessageChange?.(budget.trim()) }} />}
     </ChatComposer>;
 }

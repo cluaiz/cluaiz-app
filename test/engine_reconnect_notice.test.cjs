@@ -30,18 +30,14 @@ function setup(initialStatus = 'error') {
     '../icon': namedIcons({ RotateCw: 'RotateCw' }),
     '../button': { Button: 'Button' },
   });
-  const { EngineReconnectNotice } = load('src/features/chat/components/EngineReconnectNotice.tsx', {
-    react, 'react/jsx-runtime': { jsx, jsxs: jsx },
-    '@cluaiz/ui/chat': { ChatOfflineNotice },
-    'lucide-react': { RotateCw: 'RotateCw' },
-    '@cluaiz/ui/icon': namedIcons({ RotateCw: 'RotateCw' }),
-    '@cluaiz/ui/button': { Button: 'Button' },
+  // The App keeps only the retry logic (useEngineReconnect); the line is @cluaiz/ui ChatOfflineNotice
+  const { useEngineReconnect } = load('src/features/chat/hooks/useEngineReconnect.ts', {
+    react, '@cluaiz/ui/chat': { ChatOfflineNotice },
     '../../../store/engine/useEngineStore': { useEngineStore },
   });
   const render = () => {
     cursor = 0;
-    const view = EngineReconnectNotice();
-    const row = view.type(view.props);
+    const row = ChatOfflineNotice(useEngineReconnect());
     const [label, button] = row.props.children;
     return { message: label.props.children, ...button.props };
   };

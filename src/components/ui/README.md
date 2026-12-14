@@ -10,8 +10,8 @@ before positioning the portal and arrow.
 `Calendar` (`@cluaiz/ui/select`, shown as `Dropdown` content) supports chat
 date ranges and a single-date selection for Profile activity. Single-date
 consumers supply the latest selectable day.
-`VoiceInputControl` (dictation logic) draws `ChatVoiceButton` from `@cluaiz/ui/chat` and sends the shortcut to its VoicePill button. Both
-entry points use the current microphone mode and the same error handling.
+The microphone logic is `useVoiceInput` in `src/features/chat/hooks` (dictation, voice turns, the shortcut); the
+SDK composer draws `ChatVoiceButton`. The read-aloud engine is `useEngineSpeech` in the same folder.
 
 `Dialog.tsx` re-exports `packages/ui/src/overlay/Dialog.tsx`, which registers each open dialog's
 dismissal callback. The App's Close Overlay shortcut calls the top dialog's callback through `closeTopDialog`.

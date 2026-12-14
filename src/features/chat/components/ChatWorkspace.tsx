@@ -8,33 +8,33 @@ import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
-import { ChevronDown, WifiOff, ArrowLeftRight } from '@cluaiz/ui/icon';
-import { useIconHover } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
-import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
+import * as Icons from '@cluaiz/ui/icon';
 import { toast } from '@cluaiz/ui/feedback';
-import { DynamicGreeting } from '@cluaiz/ui/chat';
-import { ChatInput } from './ChatInput';
-import { ChatScrollToBottomButton, PrivateGreeting, PrivateModeToggleButton } from '@cluaiz/ui/chat';
+import { Dialog } from '@cluaiz/ui/overlay';
 import { ChatSplitSidePane } from './ChatSplitSidePane';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
-import { MessageBubble } from './MessageBubble';
+import { isEngineOwner } from '../../../api/engine/profile/profile.api';
 import { readProjectPreview } from '../../../components/connected/RichHoverCard';
+import { ContextChip } from '../../../components/connected/ContextChip';
+import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
+import { StorageRulePanel } from '../../settings/ChatStorageSettings';
+import { downloadFile } from '../../workspace/utils/zipExport';
+import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
+import { extractBaseName, getFileExtension } from '../../../utils/filePath';
+import { toWindowMessage } from '../utils/toWindowMessage';
+import { useChatComposerProps } from '../hooks/useChatComposerProps';
+import { useChatHeaderProps } from '../hooks/useChatHeaderProps';
+import { useEngineSpeech } from '../hooks/useEngineSpeech';
+import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
+import type { ChatWindowComposerHandle, ChatWindowMenuItem } from '@cluaiz/ui/chat';
 import type { DateRange } from '@cluaiz/ui/select';
 import { useChatScroll } from '../hooks/useChatScroll';
-import { motion, AnimatePresence } from 'framer-motion';
-import type { ChatWindowMessage } from '@cluaiz/ui/chat';
-import { Tooltip } from '@cluaiz/ui/feedback';
-import { LiveTelemetryBar } from './LiveTelemetryBar';
-import { CompactionCard } from '@cluaiz/ui/chat';
 import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
-import { useChatTelemetry } from '../hooks/useChatTelemetry';
-import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
-import { ResizableDivider } from '@cluaiz/ui/layout';
+import { formatTokensK, useChatTelemetry } from '../hooks/useChatTelemetry';
+import { CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { useChatSend } from '../hooks/useChatSend';
 import { cluaizEngine } from '../../../core/engine';
-import { PersistentAudioDeck } from '../../../components/ui/PersistentAudioPlayer';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
 import { AiMemoryPanel } from './AiMemoryPanel';
 import { ConversationMemoryPanel } from './ConversationMemoryPanel';
@@ -42,9 +42,22 @@ import { ContextDetailsPanel } from './ContextDetailsPanel';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
-import { ChatTopBar } from './ChatTopBar';
 import { ChatWindow } from '@cluaiz/ui/chat';
-import { motionDuration, motionEase } from '@cluaiz/ui/motion';
+
+/** The user message's Markdown: inherits the bubble's colour, compact paragraphs and lists. */
+const USER_MARKDOWN = 'user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md';
+const HardDrive = Icons.HardDrive;
+
+/** The App's own "..." row goes before Delete chat. */
+const insertBeforeDelete = (rows: ChatWindowMenuItem[], row: ChatWindowMenuItem) => {
+    const at = rows.findIndex(r => !('separator' in r) && r.id === 'delete');
+    return at < 0 ? [...rows, row] : [...rows.slice(0, at), row, ...rows.slice(at)];
+};
+
+/** The Engine read-aloud for the SDK sound bar; the store keeps which message is read. */
+const useChatSpeech = (target: { messageId: string; text: string; streaming?: boolean }) =>
+    useEngineSpeech({ messageId: target.messageId, text: target.text, isStreamingAi: target.streaming, autoStart: true,
+        onClose: () => useSpeechHighlightStore.getState().closeDeck() });
 
 /** The chat side of a split never gets narrower than this; its contents switch to their compact form below 384px */
 const CHAT_MIN_PX = 300;
@@ -64,6 +77,9 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const { splitPaneWidth, setSplitPaneWidth, splitReversed: defaultSplitReversed, toggleSplitReversed, activeChatData } = useLayoutStore();
     const activeAudioDeck = useSpeechHighlightStore((s) => s.activeDeck);
     const closeAudioDeck = useSpeechHighlightStore((s) => s.closeDeck);
+    const openAudioDeck = useSpeechHighlightStore((s) => s.openDeck);
+    const canManageStorage = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
+    const [storageChatId, setStorageChatId] = useState<string | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const [searchQuery, setSearchQuery] = useState('');
@@ -76,6 +92,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const [conversationMemoryOpen, setConversationMemoryOpen] = useState(false);
     const [contextDetailsOpen, setContextDetailsOpen] = useState(false);
     const previewOptionsRef = useRef<(() => import('../../../core/engine').SendChatOptions) | null>(null);
+    const composerRef = useRef<ChatWindowComposerHandle>(null);
     const ideRoot = useProjectStore(state => state.projects[state.activeProjectId || '']?.rootPath);
     const memoryWorkspace = projectChat ? projectRoot : ideRoot;
 
@@ -132,7 +149,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
 
     const [inputValue, setInputValue] = useState('');
-    const [composerVersion, setComposerVersion] = useState(0);
     const permissions = useEngineStore((state) => state.permissions);
     // The model the chat really runs on: a chosen provider (cloud) model, else the Engine's chat model. Before,
     // the Engine's local model was asked for even when a cloud model answered, so a Gemini chat showed the local
@@ -202,7 +218,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             setInputValue('');
             setReplyingTo(null);
             setEditing(null);
-            setComposerVersion(version => version + 1);
+            composerRef.current?.clear();
             setIsIncognito(false);
         };
         const handleNewPrivateChat = () => {
@@ -222,28 +238,14 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const [editing, setEditing] = useState<{ text: string; messageIndex: number } | null>(null);
     const [replyingTo, setReplyingTo] = useState<{ text: string, messageIndex: number, type?: 'message' | 'selection' } | null>(null);
 
-    const [unhighlightMenu, setUnhighlightMenu] = useState<{
-        x: number;
-        y: number;
-        text: string;
-        messageIndex: number;
-    } | null>(null);
 
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedMessageIndices, setSelectedMessageIndices] = useState<number[]>([]);
     useEffect(() => {
         if (!isBoundChat) return;
         setInputValue(''); setReplyingTo(null); setSelectedMessageIndices([]); setIsSelectionMode(false);
-        setUnhighlightMenu(null);
     }, [isBoundChat, activeSessionId]);
 
-    useEffect(() => {
-        const handleClickOutside = () => {
-            if (unhighlightMenu) setUnhighlightMenu(null);
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [unhighlightMenu]);
 
     // Copy and Select are done by the SDK ChatWindow itself; the store changes stay here
     const handleMessageAction = (action: string, index: number) => {
@@ -298,7 +300,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             const currentHighlights = m.highlights || [];
             return { ...m, highlights: currentHighlights.filter(h => h !== text) };
         });
-        setUnhighlightMenu(null);
     };
 
     const handleGlobalAction = async (action: string) => {
@@ -429,11 +430,45 @@ main().catch(console.error);`);
         }
         return result;
     }, [messages, dateRange]);
-    // ChatWindow draws the list; each row is rendered from the store message at the same index (renderMessage)
-    const windowMessages = useMemo<ChatWindowMessage[]>(() => filteredMessages.map((msg, i) => ({
-        id: msg.id || String(i), role: msg.sender === 'user' ? 'user' : 'assistant', text: msg.text || '', time: msg.time, date: msg.date,
-        pinned: msg.pinned, starred: msg.isStarred,
-    })), [filteredMessages]);
+    // ChatWindow draws every message from these (toWindowMessage keeps unchanged messages as the same object)
+    const installedModels = useEngineStore(state => state.installedModelsMap);
+    const retryRef = useRef(handleRetryMessage);
+    retryRef.current = handleRetryMessage;
+    const windowMessages = useMemo(() => filteredMessages.map((msg, i) => {
+        const last = i === messages.length - 1;
+        const loadModel = msg.modelLoad?.plan?.model_id ?? msg.modelLoad?.model ?? msg.modelLoad?.steps.find(step => step.model)?.model;
+        return toWindowMessage(msg, i, {
+            streaming: streamingHere && msg.id === messages[messages.length - 1]?.id,
+            waitingLabel: last ? activeProcessingLabel : undefined,
+            onRetry: readOnly || isBoundChat || !last || msg.sender === 'user' ? undefined : () => retryRef.current(i),
+            installed: loadModel ? installedModels[loadModel] : undefined,
+        });
+    }), [filteredMessages, messages, streamingHere, activeProcessingLabel, readOnly, isBoundChat, installedModels]);
+
+    // A project path in a message opens the file preview
+    const previewReference = useCallback((path: string, isFolder: boolean) => {
+        const name = extractBaseName(path);
+        const absolute = /^(?:[a-z]:[\\/]|[\\/])/i.test(path);
+        const diskPath = !absolute && memoryWorkspace ? `${memoryWorkspace.replace(/[\\/]+$/, '')}/${path}` : path;
+        useLayoutStore.getState().setPreviewModalAsset({
+            id: diskPath, name, extension: isFolder ? '' : getFileExtension(name) ?? '', category: 'files', size: 0, type: '',
+            usages: [], latestTimestamp: 0, reference: { path: diskPath, isFolder },
+        });
+    }, [memoryWorkspace]);
+
+    // Voice mode: the answer being written now opens its sound bar and speaks as it is written (once per answer)
+    const voiceMode = useVoiceSessionStore(s => s.active);
+    const autoSpoken = useRef<string | null>(null);
+    useEffect(() => {
+        const last = windowMessages[windowMessages.length - 1];
+        if (isBoundChat || !voiceMode || !last?.streaming || last.role !== 'assistant' || autoSpoken.current === last.id) return;
+        autoSpoken.current = last.id;
+        openAudioDeck({ messageId: last.id, text: last.text, isStreaming: true });
+    }, [windowMessages, voiceMode, isBoundChat, openAudioDeck]);
+
+    const composerProps = useChatComposerProps({ textOnly: isBoundChat, streaming: streamingHere, onStop: () => void handleStopStreaming(),
+        send: handleSendMessage, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
+    const headerProps = useChatHeaderProps();
 
     const {
         viewportRef,
@@ -479,48 +514,71 @@ main().catch(console.error);`);
         <>
         <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'}`}>
 
-            {/* The chat pane is @cluaiz/ui ChatWindow: header, list area, scroll button, composer and context line come
-                from the SDK component; the App passes its stores through props and its own list and composer as slots. */}
+            {/* The chat pane is @cluaiz/ui ChatWindow. The App passes data and callbacks only: the stores' messages,
+                the composer's and header's data (useChatComposerProps, useChatHeaderProps), the context numbers and
+                the Engine speech engine. Every part is drawn by the SDK. */}
             <ChatWindow
                 style={{ width: `${visibleSplitPaneWidth}%`, minWidth: visibleSplitPaneWidth < 100 ? CHAT_MIN_PX : undefined }}
                 className="h-full"
                 showHeader={!isBoundChat}
-                header={<ChatTopBar readOnly={readOnly} projectChat={projectChat} onSelectMessages={() => setIsSelectionMode(true)}
-                    projectPane={hasProjectFiles ? {
-                        open: projectFilesOpen,
-                        side: splitReversed ? 'left' : 'right',
-                        toggle: () => setShowProjectFiles(!projectFilesOpen),
-                    } : undefined} />}
+                {...(isBoundChat ? {} : headerProps)}
+                searchShortcut={() => !useLayoutStore.getState().settingsOpen}
+                showPaneToggle={hasProjectFiles}
+                paneOpen={projectFilesOpen}
+                paneSide={splitReversed ? 'left' : 'right'}
+                onPaneToggle={hasProjectFiles ? () => setShowProjectFiles(!projectFilesOpen) : undefined}
+                onExport={activeSession ? format => downloadFile(chatFileName(activeSession, format === 'markdown' ? 'md' : 'json'),
+                    format === 'markdown' ? chatToMarkdown(activeSession) : chatToJson(activeSession),
+                    format === 'markdown' ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8') : undefined}
+                archived={Boolean(activeSession?.archived)}
+                onArchiveChange={!readOnly && !projectChat && activeSessionId ? archivedNow => updateSession(activeSessionId, chat => ({ ...chat, archived: archivedNow, archivedAt: archivedNow ? Date.now() : undefined })) : undefined}
+                onDeleteChat={!readOnly && !projectChat && activeSessionId ? async () => { if (await deleteSession(activeSessionId)) await switchSession(null); } : undefined}
+                chatTitle={activeSession?.title}
+                menuItems={rows => canManageStorage && !readOnly && activeSessionId && !activeSession?.isIncognito
+                    ? insertBeforeDelete(rows, { id: 'storage', label: 'Keep this chat on this computer only', icon: <HardDrive size={14} />, onSelect: () => setStorageChatId(activeSessionId) })
+                    : rows}
+                showPrivateToggle={!isBoundChat && !projectChat}
+                isPrivate={privateNow}
+                onPrivateChange={async () => {
+                    if (isIncognito && activeSessionId) {
+                        try { await cluaizEngine.stop(); }
+                        catch (error) { toast.error(`Could not stop private chat: ${String(error)}`); return; }
+                        if (!await deleteSession(activeSessionId)) return;
+                        switchSession(null);
+                    }
+                    setIsIncognito(!isIncognito);
+                }}
                 streaming={streamingHere}
                 showComposer={!(isBoundChat && !activeSession)}
                 showContext={!(isBoundChat && !activeSession)}
                 showScrollToBottom={!(isBoundChat && !activeSession)}
                 messages={isBoundChat && !activeSession ? [] : windowMessages}
                 showEmptyState={(isBoundChat && !activeSession) || messages.length === 0}
-                renderMessage={(_, currentIndex, row) => {
-                    const msg = filteredMessages[currentIndex];
-                    const isLatestMessage = currentIndex === messages.length - 1;
-                    return msg.compaction ? <CompactionCard compaction={msg.compaction} /> : <MessageBubble
-                        sessionId={activeSessionId ?? undefined}
-                        referenceRoot={memoryWorkspace}
-                        autoSpeech={!isBoundChat}
-                        msg={msg}
-                        index={currentIndex}
-                        row={row}
-                        onHighlightClick={setUnhighlightMenu}
-                        onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
-                        isStreaming={streamingHere && msg.id === messages[messages.length - 1]?.id}
-                        processingLabel={activeProcessingLabel}
-                        onRetry={readOnly || isBoundChat || !isLatestMessage ? undefined : handleRetryMessage}
-                    />;
-                }}
+                emptyState={isBoundChat && !activeSession
+                    ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div>
+                    : undefined}
+                renderMarkdown={(text, message) => <MarkdownRenderer content={text} allowWorkspaceOpen={true} onPreviewReference={previewReference}
+                    messageId={message?.role === 'assistant' ? message.id : undefined}
+                    className={message?.role === 'user' ? USER_MARKDOWN : undefined} />}
+                renderThought={(text, className) => <MarkdownRenderer content={text} allowWorkspaceOpen={false} className={className} />}
+                renderMessageChip={chip => <ContextChip key={chip.key} id={chip.rawPath} rawPath={chip.rawPath} name={chip.name} type={chip.isFolder ? 'folder' : 'file'}
+                    onPreview={() => previewReference(chip.rawPath, chip.isFolder)} lineRange={chip.lineRange} className="inline-flex align-middle mx-0.5 my-0.5 shadow-xs" />}
+                onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
+                onPreviewAttachment={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
+                onSpeak={m => activeAudioDeck?.messageId === m.id ? closeAudioDeck() : openAudioDeck({ messageId: m.id, text: m.text, isStreaming: Boolean(m.streaming) })}
+                speech={activeAudioDeck && (!isBoundChat || windowMessages.some(m => m.id === activeAudioDeck.messageId))
+                    ? { messageId: activeAudioDeck.messageId, text: activeAudioDeck.text, streaming: activeAudioDeck.isStreaming } : null}
+                useSpeechEngine={useChatSpeech}
                 selecting={isSelectionMode} onSelectingChange={setIsSelectionMode}
                 selectedIndices={selectedMessageIndices} onSelectedIndicesChange={setSelectedMessageIndices}
                 onDeleteMessages={indices => { if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i)); }}
                 readOnly={readOnly}
+                readOnlyLabel={accessLabel}
                 canEditMessage={(_, i) => !streamingHere && messages[i]?.sender === 'user' && !messages.slice(i + 1).some(m => m.sender === 'user')}
                 onMessageAction={(action, _, i) => handleMessageAction(action, i)}
                 onMessageReact={(emoji, _, i) => handleMessageReact(emoji, i)}
+                onHighlightSelection={readOnly ? undefined : (text, i) => handleMessageHighlight(i, text)}
+                onRemoveHighlight={readOnly ? undefined : (text, i) => handleMessageRemoveHighlight(i, text)}
                 showChatMenu={!isBoundChat && Boolean(activeSessionId) && messages.length > 0}
                 chatMenu={{ isArchived: Boolean(activeSession?.archived), isPrivateChat: privateNow, allowArchive: !readOnly && !projectChat }}
                 onChatAction={action => void handleGlobalAction(action)}
@@ -536,103 +594,27 @@ main().catch(console.error);`);
                 minimapMessages={messages}
                 minimapId={activeSessionId}
                 loadPreview={readProjectPreview}
-                listTop={<AnimatePresence>
-                    {activeAudioDeck && (!isBoundChat || messages.some(message => message.id === activeAudioDeck.messageId)) && (
-                        <motion.div
-                            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                            transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                            // z-40: above the chat header (z-30), so no part of the sound bar can be covered by it
-                            className="relative z-40 w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0"
-                        >
-                            <PersistentAudioDeck
-                                messageId={activeAudioDeck.messageId}
-                                text={activeAudioDeck.text}
-                                isStreamingAi={activeAudioDeck.isStreaming}
-                                autoStart
-                                onClose={closeAudioDeck}
-                            />
-                        </motion.div>
-                    )}
-                </AnimatePresence>}
-                emptyState={isBoundChat && !activeSession
-                    ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div>
-                    : <>
-                        {privateNow ? <PrivateGreeting /> : <DynamicGreeting />}
-
-                        {/* Background offline watermark when engine is not connected */}
-                        {!isEngineOnline && (
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
-                                <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
-                            </div>
-                        )}
-                </>}
                 scrollButton={{ show: showScrollButton, unreadCount, onClick: () => scrollToBottom() }}
-                composer={messages.length === 0
-                    ? <motion.div layout layoutId="chat-input-wrapper" className="w-full">
-                        {readOnly ? <p role="status" className="text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
-                                previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
-                                key={isBoundChat ? activeSessionId : composerVersion}
-                                textOnly={isBoundChat}
-                                inputValue={inputValue}
-                                setInputValue={setInputValue}
-                                handleSendMessage={handleSendMessage}
-                                replyingTo={replyingTo}
-                                setReplyingTo={setReplyingTo}
-                                editing={isBoundChat ? null : editing}
-                                onCancelEdit={() => setEditing(null)}
-                                isFloating={true}
-                                isStreaming={streamingHere}
-                                onStopStreaming={handleStopStreaming}
-                                isPrivate={privateNow}
-                            />}
-                    </motion.div>
-                    : <motion.div layout layoutId="chat-input-wrapper" className="relative w-full">
-                        {readOnly ? <p role="status" className="pb-md text-center text-base text-[var(--text-secondary)]">{accessLabel}</p> : <ChatInput
-                                        previewOptionsRef={!isBoundChat ? previewOptionsRef : undefined}
-                                        key={isBoundChat ? activeSessionId : undefined}
-                                        textOnly={isBoundChat}
-                                        inputValue={inputValue}
-                                        setInputValue={setInputValue}
-                                        handleSendMessage={handleSendMessage}
-                                        replyingTo={replyingTo}
-                                        setReplyingTo={setReplyingTo}
-                                        editing={isBoundChat ? null : editing}
-                                        onCancelEdit={() => setEditing(null)}
-                                        isStreaming={streamingHere}
-                                        onStopStreaming={handleStopStreaming}
-                                        isPrivate={privateNow}
-                                    />}
-                    </motion.div>}
-                contextMeter={<LiveTelemetryBar
-                                        breakdown={breakdown}
-                                        liveStats={liveStats}
-                                        onCompact={!readOnly && !isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined}
-                                        onInspectContext={!isBoundChat ? () => setContextDetailsOpen(true) : undefined}
-                                        model={contextModelInfo}
-                                        compact={{
-                                            canCompact: messagesSinceCompaction(messages).length >= MIN_MANUAL_COMPACT,
-                                            autoEligible: messagesSinceCompaction(messages).length >= MIN_AUTO_COMPACT,
-                                        }}
-                                    />}
+                {...composerProps}
+                key={isBoundChat ? activeSessionId ?? 'bound' : undefined}
+                editing={isBoundChat ? null : editing}
+                onCancelEdit={() => setEditing(null)}
+                replyingTo={replyingTo}
+                onCancelReply={() => setReplyingTo(null)}
+                onTextChange={setInputValue}
+                context={{ liveStats, used: breakdown?.total_active_tokens || 0, total: breakdown?.total_context_limit || 0, formatTokens: formatTokensK }}
+                contextDetails={{
+                    autoCompactPercent: AUTO_COMPACT_PERCENT,
+                    breakdown,
+                    onInspectContext: !isBoundChat ? () => setContextDetailsOpen(true) : undefined,
+                    onCompact: !readOnly && !isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined,
+                    model: contextModelInfo,
+                    compact: {
+                        canCompact: messagesSinceCompaction(messages).length >= MIN_MANUAL_COMPACT,
+                        autoEligible: messagesSinceCompaction(messages).length >= MIN_AUTO_COMPACT,
+                    },
+                }}
                 overlay={<>
-                {!isBoundChat && !projectChat && messages.length === 0 && (
-                    <div className="absolute top-4 right-4 z-40 flex items-center gap-sm">
-                        <PrivateModeToggleButton
-                            isIncognito={isIncognito}
-                            onClick={async () => {
-                                if (isIncognito && activeSessionId) {
-                                    try { await cluaizEngine.stop(); }
-                                    catch (error) { toast.error(`Could not stop private chat: ${String(error)}`); return; }
-                                    if (!await deleteSession(activeSessionId)) return;
-                                    switchSession(null);
-                                }
-                                setIsIncognito(!isIncognito);
-                            }}
-                        />
-                    </div>
-                )}
                 {!isBoundChat && <AiMemoryPanel open={memoryOpen} onClose={() => setMemoryOpen(false)} chatId={activeSessionId}
                     workspacePath={memoryWorkspace} privateChat={privateNow} />}
                 {!isBoundChat && <ConversationMemoryPanel open={conversationMemoryOpen} onClose={() => setConversationMemoryOpen(false)}
@@ -641,6 +623,9 @@ main().catch(console.error);`);
                 {!isBoundChat && <ContextDetailsPanel open={contextDetailsOpen} onClose={() => setContextDetailsOpen(false)}
                     chatId={activeSessionId} privateChat={privateNow}
                     messages={messages} draftText={inputValue} getRequestOptions={() => previewOptionsRef.current?.()} />}
+                {canManageStorage && storageChatId && storageChatId === activeSessionId && <Dialog open onClose={() => setStorageChatId(null)} size="md" title="Chat storage rule">
+                    <StorageRulePanel level="session" id={storageChatId} />
+                </Dialog>}
                 </>}
             />
 

@@ -53,3 +53,7 @@ export * from './ChatUserText';
 export * from './ChatOfflineNotice';
 export { DynamicGreeting } from './DynamicGreeting';
 export * from './modelInputs';
+export * from './ChatApprovalCards';
+export * from './useComposerFiles';
+export * from './ChatUnloadButton';
+export * from './textRange';

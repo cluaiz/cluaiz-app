@@ -1,14 +1,13 @@
 import { useRef, useState } from 'react';
-import { ChatOfflineNotice } from '@cluaiz/ui/chat';
+import type { ChatOfflineNoticeProps } from '@cluaiz/ui/chat';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 
-/** Reuse settings initialization: native boot for FFI, reconnect for HTTP. */
-export function EngineReconnectNotice() {
+/** The composer's offline line (ChatOfflineNotice) with Retry: native boot for FFI, reconnect for HTTP. */
+export function useEngineReconnect(): ChatOfflineNoticeProps {
     const fetchStatus = useEngineStore(state => state.fetchStatus);
     const [retrying, setRetrying] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const busy = useRef(false);
-    const loading = retrying || fetchStatus === 'loading';
 
     const retry = async () => {
         if (busy.current || useEngineStore.getState().fetchStatus === 'loading') return;
@@ -31,5 +30,5 @@ export function EngineReconnectNotice() {
         }
     };
 
-    return <ChatOfflineNotice loading={loading} message={message} onRetry={retry} />;
+    return { loading: retrying || fetchStatus === 'loading', message, onRetry: retry };
 }

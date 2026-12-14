@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChatAudioDeck, type ChatAudioDeckProps } from './ChatAudioDeck';
 import { useBrowserSpeech } from './useBrowserSpeech';
 import { motionDuration, motionEase } from '../motion/tokens';
-import { Search } from '../icon';
+import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, Search, Trash2, WifiOff } from '../icon';
+import { ChatUnloadButton } from './ChatUnloadButton';
 import { useScrollReveal } from '../hooks';
 import { ChatScrollbarMinimap, type ChatMinimapMessage } from './ChatScrollbarMinimap';
 import { ChatContextMeter, type ChatContextMeterProps } from './ChatContextMeter';
@@ -18,14 +19,14 @@ import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandler
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
 import { PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
 import { chatPart } from './chatItems';
-import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts } from './ChatWindowMessages';
+import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers } from './ChatWindowMessages';
 
 export type ChatModelPlacement = 'header' | 'composer' | 'none';
 
 /** The models for the built-in selector (ChatModelSelector without its open state). */
-export type ChatWindowModels = Pick<ChatModelSelectorProps, 'currentModel' | 'currentLogo' | 'local' | 'cloud' | 'logos' | 'loading' | 'error' | 'onRetry' | 'onPick' | 'onOpenModelsPage'>;
+export type ChatWindowModels = Pick<ChatModelSelectorProps, 'currentModel' | 'currentLogo' | 'local' | 'cloud' | 'logos' | 'loading' | 'error' | 'onRetry' | 'onPick' | 'onOpenModelsPage' | 'selecting'>;
 
-export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuProps, Omit<ChatWindowComposerProps, 'modelSelector' | 'floating'> {
+export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMessageRenderers, ChatWindowMenuProps, Omit<ChatWindowComposerProps, 'modelSelector' | 'floating'> {
     /** Any CSS background for the window (colour, gradient, image). Default var(--bg-primary). */
     background?: string;
     className?: string;
@@ -39,14 +40,31 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     /** Your own selector; without it ChatModelSelector is drawn from `models`. */
     modelSelector?: React.ReactNode;
     models?: ChatWindowModels;
-    /** Next to the model in the header (a "model loaded" line or an Unload button). */
+    /** Next to the model in the header; default the Unload button while `loadedModel` is set. */
     modelStatus?: React.ReactNode;
+    /** The model loaded in memory now: an Unload button after the model (with onUnloadModel). */
+    loadedModel?: string | null;
+    onUnloadModel?(model: string): Promise<unknown> | void;
+    /** The model list opens (read the lists again here). */
+    onModelMenuOpen?(): void;
+    /** "Select messages" in the "..." menu (with the selection bar). Default true while there are messages. */
+    showSelectMessages?: boolean;
+    /** "Export as Markdown" and "Export as JSON" in the "..." menu. */
+    onExport?(format: 'markdown' | 'json'): void;
+    /** Archive / Unarchive in the "..." menu, with onArchiveChange. */
+    archived?: boolean;
+    onArchiveChange?(archived: boolean): void;
+    /** "Delete chat" in the "..." menu; it asks first with chatTitle. */
+    onDeleteChat?(): void | Promise<unknown>;
+    chatTitle?: string;
+    /** In place of the composer while readOnly. Default "Read only". */
+    readOnlyLabel?: React.ReactNode;
     showSearch?: boolean;
     showFilters?: boolean;
     /** Marks every hit of the search words inside the messages. Default true. */
     showSearchHighlight?: boolean;
     showMenu?: boolean;
-    /** Rows of the "..." menu: a list (added after Search), or a function of the built-in rows (Search while showSearch is on). */
+    /** Rows of the "..." menu: a list (added before Delete chat), or a function of the built-in rows (Search, Select messages, Export, Archive, Delete chat, each while it can work). */
     menuItems?: ChatWindowMenuItem[] | ((defaults: ChatWindowMenuItem[]) => ChatWindowMenuItem[]);
     /** The private-chat toggle in the header (the ghost button); shown with onPrivateChange. It reads isPrivate. */
     showPrivateToggle?: boolean;
@@ -55,7 +73,7 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     onPrivateChange?(isPrivate: boolean): void;
     headerEnd?: React.ReactNode;
     /** Ctrl+F opens and closes Search this chat while showSearch is on. Default true. */
-    searchShortcut?: boolean;
+    searchShortcut?: boolean | (() => boolean);
     /** A side-pane toggle in the header (the App's project files pane). */
     showPaneToggle?: boolean;
     paneOpen?: boolean;
@@ -88,13 +106,18 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     showEmptyState?: boolean;
     /** Shown when there are no messages (a greeting); the composer floats under it. */
     emptyState?: React.ReactNode;
-    renderMarkdown?: (text: string) => React.ReactNode;
+    renderMarkdown?: (text: string, message?: ChatWindowMessage) => React.ReactNode;
     onSpeak?(message: ChatWindowMessage): void;
     speakingId?: string;
     /** The sound bar over the list after Read aloud (default on; off when you pass listTop). */
     showAudioDeck?: boolean;
     /** Drive the sound bar from your own TTS; without it the browser's speechSynthesis reads the message. */
     audio?: ChatAudioDeckProps & { messageId: string };
+    /** The message being read aloud when the host keeps it (with useSpeechEngine); Read aloud then calls onSpeak. */
+    speech?: ChatSpeechTarget | null;
+    /** Your read-aloud engine as a hook: it gets the message and returns the sound bar's state. It runs in a part
+     *  keyed by the message, so each message starts fresh (the App passes its Engine TTS here). */
+    useSpeechEngine?(target: ChatSpeechTarget): ChatAudioDeckProps;
     showScrollToBottom?: boolean;
     /** Drive the scroll-to-bottom button yourself (with your own messageList). */
     scrollButton?: { show: boolean; unreadCount?: number; onClick(): void };
@@ -116,6 +139,14 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     overlay?: React.ReactNode;
 }
 
+/** The message a speech engine reads. */
+export interface ChatSpeechTarget { messageId: string; text: string; streaming?: boolean }
+
+/** The host's speech engine for one message, keyed by it. */
+function SpeechDeck({ target, use }: { target: ChatSpeechTarget; use(target: ChatSpeechTarget): ChatAudioDeckProps }) {
+    return <ChatAudioDeck {...use(target)} />;
+}
+
 const COLUMN = 'w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto';
 
 function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
@@ -123,7 +154,10 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
     if (words && !m.text.toLowerCase().includes(words.toLowerCase())) return false;
     if (f.starred && !m.starred) return false;
     if (f.reactions.size && !(m.reactions ?? []).some(r => f.reactions.has(r))) return false;
-    if (f.kinds.size && !(m.attachments ?? []).some(a => a.kind && f.kinds.has(a.kind))) return false;
+    if (f.kinds.size) {
+        const kinds = m.kinds ?? [...(m.attachments ?? []).flatMap(a => a.kind ? [a.kind] : []), ...(/```/.test(m.text) ? ['code' as const] : [])];
+        if (!kinds.some(k => f.kinds.has(k))) return false;
+    }
     if (f.range?.from) {
         if (m.date === undefined) return false;
         const day = new Date(m.date); day.setHours(0, 0, 0, 0);
@@ -140,10 +174,11 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
  */
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
-        modelStatus, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange,
+        modelStatus, loadedModel, onUnloadModel, onModelMenuOpen, showSelectMessages, onExport, archived, onArchiveChange, onDeleteChat, chatTitle, readOnlyLabel,
+        renderThought, renderMessageChip, onSkipThinking, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange,
         searchShortcut = true, showPaneToggle, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
-        showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
+        showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, speech: hostSpeech, useSpeechEngine, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, showContextDetails, contextDetails, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
         showSources: rest.showSources, showTelemetry: rest.showTelemetry, showTime: rest.showTime, showReactions: rest.showReactions, showSpeaker: rest.showSpeaker,
@@ -153,12 +188,13 @@ export function ChatWindow(props: ChatWindowProps) {
     const builtInDeck = showAudioDeck && !listTop;
     const speak = (m: ChatWindowMessage) => {
         onSpeak?.(m);
-        if (!builtInDeck || audio) return;
+        if (!builtInDeck || audio || useSpeechEngine) return;
         if (speech.id === m.id) speech.stop(); else speech.speak(m.id, m.text);
     };
-    const deck = !builtInDeck ? null : audio ?? (speech.id ? { messageId: speech.id, playing: speech.playing, progress: speech.progress,
+    const engineDeck = builtInDeck && useSpeechEngine && hostSpeech ? hostSpeech : null;
+    const deck = !builtInDeck || useSpeechEngine ? null : audio ?? (speech.id ? { messageId: speech.id, playing: speech.playing, progress: speech.progress,
         duration: speech.duration, level: speech.level, onPlay: speech.play, onPause: speech.pause, onSeek: speech.seek, onClose: speech.stop } : null);
-    const speaking = speakingId ?? (builtInDeck && !audio ? speech.id : undefined);
+    const speaking = speakingId ?? (useSpeechEngine ? hostSpeech?.messageId : builtInDeck && !audio ? speech.id : undefined);
     const [modelOpen, setModelOpen] = React.useState(false);
     const [searching, setSearching] = React.useState(false);
     const [words, setWords] = React.useState('');
@@ -167,6 +203,12 @@ export function ChatWindow(props: ChatWindowProps) {
     const list = React.useRef<HTMLDivElement>(null);
     const menu = useChatWindowMenus(props, messages, onSpeak || (builtInDeck && speech.supported) ? m => speak(m) : undefined);
     const selecting = menu.selecting;
+    // Opening the model list: the host reads its lists again, and the chosen model scrolls into view
+    React.useEffect(() => {
+        if (!modelOpen) return;
+        onModelMenuOpen?.();
+        requestAnimationFrame(() => root.current?.querySelector('[data-chosen-model="true"]')?.scrollIntoView({ block: 'nearest' }));
+    }, [modelOpen]); // eslint-disable-line react-hooks/exhaustive-deps
     const reveal = useScrollReveal({ amount: 'some', scale: 0.98, disabled: streaming || selecting });
     const setList = (el: HTMLDivElement | null) => {
         list.current = el;
@@ -186,8 +228,22 @@ export function ChatWindow(props: ChatWindowProps) {
     // The show rule (chatPart): search needs messages, close and the pane toggle need their callback, Read aloud needs onSpeak or browser speech
     const searchOn = chatPart(showSearch, messageList ?? (messages.length > 0 || undefined));
     const canSpeak = Boolean(onSpeak) || (builtInDeck && speech.supported);
-    const headerDefaults: ChatWindowMenuItem[] = searchOn ? [{ id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) }] : [];
-    const headerItems = typeof menuItems === 'function' ? menuItems(headerDefaults) : [...headerDefaults, ...menuItems];
+    const hasMessages = messages.length > 0;
+    const deleteChat = onDeleteChat && (async () => {
+        if (typeof window !== 'undefined' && !window.confirm(`Delete "${chatTitle || 'this chat'}"? This cannot be undone.`)) return;
+        await onDeleteChat();
+    });
+    const groups: ChatWindowMenuItem[][] = [
+        [...(searchOn ? [{ id: 'search', label: 'Search', icon: <Search size={14} />, onSelect: () => setSearching(true) }] : []),
+            ...(chatPart(showSelectMessages, (hasMessages && rest.showSelectionBar !== false) || undefined) ? [{ id: 'select', label: 'Select messages', icon: <CheckSquare size={14} />, onSelect: () => menu.setSelecting(true) }] : [])],
+        onExport && hasMessages ? [{ id: 'md', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => onExport('markdown') },
+            { id: 'json', label: 'Export as JSON', icon: <FileCode size={14} />, onSelect: () => onExport('json') }] : [],
+        [...(onArchiveChange && !rest.readOnly ? [{ id: 'archive', label: archived ? 'Unarchive' : 'Archive', icon: archived ? <ArchiveRestore size={14} /> : <Archive size={14} />, onSelect: () => onArchiveChange(!archived) }] : []),
+            ...(Array.isArray(menuItems) ? menuItems : []),
+            ...(deleteChat && !rest.readOnly ? [{ id: 'delete', danger: true, label: 'Delete chat', icon: <Trash2 size={14} />, onSelect: () => void deleteChat() }] : [])],
+    ];
+    const headerDefaults = groups.filter(g => g.length).flatMap((g, i) => i ? [{ separator: true as const, id: `sep-${i}` }, ...g] : g);
+    const headerItems = typeof menuItems === 'function' ? menuItems(headerDefaults) : headerDefaults;
 
     const toBottom = (smooth = true) => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
     React.useEffect(() => { if (!scrollButton && !awayFromBottom) toBottom(false); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -205,15 +261,20 @@ export function ChatWindow(props: ChatWindowProps) {
         return () => ro.disconnect();
     }, [messageList, messages.length === 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const composerNode = showComposer && (composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
-        modelSelector={modelPlacement === 'composer' ? selector : undefined} />);
+    // One composer element moves between the empty state and the bottom (layoutId), as in the App
+    const composerNode = showComposer && <motion.div layout layoutId="chat-window-composer" className="relative w-full">
+        {rest.readOnly && !composer ? <p role="status" className={`text-center text-base text-[var(--text-secondary)] ${empty ? '' : 'pb-md'}`}>{readOnlyLabel ?? 'Read only'}</p>
+            : composer ?? <ChatWindowComposer {...rest} streaming={streaming} floating={empty}
+                modelSelector={modelPlacement === 'composer' ? selector : undefined} />}
+    </motion.div>;
     const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} popover={context.popover ?? (chatPart(showContextDetails, contextDetails) ? (api => <ContextWindowPopover {...contextDetails}
         breakdown={contextDetails?.breakdown ?? null} isOpen={api.open} isPinned={api.pinned} onClose={api.close} />) : undefined)} />));
 
     return <div ref={root} className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
         style={{ background, ...style }} data-chat-window>
         {showHeader && (header ?? <ChatWindowHeader
-            modelSelector={modelPlacement === 'header' ? selector : undefined} start={modelStatus}
+            modelSelector={modelPlacement === 'header' ? selector : undefined}
+            start={modelStatus ?? (onUnloadModel && <ChatUnloadButton model={loadedModel} onUnload={onUnloadModel} />)}
             searchOpen={searchOn && searching} searchShortcut={searchOn && searchShortcut} onSearchOpenChange={setSearching}
             showPaneToggle={chatPart(showPaneToggle ?? false, onPaneToggle)} paneOpen={paneOpen} paneSide={paneSide} paneLabel={paneLabel} onPaneToggle={onPaneToggle}
             search={<ChatSearchField value={words} onChange={setWords} filters={filters} onFiltersChange={setFilters} showFilters={showFilters}
@@ -226,12 +287,16 @@ export function ChatWindow(props: ChatWindowProps) {
 
         {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
             {emptyState ?? (rest.isPrivate ? <PrivateGreeting /> : <DynamicGreeting />)}
+            {/* Engine offline: a faint WifiOff mark behind the greeting */}
+            {rest.offline && <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
+                <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
+            </div>}
             {composerNode && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>{composerNode}</div>}
         </div> : <>
             {messageList ?? <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
-                {listTop ?? <AnimatePresence>{deck && <motion.div key="audio-deck" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                {listTop ?? <AnimatePresence>{(deck || engineDeck) && <motion.div key="audio-deck" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -10, scale: 0.98 }} transition={{ duration: motionDuration.normal, ease: motionEase.standard }} className={`relative z-40 ${COLUMN} px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0`}>
-                    <ChatAudioDeck {...deck} />
+                    {engineDeck && useSpeechEngine ? <SpeechDeck key={engineDeck.messageId} target={engineDeck} use={useSpeechEngine} /> : deck && <ChatAudioDeck {...deck} />}
                 </motion.div>}</AnimatePresence>}
                 {/* Short (24px) top fade: it only softens the edge and never covers the first message */}
                 <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-sticky" />
@@ -242,7 +307,8 @@ export function ChatWindow(props: ChatWindowProps) {
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
                         {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
                             {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={m} index={i} {...parts} row={menu.rowHandlers(i)}
-                                renderMarkdown={renderMarkdown} onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
+                                renderMarkdown={renderMarkdown} renderThought={renderThought} renderMessageChip={renderMessageChip} onSkipThinking={onSkipThinking}
+                                onHighlightClick={menu.onHighlightClick} onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
                         </motion.div>)}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
                     </div>

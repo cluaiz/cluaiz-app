@@ -1,32 +1,11 @@
 import React from 'react';
-import { Brain, Globe, Telescope, Zap, Sparkles, AlignLeft, AlignJustify } from '@cluaiz/ui/icon';
 export { MenuIcon, formatBytes, getEffortConfig, getEffortColor, PROMPT_EFFORTS, type EffortVisualConfig } from '@cluaiz/ui/chat';
 import { navigateTo } from '../../../core/router';
-import { findTextRange, flashTextRange } from '../utils/textRange';
 import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
 import { useToolkitNavStore } from '../../extensions/toolkitStore';
 
 
 export { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from '@cluaiz/ui/chat';
-export const BANNED_ARCHIVE_OR_BINARY_REGEX = /\.(zip|tar|gz|tgz|rar|7z|bz2|xz|exe|msi|bin|dll|iso|dmg|apk|sys)$/i;
-
-/** Scrolls to and flashes the message or text snippet referenced by a Reply tab. */
-export function jumpToReplyTarget(msgIndex: number, textSnippet?: string) {
-    const container = (document.querySelector(`[data-message-index="${msgIndex}"]`) as HTMLElement | null) ||
-        document.getElementById(`msg-turn-${msgIndex}`);
-    if (!container) return;
-
-    const range = textSnippet ? findTextRange(container, textSnippet) : null;
-    if (range && flashTextRange(range)) {
-        (range.startContainer.parentElement ?? container).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    container.classList.remove('chat-turn-focused');
-    void container.offsetWidth;
-    container.classList.add('chat-turn-focused');
-    setTimeout(() => container.classList.remove('chat-turn-focused'), 2200);
-}
 
 /** Opens a Toolkit section with its own sidebar, updating URL and store first. */
 export function openToolkitSection(section: ToolkitSectionId) {
@@ -77,19 +56,6 @@ export const formatModelName = (rawFilename: string) => {
         }
     }
     return { fullName, shortName: fullName };
-};
-
-/** Returns the icon component for a built-in composer skill name. */
-export const getSkillIcon = (skill: string) => {
-    switch (skill) {
-        case 'Think Deep': return <Brain className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Think Lite': return <Zap className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Long Answer': return <AlignJustify className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Short Answer': return <AlignLeft className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Web Search': return <Globe className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        case 'Deep Research': return <Telescope className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-        default: return <Sparkles className="w-4 h-4 @lg/chat:w-3.5 @lg/chat:h-3.5 text-[var(--accent-color)]" />;
-    }
 };
 
 /** Checks installed model metadata or known vision model IDs for image-input support. */

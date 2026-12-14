@@ -16,7 +16,8 @@ const activeControls = load('src/store/chat/activeChatControls.ts', {
 test('explicit preview reads live composer tools/settings and releases its reader on unmount', () => {
   const effects = [], target = { current: null };
   let skills = ['first-tool', 'Think Deep'];
-  const input = { current: { getSerializedContent: () => ({ skills }) } };
+  // The SDK composer handle (ChatWindowComposerHandle.getContent) gives the picked tools
+  const input = { current: { getContent: () => ({ text: '', files: [], skills }) } };
   const { useChatPreviewOptions } = load('src/features/chat/hooks/useChatPreviewOptions.ts', {
     react: { useEffect: effect => effects.push(effect) },
     '../utils/chatRequest': request,

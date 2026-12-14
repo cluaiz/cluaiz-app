@@ -110,15 +110,15 @@ flowchart LR
   measured VRAM from planned memory, list RAM experts separately from full layers, and show
   SSD only when the plan uses disk streaming.
   Run `node --test test/cep_model_load_ui.test.cjs` to check the label against Engine event sequences.
-- **approvals.ts, components/ApprovalTabs.tsx, `PermissionApprovalCard` (`@cluaiz/ui/chat`):**
+- **approvals.ts, hooks/usePendingApprovals.ts, `ChatApprovalCards` and `PermissionApprovalCard` (`@cluaiz/ui/chat`):**
   a waiting call is a card above the input (Approve, Allow in chat, Reject); the chat notes
   each call of an answer and its outcome in order (`messageApprovals`), and a call still
   waiting when its turn ends is marked expired.
 - **`ComposerAttachment`, `ChatComposerTabs` (`@cluaiz/ui/chat`):** every card on top of the
   input (a waiting call, the message being edited, the reply target, a queued prompt) is one
   `ComposerAttachment`. It was `AttachedTab` in `@cluaiz/ui/display`; it has no selected state, so it
-  is not a tab. Both live in the SDK so ChatWindow draws the same cards; the App passes its store-bound
-  `ApprovalTabs` through the `approvals` prop (2026-12-13). The section
+  is not a tab. Both live in the SDK so ChatWindow draws the same cards; the App passes the waiting calls as data
+  (`pendingApprovals`, `onDecideApproval`) and the SDK draws `ChatApprovalCards` (2026-12-14). The section
   rows of the Context and Conversation memory dialogs and the Local / Cloud switch of the model
   picker are `Tabs` from `@cluaiz/ui/navigation`.
 - **components/ContextDetailsPanel.tsx & hooks/useContextDetails.ts:**
@@ -207,16 +207,26 @@ dark and light themes.
 The chat pane is `ChatWindow` from `@cluaiz/ui/chat` (`ChatWorkspace.tsx`), the same component the SDK ships and
 the showcase's Chat window page draws. ChatWindow draws the pane, the header (`ChatWindowHeader`), the
 scroll-to-bottom button (`ChatScrollToBottomButton`), the composer area and the context line
-(`ChatContextMeter`). The App fills it from its stores: `ChatTopBar` passes the menu rows, the model slot and
-Unload to `ChatWindowHeader`; `ChatSearchBar` matches messages and draws `ChatSearchField`; `LiveTelemetryBar`
-passes the context numbers and the App's details popup to `ChatContextMeter`. Three App parts go in through
-slot props because they are tied to App stores and Engine calls: the message list (`messageList`, with
-`MessageBubble`, the audio deck and the scrollbar minimap), the composer (`composer`, `ChatInput`) and the
-selection bar (`bottomBar`). The panels and popovers go in through `overlay`.
+(`ChatContextMeter`), and every message (`ChatWindowMessageView`). Since 2026-12-14 the App passes data and
+callbacks only, no chat UI of its own (owner: the App and the SDK chat must be the same, A to Z):
 
-The model picker sits in the chat's top bar (`ChatTopBar`, left): `ChatInput` renders the same picker into it
-through a portal, so there is one picker and one state. Extension chats have no top bar and keep it in the
-input.
+- `hooks/useChatComposerProps.tsx`: the composer's data. Tools and their logos, the model's inputs
+  (`modelInputs`), effort, thinking mode, approval mode, chat settings and the budget text from the stores,
+  the offline Retry (`useEngineReconnect`), the Engine microphone (`useVoiceInput`: dictation, voice turns,
+  the shortcut), waiting approvals, "Add to chat" from other screens, and `onSend`, which serialises the staged
+  files into the request. The SDK composer stages files, filters them by the model, keeps the queue while an
+  answer streams, puts an edited message back in the field and draws the approval cards.
+- `hooks/useChatHeaderProps.tsx`: local and cloud models with their logos, picking one, the loaded model and
+  Unload (`system.ps` every 4 s). The SDK header draws the picker, Unload, search, the "..." rows and the
+  private toggle.
+- `utils/toWindowMessage.ts`: a store message as a `ChatWindowMessage` (attachments with their text, tool calls,
+  approvals, sources, thinking, model load with the installed model, retry), cached per message so a streaming
+  answer does not redraw the others.
+- `hooks/useEngineSpeech.ts`: the Engine read-aloud as a hook (`useSpeechEngine`); the SDK sound bar is drawn
+  from what it returns.
+
+The panels (AI Memory, Conversation Memory, Context Details) and the storage rule dialog still go in through
+`overlay`. Extension chats have no top bar.
 
 `ChatSettingsDialog` opens from "Chat settings" at the bottom of the input's + menu, and from the settings
 icon in the effort popover. It uses the shared `Dialog`, `Slider`, `ToggleSwitch` and `AccordionGroup`:
@@ -247,7 +257,7 @@ system message; no console errors at 1440 px. Test: `node --test test/chat_contr
 
 ## Chat menu, search and export
 
-The top bar's right side has the chat menu (`ChatTopBar`, three dots, only in a chat with messages):
+The top bar's right side has the chat menu (ChatWindow's "..." rows, only in a chat with messages):
 Search, Select messages (the existing selection mode), Export as Markdown or JSON (`utils/chatExport.ts`,
 downloaded with the workspace `downloadFile`), Archive or Unarchive, and Delete chat (asks first).
 
@@ -257,12 +267,12 @@ the key stops recording and sends the transcript to the draft.
 For an organization viewer, the shared chat remains searchable and exportable.
 The App hides the composer, Edit and Retry actions based on the saved session's
 organization role. The Engine enforces read-only access.
-Search opens in the top bar (`ChatSearchBar`), styled like the sidebar's "Search chats" field, with the filter
+Search opens in the top bar (ChatWindow's `ChatSearchField`), styled like the sidebar's "Search chats" field, with the filter
 button inside it. Typing marks every match in the shown messages at once with the CSS Custom Highlight API
 (`::highlight(chat-search)`), so message rendering is not changed. The filter menu (the shared `Dropdown`,
 several at once) narrows to messages with images, documents, code (a ``` block), audio or video, starred
-ones, chosen reactions, or a date range (`Calendar` inside the `Dropdown`). Messages that do not match are hidden in
-place by one style rule on `data-message-index`; Escape or the close button clears it. An earlier version
+ones, chosen reactions, or a date range (`Calendar` inside the `Dropdown`). ChatWindow shows only the matching
+messages (the kinds come from `toWindowMessage`, `kinds`); Escape or the close button clears it. An earlier version
 put search in a popup; the owner wanted it in the header, opened from the menu, so it changed.
 
 Moving a chat to a project is not in the menu yet: the projects store is another task's work that is not

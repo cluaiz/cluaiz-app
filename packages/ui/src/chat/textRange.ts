@@ -81,3 +81,20 @@ export function flashTextRange(range: Range, ms = 2200): boolean {
     clearTimer = window.setTimeout(() => css.highlights?.delete(HIGHLIGHT), ms);
     return true;
 }
+
+/** Scrolls to and flashes the message (or the quoted text inside it) a Reply card points at. */
+export function jumpToChatMessage(messageIndex: number, textSnippet?: string) {
+    const container = (document.querySelector(`[data-message-index="${messageIndex}"]`) as HTMLElement | null) ||
+        document.getElementById(`msg-turn-${messageIndex}`);
+    if (!container) return;
+    const range = textSnippet ? findTextRange(container, textSnippet) : null;
+    if (range && flashTextRange(range)) {
+        (range.startContainer.parentElement ?? container).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    container.classList.remove('chat-turn-focused');
+    void container.offsetWidth;
+    container.classList.add('chat-turn-focused');
+    setTimeout(() => container.classList.remove('chat-turn-focused'), 2200);
+}

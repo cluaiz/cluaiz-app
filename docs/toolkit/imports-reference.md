@@ -34,10 +34,10 @@ import { ... } from '@cluaiz/ui';
 ```
 
 - **Layout & Sidebar:** `AppShell`, `ResizableSidebar`, `SidebarContent`, `ResizableDivider`, `TitleBar`, `Tabs`, `Card` (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`)
-- **Inputs & Controls:** `Input`, `InlinePromptInput`, `VoiceInputControl`, `ToggleSwitch`, `ElasticSlider`, `Checkbox`, `Button`
+- **Inputs & Controls:** `Input`, `InlinePromptInput`, `ChatVoiceButton`, `ToggleSwitch`, `ElasticSlider`, `Checkbox`, `Button`
 - **Dropdowns & Pickers:** `Dropdown` (selects, filters, action menus, multi-level menus and any panel content), `DropdownItem`, `Calendar`, `EmojiPicker`
 - **Modals & Overlays:** `Dialog` (one component for every modal; a confirm is `tone="danger"`), `PortConfirmModal`, `LabelModal`
-- **Rich Content & Media:** `CodeEditor` (also `@cluaiz/ui/code`; `diff` prop for the diff view), `MarkdownRenderer`, `PersistentAudioPlayer`, `BinaryFileCard`
+- **Rich Content & Media:** `CodeEditor` (also `@cluaiz/ui/code`; `diff` prop for the diff view), `MarkdownRenderer`, `ChatAudioDeck`, `BinaryFileCard`
 - **Feedback & Status:** `toast` and `ToastContainer` (one toast system: every type, swipe, positions), `Badge`, `Tag`, `ContextChip`, `DateDivider`, `Tooltip`, `TypingDots`
 - **Context Menus & FX:** `MessageContextMenu`, `GlobalChatContextMenu`, `BorderGlow`, `ClickSpark`, `RichHoverCard`, `Backlight`
 - **Icons & Tokens:** `Icons` (Animated Icons), `themeTokens`

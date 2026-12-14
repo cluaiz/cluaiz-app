@@ -70,33 +70,35 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
         react: hooks, 'react/jsx-runtime': runtime,
         '@animateicons/react/lucide': {}, '../icon': namedIcons(),
     }, { window: { addEventListener() {}, removeEventListener() {} } });
-    const Deck = load('src/components/ui/PersistentAudioPlayer.tsx', {
+    // The App's read-aloud engine is a hook (useEngineSpeech); ChatWindow draws the SDK ChatAudioDeck from what it returns.
+    const { useEngineSpeech } = load('src/features/chat/hooks/useEngineSpeech.ts', {
         react: hooks,
         'react/jsx-runtime': runtime,
         '@cluaiz/ui/chat': chat,
         'lucide-react': {}, 'framer-motion': { motion: { span: 'span' } },
         '@animateicons/react/lucide': {},
         '@cluaiz/ui/icon': namedIcons(),
-        '../../api/engine/audio/audio.api': { audioApi: { speech: (payload, signal) => {
+        '../../../api/engine/audio/audio.api': { audioApi: { speech: (payload, signal) => {
             calls.push({ payload, signal }); return speech(payload, signal);
         }, voiceCatalog: (model, signal) => {
             catalogs.push({ model, signal });
             return options.catalog ? options.catalog(model, signal) : Promise.resolve({ model,
                 capabilities: { coherent_input: false, voice_mode: 'preset', language_control: 'explicit', ...options.capabilities } });
         } } },
-        '../../services/audio/speechTurns': { speechTurns: turns },
-        '../../services/audio/ttsSettings': {
+        '../../../services/audio/speechTurns': { speechTurns: turns },
+        '../../../services/audio/ttsSettings': {
             speechPreferenceKey: settingsModule.speechPreferenceKey,
             subscribeTtsSettings: listener => { listeners.add(listener); return () => listeners.delete(listener); },
         },
-        '../../store/chat/useSpeechHighlightStore': { useSpeechHighlightStore: { getState: () => highlight } },
+        '../../../store/chat/useSpeechHighlightStore': { useSpeechHighlightStore: { getState: () => highlight } },
         // The word painter marks DOM text ranges; there is no DOM here.
-        './speechHighlight': { useSpeechHighlightPainter() {}, scrollToSpeechHighlight: () => false },
+        '../../../components/ui/speechHighlight': { useSpeechHighlightPainter() {}, scrollToSpeechHighlight: () => false },
         '@cluaiz/ui/feedback': { toast: { error: message => errors.push(message) } },
-        './AudioControlSettingsModal': { getStoredTtsSettings: () => settings, saveStoredTtsSettings() {} },
+        '../../../components/ui/AudioControlSettingsModal': { getStoredTtsSettings: () => settings, saveStoredTtsSettings() {} },
     }, { Audio: AudioBoundary, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, URL: {
         createObjectURL: () => `blob:part-${calls.length}`, revokeObjectURL: url => revoked.push(url),
-    } }).PersistentAudioDeck;
+    } });
+    const Deck = props => chat.ChatAudioDeck(useEngineSpeech(props));
     const nodes = node => !node || typeof node !== 'object' ? [] :
         [node, ...[node.props?.children].flat(Infinity).flatMap(nodes)];
     const text = node => [node].flat(Infinity).map(v => v && typeof v === 'object' ? text(v.props?.children) : v ?? '').join('');

@@ -1,17 +1,16 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ChatAudioDeck, CHAT_AUDIO_DECK_BARS } from '@cluaiz/ui/chat';
-import { motion } from 'framer-motion';
-import { audioApi } from '../../api/engine/audio/audio.api';
-import { speechTurns } from '../../services/audio/speechTurns';
-import { speechPreferenceKey, subscribeTtsSettings } from '../../services/audio/ttsSettings';
-import { useSpeechHighlightStore } from '../../store/chat/useSpeechHighlightStore';
-import { useSpeechHighlightPainter, scrollToSpeechHighlight } from './speechHighlight';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { CHAT_AUDIO_DECK_BARS, type ChatAudioDeckProps } from '@cluaiz/ui/chat';
+import { audioApi } from '../../../api/engine/audio/audio.api';
+import { speechTurns } from '../../../services/audio/speechTurns';
+import { speechPreferenceKey, subscribeTtsSettings } from '../../../services/audio/ttsSettings';
+import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
+import { useSpeechHighlightPainter, scrollToSpeechHighlight } from '../../../components/ui/speechHighlight';
 import { toast } from '@cluaiz/ui/feedback';
 import {
     getStoredTtsSettings,
     saveStoredTtsSettings,
     TtsSettings
-} from './AudioControlSettingsModal';
+} from '../../../components/ui/AudioControlSettingsModal';
 
 const SPEED_STEPS = [0.75, 1.0, 1.25, 1.5];
 
@@ -111,7 +110,7 @@ function calculateActiveWordIndex(
  */
 const DENSE_WAVE_BARS = CHAT_AUDIO_DECK_BARS;
 
-export interface PersistentAudioDeckProps {
+export interface EngineSpeechTarget {
     messageId: string;
     text: string;
     isStreamingAi?: boolean;
@@ -119,24 +118,24 @@ export interface PersistentAudioDeckProps {
     /** Speak as soon as the deck opens (voice mode answer, or the user pressed the speaker); a
      * message speaking before stops */
     autoStart?: boolean;
-    className?: string;
 }
 
 type Status = 'idle' | 'loading' | 'playing' | 'paused';
 
 /**
+ * The App's read-aloud engine (Engine TTS) for one message, as the state of the SDK ChatAudioDeck: ChatWindow
+ * calls it as `useSpeechEngine` inside a part keyed by the message, so each message starts fresh.
  * Preset voices queue sentences. Coherent models wait for complete text and buffer one WAV,
  * avoiding independent sentence generations and playback underruns within that utterance.
  * Only one message speaks at a time (speechTurns).
  */
-export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
+export function useEngineSpeech({
     messageId,
     text,
     isStreamingAi = false,
     onClose,
     autoStart = false,
-    className = '',
-}) => {
+}: EngineSpeechTarget): ChatAudioDeckProps {
     const [ttsSettings, setTtsSettings] = useState<TtsSettings>(getStoredTtsSettings);
     const [status, setStatus] = useState<Status>('idle');
     const [currentTime, setCurrentTime] = useState(0);
@@ -930,40 +929,35 @@ export const PersistentAudioDeck: React.FC<PersistentAudioDeckProps> = ({
     const effectiveTotalDuration = totalSynthesizedDuration > 0 ? totalSynthesizedDuration : (!isLiveStream && duration > 0 ? duration : 0);
     const progressPercent = effectiveTotalDuration > 0 ? Math.min(100, Math.max(0, ((cumulativeElapsed || currentTime) / effectiveTotalDuration) * 100)) : 0;
 
-    return (
-        <ChatAudioDeck
-            className={className}
-            playing={status === 'playing'}
-            loading={status === 'loading'}
-            progress={cumulativeElapsed || currentTime}
-            duration={effectiveTotalDuration}
-            level={freqLevels}
-            live={isLiveStream}
-            onPlay={() => togglePlay()}
-            onPause={() => togglePlay()}
-            onSeek={executeSeek}
-            onTimeClick={scrollToActiveHighlight}
-            speed={ttsSettings.playbackSpeed || 1.0}
-            onSpeedChange={() => {
-                const current = ttsSettings.playbackSpeed || 1.0;
-                const idx = SPEED_STEPS.indexOf(current);
-                const nextSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
-                const updated = { ...ttsSettings, playbackSpeed: nextSpeed };
-                setTtsSettings(updated);
-                saveStoredTtsSettings(updated);
-                if (audioRef.current) {
-                    audioRef.current.playbackRate = nextSpeed;
-                }
-            }}
-            onClose={() => {
-                stopAll();
-                if (onClose) onClose();
-                else useSpeechHighlightStore.getState().closeDeck();
-            }}
-            error={error}
-        />
-    );
-};
+    return {
+        playing: status === 'playing',
+        loading: status === 'loading',
+        progress: cumulativeElapsed || currentTime,
+        duration: effectiveTotalDuration,
+        level: freqLevels,
+        live: isLiveStream,
+        onPlay: () => togglePlay(),
+        onPause: () => togglePlay(),
+        onSeek: executeSeek,
+        onTimeClick: scrollToActiveHighlight,
+        speed: ttsSettings.playbackSpeed || 1.0,
+        onSpeedChange: () => {
+            const current = ttsSettings.playbackSpeed || 1.0;
+            const idx = SPEED_STEPS.indexOf(current);
+            const nextSpeed = SPEED_STEPS[(idx + 1) % SPEED_STEPS.length];
+            const updated = { ...ttsSettings, playbackSpeed: nextSpeed };
+            setTtsSettings(updated);
+            saveStoredTtsSettings(updated);
+            if (audioRef.current) {
+                audioRef.current.playbackRate = nextSpeed;
+            }
+        },
+        onClose: () => {
+            stopAll();
+            if (onClose) onClose();
+            else useSpeechHighlightStore.getState().closeDeck();
+        },
+        error: error,
+    };
+}
 
-export const PersistentAudioPlayer = PersistentAudioDeck;
-export default PersistentAudioDeck;
