@@ -303,7 +303,7 @@
    open). Panel: a portal at document.body (no parent's transform or `scale` can trap it under the next
    control), z-index --z-dropdown (raised above a dialog or bar it opens from, see --dd-z in DropdownMenu.tsx),
    --bg-secondary, 1px --border-color, --radius-lg, --shadow-md, --space-1 padding. Rows: --control-h-sm tall,
-   --radius-md, hover --state-hover, selected --state-selected and a check. Kept in @layer components so
+   --radius-md, hover --state-hover, selected --state-selected (the same as hover) and a check. Kept in @layer components so
    Tailwind utilities on the same element (a width, a height) win. */
 @layer components {
   .ui-dd { position: relative; display: inline-flex; flex-direction: column; min-width: 0; }
@@ -1442,8 +1442,8 @@
 }
 
 /* track: a bordered track (--border-w-1 --border-color on --bg-primary) padded by --space-1; the whole track is
-   the size's control height, so a md track matches every other md control. fully rounded (owner 2026-12-13: the track and its chips are a full pill). The selected item is a solid chip in the text colour (--text-primary fill,
-   --bg-primary text). `.ui-track` is the same track for a group of icon buttons (a viewport switch). */
+   the size's control height, so a md track matches every other md control. fully rounded (owner 2026-12-13: the track and its chips are a full pill). The selected item is a solid chip in the theme's accent (--accent-color fill,
+   --accent-contrast text; owner, 2026-12-14). `.ui-track` is the same track for a group of icon buttons (a viewport switch). */
 .ui-tabs-track,
 .ui-track {
   display: inline-flex;
@@ -1459,12 +1459,12 @@
 }
 .ui-tabs-track > .ui-tabs-item, .ui-tabs-track > .ui-tabs-more, .ui-track > .ui-icon-btn { border-radius: var(--radius-full, 9999px); }
 .ui-tabs-track > .ui-tabs-item { height: 100%; color: var(--text-secondary); }
-.ui-tabs-track > .ui-tabs-item[data-selected] { background-color: var(--text-primary); color: var(--bg-primary); }
-.ui-tabs-track > .ui-tabs-item[data-selected] .ui-tabs-badge { background-color: var(--bg-primary); color: var(--text-primary); }
+.ui-tabs-track > .ui-tabs-item[data-selected] { background-color: var(--accent-color); color: var(--accent-contrast); }
+.ui-tabs-track > .ui-tabs-item[data-selected] .ui-tabs-badge { background-color: var(--accent-contrast); color: var(--accent-color); }
 /* .ui-track-sm: the small control height for an icon track (a Tabs track takes its size from `size`). */
 .ui-track-sm { --tabs-h: var(--control-h-sm); }
 .ui-track > .ui-icon-btn { height: 100%; width: auto; aspect-ratio: 1; box-shadow: none; }
-.ui-track > .ui-icon-btn.ui-icon-btn-active { background-color: var(--text-primary); color: var(--bg-primary); }
+.ui-track > .ui-icon-btn.ui-icon-btn-active { background-color: var(--accent-color); color: var(--accent-contrast); }
 
 /* Overflow (Tabs `overflow`, on by default): tabs that do not fit are taken out of the flow and listed in the
    More item's Dropdown panel. They stay mounted, so their width can still be measured. */
@@ -1834,7 +1834,8 @@ span.ui-tag-main { cursor: default; }
      theme as clearly as on a dark one. bg-white/5 (27 uses in src/) is white on white on the light themes. */
   --state-hover: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --state-pressed: color-mix(in srgb, var(--text-primary) 10%, transparent);
-  --state-selected: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  /* Selected rows keep the hover background; the check marks them (owner, 2026-12-14: no accent tint). */
+  --state-selected: var(--state-hover);
   /* --opacity-disabled (0.5) is in the @theme block above, so the class opacity-disabled exists too. */
 
   /* Layers. --z-base, --z-dropdown, --z-overlay, --z-modal, --z-toast and --z-tooltip are in tokens.css;

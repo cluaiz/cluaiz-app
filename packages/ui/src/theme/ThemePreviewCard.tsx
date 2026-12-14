@@ -16,8 +16,9 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
 }) {
     const t = THEMES[id].properties;
     const line = (width: string, color: string, height = 4) => <div className="rounded-[var(--radius-full)]" style={{ width, height, background: color }} />;
+    // No press on the whole card (owner, 2026-12-14): the press belongs to the colour dot that is clicked.
     return (
-        <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} className="group flex flex-col gap-2.5 text-left cursor-pointer">
+        <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} data-no-press="" className="group flex flex-col gap-2.5 text-left cursor-pointer">
             <div
                 className={cn(
                     'relative w-full aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden transition-all',
@@ -35,7 +36,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                             title={color}
                             onClick={event => { event.stopPropagation(); onAccent(color); }}
                             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
-                            className="w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer transition-transform hover:scale-125"
+                            className="w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer"
                             style={{ background: color, boxShadow: color.toLowerCase() === accent.toLowerCase() ? `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}` : `inset 0 0 0 1px ${t['--border-color']}` }}
                         />
                     ))}

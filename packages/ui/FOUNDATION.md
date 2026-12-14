@@ -20,7 +20,7 @@ The rule: **code writes `var(--name)`, never a raw value.** No hex, `rgb()`, Tai
 | Text | `--text-secondary` | labels, descriptions, idle rows |
 | Text | `--text-muted` | hints, placeholders, times, disabled text |
 | Border | `--border-color` | every border and divider line |
-| Accent | `--accent-color` | primary buttons, selected items, switches, focus ring |
+| Accent | `--accent-color` | primary buttons, the selected chip of a track (tabs or icons), switches, the underline tab bar, focus ring |
 
 How they are set:
 
@@ -37,7 +37,10 @@ Rules:
 - The accent is used as it is: no glow, tint, or lighter or darker copy.
 - Hover moves to the next surface (`--bg-secondary` to `--bg-tertiary`) and `--text-primary`. It never lowers
   opacity and never adds a colour.
-- Selected is the hover look plus an `--accent-color` border, or an accent fill.
+- Where the accent goes (owner, 2026-12-14), and nowhere else: primary buttons, the selected chip of a `track`
+  (Tabs and icon tracks: accent fill, `--accent-contrast` text), switches that are on, the `underline` tab bar,
+  the focus ring and accent badges. A selected row in a list, menu or dropdown is not one of them: it keeps the
+  hover background (`--state-selected` equals `--state-hover`) and shows its state with the check or mark only.
 - Disabled is `--text-muted` with no hover. It does not lower opacity.
 - Text on an accent fill is black or white, picked by `deriveThemeVars` from the accent's brightness
   (`--accent-contrast`).
@@ -144,7 +147,8 @@ is the Layers section.
 
 One class, `state-layer`, gives a row, menu item or icon button its four states. Hover is `--state-hover` (6%
 `--text-primary`), pressed is `--state-pressed` (10%), both laid over whatever surface the item is on. Selected
-(`aria-selected`, `aria-current="page"`, `aria-pressed`, `data-selected`) is `--state-selected` (14% accent) with
+(`aria-selected`, `aria-current="page"`, `aria-pressed`, `data-selected`) is `--state-selected`, the same 6%
+`--text-primary` as hover (owner, 2026-12-14: no accent tint behind a selected row; the check marks it), with
 the full text colour. Disabled (`:disabled`, `aria-disabled`) is `--opacity-disabled` (0.5), the not-allowed
 pointer and no hover. They are made from theme colours, never from white or black: `hover:bg-white/5` (27 uses in
 `src/` on 2026-12-12) is white on white on the light themes. Faint text is `--text-secondary` or `--text-muted`,
@@ -223,7 +227,8 @@ Selected, per variant:
   tab's badge takes the accent (owner, 2026-12-13: the accent-filled segment was replaced).
 - `track` (view switches such as Preview / Code, Install / Import, example pickers): a 1px `--border-color` track
   on `--bg-primary`, padded by `--space-1`, the whole track the size's control height; the selected item is a solid
-  chip in the text colour (`--text-primary` fill, `--bg-primary` text). It was the showcase's own `.sc-tabs` CSS
+  chip in the theme's accent (`--accent-color` fill, `--accent-contrast` text; owner, 2026-12-14: it was the
+  text colour, white on dark themes, and did not follow the accent the user picked). It was the showcase's own `.sc-tabs` CSS
   and moved into the component (owner, 2026-12-13), so every Tabs user gets it. It is a new variant and not the new
   `pill` look, because `pill` is the App's filter chip (chat filters, models sidebar) and changing it would change
   those screens. `.ui-track` (with `.ui-track-sm`) is the same track for a group of icon buttons, such as the

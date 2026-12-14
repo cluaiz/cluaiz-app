@@ -5,7 +5,7 @@ import { Caption, Feel, Pair, Sandbox } from './sandbox';
 export const STATE_STEPS: { name: string; value: string; how: string; use: string }[] = [
     { name: '--state-hover', value: 'text colour 6%', how: ':hover', use: 'the pointer is over the item' },
     { name: '--state-pressed', value: 'text colour 10%', how: ':active', use: 'the mouse button is held down' },
-    { name: '--state-selected', value: 'accent 14%', how: 'aria-selected, aria-current="page", aria-pressed, data-selected', use: 'the open chat, the active tab, a picked option' },
+    { name: '--state-selected', value: 'same as hover', how: 'aria-selected, aria-current="page", aria-pressed, data-selected', use: 'the open chat, the active tab, a picked option' },
     { name: '--opacity-disabled', value: '0.5', how: ':disabled, aria-disabled', use: 'the item cannot be used now' },
 ];
 
