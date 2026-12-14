@@ -1252,6 +1252,12 @@
 }
 .ui-elastic[data-held] .ui-elastic-handle { transition: height var(--motion-slow) var(--ease-spring); height: var(--space-6); }
 .ui-elastic:has(.ui-elastic-input:focus-visible) .ui-elastic-handle { height: var(--space-6); }
+/* Over the label or the value (data-over-text): the handle runs the full height with its middle cut out, a
+   notch above and below the text, so the line never crosses the letters. */
+.ui-elastic[data-over-text] .ui-elastic-handle, .ui-elastic[data-over-text][data-held] .ui-elastic-handle {
+  height: calc(var(--control-h) - 2 * var(--space-1));
+  background: linear-gradient(to bottom, var(--text-primary) 0 var(--space-2), transparent var(--space-2) calc(100% - var(--space-2)), var(--text-primary) calc(100% - var(--space-2)));
+}
 .ui-elastic:has(.ui-elastic-input:focus-visible) { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
 .ui-elastic-label { position: relative; z-index: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--text-primary); pointer-events: none; user-select: none; }
 .ui-elastic-value { position: relative; z-index: 1; flex-shrink: 0; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); pointer-events: none; user-select: none; }
