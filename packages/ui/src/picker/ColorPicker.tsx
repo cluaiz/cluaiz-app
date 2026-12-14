@@ -273,24 +273,26 @@ export interface ColorFieldProps extends ColorPickerProps {
     disabled?: boolean;
     /** Classes for the trigger. */
     triggerClassName?: string;
+    /** Your own trigger element instead of the field or swatch (inside a button, use a span with role="button"). */
+    trigger?: React.ReactElement;
 }
 
 /**
  * A colour control: a trigger that opens ColorPicker in the SDK Dropdown panel (same panel, motion and
  * placement as every dropdown). Use it wherever a colour is chosen; never `<input type="color">`.
  */
-export function ColorField({ label, variant = 'field', 'aria-label': ariaLabel, disabled, triggerClassName = '', className = '', ...picker }: ColorFieldProps) {
+export function ColorField({ label, variant = 'field', 'aria-label': ariaLabel, disabled, triggerClassName = '', className = '', trigger: ownTrigger, ...picker }: ColorFieldProps) {
     const hex = normaliseHex(picker.value) ?? '#000000';
     const name = ariaLabel ?? (typeof label === 'string' ? label : 'Colour');
     const swatch = <span className="ui-cp-chip" style={{ ['--ui-cp-colour' as string]: hex } as React.CSSProperties} aria-hidden="true" />;
-    const trigger = variant === 'swatch'
+    const trigger = ownTrigger ?? (variant === 'swatch'
         ? <button type="button" disabled={disabled} aria-label={`${name}: ${hex}`} className={`ui-cp-swatch-trigger ${triggerClassName}`}>{swatch}</button>
         : (
             <button type="button" disabled={disabled} aria-label={`${name}: ${hex}`} className={`ui-dd-trigger ui-dd-md ui-dd-field ${triggerClassName}`}>
                 {label != null && <span className="ui-dd-trigger-label">{label}</span>}
                 <span className="ui-dd-trigger-value ui-cp-field-value">{hex}{swatch}</span>
             </button>
-        );
+        ));
     return (
         <Dropdown trigger={trigger} popupRole="dialog" align="end" aria-label={name} className={`${variant === 'field' ? 'ui-cp-field' : ''} ${className}`}>
             <ColorPicker {...picker} />

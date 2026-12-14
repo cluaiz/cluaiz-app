@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react';
 import { Check } from '../icon/animated/named';
 import { Button } from '../button';
 import { cn } from '../utils';
+import { ColorField } from '../picker/ColorPicker';
 import { THEMES, THEME_ACCENTS, type AppTheme } from './themes';
 
 /**
@@ -16,6 +18,9 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
 }) {
     const t = THEMES[id].properties;
     const line = (width: string, color: string, height = 4) => <div className="rounded-[var(--radius-full)]" style={{ width, height, background: color }} />;
+    const presets = THEME_ACCENTS[id] ?? [];
+    const custom = !presets.some(color => color.toLowerCase() === accent.toLowerCase());
+    const ring = `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}`;
     // No press on the whole card (owner, 2026-12-14): the press belongs to the colour dot that is clicked.
     return (
         <Button variant="bare" type="button" onClick={onClick} aria-pressed={active} data-no-press="" className="group flex flex-col gap-2.5 text-left cursor-pointer">
@@ -28,7 +33,7 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
             >
                 {/* This theme's accents, top right: a click sets the accent and selects the theme */}
                 <div className="absolute top-1.5 right-1.5 z-sticky flex items-center gap-xs max-sm:gap-0.5 rounded-[var(--radius-full)] px-xs py-0.5" style={{ background: t['--bg-secondary'], border: `1px solid ${t['--border-color']}` }}>
-                    {(THEME_ACCENTS[id] ?? []).map(color => (
+                    {presets.map(color => (
                         <span
                             key={color}
                             role="button"
@@ -37,9 +42,31 @@ export function ThemePreviewCard({ id, accent, active, onClick, onAccent }: {
                             onClick={event => { event.stopPropagation(); onAccent(color); }}
                             onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onAccent(color); } }}
                             className="w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer"
-                            style={{ background: color, boxShadow: color.toLowerCase() === accent.toLowerCase() ? `0 0 0 1.5px ${t['--bg-secondary']}, 0 0 0 2.5px ${t['--text-primary']}` : `inset 0 0 0 1px ${t['--border-color']}` }}
+                            style={{ background: color, boxShadow: color.toLowerCase() === accent.toLowerCase() ? ring : `inset 0 0 0 1px ${t['--border-color']}` }}
                         />
                     ))}
+                    {/* Any colour (owner, 2026-12-14): the last dot opens the SDK colour picker. It shows the colour
+                        wheel, or the picked colour once a colour outside the dots is chosen. A span, not a button,
+                        because the card itself is a button; clicks inside the picker do not reach the card. */}
+                    <span className="contents" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+                        <ColorField
+                            value={accent}
+                            onChange={onAccent}
+                            swatches={presets}
+                            aria-label={`${THEMES[id].name}: any accent colour`}
+                            trigger={
+                                <span
+                                    role="button"
+                                    tabIndex={0}
+                                    title="Any colour"
+                                    data-custom={custom || undefined}
+                                    onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); (event.currentTarget as HTMLElement).click(); } }}
+                                    className="ui-cp-wheel w-2.5 h-2.5 max-sm:w-2 max-sm:h-2 rounded-[var(--radius-full)] cursor-pointer"
+                                    style={{ ['--ui-cp-colour' as string]: accent, boxShadow: custom ? ring : undefined } as CSSProperties}
+                                />
+                            }
+                        />
+                    </span>
                 </div>
                 <div className="absolute inset-y-0 left-0 w-[30%] p-sm flex flex-col gap-1.5" style={{ background: t['--bg-secondary'], borderRight: `1px solid ${t['--border-color']}` }}>
                     <div className="w-3 h-3 rounded-[var(--radius-full)] mb-xs" style={{ background: t['--text-muted'], opacity: 0.6 }} />
