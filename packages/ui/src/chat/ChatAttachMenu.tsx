@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Plus, ChevronRight, Layers, Globe, Telescope, Box, Server, Check } from '../icon';
+import { Plus, ChevronRight, Globe, Telescope, Check, ToolIcon } from '../icon';
 import { formatBytes, MenuIcon } from './chatMenuIcons';
 import { Button } from '../button';
 import type { ChatMenuItem } from './chatItems';
@@ -9,7 +9,10 @@ import type { ChatMenuItem } from './chatItems';
 export interface ChatToolItem {
     id: string;
     name: string;
+    /** The tool's own SVG */
     icon_svg?: string | null;
+    /** A logo URL when there is no SVG, for example the published package's logo */
+    icon_url?: string | null;
 }
 
 /** The Toolkit sections the + menu links to ("Browse Skills" and so on). */
@@ -44,8 +47,8 @@ export interface ChatAttachMenuProps {
         plugins: ChatToolItem[];
         mcp: ChatToolItem[];
     };
-    /** Draws a tool's logo; the default shows the fallback icon. */
-    toolLogo?: (id: string, iconSvg: string | null | undefined, fallback: React.ReactNode) => React.ReactNode;
+    /** Draws a tool's icon; the default is ToolIcon: the tool's SVG, else its logo URL, else its first letter. */
+    toolLogo?: (tool: ChatToolItem) => React.ReactNode;
     selectedSkills: string[];
     onToggleSkill: (name: string) => void;
     isWebSearchInstalled: boolean;
@@ -79,7 +82,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
     activeCloudInputs,
     maxAttachmentBytes,
     backendTools,
-    toolLogo = (_id, _svg, fallback) => fallback,
+    toolLogo = tool => <ToolIcon name={tool.name} svg={tool.icon_svg} url={tool.icon_url} />,
     selectedSkills,
     onToggleSkill,
     isWebSearchInstalled,
@@ -182,7 +185,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                     className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
-                                        {toolLogo(sk.id, sk.icon_svg, <Layers className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
+                                        {toolLogo(sk)}
                                         <span className="truncate">{sk.name}</span>
                                     </div>
                                     {selectedSkills.includes(sk.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
@@ -221,7 +224,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                     className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
-                                        {toolLogo(pl.id, pl.icon_svg, <Box className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
+                                        {toolLogo(pl)}
                                         <span className="truncate">{pl.name}</span>
                                     </div>
                                     {selectedSkills.includes(pl.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}
@@ -256,7 +259,7 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
                                     className="w-full flex items-center justify-between px-2.5 py-1.5 text-sm font-medium hover:bg-[var(--state-hover)] text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer"
                                 >
                                     <div className="flex items-center gap-2.5 truncate">
-                                        {toolLogo(mc.id, mc.icon_svg, <Server className="w-3.5 h-3.5 text-[var(--accent-color)] shrink-0" />)}
+                                        {toolLogo(mc)}
                                         <span className="truncate">{mc.name}</span>
                                     </div>
                                     {selectedSkills.includes(mc.name) && <Check className="w-3.5 h-3.5 text-[var(--accent-color)]" />}

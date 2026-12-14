@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { componentsApi, skillsApi, pluginsApi, mcpApi } from '../../api';
 import { toast } from '@cluaiz/ui/feedback';
-import { Blocks, Bot, CheckCircle2, Cpu, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, UserCheck, Zap } from '@cluaiz/ui/icon';
+import { Bot, CheckCircle2, ExternalLink, Loader2, RefreshCw, Search, ShieldCheck, ToolIcon, UserCheck } from '@cluaiz/ui/icon';
 import { ToolPermissionsPanel } from './ToolPermissionsPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ToolComponent, ToolInspectorModal } from './ToolInspectorModal';
@@ -347,19 +347,7 @@ export function ToolsSettings({
                                     {/* Left: Icon + Metadata */}
                                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
                                         <div className="w-10 h-10 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-color)] flex items-center justify-center font-bold text-[var(--accent-color)] shrink-0 group-hover:border-[var(--accent-color)]/40 transition-colors overflow-hidden p-1.5">
-                                            {tool.icon_svg ? (
-                                                <img 
-                                                    src={`data:image/svg+xml;utf8,${encodeURIComponent(tool.icon_svg)}`}
-                                                    alt={tool.name}
-                                                    className="w-full h-full object-contain"
-                                                />
-                                            ) : tool.category === 'skill' ? (
-                                                <Zap size={18} />
-                                            ) : tool.category === 'plugin' ? (
-                                                <Blocks size={18} />
-                                            ) : (
-                                                <Cpu size={18} />
-                                            )}
+                                            <ToolIcon name={tool.name} svg={tool.icon_svg} className="w-full h-full text-base" />
                                         </div>
 
                                         <div className="space-y-xs min-w-0 flex-1">

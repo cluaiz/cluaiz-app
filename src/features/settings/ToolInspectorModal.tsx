@@ -4,7 +4,7 @@ import { componentsApi } from '../../api';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
 import { MarkdownRenderer } from '../../components/connected/MarkdownRenderer';
-import { Blocks, Check, ChevronRight, Code, Copy, Cpu, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, Trash2, Zap } from '@cluaiz/ui/icon';
+import { Check, ChevronRight, Code, Copy, ExternalLink, Eye, FileCode, FileText, Folder, Loader2, ToolIcon, Trash2 } from '@cluaiz/ui/icon';
 import { openToolFile } from '../../api/engine/tools/files';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { CodeEditor } from '@cluaiz/ui/code';
@@ -631,19 +631,7 @@ export function ToolInspectorModal({ tool, onClose, onDeleteTool, embedded = fal
     return (
         <Dialog open onClose={onClose} size="xl" className="h-[82vh]"
             icon={<span className="flex h-full w-full items-center justify-center overflow-hidden p-1.5">
-                {(realIconSvg || tool.icon_svg) ? (
-                    <img 
-                        src={`data:image/svg+xml;utf8,${encodeURIComponent((realIconSvg || tool.icon_svg)!)}`}
-                        alt={tool.name}
-                        className="w-full h-full object-contain"
-                    />
-                ) : tool.category === 'skill' ? (
-                    <Zap size={20} />
-                ) : tool.category === 'plugin' ? (
-                    <Blocks size={20} />
-                ) : (
-                    <Cpu size={20} />
-                )}
+                <ToolIcon name={tool.name} svg={realIconSvg || tool.icon_svg} className="w-full h-full text-base" />
             </span>}
             title={<span className="flex items-center gap-sm">
                 {tool.name}

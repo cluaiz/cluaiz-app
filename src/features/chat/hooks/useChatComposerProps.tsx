@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Box, Layers, Server } from '@cluaiz/ui/icon';
 import { toast } from '@cluaiz/ui/feedback';
 import { formatBytes, type ChatSendExtra, type ChatWindowComposerHandle, type ChatWindowComposerProps, type ChatModelInputs } from '@cluaiz/ui/chat';
 import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
@@ -10,7 +9,6 @@ import { controlsFor, useChatControlsStore } from '../../../store/chat/useChatCo
 import { activeChatControls } from '../../../store/chat/activeChatControls';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useToolPackages, type ToolPackage } from '../../extensions/toolPackages';
-import { ThemedLogo } from '../../extensions/ProviderLogo';
 import { catalogueImage } from '../../extensions/catalogueView';
 import { componentsApi } from '../../../api/engine/tools/components/components.api';
 import type { ToolKind } from '../../../api/engine/tools/catalog';
@@ -24,7 +22,7 @@ import { usePendingApprovals } from './usePendingApprovals';
 import { serializeStagedAttachments } from '../utils/attachmentSerializer';
 import { chatComposerOptions } from '../utils/chatRequest';
 import { attachmentByteLimit, cloudInputs } from '../utils/cloudAttachments';
-import { checkModelVisionSupport, DynamicToolIcon, openToolkitSection } from '../components/chatInputHelpers';
+import { checkModelVisionSupport, openToolkitSection } from '../components/chatInputHelpers';
 import { useEngineReconnect } from './useEngineReconnect';
 import { useVoiceInput } from './useVoiceInput';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from './useChatPreviewOptions';
@@ -72,20 +70,17 @@ export function useChatComposerProps({ textOnly, streaming, onStop, send, previe
         return () => controller.abort();
     }, [toolConnection]);
 
-    // Logos: the Engine's list has no icon for most tools, so the published package's logo (as on the Toolkit cards) is used
+    // Logos: the Engine's list has no icon for most tools, so the published package's logo (as on the Toolkit cards)
+    // goes with each tool as icon_url; the SDK's ToolIcon draws the SVG, else that logo, else the name's first letter
     const packages = useToolPackages();
     const packageById = useMemo(() => new Map<string, ToolPackage>(packages.packages.filter(item => item.tool).map(item => [item.id, item])), [packages.packages]);
-    const toolLogo = React.useCallback((id: string, iconSvg: string | null | undefined, fallback: React.ReactNode) => {
-        if (iconSvg) return <DynamicToolIcon iconSvg={iconSvg} fallback={fallback} />;
-        const item = packageById.get(id);
-        const url = item?.tool ? catalogueImage(item.details?.icon ?? '', item.tool.manifest) ?? '' : '';
-        return url ? <ThemedLogo url={url} boxed={false} className="w-3.5 h-3.5 shrink-0" fallback={fallback} /> : <>{fallback}</>;
-    }, [packageById]);
-    const mentionItems = useMemo(() => [
-        ...tools.skills.map(t => ({ id: t.id, name: t.name, kind: 'Skill', icon: toolLogo(t.id, t.icon_svg, <Layers className="w-3.5 h-3.5 shrink-0" />) })),
-        ...tools.plugins.map(t => ({ id: t.id, name: t.name, kind: 'Plugin', icon: toolLogo(t.id, t.icon_svg, <Box className="w-3.5 h-3.5 shrink-0" />) })),
-        ...tools.mcp.map(t => ({ id: t.id, name: t.name, kind: 'Connector', icon: toolLogo(t.id, t.icon_svg, <Server className="w-3.5 h-3.5 shrink-0" />) })),
-    ], [tools, toolLogo]);
+    const toolsWithLogos = useMemo(() => {
+        const withLogo = (list: ToolList) => list.map(t => {
+            const item = packageById.get(t.id);
+            return { ...t, icon_url: item?.tool ? catalogueImage(item.details?.icon ?? '', item.tool.manifest) || null : null };
+        });
+        return { skills: withLogo(tools.skills), plugins: withLogo(tools.plugins), mcp: withLogo(tools.mcp) };
+    }, [tools, packageById]);
 
     // Effort, thinking mode and the budget text start from the saved defaults (Engine settings)
     const [thinkMode, setThinkMode] = useState<'auto' | 'on' | 'off'>('auto');
@@ -206,11 +201,9 @@ export function useChatComposerProps({ textOnly, streaming, onStop, send, previe
         onStop,
         textOnly: textOnly ? 'Files and tools are not connected to extension chat yet' : undefined,
         offline: isEngineOnline ? null : offline,
-        mentionItems,
         renderChip: ({ id, data, onRemove }) => <ContextChip id={id} type={data.type} name={data.name} rawPath={data.rawPath}
             lineRange={data.lineRange} icon={data.icon} onRemove={onRemove} />,
-        tools,
-        toolLogo,
+        tools: toolsWithLogos,
         onBrowseTools: openToolkitSection,
         modelInputs,
         onFilesRejected: (files, reason) => {

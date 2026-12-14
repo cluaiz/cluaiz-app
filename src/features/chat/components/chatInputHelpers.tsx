@@ -1,4 +1,3 @@
-import React from 'react';
 export { MenuIcon, formatBytes, getEffortConfig, getEffortColor, PROMPT_EFFORTS, type EffortVisualConfig } from '@cluaiz/ui/chat';
 import { navigateTo } from '../../../core/router';
 import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
@@ -14,23 +13,6 @@ export function openToolkitSection(section: ToolkitSectionId) {
     navigateTo({ view: 'toolkit' });
     window.dispatchEvent(new CustomEvent('toolkit-section-change', { detail: { section } }));
 }
-
-/** Renders an inline SVG icon string from a backend tool or falls back to a default icon. */
-export const DynamicToolIcon: React.FC<{ iconSvg?: string | null; fallback: React.ReactNode; className?: string }> = ({
-    iconSvg,
-    fallback,
-    className = "w-3.5 h-3.5",
-}) => {
-    if (iconSvg) {
-        return (
-            <span
-                className={`inline-flex items-center justify-center shrink-0 ${className} [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full`}
-                dangerouslySetInnerHTML={{ __html: iconSvg }}
-            />
-        );
-    }
-    return <>{fallback}</>;
-};
 
 /** Formats raw model identifiers into readable full and short display names. */
 export const formatModelName = (rawFilename: string) => {

@@ -35,7 +35,7 @@ that folder only.
 | `/code` | `CodeEditor` (plain and `diff` mode), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown` |
-| `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
+| `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`, `ToolIcon`, `LogoMark`, `useOneColourLogo`, `isOneColourSvg`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
 | `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
 | `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES` |
 | `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
@@ -101,6 +101,12 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   own "Choose icons" modal) was deleted. Picked icons are saved as names, so `PickedIcon` draws a saved
   name; code that knows its icon imports it directly (`import { Folder } from '@cluaiz/ui/icon'`) and
   there is no function that looks an icon up by a name string.
+- **A tool's icon comes from the tool.** `ToolIcon` draws a skill, plugin or connector from its own
+  `icon_svg`, else its `icon_url` (the App passes the published package's logo), else the first letter of
+  its name. The owner ruled out fixed icons per kind (Layers, Box, Server, Zap, Blocks, Cpu were removed
+  from the + menu, the @ list, Settings > Tools and the tool inspector, 2026-12-14). The SVG is drawn as a
+  `data:` image, never inserted as markup, so a tool file cannot run script; the App's `DynamicToolIcon`,
+  which inserted it as markup, was deleted. `LogoMark` draws a one-colour logo in the theme's text colour.
 - **Exports point at source.** In this workspace each subpath export is the `.ts` source, so the
   App, the showcase and TypeScript use it without a build step (the workspace link
   `node_modules/@cluaiz/ui` points at this folder). The alternative, a Vite and tsconfig alias per

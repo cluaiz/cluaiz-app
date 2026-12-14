@@ -3,6 +3,7 @@ import { ChatApprovalPicker, type ChatApprovalMode } from './ChatApprovalPicker'
 import { ChatApprovalCards, type ChatApprovalDecision, type ChatPendingApproval } from './ChatApprovalCards';
 import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
 import { ChatComposerContent } from './ChatComposerContent';
+import { ToolIcon } from '../icon/ToolIcon';
 import { ChatEffortPopover } from './ChatEffortPopover';
 import { ChatComposer } from './ChatComposer';
 import { getEffortConfig } from './effort';
@@ -19,7 +20,11 @@ import { useComposerFiles, type ChatFileRejectReason } from './useComposerFiles'
 import { jumpToChatMessage } from './textRange';
 import { InlinePromptInput, type InlineRefChipData, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
 
+/** A tool's own icon: its SVG, else its logo URL, else its first letter */
+const defaultToolLogo = (tool: ChatToolItem) => <ToolIcon name={tool.name} svg={tool.icon_svg} url={tool.icon_url} />;
+
 /** What a send carries besides the text: the staged files, the picked skills (chips and @) and the project paths in the text. */
+
 export interface ChatSendExtra {
     attachments: StagedAttachment[];
     skills: string[];
@@ -103,8 +108,8 @@ export interface ChatWindowComposerProps {
     onPasteLargeText?(text: string): boolean;
     /** Text-only chat (an extension chat): the + button is disabled with this title, drops and long pastes are refused. */
     textOnly?: boolean | string;
-    /** Draws a tool's logo in the + menu and the @ list; default the section icon. */
-    toolLogo?(id: string, iconSvg: string | null | undefined, fallback: React.ReactNode): React.ReactNode;
+    /** Draws a tool's icon in the + menu, the @ list and the skill chip; default ToolIcon (its SVG, logo URL or first letter). */
+    toolLogo?(tool: ChatToolItem): React.ReactNode;
     /** What the + button does: 'menu' opens the + menu (upload, skills, plugins...), 'picker' opens the file picker straight away. Default 'menu'. */
     attachMode?: 'menu' | 'picker';
     /** Your own settings screen; without it "Chat settings" opens ChatSettingsDialog. */
@@ -190,7 +195,8 @@ type Queued = ChatQueuedPrompt & { extra: ChatSendExtra };
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
     mentionItems, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
-    attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly, toolLogo,
+    attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
+    toolLogo = defaultToolLogo,
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
     attachments, onRemoveAttachment, onExpandPastedText, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
@@ -204,9 +210,9 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         onRejected: onFilesRejected, onFiles, onPasteLargeText });
     // "@" in the field lists the tools of the + menu (as the App does) unless the owner passes its own mentionItems
     const mentions = React.useMemo<MentionItem[]>(() => mentionItems ?? [
-        ...(tools?.skills ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Skill', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
-        ...(tools?.plugins ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Plugin', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
-        ...(tools?.mcp ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Connector', icon: toolLogo?.(t.id, t.icon_svg, null) || undefined })),
+        ...(tools?.skills ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Skill', icon: toolLogo(t) })),
+        ...(tools?.plugins ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Plugin', icon: toolLogo(t) })),
+        ...(tools?.mcp ?? []).map(t => ({ id: t.id, name: t.name, kind: 'Connector', icon: toolLogo(t) })),
     ], [mentionItems, tools, toolLogo]); // eslint-disable-line react-hooks/exhaustive-deps
     // Files can go somewhere: the owner's picker, the owner's handler, or the built-in staging that onSend carries
     const canStage = !filesOff && Boolean(onFiles || (onSend && !attachments));
@@ -344,7 +350,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     }));
 
     const toggleSkill = (name: string) => {
-        { const t = tool(name); input.current?.insertChip({ type: 'skill', name, icon: t && toolLogo ? toolLogo(t.id, t.icon_svg, undefined) : undefined }); }
+        { const t = tool(name); input.current?.insertChip({ type: 'skill', name, icon: t ? toolLogo(t) : undefined }); }
         setSkills(s => s.includes(name) ? s.filter(x => x !== name) : [...s, name]);
         setAttachOpen(false);
     };

@@ -113,7 +113,7 @@ export const ROWS: Row[] = [
     ['onFilesRejected', "(files, reason: 'type' | 'size' | 'blocked') => void", undefined, 'Files left out (model kind, size, archive / program), to tell the user.'],
     ['onPasteLargeText', '(text) => boolean', undefined, 'A long paste becomes a pasted-text file; return true when you took it.'],
     ['textOnly', 'boolean | string', 'false', 'The + button is disabled, with this title.'],
-    ['toolLogo', '(id, iconSvg, fallback) => ReactNode', 'section icon', 'A tool logo in the + menu, the @ list and the skill chip.'],
+    ['toolLogo', '(tool: ChatToolItem) => ReactNode', 'ToolIcon', "A tool's icon in the + menu, the @ list and the skill chip. The default ToolIcon draws the tool's icon_svg, else its icon_url, else the first letter of its name."],
     ['attachMode', "'menu' | 'picker'", "'menu'", "'picker': the + button opens the file picker straight away, no menu."],
     ['onBrowseTools', "(section: 'skills' | 'plugins' | 'mcp') => void", undefined, 'Browse rows in the submenus.'],
     ['thinkMode / onThinkModeChange', "'auto' | 'on' | 'off' / function", "own state 'auto'", 'Thinking Mode in the + menu; shown with onThinkModeChange.'],

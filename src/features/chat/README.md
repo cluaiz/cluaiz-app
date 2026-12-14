@@ -212,7 +212,8 @@ scroll-to-bottom button (`ChatScrollToBottomButton`), the composer area and the 
 (`ChatContextMeter`), and every message (`ChatWindowMessageView`). Since 2026-12-14 the App passes data and
 callbacks only, no chat UI of its own (owner: the App and the SDK chat must be the same, A to Z):
 
-- `hooks/useChatComposerProps.tsx`: the composer's data. Tools and their logos, the model's inputs
+- `hooks/useChatComposerProps.tsx`: the composer's data. Tools with their package logo as `icon_url` (the
+  SDK `ToolIcon` draws them), the model's inputs
   (`modelInputs`), effort, thinking mode, approval mode, chat settings and the budget text from the stores,
   the offline Retry (`useEngineReconnect`), the Engine microphone (`useVoiceInput`: dictation, voice turns,
   the shortcut), waiting approvals, "Add to chat" from other screens, and `onSend`, which serialises the staged
