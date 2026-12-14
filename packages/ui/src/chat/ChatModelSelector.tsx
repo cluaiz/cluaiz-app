@@ -45,7 +45,7 @@ export const ChatModelSelector: React.FC<ChatModelSelectorProps> = ({
             panelClassName="!border-0 w-72 max-w-[calc(100cqw-1rem)] max-h-[min(30rem,70vh)] overflow-x-hidden" trigger={<Button variant="bare"
             type="button"
             disabled={disabled}
-            className={`ui-chat-chip disabled:opacity-disabled disabled:cursor-not-allowed transition-colors font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+            className={`ui-chat-chip disabled:opacity-disabled disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors font-medium shrink min-w-0 max-w-[130px] @lg/chat:max-w-[160px] @2xl/chat:max-w-[200px] cursor-pointer ${isModelOpen ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
             title={currentModel.fullName}
         >
             {currentLogo}

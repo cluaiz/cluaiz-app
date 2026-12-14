@@ -49,6 +49,22 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
 
 ## Decisions
 
+- **ChatWindow: one show rule and item-list menus (2026-12-14).** Every ChatWindow part is drawn when its show prop
+  is not false and the data or callback it needs is given; the rule is `chatPart(show, ...needs)` in
+  `src/chat/chatItems.ts`, and every part calls it instead of its own check. So a host hides a part by leaving its
+  data out: no `tools.skills` hides that + menu section, no `context` hides the context line, no `onVoiceStart`
+  hides voice, no `onApprovalChange` / `onEffortChange` / `onThinkModeChange` hides those pickers, no `onClose` hides
+  close, no `onMessageAction` hides Edit, Reply, Pin, Star and Delete. Two parts are disabled, not hidden, because
+  they still say something: Send without `onSend`, and the model selector when `models` has no local and no cloud
+  model. An empty list counts as given (the part shows its empty line). The alternative, show flags that default to
+  true, drew pickers that changed nothing in a host that had not wired them. Every menu is a `ChatMenuItem` list
+  (`id`, `label`, `icon`, `onSelect`, `disabled`, `danger`, `divider`): `messageMenuItems`, `userMessageMenuItems`,
+  `assistantMessageMenuItems`, `chatMenuItems`, `selectionMenuItems`, `attachMenuItems` and the header's
+  `menuItems` take a list or a function of the built-in rows, so a host hides, reorders or adds rows; the built-in
+  rows are the same as before. Your own messages get no reactions row and are the only ones with Edit; answers get
+  Read aloud and Retry. Only the composer box has a border in the chat (owner, 2026-12-14); every other chat part
+  is told apart by `--bg-*` and the chat's menu panels take `!border-0`. Checked in the showcase Chat window page
+  (customMenus and the with* switches), screenshots in `.agent/screens/a11/`.
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
   come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff

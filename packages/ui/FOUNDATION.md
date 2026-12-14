@@ -288,6 +288,14 @@ hover and an uppercase 10px description). Corner `--radius-lg`, fill `--bg-secon
 
 The CSS is the `ui-card` block in `tokens.css` (moved from `src/styles/components.css`). `hover` became `interactive`.
 
+## 14. Chat window parts
+
+A ChatWindow part is drawn when its show prop is not false and its data or callback is given (`chatPart` in
+`src/chat/chatItems.ts`); Send and the model selector are disabled instead of hidden. Every chat menu is a
+`ChatMenuItem` list a host can filter, reorder and extend. In the chat only the composer box has a border; other
+parts are separated by `--bg-secondary` / `--bg-tertiary`, and in-flow parts carry no shadow (floating menus keep
+`--shadow-overlay`). Details and the reason are in the README's Decisions.
+
 ## Pending
 
 | Item | Why it is open |
