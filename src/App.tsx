@@ -339,7 +339,7 @@ function MainAppContent() {
             {/* Global Notification & Toast Portal */}
             <ToastContainer />
             <ZoomPopup />
-            {/* Logo and name for 2 seconds on every start, above everything */}
+            {/* Logo and name with a moving light on every start, above everything, until the first Engine check answers (1.5 to 6 seconds) */}
             <LaunchSplash />
         </>
     );
