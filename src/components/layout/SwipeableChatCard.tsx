@@ -4,7 +4,7 @@ import { useScrollReveal } from '@cluaiz/ui/hooks';
 import { Archive as ArchiveIcon, CheckCheck, Pin as PinIcon, Trash2 } from '@cluaiz/ui/icon';
 import { HoldButton } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
-import { ChatRibbon } from '../ui/ChatRibbon';
+import { ChatRibbon } from '@cluaiz/ui/display';
 
 export interface ChatItemCardData {
     id: string;

@@ -21,7 +21,7 @@ import { isProfileViewer, useProfileAccess } from '../../features/profile/Profil
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
 import { useToolkitNavStore } from '../../features/extensions/toolkitStore';
 import { Tabs } from '@cluaiz/ui/navigation';
-import { ChatRibbon } from '../ui/ChatRibbon';
+import { ChatRibbon } from '@cluaiz/ui/display';
 import { SwipeableChatCard } from './SwipeableChatCard';
 import { APP_DESTINATIONS } from './appsIcons';
 import { AppsSidebarBody } from './AppsDirectory';

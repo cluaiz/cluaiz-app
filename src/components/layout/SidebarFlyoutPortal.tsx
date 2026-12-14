@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Plus as LucidePlus } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
-import { LabelModal } from '../ui/LabelModal';
+import { LabelModal } from '@cluaiz/ui/overlay';
 import { CloseSidebarButton } from './SidebarButtons';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
 import type { SidebarChatItem } from './sidebarChatGrouping';

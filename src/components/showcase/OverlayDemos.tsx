@@ -3,7 +3,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { PortConfirmModal } from '../ui/modal/PortConfirmModal';
 
-import { LabelModal } from '../ui/LabelModal';
+import { LabelModal } from '@cluaiz/ui/overlay';
 import { EmojiPicker } from '@cluaiz/ui/emoji';
 import { toast } from '@cluaiz/ui/feedback';
 import type { ShowcaseDemoState } from './state';

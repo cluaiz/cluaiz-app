@@ -31,16 +31,16 @@ that folder only.
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip` |
+| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS` |
 | `/code` | `CodeEditor` (plain and `diff` mode), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
-| `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown` |
+| `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown`, `LabelModal` |
 | `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`, `ToolIcon`, `LogoMark`, `useOneColourLogo`, `isOneColourSvg`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
 | `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
 | `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES` |
 | `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
 | `/menu` | `ActionListMenu` |
-| `/layout` | `AppFrame`, `Sidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
+| `/layout` | `AppFrame`, `Sidebar`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
 | `/chat` | `ChatWindow` (the App's whole chat window: header with model, search, filters, menu and close; messages; composer; context line), and its parts: `ChatWindowHeader`, `ChatSearchField`, `ChatWindowMessageView`, `ChatWindowComposer`, `ChatContextMeter`, `ChatScrollToBottomButton`, `ChatAudioDeck` (the Read aloud sound bar), `ComposerFrame`, `ChatComposerContent`, `CollapsibleUserMessage`, `MessageTelemetry`, `WaitingIndicator` and the pickers. The App renders `ChatWindow` and keeps stores and Engine calls |
 | `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
 
@@ -127,6 +127,14 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   `dist/chat.js` with the greeting and quick-reaction Lottie files inlined (`__CLUAIZ_GREETINGS__`), because a
   consumer has no `/emojis` folder; `package.json` points `import` there and `types` at the source. The App and
   the showcase alias `@cluaiz/ui/chat` back to the source in their Vite configs, so they never read `dist`.
+- **The App sidebar column and ribbons are SDK parts.** `ResizableSidebar` (`/layout`) is the App's sidebar
+  column from props: viewport (phone, tablet, desktop), collapsed rail, width with the drag border (260px to
+  30% of the window), side, peek, floating and Islands. `src/components/layout/ResizableSidebar.tsx` only reads
+  the layout store and panel style. `LabelModal` (`/overlay`) and `ChatRibbon` with `TAG_COLORS` (`/display`)
+  moved with `git mv` unchanged apart from imports. The nav `Sidebar` stays a separate component: it draws
+  items from data, while `ResizableSidebar` holds the App's own sidebar content. Checked 2026-12-14: the App web
+  build before and after gave the same sidebar pixels at 1440px, 900px and 420px, and a drag moved the width
+  352 to 412 and stopped at 432 (30% of 1440).
 - **The App title bar is the SDK TitleBar.** `src/components/layout/TitleBar.tsx` in the App only passes the
   Tauri window calls, the logo and its two sidebar buttons to `TitleBar` from `/layout`.
 
@@ -145,5 +153,5 @@ From the App root:
 |---|---|
 | Calendar inside DateDivider | `DateDivider` opens `Calendar` in a `Dropdown`, so `/display` depends on `/select`. |
 | Per-subpath `dist` build and publish exports | `scripts/build-extension-packages.mjs` builds the root entry and `/chat` only. |
-| App-only items planned for this package | `LabelModal` and `ResizableSidebar` still live in `src/`. `src/components/ui/menu/ActionMenu.tsx`, `src/components/PromptBar/` and `src/components/SwipeRow/` are imported by nothing; delete or move them only with the owner's word. `HoldButton`, `InlinePromptInput` and `TitleBar` are done. |
+| App-only items planned for this package | `src/components/ui/menu/ActionMenu.tsx`, `src/components/PromptBar/` and `src/components/SwipeRow/` are imported by nothing; delete or move them only with the owner's word. `HoldButton`, `InlinePromptInput`, `TitleBar`, `LabelModal`, `ChatRibbon` and `ResizableSidebar` are done. |
 | New components | The items marked (new) in the SDK plan are not built yet. |

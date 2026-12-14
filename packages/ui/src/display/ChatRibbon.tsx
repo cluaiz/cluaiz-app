@@ -21,6 +21,7 @@ export const TAG_COLORS: Record<string, { bg: string; text: string }> = {
     purple:   { bg: '#8b5cf6', text: '#fff' },
 };
 
+/** The ribbon on a chat card's top-left corner: the first tag, `name:colour`, in that colour */
 export function ChatRibbon({ tags }: ChatRibbonProps) {
     const activeTag = Array.isArray(tags) ? tags[0] : tags;
     if (!activeTag) return null;

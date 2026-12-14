@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Dialog } from '@cluaiz/ui/overlay';
-import { Input } from '@cluaiz/ui/input';
-import { Check, Plus, Tag as TagIcon, X } from '@cluaiz/ui/icon';
-import { TAG_COLORS } from './ChatRibbon';
+import { Dialog } from './Dialog';
+import { Input } from '../input';
+import { Check, Plus, Tag as TagIcon, X } from '../icon';
+import { TAG_COLORS } from '../display/ChatRibbon';
 
-interface LabelModalProps {
+export interface LabelModalProps {
     isOpen: boolean;
     onClose: () => void;
     onApply: (tagName: string, color: string) => void;
@@ -31,6 +31,10 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
     return classes.filter(Boolean).join(' ');
 }
 
+/**
+ * The ribbon pool of the chat list: search, apply, delete and create coloured ribbons (up to 30). Pure: the tags
+ * come in as `name:colour` strings and every change goes out through onApply, onCreate and onDelete.
+ */
 export function LabelModal({
     isOpen,
     onClose,

@@ -16,7 +16,7 @@ function card(readOnly) {
         '@cluaiz/ui/icon': new Proxy({}, { get: (_, key) => key }),
         '@cluaiz/ui/button': { HoldButton: 'hold' },
         '@cluaiz/ui/input': { Input: 'input' },
-        '../ui/ChatRibbon': { ChatRibbon: 'ribbon' },
+        '@cluaiz/ui/display': { ChatRibbon: 'ribbon' },
     };
     const source = fs.readFileSync('src/components/layout/SwipeableChatCard.tsx', 'utf8');
     const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS,
