@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatWindow, PrivateGreeting, PrivateModeToggleButton, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type StagedAttachment, type ToolSource } from '@cluaiz/ui/chat';
+import { ChatWindow, PrivateGreeting, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type StagedAttachment, type ToolSource } from '@cluaiz/ui/chat';
 import { FileText, Trash2 } from '@cluaiz/ui/icon';
+import { Sparkles } from '@cluaiz/ui/icon/lucide';
+
+/** The demo's custom row, added to every menu by the customMenus switch. */
+const custom = (label: string): ChatMenuItem => ({ id: 'custom', label, icon: Sparkles, onSelect: () => {} });
+/** Hides one built-in row and adds the custom row at the end. */
+const customize = (hide: string, label: string) => (defaults: ChatMenuItem[]) => [...defaults.filter(d => d.id !== hide), custom(label)];
 
 /** Sample models for the picker: two local, two cloud. */
 const LOCAL = [{ id: 'qwen3-4b:q4_k_m', label: 'Qwen3 4B' }, { id: 'llama-3.2-3b:q4_k_m', label: 'Llama 3.2 3B' }];
@@ -41,6 +47,14 @@ export interface ChatWindowDemoProps {
     /** Start the fake voice recording (no microphone). */
     recording: boolean;
     searchShortcut: boolean;
+    /** Every menu hides one built-in row and gets a custom "Summarize" row. */
+    customMenus: boolean;
+    /** Data switches: leave a list out and its part hides or disables on its own. */
+    withModels: boolean;
+    withTools: boolean;
+    withContext: boolean;
+    /** Pass the callbacks (onSend, onVoiceStart, onApprovalChange, ...); off shows what hides without them. */
+    withCallbacks: boolean;
     [flag: `show${string}`]: boolean;
 }
 
@@ -49,7 +63,8 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, engineOffline, recording, searchShortcut, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, engineOffline, recording, searchShortcut, customMenus, withModels, withTools, withContext, withCallbacks, ...flags } = props;
+    const on = <T,>(value: T) => withCallbacks ? value : undefined;
     const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
         { id: 'u1', role: 'user', text: userHighlight ? 'What does the chat use to draw a message? See @[src/chat/Message.tsx:L3-L9]' : 'What does the chat use to draw a message?',
@@ -122,27 +137,32 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             editing={editCard ? { messageIndex: 0, text: 'What does the chat use to draw a message?' } : null}
             replyingTo={replyCard ? { messageIndex: 1, text: 'This window is ChatWindow' } : null}
             queue={queue} onRemoveQueued={id => setQueue(list => list.filter(q => q.id !== id))}
-            headerEnd={<PrivateModeToggleButton isIncognito={incognito} onClick={() => setIncognito(v => !v)} />}
-            messages={messages} streaming={streaming} onSend={send} onStop={stop}
-            models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: LOCAL, cloud: CLOUD,
+            onPrivateChange={on(setIncognito)}
+            messages={messages} streaming={streaming} onSend={on(send)} onStop={on(stop)}
+            models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: withModels ? LOCAL : [], cloud: withModels ? CLOUD : [],
                 onPick: id => setModel(id), onOpenModelsPage: () => {} }}
-            tools={TOOLS} onUpload={() => {}}
-            voiceActive={voice} voiceLevel={level} onVoiceStart={() => setVoice(true)} onVoiceStop={() => setVoice(false)}
-            menuItems={[{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
+            tools={withTools ? TOOLS : undefined} onUpload={on(() => {})}
+            onApprovalChange={on(() => {})} onEffortChange={on(() => {})} onThinkModeChange={on(() => {})} onChatSettingsChange={on(() => {})}
+            messageMenuItems={customMenus ? customize('pin', 'Summarize') : undefined}
+            chatMenuItems={customMenus ? customize('context_diagnostics', 'Summarize chat') : undefined}
+            selectionMenuItems={customMenus ? customize('reply', 'Summarize') : undefined}
+            attachMenuItems={customMenus ? customize('upload', 'Summarize chat') : undefined}
+            voiceActive={voice} voiceLevel={level} onVoiceStart={on(() => setVoice(true))} onVoiceStop={() => setVoice(false)}
+            menuItems={customMenus ? d => [...d.filter(i => !('id' in i && i.id === 'search')), { id: 'custom', label: 'Summarize chat', icon: Sparkles, onSelect: () => {} }] : [{ separator: true }, { id: 'export', label: 'Export as Markdown', icon: <FileText size={14} />, onSelect: () => {} },
                 { id: 'clear', label: 'Clear chat', danger: true, icon: <Trash2 size={14} />, onSelect: () => setMessages([]) }]}
-            onClose={() => setMessages([])}
+            onClose={on(() => setMessages([]))}
             offline={engineOffline ? { onRetry: () => {} } : null}
             canEditMessage={(m, i) => m.role === 'user' && !messages.slice(i + 1).some(n => n.role === 'user')}
-            onMessageAction={(action, _, i) => {
+            onMessageAction={on((action: string, _: ChatWindowMessage, i: number) => {
                 if (action === 'delete') setMessages(list => list.filter((_, j) => j !== i));
                 if (action === 'pin' || action === 'star') setMessages(list => list.map((m, j) => j !== i ? m : action === 'pin' ? { ...m, pinned: !m.pinned } : { ...m, starred: !m.starred }));
-            }}
-            onMessageReact={(emoji, _, i) => setMessages(list => list.map((m, j) => j !== i ? m : { ...m, reactions: m.reactions?.includes(emoji) ? [] : [emoji] }))}
-            onChatAction={() => {}} onReplySelection={() => {}}
-            onDeleteMessages={indices => setMessages(list => list.filter((_, j) => !indices.includes(j)))}
+            })}
+            onMessageReact={on((emoji: string, _: ChatWindowMessage, i: number) => setMessages(list => list.map((m, j) => j !== i ? m : { ...m, reactions: m.reactions?.includes(emoji) ? [] : [emoji] })))}
+            onChatAction={on(() => {})} onReplySelection={on(() => {})}
+            onDeleteMessages={on((indices: number[]) => setMessages(list => list.filter((_, j) => !indices.includes(j))))}
             emptyState={incognito ? <PrivateGreeting /> : <h2 className="mb-lg text-2xl font-semibold text-[var(--text-primary)]">What can I help with?</h2>}
-            context={{ used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }}
-            contextDetails={{ model: { label: 'Qwen3 4B', cloud: false }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,
+            context={!withContext ? undefined : { used, total: 1048576, liveStats: streaming ? { tps: '40.1', elapsed: '1.0', ttft: '0.4', tokens: used, isStreaming: true } : undefined }}
+            contextDetails={!withContext ? undefined : { model: { label: 'Qwen3 4B', cloud: false }, breakdown: { total_context_limit: 1048576, model_native_context: 1048576,
                 total_active_tokens: used, active_percentage: used / 10485.76, messages_tokens: Math.max(0, used - 300), messages_percentage: 0.01,
                 system_prompt_tokens: 180, system_prompt_percentage: 0.02, skills_tokens: 60, skills_percentage: 0.01, plugins_tokens: 40, plugins_percentage: 0,
                 mcp_tools_tokens: 20, mcp_tools_percentage: 0, free_space_tokens: 1048576 - used, free_space_percentage: 99.9 } }} />
