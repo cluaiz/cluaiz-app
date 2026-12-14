@@ -125,7 +125,9 @@ function pickNextGreeting(currentId: string): GreetingDef {
     return candidates[0] || GREETINGS[0];
 }
 
-const animationCache: Record<string, any> = {};
+// The packaged entry preloads these assets. App builds use their own public directory.
+declare const __CLUAIZ_GREETINGS__: Record<string, unknown>;
+const animationCache: Record<string, any> = typeof __CLUAIZ_GREETINGS__ === 'undefined' ? {} : __CLUAIZ_GREETINGS__;
 
 const ControlledLottie: React.FC<{ path: string; alt: string }> = ({ path, alt }) => {
     const [animationData, setAnimationData] = useState<any>(animationCache[path] || null);

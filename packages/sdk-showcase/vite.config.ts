@@ -9,6 +9,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 export default defineConfig({
     root: here,
     plugins: [tailwindcss()] as any,
+    resolve: { alias: { '@cluaiz/ui/chat': fileURLToPath(new URL('../ui/src/chat/index.ts', import.meta.url)) } },
     esbuild: { jsx: 'automatic' },
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     build: {

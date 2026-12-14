@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -15,6 +16,7 @@ export default defineConfig(({ command, mode }) => {
     registryOrigin = target.origin;
   }
   return {
+  resolve: { alias: { '@cluaiz/ui/chat': fileURLToPath(new URL('../packages/ui/src/chat/index.ts', import.meta.url)) } },
   define: { __CLUAIZ_MODEL_REGISTRY_ORIGIN__: JSON.stringify(registryOrigin) },
   plugins: [react(), tailwindcss()] as any,
   publicDir: "../public",

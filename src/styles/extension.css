@@ -1,14 +1,7 @@
 /* Compiled for the author UI package; existing App CSS remains the source owner. */
 @import "tailwindcss" source(none);
-@source "../../packages/ui/src/button/Button.tsx";
-@source "../../packages/ui/src/input/Input.tsx";
-@source "../../packages/ui/src/display/Card.tsx";
-@source "../../packages/ui/src/display/Badge.tsx";
-@source "../../packages/ui/src/display/Tag.tsx";
-@source "../../packages/ui/src/choice/ToggleSwitch.tsx";
-@source "../../packages/ui/src/select/Dropdown.tsx";
-@source "../../packages/ui/src/select/DropdownMenu.tsx";
-@source "../../packages/ui/src/feedback/Tooltip.tsx";
+@plugin "@tailwindcss/typography";
+@source "../../packages/ui/src";
 @source "../core/ThemeProvider.tsx";
 @source "../features/website-widget/**/*.tsx";
 @import "@cluaiz/ui/theme/tokens.css";

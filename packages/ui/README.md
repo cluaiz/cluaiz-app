@@ -111,6 +111,18 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   now names the subpath.
 - **Inside the package, imports are relative** to the file, never through a subpath barrel, so
   no barrel imports itself.
+- **Chat logic lives with ChatWindow (2026-12-14).** `useChatSession` (local turns and a responder),
+  `useAppChat` (stream through an App connection), `useSavedChat` (a chat the App saves), `useDictation`
+  (microphone to text) and `chatExport` (Markdown and JSON export) are in `src/chat/`. The App's
+  `src/features/chat/hooks/useDictation.ts` and `utils/chatExport.ts` only pass the App's audio API and store
+  types to them, so the App and an extension run the same code. The alternative, one copy in the App and one
+  in the SDK, had already drifted once (dictation timing).
+- **`/chat` is the one built subpath.** `scripts/build-extension-packages.mjs` bundles `src/chat/index.ts` to
+  `dist/chat.js` with the greeting and quick-reaction Lottie files inlined (`__CLUAIZ_GREETINGS__`), because a
+  consumer has no `/emojis` folder; `package.json` points `import` there and `types` at the source. The App and
+  the showcase alias `@cluaiz/ui/chat` back to the source in their Vite configs, so they never read `dist`.
+- **The App title bar is the SDK TitleBar.** `src/components/layout/TitleBar.tsx` in the App only passes the
+  Tauri window calls, the logo and its two sidebar buttons to `TitleBar` from `/layout`.
 
 ## Checks
 
@@ -126,6 +138,6 @@ From the App root:
 | Item | Why it is open |
 |---|---|
 | Calendar inside DateDivider | `DateDivider` opens `Calendar` in a `Dropdown`, so `/display` depends on `/select`. |
-| Per-subpath `dist` build and publish exports | `scripts/build-extension-packages.mjs` builds only the root entry. |
-| App-only items planned for this package | `HoldButton`, `InlinePromptInput`, `LabelModal`, `ActionMenu`, `ResizableSidebar` and the others marked (App) in the SDK plan still live in `src/`. |
+| Per-subpath `dist` build and publish exports | `scripts/build-extension-packages.mjs` builds the root entry and `/chat` only. |
+| App-only items planned for this package | `LabelModal` and `ResizableSidebar` still live in `src/`. `src/components/ui/menu/ActionMenu.tsx`, `src/components/PromptBar/` and `src/components/SwipeRow/` are imported by nothing; delete or move them only with the owner's word. `HoldButton`, `InlinePromptInput` and `TitleBar` are done. |
 | New components | The items marked (new) in the SDK plan are not built yet. |

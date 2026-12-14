@@ -12,7 +12,9 @@ interface LottieEmojiProps {
     [key: string]: any;
 }
 
-const animationCache: Record<string, any> = {};
+declare const __CLUAIZ_GREETINGS__: Record<string, unknown>;
+const packaged = typeof __CLUAIZ_GREETINGS__ !== 'undefined';
+const animationCache: Record<string, any> = packaged ? __CLUAIZ_GREETINGS__ : {};
 
 export const LottieEmoji: React.FC<LottieEmojiProps> = ({ 
     path, 
@@ -34,6 +36,11 @@ export const LottieEmoji: React.FC<LottieEmojiProps> = ({
             return;
         }
 
+        // A portable document cannot resolve the host site's /emojis directory.
+        if (packaged && path.startsWith('/emojis/')) {
+            setError(true);
+            return;
+        }
         let isMounted = true;
         setError(false);
         setIsLoaded(false);

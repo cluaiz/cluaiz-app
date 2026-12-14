@@ -56,7 +56,18 @@ const css = await buildVite({ configFile: false, root, publicDir: false, plugins
 const sheets = (Array.isArray(css) ? css : [css]).flatMap(result => result.output)
     .filter(asset => asset.type === 'asset' && asset.fileName.endsWith('.css'));
 if (sheets.length !== 1) throw new Error('Expected one compiled UI stylesheet.');
-await fs.writeFile(path.join(sdk, 'dist/ui.css'), sheets[0].source);
+// A standalone consumer has no App ThemeProvider yet. Host variables take precedence.
+const themeBuild = await bundle({ stdin: { contents: `
+    import { THEMES } from './packages/ui/src/theme/themes';
+    import { deriveThemeVars } from './packages/ui/src/theme/deriveThemeVars';
+    const base = THEMES.dark;
+    export const { vars } = deriveThemeVars(base, { dark: true, accent: base.properties['--accent-color'],
+        fontFamily: base.properties['--font-family'], bgGlowOpacity: 0, borderStrength: 50, fontSize: 14,
+        textScale: 1, compactMode: false });
+`, resolveDir: root }, bundle: true, format: 'esm', write: false });
+const { vars } = await import('data:text/javascript;base64,' + Buffer.from(themeBuild.outputFiles[0].contents).toString('base64'));
+const defaults = Object.entries(vars).map(([name, value]) => name + ':' + value).join(';');
+await fs.writeFile(path.join(sdk, 'dist/ui.css'), sheets[0].source + '\n@layer base{:where(:root){' + defaults + '}}');
 await fs.mkdir(path.join(devkit, 'dist'), { recursive: true });
 await bundle({ entryPoints: [path.join(devkit, 'src/preview.tsx')], bundle: true, format: 'esm',
     platform: 'browser', jsx: 'automatic', external: ['react', 'react/*', 'react-dom', 'react-dom/*'],
@@ -81,6 +92,25 @@ try {
     await fs.rm(output, { recursive: true, force: true });
 } catch (error) { if (error.code !== 'ENOENT') throw error; }
 await fs.mkdir(output, { recursive: true });
+// Consumers must not need a JSX transform for files under node_modules.
+const chatRoot = path.join(packageRoot, 'src/chat');
+const greeting = await fs.readFile(path.join(chatRoot, 'DynamicGreeting.tsx'), 'utf8');
+const assets = new Set(greeting.match(/\/emojis\/[a-z0-9_]+\.json/g));
+// Include the quick reactions used by the message menu. The rest of the picker uses its Unicode fallback.
+const actions = await fs.readFile(path.join(chatRoot, 'MessageContextMenu.tsx'), 'utf8');
+const emojiFiles = await fs.readdir(path.join(root, 'public/emojis'));
+for (const [, emoji] of actions.matchAll(/emoji: '([^']+)'/gu)) {
+    const code = [...emoji].map(c => c.codePointAt(0).toString(16)).join('_');
+    const file = emojiFiles.find(name => name.endsWith('_' + code + '.json')) ??
+        emojiFiles.find(name => name.endsWith('_' + code.replace(/_fe0f/g, '') + '.json'));
+    if (file) assets.add('/emojis/' + file);
+}
+const animations = Object.fromEntries(await Promise.all([...assets].map(async asset =>
+    [asset, JSON.parse(await fs.readFile(path.join(root, 'public', asset), 'utf8'))])));
+await bundle({ entryPoints: [path.join(chatRoot, 'index.ts')], bundle: true, format: 'esm', platform: 'browser',
+    external: Object.keys(JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')).peerDependencies),
+    jsx: 'automatic', outfile: path.join(output, 'chat.js'),
+    define: { __CLUAIZ_GREETINGS__: JSON.stringify(animations) } });
 await fs.copyFile(path.join(sdk, 'dist/ui.js'), path.join(output, 'ui.js'));
 await fs.cp(types, path.join(output, 'types'), { recursive: true });
 await fs.copyFile(path.join(sdk, 'dist/ui.css'), path.join(output, 'styles.css'));

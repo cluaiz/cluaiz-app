@@ -20,7 +20,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./button": "./src/button/index.ts",
-    "./chat": "./src/chat/index.ts",
+    "./chat": { "types": "./src/chat/index.ts", "import": "./dist/chat.js", "default": "./src/chat/index.ts" },
     "./choice": "./src/choice/index.ts",
     "./code": "./src/code/index.ts",
     "./display": "./src/display/index.ts",
