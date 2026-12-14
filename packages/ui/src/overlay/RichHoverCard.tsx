@@ -133,11 +133,13 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
             closeTimeoutRef.current = null;
         }
         if (usePortal && triggerRef.current) {
+            // The portaled card is fixed to the trigger's side; above or below, its centre stays 148px from the window edges
             const rect = triggerRef.current.getBoundingClientRect();
-            setCoords({
-                top: rect.top + rect.height / 2,
-                left: rect.right + 12
-            });
+            const centre = Math.max(148, Math.min(window.innerWidth - 148, rect.left + rect.width / 2));
+            setCoords(position === 'top' ? { top: rect.top - 8, left: centre }
+                : position === 'bottom' ? { top: rect.bottom + 8, left: centre }
+                : position === 'left' ? { top: rect.top + rect.height / 2, left: rect.left - 12 }
+                : { top: rect.top + rect.height / 2, left: rect.right + 12 });
         }
         // Instant hover activation - zero delay
         setIsOpen(true);
@@ -171,13 +173,16 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
         }
     };
 
+    // Portaled: the card's own corner sits on coords, so it is shifted by its size to the trigger's side
+    const shift = position === 'top' ? { x: '-50%', y: '-100%' } : position === 'bottom' ? { x: '-50%', y: 0 }
+        : position === 'left' ? { x: '-100%', y: '-50%' } : { x: 0, y: '-50%' };
     const cardContent = (
         <AnimatePresence>
             {isOpen && (
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95, x: position === 'right' ? -6 : 0, y: usePortal ? '-50%' : (position === 'top' ? 6 : 0) }}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: usePortal ? '-50%' : 0 }}
-                    exit={{ opacity: 0, scale: 0.95, x: position === 'right' ? -4 : 0, y: usePortal ? '-50%' : 0 }}
+                    initial={{ opacity: 0, scale: 0.95, x: usePortal && position !== 'right' ? shift.x : position === 'right' ? -6 : 0, y: usePortal ? shift.y : (position === 'top' ? 6 : 0) }}
+                    animate={{ opacity: 1, scale: 1, x: usePortal ? shift.x : 0, y: usePortal ? shift.y : 0 }}
+                    exit={{ opacity: 0, scale: 0.95, x: usePortal && position !== 'right' ? shift.x : position === 'right' ? -4 : 0, y: usePortal ? shift.y : 0 }}
                     transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
                     className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-md rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
                     style={usePortal && coords ? {

@@ -299,11 +299,12 @@ committed.
   composer as a quote chip at the caret (`insertQuote` on the composer handle), so a question can be written
   around it in the middle of a long draft. It looks like the rest of the text (no pill, no colour), cut to
   180px with "…", and is a link: underlined on hover, a click scrolls back to the message and marks the quoted
-  text with the Reply mark above. On hover the Tooltip pops up above it with the whole quote (the minimap's
-  hover card was tried first and rejected by the owner), and a small
-  remove button floats over the quote's right end, so nothing moves. It is sent as `"quoted text"`. Two
-  versions were rejected by the owner (2026-12-14): plain `"..."` text with no way back to the source, and a
-  coloured pill whose padding grew on hover and shifted the text. Reply is for a whole message and lives in the right-click menu. Both
+  text with the Reply mark above. On hover the file chip's card (`RichHoverCard`, above the quote, in a
+  portal so the message list never covers it) shows "Quote from the chat", the whole quote and Open, which
+  jumps back too. A small remove button floats over the quote's right end, so nothing moves. It is sent as
+  `"quoted text"`. Rejected by the owner (2026-12-14): plain `"..."` text with no way back to the source; a
+  coloured pill whose padding grew on hover and shifted the text; the hover card to the right; the Tooltip
+  with its arrow tip. Reply is for a whole message and lives in the right-click menu. Both
   buttons clear the selection. The earlier Highlight button was removed by the owner (2026-12-14).
 - **Bookmark**: one flag per answer (`isBookmarked` in the store). A turn is your question plus its answer,
   and the bookmark always belongs to the answer: your own messages have no Bookmark row, and the minimap
