@@ -1905,3 +1905,11 @@ span.ui-tag-main { cursor: default; }
 
 /* Dropdown search field: no box of its own inside the panel (unlayered so it beats .ui-field-box). */
 .ui-dd-search .ui-field-box, .ui-dd-search .ui-field-box:hover, .ui-dd-search .ui-field-box:focus-within { background-color: transparent; outline: none; box-shadow: none; }
+
+/* Chat controls: one height per bar, from tokens. The header bar is md (40px) tall and its buttons, like the composer
+   toolbar, use the sm height (32px). Text chips (model, approval, effort) and round icon buttons (+, private, Send)
+   read the same --chat-ctl-h, so hover backgrounds and font sizes match across a bar. */
+[data-chat-header] { --chat-ctl-h: var(--control-h-sm); }
+.ui-chat-chip { display: inline-flex; align-items: center; gap: var(--space-1); box-sizing: border-box; height: var(--chat-ctl-h, var(--control-h-sm)); padding: 0 var(--control-px-sm); border-radius: var(--radius-md); font-size: var(--text-sm); line-height: 1; }
+.ui-chat-icon { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--chat-ctl-h, var(--control-h-sm)); height: var(--chat-ctl-h, var(--control-h-sm)); padding: 0; border-radius: var(--radius-full, 9999px); }
+[data-chat-header] .ui-btn-icon { width: var(--chat-ctl-h); height: var(--chat-ctl-h); border-radius: var(--radius-full, 9999px); }

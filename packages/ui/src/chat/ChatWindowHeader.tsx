@@ -68,7 +68,7 @@ export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, se
         return () => window.removeEventListener('keydown', findInChat, true);
     }, [shortcutOn]);
     const PaneIcon = paneOpen ? PanelLeftClose : PanelLeftOpen;
-    return <div className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-sm px-sm @lg/chat:px-lg" data-chat-header>
+    return <div className="relative z-30 flex h-[var(--control-h-md)] shrink-0 items-center justify-between gap-sm px-xs" data-chat-header>
         <div className="flex min-w-0 items-center">
             <div id={modelSlotId} className="flex min-w-0 items-center">{modelSelector}</div>
             {start}

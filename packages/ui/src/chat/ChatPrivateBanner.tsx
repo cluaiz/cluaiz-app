@@ -35,7 +35,7 @@ export const PrivateModeToggleButton: React.FC<{
                 onClick={onClick}
                 onMouseEnter={triggerProps.onMouseEnter}
                 onMouseLeave={triggerProps.onMouseLeave}
-                className={`flex items-center justify-center w-8 h-8 rounded-full border transition-colors shadow-[var(--shadow-sm)] cursor-pointer ${
+                className={`ui-chat-icon border transition-colors cursor-pointer ${
                     isIncognito
                         ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] border-[var(--text-primary)]'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-muted)] border-[var(--border-color)] hover:text-[var(--text-primary)] hover:border-[var(--text-primary)]'

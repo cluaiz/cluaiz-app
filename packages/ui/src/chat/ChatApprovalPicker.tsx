@@ -33,7 +33,7 @@ export function ChatApprovalPicker({ value, onChange }: ChatApprovalPickerProps)
 
     return <div ref={box}>
         <Button variant="bare" type="button" onClick={() => setOpen(value => !value)} title={`Approvals for this chat: ${current.help}`}
-            className={`flex items-center gap-xs px-sm py-1.5 rounded-[var(--radius-md)] text-xs @lg/chat:text-sm font-medium transition-colors cursor-pointer ${open ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
+            className={`ui-chat-chip font-medium transition-colors cursor-pointer ${open ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
             <Icon className="w-3.5 h-3.5 shrink-0" /> <span className="hidden @sm/chat:inline truncate">{current.label}</span>
         </Button>
         {open && <div className="absolute bottom-full left-0 mb-sm w-64 max-w-full z-dropdown rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1.5 shadow-[var(--shadow-overlay)]">

@@ -73,7 +73,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
             <Button variant="bare"
                 type="button"
                 onClick={onToggle}
-                className={`flex items-center gap-xs @lg/chat:gap-1.5 px-sm py-1.5 rounded-[var(--radius-md)] transition-colors text-xs @lg/chat:text-sm font-medium border border-transparent cursor-pointer select-none ${
+                className={`ui-chat-chip transition-colors font-medium cursor-pointer select-none ${
                     isOpen
                         ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]'
                         : 'hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
