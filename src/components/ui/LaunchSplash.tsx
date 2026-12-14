@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEngineStore } from '../../store/engine/useEngineStore';
 
 /**
  * Launch screen (owner, 2026-11-29; shimmer and engine wait 2026-12-14): on every start of the App the logo pops
@@ -20,16 +19,16 @@ const LOGO = '/logo/logo.svg';
 const BAND = 'linear-gradient(100deg, var(--text-secondary) 38%, var(--text-primary) 50%, var(--text-secondary) 62%)';
 const SHIMMER = { backgroundImage: BAND, backgroundSize: '300% 100%', animation: 'cz-shimmer 1.6s linear infinite' };
 
-export function LaunchSplash() {
+/** `ready`: the App's first Engine check has an answer. The App passes it, so this file reads no App store. */
+export function LaunchSplash({ ready }: { ready: boolean }) {
     const [minDone, setMinDone] = useState(false);
     const [maxDone, setMaxDone] = useState(false);
-    const engineAnswered = useEngineStore(state => state.fetchStatus !== 'idle' && state.fetchStatus !== 'loading');
     useEffect(() => {
         const min = window.setTimeout(() => setMinDone(true), MIN_MS);
         const max = window.setTimeout(() => setMaxDone(true), MAX_MS);
         return () => { window.clearTimeout(min); window.clearTimeout(max); };
     }, []);
-    const visible = !(maxDone || (minDone && engineAnswered));
+    const visible = !(maxDone || (minDone && ready));
 
     return (
         <AnimatePresence>

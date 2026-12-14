@@ -30,6 +30,7 @@ import { ElasticSlider } from '@cluaiz/ui/choice';
 import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId, VALID_SETTINGS_TABS } from './core/router';
 import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
+import { useEngineStore } from './store/engine/useEngineStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
 import { startApprovalExpiry } from './features/chat/approvals';
 import { ToastContainer, toast } from '@cluaiz/ui/feedback';
@@ -41,6 +42,8 @@ function MainAppContent() {
     useEffect(() => { startChatHistory(); }, []);
     const engineEndpoint = useConnectionStore(state => state.getBaseUrl());
     const engineProtocol = useConnectionStore(state => state.protocol);
+    // The launch splash waits for this: the first Engine check answered (connected, offline or asks for a token)
+    const engineAnswered = useEngineStore(state => state.fetchStatus !== 'idle' && state.fetchStatus !== 'loading');
     useLayoutEffect(() => {
         let request: AbortController | undefined;
         const refreshIdentity = () => {
@@ -340,7 +343,7 @@ function MainAppContent() {
             <ToastContainer />
             <ZoomPopup />
             {/* Logo and name with a moving light on every start, above everything, until the first Engine check answers (1.5 to 6 seconds) */}
-            <LaunchSplash />
+            <LaunchSplash ready={engineAnswered} />
         </>
     );
 }
