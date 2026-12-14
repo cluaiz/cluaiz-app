@@ -297,10 +297,12 @@ committed.
   breaks and is marked for 2.2 seconds.
 - **Selection popover** (`ChatSelectionTools.tsx`): Copy, and Ask. Ask puts the selected text into the
   composer as a quote chip at the caret (`insertQuote` on the composer handle), so a question can be written
-  around it in the middle of a long draft. The chip is drawn as a link: a click scrolls back to the message and
-  marks the quoted text with the Reply mark above; hovering shows a remove button on its right. It is sent as
-  `"quoted text"`. The first version inserted plain `"..."` text with no way back to the source; the owner
-  asked for the link (2026-12-14). Reply is for a whole message and lives in the right-click menu. Both
+  around it in the middle of a long draft. It looks like the rest of the text (no pill, no colour), cut to
+  180px with "…", and is a link: underlined on hover, a click scrolls back to the message and marks the quoted
+  text with the Reply mark above. On hover the minimap's hover card pops up with the whole quote, and a small
+  remove button floats over the quote's right end, so nothing moves. It is sent as `"quoted text"`. Two
+  versions were rejected by the owner (2026-12-14): plain `"..."` text with no way back to the source, and a
+  coloured pill whose padding grew on hover and shifted the text. Reply is for a whole message and lives in the right-click menu. Both
   buttons clear the selection. The earlier Highlight button was removed by the owner (2026-12-14).
 - **Bookmark**: one flag per answer (`isBookmarked` in the store). A turn is your question plus its answer,
   and the bookmark always belongs to the answer: your own messages have no Bookmark row, and the minimap

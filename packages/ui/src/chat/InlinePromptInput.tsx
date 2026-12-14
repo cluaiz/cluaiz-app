@@ -1,6 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, forwardRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Quote, X } from '../icon';
+import { X } from '../icon';
+import { RichHoverCard } from '../overlay/RichHoverCard';
 import { jumpToChatMessage } from './textRange';
 
 /** Last part of a file path ("src/a.ts" gives "a.ts"). */
@@ -21,8 +22,10 @@ function PlainChip({ data, onRemove }: { data: InlineChipData; onRemove: () => v
 }
 
 /**
- * Quote chip: text picked with Ask in a message. Drawn as a link; clicking it scrolls to the message and paints the
- * quoted text there; hovering shows the remove button on its right. Sent as "text" in the message.
+ * Quote from Ask: the picked text as plain "text" in the field, written like the rest of it (no pill, no colour),
+ * cut to one short piece with "…". It is a link: underlined on hover, a click scrolls back to the message and marks
+ * the quoted text there. On hover the hover card (the minimap's card) pops up with the whole quote, and a small
+ * remove button floats over the quote's right end, so nothing around it moves. Sent as "text" in the message.
  */
 function QuoteChip({ data, onRemove }: { data: InlineChipData; onRemove: () => void }) {
     const quote = data.quote ?? '';
@@ -32,17 +35,18 @@ function QuoteChip({ data, onRemove }: { data: InlineChipData; onRemove: () => v
         if (data.messageIndex !== undefined) jumpToChatMessage(data.messageIndex, quote);
     };
     return (
-        <span data-quote-chip role="link" tabIndex={-1} title={quote} onMouseDown={e => e.preventDefault()} onClick={open}
-            className="group/quote relative inline-flex items-center align-middle gap-xs max-w-[240px] pl-1.5 pr-1.5 hover:pr-5 py-0.5 mx-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-color)]/10 text-xs font-medium text-[var(--accent-color)] cursor-pointer select-none transition-[padding] duration-fast">
-            <Quote size={11} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
-            <span className="truncate underline-offset-2 group-hover/quote:underline">{quote}</span>
+        <RichHoverCard aiSnippet={quote} usePortal className="align-bottom">
+        <span data-quote-chip role="link" tabIndex={-1} onMouseDown={e => e.preventDefault()} onClick={open}
+            className="group/quote relative inline-block max-w-[180px] truncate align-bottom cursor-pointer select-none underline-offset-2 decoration-[var(--text-muted)] hover:underline">
+            &ldquo;{quote}&rdquo;
             <button type="button" aria-label="Remove quote" title="Remove quote"
                 onMouseDown={e => e.preventDefault()}
                 onClick={e => { e.preventDefault(); e.stopPropagation(); onRemove(); }}
-                className="absolute right-0.5 top-1/2 -translate-y-1/2 grid place-items-center w-4 h-4 rounded-[var(--radius-xs)] opacity-0 group-hover/quote:opacity-100 text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/15 transition-opacity duration-fast cursor-pointer">
-                <X size={10} strokeWidth={2.5} aria-hidden="true" />
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-sticky grid place-items-center w-4 h-4 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[var(--shadow-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] opacity-0 pointer-events-none group-hover/quote:opacity-100 group-hover/quote:pointer-events-auto transition-opacity duration-fast cursor-pointer">
+                <X size={9} strokeWidth={2.5} aria-hidden="true" />
             </button>
         </span>
+        </RichHoverCard>
     );
 }
 
@@ -362,7 +366,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         hostSpan.setAttribute('data-chip-id', id);
         hostSpan.setAttribute('data-chip-tag', chipTag(newChipData));
         hostSpan.setAttribute('contenteditable', 'false');
-        hostSpan.className = 'inline-block align-middle select-all pointer-events-auto';
+        // A quote flows with the text (it may wrap); file, folder and skill chips are one block
+        hostSpan.className = newChipData.type === 'quote' ? 'inline select-all pointer-events-auto' : 'inline-block align-middle select-all pointer-events-auto';
 
         const spacer = document.createTextNode('\u00A0'); // Non-breaking space after chip
 
