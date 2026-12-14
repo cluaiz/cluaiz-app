@@ -1,7 +1,7 @@
 import React, { useRef, useState, useImperativeHandle, forwardRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from '../icon';
-import { RichHoverCard } from '../overlay/RichHoverCard';
+import { Tooltip } from '../feedback/Tooltip';
 import { jumpToChatMessage } from './textRange';
 
 /** Last part of a file path ("src/a.ts" gives "a.ts"). */
@@ -24,7 +24,7 @@ function PlainChip({ data, onRemove }: { data: InlineChipData; onRemove: () => v
 /**
  * Quote from Ask: the picked text as plain "text" in the field, written like the rest of it (no pill, no colour),
  * cut to one short piece with "…". It is a link: underlined on hover, a click scrolls back to the message and marks
- * the quoted text there. On hover the hover card (the minimap's card) pops up with the whole quote, and a small
+ * the quoted text there. On hover the Tooltip (title and subtitle) pops up above it with the whole quote, and a small
  * remove button floats over the quote's right end, so nothing around it moves. Sent as "text" in the message.
  */
 function QuoteChip({ data, onRemove }: { data: InlineChipData; onRemove: () => void }) {
@@ -35,7 +35,7 @@ function QuoteChip({ data, onRemove }: { data: InlineChipData; onRemove: () => v
         if (data.messageIndex !== undefined) jumpToChatMessage(data.messageIndex, quote);
     };
     return (
-        <RichHoverCard aiSnippet={quote} usePortal className="align-bottom">
+        <Tooltip title={quote} subtitle="Click to show it in the chat" position="top" className="align-bottom">
         <span data-quote-chip role="link" tabIndex={-1} onMouseDown={e => e.preventDefault()} onClick={open}
             className="group/quote relative inline-block max-w-[180px] truncate align-bottom cursor-pointer select-none underline-offset-2 decoration-[var(--text-muted)] hover:underline">
             &ldquo;{quote}&rdquo;
@@ -46,7 +46,7 @@ function QuoteChip({ data, onRemove }: { data: InlineChipData; onRemove: () => v
                 <X size={9} strokeWidth={2.5} aria-hidden="true" />
             </button>
         </span>
-        </RichHoverCard>
+        </Tooltip>
     );
 }
 

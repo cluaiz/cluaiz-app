@@ -299,7 +299,8 @@ committed.
   composer as a quote chip at the caret (`insertQuote` on the composer handle), so a question can be written
   around it in the middle of a long draft. It looks like the rest of the text (no pill, no colour), cut to
   180px with "…", and is a link: underlined on hover, a click scrolls back to the message and marks the quoted
-  text with the Reply mark above. On hover the minimap's hover card pops up with the whole quote, and a small
+  text with the Reply mark above. On hover the Tooltip pops up above it with the whole quote (the minimap's
+  hover card was tried first and rejected by the owner), and a small
   remove button floats over the quote's right end, so nothing moves. It is sent as `"quoted text"`. Two
   versions were rejected by the owner (2026-12-14): plain `"..."` text with no way back to the source, and a
   coloured pill whose padding grew on hover and shifted the text. Reply is for a whole message and lives in the right-click menu. Both
