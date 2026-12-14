@@ -1216,12 +1216,12 @@
 
 /* ElasticSlider (packages/ui/src/choice/ElasticSlider.tsx). Same box as .ui-field-box (Input) and .ui-btn-md: --control-h tall,
    --radius-md corners, --space-md side padding, --text-base type; a filled background instead of a border.
-   The dots, the handle and the input all span the inner width (padding to padding), so the handle reaches both
-   ends and the track never shrinks for the text. Dots under the label and the value are dimmed (the label ends
-   at --ui-elastic-text-l, the value starts --ui-elastic-text-r from the right; the component measures both).
-   While held (data-held) the dots near the handle lift by --lift (0..1) and spring back on release. */
+   The ticks, the handle and the input all span the full width (edge to edge), so the ticks run from the start
+   to the end and the handle reaches both edges. Every tick is one dim colour, --border-color. Near the pointer
+   (or the handle while held) a tick grows by --lift (0..1): up to twice as wide and 1.9 times as tall, and it
+   springs back when the pointer leaves. */
 .ui-elastic {
-  --ui-elastic-inner: calc(100% - 2 * var(--space-md));
+  --ui-elastic-inner: 100%;
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
   box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-md);
   overflow: hidden; border-radius: var(--radius-md); background: var(--bg-secondary); font-size: var(--text-base);
@@ -1230,25 +1230,22 @@
 .ui-elastic:hover { background: var(--bg-tertiary); }
 .ui-elastic-fill {
   position: absolute; inset: 0 auto 0 0; pointer-events: none;
-  width: calc(var(--space-md) + var(--ui-elastic-inner) * var(--ui-elastic-p, 0));
+  width: calc(var(--ui-elastic-inner) * var(--ui-elastic-p, 0));
   background: color-mix(in srgb, var(--text-primary) 7%, transparent);
   transition: width var(--motion-fast) var(--ease-standard);
 }
 .ui-elastic[data-held] .ui-elastic-fill { transition: none; }
 .ui-elastic-dots {
-  position: absolute; inset: 0 var(--space-md); display: flex; align-items: center; justify-content: space-between;
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25) 0 calc(var(--ui-elastic-text-l) - var(--space-md) + var(--space-2)), black calc(var(--ui-elastic-text-l) - var(--space-md) + var(--space-2)) calc(100% - var(--ui-elastic-text-r) + var(--space-md) - var(--space-2)), rgb(0 0 0 / 0.25) calc(100% - var(--ui-elastic-text-r) + var(--space-md) - var(--space-2)));
-          mask-image: linear-gradient(to right, rgb(0 0 0 / 0.25) 0 calc(var(--ui-elastic-text-l) - var(--space-md) + var(--space-2)), black calc(var(--ui-elastic-text-l) - var(--space-md) + var(--space-2)) calc(100% - var(--ui-elastic-text-r) + var(--space-md) - var(--space-2)), rgb(0 0 0 / 0.25) calc(100% - var(--ui-elastic-text-r) + var(--space-md) - var(--space-2)));
 }
 .ui-elastic-dot {
-  width: 1px; height: var(--space-3); border-radius: var(--radius-full); background: var(--border-strong);
-  transform-origin: center; scale: 1 calc(1 + var(--lift, 0) * 0.9);
-  transition: scale var(--motion-slow) var(--ease-spring), background-color var(--motion-fast) var(--ease-standard);
+  width: 1px; height: var(--space-3); border-radius: var(--radius-full); background: var(--border-color);
+  transform-origin: center; scale: calc(1 + var(--lift, 0)) calc(1 + var(--lift, 0) * 0.9);
+  transition: scale var(--motion-slow) var(--ease-spring);
 }
-.ui-elastic-dot[data-on] { background: var(--text-muted); }
 .ui-elastic-handle {
-  position: absolute; top: 50%; left: calc(var(--space-md) + var(--ui-elastic-inner) * var(--ui-elastic-p, 0));
+  position: absolute; top: 50%; left: calc(var(--ui-elastic-inner) * var(--ui-elastic-p, 0));
   width: 2px; height: var(--space-4); translate: -50% -50%; border-radius: var(--radius-full);
   background: var(--text-primary); pointer-events: none;
   transition: left var(--motion-fast) var(--ease-standard), height var(--motion-slow) var(--ease-spring);
@@ -1258,8 +1255,8 @@
 .ui-elastic:has(.ui-elastic-input:focus-visible) { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
 .ui-elastic-label { position: relative; z-index: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--text-primary); pointer-events: none; user-select: none; }
 .ui-elastic-value { position: relative; z-index: 1; flex-shrink: 0; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); pointer-events: none; user-select: none; }
-/* Over the inner width only, full control height, with a 1px thumb so a click lands on the value under the pointer. */
-.ui-elastic-input { position: absolute; top: 0; bottom: 0; left: var(--space-md); right: var(--space-md); z-index: 2; width: auto; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; background: transparent; }
+/* Over the whole control, full height, with a 1px thumb so a click lands on the value under the pointer. */
+.ui-elastic-input { position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: 2; width: auto; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; background: transparent; }
 .ui-elastic-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1px; height: var(--control-h); }
 .ui-elastic-input::-moz-range-thumb { width: 1px; height: var(--control-h); border: 0; }
 @media (prefers-reduced-motion: reduce) { .ui-elastic, .ui-elastic-fill, .ui-elastic-dot, .ui-elastic-handle { transition: none; } }

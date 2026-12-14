@@ -20,19 +20,19 @@ export interface ElasticSliderProps {
     disabled?: boolean;
 }
 
-/** How far (in ticks) the lift reaches on each side of the handle while dragging. */
+/** How far (in ticks) the lift reaches on each side of the pointer or the handle. */
 const LIFT_REACH = 4;
 
 /**
  * The only slider in the SDK. Same box as Input and Button md (--control-h tall, --radius-md corners,
  * --space-md side padding, --text-base type), a filled background and no border.
  *
- * Layers, bottom to top: the fill (from the left edge to the handle), a row of tick dots across the whole
- * width (dimmed where the label and the value sit, so text stays readable), the label at the left and the
- * value at the right, then an invisible native range input over the full width. The handle and the input use
- * the same inner width (padding to padding), so the handle reaches both ends and a click lands where the
- * pointer is. While the slider is held, the dots near the handle lift and spring back on release.
- * The label and value never change the track width: the track always spans the whole control.
+ * Layers, bottom to top: the fill (from the left edge to the handle), a row of ticks from the left edge to the
+ * right edge, the label at the left and the value at the right, then an invisible native range input over the
+ * whole control. The ticks, the handle and the input span the same full width, so the handle reaches both
+ * edges and a click lands where the pointer is. Every tick has one dim colour (owner, 2026-12-14: no brighter
+ * ticks behind the fill, no gap at the right end). Under the pointer the ticks grow wider and taller and
+ * settle back when it leaves; while the slider is held they follow the handle.
  */
 export const ElasticSlider: React.FC<ElasticSliderProps> = ({
     min,
@@ -53,53 +53,29 @@ export const ElasticSlider: React.FC<ElasticSliderProps> = ({
     const name = ariaLabel ?? (typeof label === 'string' ? label : undefined);
     const right = formatValue ? formatValue(clamped) : showPercent ? `${Math.round(p * 100)}%` : null;
 
-    const rootRef = React.useRef<HTMLDivElement>(null);
-    const labelRef = React.useRef<HTMLSpanElement>(null);
-    const valueRef = React.useRef<HTMLSpanElement>(null);
     const [held, setHeld] = React.useState(false);
-    const [textBounds, setTextBounds] = React.useState({ left: 0, right: 0 });
-
-    // Measure where the label ends and the value starts, so the dots under them can be dimmed.
-    React.useLayoutEffect(() => {
-        const root = rootRef.current;
-        if (!root) return;
-        const measure = () => {
-            const box = root.getBoundingClientRect();
-            const l = labelRef.current?.getBoundingClientRect();
-            const v = valueRef.current?.getBoundingClientRect();
-            setTextBounds({ left: l ? l.right - box.left : 0, right: v ? box.right - v.left : 0 });
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(root);
-        if (labelRef.current) observer.observe(labelRef.current);
-        if (valueRef.current) observer.observe(valueRef.current);
-        return () => observer.disconnect();
-    }, [label, right]);
+    // The tick under the pointer (a fraction of the width times ticks - 1), or null when the pointer is away.
+    const [pointerIndex, setPointerIndex] = React.useState<number | null>(null);
 
     const handleIndex = p * (ticks - 1);
+    const focusIndex = held ? handleIndex : pointerIndex;
     const dots = Array.from({ length: ticks }, (_, i) => {
-        const distance = Math.abs(i - handleIndex);
-        const lift = held && distance < LIFT_REACH ? Math.cos((distance / LIFT_REACH) * (Math.PI / 2)) : 0;
-        return <span key={i} className="ui-elastic-dot" data-on={i <= handleIndex || undefined} style={{ ['--lift' as string]: lift } as React.CSSProperties} />;
+        const distance = focusIndex === null ? LIFT_REACH : Math.abs(i - focusIndex);
+        const lift = distance < LIFT_REACH ? Math.cos((distance / LIFT_REACH) * (Math.PI / 2)) : 0;
+        return <span key={i} className="ui-elastic-dot" style={{ ['--lift' as string]: lift } as React.CSSProperties} />;
     });
 
     return (
         <div
-            ref={rootRef}
             className={`ui-elastic ${disabled ? 'pointer-events-none opacity-disabled' : ''} ${className}`}
             data-held={held || undefined}
-            style={{
-                ['--ui-elastic-p' as string]: p,
-                ['--ui-elastic-text-l' as string]: `${textBounds.left}px`,
-                ['--ui-elastic-text-r' as string]: `${textBounds.right}px`
-            } as React.CSSProperties}
+            style={{ ['--ui-elastic-p' as string]: p } as React.CSSProperties}
         >
             <span className="ui-elastic-fill" aria-hidden="true" />
             <span className="ui-elastic-dots" aria-hidden="true">{dots}</span>
             <span className="ui-elastic-handle" aria-hidden="true" />
-            {label != null && <span ref={labelRef} className="ui-elastic-label">{label}</span>}
-            {right != null && <span ref={valueRef} className="ui-elastic-value">{right}</span>}
+            {label != null && <span className="ui-elastic-label">{label}</span>}
+            {right != null && <span className="ui-elastic-value">{right}</span>}
             <input
                 type="range"
                 className="ui-elastic-input"
@@ -111,6 +87,12 @@ export const ElasticSlider: React.FC<ElasticSliderProps> = ({
                 aria-label={name}
                 aria-valuetext={right ?? undefined}
                 onChange={event => onChange(Number(event.target.value))}
+                onPointerMove={event => {
+                    const box = event.currentTarget.getBoundingClientRect();
+                    const fraction = box.width > 0 ? Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) : 0;
+                    setPointerIndex(fraction * (ticks - 1));
+                }}
+                onPointerLeave={() => setPointerIndex(null)}
                 onPointerDown={() => setHeld(true)}
                 onPointerUp={() => setHeld(false)}
                 onPointerCancel={() => setHeld(false)}
