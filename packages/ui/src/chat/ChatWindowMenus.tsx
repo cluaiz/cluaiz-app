@@ -6,6 +6,7 @@ import type { ChatWindowMessage } from './ChatWindowMessages';
 import { RotateCcw, Volume2, Lucide } from '../icon';
 import { Button } from '../button';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
+import { CHAT_PANEL_IDS, ChatWindowPanelDialogs, hasChatPanel, type ChatPanelId, type ChatWindowPanels } from './ChatWindowPanels';
 
 /** Right-click menu rows of a message: edit, reply, copy, pin, star, select, delete. */
 export type ChatMessageAction = 'edit' | 'reply' | 'copy' | 'pin' | 'star' | 'select' | 'delete';
@@ -26,8 +27,10 @@ export interface ChatWindowMenuProps {
     /** Any message menu row. Copy and Select are also done by the window itself. */
     onMessageAction?(action: ChatMessageAction, message: ChatWindowMessage, index: number): void;
     onMessageReact?(emoji: string, message: ChatWindowMessage, index: number): void;
-    /** Archive, AI Memory and the other chat menu rows (action ids of GlobalChatContextMenu). */
+    /** Archive and Close chat rows of the chat menu (action ids of GlobalChatContextMenu); without it those rows are hidden. */
     onChatAction?(action: string): void;
+    /** AI Memory, Conversation Memory and Context Diagnostics: their data opens the dialog from the chat menu; a dialog without data has no row. */
+    panels?: ChatWindowPanels;
     chatMenu?: { isArchived?: boolean; isPrivateChat?: boolean; allowArchive?: boolean };
     /** Reply in the selection popover. */
     onReplySelection?(reply: { text: string; messageIndex: number; type: 'selection' }): void;
@@ -119,7 +122,7 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
         },
     });
     const onListContextMenu = (e: React.MouseEvent) => {
-        if (!chatPart(showChatMenu, p.onChatAction ?? p.chatMenuItems) || messages.length === 0) return;
+        if (!chatPart(showChatMenu, p.onChatAction ?? p.chatMenuItems ?? (CHAT_PANEL_IDS.some(id => hasChatPanel(p.panels, id)) || undefined)) || messages.length === 0) return;
         if (e.target instanceof Element && e.target.closest('[data-message-index]')) return;
         e.preventDefault();
         setChatMenu({ x: e.clientX, y: e.clientY });
@@ -153,7 +156,12 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
             }} />}
         {chatMenu && <GlobalChatContextMenu x={chatMenu.x} y={chatMenu.y} isOpen onClose={() => setChatMenu(null)}
             onAction={a => p.onChatAction?.(a)} isArchived={p.chatMenu?.isArchived} isPrivateChat={p.chatMenu?.isPrivateChat} allowArchive={p.chatMenu?.allowArchive}
-            customizeActions={p.chatMenuItems && (d => resolveChatMenuItems(d, p.chatMenuItems))} />}
+            customizeActions={d => {
+                const rows = d.filter(r => CHAT_PANEL_IDS.includes(r.id as ChatPanelId) ? hasChatPanel(p.panels, r.id) : Boolean(p.onChatAction))
+                    .map(r => CHAT_PANEL_IDS.includes(r.id as ChatPanelId) ? { ...r, onSelect: () => p.panels?.onOpenChange(r.id as ChatPanelId) } : r);
+                return p.chatMenuItems ? resolveChatMenuItems(rows, p.chatMenuItems) : rows;
+            }} />}
+        <ChatWindowPanelDialogs panels={p.panels} />
         {textMenu && <TextSelectionPopover selectionMenu={textMenu} readOnly={readOnly || !p.onReplySelection}
             onReply={r => p.onReplySelection?.(r)} onClose={() => setTextMenu(null)}
             customizeActions={d => {

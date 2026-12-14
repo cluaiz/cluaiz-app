@@ -1,27 +1,45 @@
 import { useEffect, useId, useState } from 'react';
-import { Activity, Cpu, Play, RefreshCw } from '@cluaiz/ui/icon';
-import { Dialog } from '@cluaiz/ui/overlay';
-import { Button } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
-import { Badge } from '@cluaiz/ui/display';
-import { useToastWhen } from '@cluaiz/ui/feedback';
-import { Tabs } from '@cluaiz/ui/navigation';
-import { Dropdown } from '@cluaiz/ui/select';
-import type { ChatMessage as ApiChatMessage, ContextPlanReport, ContextToolsReport } from '../../../api/engine/chat';
-import type { ChatMessage } from '../../../store/chat/useChatStore';
-import { buildChatHistory, chatHistoryOptions } from '../utils/chatRequest';
-import type { SendChatOptions } from '../../../core/engine';
-import { useContextDetails } from '../hooks/useContextDetails';
+import { Activity, Cpu, Play, RefreshCw } from '../icon';
+import { Dialog } from '../overlay';
+import { Button } from '../button';
+import { Input } from '../input';
+import { Badge } from '../display';
+import { useToastWhen } from '../feedback';
+import { Tabs } from '../navigation';
+import { Dropdown } from '../select';
+import type { ContextJobsResponse, ContextPlanReport, ContextPreviewResponse, ContextReportRecord, ContextToolsReport } from './contextDiagnostics.types';
 
-interface Props {
+/** What the Context Diagnostics dialog shows and does; the App fills it from the Engine (`context.*`, useContextDetails). */
+export interface ChatContextDiagnosticsData {
+  reportIds: string[];
+  selectedReportId: string | null;
+  report: ContextReportRecord | null;
+  preview: ContextPreviewResponse | null;
+  jobs: ContextJobsResponse | null;
+  loading: boolean;
+  reportLoading: boolean;
+  previewLoading: boolean;
+  error: string | null;
+  previewError: string | null;
+  /** Changes when the connection changes; the dialog's fields reset. */
+  connection?: string;
+  /** Messages already in the chat that a preview sends. */
+  historyCount: number;
+  refresh(): Promise<unknown> | void;
+  selectReport(requestId: string): Promise<unknown> | void;
+  /** Dry-run of the next send: the host builds the request from the chat, its settings and this optional next message. */
+  runPreview(nextMessage: string): Promise<unknown> | void;
+}
+
+export interface ChatContextDiagnosticsDialogProps {
   open: boolean;
   onClose: () => void;
   chatId?: string | null;
+  /** Private chats get no reports and no preview. */
   privateChat?: boolean;
-  messages?: ChatMessage[];
+  /** The composer text; it fills the preview's next message. */
   draftText?: string;
-  modelId?: string;
-  getRequestOptions?: () => SendChatOptions | undefined;
+  diagnostics: ChatContextDiagnosticsData;
 }
 
 type SectionTab = 'reports' | 'preview' | 'jobs';
@@ -145,17 +163,7 @@ function PlanAndToolsSummary({
 }
 
 /** Inspects Engine context reports (`context.reports`, `context.report`), dry-run preview (`context.preview`), and idle indexer (`context.jobs`). */
-export function ContextDetailsPanel({
-  open,
-  onClose,
-  chatId,
-  privateChat = false,
-  messages = [],
-  draftText = '',
-  modelId,
-  getRequestOptions,
-}: Props) {
-  const ctx = useContextDetails({ open, chatId, privateChat });
+export function ChatContextDiagnosticsDialog({ open, onClose, chatId, privateChat = false, draftText = '', diagnostics: ctx }: ChatContextDiagnosticsDialogProps) {
   useToastWhen(ctx.error);
   useToastWhen(ctx.previewError, 'error', { title: 'Preview failed' });
   const [tab, setTab] = useState<SectionTab>('reports');
@@ -169,22 +177,12 @@ export function ContextDetailsPanel({
 
   const busy = ctx.loading || ctx.reportLoading || ctx.previewLoading;
 
-  const previewHistory = buildChatHistory(messages) as ApiChatMessage[];
+  const historyCount = ctx.historyCount;
   const handleRunPreview = () => {
     if (!chatId || privateChat) return;
     const trimmedPrompt = previewPrompt.trim();
-    const previewMessages: ApiChatMessage[] = [
-      ...previewHistory,
-      ...(trimmedPrompt ? [{ role: 'user' as const, content: trimmedPrompt }] : []),
-    ];
-    if (previewMessages.length === 0) return;
-    const options = getRequestOptions?.();
-    void ctx.runPreview({
-      ...(modelId ? { model: modelId } : {}),
-      ...options,
-      ...chatHistoryOptions(options, false),
-      messages: previewMessages,
-    });
+    if (!trimmedPrompt && historyCount === 0) return;
+    void ctx.runPreview(trimmedPrompt);
   };
 
   return (
@@ -264,7 +262,7 @@ export function ContextDetailsPanel({
               ) : (
                 <div className="space-y-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
                   <label className="block text-sm font-semibold" htmlFor={titleId + '-preview-input'}>
-                    Optional next user message for preview ({messages.length} existing messages in chat)
+                    Optional next user message for preview ({historyCount} existing messages in chat)
                   </label>
                   <div className="flex gap-sm">
                     <Input
@@ -279,7 +277,7 @@ export function ContextDetailsPanel({
                       type="button"
                       size="sm"
                       data-testid="ctx-run-preview-btn"
-                      disabled={ctx.previewLoading || (!previewPrompt.trim() && previewHistory.length === 0)}
+                      disabled={ctx.previewLoading || (!previewPrompt.trim() && historyCount === 0)}
                       onClick={handleRunPreview}
                     >
                       <Play size={14} className="mr-xs" />

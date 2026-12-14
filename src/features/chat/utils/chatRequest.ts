@@ -63,6 +63,17 @@ export function buildChatHistory(messages: ChatMessage[]) {
     })];
 }
 
+/** The Context Diagnostics dry-run request: this chat's history, the optional next message and the composer's settings, with the saved-chat policy. */
+export function contextPreviewRequest(messages: ChatMessage[], nextMessage: string, options?: SendChatOptions, modelId?: string) {
+    const prompt = nextMessage.trim();
+    return {
+        ...(modelId ? { model: modelId } : {}),
+        ...options,
+        ...chatHistoryOptions(options, false),
+        messages: [...buildChatHistory(messages), ...(prompt ? [{ role: 'user' as const, content: prompt }] : [])],
+    };
+}
+
 const STAGES: Record<ProcessingEvent['stage'], string> = {
     queued: 'Waiting for engine', model_loading: 'Loading model', reading: 'Reading attachment',
     decoding: 'Preparing attachment', projector_loading: 'Loading media encoder',

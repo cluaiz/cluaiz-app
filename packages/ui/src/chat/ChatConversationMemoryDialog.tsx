@@ -1,28 +1,72 @@
 import { useEffect, useId, useState } from 'react';
-import { Cpu, Download, History, RefreshCw, Search, ShieldAlert } from '@cluaiz/ui/icon';
-import { Dialog } from '@cluaiz/ui/overlay';
-import { Button } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
-import { Badge } from '@cluaiz/ui/display';
-import { useToastWhen } from '@cluaiz/ui/feedback';
-import { Tabs } from '@cluaiz/ui/navigation';
-import { Dropdown } from '@cluaiz/ui/select';
-import type { ConversationSearchScope } from '../../../api/engine/chat';
-import { useConversationMemory } from '../hooks/useConversationMemory';
+import { Cpu, Download, History, RefreshCw, Search, ShieldAlert } from '../icon';
+import { Dialog } from '../overlay';
+import { Button } from '../button';
+import { Input } from '../input';
+import { Badge } from '../display';
+import { useToastWhen } from '../feedback';
+import { Tabs } from '../navigation';
+import { Dropdown } from '../select';
+import type {
+  ConversationEvent, ConversationExportResponse, ConversationIndexResponse, ConversationItemResponse,
+  ConversationSearchHit, ConversationSearchResponse, ConversationSearchScope, ConversationToolGrant,
+} from './conversationMemory.types';
 
-interface Props {
+/** One search request of the Conversation Memory dialog. */
+export interface ChatConversationSearch {
+  query: string;
+  scope?: ConversationSearchScope;
+  within_hours?: number;
+  from?: string;
+  to?: string;
+}
+
+/** What the Conversation Memory dialog shows and does; the App fills it from the Engine (`sessions.*`, useConversationMemory). */
+export interface ChatConversationMemoryData {
+  index: ConversationIndexResponse | null;
+  events: ConversationEvent[];
+  eventsTotal: number;
+  skippedLines: number;
+  nextFromSeq: number | null;
+  grants: ConversationToolGrant[];
+  searchResult: (Omit<ConversationSearchResponse, 'results'> & { results: Array<ConversationSearchHit & { scoreKind?: 'keyword' }> }) | null;
+  activeItem: ConversationItemResponse | null;
+  lastExport: ConversationExportResponse | null;
+  loading: boolean;
+  searching: boolean;
+  itemLoading: boolean;
+  pending: boolean;
+  error: string | null;
+  searchError: string | null;
+  message: string | null;
+  /** Changes when the connection changes; the dialog's fields reset. */
+  connection?: string;
+  refresh(): Promise<unknown> | void;
+  loadMoreEvents(): Promise<unknown> | void;
+  runSearch(search: ChatConversationSearch): Promise<unknown> | void;
+  inspectItem(ref: string): Promise<unknown> | void;
+  clearActiveItem(): void;
+  /** No tool: revoke every grant. Resolves true when it worked. */
+  revokeGrant(tool?: string): Promise<boolean>;
+  /** Resolves the export, which the dialog downloads as JSON; null when it failed. */
+  exportConversation(): Promise<ConversationExportResponse | null>;
+}
+
+export interface ChatConversationMemoryDialogProps {
   open: boolean;
   onClose: () => void;
   chatId?: string | null;
+  /** Private chats read no conversation memory. */
   privateChat?: boolean;
+  /** Shows the "Context diagnostics" button in the header. */
   onOpenContextDiagnostics?: () => void;
+  memory: ChatConversationMemoryData;
 }
 
 type TabKey = 'search' | 'map' | 'events' | 'grants';
 
 /** Inspects Engine conversation memory (`sessions.*`): search, source item, chat map, event log, tool grants, and export. */
-export function ConversationMemoryPanel({ open, onClose, chatId, privateChat = false, onOpenContextDiagnostics }: Props) {
-  const conv = useConversationMemory({ open, chatId, privateChat });
+export function ChatConversationMemoryDialog({ open, onClose, chatId, privateChat = false, onOpenContextDiagnostics, memory: conv }: ChatConversationMemoryDialogProps) {
   useToastWhen(conv.error);
   useToastWhen(conv.searchError, 'error', { title: 'Search failed' });
   const [tab, setTab] = useState<TabKey>('search');

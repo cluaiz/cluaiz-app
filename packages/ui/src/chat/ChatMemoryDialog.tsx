@@ -1,20 +1,64 @@
 import { useEffect, useId, useState } from 'react';
-import { Brain, Pin, RefreshCw } from '@cluaiz/ui/icon';
-import { Dialog } from '@cluaiz/ui/overlay';
-import { Button } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
-import { TextArea } from '@cluaiz/ui/input';
-import { Badge } from '@cluaiz/ui/display';
-import { useToastWhen } from '@cluaiz/ui/feedback';
-import { Dropdown } from '@cluaiz/ui/select';
-import { NOTE_TEXT_MAX_BYTES, isCurrentNote, noteTextBytes, type NoteScope } from '../../../api/engine/notes';
-import { useAiMemory } from '../hooks/useAiMemory';
+import { Brain, Pin, RefreshCw } from '../icon';
+import { Dialog } from '../overlay';
+import { Button } from '../button';
+import { Input, TextArea } from '../input';
+import { Badge } from '../display';
+import { useToastWhen } from '../feedback';
+import { Dropdown } from '../select';
 
-interface Props { open: boolean; onClose: () => void; chatId?: string | null; workspacePath?: string; privateChat?: boolean }
+export type ChatMemoryScope = 'chat' | 'workspace' | 'global';
+export type ChatMemoryStatus = 'proposed' | 'confirmed' | 'active' | 'superseded' | 'invalidated' | 'moved';
 
-/** Human controls over existing Engine notes. This panel neither changes prompts nor owns storage. */
-export function AiMemoryPanel({ open, onClose, chatId, workspacePath, privateChat }: Props) {
-    const memory = useAiMemory({ open, chatId, workspacePath, privateChat });
+/** One stored fact or preference (the Engine's note). */
+export interface ChatMemoryNote {
+    id: string; text: string; scope: ChatMemoryScope; owner: string | null; status: ChatMemoryStatus; pinned: boolean; by: string;
+    sources: string[]; valid_from: string; updated_at: string; invalid_at: string | null; supersedes: string | null;
+    /** For a `moved` note: the project memory file it became */
+    moved_to?: string;
+}
+
+/** What the AI Memory dialog shows and does; the App fills it from the Engine notes (useAiMemory). */
+export interface ChatMemoryData {
+    /** The Engine workspace the notes belong to; null until read. Writing needs it. */
+    workspace: string | null;
+    notes: ChatMemoryNote[];
+    loading: boolean;
+    pending: boolean;
+    /** A write may have landed: Refresh before writing again. */
+    needsRefresh: boolean;
+    error: string | null;
+    message: string | null;
+    /** Changes when the connection changes; the dialog's filters reset. */
+    connection?: string;
+    refresh(): Promise<unknown> | void;
+    create(note: { text: string; scope: ChatMemoryScope }): Promise<unknown> | unknown;
+    confirm(note: ChatMemoryNote): Promise<unknown> | unknown;
+    pin(note: ChatMemoryNote, pinned: boolean): Promise<unknown> | unknown;
+    invalidate(note: ChatMemoryNote): Promise<unknown> | unknown;
+    move(note: ChatMemoryNote): Promise<unknown> | unknown;
+}
+
+/** The Engine's limit for one note, in UTF-8 bytes. */
+export const CHAT_MEMORY_NOTE_MAX_BYTES = 2000;
+const NOTE_TEXT_MAX_BYTES = CHAT_MEMORY_NOTE_MAX_BYTES;
+const noteTextBytes = (text: string) => new TextEncoder().encode(text.trim()).length;
+const isCurrentNote = (note: Pick<ChatMemoryNote, 'status'>) => !['superseded', 'invalidated', 'moved'].includes(note.status);
+type NoteScope = ChatMemoryScope;
+
+export interface ChatMemoryDialogProps {
+    open: boolean;
+    onClose(): void;
+    /** The open chat; "This chat" scope needs it. */
+    chatId?: string | null;
+    workspacePath?: string;
+    /** Private chats read and save no memory. */
+    privateChat?: boolean;
+    memory: ChatMemoryData;
+}
+
+/** AI Memory: human controls over stored facts and preferences (add, confirm, pin, move, mark inactive). It neither changes prompts nor owns storage. */
+export function ChatMemoryDialog({ open, onClose, chatId, workspacePath, privateChat, memory }: ChatMemoryDialogProps) {
     useToastWhen(memory.error);
     const [draft, setDraft] = useState(''), [scope, setScope] = useState<NoteScope>(chatId ? 'chat' : 'workspace');
     const [search, setSearch] = useState(''), [scopeFilter, setScopeFilter] = useState('all'), [statusFilter, setStatusFilter] = useState('current');

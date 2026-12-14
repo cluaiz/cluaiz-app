@@ -23,6 +23,7 @@ import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { toWindowMessage } from '../utils/toWindowMessage';
 import { useChatComposerProps } from '../hooks/useChatComposerProps';
+import { useChatPanels } from '../hooks/useChatPanels';
 import { useChatHeaderProps } from '../hooks/useChatHeaderProps';
 import { useEngineSpeech } from '../hooks/useEngineSpeech';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
@@ -36,9 +37,6 @@ import { CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { useChatSend } from '../hooks/useChatSend';
 import { cluaizEngine } from '../../../core/engine';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
-import { AiMemoryPanel } from './AiMemoryPanel';
-import { ConversationMemoryPanel } from './ConversationMemoryPanel';
-import { ContextDetailsPanel } from './ContextDetailsPanel';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
@@ -88,9 +86,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const [dateRange, setDateRange] = useState<DateRange | undefined>();
     // "Save chat history" off in Settings → Chats & History: new chats start in Private Mode
     const [isIncognito, setIsIncognito] = useState(() => !currentChatPrefs().saveHistory);
-    const [memoryOpen, setMemoryOpen] = useState(false);
-    const [conversationMemoryOpen, setConversationMemoryOpen] = useState(false);
-    const [contextDetailsOpen, setContextDetailsOpen] = useState(false);
     const previewOptionsRef = useRef<(() => import('../../../core/engine').SendChatOptions) | null>(null);
     const composerRef = useRef<ChatWindowComposerHandle>(null);
     const ideRoot = useProjectStore(state => state.projects[state.activeProjectId || '']?.rootPath);
@@ -303,18 +298,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     };
 
     const handleGlobalAction = async (action: string) => {
-        if (action === 'ai_memory') {
-            setMemoryOpen(true);
-            return;
-        }
-        if (action === 'conversation_memory') {
-            setConversationMemoryOpen(true);
-            return;
-        }
-        if (action === 'context_diagnostics') {
-            setContextDetailsOpen(true);
-            return;
-        }
         if (action === 'archive') {
             if (!activeSessionId || !activeSession || activeSession.isIncognito) return;
             const nextArchived = !activeSession.archived;
@@ -469,6 +452,8 @@ main().catch(console.error);`);
     const composerProps = useChatComposerProps({ textOnly: isBoundChat, streaming: streamingHere, onStop: () => void handleStopStreaming(),
         send: handleSendMessage, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
     const headerProps = useChatHeaderProps();
+    const { panels, openPanel } = useChatPanels({ enabled: !isBoundChat, chatId: activeSessionId, privateChat: privateNow,
+        workspacePath: memoryWorkspace, messages, draftText: inputValue, getRequestOptions: () => previewOptionsRef.current?.() });
 
     const {
         viewportRef,
@@ -582,6 +567,7 @@ main().catch(console.error);`);
                 showChatMenu={!isBoundChat && Boolean(activeSessionId) && messages.length > 0}
                 chatMenu={{ isArchived: Boolean(activeSession?.archived), isPrivateChat: privateNow, allowArchive: !readOnly && !projectChat }}
                 onChatAction={action => void handleGlobalAction(action)}
+                panels={panels}
                 onReplySelection={setReplyingTo}
                 listRef={viewportRef}
                 listEndRef={bottomRef}
@@ -606,7 +592,7 @@ main().catch(console.error);`);
                 contextDetails={{
                     autoCompactPercent: AUTO_COMPACT_PERCENT,
                     breakdown,
-                    onInspectContext: !isBoundChat ? () => setContextDetailsOpen(true) : undefined,
+                    onInspectContext: !isBoundChat ? () => openPanel('context_diagnostics') : undefined,
                     onCompact: !readOnly && !isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined,
                     model: contextModelInfo,
                     compact: {
@@ -615,14 +601,6 @@ main().catch(console.error);`);
                     },
                 }}
                 overlay={<>
-                {!isBoundChat && <AiMemoryPanel open={memoryOpen} onClose={() => setMemoryOpen(false)} chatId={activeSessionId}
-                    workspacePath={memoryWorkspace} privateChat={privateNow} />}
-                {!isBoundChat && <ConversationMemoryPanel open={conversationMemoryOpen} onClose={() => setConversationMemoryOpen(false)}
-                    chatId={activeSessionId} privateChat={privateNow}
-                    onOpenContextDiagnostics={() => { setConversationMemoryOpen(false); setContextDetailsOpen(true); }} />}
-                {!isBoundChat && <ContextDetailsPanel open={contextDetailsOpen} onClose={() => setContextDetailsOpen(false)}
-                    chatId={activeSessionId} privateChat={privateNow}
-                    messages={messages} draftText={inputValue} getRequestOptions={() => previewOptionsRef.current?.()} />}
                 {canManageStorage && storageChatId && storageChatId === activeSessionId && <Dialog open onClose={() => setStorageChatId(null)} size="md" title="Chat storage rule">
                     <StorageRulePanel level="session" id={storageChatId} />
                 </Dialog>}

@@ -45,21 +45,30 @@ function previewPanel(privateChat = false) {
     react,
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'lucide-react': lucide,
-    '@cluaiz/ui/icon': namedIcons(lucide),
-    '@cluaiz/ui/overlay': { Dialog: 'Dialog', DialogTitle: 'DialogTitle' },
-    '@cluaiz/ui/button': { Button: 'Button' },
-    '@cluaiz/ui/input': { Input: 'Input' },
-    '@cluaiz/ui/display': { Badge: 'Badge' },
-    '@cluaiz/ui/navigation': { Tabs: 'Tabs' },
-    '@cluaiz/ui/feedback': { useToastWhen: () => {} },
-    '@cluaiz/ui/select': { Dropdown: 'Dropdown', FLOATING_MENU_ATTR: 'data-floating' },
-    '../utils/chatRequest': request,
-    '../hooks/useContextDetails': { useContextDetails: () => ({ connection: 'controlled', reportIds: [], runPreview: r => sent.push(r) }) },
+    '../icon': namedIcons(lucide),
+    '../overlay': { Dialog: 'Dialog', DialogTitle: 'DialogTitle' },
+    '../button': { Button: 'Button' },
+    '../input': { Input: 'Input' },
+    '../display': { Badge: 'Badge' },
+    '../navigation': { Tabs: 'Tabs' },
+    '../feedback': { useToastWhen: () => {} },
+    '../select': { Dropdown: 'Dropdown', FLOATING_MENU_ATTR: 'data-floating' },
   };
-  const { ContextDetailsPanel } = load('src/features/chat/components/ContextDetailsPanel.tsx', imports);
-  const tree = ContextDetailsPanel({ open: true, onClose: () => {}, chatId: 'chat-a', privateChat,
+  // The App's data hook builds the preview request; the SDK dialog only draws and calls runPreview
+  const { useChatPanels } = load('src/features/chat/hooks/useChatPanels.ts', {
+    react: { useState: value => [value, () => {}] },
+    '../utils/chatRequest': request,
+    './useAiMemory': { useAiMemory: () => ({}) },
+    './useConversationMemory': { useConversationMemory: () => ({}) },
+    './useContextDetails': { useContextDetails: () => ({ connection: 'controlled', reportIds: [], runPreview: r => sent.push(r) }) },
+  });
+  const { panels } = useChatPanels({ enabled: true, chatId: 'chat-a', privateChat, draftText: '',
     messages: [{ sender: 'user', text: 'existing conversation' }],
     getRequestOptions: () => request.chatComposerOptions('selected-model', 'off', 512, ['actual-tool']),
+  });
+  const { ChatContextDiagnosticsDialog } = load('packages/ui/src/chat/ChatContextDiagnosticsDialog.tsx', imports);
+  const tree = ChatContextDiagnosticsDialog({ open: true, onClose: () => {}, chatId: 'chat-a', privateChat,
+    diagnostics: panels.contextDiagnostics,
   });
   function find(node) {
     if (Array.isArray(node)) return node.map(find).find(Boolean);

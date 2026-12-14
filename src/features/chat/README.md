@@ -38,10 +38,10 @@ The Send icon animates on activation, including keyboard activation.
 - **Code workspace:** `CODE_WORKSPACE_ENABLED` in `store/workspace/useProjectStore.ts`
   enables the editor beside chat, the sidebar and launcher entries, and workspace actions
   on eligible code blocks and attachments.
-- **Entry:** the right-click context menu (`GlobalChatContextMenu` from `@cluaiz/ui/chat`, opened by `ChatWindow` through `onChatAction` — `CHAT OPTIONS`
+- **Entry:** the right-click context menu (`GlobalChatContextMenu` from `@cluaiz/ui/chat`, opened by `ChatWindow`: the three dialog rows come from its `panels` prop, Archive and Close from `onChatAction` — `CHAT OPTIONS`
   with `AI Memory`, `Conversation Memory`, `Context Diagnostics`, `Archive` /
   `Unarchive`, `Close chat`, and `Delete Chat`) in `ChatWorkspace`, plus the
-  `Context` button inside `ConversationMemoryPanel` and the
+  `Context` button inside `ChatConversationMemoryDialog` and the
   `Inspect full context & tools report` button inside `ContextWindowPopover`.
   In the top-right corner of `ChatWorkspace`, only `PrivateModeToggleButton` is
   rendered on the empty New Chat screen (`messages.length === 0`), with no
@@ -53,17 +53,16 @@ The Send icon animates on activation, including keyboard activation.
 
 ```mermaid
 flowchart LR
-  W["ChatWorkspace: current chat, private flag, project root"] --> P["AiMemoryPanel: form, filters and explicit actions"]
-  P --> H["useAiMemory: context lifetime, cancellation and acknowledged state"]
+  W["ChatWorkspace: current chat, private flag, project root"] --> U["useChatPanels: open dialog + data"]
+  U --> SDK["@cluaiz/ui/chat ChatWindow panels: ChatMemoryDialog, ChatConversationMemoryDialog, ChatContextDiagnosticsDialog"]
+  U --> H["useAiMemory: context lifetime, cancellation and acknowledged state"]
   H --> A["Shared notesApi"]
   A --> C["Existing authenticated CEP client"]
   C --> N["Engine NoteStore"]
-  W --> CM["ConversationMemoryPanel: search, source item, map, events, grants, export"]
-  CM --> CH["useConversationMemory"]
+  U --> CH["useConversationMemory"]
   CH --> HA["chatHistoryApi / sessions.*"]
   HA --> C
-  W --> CD["ContextDetailsPanel: retained reports, explicit preview, idle jobs"]
-  CD --> CX["useContextDetails"]
+  U --> CX["useContextDetails"]
   CX --> CA["contextApi / context.*"]
   CA --> C
 ```
@@ -73,7 +72,10 @@ flowchart LR
 - **ChatWorkspace.tsx:** keeps existing chat/message/history owners. Supplies real
   session id and active project root to the dialog. Private mode blocks durable
   notes reads/writes. Extension-bound chat surfaces do not expose this owner UI.
-- **components/AiMemoryPanel.tsx:** theme-aware existing Dialog, Button, Input,
+- **hooks/useChatPanels.ts:** which dialog is open, and the data of all three from the hooks below; returns the
+  `panels` prop of `ChatWindow`. Context Diagnostics' Run Preview builds its request here (`contextPreviewRequest`
+  in `utils/chatRequest.ts`), so the SDK dialog only passes the optional next message (2026-12-14).
+- **`ChatMemoryDialog` (`@cluaiz/ui/chat`, was components/AiMemoryPanel.tsx):** theme-aware existing Dialog, Button, Input,
   Badge, toasts (useToastWhen) and dropdown primitives; no notebook state or parallel store.
   Add in chat/workspace/global scope; list/search/filter; proposed confirmation;
   pin/unpin; explicit inactive confirmation; status/origin/time/source details.
@@ -87,7 +89,7 @@ flowchart LR
   supersession history and checks returned ids/scopes/statuses. The UI uses actual
   acknowledgment before showing saved state.
 
-- **components/ConversationMemoryPanel.tsx & hooks/useConversationMemory.ts:**
+- **`ChatConversationMemoryDialog` (`@cluaiz/ui/chat`, was components/ConversationMemoryPanel.tsx) & hooks/useConversationMemory.ts:**
   scoped to connection, chat id, and private flag. Reads `sessions.index`,
   `sessions.events`, and `sessions.grants` on open/refresh; runs `sessions.search` only
   on deliberate form submit and supplements chat-scoped results with `matchCardsForQuery`
@@ -121,7 +123,7 @@ flowchart LR
   (`pendingApprovals`, `onDecideApproval`) and the SDK draws `ChatApprovalCards` (2026-12-14). The section
   rows of the Context and Conversation memory dialogs and the Local / Cloud switch of the model
   picker are `Tabs` from `@cluaiz/ui/navigation`.
-- **components/ContextDetailsPanel.tsx & hooks/useContextDetails.ts:**
+- **`ChatContextDiagnosticsDialog` (`@cluaiz/ui/chat`, was components/ContextDetailsPanel.tsx) & hooks/useContextDetails.ts:**
   reads `context.jobs` and (when a non-private chat id exists) `context.reports` /
   `context.report` on open/refresh. Explains that retained reports live in Engine
   RAM (newest 20 per chat) until restart. Runs `context.preview` only on explicit
@@ -161,9 +163,9 @@ another settings copy. An empty preview sends no synthetic user prompt.
 
 - Saved disk KV caches remain in `Settings -> Chats & History -> Model Memory (Engine)`
   via `chatMemoryApi`. External-mode memory import/events (`sessions.import`) and
-  model tool-use policy remain Phase D. Opening `AiMemoryPanel`,
-  `ConversationMemoryPanel`, or `ContextDetailsPanel` loads no model automatically;
-  only clicking `Run Preview` inside `ContextDetailsPanel` invokes `context.preview`.
+  model tool-use policy remain Phase D. Opening `ChatMemoryDialog`,
+  `ChatConversationMemoryDialog`, or `ChatContextDiagnosticsDialog` loads no model automatically;
+  only clicking `Run Preview` inside `ChatContextDiagnosticsDialog` invokes `context.preview`.
 - `test/cep_notes.test.cjs` and `test/cep_conversation_context.test.cjs` cover
   actual adapter contracts. Integration proof records controlled rendered-panel
   race/failure/private-mode checks and isolated release-Engine read/write journeys.
@@ -225,7 +227,9 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
 - `hooks/useEngineSpeech.ts`: the Engine read-aloud as a hook (`useSpeechEngine`); the SDK sound bar is drawn
   from what it returns.
 
-The panels (AI Memory, Conversation Memory, Context Details) and the storage rule dialog still go in through
+The dialogs AI Memory, Conversation Memory and Context Diagnostics are the SDK's (`panels` prop, data from
+`useChatPanels`); their Engine contract types live in `@cluaiz/ui/chat` (`conversationMemory.types.ts`,
+`contextDiagnostics.types.ts`) and `api/engine/chat` re-exports them. The storage rule dialog still goes in through
 `overlay`. Extension chats have no top bar.
 
 `ChatSettingsDialog` opens from "Chat settings" at the bottom of the input's + menu, and from the settings
