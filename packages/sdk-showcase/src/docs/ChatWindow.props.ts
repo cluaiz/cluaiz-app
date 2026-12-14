@@ -10,7 +10,7 @@ const items = (args: string) => `ChatMenuItem[] | ((defaults: ChatMenuItem[]${ar
  * "Shown with X" is the show rule (chatPart in @cluaiz/ui/chat): the part is drawn when its show prop is not false
  * and X is given; leave X out and the part hides (or, where it says so, is disabled) on its own.
  */
-const ROWS: Row[] = [
+export const ROWS: Row[] = [
     // Window
     ['background', 'string', 'var(--bg-primary)', 'Any CSS background for the window.'],
     ['className / style', 'string / CSSProperties', undefined, 'On the window element.'],
@@ -29,6 +29,7 @@ const ROWS: Row[] = [
     ['showMenu', 'boolean', 'true', 'The ... menu; hidden while it has no rows.'],
     ['menuItems', 'ChatWindowMenuItem[] | ((defaults) => ChatWindowMenuItem[])', '[]', 'Rows of the ... menu: a list added after Search, or a function of the built-in rows (search) to hide, reorder or add.'],
     ['showPrivateToggle / onPrivateChange', 'boolean / (isPrivate: boolean) => void', 'true / -', 'The private-chat (ghost) button; shown with onPrivateChange. It reads isPrivate.'],
+    ['privateToggleWhen', "'new-chat' | 'always'", "'new-chat'", 'The private toggle shows only on a chat with no messages (or while private), or always.'],
     ['headerEnd', node, undefined, 'After the ... menu.'],
     ['showPaneToggle / paneOpen / paneSide / paneLabel / onPaneToggle', "boolean / boolean / 'left' | 'right' / string / function", "false / false / 'right' / 'project files' / -", 'A side-pane toggle; shown when showPaneToggle is true and onPaneToggle is given.'],
     ['showClose / onClose', 'boolean / function', 'true / -', 'The close button; shown with onClose.'],
@@ -81,7 +82,11 @@ const ROWS: Row[] = [
     ['showAttach / attachMenu', 'boolean / ReactNode', 'true', 'The + button; shown when the menu has anything (upload, a tools list, thinking mode, settings, attachMenuItems) or with your own attachMenu.'],
     ['attachMenuItems', items(''), undefined, 'Rows of the + menu (upload, skills, plugins, mcp, think_mode, settings). A built-in row passed back keeps its submenu.'],
     ['tools', '{ skills?, plugins?, mcp? }', undefined, 'Each + menu section shows only with its list.'],
-    ['onUpload', fn, undefined, 'Upload File row; shown with it.'],
+    ['onUpload', fn, undefined, 'Upload File row with your own picker; shown with it.'],
+    ['onFiles', '(files: File[]) => void', undefined, 'Upload File row with the built-in picker; gets the picked or dropped files.'],
+    ['accept', 'string', 'every file', "File types the built-in picker allows: 'image/*', 'video/*', '.pdf'."],
+    ['multiple', 'boolean', 'true', 'More than one file per pick.'],
+    ['attachMode', "'menu' | 'picker'", "'menu'", "'picker': the + button opens the file picker straight away, no menu."],
     ['onBrowseTools', "(section: 'skills' | 'plugins' | 'mcp') => void", undefined, 'Browse rows in the submenus.'],
     ['thinkMode / onThinkModeChange', "'auto' | 'on' | 'off' / function", "own state 'auto'", 'Thinking Mode in the + menu; shown with onThinkModeChange.'],
     ['showSettings / onOpenSettings / chatSettings / onChatSettingsChange', 'boolean / function / ChatSamplingSettings / function', 'true', 'Chat settings row and the effort popover button; shown with onOpenSettings (your screen) or onChatSettingsChange (ChatSettingsDialog).'],

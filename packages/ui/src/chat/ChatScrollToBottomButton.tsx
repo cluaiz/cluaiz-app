@@ -18,7 +18,7 @@ export const ChatScrollToBottomButton: React.FC<{
                 exit={{ opacity: 0, y: 10, scale: 0.8 }}
                 onClick={onClick}
                 title={streamingHere ? 'The answer is still being written below' : 'Go to the latest message'}
-                className="group absolute right-6 -top-12 z-dropdown w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--shadow-overlay)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                className="group absolute right-6 -top-12 z-sticky w-9 h-9 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-full shadow-[var(--shadow-overlay)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
                 style={{ borderStyle: 'var(--border-style)' }}
             >
                 {streamingHere && <span className="flex h-5 w-5 items-center justify-center group-hover:hidden"><Spinner variant="dots" size="xs" className="text-[var(--accent-color)]" aria-label="Answering" /></span>}

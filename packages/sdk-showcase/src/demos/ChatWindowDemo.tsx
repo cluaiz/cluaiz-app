@@ -55,6 +55,12 @@ export interface ChatWindowDemoProps {
     withContext: boolean;
     /** Pass the callbacks (onSend, onVoiceStart, onApprovalChange, ...); off shows what hides without them. */
     withCallbacks: boolean;
+    /** + button: the menu or the file picker straight away. */
+    attachMode: 'menu' | 'picker';
+    /** File types the built-in picker allows ('' = every file). */
+    accept: string;
+    /** Private toggle on new chats only, or always. */
+    privateToggleWhen: 'new-chat' | 'always';
     [flag: `show${string}`]: boolean;
 }
 
@@ -63,7 +69,7 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, engineOffline, recording, searchShortcut, customMenus, withModels, withTools, withContext, withCallbacks, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, userHighlight, engineOffline, recording, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
     const on = <T,>(value: T) => withCallbacks ? value : undefined;
     const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
@@ -130,7 +136,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const name = local?.label ?? cloud?.id ?? model;
     const used = messages.reduce((n, m) => n + Math.round(m.text.length / 4), 0);
 
-    return <div className="w-full max-w-3xl h-[640px] rounded-[var(--radius-lg)] border border-[var(--border-color)] overflow-hidden">
+    return <div className="w-full h-[640px] rounded-[var(--radius-lg)] border border-[var(--border-color)] overflow-hidden">
         <ChatWindow {...flags} searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={() => setPaneOpen(o => !o)} background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
             attachments={staged} onRemoveAttachment={id => setStaged(list => list.filter(a => a.id !== id))}
             onDropFiles={files => setStaged(list => [...files.map((f, i) => ({ id: `d${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list])}
@@ -141,7 +147,8 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             messages={messages} streaming={streaming} onSend={on(send)} onStop={on(stop)}
             models={{ currentModel: { id: model, fullName: name, shortName: name, isCloud: !local }, local: withModels ? LOCAL : [], cloud: withModels ? CLOUD : [],
                 onPick: id => setModel(id), onOpenModelsPage: () => {} }}
-            tools={withTools ? TOOLS : undefined} onUpload={on(() => {})}
+            tools={withTools ? TOOLS : undefined} accept={accept || undefined}
+            onFiles={on((files: File[]) => setStaged(list => [...files.map((f, i) => ({ id: `p${Date.now()}${i}`, name: f.name, size: f.size, type: f.type, file: f })), ...list]))}
             onApprovalChange={on(() => {})} onEffortChange={on(() => {})} onThinkModeChange={on(() => {})} onChatSettingsChange={on(() => {})}
             messageMenuItems={customMenus ? customize('pin', 'Summarize') : undefined}
             chatMenuItems={customMenus ? customize('context_diagnostics', 'Summarize chat') : undefined}

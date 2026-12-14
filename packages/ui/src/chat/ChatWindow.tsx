@@ -49,6 +49,8 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMenuP
     menuItems?: ChatWindowMenuItem[] | ((defaults: ChatWindowMenuItem[]) => ChatWindowMenuItem[]);
     /** The private-chat toggle in the header (the ghost button); shown with onPrivateChange. It reads isPrivate. */
     showPrivateToggle?: boolean;
+    /** When the private toggle shows: 'new-chat' only while the chat has no messages (or is private, so it can be turned off), 'always' on every chat. Default 'new-chat'. */
+    privateToggleWhen?: 'new-chat' | 'always';
     onPrivateChange?(isPrivate: boolean): void;
     headerEnd?: React.ReactNode;
     /** Ctrl+F opens and closes Search this chat while showSearch is on. Default true. */
@@ -137,7 +139,7 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
  */
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
-        modelStatus, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, onPrivateChange,
+        modelStatus, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange,
         searchShortcut = true, showPaneToggle, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapId, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, showScrollToBottom = true, scrollButton,
@@ -218,7 +220,7 @@ export function ChatWindow(props: ChatWindowProps) {
                 dates={messages.flatMap(m => m.date === undefined ? [] : [new Date(m.date)])} onClose={() => setSearching(false)} />}
             showMenu={showMenu}
             menuItems={headerItems}
-            end={<>{chatPart(showPrivateToggle, onPrivateChange) && <PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} />}{headerEnd}</>}
+            end={<>{chatPart(showPrivateToggle, onPrivateChange) && (privateToggleWhen === 'always' || messages.length === 0 || rest.isPrivate) && <PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} />}{headerEnd}</>}
             showClose={chatPart(showClose, onClose)} onClose={onClose} />)}
 
         {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">

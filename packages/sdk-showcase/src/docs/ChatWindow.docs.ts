@@ -1,7 +1,7 @@
 import { createElement as h } from 'react';
 import { ChatWindowDemo, type ChatWindowDemoProps } from '../demos/ChatWindowDemo';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
-import { CHAT_WINDOW_PROPS } from './ChatWindow.props';
+import { CHAT_WINDOW_PROPS, ROWS } from './ChatWindow.props';
 
 const ANSWER = `This window is **ChatWindow** from \`@cluaiz/ui/chat\`, the component the App's chat renders.
 
@@ -27,6 +27,9 @@ const fields: ControlField[] = [
     { name: 'background', kind: 'color', default: 'var(--bg-primary)' },
     ...FLAGS.map(name => ({ name, kind: 'boolean' as const, default: true })),
     { name: 'searchShortcut', kind: 'boolean', default: true },
+    { name: 'attachMode', kind: 'select', options: ['menu', 'picker'], default: 'menu' },
+    { name: 'accept', kind: 'text', default: '' },
+    { name: 'privateToggleWhen', kind: 'select', options: ['new-chat', 'always'], default: 'new-chat' },
     { name: 'customMenus', kind: 'boolean', default: false },
     { name: 'withModels', kind: 'boolean', default: true },
     { name: 'withTools', kind: 'boolean', default: true },
@@ -70,38 +73,50 @@ const USE_CASES: [title: string, description: string, values: ControlValues][] =
     ['7. Custom menus', 'Every menu is a function of its built-in rows: here one row is hidden and a Summarize row is added in each.',
         { customMenus: true }],
     ['8. Private chat', 'isPrivate: the ghost greeting and private look, on an empty chat.', { isPrivate: true, empty: true }],
+    ['9. Image upload only', 'The + button opens the file picker straight away and allows only images (attachMode="picker", accept="image/*"). No menu, no skills.',
+        { attachMode: 'picker', accept: 'image/*', withTools: false }],
+    ['10. Video upload only', 'Same, for videos only (accept="video/*").', { attachMode: 'picker', accept: 'video/*', withTools: false }],
+    ['11. Fixed access, automatic effort', 'The host decides access and effort: no approval picker, no effort button, no settings. The user sees only +, the field, mic and Send.',
+        { ...off('showApproval', 'showEffort', 'showSettings') }],
+    ['12. No context line, no speed line', 'The bottom context line and the TPS speed line under answers are off.', { ...off('showContext', 'showTelemetry') }],
 ];
 
-const code = (v: ControlValues) => {
-    const off = FLAGS.filter(f => v[f] === false).map(f => `\n  ${f}={false}`).join('');
-    const extra = [
-        v.modelPlacement && v.modelPlacement !== 'header' ? `\n  modelPlacement="${v.modelPlacement}"` : '',
-        v.background && v.background !== 'var(--bg-primary)' ? `\n  background="${v.background}"` : '',
-        v.searchShortcut === false ? '\n  searchShortcut={false}' : '',
-        v.showPaneToggle ? '\n  showPaneToggle paneOpen={paneOpen} paneSide="right" onPaneToggle={togglePane}' : '',
-        v.readOnly ? '\n  readOnly' : '',
-        v.isPrivate ? '\n  isPrivate' : '',
-        v.customMenus ? `\n  menuItems={d => [...d.filter(i => i.id !== 'search'), summarize]}
-  messageMenuItems={(d, message, index) => [...d.filter(i => i.id !== 'pin'), summarize]}
-  userMessageMenuItems={(d, message, index) => d}
-  assistantMessageMenuItems={(d, message, index) => d}
-  chatMenuItems={d => [...d.filter(i => i.id !== 'context_diagnostics'), summarize]}
-  selectionMenuItems={(d, text, index) => [...d.filter(i => i.id !== 'reply'), summarize]}
-  attachMenuItems={d => [...d.filter(i => i.id !== 'upload'), summarize]}   // summarize = { id, label, icon, onSelect, disabled? }` : '',
-    ].join('');
-    const call = (line: string) => v.withCallbacks === false ? '' : line;
-    return `<ChatWindow
-  messages={messages}            // { id, role, text, attachments, thinking, toolCalls, sources, telemetry, ... }
-  streaming={streaming}${call('\n  onSend={send} onStop={stop}')}
-  models={{ currentModel, local: ${v.withModels === false ? '[]' : 'local'}, cloud: ${v.withModels === false ? '[]' : 'cloud'}, onPick }}${v.withModels === false ? '   // no models: the selector is disabled' : ''}${v.withTools === false ? '' : '\n  tools={{ skills, plugins, mcp }}'}${call(`
-  onUpload={pickFile} onPrivateChange={setPrivate}
-  onApprovalChange={setApproval} onEffortChange={setEffort} onThinkModeChange={setThinkMode} onChatSettingsChange={saveSettings}
-  onVoiceStart={record} onVoiceStop={stopRecording}
-  onClose={close}
-  onMessageAction={(action, message, index) => {}}   // edit, reply, pin, star, delete (copy and select are built in)
-  onMessageReact={react} onChatAction={chatAction} onReplySelection={reply}
-  onDeleteMessages={deleteMessages} canEditMessage={(m, i) => isLastOfYours(m, i)}`)}${v.withContext === false ? '' : '\n  context={{ used: 431, total: 1048576 }} contextDetails={{ model, breakdown }}'}${extra}${off}
-/>`;
+/** Callbacks the demo passes while withCallbacks is on; every other callback is written as a commented line. */
+const DEMO_CALLBACKS = new Set(['onSend', 'onStop', 'onPrivateChange', 'onFiles', 'onApprovalChange', 'onEffortChange', 'onThinkModeChange', 'onChatSettingsChange',
+    'onVoiceStart', 'onVoiceStop', 'onClose', 'onMessageAction', 'onMessageReact', 'onChatAction', 'onReplySelection', 'onDeleteMessages', 'canEditMessage',
+    'onRemoveAttachment', 'onDropFiles', 'onRemoveQueued', 'onPaneToggle']);
+const MENUS = new Set(['menuItems', 'messageMenuItems', 'userMessageMenuItems', 'assistantMessageMenuItems', 'chatMenuItems', 'selectionMenuItems', 'attachMenuItems']);
+/** Props written with their value from the controls. */
+const LITERAL = ['modelPlacement', 'background', 'placeholder', 'readOnly', 'isPrivate', 'searchShortcut', 'attachMode', 'accept', 'privateToggleWhen', 'showPaneToggle'];
+const SAMPLE: Record<string, string> = {
+    messages: 'messages', streaming: 'streaming', models: '{ currentModel, local, cloud, onPick }', tools: '{ skills, plugins, mcp }',
+    context: '{ used, total }', contextDetails: '{ model, breakdown }', attachments: 'stagedFiles', queue: 'queue', voiceActive: 'recording', voiceLevel: 'level',
+    editing: 'editing', replyingTo: 'replyingTo', offline: 'offline', paneOpen: 'paneOpen',
+};
+
+/** Every prop of ChatWindow, one per line, with its value in this use case and, on the right, its default and what it does. A prop not used here is a commented line. */
+const code = (input: ControlValues) => {
+    const v = { ...DEFAULTS, ...input } as unknown as Record<string, unknown>;
+    const lines = ROWS.flatMap(([names, , def, description]) => {
+        const list = names.split(' / ');
+        const defs = (def ?? '-').split(' / ');
+        return list.map((name, i) => {
+            const d = list.length === defs.length ? defs[i] : (i === 0 ? defs[0] : '-');
+            const note = `// default ${d}${i === 0 ? `. ${description.split('. ')[0].replace(/\.$/, '')}` : ''}`;
+            let value: string | undefined;
+            if ((FLAGS as readonly string[]).includes(name)) value = `{${v[name] !== false}}`;
+            else if (LITERAL.includes(name)) value = typeof v[name] === 'string' ? (v[name] ? `"${v[name]}"` : undefined) : `{${Boolean(v[name])}}`;
+            else if (name === 'models') value = `{{ currentModel, local: ${v.withModels === false ? '[]' : 'local'}, cloud: ${v.withModels === false ? '[]' : 'cloud'}, onPick }}`;
+            else if (name === 'tools') value = v.withTools === false ? undefined : `{${SAMPLE.tools}}`;
+            else if (name === 'context' || name === 'contextDetails') value = v.withContext === false ? undefined : `{${SAMPLE[name]}}`;
+            else if (MENUS.has(name)) value = v.customMenus ? '{d => [...d.filter(i => i.id !== hidden), summarize]}' : undefined;
+            else if (DEMO_CALLBACKS.has(name)) value = v.withCallbacks === false && !['onVoiceStop', 'onRemoveAttachment', 'onDropFiles', 'onRemoveQueued', 'onPaneToggle', 'canEditMessage'].includes(name) ? undefined : `{${name}}`;
+            else if (SAMPLE[name]) value = `{${SAMPLE[name]}}`;
+            const line = value === undefined ? `  // ${name}={...}` : `  ${name}=${value}`;
+            return `${line.padEnd(52)} ${note}`;
+        });
+    });
+    return `<ChatWindow\n${lines.join('\n')}\n/>`;
 };
 
 const doc: ComponentDoc = {
@@ -109,7 +124,7 @@ const doc: ComponentDoc = {
     title: 'Chat window',
     group: 'Chat patterns',
     order: 0,
-    description: "The App's chat window as one component. Every part is a prop: turn it off with show*={false}, or leave its data out and it hides on its own. See the use cases below and the Props table at the end.",
+    description: "The App's chat window. Every part is a prop. The Code tab lists every prop with its default.",
     importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
     props: CHAT_WINDOW_PROPS,
     examples: [{ title: '1. Full App chat', description: 'Everything on: the App chat window.', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }, ...USE_CASES.map(([title, description, v]) => ({

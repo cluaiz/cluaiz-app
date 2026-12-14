@@ -311,7 +311,7 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
                     <h1 className="sc-h1">{doc.title}</h1>
                     <Badge tone="accent">{doc.group}</Badge>
                 </div>
-                <p className="sc-muted max-w-2xl">{doc.description}</p>
+                <p className="sc-muted">{doc.description}</p>
             </header>
             {/* A free-form page (Icon) draws its own content; a Foundations page with controls also gets the preview. */}
             {(!doc.page || doc.controls) && <>

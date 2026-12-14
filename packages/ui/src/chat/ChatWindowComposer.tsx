@@ -41,6 +41,14 @@ export interface ChatWindowComposerProps {
     /** Chat settings in the + menu and the effort popover; shown with onOpenSettings or onChatSettingsChange. */
     showSettings?: boolean;
     onUpload?(): void;
+    /** Files picked with the built-in file picker (Upload row, or the + button in 'picker' mode) or dropped on the box. Upload is shown with onUpload or onFiles. */
+    onFiles?(files: File[]): void;
+    /** File types the built-in picker allows, as in <input accept>: 'image/*' only images, 'video/*' only videos, '.pdf,.txt'. Default: every file. */
+    accept?: string;
+    /** More than one file per pick. Default true. */
+    multiple?: boolean;
+    /** What the + button does: 'menu' opens the + menu (upload, skills, plugins...), 'picker' opens the file picker straight away. Default 'menu'. */
+    attachMode?: 'menu' | 'picker';
     /** Your own settings screen; without it "Chat settings" opens the App's ChatSettingsDialog. */
     onOpenSettings?(): void;
     /** The chat's run settings in ChatSettingsDialog; without them the dialog keeps its own. */
@@ -96,11 +104,15 @@ export interface ChatWindowComposerProps {
  * the owner does not control them.
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating,
-    mentionItems, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, onUpload, chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
+    mentionItems, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, onUpload, onFiles, accept, multiple = true, attachMode = 'menu', chatSettings, onChatSettingsChange, attachments = [], onRemoveAttachment, onExpandPastedText, onPreviewAttachment, onOpenSettings, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
     showVoice, voice, voiceActive = false, voiceLevel = 0, onVoiceStart, onVoiceStop, showSend,
     approvals, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget, queue = [], onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
+    const fileInput = React.useRef<HTMLInputElement>(null);
+    // Upload: the owner's own picker (onUpload) or the built-in one that reports to onFiles
+    const upload = onUpload ?? (onFiles && (() => fileInput.current?.click()));
+    const onDrop = onDropFiles ?? onFiles;
     const attachRef = React.useRef<HTMLDivElement>(null), attachButton = React.useRef<HTMLButtonElement>(null), effortRef = React.useRef<HTMLDivElement>(null);
     const [text, setText] = React.useState('');
     const [attachOpen, setAttachOpen] = React.useState(false), [effortOpen, setEffortOpen] = React.useState(false);
@@ -116,7 +128,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     // The show rule (chatPart): a part that only reports to a callback is drawn only when that callback is given
     const settingsOn = chatPart(showSettings, onOpenSettings ?? onChatSettingsChange);
     const thinkOn = Boolean(onThinkModeChange);
-    const attachOn = chatPart(showAttach, attachMenu ?? (onUpload || tools?.skills || tools?.plugins || tools?.mcp || thinkOn || settingsOn || attachMenuItems));
+    const attachOn = chatPart(showAttach, attachMenu ?? (upload || tools?.skills || tools?.plugins || tools?.mcp || thinkOn || settingsOn || attachMenuItems));
     // The App's effort sparks behind the box: a burst on send and on a new effort, energy while typing
     const sparkCanvas = React.useRef<HTMLCanvasElement>(null), burstUntil = React.useRef(0), typing = React.useRef({ energy: 0, strokes: 0 });
     const effortNorm = String(effort ?? ownEffort).toLowerCase();
@@ -149,10 +161,10 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     };
     const chooseEffort = (level: string | number) => { setOwnEffort(level); burst(2000); onEffortChange?.(String(level)); };
 
-    const drop = onDropFiles && {
+    const drop = onDrop && {
         onDragOver: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(true); },
         onDragLeave: () => setDragging(false),
-        onDrop: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(false); onDropFiles(Array.from(e.dataTransfer.files)); },
+        onDrop: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); setDragging(false); onDrop(Array.from(e.dataTransfer.files)); },
     };
 
     return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} draggingOver={dragging} {...drop}
@@ -171,9 +183,9 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             showAttach={attachOn}
             attachButtonRef={attachButton}
             attachOpen={attachOpen}
-            onToggleAttach={() => { setAttachOpen(o => !o); setEffortOpen(false); }}
-            attachMenu={attachMenu ?? <ChatAttachMenu attachMenuRef={attachRef} onUpload={() => { setAttachOpen(false); onUpload?.(); }}
-                onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(onUpload)} onBrowse={onBrowseTools}
+            onToggleAttach={() => { if (attachMode === 'picker' && upload) { upload(); return; } setAttachOpen(o => !o); setEffortOpen(false); }}
+            attachMenu={attachMenu ?? <ChatAttachMenu attachMenuRef={attachRef} onUpload={() => { setAttachOpen(false); upload?.(); }}
+                onClose={() => setAttachOpen(false)} onOpenSettings={openSettings} showUpload={Boolean(upload)} onBrowse={onBrowseTools}
                 showSkills={Boolean(tools?.skills)} showPlugins={Boolean(tools?.plugins)} showConnectors={Boolean(tools?.mcp)} showThinkMode={thinkOn} showSettings={settingsOn}
                 backendTools={{ skills: tools?.skills ?? [], plugins: tools?.plugins ?? [], mcp: tools?.mcp ?? [] }} selectedSkills={skills} onToggleSkill={toggleSkill}
                 isWebSearchInstalled={false} isDeepResearchInstalled={false} thinkMode={thinkValue ?? thinkMode} onChangeThinkMode={mode => { setThinkMode(mode); onThinkModeChange?.(mode); }}
@@ -193,6 +205,8 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             onSend={() => send(input.current?.getSerializedContent().text ?? text)}
             onStop={onStop}
         />
+        {onFiles && <input ref={fileInput} type="file" hidden accept={accept} multiple={multiple}
+            onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ''; if (files.length) onFiles(files); }} />}
         {settingsOn && !onOpenSettings && <ChatSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen}
             controls={chatSettings ?? ownSettings}
             onChange={patch => { setOwnSettings(c => ({ ...c, ...patch })); onChatSettingsChange?.(patch); }}
