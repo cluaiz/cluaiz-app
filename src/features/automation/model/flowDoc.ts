@@ -6,7 +6,52 @@ export type FlowPath = (string | number)[];
 export type FlowValue = Record<string, unknown>;
 
 /** Where a new step goes: a step list of the file and the index in it */
-export interface InsertAt { list: FlowPath; index: number }
+export interface InsertAt {
+    list: FlowPath; index: number;
+    /** The node the new step waits for, when a line from it was let go on empty canvas (n8n opens its nodes panel then) */
+    after?: string;
+    /** Where that line was let go: the new step stays there */
+    pin?: { x: number; y: number };
+    /** The branch output of `after` the line came from (then, else, a case…): the new step starts with that branch */
+    handle?: string;
+    /** The steps the new one waits for, when they are not just the step above its place: every end of the list a "+" is drawn from */
+    waits?: string[];
+    /** Not a place for a step but an input of one (`model/slots.ts`): the nodes panel shows only what goes into it */
+    slot?: { step: string; id: 'model' | 'tools' | 'data' | 'answer' | 'notify' };
+}
+
+/** Steps kept apart in the App's part of the file, each list a chain with no line in: the Engine never reads `ui`, so
+ * they do not run, as n8n does not run a node no line reaches. A line drawn to the first one moves the chain into the flow. */
+export const LOOSE: FlowPath = ['ui', 'cluaiz', 'loose'];
+
+/** Lines from a step kept apart to a step of the flow. No run reaches the first one, so the Engine is told nothing: the line
+ * is kept here, drawn, and written as a real one once a line reaches the step it comes from. */
+export const LINES: FlowPath = ['ui', 'cluaiz', 'lines'];
+export interface KeptLine { from: string; to: string; handle?: string }
+export const keptLines = (flow: FlowValue): KeptLine[] => {
+    const read = valueAt(flow, LINES);
+    return (Array.isArray(read) ? read : []).filter((line): line is KeptLine => isObject(line) && typeof line.from === 'string' && typeof line.to === 'string');
+};
+/** Sets a node, with its keys as the parser makes them: `setIn` leaves a new key a plain string, and a later edit of the same
+ * change that looks for it among the scalars wrote it a second time (a file with `needs` twice does not read) */
+function put(doc: Document, path: FlowPath, node: unknown) {
+    doc.setIn(path, node);
+    path.forEach((key, at) => {
+        const holder = at ? doc.getIn(path.slice(0, at), true) : doc.contents;
+        if (isMap(holder)) holder.items.forEach(pair => { if ((pair.key as unknown) === key) pair.key = doc.createNode(key); });
+    });
+}
+const lineKey = (line: KeptLine) => `${line.from} ${line.handle ?? ''} ${line.to}`;
+/** Each line once, and none to or from a step that is not there: a step made later with that name would get it. Lines that stay
+ * are left as they are written. */
+export const setLines = (lines: KeptLine[]) => (doc: Document) => {
+    const ids = stepIds(doc.toJS()), wanted = new Map(lines.filter(line => ids.has(line.from) && ids.has(line.to)).map(line => [lineKey(line), line]));
+    const list = doc.getIn(LINES, true);
+    if (!wanted.size) { if (doc.hasIn(LINES)) doc.deleteIn(LINES); return; }
+    if (!isSeq(list)) { put(doc, LINES, doc.createNode([...wanted.values()])); return; }
+    list.items = list.items.filter(item => { const line = isMap(item) ? item.toJS(doc) as KeptLine : null; return line !== null && wanted.delete(lineKey(line)); });
+    list.items.push(...[...wanted.values()].map(line => doc.createNode(line)));
+};
 
 const isObject = (value: unknown): value is FlowValue => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -32,14 +77,15 @@ export function editFlow(text: string, format: FlowFormat, change: (doc: Documen
 /** Sets a value; `undefined` removes it */
 export const setValue = (path: FlowPath, value: unknown) => (doc: Document) => {
     if (value === undefined) doc.deleteIn(path);
-    else doc.setIn(path, doc.createNode(value));
+    else put(doc, path, doc.createNode(value));
 };
 
 /** Puts a step into a list, making the list when it is not there yet */
 export const insertStep = (at: InsertAt, step: unknown) => (doc: Document) => {
+    if (doc.hasIn(LINES)) setLines(keptLines(doc.toJS() as FlowValue))(doc);
     const list = doc.getIn(at.list, true);
     if (isSeq(list)) list.items.splice(Math.min(at.index, list.items.length), 0, doc.createNode(step));
-    else doc.setIn(at.list, doc.createNode([step]));
+    else put(doc, at.list, doc.createNode([step]));
 };
 
 export const removeAt = (path: FlowPath) => (doc: Document) => { doc.deleteIn(path); };
