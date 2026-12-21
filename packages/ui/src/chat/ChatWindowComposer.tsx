@@ -68,6 +68,9 @@ export interface ChatWindowComposerProps {
     composerRef?: React.Ref<ChatWindowComposerHandle>;
     /** The "@" list in the field. Default: the skills, plugins and connectors of `tools`. */
     mentionItems?: MentionItem[];
+    /** The "/" list in the field (none by default). The typed "/text" is removed before onSlashPick. */
+    slashItems?: MentionItem[];
+    onSlashPick?(item: MentionItem): void;
     /** Draws a file, folder or skill chip in the text (the App's chip has a hover preview). */
     renderChip?(chip: { id: string; data: InlineRefChipData; onRemove(): void }): React.ReactNode;
 
@@ -194,7 +197,7 @@ type Queued = ChatQueuedPrompt & { extra: ChatSendExtra };
  * the field, approval cards. Every value the host does not control is kept here.
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
-    mentionItems, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
+    mentionItems, slashItems, onSlashPick, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
     attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
     toolLogo = defaultToolLogo,
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
@@ -386,7 +389,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
                 onPaste: () => { if (voiceActive) onVoiceCancel?.(); },
             }}
             input={<InlinePromptInput ref={input} placeholder={isOffline ? '' : placeholder} mentionItems={mentions} renderChip={renderChip}
-                onMentionPick={item => toggleSkill(item.name)}
+                onMentionPick={item => toggleSkill(item.name)} slashItems={slashItems} onSlashPick={onSlashPick}
                 onTextChange={value => { setTextState(value); onTextChange?.(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }}
                 onSubmit={() => send()}
                 onDropFiles={filesOff ? undefined : (dropped => onDropFiles ? onDropFiles(Array.from(dropped as FileList)) : files.stageFiles(Array.from(dropped as FileList)))}

@@ -40,7 +40,49 @@ export interface SidebarSection {
     id: string;
     /** Small heading over the section when expanded. Collapsed sections are split by a line instead. */
     title?: string;
+    /** A control at the end of the heading, such as an add button. Shown only when expanded with a title. */
+    action?: React.ReactNode;
     items: SidebarItem[];
+}
+
+/** Arrow Up and Down move focus between the `[data-sidebar-item]` buttons inside `root`; Home and End go to the ends. */
+export function moveSidebarFocus(event: React.KeyboardEvent<HTMLElement>, root: HTMLElement | null) {
+    if (!NAV_KEYS.has(event.key)) return;
+    const target = event.target as HTMLElement;
+    if (!target.matches('[data-sidebar-item]')) return;
+    const items = Array.from(root?.querySelectorAll<HTMLButtonElement>('[data-sidebar-item]') ?? []);
+    const index = items.indexOf(target as HTMLButtonElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+        : event.key === 'ArrowDown' ? Math.min(items.length - 1, index + 1) : Math.max(0, index - 1);
+    items[next].focus();
+}
+
+/** The expanded sections: heading (with its action) and one row per item, nested items indented. */
+export function SidebarSectionList({ sections, activeId = null, onSelect }: Pick<SidebarProps, 'sections' | 'activeId' | 'onSelect'>) {
+    const renderRow = (item: SidebarItem, depth: number): React.ReactNode => (
+        <li key={item.id}>
+            <button type="button" data-sidebar-item="" aria-current={item.id === activeId ? 'page' : undefined}
+                onClick={() => onSelect(item.id)} className={`ui-sidebar-row ${item.id === activeId ? 'ui-sidebar-active' : ''}`}>
+                {item.icon && <Icon icon={item.icon} size="md" />}
+                <span className="ui-sidebar-label">{item.label}</span>
+                {item.badge != null && item.badge !== false && <span className="ui-sidebar-badge">{item.badge}</span>}
+            </button>
+            {item.children && item.children.length > 0 && (
+                <ul className="ui-sidebar-children" data-depth={depth + 1}>{item.children.map((child) => renderRow(child, depth + 1))}</ul>
+            )}
+        </li>
+    );
+    return <>{sections.map((section) => (
+        <div key={section.id} className="ui-sidebar-section">
+            {section.title && <div className="ui-sidebar-section-head">
+                <div className="ui-sidebar-section-title">{section.title}</div>
+                {section.action && <div className="ui-sidebar-section-action">{section.action}</div>}
+            </div>}
+            <ul aria-label={section.title || undefined} className="ui-sidebar-list">{section.items.map((item) => renderRow(item, 0))}</ul>
+        </div>
+    ))}</>;
 }
 
 export interface SidebarProps {
@@ -185,21 +227,7 @@ export function Sidebar({
         setWidth(next);
     };
 
-    const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-        if (!NAV_KEYS.has(event.key)) return;
-        const target = event.target as HTMLElement;
-        if (!target.matches('[data-sidebar-item]')) return;
-        const items = Array.from(navRef.current?.querySelectorAll<HTMLButtonElement>('[data-sidebar-item]') ?? []);
-        const index = items.indexOf(target as HTMLButtonElement);
-        if (index < 0 || items.length === 0) return;
-        event.preventDefault();
-        const next =
-            event.key === 'Home' ? 0
-            : event.key === 'End' ? items.length - 1
-            : event.key === 'ArrowDown' ? Math.min(items.length - 1, index + 1)
-            : Math.max(0, index - 1);
-        items[next].focus();
-    };
+    const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => moveSidebarFocus(event, navRef.current);
 
     const toggle = onCollapsedChange && (
         <IconButton
@@ -241,30 +269,6 @@ export function Sidebar({
         );
     };
 
-    const renderRow = (item: SidebarItem, depth: number): React.ReactNode => {
-        const active = item.id === activeId;
-        return (
-            <li key={item.id}>
-                <button
-                    type="button"
-                    data-sidebar-item=""
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => onSelect(item.id)}
-                    className={`ui-sidebar-row ${active ? 'ui-sidebar-active' : ''}`}
-                >
-                    {item.icon && <Icon icon={item.icon} size="md" />}
-                    <span className="ui-sidebar-label">{item.label}</span>
-                    {item.badge != null && item.badge !== false && <span className="ui-sidebar-badge">{item.badge}</span>}
-                </button>
-                {item.children && item.children.length > 0 && (
-                    <ul className="ui-sidebar-children" data-depth={depth + 1}>
-                        {item.children.map((child) => renderRow(child, depth + 1))}
-                    </ul>
-                )}
-            </li>
-        );
-    };
-
     return (
         <nav
             ref={navRef}
@@ -284,16 +288,12 @@ export function Sidebar({
             )}
 
             <div className="ui-sidebar-body">
-                {sections.map((section, index) => (
+                {collapsed ? sections.map((section, index) => (
                     <div key={section.id} className="ui-sidebar-section">
-                        {collapsed
-                            ? index > 0 && <div aria-hidden="true" className="ui-sidebar-divider" />
-                            : section.title && <div className="ui-sidebar-section-title">{section.title}</div>}
-                        <ul aria-label={section.title || undefined} className="ui-sidebar-list">
-                            {collapsed ? section.items.map(renderRailItem) : section.items.map((item) => renderRow(item, 0))}
-                        </ul>
+                        {index > 0 && <div aria-hidden="true" className="ui-sidebar-divider" />}
+                        <ul aria-label={section.title || undefined} className="ui-sidebar-list">{section.items.map(renderRailItem)}</ul>
                     </div>
-                ))}
+                )) : <SidebarSectionList sections={sections} activeId={activeId} onSelect={onSelect} />}
             </div>
 
             {footer && (

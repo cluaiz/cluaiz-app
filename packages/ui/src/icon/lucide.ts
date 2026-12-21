@@ -1,5 +1,15 @@
 // Static lucide icons the App draws directly, re-exported so features import icons from the SDK.
 // The list is named one by one so the bundler keeps only these icons. To use another lucide icon,
 // add its name here. Animated icons live in ./animated.
-export { AlertCircle, ArrowDownAZ, ArrowDownWideNarrow, Check, ChevronDown, ChevronRight, Code, Columns3, Copy, Bookmark, Eraser, Eye, Heading3, Highlighter, Loader2, Minus, Monitor, Moon, Palette, PanelLeftClose, PanelLeftOpen, Pencil, Pin, RotateCcw, Rows3, Search, Send, Smartphone, Smile, Sparkles, Square, Star, Sun, Tablet, X } from 'lucide-react';
+export {
+    Activity, AlertCircle, Archive, ArchiveRestore, ArrowDownAZ, ArrowDownWideNarrow, ArrowLeftRight, ArrowUpRight,
+    Bookmark, Box, Brain, CalendarDays, Check, CheckCircle2, CheckSquare, ChevronDown, ChevronLeft, ChevronRight,
+    ChevronUp, Clock, Cloud, CloudUpload, Code, Code2, Columns3, Copy, CornerDownRight, Cpu, Download, Eraser,
+    ExternalLink, Eye, FileCode, FilePlus, FileImage, FileText, Film, Flame, Ghost, Globe, Group, HardDrive, Heading3, Highlighter, History,
+    Home, Image, Layers, Loader2, Lock, Map, Maximize2, MessageSquare, Minimize2, Minus, Monitor, Moon, MoreHorizontal, MoreVertical,
+    Music, Palette, PanelLeftClose, PanelLeftOpen, Pause, Pencil, Phone, Pin, PinOff, Play, Plug, Plus, Power, Quote,
+    RefreshCw, Reply, RotateCcw, RotateCw, Rows3, Search, Send, Settings2, Shield, ShieldAlert, ShieldCheck,
+    SlidersHorizontal, Smartphone, Smile, Sparkles, Square, Star, Sun, Table, Tablet, Telescope, Terminal, Trash2, Ungroup,
+    Video, Volume2, VolumeX, Wand2, WifiOff, Workflow, X, Zap, ZoomIn, ZoomOut,
+} from 'lucide-react';
 export type { LucideIcon, LucideProps } from 'lucide-react';

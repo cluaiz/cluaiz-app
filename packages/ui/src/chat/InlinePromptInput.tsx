@@ -101,6 +101,8 @@ export interface MentionItem {
     /** Shown on the right of the row: Skill, Plugin, Connector */
     kind: string;
     icon?: React.ReactNode;
+    /** "/" list only: rows this row opens in its place (a folder). Typing a name finds them without opening it. */
+    items?: MentionItem[];
 }
 
 export interface InlinePromptInputProps {
@@ -108,6 +110,9 @@ export interface InlinePromptInputProps {
     /** Typing "@" opens this list at the caret; picking a row removes the typed "@text" and calls onMentionPick */
     mentionItems?: MentionItem[];
     onMentionPick?: (item: MentionItem) => void;
+    /** Typing "/" at the start or after a space opens this list, as "@" does */
+    slashItems?: MentionItem[];
+    onSlashPick?: (item: MentionItem) => void;
     disabled?: boolean;
     onTextChange?: (text: string) => void;
     onSubmit?: (
@@ -138,6 +143,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     onDropSnippet,
     mentionItems = [],
     onMentionPick,
+    slashItems = [],
+    onSlashPick,
     className = '',
     minHeight = '24px',
     maxHeight = '160px'
@@ -149,34 +156,36 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
 
     // "@" list: the text typed after "@" up to the caret, and the highlighted row
     // `left`: where the list starts, at the typed "@" (px from the input's left edge)
-    const [mention, setMention] = useState<{ query: string; index: number; left: number } | null>(null);
+    const [mention, setMention] = useState<{ sign: string; query: string; index: number; left: number; within?: MentionItem } | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
     const mentionMatches = mention
-        ? mentionItems.filter(item => !mention.query || `${item.name} ${item.id}`.toLowerCase().includes(mention.query.toLowerCase())).slice(0, 50)
+        ? (mention.sign === '@' ? mentionItems : mention.within?.items
+            ?? (mention.query ? slashItems.flatMap(item => [item, ...(item.items ?? []).map(child => ({ ...child, kind: `${child.kind} · ${item.name}` }))]) : slashItems))
+            .filter(item => !mention.query || `${item.name} ${mention.sign === '@' ? item.id : item.kind}`.toLowerCase().includes(mention.query.toLowerCase())).slice(0, 50)
         : [];
 
-    /** "@query" directly before the caret (at the start or after a space), else null */
-    const readMention = useCallback((): string | null => {
+    /** "@query" or "/query" directly before the caret (at the start or after a space), else null */
+    const readMention = useCallback((): { sign: string; query: string } | null => {
         const sel = window.getSelection();
         if (!sel || !sel.isCollapsed || sel.rangeCount === 0) return null;
         const range = sel.getRangeAt(0);
         if (range.startContainer.nodeType !== Node.TEXT_NODE || !editorRef.current?.contains(range.startContainer)) return null;
         const before = (range.startContainer.textContent || '').slice(0, range.startOffset);
-        const found = /(?:^|[\s\u00A0])@([^\s@]{0,40})$/.exec(before);
-        return found ? found[1] : null;
+        const found = /(?:^|[\s\u00A0])([@/])([^\s@/]{0,40})$/.exec(before);
+        return found ? { sign: found[1], query: found[2] } : null;
     }, []);
 
     /**
      * Left edge for the "@" list: under the typed "@" (the list opened at the input's left edge even when the
      * "@" was typed at the end of a line, owner report 2026-11-29), kept inside the window
      */
-    const mentionLeft = useCallback((): number => {
+    const mentionLeft = useCallback((sign: string): number => {
         const sel = window.getSelection();
         const root = rootRef.current;
         if (!sel || sel.rangeCount === 0 || !root) return 0;
         const range = sel.getRangeAt(0);
         const node = range.startContainer;
-        const at = (node.textContent || '').slice(0, range.startOffset).lastIndexOf('@');
+        const at = (node.textContent || '').slice(0, range.startOffset).lastIndexOf(sign);
         if (node.nodeType !== Node.TEXT_NODE || at < 0) return 0;
         const char = document.createRange();
         char.setStart(node, at);
@@ -470,13 +479,16 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
 
     /** Removes the typed "@query" before the caret, then hands the row to the parent (which inserts its chip there) */
     const pickMention = (item: MentionItem) => {
+        // A row with rows of its own: the list shows those; the typed sign stays so typing still filters
+        const group = Boolean(item.items);
         const sel = window.getSelection();
         if (sel && sel.rangeCount > 0) {
             const range = sel.getRangeAt(0);
             const node = range.startContainer;
             if (node.nodeType === Node.TEXT_NODE && editorRef.current?.contains(node)) {
                 const before = (node.textContent || '').slice(0, range.startOffset);
-                const at = before.lastIndexOf('@');
+                const sign = before.lastIndexOf(mention?.sign ?? '@');
+                const at = group && sign >= 0 ? sign + 1 : sign;
                 if (at >= 0) {
                     const cut = document.createRange();
                     cut.setStart(node, at);
@@ -492,7 +504,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
             }
         }
         setMention(null);
-        onMentionPick?.(item);
+        (mention?.sign === '/' ? onSlashPick : onMentionPick)?.(item);
         checkEmpty();
     };
 
@@ -515,7 +527,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         }
         if (mention && e.key === 'Escape') {
             e.preventDefault();
-            setMention(null);
+            setMention(mention.within ? { ...mention, index: 0, within: undefined } : null);
             return;
         }
 
@@ -742,9 +754,9 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 onInput={() => {
                     checkEmpty();
                     saveCaretPosition();
-                    if (mentionItems.length) {
-                        const query = readMention();
-                        setMention(query === null ? null : { query, index: 0, left: mentionLeft() });
+                    if (mentionItems.length || slashItems.length) {
+                        const typed = readMention();
+                        setMention(typed && { ...typed, index: 0, left: mentionLeft(typed.sign), within: typed.sign === '/' ? mention?.within : undefined });
                     }
                     if (onTextChange) {
                         const serialized = serializeEditor();
@@ -772,14 +784,20 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 className="w-full bg-transparent border-0 outline-none text-base font-medium text-[var(--text-primary)] resize-none overflow-y-auto custom-scrollbar break-words whitespace-pre-wrap focus:outline-none selection:bg-[var(--accent-color)] selection:text-[var(--accent-contrast,#ffffff)]"
             />
 
-            {/* "@" list above the input: skills, plugins and connectors; click or Enter picks one */}
-            {mention && mentionMatches.length > 0 && (
+            {/* "@" or "/" list above the input; click or Enter picks one */}
+            {mention && (mentionMatches.length > 0 || mention.within) && (
                 <div
                     role="listbox"
                     style={{ left: mention.left }}
                     className="absolute bottom-[calc(100%+10px)] z-dropdown w-72 max-w-[calc(100vw-1rem)] max-h-64 overflow-y-auto custom-scrollbar rounded-[var(--radius-lg)] bg-[var(--bg-primary)] shadow-[var(--shadow-overlay)] p-xs"
                     onMouseDown={e => e.preventDefault()}
                 >
+                    {mention.within && <button type="button" aria-label={`Back from ${mention.within.name}`}
+                        onClick={() => setMention({ ...mention, index: 0, within: undefined })}
+                        className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-left cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                        <span aria-hidden="true">←</span>{mention.within.name}
+                    </button>}
+                    {mentionMatches.length === 0 && <p className="px-2.5 py-1.5 text-sm text-[var(--text-muted)]">Nothing here</p>}
                     {mentionMatches.map((item, index) => (
                         <button
                             key={`${item.kind}:${item.id}`}

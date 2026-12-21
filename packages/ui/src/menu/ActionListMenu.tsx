@@ -9,7 +9,8 @@ import { useReducedMotion } from '../motion/useReducedMotion';
 export interface MenuAction {
     id: string;
     label: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
+    /** Left out in a menu drawn with `showIcons={false}` */
+    icon?: React.ComponentType<{ size?: number; className?: string }>;
     /** Text colour class, e.g. for a destructive action */
     color?: string;
     /** A line above this action */
@@ -17,6 +18,8 @@ export interface MenuAction {
     disabled?: boolean;
     /** Shown at the right, e.g. a shortcut */
     hint?: string;
+    /** A shortcut drawn as key caps at the right, one per key (`['Ctrl', 'C']`); used in place of `hint` */
+    keys?: string[];
     /** Draws the row in --status-error (a destructive action). */
     danger?: boolean;
 }
@@ -125,9 +128,10 @@ export function ActionListMenu({ x, y, isOpen, title = '', actions, onAction, on
                         onClick={() => { onAction(act.id); onClose(); }}
                         className={cn('ui-dd-item', act.color)}
                     >
-                        {showIcons && <span className="ui-dd-item-icon"><act.icon size={14} className={act.color} /></span>}
+                        {showIcons && act.icon && <span className="ui-dd-item-icon"><act.icon size={14} className={act.color} /></span>}
                         <span className="ui-dd-item-label flex-1">{act.label}</span>
-                        {act.hint && <span className="ui-dd-item-hint">{act.hint}</span>}
+                        {act.keys ? <span className="ui-dd-item-keys">{act.keys.map(key => <kbd key={key} className="ui-kbd">{key}</kbd>)}</span>
+                            : act.hint && <span className="ui-dd-item-hint">{act.hint}</span>}
                     </button>
                 </React.Fragment>
             ))}
