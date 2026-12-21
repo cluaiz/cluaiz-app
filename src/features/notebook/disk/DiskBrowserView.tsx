@@ -17,8 +17,9 @@ const views = [
 ] as const;
 export const folderLayout = {
     list: 'grid gap-0.5 overflow-x-auto',
-    large: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-lg',
-    medium: 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,126px),1fr))] gap-md',
+    // Fixed-width cells: a tile (and its hover) is only as wide as what it shows
+    large: 'grid grid-cols-[repeat(auto-fill,10rem)] gap-sm',
+    medium: 'grid grid-cols-[repeat(auto-fill,7.5rem)] gap-xs',
 };
 export const folderPreviewSize = { large: 'h-32', medium: 'work-preview-compact h-24' };
 export function folderBrowserLayout(details: boolean) {

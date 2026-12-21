@@ -25,7 +25,8 @@ import { toast } from '@cluaiz/ui/feedback';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { loadWorkProjects, rememberWorkProject, updateWorkProject } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
-import { openWorkRoute, useWorkRoute } from './workNavigation';
+import { openWorkRoute, PERSONAL_VIEW, useWorkRoute } from './workNavigation';
+import { PersonalAgentsPage } from './agents/AgentsPage';
 import { modeForWorkView, PROJECT_MODES } from './projectModes';
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -60,6 +61,7 @@ export const NotebookHub: React.FC = () => {
     const route = useWorkRoute();
     const workspaceId = route.viewId;
     const mode = modeForWorkView(workspaceId);
+    const personal = workspaceId === PERSONAL_VIEW;
     const workspace = useWorkspaceStore((store) => store.workspaces.find((item) => item.id === workspaceId));
     const modeLabel = PROJECT_MODES.find(({ id }) => id === mode)?.label;
     const sortTriggerRef = useRef<HTMLButtonElement>(null);
@@ -178,7 +180,7 @@ export const NotebookHub: React.FC = () => {
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)] overflow-hidden font-sans text-[var(--text-primary)] selection:bg-[var(--accent-color)]/30">
             {/* 💎 Reusable Header (Identical structure to LibraryHub) */}
             {/* Only the project list has this bar; inside a project its own page header is enough */}
-            {!currentFolderId && !activePageId && (
+            {!currentFolderId && !activePageId && !personal && (
             <header className="flex-none h-14 bg-[var(--bg-primary)]/85 backdrop-blur-xl border-b border-[var(--border-color)] px-lg sm:px-xl flex items-center justify-between gap-lg z-40 sticky top-0">
                 {/* Left: Back button + Title / Breadcrumbs */}
                 <div className="flex items-center gap-md min-w-0 shrink-0">
@@ -311,7 +313,7 @@ export const NotebookHub: React.FC = () => {
 
             {/* Main Body Switcher */}
             <div className="flex-1 overflow-hidden relative flex flex-col">
-                {activePage ? (
+                {personal && !currentFolderId ? <PersonalAgentsPage route={route} /> : activePage ? (
                     // 1. PAGE EDITOR VIEW
                     activePage.file ? <FilePreview page={activePage} onBack={handleBack} /> : <PageEditorWorkspace page={activePage} onBack={handleBack} />
                 ) : currentBook ? (

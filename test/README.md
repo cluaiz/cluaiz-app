@@ -480,3 +480,11 @@ storage failure. Test receipt stores and Engine responses are controlled; actual
 isolated Engine and browser checks are recorded in the existing integration proof.
 `node --test test/cep_providers.test.cjs` checks provider response contracts and
 the exact cloud model metadata fallback, including saved blank values.
+
+## Automation canvas and node window
+
+`node --test test/automation_*.test.cjs` runs the canvas model (lines, inputs of a step, references, notes, pins), the
+node window's condition rows and schedule form (`automation_node_forms.test.cjs`: every operator written and read back
+as the Engine's expression, cron lines written and read back, lines the form cannot show kept as typed) and the lines of
+every node kind (`automation_ports.test.cjs`: the canvas draws and refuses exactly what `nodes/ports.ts` says), a webhook added from the nodes panel listing its secret (`automation_canvas_lines.test.cjs`) and `{ any: [] }` kept as YAML. 88 tests
+on 2026-12-21. Browser checks are listed in `src/features/automation/README.md`.

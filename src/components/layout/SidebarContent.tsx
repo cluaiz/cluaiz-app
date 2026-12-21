@@ -64,7 +64,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     useToolkitUrl();
     const sdkList = activeView === 'app-studio' && toolkitParam('panel') === 'sdk';
     const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
-        ? 'Models & Tools' : activeView === 'automation' ? 'Automation' : activeView === 'notebook' ? 'Work'
+        ? 'Models & Tools' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Work'
         : activeView === 'profile' ? 'Profile' : 'Chats';
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
     const { theme } = useThemeStore();

@@ -42,7 +42,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
             if (errors.length) { setProblem(errors.map(item => item.message).join(' ')); return; }
             const needed = check.permissions_needed && Object.keys(check.permissions_needed).length ? describePermissions(check.permissions_needed) : '';
             if (needed && !asks) { setAsks(needed); return; }
-            onCreated(await flowsApi.save({ text, format: 'yaml', scope: 'user', permissions_confirmed: Boolean(needed) }));
+            onCreated(await flowsApi.save({ text, format: 'yaml', permissions_confirmed: Boolean(needed) }));
         } catch (reason) {
             setProblem(errorMessage(reason));
         } finally {
@@ -51,7 +51,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
     };
 
     return <Dialog open onClose={onClose} dismissible={!busy} size="md" title="New agent"
-        description="An agent is a workflow your chats can call as a tool. Turn it on and ask for it in any chat."
+        description="An agent is an automation your chats can call as a tool. Turn it on and ask for it in any chat."
         onSubmit={() => { if (ready) void create(); }}
         actions={[
             { label: 'Cancel', variant: 'ghost', disabled: busy, onClick: onClose },

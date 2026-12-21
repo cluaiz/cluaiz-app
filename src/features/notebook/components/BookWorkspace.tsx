@@ -13,7 +13,7 @@ import { PROJECT_DESCRIPTION_LIMIT } from '../description';
 import { updateWorkProject } from '../../../store/notebook/workProjects';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
-import { ProjectAgentPage } from './ProjectAgentPage';
+import { AgentsPage } from '../agents/AgentsPage';
 import { WorkProjectChatContent } from './WorkProjectChats';
 import { useSidebarPanel } from '../../../components/layout/useSidebarPanel';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -109,6 +109,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     };
 
     const goToProject = () => openWorkRoute({ viewId: route.viewId, projectId: book.id });
+    const openAgent = () => openWorkRoute({ viewId: route.viewId, projectId: book.id, area: 'agent' });
     if (route.invalidPath) {
         return <div role="status" className="space-y-md p-lg text-base">
             <p>This Work link contains an invalid path.</p>
@@ -116,8 +117,10 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
         </div>;
     }
     if (route.area === 'agent') {
-        return <ProjectAgentPage key={book.agentFolder} path={book.agentFolder} title={book.title}
-            route={route} onBack={goToProject} />;
+        // The project's own folder in the Cluaiz workspace holds its `.agents/` (for a linked project it is not the linked folder)
+        const base = book.agentFolder ?? book.path;
+        return <AgentsPage key={base} base={base} title={book.title} projectId={book.id} route={route} onBack={goToProject}
+            sizesFrom={book.path ?? base} />;
     }
     if (route.area === 'chats' && route.chatId !== undefined) {
         return <WorkProjectChatContent key={book.id} projectId={book.id} chatId={route.chatId}
@@ -142,26 +145,27 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     const description = <ProjectDescription description={book.description ?? ''}
         onSave={(value) => updateWorkProject(book.id, { description: value })} />;
     const studying = route.area === 'study' && Boolean(book.modes?.includes('study'));
+    const showCover = book.parentId === null && route.trail.length === 0 && !route.file;
 
     return (
         <div data-work-scroll data-work-project data-work-file-open={route.file ? '' : undefined} className="flex min-h-0 flex-1 flex-col overflow-clip">
-            <div data-work-cover
-                style={!book.coverImage ? theme.coverStyle : undefined}
-                className="relative h-[clamp(6rem,12vw,9.5rem)] w-full shrink-0 overflow-hidden"
-            >
-                {book.coverImage && (
-                    <>
-                        <img
-                            src={book.coverImage}
-                            alt=""
-                            className="absolute inset-0 w-full h-full object-cover object-bottom"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                    </>
-                )}
-                {/* No hard line under the banner: it fades into the page's theme background so the two read as one */}
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-primary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-primary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-primary)_75%,transparent)_80%,var(--bg-primary)_100%)]" />
-                {book.parentId === null && (
+            {showCover && (
+                <div data-work-cover
+                    style={!book.coverImage ? theme.coverStyle : undefined}
+                    className="relative h-[clamp(6rem,12vw,9.5rem)] w-full shrink-0 overflow-hidden"
+                >
+                    {book.coverImage && (
+                        <>
+                            <img
+                                src={book.coverImage}
+                                alt=""
+                                className="absolute inset-0 w-full h-full object-cover object-bottom"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                        </>
+                    )}
+                    {/* No hard line under the banner: it fades into the page's theme background so the two read as one */}
+                    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-primary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-primary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-primary)_75%,transparent)_80%,var(--bg-primary)_100%)]" />
                     <div className="absolute right-3 top-3 z-sticky flex gap-sm">
                         {book.modes?.includes('study') && <Button size="sm" variant="secondary"
                             onClick={() => openWorkRoute({ ...route, area: studying ? undefined : 'study' })}>
@@ -172,15 +176,16 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
                             setCollapsed(false);
                             if (viewport === 'phone') useLayoutStore.getState().setMobilePane('list');
                         }}><MessageSquare size="sm" aria-hidden="true" /> Chats</Button>
-                        <Button size="sm" variant="secondary" onClick={() => openWorkRoute({ viewId: route.viewId, projectId: book.id, area: 'agent' })} className="gap-1.5">
+                        <Button size="sm" variant="secondary" onClick={openAgent} className="gap-1.5">
                             <Bot size="sm" /> Agent
                         </Button>
                         {canManageStorage && <Button size="sm" variant="secondary" onClick={() => setStorageOpen(true)}>Storage</Button>}
                     </div>
-                )}
-            </div>
+                </div>
+            )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
-                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying}
+                    fixed={[{ name: '.agents', icon: Bot, folder: true, color: 'color-mix(in srgb, var(--status-info) 70%, var(--bg-tertiary))', iconColor: 'white', text: 'Agent files of this project', open: openAgent }]} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
             </div>

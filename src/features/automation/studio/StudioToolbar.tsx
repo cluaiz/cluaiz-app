@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Map as MapIcon, Play, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '@cluaiz/ui/icon';
+import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Lucide, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '@cluaiz/ui/icon';
 import type { FlowProblem } from '../../../api/engine/automation';
 import { Button } from '@cluaiz/ui/button';
-import { Tabs } from '@cluaiz/ui/navigation';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { Dropdown } from '@cluaiz/ui/select';
-import { when } from '../RunStatusBadge';
 import type { FlowDocument } from './useFlowDocument';
 import type { useFlowRuns } from './useFlowRuns';
 
@@ -13,9 +10,12 @@ interface StudioToolbarProps {
     doc: FlowDocument;
     runs: ReturnType<typeof useFlowRuns>;
     problems: FlowProblem[];
-    miniMap: boolean; yamlView: boolean; paletteOpen: boolean;
-    onBack: () => void; onPalette: () => void; onTidy: () => void; onMiniMap: () => void; onYaml: () => void;
+    yamlView: boolean; paletteOpen: boolean;
+    onBack: () => void; /** Left out while the nodes panel is docked in the sidebar: it is always there */
+    onPalette?: () => void; onTidy: () => void; onYaml: () => void;
     onRun: () => void; onSave: () => void; onFlowSettings: () => void; onProblem: (problem: FlowProblem) => void;
+    /** A run started here is still being played on the canvas */
+    running: boolean;
 }
 
 function IconButton({ title, onClick, active, disabled, children }: { title: string; onClick: () => void; active?: boolean; disabled?: boolean; children: React.ReactNode }) {
@@ -26,8 +26,8 @@ function IconButton({ title, onClick, active, disabled, children }: { title: str
 }
 
 /** The flow's name and checks on the left; building, viewing, running and saving on the right */
-export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteOpen, onBack, onPalette, onTidy, onMiniMap, onYaml,
-    onRun, onSave, onFlowSettings, onProblem }: StudioToolbarProps) {
+export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBack, onPalette, onTidy, onYaml,
+    onRun, onSave, onFlowSettings, onProblem, running }: StudioToolbarProps) {
     const [listOpen, setListOpen] = useState(false);
     const errors = problems.filter(problem => problem.severity === 'error').length;
     const name = typeof doc.value?.name === 'string' ? doc.value.name : doc.summary?.name ?? 'Flow';
@@ -41,7 +41,6 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
             <span className="text-base font-semibold text-[var(--text-primary)] truncate">{name}</span>
             {doc.dirty && <span title="Not saved" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />}
         </button>
-        {doc.isNew && <Tabs variant="segment" size="sm" aria-label="Save to" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]} value={doc.scope} onChange={doc.setScope} />}
         <div className="relative shrink-0">
             <button type="button" onClick={() => problems.length && setListOpen(open => !open)}
                 className={`flex items-center gap-1.5 rounded-full border px-sm py-0.5 text-xs font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${
@@ -62,21 +61,21 @@ export function StudioToolbar({ doc, runs, problems, miniMap, yamlView, paletteO
 
         <div className="flex-1 min-w-2" />
         <div className="shrink-0 flex items-center gap-0.5">
-        <IconButton title="Add a step or trigger" active={paletteOpen} disabled={yamlView} onClick={onPalette}><Plus className={icon} /></IconButton>
+        {onPalette && <IconButton title="Add a step or trigger" active={paletteOpen} disabled={yamlView} onClick={onPalette}><Plus className={icon} /></IconButton>}
         <IconButton title="Undo (Ctrl+Z)" disabled={!doc.canUndo} onClick={doc.undo}><Undo2 className={icon} /></IconButton>
         <IconButton title="Redo (Ctrl+Y)" disabled={!doc.canRedo} onClick={doc.redo}><Redo2 className={icon} /></IconButton>
         <IconButton title="Tidy up the layout" disabled={yamlView} onClick={onTidy}><LayoutGrid className={icon} /></IconButton>
-        <IconButton title="Mini map" active={miniMap} disabled={yamlView} onClick={onMiniMap}><MapIcon className={icon} /></IconButton>
         <IconButton title={yamlView ? 'Back to the canvas' : 'The whole file as YAML'} active={yamlView} onClick={onYaml}><FileCode2 className={icon} /></IconButton>
-        {runs.runs.length > 0 && <div className="w-36 hidden @[720px]:block">
-            <Dropdown value={runs.shown ?? ''} placeholder="Show a run"
-                options={[{ value: '', label: 'No run shown' }, ...runs.runs.map(run => ({ value: run.run_id, label: `${run.status} · ${when(run.created_at)}` }))]}
-                onChange={value => runs.setShown(value || null)} />
-        </div>}
-        <Button size="sm" variant="outline" disabled={doc.isNew || runs.starting || errors > 0} onClick={onRun}
-            title={doc.isNew ? 'Save the flow before running it' : 'Run'}>
-            {runs.starting ? <Loader2 className="w-3.5 h-3.5 @[640px]:mr-xs animate-spin" /> : <Play className="w-3.5 h-3.5 @[640px]:mr-xs" />}<span className="hidden @[640px]:inline">Run</span>
+        <Button size="sm" variant="outline" disabled={doc.isNew || runs.starting || running || errors > 0} onClick={onRun}
+            title={doc.isNew ? 'Save the automation before running it' : running ? 'Running' : 'Run'}>
+            {/* A plain icon (the animated one grew on hover); a spinner while the run goes */}
+            {runs.starting || running ? <Loader2 className="w-3.5 h-3.5 @[640px]:mr-xs animate-spin" /> : <Lucide.Play className="w-3.5 h-3.5 @[640px]:mr-xs" />}
+            <span className="hidden @[640px]:inline">{running ? 'Running' : 'Run'}</span>
         </Button>
+        {runs.canStop && <Button size="sm" variant="outline" disabled={runs.stopping} onClick={() => void runs.stop()} title="Stop the run shown" aria-label="Stop the run">
+            {runs.stopping ? <Loader2 className="w-3.5 h-3.5 @[640px]:mr-xs animate-spin" /> : <Lucide.Square className="w-3.5 h-3.5 @[640px]:mr-xs" />}
+            <span className="hidden @[640px]:inline">Stop</span>
+        </Button>}
         <Button size="sm" disabled={!doc.dirty || doc.saving} onClick={onSave} title="Save (Ctrl+S)">
             {doc.saving ? <Loader2 className="w-3.5 h-3.5 @[640px]:mr-xs animate-spin" /> : <Save className="w-3.5 h-3.5 @[640px]:mr-xs" />}<span className="hidden @[640px]:inline">Save</span>
         </Button>

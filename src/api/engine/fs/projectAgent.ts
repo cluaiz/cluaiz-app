@@ -1,7 +1,7 @@
 import { callCep } from '../../client/cep';
 import { ApiError } from '../../client/errors';
 
-/** One agent file of a project: a rule, workflow, skill or memory fact under `.agents/` */
+/** One agent file of a project: a rule, skill or memory fact under `.agents/` */
 export interface ProjectItem {
     name: string; kind: string; path: string; description?: string; found_in?: string;
     trigger?: string; status?: string; superseded_by?: string | null;
@@ -9,7 +9,7 @@ export interface ProjectItem {
 export interface ProjectInstruction { label: string; path: string; chars: number }
 export interface ProjectIndex {
     root: string; instructions: ProjectInstruction[];
-    rules: ProjectItem[]; workflows: ProjectItem[]; skills: ProjectItem[]; memory: ProjectItem[];
+    rules: ProjectItem[]; skills: ProjectItem[]; memory: ProjectItem[];
     problems: unknown[];
 }
 export interface ProjectFact extends ProjectItem { text: string }
@@ -22,16 +22,17 @@ const items = (value: unknown) => Array.isArray(value) && value.every(item => ob
 const invalid = (method: string) => new ApiError('Engine returned an invalid project response', 200, 'INVALID_PROJECT_RESPONSE', method);
 export const FACT_MAX_CHARS = 2000;
 
-/** The project's agent files (`AGENTS.md`, `.agents/rules|workflows|skills|memory`) through the Engine. */
+/** The project's agent files (`AGENTS.md`, `.agents/rules|skills|memory`) through the Engine. `path` is
+ * the project folder that holds `.agents/` (an Engine project's `folder`); without it, the Engine's workspace. */
 export const projectAgentApi = {
-    index: async (signal?: AbortSignal): Promise<ProjectIndex> => {
-        const result = await callCep<unknown>('workspace.index', {}, { signal });
+    index: async (signal?: AbortSignal, path?: string): Promise<ProjectIndex> => {
+        const result = await callCep<unknown>('workspace.index', path ? { path } : {}, { signal });
         if (!object(result) || !text(result.root) || !Array.isArray(result.instructions)
-            || !['rules', 'workflows', 'skills', 'memory'].every(key => items(result[key]))) throw invalid('workspace.index');
+            || !['rules', 'skills', 'memory'].every(key => items(result[key]))) throw invalid('workspace.index');
         return result as unknown as ProjectIndex;
     },
-    item: async (name: string, kind?: string, signal?: AbortSignal): Promise<string> => {
-        const result = await callCep<unknown>('workspace.item', { name, ...(kind && { kind }) }, { signal });
+    item: async (name: string, kind?: string, signal?: AbortSignal, path?: string): Promise<string> => {
+        const result = await callCep<unknown>('workspace.item', { name, ...(kind && { kind }), ...(path && { path }) }, { signal });
         if (!object(result) || typeof result.text !== 'string') throw invalid('workspace.item');
         return result.text;
     },

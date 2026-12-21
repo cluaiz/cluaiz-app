@@ -7,11 +7,12 @@ const yaml=require(require.resolve('yaml',{paths:[path.join(__dirname,'..')]}));
 const icons=new Proxy({},{get:(_,name)=>name});
 const kinds=load('src/features/automation/model/kinds.ts',{'lucide-react':icons,'@cluaiz/ui/icon':icons});
 const doc=load('src/features/automation/model/flowDoc.ts',{yaml});
-const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc});
+const slots=load('src/features/automation/model/slots.ts',{yaml,'./flowDoc':doc});
+const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots});
 const plain=value=>JSON.parse(JSON.stringify(value));
 
 const FLOW=`# keeps notes
-flow: cluaiz.flow/1
+automation: cluaiz.automation/1
 name: mail
 on:
   - schedule: "0 9 * * *"
@@ -38,7 +39,7 @@ test('a flow becomes nodes and edges: triggers, the list in order, branches, loo
   const {value}=doc.readFlow(FLOW);
   const g=graph.flowGraph(value);
   const ids=g.nodes.map(node=>node.id);
-  assert.deepEqual(plain(ids),['trigger:0','mails','judge','judge.then.0','judge.else.0','every','every.do.0','report','report.on_error.0','add']);
+  assert.deepEqual(plain(ids),['trigger:0','mails','judge','judge.then.0','judge.else.0','every','every.do.0','report','report.on_error.0','flow:add']);
   const edge=(source,target)=>g.edges.find(item=>item.source===source&&item.target===target);
   assert.equal(edge('trigger:0','mails').kind,'next');
   assert.deepEqual(plain(edge('judge','judge.then.0').insert),{list:['steps',1,'then'],index:0});
@@ -46,7 +47,7 @@ test('a flow becomes nodes and edges: triggers, the list in order, branches, loo
   assert.ok(edge('judge.then.0','every')&&edge('judge.else.0','every'),'both branches join the next step');
   assert.deepEqual(plain(edge('judge.then.0','every').insert),{list:['steps',1,'then'],index:1});
   assert.equal(edge('every.do.0','every').kind,'loop');
-  assert.equal(edge('every','add').sourceHandle,'done');
+  assert.equal(edge('every','flow:add').sourceHandle,'done');
   assert.equal(edge('mails','report').kind,'needs','a step with needs waits for those, not the step above');
   assert.equal(edge('every','report'),undefined);
   assert.equal(edge('report','report.on_error.0').sourceHandle,'error');
@@ -56,7 +57,7 @@ test('a flow becomes nodes and edges: triggers, the list in order, branches, loo
 });
 
 test('a flow without triggers starts by hand; an empty loop body offers a place for its first step',()=>{
-  const g=graph.flowGraph({flow:'cluaiz.flow/1',name:'x',steps:[{id:'a',repeat:[],until:true,max:3}]});
+  const g=graph.flowGraph({automation:'cluaiz.automation/1',name:'x',steps:[{id:'a',repeat:[],until:true,max:3}]});
   assert.equal(g.nodes[0].type,'start');
   const ghost=g.nodes.find(node=>node.id==='add:a');
   assert.deepEqual(plain(ghost.data.at),{list:['steps',0,'repeat'],index:0});
@@ -76,7 +77,7 @@ test('edits keep comments, insert into lists that do not exist yet, move, copy w
   assert.equal(doc.freshId('9-x',used),'x');
   assert.deepEqual(plain(doc.copyWithIds({id:'report',ask:'x',on_error:[{id:'mails',fail:'y'}]},used)),{id:'report_2',ask:'x',on_error:[{id:'mails_2',fail:'y'}]});
   assert.equal(doc.lineRange(FLOW,['steps',1]),'L9-L14');
-  const json=doc.editFlow('{"flow":"cluaiz.flow/1","name":"j","steps":[]}','json',doc.setValue(['description'],'d'));
+  const json=doc.editFlow('{"automation":"cluaiz.automation/1","name":"j","steps":[]}','json',doc.setValue(['description'],'d'));
   assert.equal(JSON.parse(json).description,'d');
   assert.equal(doc.pointerOf(['steps',1,'with','a/b']),'/steps/1/with/a~1b');
 });
@@ -105,6 +106,7 @@ test('only a whole flow file can be applied to the open flow',()=>{
   const apply=load('src/features/automation/applyTarget.ts',{zustand:{create:()=>()=>({})},'./model/flowDoc':doc});
   assert.equal(apply.isFlowText(FLOW),true);
   assert.equal(apply.isFlowText('id: x\nset: { a: 1 }'),false);
-  assert.equal(apply.isFlowText('{"flow":"cluaiz.flow/1","name":"j","steps":[]}'),true);
+  assert.equal(apply.isFlowText('{"automation":"cluaiz.automation/1","name":"j","steps":[]}'),true);
+  assert.equal(apply.isFlowText('{"flow":"cluaiz.flow/1","name":"j","steps":[]}'),false);
   assert.equal(apply.isFlowText('steps: [unclosed'),false);
 });

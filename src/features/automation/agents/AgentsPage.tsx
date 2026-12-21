@@ -15,7 +15,7 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
     return <div className="space-y-lg">
         <div className="flex flex-wrap items-center justify-between gap-md">
             <p className="max-w-2xl text-base text-[var(--text-secondary)]">
-                An agent is a workflow your chats can use as a tool. Turn on <b>Use in chat</b>, then ask for it in any chat; the chat calls it when your message fits what it does.
+                An agent is an automation your chats can use as a tool. Turn on <b>Use in chat</b>, then ask for it in any chat; the chat calls it when your message fits what it does.
             </p>
             <Button size="sm" onClick={onNew}><Plus className="mr-xs h-4 w-4" /> New agent</Button>
         </div>

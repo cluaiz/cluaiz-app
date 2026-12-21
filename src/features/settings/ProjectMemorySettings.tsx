@@ -124,7 +124,6 @@ export function ProjectMemorySettings() {
             {index.instructions.map(item => <ItemRow key={item.path} item={{ name: item.label, path: item.path }} label={`${item.label} · ${item.chars} characters`} />)}
         </SettingSection>}
         <Group title="Rules" items={index.rules} kind="rule" />
-        <Group title="Workflows" items={index.workflows} kind="workflow" />
         <Group title="Skills" items={index.skills} kind="skill" />
         <Facts facts={facts} onChanged={() => void load()} />
     </div>;

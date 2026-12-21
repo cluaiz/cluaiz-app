@@ -1,25 +1,40 @@
 import { callCep, CepError } from '../../client/cep';
+import { callCepTask, cancelCepTask, type TaskObserver } from '../../client/cepTask';
 import { ApiError } from '../../client/errors';
-import type { FlowFile, FlowNodes, FlowRef, FlowRun, FlowSave, FlowSchema, FlowSource, FlowSummary, FlowValidation, MissingPermissions, RunDetail,
-    RunStatus } from './flows.types';
+import { useAgentsHome } from '../../../store/workspace/useAgentsHome';
+import type { AutomationDraftRequest, AutomationDraftResult, AutomationExplainRequest, AutomationExplanation,
+    AutomationFixRequest, AutomationFixResult, FlowFile, FlowNodes, FlowRef, FlowRun, FlowSave, FlowSchema,
+    FlowSource, FlowSummary, FlowValidation, MissingPermissions, RunDetail, RunStatus } from './flows.types';
 
 const object = (value: unknown): value is Record<string, unknown> =>
     value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
-const scopes = new Set(['project', 'user']);
 const formats = new Set(['yaml', 'json']);
 const runStatuses = new Set<RunStatus>(['queued', 'running', 'waiting', 'succeeded', 'failed', 'cancelled']);
 const invalid = (method: string) => new ApiError('Automation returned an invalid response', 200, 'INVALID_FLOWS_RESPONSE', method);
 
+/** The Engine project whose automations these calls work on: the home chosen in the Agents section.
+ * Personal sends none, and the Engine uses its default workspace. */
+export function automationProject(): string | undefined {
+    return useAgentsHome.getState().home ?? undefined;
+}
+
+/** The params of a call, with the chosen home's project */
+const inProject = <T extends object>(params: T): T & { project?: string } => {
+    const project = automationProject();
+    return project ? { ...params, project } : params;
+};
+
+/** An automation summary: it belongs to a project (`project`), found by `name`. */
 function flow(value: unknown, method: string): FlowSummary {
-    if (!object(value) || !text(value.name) || !scopes.has(value.scope as string) || typeof value.enabled !== 'boolean'
+    if (!object(value) || !text(value.name) || !text(value.project) || typeof value.enabled !== 'boolean'
         || (value.triggers !== undefined && !Array.isArray(value.triggers))
         || (value.problems !== undefined && !Array.isArray(value.problems))) throw invalid(method);
     return value as unknown as FlowSummary;
 }
 
 function run(value: unknown, method: string): FlowRun {
-    if (!object(value) || !text(value.run_id) || !text(value.flow) || !runStatuses.has(value.status as RunStatus)
+    if (!object(value) || !text(value.run_id) || !text(value.automation) || !runStatuses.has(value.status as RunStatus)
         || !text(value.created_at)) throw invalid(method);
     return value as unknown as FlowRun;
 }
@@ -29,15 +44,15 @@ function runId(result: unknown, method: string): string {
     return result.run_id;
 }
 
-/** Changes must answer for the flow that was asked for. */
+/** Changes must answer for the automation that was asked for. */
 function changed(result: unknown, ref: FlowRef, method: string): FlowSummary {
     if (!object(result)) throw invalid(method);
-    const value = flow(result.flow, method);
-    if (value.name !== ref.name || value.scope !== ref.scope) throw invalid(method);
+    const value = flow(result.automation, method);
+    if (value.name !== ref.name) throw invalid(method);
     return value;
 }
 
-/** The permissions a flow still needs the owner to confirm, when that is why a call was refused. */
+/** The permissions an automation still needs the owner to confirm, when that is why a call was refused. */
 export function missingPermissions(error: unknown): MissingPermissions | null {
     if (!(error instanceof CepError) || !object(error.data) || error.data.type !== 'permissions_unconfirmed') return null;
     const missing = error.data.permissions_missing ?? error.data.permissions_needed;
@@ -46,39 +61,39 @@ export function missingPermissions(error: unknown): MissingPermissions | null {
         .map(([kind, names]) => [kind, (names as unknown[]).map(String)]));
 }
 
-/** Automation's `flows.*` methods; served at /v1/cep beside the Engine's own methods. */
+/** Automation's `automations.*` methods; served at /v1/cep beside the Engine's own methods. */
 export const flowsApi = {
     list: async (signal?: AbortSignal): Promise<FlowSummary[]> => {
-        const result = await callCep<unknown>('flows.list', { scope: 'all' }, { signal });
-        if (!object(result) || !Array.isArray(result.flows)) throw invalid('flows.list');
-        return result.flows.map(value => flow(value, 'flows.list'));
+        const result = await callCep<unknown>('automations.list', inProject({}), { signal });
+        if (!object(result) || !Array.isArray(result.automations)) throw invalid('automations.list');
+        return result.automations.map(value => flow(value, 'automations.list'));
     },
     enable: async (ref: FlowRef, permissionsConfirmed = false, signal?: AbortSignal): Promise<FlowSummary> =>
-        changed(await callCep('flows.enable', { ...ref, ...(permissionsConfirmed && { permissions_confirmed: true }) }, { signal }),
-            ref, 'flows.enable'),
+        changed(await callCep('automations.enable', inProject({ name: ref.name, ...(permissionsConfirmed && { permissions_confirmed: true }) }), { signal }),
+            ref, 'automations.enable'),
     disable: async (ref: FlowRef, signal?: AbortSignal): Promise<FlowSummary> =>
-        changed(await callCep('flows.disable', ref, { signal }), ref, 'flows.disable'),
+        changed(await callCep('automations.disable', inProject({ name: ref.name }), { signal }), ref, 'automations.disable'),
     get: async (ref: FlowRef, signal?: AbortSignal): Promise<FlowFile> => {
-        const result = await callCep<unknown>('flows.get', { ...ref, as: 'text' }, { signal });
-        if (!object(result) || typeof result.text !== 'string' || !formats.has(result.format as string)) throw invalid('flows.get');
-        return { flow: changed(result, ref, 'flows.get'), format: result.format as FlowFile['format'], text: result.text };
+        const result = await callCep<unknown>('automations.get', inProject({ name: ref.name, as: 'text' }), { signal });
+        if (!object(result) || typeof result.text !== 'string' || !formats.has(result.format as string)) throw invalid('automations.get');
+        return { flow: changed(result, ref, 'automations.get'), format: result.format as FlowFile['format'], text: result.text };
     },
-    /** The flow-file version this Automation writes and the file's JSON Schema */
+    /** The automation-file version this Automation writes and the file's JSON Schema */
     schema: async (signal?: AbortSignal): Promise<FlowSchema> => {
-        const result = await callCep<unknown>('flows.schema', {}, { signal });
-        if (!object(result) || !text(result.version) || !object(result.schema)) throw invalid('flows.schema');
-        return { version: result.version, schema: result.schema };
+        const result = await callCep<unknown>('automations.schema', {}, { signal });
+        if (!object(result) || !text(result.version) || !object(result.schema)) throw invalid('automations.schema');
+        return result as unknown as FlowSchema;
     },
-    /** The flow-file version this Automation writes, e.g. for a new file. */
+    /** The automation-file version this Automation writes, e.g. for a new file. */
     schemaVersion: async (signal?: AbortSignal): Promise<string> => {
-        const result = await callCep<unknown>('flows.schema', {}, { signal });
-        if (!object(result) || !text(result.version)) throw invalid('flows.schema');
+        const result = await callCep<unknown>('automations.schema', {}, { signal });
+        if (!object(result) || !text(result.version)) throw invalid('automations.schema');
         return result.version;
     },
     /** What steps can run on this Engine (installed tools, CEP methods), with the step kinds, triggers and operators */
     nodes: async (signal?: AbortSignal): Promise<FlowNodes> => {
-        const result = await callCep<unknown>('flows.nodes', {}, { signal });
-        if (!object(result) || !Array.isArray(result.nodes)) throw invalid('flows.nodes');
+        const result = await callCep<unknown>('automations.nodes', {}, { signal });
+        if (!object(result) || !Array.isArray(result.nodes)) throw invalid('automations.nodes');
         const list = (value: unknown) => Array.isArray(value) ? value.filter(object) : [];
         return {
             nodes: result.nodes.filter(node => object(node) && text(node.ref) && (node.step === 'tool' || node.step === 'call')) as unknown as FlowNodes['nodes'],
@@ -88,39 +103,65 @@ export const flowsApi = {
         };
     },
     validate: async (source: FlowSource, signal?: AbortSignal): Promise<FlowValidation> => {
-        const result = await callCep<unknown>('flows.validate', source, { signal });
-        if (!object(result) || typeof result.valid !== 'boolean' || !Array.isArray(result.problems)) throw invalid('flows.validate');
+        const params = {
+            ...(source.name ? { name: source.name } : {}),
+            ...(source.text !== undefined ? { text: source.text, format: source.format } : {}),
+        };
+        const result = await callCep<unknown>('automations.validate', inProject(params), { signal });
+        if (!object(result) || typeof result.valid !== 'boolean' || !Array.isArray(result.problems)) throw invalid('automations.validate');
         return result as unknown as FlowValidation;
     },
     save: async (params: FlowSave, signal?: AbortSignal): Promise<FlowSummary> => {
-        const result = await callCep<unknown>('flows.save', params, { signal });
-        if (!object(result)) throw invalid('flows.save');
-        const value = flow(result.flow, 'flows.save');
-        if (value.scope !== params.scope) throw invalid('flows.save');
-        return value;
+        const payload = {
+            text: params.text,
+            format: params.format,
+            ...(params.overwrite !== undefined ? { overwrite: params.overwrite } : {}),
+            ...(params.permissions_confirmed !== undefined ? { permissions_confirmed: params.permissions_confirmed } : {}),
+            ...(params.enable !== undefined ? { enable: params.enable } : {}),
+        };
+        const result = await callCep<unknown>('automations.save', inProject(payload), { signal });
+        if (!object(result)) throw invalid('automations.save');
+        return flow(result.automation, 'automations.save');
     },
     remove: async (ref: FlowRef, signal?: AbortSignal): Promise<void> => {
-        const result = await callCep<unknown>('flows.remove', ref, { signal });
-        if (!object(result) || result.removed !== ref.name || result.scope !== ref.scope) throw invalid('flows.remove');
+        const result = await callCep<unknown>('automations.delete', inProject({ name: ref.name }), { signal });
+        if (!object(result) || result.removed !== ref.name) throw invalid('automations.delete');
     },
-    /** Starts a run and returns its id; the run itself goes on as an Engine task. */
-    run: async (ref: FlowRef, signal?: AbortSignal): Promise<string> =>
-        runId(await callCep<unknown>('flows.run', ref, { signal }), 'flows.run'),
+    /** Starts a run and returns its id; the run itself goes on as an Engine task. `mocks` (step id → output) are used
+     * instead of running those steps: the editor's pinned outputs. */
+    run: async (ref: FlowRef & { mocks?: Record<string, unknown> }, signal?: AbortSignal): Promise<string> =>
+        runId(await callCep<unknown>('automations.run', inProject({ name: ref.name, ...(ref.mocks && { mocks: ref.mocks }) }), { signal }), 'automations.run'),
+    /** Runs a copy of the automation that is not saved (the editor's part of it), with the owner's yes to its permissions */
+    runCopy: async (automation: Record<string, unknown>, mocks?: Record<string, unknown>, signal?: AbortSignal): Promise<string> =>
+        runId(await callCep<unknown>('automations.run', inProject({ automation, permissions_confirmed: true, ...(mocks && { mocks }) }), { signal }), 'automations.run'),
+    /** Stops a run still going: its Engine task is cancelled, and the steps not finished end as cancelled */
+    stop: async (taskId: string, signal?: AbortSignal): Promise<void> => { await cancelCepTask('automations.run', taskId, signal); },
     /** A new run that reuses the earlier run's outputs before `from` and runs from that step. */
     rerunFrom: async (run: string, from: string, signal?: AbortSignal): Promise<string> =>
-        runId(await callCep<unknown>('flows.rerun_from', { run_id: run, from }, { signal }), 'flows.rerun_from'),
+        runId(await callCep<unknown>('automations.rerun_from', { run_id: run, from }, { signal }), 'automations.rerun_from'),
     runs: async (ref?: FlowRef, signal?: AbortSignal): Promise<FlowRun[]> => {
-        const result = await callCep<unknown>('flows.runs', ref ?? {}, { signal });
-        if (!object(result) || !Array.isArray(result.runs)) throw invalid('flows.runs');
-        return result.runs.map(value => run(value, 'flows.runs'));
+        const result = await callCep<unknown>('automations.runs', inProject(ref?.name ? { name: ref.name } : {}), { signal });
+        if (!object(result) || !Array.isArray(result.runs)) throw invalid('automations.runs');
+        return result.runs.map(value => run(value, 'automations.runs'));
     },
     runGet: async (runId: string, signal?: AbortSignal): Promise<RunDetail> => {
-        const result = await callCep<unknown>('flows.run_get', { run_id: runId }, { signal });
-        if (!object(result) || !Array.isArray(result.steps)) throw invalid('flows.run_get');
-        const value = run(result.run, 'flows.run_get');
+        const result = await callCep<unknown>('automations.run_get', { run_id: runId }, { signal });
+        if (!object(result) || !Array.isArray(result.steps)) throw invalid('automations.run_get');
+        const value = run(result.run, 'automations.run_get');
         if (value.run_id !== runId || !result.steps.every(step => object(step) && text(step.id) && text(step.status))) {
-            throw invalid('flows.run_get');
+            throw invalid('automations.run_get');
         }
         return { run: value, steps: result.steps as RunDetail['steps'] };
     },
+    explain: async (params: AutomationExplainRequest, signal?: AbortSignal): Promise<AutomationExplanation> => {
+        const result = await callCep<unknown>('automations.explain', inProject(params), { signal });
+        if (!object(result) || typeof result.summary !== 'string' || !Array.isArray(result.triggers) || !Array.isArray(result.steps)) {
+            throw invalid('automations.explain');
+        }
+        return result as unknown as AutomationExplanation;
+    },
+    draft: (params: AutomationDraftRequest, signal?: AbortSignal, observer?: TaskObserver): Promise<AutomationDraftResult> =>
+        callCepTask<AutomationDraftResult>('automations.draft', inProject(params), signal, observer),
+    fix: (params: AutomationFixRequest, signal?: AbortSignal, observer?: TaskObserver): Promise<AutomationFixResult> =>
+        callCepTask<AutomationFixResult>('automations.fix', params, signal, observer),
 };

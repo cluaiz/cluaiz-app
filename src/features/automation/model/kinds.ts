@@ -12,7 +12,7 @@ export interface KindView {
 }
 
 /**
- * Step kinds of `cluaiz.flow/1`, in the Engine's order (`format/tables.rs`): the order decides which key names
+ * Step kinds of `cluaiz.automation/1`, in the Engine's order (`format/tables.rs`): the order decides which key names
  * a step's kind. The Engine stays the owner of what each holds; this is only how the App draws and starts them.
  */
 export const STEP_KINDS: Record<string, KindView> = {
@@ -29,7 +29,7 @@ export const STEP_KINDS: Record<string, KindView> = {
     wait: { label: 'Wait', icon: Hourglass, tint: 'text-sky-400', template: { wait: { for: '1m' } } },
     approve: { label: 'Approve', icon: ShieldCheck, tint: 'text-sky-400', template: { approve: 'Continue?' } },
     set: { label: 'Set values', icon: Variable, tint: 'text-teal-400', template: { set: { name: '' } } },
-    run: { label: 'Run a flow', icon: Workflow, tint: 'text-pink-400', template: { run: '' } },
+    run: { label: 'Run an automation', icon: Workflow, tint: 'text-pink-400', template: { run: '' } },
     emit: { label: 'Send an event', icon: Radio, tint: 'text-pink-400', template: { emit: '' } },
     return: { label: 'Return', icon: CornerDownLeft, tint: 'text-[var(--text-secondary)]', template: { return: {} } },
     fail: { label: 'Fail', icon: OctagonX, tint: 'text-red-400', template: { fail: 'Stopped' } },
@@ -43,7 +43,7 @@ export const TRIGGER_KINDS: Record<string, KindView> = {
     poll: { label: 'Poll', icon: Radar, tint: 'text-cyan-400', template: { poll: { tool: '', every: '5m' } } },
     file: { label: 'File', icon: FolderOpen, tint: 'text-amber-400', template: { file: { path: '' } } },
     engine: { label: 'Engine event', icon: Cpu, tint: 'text-violet-400', template: { engine: '' } },
-    event: { label: 'Flow event', icon: Zap, tint: 'text-violet-400', template: { event: '' } },
+    event: { label: 'Automation event', icon: Zap, tint: 'text-violet-400', template: { event: '' } },
     tool: { label: 'Called as a tool', icon: Plug, tint: 'text-blue-400', template: { tool: { description: '' } } },
     startup: { label: 'On startup', icon: Power, tint: 'text-emerald-400', template: { startup: {} } },
 };

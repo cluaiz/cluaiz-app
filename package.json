@@ -74,6 +74,7 @@
     "remark-gfm": "^4.0.1",
     "three": "^0.184.0",
     "three-spritetext": "^1.10.0",
+    "tiptap-markdown": "^0.8.10",
     "zustand": "^5.0.14"
   },
   "devDependencies": {

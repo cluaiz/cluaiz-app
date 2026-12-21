@@ -38,7 +38,7 @@ export const SidebarBodySwitch: React.FC<SidebarBodySwitchProps> = ({
             : <div className="flex-1 overflow-y-auto min-h-0"><WorkSidebar /></div>;
     }
     if (activeView === 'automation') {
-        return <div ref={automationRef} className="flex-1 overflow-auto min-h-0" />;
+        return <div ref={automationRef} className="flex min-h-0 flex-1 flex-col overflow-hidden" />;
     }
     if (activeView === 'profile') {
         return <ProfileNavigation sidebar onNavigate={onCloseFlyout} />;

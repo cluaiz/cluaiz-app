@@ -40,7 +40,9 @@ async function transfer(method: string, input: object, from: string, to: string)
 
 function workspace(method: string, result: Record<string, unknown>): WorkspaceResponse {
   if (!path(result.path)) throw invalid(method);
-  return { status: 'success', workspace: result.path };
+  if ((result.home !== undefined && !path(result.home)) || (result.default !== undefined && !path(result.default))) throw invalid(method);
+  return { status: 'success', workspace: result.path,
+    ...(path(result.home) && { home: result.home }), ...(path(result.default) && { defaultWorkspace: result.default }) };
 }
 
 /** Existing App DTOs; all wire parameters/results belong to the CEP contract. */

@@ -9,8 +9,8 @@ export const useFlowApplyTarget = create<{ target: FlowApplyTarget | null; setTa
     setTarget: target => set({ target }),
 }));
 
-/** A code block that is a whole flow file (`flow:` and `steps:`), not a part of one */
+/** A code block that is a whole automation file (`automation:` and `steps:`), not a part of one */
 export function isFlowText(text: string): boolean {
     const { value } = readFlow(text);
-    return Boolean(value && typeof value.flow === 'string' && Array.isArray(value.steps));
+    return Boolean(value && typeof value.automation === 'string' && Array.isArray(value.steps));
 }

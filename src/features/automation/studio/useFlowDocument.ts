@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Document } from 'yaml';
 import { errorMessage } from '../../../api/client/errors';
-import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowScope, type FlowSummary,
+import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowSummary,
     type MissingPermissions } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
 import { editFlow, readFlow } from '../model/flowDoc';
@@ -12,7 +12,7 @@ const HISTORY = 100;
 const MERGE_MS = 1_000;
 
 const starter = (version: string) =>
-    `flow: ${version}\nname: new-flow\non:\n  - manual: {}\nsteps:\n  - id: first\n    set: { started: true }\n`;
+    `automation: ${version}\nname: new-automation\non:\n  - manual: {}\nsteps:\n  - id: first\n    set: { started: true }\n`;
 
 interface History { past: string[]; future: string[]; mark: string; at: number }
 
@@ -24,7 +24,6 @@ export function useFlowDocument(target?: FlowSummary) {
     const [text, setText] = useState<string | null>(null);
     const [saved, setSaved] = useState<string | null>(null);
     const [format, setFormat] = useState<FlowFormat>(target?.format === 'json' ? 'json' : 'yaml');
-    const [scope, setScope] = useState<FlowScope>(target?.scope ?? 'user');
     const [summary, setSummary] = useState<FlowSummary | undefined>(target);
     const [problems, setProblems] = useState<FlowProblem[]>([]);
     const [checking, setChecking] = useState(false);
@@ -38,7 +37,7 @@ export function useFlowDocument(target?: FlowSummary) {
     useEffect(() => {
         const controller = new AbortController();
         const read = target
-            ? flowsApi.get({ name: target.name, scope: target.scope }, controller.signal).then(file => { setFormat(file.format); return file.text; })
+            ? flowsApi.get({ name: target.name }, controller.signal).then(file => { setFormat(file.format); return file.text; })
             : flowsApi.schemaVersion(controller.signal).then(starter);
         read.then(value => { put(value); setSaved(target ? value : null); history.current = { past: [], future: [], mark: '', at: 0 }; })
             .catch(reason => { if (!controller.signal.aborted) setError(errorMessage(reason)); });
@@ -91,9 +90,13 @@ export function useFlowDocument(target?: FlowSummary) {
         if (text === null) return null;
         setSaving(true);
         try {
-            const result = await flowsApi.save({ text, format, scope, overwrite: Boolean(saved !== null),
+            const result = await flowsApi.save({ text, format, overwrite: Boolean(saved !== null), ...(summary && { enable: summary.enabled }),
                 ...(permissionsConfirmed && { permissions_confirmed: true }) });
-            setSaved(text); setSummary(result);
+            // The Engine writes the confirmed permissions into the file: the canvas goes on with the file as it is now, or
+            // it would keep asking for them. Text typed during the save stays, and the next save merges them again.
+            const written = await flowsApi.get({ name: result.name }).then(file => file.text).catch(() => text);
+            if (latest.current === text) { put(written); setSaved(written); } else setSaved(text);
+            setSummary(result);
             toast.success(`${result.name} saved`);
             return result;
         } catch (reason) {
@@ -101,10 +104,10 @@ export function useFlowDocument(target?: FlowSummary) {
             if (missing) setConfirming(missing); else toast.error(errorMessage(reason));
             return null;
         } finally { setSaving(false); }
-    }, [text, format, scope, saved]);
+    }, [text, format, saved, summary, put]);
 
     return {
-        text, format, scope, setScope, summary, value: parsed.value, parseError: parsed.error, error,
+        text, format, summary, value: parsed.value, parseError: parsed.error, error,
         problems, checking, saving, confirming, dirty: text !== null && text !== saved, isNew: saved === null && !target,
         canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0,
         replace, change, undo: () => step('past'), redo: () => step('future'), save,

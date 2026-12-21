@@ -95,6 +95,14 @@
         rotate(calc(var(--sheet) * 9deg));
 }
 
+.work-folder-icon {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .work-folder-flap, .work-folder-papers, .work-folder-paper { transition: none; }
 }

@@ -6,7 +6,8 @@ import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWo
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { showPage } from '../../../store/ui/useLayoutStore';
 import { WorkspaceRow, useWorkspaceUi } from './WorkspaceParts';
-import { openWorkRoute, useWorkRoute } from '../workNavigation';
+import { openWorkRoute, PERSONAL_VIEW, useWorkRoute } from '../workNavigation';
+import { User } from '@cluaiz/ui/icon';
 import { PROJECT_MODES, projectModeView } from '../projectModes';
 import { ClockIcon, LayoutGridIcon, ListChecksIcon } from '@animateicons/react/lucide';
 import { Button } from '@cluaiz/ui/button';
@@ -22,7 +23,7 @@ const sectionClass = 'px-2.5 pb-1.5 pt-lg text-2xs font-semibold uppercase track
 
 /**
  * The Work page's side panel, in the App sidebar where Chats normally is. Views on top (all projects, recently
- * opened), then the person's workspaces: click one to see its projects, "⋯" edits or deletes it, "+" makes one.
+ * opened, favorites, and the fixed Personal), then the person's workspaces: click one to see its projects, "⋯" edits or deletes it, "+" makes one.
  * It reads and writes the same store as the page, so the cards follow whatever is picked here.
  */
 export function WorkSidebar() {
@@ -49,6 +50,10 @@ export function WorkSidebar() {
         <Button variant="bare" type="button" onClick={() => go('favorites')} className={navClass(activeId === 'favorites')}>
             <NotebookIcons.Star className="h-4 w-4 shrink-0" /><span className="flex-1">Favorites</span>
             <span className="tabular-nums text-[var(--text-muted)]">{roots.filter((n) => n.favorite).length}</span>
+        </Button>
+        {/* Fixed: Personal's own agent files, used when a chat has no project; it cannot be removed */}
+        <Button variant="bare" type="button" onClick={() => go(PERSONAL_VIEW)} className={navClass(activeId === PERSONAL_VIEW)}>
+            <User className="h-4 w-4 shrink-0" /><span className="flex-1">Personal</span>
         </Button>
 
         <div className="mt-sm border-t border-[var(--border-color)]/60">

@@ -1,94 +1,140 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {load,harness}=require('./cepHarness.cjs');
-const flow=(patch={})=>({name:'weekly',scope:'user',path:'~/.cluaiz/flows/weekly.flow.yaml',format:'yaml',enabled:true,
+const automation=(patch={})=>({name:'weekly',project:'~/work/reports',path:'~/work/reports/.agents/automations/weekly.yaml',format:'yaml',enabled:true,
   triggers:[{id:'schedule_0',kind:'schedule',status:'active'}],...patch});
-const runRecord=(patch={})=>({run_id:'run_1',flow:'weekly',scope:'user',status:'succeeded',created_at:'2026-11-06T18:00:00Z',...patch});
-function setup(handler){
+const runRecord=(patch={})=>({run_id:'run_1',automation:'weekly',project:'~/work/reports',status:'succeeded',created_at:'2026-11-06T18:00:00Z',...patch});
+// The home chosen in the Agents section: an Engine project id, or none for Personal
+const homeStore=project=>({useAgentsHome:{getState:()=>({home:project??null})}});
+function setup(handler,project){
   const h=harness((url,body,options)=>{assert.equal(url,'/v1/cep');return handler(body,options);});
-  return {...h,...load('src/api/engine/automation/flows.api.ts',{'../../client/cep':h,'../../client/errors':h.errors})};
+  return {...h,...load('src/api/engine/automation/flows.api.ts',{'../../client/cep':h,'../../client/cepTask':h,'../../client/errors':h.errors,
+    '../../../store/workspace/useAgentsHome':homeStore(project)})};
 }
 // Adapters run in their own VM realm; compare their objects as plain data.
 const plain=value=>JSON.parse(JSON.stringify(value));
 const reply=(body,result)=>({jsonrpc:'2.0',id:body.id,result});
 const failure=(body,code,message,data)=>({jsonrpc:'2.0',id:body.id,error:{code,message,data}});
 
-test('flows.list asks for both scopes and keeps flows with problems',async()=>{
-  const broken=flow({name:'broken',scope:'project',enabled:false,triggers:undefined,problems:[{severity:'error',code:'parse_error',path:'',message:'x'}]});
-  const h=setup(body=>{assert.equal(body.method,'flows.list');assert.deepEqual(plain(body.params),{scope:'all'});return reply(body,{flows:[flow(),broken]});});
-  const flows=await h.flowsApi.list();
-  assert.deepEqual(flows.map(item=>item.name),['weekly','broken']);
-  assert.equal(flows[1].problems.length,1);
+test('automations.list sends empty params, reads automations array of the current project',async()=>{
+  const broken=automation({name:'broken',enabled:false,triggers:undefined,problems:[{severity:'error',code:'parse_error',path:'',message:'x'}]});
+  const h=setup(body=>{assert.equal(body.method,'automations.list');assert.deepEqual(plain(body.params),{});return reply(body,{automations:[automation(),broken]});});
+  const items=await h.flowsApi.list();
+  assert.deepEqual(items.map(item=>item.name),['weekly','broken']);
+  assert.equal(items[0].project,'~/work/reports');
+  assert.equal(items[1].problems.length,1);
+});
+
+test('every automation call names the chosen home\'s project, so files go to that project',async()=>{
+  const sent=[];
+  const h=setup(body=>{sent.push([body.method,plain(body.params)]);switch(body.method){
+    case 'automations.list':return reply(body,{automations:[automation()]});
+    case 'automations.runs':return reply(body,{runs:[runRecord()]});
+    case 'automations.save':return reply(body,{automation:automation()});
+    case 'automations.run':return reply(body,{run_id:'run_2',task:{},status:'running'});
+    case 'automations.delete':return reply(body,{removed:'weekly'});
+    case 'automations.get':return reply(body,{automation:automation(),format:'yaml',text:'name: weekly\n'});
+    case 'automations.enable':case 'automations.disable':return reply(body,{automation:automation()});
+    case 'automations.validate':return reply(body,{valid:true,problems:[]});
+    default:throw Error(body.method);
+  }},'cluaiz-brand-6a0a31');
+  await h.flowsApi.list();await h.flowsApi.runs();await h.flowsApi.get({name:'weekly'});
+  await h.flowsApi.save({text:'name: weekly\n',format:'yaml'});await h.flowsApi.run({name:'weekly'});
+  await h.flowsApi.enable({name:'weekly'});await h.flowsApi.disable({name:'weekly'});
+  await h.flowsApi.validate({name:'weekly'});await h.flowsApi.remove({name:'weekly'});
+  assert.equal(sent.length,9);
+  for(const [method,params] of sent)assert.equal(params.project,'cluaiz-brand-6a0a31',method);
+  // Personal is chosen: no project is sent, and the Engine uses its default workspace
+  const none=setup(body=>{assert.equal(plain(body.params).project,undefined);return reply(body,{automations:[]});});
+  await none.flowsApi.list();
+  // Another home is chosen: its id is sent
+  const other=setup(body=>{assert.equal(plain(body.params).project,'reports-1a2b3c');return reply(body,{automations:[]});},'reports-1a2b3c');
+  await other.flowsApi.list();
 });
 
 test('malformed lists are failures, not an empty screen',async()=>{
-  for(const value of [null,{},{flows:null},{flows:[flow({scope:'team'})]},{flows:[flow({enabled:'yes'})]}]){
+  for(const value of [null,{},{automations:null},{automations:[automation({project:undefined})]},{automations:[automation({enabled:'yes'})]}]){
     const h=setup(body=>reply(body,value));
     await assert.rejects(h.flowsApi.list(),{statusText:'INVALID_FLOWS_RESPONSE'});
   }
 });
 
-test('enable and disable must answer for the same flow; confirmation is sent only when asked',async()=>{
-  const ref={name:'weekly',scope:'user'};
+test('enable and disable send only name (+permissions_confirmed) and answer for the same automation',async()=>{
+  const ref={name:'weekly'};
   const sent=[];
-  const h=setup(body=>{sent.push(body);return reply(body,{flow:flow({enabled:body.method==='flows.enable'})});});
+  const h=setup(body=>{sent.push(body);return reply(body,{automation:automation({enabled:body.method==='automations.enable'})});});
   assert.equal((await h.flowsApi.enable(ref)).enabled,true);
   assert.equal((await h.flowsApi.enable(ref,true)).enabled,true);
   assert.equal((await h.flowsApi.disable(ref)).enabled,false);
-  assert.deepEqual(plain(sent.map(body=>body.params)),[ref,{...ref,permissions_confirmed:true},ref]);
-  const other=setup(body=>reply(body,{flow:flow({name:'other'})}));
+  assert.deepEqual(plain(sent.map(body=>body.params)),[{name:'weekly'},{name:'weekly',permissions_confirmed:true},{name:'weekly'}]);
+  const other=setup(body=>reply(body,{automation:automation({name:'other'})}));
   await assert.rejects(other.flowsApi.enable(ref),{statusText:'INVALID_FLOWS_RESPONSE'});
 });
 
-test('a permissions_unconfirmed refusal exposes what the flow still needs',async()=>{
+test('a permissions_unconfirmed refusal exposes what the automation still needs',async()=>{
   const h=setup(body=>failure(body,-32005,'not confirmed',{type:'permissions_unconfirmed',
     permissions_missing:{methods:['fs.read'],folders:[],scopes:['exec']}}));
-  const error=await h.flowsApi.enable({name:'weekly',scope:'user'}).catch(reason=>reason);
+  const error=await h.flowsApi.enable({name:'weekly'}).catch(reason=>reason);
   assert.deepEqual(plain(h.missingPermissions(error)),{methods:['fs.read'],scopes:['exec']});
-  const other=setup(body=>failure(body,-32004,'no flow',{type:'flow_not_found'}));
-  assert.equal(other.missingPermissions(await other.flowsApi.enable({name:'x',scope:'user'}).catch(reason=>reason)),null);
+  const other=setup(body=>failure(body,-32004,'no automation',{type:'automation_not_found'}));
+  assert.equal(other.missingPermissions(await other.flowsApi.enable({name:'x'}).catch(reason=>reason)),null);
 });
 
-test('run returns the run id; runs and run_get validate records',async()=>{
+test('run returns the run id; runs and run_get validate and normalize Engine automation records',async()=>{
   const h=setup(body=>{
-    if(body.method==='flows.run')return reply(body,{task:{task_id:'t',method:'flows.run',status:'working'},run_id:'run_1',status:'running'});
-    if(body.method==='flows.runs')return reply(body,{runs:[runRecord()],next:null});
+    if(body.method==='automations.run'){assert.deepEqual(plain(body.params),{name:'weekly'});return reply(body,{task:{task_id:'t',method:'automations.run',status:'working'},run_id:'run_1',status:'running'});}
+    if(body.method==='automations.runs'){assert.deepEqual(plain(body.params),{});return reply(body,{runs:[runRecord()],next:null});}
+    assert.equal(body.method,'automations.run_get');
     assert.deepEqual(plain(body.params),{run_id:'run_1'});
     return reply(body,{run:runRecord(),steps:[{id:'closed',kind:'tool',status:'succeeded',attempts:[{ms:12,error:null}]}]});
   });
-  assert.equal(await h.flowsApi.run({name:'weekly',scope:'user'}),'run_1');
-  assert.equal((await h.flowsApi.runs())[0].run_id,'run_1');
+  assert.equal(await h.flowsApi.run({name:'weekly'}),'run_1');
+  const runs=await h.flowsApi.runs();
+  assert.equal(runs[0].run_id,'run_1');
+  assert.equal(runs[0].automation,'weekly');
   assert.equal((await h.flowsApi.runGet('run_1')).steps[0].id,'closed');
   const wrong=setup(body=>reply(body,{run:runRecord({run_id:'run_2'}),steps:[]}));
   await assert.rejects(wrong.flowsApi.runGet('run_1'),{statusText:'INVALID_FLOWS_RESPONSE'});
   const bad=setup(body=>reply(body,{runs:[runRecord({status:'done'})]}));
   await assert.rejects(bad.flowsApi.runs(),{statusText:'INVALID_FLOWS_RESPONSE'});
+  const oldName=setup(body=>reply(body,{runs:[runRecord({automation:undefined,flow:'weekly'})]}));
+  await assert.rejects(oldName.flowsApi.runs(),{statusText:'INVALID_FLOWS_RESPONSE'});
 });
 
-test('get, validate, save, remove and rerun_from send the documented params and check the answer',async()=>{
-  const ref={name:'weekly',scope:'user'};const sent={};
+test('get, schema, validate, save, delete, rerun_from and explain/draft/fix match Engine v0.3.0 contract',async()=>{
+  const ref={name:'weekly'};const sent={};
   const h=setup(body=>{
     sent[body.method]=plain(body.params);
     switch(body.method){
-      case 'flows.get':return reply(body,{flow:flow(),format:'yaml',text:'flow: cluaiz.flow/1\n'});
-      case 'flows.schema':return reply(body,{version:'cluaiz.flow/1',formats:['json','yaml']});
-      case 'flows.validate':return reply(body,{valid:false,problems:[{severity:'error',code:'x',path:'/steps',message:'bad'}]});
-      case 'flows.save':return reply(body,{flow:flow()});
-      case 'flows.remove':return reply(body,{removed:'weekly',scope:'user',runs_removed:1,runs_cancelled:0});
-      case 'flows.rerun_from':return reply(body,{run_id:'run_2',status:'running'});
+      case 'automations.get':return reply(body,{automation:automation(),format:'yaml',text:'automation: cluaiz.automation/1\n'});
+      case 'automations.schema':return reply(body,{version:'cluaiz.automation/1',versions:['cluaiz.automation/1'],formats:['json','yaml'],schema:{}});
+      case 'automations.nodes':return reply(body,{nodes:[{ref:'fs.read',step:'call',source:'fs'}],steps:[],triggers:[],operators:[]});
+      case 'automations.validate':return reply(body,{valid:false,problems:[{severity:'error',code:'x',path:'/steps',message:'bad'}]});
+      case 'automations.save':return reply(body,{automation:automation(),permissions:{},problems:[]});
+      case 'automations.delete':return reply(body,{removed:'weekly',project:'~/work/reports',runs_removed:1,runs_cancelled:0});
+      case 'automations.rerun_from':return reply(body,{run_id:'run_2',status:'running'});
+      case 'automations.explain':return reply(body,{summary:'Runs weekly',triggers:['manual'],steps:[{id:'s1',text:'set'}],touches:[],warnings:[]});
+      case 'automations.draft':return reply(body,{task:{task_id:'task_draft',method:'automations.draft',status:'completed'}});
+      case 'automations.fix':return reply(body,{task:{task_id:'task_fix',method:'automations.fix',status:'completed'}});
+      case 'tasks.result':return reply(body,{automation:{name:'drafted'},text:'automation: cluaiz.automation/1\n',format:'yaml',explanation:{summary:'d',triggers:[],steps:[],touches:[],warnings:[]},problems:[],permissions_needed:{},missing:[],test_run_id:null,test:null,model:'m'});
     }
   });
-  assert.equal((await h.flowsApi.get(ref)).text,'flow: cluaiz.flow/1\n');
-  assert.deepEqual(sent['flows.get'],{...ref,as:'text'});
-  assert.equal(await h.flowsApi.schemaVersion(),'cluaiz.flow/1');
+  assert.equal((await h.flowsApi.get(ref)).text,'automation: cluaiz.automation/1\n');
+  assert.deepEqual(sent['automations.get'],{name:'weekly',as:'text'});
+  assert.equal(await h.flowsApi.schemaVersion(),'cluaiz.automation/1');
+  assert.equal((await h.flowsApi.nodes()).nodes[0].ref,'fs.read');
   assert.equal((await h.flowsApi.validate({text:'x',format:'yaml'})).problems.length,1);
-  assert.equal((await h.flowsApi.save({text:'x',format:'yaml',scope:'user',overwrite:true})).name,'weekly');
-  assert.deepEqual(sent['flows.save'],{text:'x',format:'yaml',scope:'user',overwrite:true});
+  assert.equal((await h.flowsApi.save({text:'x',format:'yaml',overwrite:true})).name,'weekly');
+  assert.deepEqual(sent['automations.save'],{text:'x',format:'yaml',overwrite:true});
   await h.flowsApi.remove(ref);
+  assert.deepEqual(sent['automations.delete'],{name:'weekly'});
   assert.equal(await h.flowsApi.rerunFrom('run_1','report'),'run_2');
-  assert.deepEqual(sent['flows.rerun_from'],{run_id:'run_1',from:'report'});
-  const wrongRemove=setup(body=>reply(body,{removed:'other',scope:'user'}));
+  assert.deepEqual(sent['automations.rerun_from'],{run_id:'run_1',from:'report'});
+  assert.equal((await h.flowsApi.explain({name:'weekly'})).summary,'Runs weekly');
+  assert.equal((await h.flowsApi.draft({request:'hello'})).model,'m');
+  assert.equal((await h.flowsApi.fix({run_id:'run_1'})).model,'m');
+  const wrongRemove=setup(body=>reply(body,{removed:'other',project:'~/work/reports'}));
   await assert.rejects(wrongRemove.flowsApi.remove(ref),{statusText:'INVALID_FLOWS_RESPONSE'});
-  const wrongGet=setup(body=>reply(body,{flow:flow(),format:'toml',text:''}));
+  const wrongGet=setup(body=>reply(body,{automation:automation(),format:'toml',text:''}));
   await assert.rejects(wrongGet.flowsApi.get(ref),{statusText:'INVALID_FLOWS_RESPONSE'});
 });

@@ -191,7 +191,7 @@ test('real Explorer components render native model selection and the payload-typ
         '../../../api/engine/audio/audio.api':{audioApi:{voiceCatalog:async()=>({data:[]})}},
         '../utils/requestPayload':payloadHelpers,
         '../../../store/cloud/useProvidersStore':{providerModelsOfKind:()=>[],useProvidersStore:()=>[]},
-        './ApiModelPicker':{ApiModelPicker:({extras})=>React.createElement('div',null,extras.map(item=>item.label))},
+        '../../chat/components/ModelChoice':{ModelChoice:({extras})=>React.createElement('div',null,extras.map(item=>item.label))},
     });
     assert.match(renderToStaticMarkup(React.createElement(RequestHeader)),/Native extraction \(no model\)/);
     const {RequestTabs} = load('src/features/api/components/RequestTabs.tsx', {

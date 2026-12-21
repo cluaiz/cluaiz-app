@@ -1,97 +1,60 @@
-import { useMemo } from 'react';
-import { Activity, Bot, CheckCircle2, CircleAlert, Clock3, Plus, TriangleAlert, Upload, Workflow, XCircle } from '@cluaiz/ui/icon';
+import { useMemo, useState } from 'react';
+import { Bot, Plus, Upload, Workflow } from '@cluaiz/ui/icon';
+import { Button } from '@cluaiz/ui/button';
+import { Card, CardStat } from '@cluaiz/ui/display';
+import { EmptyState } from '@cluaiz/ui/feedback';
+import { Tabs } from '@cluaiz/ui/navigation';
 import type { FlowRun, FlowSummary } from '../../../api/engine/automation';
 import { flowKey } from '../useFlows';
-import { Health, Panel, RecentRuns } from './HomeSide';
-import { Bars } from './Bars';
-import { errorsOf, perDay, summary } from './homeText';
+import { FlowCard } from './FlowCard';
+import { summary } from './homeText';
+import { isAgent } from './WorkflowRow';
 
-export type Section = 'home' | 'workflows' | 'agents' | 'runs' | 'approvals';
+/** The pages of the Automation section. Agent files (Personal and each project) are in Work, not here. */
+export type Section = 'chat' | 'home' | 'activity' | 'workflows' | 'agents' | 'runs' | 'approvals';
+type Show = 'all' | 'automations' | 'tools';
 
 /**
- * Overview: only the state of Automation and what needs the person. Counts with the last 7 days as bars, three ways
- * to start, a "needs attention" list, the latest runs and health. Lists and organizing live in their own sections.
+ * Overview of one home (Personal or a project): four counts, then every automation as a card with its steps
+ * drawn on it. A filter splits plain automations from the ones chats call as tools. Runs and Approvals have
+ * their own pages; the counts open them.
  */
-export function AutomationHome({ flows, runs, onGo, onOpen, onNew, onNewAgent, onImport }: {
-    flows: FlowSummary[]; runs: FlowRun[]; onGo: (section: Section) => void; onOpen: (flow: FlowSummary) => void;
-    onNew: () => void; onNewAgent: () => void; onImport: () => void;
+export function AutomationHome({ flows, runs, busy, onGo, onOpen, onToggle, onNew, onNewAgent, onImport }: {
+    flows: FlowSummary[]; runs: FlowRun[]; busy: string | null; onGo: (section: Section) => void; onOpen: (flow: FlowSummary) => void;
+    onToggle: (flow: FlowSummary, on: boolean) => void; onNew: () => void; onNewAgent: () => void; onImport: () => void;
 }) {
+    const [show, setShow] = useState<Show>('all');
     const counts = useMemo(() => summary(flows, runs), [flows, runs]);
-    const week = useMemo(() => ({ all: perDay(runs), ok: perDay(runs, 7, Date.now(), run => run.status === 'succeeded'), failed: perDay(runs, 7, Date.now(), run => run.status === 'failed') }), [runs]);
-    const attention = useMemo(() => {
-        const items: { key: string; icon: typeof CircleAlert; tone: string; title: string; text: string; flow?: FlowSummary; go?: Section }[] = [];
-        for (const flow of flows) {
-            const errors = errorsOf(flow);
-            if (errors.length) items.push({ key: `p:${flowKey(flow)}`, icon: CircleAlert, tone: 'text-[var(--status-error)]', title: flow.name, text: errors[0].message, flow });
-            else if (flow.last_run?.status === 'failed') items.push({ key: `f:${flowKey(flow)}`, icon: XCircle, tone: 'text-[var(--status-error)]', title: flow.name, text: 'Its last run failed', go: 'runs' });
-        }
-        if (counts.waiting) items.unshift({ key: 'w', icon: Clock3, tone: 'text-[var(--status-warning)]', title: `${counts.waiting} run${counts.waiting > 1 ? 's' : ''} waiting for you`, text: 'Open Approvals', go: 'approvals' });
-        return items.slice(0, 6);
-    }, [flows, counts.waiting]);
+    const shown = flows.filter(flow => show === 'all' || (show === 'tools') === isAgent(flow));
+    const stats: { label: string; value: number; go: Section }[] = [
+        { label: 'Running now', value: counts.running, go: 'runs' },
+        { label: 'Failed today', value: counts.failedToday, go: 'runs' },
+        { label: 'Waiting for you', value: counts.waiting, go: 'approvals' },
+        { label: 'Turned on', value: counts.on, go: 'workflows' },
+    ];
 
-    return <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0 space-y-5">
-            <div className="grid grid-cols-2 gap-md lg:grid-cols-4">
-                <Stat icon={Workflow} value={counts.on} label="Active workflows" hint={`${counts.total} saved`} onClick={() => onGo('workflows')} />
-                <Stat icon={Activity} value={counts.runsToday} label="Runs (24h)" hint="bars: last 7 days" bars={week.all} onClick={() => onGo('runs')} />
-                <Stat icon={CheckCircle2} value={counts.successRate === null ? '—' : `${counts.successRate}%`} label="Success rate" hint={`${counts.finishedCount} finished runs`} bars={week.ok} onClick={() => onGo('runs')} />
-                <Stat icon={TriangleAlert} value={counts.failedToday} label="Failed (24h)" hint="bars: last 7 days" bars={week.failed} bad={counts.failedToday > 0} onClick={() => onGo('runs')} />
-            </div>
-
-            <div className="grid grid-cols-1 gap-md sm:grid-cols-3">
-                <Action primary icon={Plus} title="Create workflow" text="Start on an empty canvas" onClick={onNew} />
-                <Action icon={Bot} title="New agent" text="A tool your chats can call" onClick={onNewAgent} />
-                <Action icon={Upload} title="Import" text="A .yaml or .json flow file" onClick={onImport} />
-            </div>
-
-            <Panel title="Needs attention">
-                {attention.length === 0
-                    ? <p className="flex items-center gap-sm py-sm text-base text-[var(--text-secondary)]"><CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" /> Nothing needs you right now.</p>
-                    : <ul className="divide-y divide-[var(--border-color)]/60">
-                        {attention.map(item => <li key={item.key}>
-                            <button type="button" onClick={() => item.flow ? onOpen(item.flow) : item.go && onGo(item.go)}
-                                className="flex w-full items-center gap-md px-xs py-2.5 text-left hover:bg-[var(--bg-tertiary)]/40 cursor-pointer">
-                                <item.icon className={`h-4 w-4 shrink-0 ${item.tone}`} />
-                                <span className="min-w-0 flex-1"><span className="block truncate text-base text-[var(--text-primary)]">{item.title}</span>
-                                    <span className="block truncate text-sm text-[var(--text-muted)]">{item.text}</span></span>
-                            </button>
-                        </li>)}
-                    </ul>}
-            </Panel>
+    return <div className="space-y-5">
+        <div className="grid grid-cols-2 gap-md lg:grid-cols-4">
+            {stats.map(stat => <Card key={stat.label} interactive onClick={() => onGo(stat.go)} aria-label={`${stat.label}: ${stat.value}`}>
+                <CardStat label={stat.label} value={stat.value} />
+            </Card>)}
         </div>
-        <aside className="space-y-5">
-            <RecentRuns runs={runs} onAll={() => onGo('runs')} />
-            <Health problems={counts.problems} waiting={counts.waiting} failedToday={counts.failedToday} />
-        </aside>
+
+        <div className="flex flex-wrap items-center gap-sm">
+            <Tabs<Show> variant="pill" size="sm" aria-label="Show" value={show} onChange={setShow} overflow={false}
+                items={[{ id: 'all', label: 'All' }, { id: 'automations', label: 'Automations' }, { id: 'tools', label: 'Chat tools' }]} />
+            <span className="flex-1" />
+            <Button variant="ghost" size="sm" onClick={onImport}><Upload className="h-4 w-4" />Import</Button>
+            <Button variant="outline" size="sm" onClick={onNewAgent}><Bot className="h-4 w-4" />New chat tool</Button>
+            <Button size="sm" onClick={onNew}><Plus className="h-4 w-4" />New automation</Button>
+        </div>
+
+        {shown.length === 0
+            ? <EmptyState icon={<Workflow className="h-8 w-8" />} title={flows.length ? 'Nothing here with this filter' : 'No automations here yet'}
+                description={flows.length ? 'Pick All to see every automation.' : 'Make one, or ask the chat to make one for you.'}
+                action={flows.length ? undefined : <Button size="sm" onClick={onNew}><Plus className="h-4 w-4" />New automation</Button>} />
+            : <div className="grid grid-cols-1 gap-md md:grid-cols-2 xl:grid-cols-3">
+                {shown.map(flow => <FlowCard key={flowKey(flow)} flow={flow} busy={busy} onOpen={onOpen} onToggle={onToggle} />)}
+            </div>}
     </div>;
-}
-
-function Stat({ icon: Icon, value, label, hint, bars, bad, onClick }: {
-    icon: typeof Workflow; value: number | string; label: string; hint: string; bars?: number[]; bad?: boolean; onClick: () => void;
-}) {
-    return <button type="button" onClick={onClick}
-        className="flex flex-col gap-md rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg text-left transition-colors cursor-pointer hover:border-[var(--accent-color)]/40">
-        <span className="flex items-center justify-between gap-sm">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>
-            {bars && <Bars values={bars} />}
-        </span>
-        <span className="min-w-0">
-            <span className={`block text-3xl font-semibold leading-tight tabular-nums ${bad ? 'text-[var(--status-error)]' : 'text-[var(--text-primary)]'}`}>{value}</span>
-            <span className="block truncate text-sm text-[var(--text-secondary)]">{label}</span>
-            <span className="block truncate text-xs text-[var(--text-muted)]">{hint}</span>
-        </span>
-    </button>;
-}
-
-function Action({ icon: Icon, title, text, primary, onClick }: { icon: typeof Plus; title: string; text: string; primary?: boolean; onClick: () => void }) {
-    return <button type="button" onClick={onClick}
-        className={`flex items-center gap-md rounded-[var(--radius-md)] border p-lg text-left transition-colors cursor-pointer ${primary
-            ? 'border-transparent bg-[var(--text-primary)] text-[var(--bg-primary)] hover:opacity-90'
-            : 'border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/40'}`}>
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${primary ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]' : 'border border-[var(--border-color)] text-[var(--text-secondary)]'}`}><Icon className="h-5 w-5" /></span>
-        <span className="min-w-0">
-            <span className={`block text-base font-semibold ${primary ? '' : 'text-[var(--text-primary)]'}`}>{title}</span>
-            <span className={`block truncate text-sm ${primary ? 'opacity-70' : 'text-[var(--text-muted)]'}`}>{text}</span>
-        </span>
-    </button>;
 }

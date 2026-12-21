@@ -66,9 +66,9 @@ export function summary(flows: FlowSummary[], runs: FlowRun[], now = Date.now())
     };
 }
 
-/** How many times each workflow ran in the last 24 hours, by `scope:name` */
+/** How many times each automation ran in the last 24 hours, by name */
 export function runsToday(runs: FlowRun[], now = Date.now()) {
     const out = new Map<string, number>();
-    for (const run of runs) if (time(run.created_at) >= now - DAY) out.set(`${run.scope}:${run.flow}`, (out.get(`${run.scope}:${run.flow}`) ?? 0) + 1);
+    for (const run of runs) if (time(run.created_at) >= now - DAY) out.set(run.automation, (out.get(run.automation) ?? 0) + 1);
     return out;
 }

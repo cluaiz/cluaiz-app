@@ -34,14 +34,14 @@ export function FolderTree({ tree, total, unfiled, value, reading, onPick }: {
 }) {
     return <nav aria-label="Folders" className="space-y-xs">
         <button type="button" onClick={() => onPick(null)} className={rowClass(value === null)}>
-            <Layers className="h-4 w-4 shrink-0" /><span className="flex-1">All workflows</span><span className="text-sm tabular-nums text-[var(--text-muted)]">{total}</span>
+            <Layers className="h-4 w-4 shrink-0" /><span className="flex-1">All automations</span><span className="text-sm tabular-nums text-[var(--text-muted)]">{total}</span>
         </button>
         <button type="button" onClick={() => onPick('')} className={rowClass(value === '')}>
             <Inbox className="h-4 w-4 shrink-0" /><span className="flex-1">No folder</span><span className="text-sm tabular-nums text-[var(--text-muted)]">{unfiled}</span>
         </button>
         <div className="px-sm pb-xs pt-md text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Folders</div>
         {tree.length === 0
-            ? <p className="px-sm text-sm text-[var(--text-muted)]">{reading ? 'Reading folders…' : 'No folders yet. Select workflows and choose Move to folder.'}</p>
+            ? <p className="px-sm text-sm text-[var(--text-muted)]">{reading ? 'Reading folders…' : 'No folders yet. Select automations and choose Move to folder.'}</p>
             : <ul>{tree.map(node => <Node key={node.path} node={node} depth={0} value={value} onPick={onPick} />)}</ul>}
         {reading > 0 && tree.length > 0 && <p className="px-sm pt-xs text-xs text-[var(--text-muted)]">Reading {reading} more…</p>}
     </nav>;

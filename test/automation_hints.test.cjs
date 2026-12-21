@@ -91,3 +91,21 @@ steps:
   assert.ok(has(['on_error',0],'error')&&has(['steps',3,'on_error',0],'error')&&!has(['steps',0],'error'));
 });
 
+test('event names: emit steps anywhere, event triggers and waits; names made at run time are left out',()=>{
+  const flows=load('src/features/automation/studio/useProjectFlows.ts',{yaml,'../../../api/engine/automation':{automationProject:()=>'',flowsApi:{}},'react':{useEffect(){},useState(){return [null,()=>{}];}}});
+  const found=flows.eventsOf(doc.readFlow(`automation: cluaiz.automation/1
+name: e
+on:
+  - event: order.paid
+steps:
+  - id: one
+    emit: report.ready
+  - id: loop
+    each: [1]
+    do:
+      - emit: "\${{ vars.name }}"
+      - wait: { event: approved }
+ui: { cluaiz: { notes: [{ emit: not.a.step }] } }
+`).value);
+  assert.deepEqual(plain(found),{emits:['report.ready'],listens:['approved','order.paid']});
+});

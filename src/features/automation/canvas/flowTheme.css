@@ -52,3 +52,122 @@
 .flow-canvas .react-flow__edge.animated path.react-flow__edge-path {
     stroke: var(--accent-color);
 }
+
+/* A step's input dot sits under the arrow that ends on it: it shows only while the node is hovered or a line is
+   being drawn to it, so a line ends in a clean arrow instead of an arrow under a circle */
+.flow-canvas .react-flow__handle.target {
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.flow-canvas .react-flow__node:hover .react-flow__handle.target,
+.flow-canvas .react-flow__handle.target.connectingto {
+    opacity: 1;
+}
+
+/* A card's toolbar shows only while the card is hovered, as n8n's node toolbar; a selection has its own toolbar */
+.flow-canvas .flow-node-bar {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.flow-canvas .react-flow__node:hover .flow-node-bar {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* The plain arrow on empty canvas; an open hand while Ctrl or Space is held (a drag then moves the canvas), a closed
+   hand while it moves */
+.flow-canvas .react-flow__pane {
+    cursor: default;
+}
+
+.flow-canvas .react-flow__pane.draggable {
+    cursor: grab;
+}
+
+.flow-canvas .react-flow__pane.dragging {
+    cursor: grabbing;
+}
+
+/* The box around selected cards keeps 12 px of room, as n8n draws it, instead of touching the cards */
+.flow-canvas .react-flow__nodesselection-rect {
+    border: none;
+    background: transparent;
+    outline: 1px dashed var(--accent-color);
+    outline-offset: 12px;
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent-color) 8%, transparent);
+    border-radius: 4px;
+}
+.flow-canvas .react-flow__nodesselection-rect:focus,
+.flow-canvas .react-flow__nodesselection-rect:focus-visible {
+    outline: 1px dashed var(--accent-color);
+}
+
+/* A group card takes the pointer only on its title bar, so a drag inside its box still draws a selection; its bar of
+   buttons shows while the title bar is hovered, as n8n's group toolbar */
+.flow-canvas .react-flow__node-cluster { pointer-events: none !important; }
+.flow-canvas .flow-group-header { pointer-events: all; cursor: pointer; }
+.flow-canvas .flow-group-bar { opacity: 0; pointer-events: none; transition: opacity 0.1s ease-in; }
+.flow-canvas .flow-group-header:hover .flow-group-bar,
+.flow-canvas .flow-group-bar:hover { opacity: 1; pointer-events: all; }
+
+/* Closing or opening a group: the title bar stays; the box or the row of icons under it grows in from the bar (a short
+   ease-out on the compositor), no size animation, which made React Flow measure the group on every frame */
+.flow-canvas .flow-group-fold, .flow-canvas .flow-group-frame { transform-origin: top; animation: flow-group-in 0.16s cubic-bezier(0.2, 0, 0, 1); }
+@keyframes flow-group-in { from { opacity: 0; transform: scaleY(0.6); } to { opacity: 1; transform: none; } }
+/* The card of a closed group that runs now pulses in the row */
+.flow-canvas .flow-group-member.is-running { animation: flow-member-pulse 0.9s ease-in-out infinite; }
+@keyframes flow-member-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-color) 35%, transparent); } }
+.flow-canvas .react-flow__node { transition: opacity 0.14s ease-out; }
+.flow-canvas .react-flow__node.flow-folded { opacity: 0; pointer-events: none !important; }
+
+/* A step that runs now, as n8n's running node: a light turns around its border (the ring turns, its gradient does not,
+   so it runs on the compositor; n8n `_canvasNodeStyles.scss` status-animated-ring) */
+.flow-canvas .flow-run-ring {
+    position: absolute; inset: -4px; border-radius: 12px; overflow: hidden; pointer-events: none; z-index: -1; container-type: size;
+}
+.flow-canvas .flow-run-ring::before {
+    content: ''; position: absolute; top: 50%; left: 50%; width: calc(max(100cqw, 100cqh) * 1.42 + 12px); aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: conic-gradient(var(--accent-color), var(--accent-color) 20%, transparent 35%, transparent 65%, var(--accent-color) 90%, var(--accent-color));
+    animation: flow-ring-turn 1.2s linear infinite;
+}
+@keyframes flow-ring-turn { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+/* A finished step lands with a short pop of its border */
+.flow-canvas .flow-run-done { animation: flow-done 0.35s ease-out; }
+@keyframes flow-done { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-success) 60%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.flow-canvas .flow-group-handle-off { opacity: 0; }
+
+/* The plain arrow over cards and group title bars; the closed hand only while one is held or dragged */
+.flow-canvas .react-flow__node.draggable,
+.flow-canvas .react-flow__node.selectable { cursor: default; }
+.flow-canvas .react-flow__node.draggable:active,
+.flow-canvas .react-flow__node.dragging,
+.flow-canvas .flow-group-header:active,
+.flow-canvas .react-flow__node.dragging .flow-group-header { cursor: grabbing; }
+
+/* The mini map fades in while the canvas or a card moves (n8n `.minimap-enter-active`: opacity 0.3 s) */
+.flow-canvas .flow-minimap { animation: flow-fade-in 0.3s ease; }
+@keyframes flow-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* Cards the search did not find */
+.flow-canvas .react-flow__node.flow-dim { opacity: 0.25; }
+/* Our line icons in the zoom buttons' column: React Flow fills its own svgs, which made a line icon a solid blob */
+.flow-canvas .react-flow__controls-button.flow-ctl svg { fill: none; max-width: 14px; max-height: 14px; }
+/* The mini map button while the map is kept open */
+.flow-canvas .react-flow__controls-button.is-on { color: var(--accent-color); }
+
+/* Sticky notes (FlowNotes.tsx): behind the cards; the bar over a note shows on hover or while it is selected; a selected
+   note has a ring, as n8n's (box-shadow 0 0 0 4px) */
+.flow-canvas .flow-note { box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.flow-canvas .flow-note.is-selected { box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-color) 55%, transparent); }
+.flow-canvas .flow-note-bar { opacity: 0; pointer-events: none; transition: opacity 0.1s ease-in; }
+.flow-canvas .react-flow__node-sticky:hover .flow-note-bar,
+.flow-canvas .flow-note.is-selected .flow-note-bar { opacity: 1; pointer-events: all; }
+.flow-canvas .flow-note-text :where(h1, h2, h3) { margin-top: 0; }
+.flow-canvas .flow-note-resize { border-color: transparent !important; }
+.flow-canvas .flow-note-handle { width: 8px !important; height: 8px !important; border-radius: 2px; background: var(--bg-primary) !important; border: 1px solid var(--accent-color) !important; }
+
+/* A field dragged from the logs (RunData.tsx): the settings' text fields show they take it, as n8n marks mapping targets */
+body[data-mapping] .flow-inspector :is(input[type='text'], input:not([type]), textarea) { outline: 1px dashed var(--accent-color); outline-offset: 1px; }

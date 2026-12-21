@@ -222,6 +222,11 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
 - `hooks/useChatHeaderProps.tsx`: local and cloud models with their logos, picking one, the loaded model and
   Unload (`system.ps` every 4 s). The SDK header draws the picker, Unload, search, the "..." rows and the
   private toggle.
+- `components/ModelChoice.tsx` with `hooks/useChatModelChoices.ts`: the same model list (Local and Cloud tabs,
+  family groups, logos) as one form field, for screens that pick a model without changing the chat's model: the API
+  Explorer and the automation steps (`ask`, `agent`). A cloud model's value is `<provider>/<model>`; with `typed` a
+  row on top takes a model id the lists do not have (automation uses it). Before, the
+  API Explorer had its own copy (`ApiModelPicker`) and automation a list of installed models only.
 - `utils/toWindowMessage.ts`: a store message as a `ChatWindowMessage` (attachments with their text, tool calls,
   approvals, sources, thinking, model load with the installed model, retry), cached per message so a streaming
   answer does not redraw the others.

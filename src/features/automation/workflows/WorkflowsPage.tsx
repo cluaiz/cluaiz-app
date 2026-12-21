@@ -65,7 +65,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                     value={query}
                     onChange={event => { setQuery(event.target.value); setLimit(PAGE); }}
                     placeholder="Search name, description, tag or folder"
-                    aria-label="Search workflows"
+                    aria-label="Search automations"
                     sizeVariant="sm"
                     wrapperClassName="min-w-[180px] flex-1"
                     leftIcon={<Search className="h-4 w-4 text-[var(--text-muted)]" />}
@@ -93,7 +93,7 @@ export function WorkflowsPage({ flows, runs, folders, reading, actions, onNew, o
                 <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-lg py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
                     <Checkbox checked={allShownPicked} aria-label="Select all shown"
                         onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowKey)) : new Set())} />
-                    <span>Workflow · {shown.length}</span><span className="hidden lg:block">Trigger</span><span className="hidden lg:block">Last run</span><span className="hidden lg:block">Runs 24h</span><span className="text-right">Status</span>
+                    <span>Automation · {shown.length}</span><span className="hidden lg:block">Trigger</span><span className="hidden lg:block">Last run</span><span className="hidden lg:block">Runs 24h</span><span className="text-right">Status</span>
                 </div>
                 {shown.length === 0
                     ? <p className="px-lg py-10 text-center text-base text-[var(--text-muted)]">{flows.length ? 'No workflow matches these filters.' : 'No workflows yet.'}</p>

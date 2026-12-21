@@ -10,7 +10,7 @@ import { Play, RotateCcw, Loader2 } from '@cluaiz/ui/icon';
 import { audioApi } from '../../../api/engine/audio/audio.api';
 import { isSpeechRequest, methodPath } from '../utils/requestPayload';
 import { providerModelsOfKind, useProvidersStore } from '../../../store/cloud/useProvidersStore';
-import { ApiModelPicker } from './ApiModelPicker';
+import { ModelChoice } from '../../chat/components/ModelChoice';
 
 export const RequestHeader: React.FC = () => {
     const {
@@ -208,7 +208,7 @@ export const RequestHeader: React.FC = () => {
 
                 {/* Reuse the same selector for every endpoint that accepts a model. */}
                 {isModelEndpoint && (
-                    <ApiModelPicker value={selectedModel} onChange={setSelectedModel}
+                    <ModelChoice value={selectedModel} onChange={setSelectedModel}
                         local={modelChoices.local} cloud={modelChoices.cloud} extras={modelChoices.extras} />
                 )}
 

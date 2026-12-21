@@ -105,7 +105,23 @@ their preview area is in view. PDF thumbnails require an inline PDF viewer
 in the browser. The View button uses the icon for the selected layout.
 
 - `components/BookWorkspace.tsx` renders the cover and opens Agent.
-- `components/ProjectAgentPage.tsx` loads the agent directory and renders its files.
+- In a project with a folder on disk, `.agents` is a fixed first tile in the same colour way; one click opens the
+  Agent page.
+- `components/BackButton.tsx` is the one Back of Work and Automation: the arrow only, no box behind it, brighter on
+  hover with the arrow fading in place (it never moves). The file header shows the file's own type icon.
+- Tiles sit in fixed-width cells (10rem large, 7.5rem medium), so a hover is only as wide as the tile.
+- `agents/AgentsPage.tsx` is the Agent page of a project and the fixed Personal view in the sidebar. Its header
+  has the guide (ⓘ) and the settings (⚙: the project record and the `agent_files.json` choices as fields; Personal
+  also has the global `CLUAIZ.md`). A linked project's agent files are read from the folder it links.
+- `agents/AgentsFolder.tsx` shows that home's `.agents/` in the same folder grid. `AGENTS.md`, `rules`, `skills`,
+  `memory` and `automations` are fixed: always shown first, each folder in its own colour with a white icon in its
+  centre (`FolderArtwork` takes `icon`, `iconColor` and `color` for any folder), with no rename or delete, and the root
+  has no search, view, filter or +. Inside a part the + offers only what fits it (New rule, New skill, New fact), and
+  each new file starts from a template. `automations` opens the Automation section on that home. `project.json` is
+  not listed; it is shown in the settings. The header shows the real `.agents` path: a project's own folder in the Cluaiz workspace (for a linked project not
+  the linked folder), which is where the Engine keeps `project.json`. The tiles follow the project page's view and
+  size choice. The Personal view keeps its folder and file in the Work address
+  (`workView=personal`).
 - `description.ts` defines the character limits for project and page descriptions.
 
 | Pending | Dependency |

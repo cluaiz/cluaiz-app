@@ -16,7 +16,7 @@ import {
 } from "novel";
 import { handleCommandNavigation } from "novel";
 import { TextSelection } from "prosemirror-state";
-import { defaultExtensions } from "./novel-extensions";
+import { defaultExtensions, markdownExtensions } from "./novel-extensions";
 import { slashCommand, suggestionItems } from "./novel-slash-command";
 import * as NotebookIcons from '../icons';
 
@@ -38,6 +38,9 @@ interface BrainEditorProps {
   initialContent?: any;
   onChange?: (content: any, html: string, text: string) => void;
   className?: string;
+  /** The text of a Markdown file in place of `initialContent`; changes come back as Markdown in `onMarkdown` */
+  markdown?: string;
+  onMarkdown?: (markdown: string, edited: boolean) => void;
 }
 
 const defaultInitialContent: JSONContent = {
@@ -486,7 +489,7 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
 
 // Removed EditorEmojiListener as we're lifting state back to BrainEditor
 
-export function BrainEditor({ initialContent, onChange, className }: BrainEditorProps) {
+export function BrainEditor({ initialContent, onChange, className, markdown, onMarkdown }: BrainEditorProps) {
   const [showColorSelector, setShowColorSelector] = useState(false);
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [isYoutubeModalOpen, setIsYoutubeModalOpen] = useState(false);
@@ -510,8 +513,9 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
     <div className={cn("relative w-full h-auto", className)}>
       <EditorRoot>
         <EditorContent
-          initialContent={initialContent || defaultInitialContent}
-          extensions={[...defaultExtensions, slashCommand] as any}
+          initialContent={markdown !== undefined ? markdown as any : initialContent || defaultInitialContent}
+          extensions={[...(markdown !== undefined ? markdownExtensions : defaultExtensions), slashCommand] as any}
+          onCreate={({ editor }) => onMarkdown?.(editor.storage.markdown.getMarkdown(), false)}
           className="relative w-full"
           editorProps={{
             handleDOMEvents: {
@@ -574,6 +578,7 @@ export function BrainEditor({ initialContent, onChange, className }: BrainEditor
             },
           }}
           onUpdate={({ editor }) => {
+            onMarkdown?.(editor.storage.markdown.getMarkdown(), true);
             if (onChange) {
               onChange(editor.getJSON(), editor.getHTML(), editor.getText());
             }

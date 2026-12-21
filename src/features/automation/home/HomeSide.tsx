@@ -25,14 +25,14 @@ export function RecentRuns({ runs, onAll }: { runs: FlowRun[]; onAll: () => void
     return <Panel title="Recent runs" action={runs.length > 0 && <button type="button" onClick={onAll}
         className="inline-flex items-center gap-xs text-sm text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer">View all <ArrowRight className="h-3 w-3" /></button>}>
         {latest.length === 0
-            ? <p className="py-lg text-center text-sm text-[var(--text-muted)]">No runs yet. Press Run on a workflow to see it here.</p>
+            ? <p className="py-lg text-center text-sm text-[var(--text-muted)]">No runs yet. Press Run on an automation to see it here.</p>
             : <ul className="space-y-xs">
                 {latest.map(run => {
                     const look = ICON[run.status] ?? { icon: CircleAlert, tone: 'text-[var(--text-muted)]' };
                     return <li key={run.run_id} className="flex items-center gap-md rounded-[var(--radius-lg)] px-sm py-sm hover:bg-[var(--bg-tertiary)]/40">
                         <look.icon className={`h-4 w-4 shrink-0 ${look.tone}`} />
                         <div className="min-w-0 flex-1">
-                            <div className="truncate text-base text-[var(--text-primary)]">{run.flow}</div>
+                            <div className="truncate text-base text-[var(--text-primary)]">{run.automation}</div>
                             <div className="truncate text-sm text-[var(--text-muted)]">
                                 {run.status === 'failed' && run.error?.message ? run.error.message : `${ago(run.created_at)}${run.running_ms ? ` · ${formatDuration(run.running_ms)}` : ''}`}
                             </div>
@@ -47,7 +47,7 @@ export function RecentRuns({ runs, onAll }: { runs: FlowRun[]; onAll: () => void
 export function Health({ problems, waiting, failedToday }: { problems: number; waiting: number; failedToday: number }) {
     const rows = [
         { ok: true, text: 'Engine connected' },
-        { ok: problems === 0, text: problems ? `${problems} workflow${problems > 1 ? 's' : ''} with problems` : 'No workflow problems' },
+        { ok: problems === 0, text: problems ? `${problems} automation${problems > 1 ? 's' : ''} with problems` : 'No automation problems' },
         { ok: waiting === 0, text: waiting ? `${waiting} run${waiting > 1 ? 's' : ''} waiting for you` : 'Nothing waiting for approval' },
         { ok: failedToday === 0, text: failedToday ? `${failedToday} failed today` : 'No failures today' },
     ];

@@ -12,7 +12,7 @@ const kindOf = (value: unknown) => value === null ? 'null' : Array.isArray(value
 const sample = (value: unknown) => { const text = typeof value === 'string' ? value : JSON.stringify(value); return text.length > 40 ? `${text.slice(0, 40)}…` : text; };
 
 /** What each trigger kind brings in `trigger` (docs/automation/triggers.md, webhooks.md) */
-const TRIGGER_FIELDS: Record<string, string[]> = {
+export const TRIGGER_FIELDS: Record<string, string[]> = {
     schedule: ['scheduled_for'], every: ['scheduled_for'], webhook: ['method', 'headers', 'query', 'body', 'remote'],
     poll: ['output', 'previous', 'new_items'], file: ['path', 'name', 'extension', 'size', 'event'], engine: ['event', 'data'],
     event: ['event', 'data', 'from', 'hops'], tool: ['caller', 'arguments'], manual: [], startup: [],

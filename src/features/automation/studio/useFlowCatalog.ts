@@ -6,7 +6,7 @@ export interface FlowCatalog { nodes: FlowNodes; schema: JsonSchema }
 
 let shared: Promise<FlowCatalog> | null = null;
 
-/** What steps can run here (`flows.nodes`) and the file's JSON Schema (`flows.schema`), read once per App session */
+/** What steps can run here (`automations.nodes`) and the file's JSON Schema (`automations.schema`), read once per App session */
 export function useFlowCatalog() {
     const [catalog, setCatalog] = useState<FlowCatalog | null>(null);
     const [error, setError] = useState('');

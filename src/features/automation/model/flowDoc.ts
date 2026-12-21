@@ -60,7 +60,7 @@ export function readFlow(text: string): { value: FlowValue | null; error: string
     const doc = parseDocument(text);
     if (doc.errors.length) return { value: null, error: doc.errors[0].message };
     const value = doc.toJS();
-    return isObject(value) ? { value, error: '' } : { value: null, error: 'The file is not a flow: it must be an object' };
+    return isObject(value) ? { value, error: '' } : { value: null, error: 'The file is not an automation: it must be an object' };
 }
 
 const write = (doc: Document, format: FlowFormat) =>

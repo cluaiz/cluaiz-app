@@ -26,7 +26,7 @@ import { useChatPanels } from '../hooks/useChatPanels';
 import { useChatHeaderProps } from '../hooks/useChatHeaderProps';
 import { useEngineSpeech } from '../hooks/useEngineSpeech';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
-import type { ChatWindowComposerHandle, ChatWindowMenuItem } from '@cluaiz/ui/chat';
+import type { ChatWindowComposerHandle, ChatWindowMenuItem, MentionItem } from '@cluaiz/ui/chat';
 import type { DateRange } from '@cluaiz/ui/select';
 import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
@@ -62,12 +62,15 @@ const WORKSPACE_MIN_PX = 320;
 const SPLIT_DIVIDER_PX = 8;
 const EMPTY_MESSAGES: ChatMessage[] = [];
 
-export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFiles, projectRoot }: {
+export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFiles, projectRoot, slashItems, onSlashPick }: {
     workspace?: React.ReactNode;
     chatBinding?: ExtensionChatBinding | null;
     projectChat?: boolean;
     projectFiles?: React.ReactNode;
     projectRoot?: string;
+    /** The "/" list of the message box, and what a pick does */
+    slashItems?: MentionItem[];
+    onSlashPick?: (item: MentionItem, composer: ChatWindowComposerHandle | null) => void;
 } = {}) {
     const isBoundChat = chatBinding !== undefined;
     const { splitPaneWidth, setSplitPaneWidth, splitReversed: defaultSplitReversed, toggleSplitReversed, activeChatData } = useLayoutStore();
@@ -540,6 +543,8 @@ main().catch(console.error);`);
                 minimapMessages={messages.map(m => ({ id: m.id, sender: m.sender, text: m.text, time: m.time, bookmarked: m.isBookmarked }))}
                 loadPreview={readProjectPreview}
                 {...composerProps}
+                slashItems={slashItems}
+                onSlashPick={item => onSlashPick?.(item, composerRef.current)}
                 key={isBoundChat ? activeSessionId ?? 'bound' : undefined}
                 editing={isBoundChat ? null : editing}
                 onCancelEdit={() => setEditing(null)}

@@ -66,7 +66,8 @@ Engine's registry.
   picker reads). Kinds: chat routes `chat`, `/v1/embeddings` `embedding`, speech
   `tts`, transcription `stt`. The Engine forwards `<provider>/<model>` to the
   provider on those routes, so Send makes a real (possibly paid) provider call;
-  the list says so. The list is `ApiModelPicker`, which draws the chat picker's
+  the list says so. The list is `ModelChoice` (features/chat/components, shared with the
+  automation steps), which draws the chat picker's
   `ModelPickerList` (features/chat/components): Local and Cloud tabs, search over
   6 models, family groups. Not taken: a plain dropdown with two sections, where a
   long local list hid the cloud models.

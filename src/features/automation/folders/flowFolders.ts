@@ -23,7 +23,7 @@ const folderOf = (text: string) => {
     return typeof value === 'string' ? cleanFolder(value) : '';
 };
 
-/** The folder of every workflow, by `scope:name`; '' is no folder. Missing ones are read in the background */
+/** The folder of every workflow, by name; '' is no folder. Missing ones are read in the background */
 export function useFlowFolders(flows: FlowSummary[] | null) {
     const [folders, setFolders] = useState<Record<string, string>>({});
     const [reading, setReading] = useState(0);
@@ -41,7 +41,7 @@ export function useFlowFolders(flows: FlowSummary[] | null) {
             while (next < stale.length && !controller.signal.aborted) {
                 const flow = stale[next++];
                 try {
-                    const file = await flowsApi.get({ name: flow.name, scope: flow.scope }, controller.signal);
+                    const file = await flowsApi.get({ name: flow.name }, controller.signal);
                     memory[flowKey(flow)] = { hash: flow.hash ?? '', folder: folderOf(file.text) };
                 } catch { /* an unreadable file stays without a folder */ }
                 if (!controller.signal.aborted) setReading(left => left - 1);
@@ -61,10 +61,10 @@ export function useFlowFolders(flows: FlowSummary[] | null) {
 
 /** Writes `meta.folder` into the workflow's file and saves it; '' takes it out of any folder */
 export async function moveToFolder(flow: FlowSummary, folder: string) {
-    const file = await flowsApi.get({ name: flow.name, scope: flow.scope });
+    const file = await flowsApi.get({ name: flow.name });
     const clean = cleanFolder(folder);
     const text = editFlow(file.text, file.format, clean ? setValue(PATH, clean) : removeAt(PATH));
-    const saved = await flowsApi.save({ text, format: file.format, scope: flow.scope, overwrite: true });
+    const saved = await flowsApi.save({ text, format: file.format, overwrite: true });
     memory[flowKey(flow)] = { hash: saved.hash ?? '', folder: clean };
     persist();
 }

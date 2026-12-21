@@ -12,12 +12,12 @@ export function ApprovalsPage({ runs, busy, onRerun }: { runs: FlowRun[]; busy: 
             ? <section className="rounded-[var(--radius-lg)] border border-dashed border-[var(--border-color)] p-10 text-center">
                 <ShieldCheck className="mx-auto h-8 w-8 text-[var(--status-success)]" />
                 <h2 className="mt-md text-lg font-semibold text-[var(--text-primary)]">Nothing waits for you</h2>
-                <p className="mt-xs text-base text-[var(--text-secondary)]">When a workflow reaches an approval step, it shows here.</p>
+                <p className="mt-xs text-base text-[var(--text-secondary)]">When an automation reaches an approval step, it shows here.</p>
             </section>
             : <>
                 <ul className="space-y-xs">
                     {waiting.map(run => <li key={run.run_id} className="flex items-center gap-sm text-base text-[var(--text-secondary)]">
-                        <Clock3 className="h-4 w-4 text-[var(--status-warning)]" /><b className="text-[var(--text-primary)]">{run.flow}</b>
+                        <Clock3 className="h-4 w-4 text-[var(--status-warning)]" /><b className="text-[var(--text-primary)]">{run.automation}</b>
                         waits for {run.waiting_for?.kind ?? 'you'}{run.waiting_for?.step ? ` at ${run.waiting_for.step}` : ''} · since {ago(run.started_at ?? run.created_at)}
                     </li>)}
                 </ul>

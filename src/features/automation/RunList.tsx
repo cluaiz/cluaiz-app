@@ -51,7 +51,7 @@ export function RunList({ runs, busy, onRerun }: { runs: FlowRun[]; busy: string
                 <button type="button" className="flex w-full flex-wrap items-center gap-md text-left cursor-pointer"
                     aria-expanded={open === run.run_id} onClick={() => setOpen(open === run.run_id ? null : run.run_id)}>
                     <RunStatusBadge status={run.status} />
-                    <span className="font-medium text-[var(--text-primary)]">{run.flow}</span>
+                    <span className="font-medium text-[var(--text-primary)]">{run.automation}</span>
                     <span className="text-sm text-[var(--text-muted)]">{run.trigger?.kind ?? 'call'}{run.dry_run ? ' · dry run' : ''}</span>
                     <span className="ml-auto text-sm text-[var(--text-secondary)]">
                         {when(run.started_at ?? run.created_at)}

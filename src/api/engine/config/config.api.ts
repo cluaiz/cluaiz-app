@@ -4,6 +4,7 @@ import type { GgufConfig, OnnxConfig } from '../inference/inference.types';
 import type { OptimizationControl } from '../llm-optimization/optimization.types';
 import type { PermissionSchema } from '../permission/permission.types';
 import type { StorageSettings } from '../storage/storage.types';
+import type { AgentFilesConfig } from './agentFiles.types';
 import type { ChatMemorySettings } from '../chat-memory/chatMemory.types';
 
 export interface ConfigSections {
@@ -14,6 +15,7 @@ export interface ConfigSections {
   storage: StorageSettings;
   kv: ChatMemorySettings;
   context: Record<string, unknown>;
+  agent_files: AgentFilesConfig;
 }
 
 function sectionValue<S extends keyof ConfigSections>(reply: unknown, section: S): ConfigSections[S] {

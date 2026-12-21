@@ -23,6 +23,15 @@ import { onWorkToolFinished } from '../../../core/workFileChanges';
 
 const kindOf = (e: DiskEntry) => (e.isFolder ? 'Folder' : extOf(e.name).toUpperCase() || 'File');
 type ChatReference = Pick<DiskEntry, 'path' | 'name' | 'isFolder'>;
+/** One more thing the + can make here. `run` asks for a name, writes it from the open folder and says where the file
+ * to open is (folders under the root); `onSelect` makes it elsewhere, with no name asked here. */
+export type DiskCreator = { label: string; icon: typeof NotebookIcons.FilePlus } & (
+    | { run: (name: string, folder: string) => Promise<{ trail: string[]; file: string }> }
+    | { onSelect: () => void });
+/** A fixed entry at the root: always shown, with its icon on the tile, and never renamed or deleted here. `make` writes
+ * it the first time it is opened; `open` opens it some other way. */
+export type DiskFixed = { name: string; icon: typeof NotebookIcons.FilePlus; folder: boolean; text?: string; iconColor?: string; color?: string;
+    make?: () => Promise<void>; open?: () => void };
 
 
 async function loadDiskTotals(path: string) {
@@ -30,7 +39,7 @@ async function loadDiskTotals(path: string) {
     return getFolderTotals(result.items, result.truncated || result.skipped > 0);
 }
 
-function DiskFolderArtwork({ entry, preview }: { entry: DiskEntry; preview: boolean }) {
+function DiskFolderArtwork({ entry, preview, fixed }: { entry: DiskEntry; preview: boolean; fixed?: DiskFixed }) {
     const [entries, setEntries] = useState<DiskEntry[] | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
     useEffect(() => {
@@ -39,7 +48,11 @@ function DiskFolderArtwork({ entry, preview }: { entry: DiskEntry; preview: bool
         setFailure(null);
         listFolder(entry.path).then((items) => {
             if (!cancelled) setEntries(items);
-        }).catch((error) => { if (!cancelled) setFailure(errorText(error)); });
+        }).catch((error) => {
+            // A standing folder that is not made yet is empty
+            if (!cancelled && error instanceof CepError && error.code === -32004) setEntries([]);
+            else if (!cancelled) setFailure(errorText(error));
+        });
         return () => { cancelled = true; };
     }, [entry.path, entry.modified, preview]);
     const files = (entries ?? []).filter((item) => !item.isFolder);
@@ -50,12 +63,13 @@ function DiskFolderArtwork({ entry, preview }: { entry: DiskEntry; preview: bool
         name: file.name,
         preview: preview ? <DiskFilePreview entry={file} compact /> : undefined,
     }))} folderFallback={preview && !entries ? entry.name : undefined} summary={entries ? { files: files.length, folders: folderCount } : undefined}
-        status={failure ? 'Could not read folder' : 'Loading…'} statusDetail={failure ?? undefined} />;
+        status={failure ? 'Could not read folder' : 'Loading…'} statusDetail={failure ?? undefined}
+        icon={fixed?.icon} iconColor={fixed?.iconColor} color={fixed?.color} />;
 }
 
 /** One file or folder as a tile, with a menu on "⋯" or right-click (opened where the click was) */
-function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onAddToChat }: {
-    entry: DiskEntry; view: DiskView; selected: boolean; onSelect?: () => void;
+function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onAddToChat, fixed }: {
+    entry: DiskEntry; view: DiskView; selected: boolean; onSelect?: () => void; fixed?: DiskFixed;
     onOpen: () => void; onRename: () => void; onDelete: () => void;
     onAddToChat?: (entry: ChatReference) => void;
 }) {
@@ -64,7 +78,7 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
     const [showContents, setShowContents] = useState(false);
     const point = useRef<HTMLSpanElement>(null);
     return <>
-        <div data-work-item role="button" tabIndex={0} aria-label={entry.name} aria-pressed={onSelect ? selected : undefined}
+        <div data-work-item data-work-fixed={fixed ? '' : undefined} role="button" tabIndex={0} aria-label={entry.name} title={fixed?.text} aria-pressed={onSelect ? selected : undefined}
             draggable={Boolean(onAddToChat)}
             onDragStart={onAddToChat ? (event) => {
                 const { path, name, isFolder } = entry;
@@ -72,7 +86,7 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
                 event.dataTransfer.setData('application/cluaiz-path', JSON.stringify({ path, name, isFolder }));
                 event.dataTransfer.setData('text/plain', path);
             } : undefined}
-            onClick={selected ? onOpen : (onSelect ?? onOpen)}
+            onClick={selected || fixed ? onOpen : (onSelect ?? onOpen)}
             onKeyDown={(e) => {
                 if (e.target !== e.currentTarget) return;
                 if (e.key === 'Enter') onOpen();
@@ -85,7 +99,7 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
             onContextMenu={(e) => { e.preventDefault(); setAt({ x: e.clientX, y: e.clientY }); setMenu(true); }}
             className={folderItemClass(view, selected)}>
             {view !== 'list' && <div className={`flex items-end justify-center ${folderPreviewSize[view]}`}>
-                {entry.isFolder ? <DiskFolderArtwork entry={entry} preview={showContents} />
+                {entry.isFolder ? <DiskFolderArtwork entry={entry} preview={showContents} fixed={fixed} />
                     : <DiskFilePreview entry={entry} iconSize={view === 'large' ? 64 : 40} />}
             </div>}
             {view === 'list'
@@ -97,9 +111,11 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
         <Dropdown open={menu} onOpenChange={setMenu} anchorRef={point} align="start" panelClassName="w-44" options={[
             { value: 'open', label: 'Open', icon: NotebookIcons.ArrowUpRight, onSelect: onOpen },
             ...(onAddToChat ? [{ value: 'chat', label: 'Add to chat', icon: NotebookIcons.MessageSquare, onSelect: () => onAddToChat(entry) }] : []),
-            { value: 'rename', label: 'Rename', icon: NotebookIcons.Edit3, onSelect: onRename },
-            { type: 'separator' },
-            { value: 'delete', label: 'Delete', icon: NotebookIcons.Trash2, danger: true, onSelect: onDelete },
+            ...(fixed ? [] : [
+                { value: 'rename', label: 'Rename', icon: NotebookIcons.Edit3, onSelect: onRename },
+                { type: 'separator' as const },
+                { value: 'delete', label: 'Delete', icon: NotebookIcons.Trash2, danger: true, onSelect: onDelete },
+            ]),
         ]} />
     </>;
 }
@@ -125,12 +141,38 @@ function NameDialog({ value, onClose, onSave }: { value: { title: string; initia
  * the Toolkit filter menu and one "+" (new page as a .md file, new folder, upload). Folders open in place with a
  * path bar; files open in DiskFileView. What is added or changed here is changed on disk.
  */
-export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat }: {
+export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true }: {
     root: string; rootName: string; description?: React.ReactNode; header?: React.ReactNode; route: WorkRoute; study?: boolean;
     onAddToChat?: (entry: ChatReference) => void;
+    /** Where opening a folder or file goes. Default: the Work address. */
+    onRoute?: (route: WorkRoute) => void;
+    creators?: DiskCreator[];
+    /** Markdown files open in the page editor */
+    rich?: boolean;
+    /** The root need not exist yet: it shows as empty and is made with the first thing added */
+    emptyWhenMissing?: boolean;
+    /** Entries always shown at the root (a missing folder is made with the first thing added to it) */
+    fixed?: DiskFixed[];
+    /** Names not shown at the root */
+    hide?: string[];
+    /** The search, view, filter and + row */
+    tools?: boolean;
+    /** Whose view, size, sort and filter choices to use (default: this root's own) */
+    preferences?: string;
+    /** The full path beside the folder trail */
+    showPath?: boolean;
+    /** "New page" and "New folder" in the + */
+    newPage?: boolean;
+    newFolder?: boolean;
+    /** Opens a folder at this trail some other way; true when it did */
+    onOpenFolder?: (trail: string[]) => boolean;
+    /** Shown in place of "no longer in this folder" for the file in `route`; `reload` reads the folder again */
+    missingFile?: (reload: () => void) => React.ReactNode;
 }) {
     const { trail, file } = route;
     const here = joinPath(root, ...trail);
+    /** This folder may not be on disk yet: then it is shown empty */
+    const mayBeMissing = emptyWhenMissing && (!trail.length || (trail.length === 1 && fixed.some((entry) => entry.folder && entry.name === trail[0])));
     const [entries, setEntries] = useState<DiskEntry[]>([]);
     const [loadedPath, setLoadedPath] = useState<string | null>(null);
     const [fileRevision, setFileRevision] = useState(0);
@@ -138,7 +180,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(0);
     const { view, details, sort, kinds, sizes, setView, toggleDetails, setSort, toggleFilter, clearFilters } =
-        useFolderPreferences(`disk:${root}`);
+        useFolderPreferences(preferences ?? `disk:${root}`);
     const { containerRef, detailsAvailable, selection, setSelection } = useFolderDetailsLayout();
     const showDetails = detailsAvailable && details;
     const [query, setQuery] = useState('');
@@ -148,8 +190,13 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     const addRef = useRef<HTMLButtonElement>(null);
     const fileInput = useRef<HTMLInputElement>(null);
     const listRequest = useRef(0);
+    /** The folder shown now: a reload left over from a folder just left (after making something that opened
+     * elsewhere) must not replace the new folder's list */
+    const shownPath = useRef(here);
+    shownPath.current = here;
 
     const load = useCallback(async (background = false) => {
+        if (here !== shownPath.current) return;
         const request = ++listRequest.current;
         if (!background) setLoading(true);
         try {
@@ -160,7 +207,10 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 if (background) setFileRevision(revision => revision + 1);
             }
         } catch (e) {
-            if (request === listRequest.current) {
+            if (request === listRequest.current && mayBeMissing && e instanceof CepError && e.code === -32004) {
+                setEntries([]);
+                setError(null);
+            } else if (request === listRequest.current) {
                 if (!background || (e instanceof CepError && e.code === -32004)) setEntries([]);
                 setError(errorText(e));
             }
@@ -170,7 +220,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 setLoading(false);
             }
         }
-    }, [here]);
+    }, [here, mayBeMissing]);
     useEffect(() => {
         setEntries([]);
         setSelection(null);
@@ -193,10 +243,35 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         setBusy((n) => n + 1);
         try { await work(); setError(null); } catch (e) { setError(errorText(e)); } finally { setBusy((n) => n - 1); void load(); }
     };
-    const goToFolder = (nextTrail: string[]) => openWorkRoute({ ...route, trail: nextTrail, file: undefined });
+    const goToFolder = (nextTrail: string[]) => { if (!onOpenFolder?.(nextTrail)) onRoute({ ...route, trail: nextTrail, file: undefined }); };
+    const fixedAt = (name: string) => (trail.length ? undefined : fixed.find((entry) => entry.name === name));
     const open = (entry: DiskEntry) => {
+        const own = fixedAt(entry.name);
+        if (own?.open) { own.open(); return; }
+        if (own?.make && !entries.some((item) => item.name === own.name)) {
+            if (busy > 0) return;
+            const make = own.make;
+            // Made once, then opened straight away (not through `open` again: its list is from before)
+            void act(async () => {
+                await make();
+                if (own.folder) goToFolder([own.name]); else onRoute({ ...route, file: own.name });
+            });
+            return;
+        }
         if (entry.isFolder) goToFolder([...trail, entry.name]);
-        else openWorkRoute({ ...route, file: entry.name });
+        else onRoute({ ...route, file: entry.name });
+    };
+    /** The folder is there before something is added to it */
+    const add = (work: () => Promise<unknown>) => act(async () => {
+        if (mayBeMissing && !entries.length) await makeFolder(here);
+        await work();
+    });
+    const create = (creator: DiskCreator) => {
+        if ('onSelect' in creator) { creator.onSelect(); return; }
+        setNaming({ title: creator.label, initial: '', action: 'Create', run: async (name) => {
+            const made = await creator.run(name, here);
+            onRoute({ ...route, trail: made.trail, file: made.file });
+        } });
     };
     const newNote = () => {
         setAddOpen(false);
@@ -213,7 +288,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     };
     const upload = (files: FileList | null) => {
         if (!files?.length) return;
-        void act(async () => { for (const file of Array.from(files)) await writeUpload(joinPath(here, file.name), file); });
+        void add(async () => { for (const file of Array.from(files)) await writeUpload(joinPath(here, file.name), file); });
         if (fileInput.current) fileInput.current.value = '';
     };
 
@@ -221,22 +296,29 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         const back = () => { goToFolder(trail); void load(); };
         if (loadedPath !== here || loading) return <p className="p-lg text-base" role="status">Loading file…</p>;
         const opened = entries.find((entry) => !entry.isFolder && entry.name === file);
-        if (opened) return <DiskFileView key={opened.path} entry={opened} onBack={back} study={study} revision={fileRevision}
+        if (opened) return <DiskFileView key={opened.path} entry={opened} onBack={back} study={study} revision={fileRevision} rich={rich}
             onAddToChat={onAddToChat ? () => onAddToChat(opened) : undefined} />;
+        if (missingFile && !error) return missingFile(() => void load());
         return <div role="status" className="space-y-md p-lg text-base">
             <p>{error ?? 'This file is no longer in this folder.'}</p>
             <Button size="sm" onClick={back}>Back to folder</Button>
         </div>;
     }
 
-    const materials = study ? entries.filter((entry) => entry.isFolder || ['md', 'txt'].includes(extOf(entry.name)) || isPreviewable(entry.name)) : entries;
+    const listed = trail.length ? entries : entries.filter((entry) => !hide.includes(entry.name));
+    const onDisk = study ? listed.filter((entry) => entry.isFolder || ['md', 'txt'].includes(extOf(entry.name)) || isPreviewable(entry.name)) : listed;
+    const materials = trail.length || loading ? onDisk : [...onDisk, ...fixed.filter((own) => !onDisk.some((entry) => entry.name === own.name))
+        .map((own): DiskEntry => ({ name: own.name, path: joinPath(here, own.name), isFolder: own.folder, length: 0, modified: '' }))];
     const present = [...new Set(materials.map(kindOf))].sort((a, b) => (a === 'Folder' ? -1 : b === 'Folder' ? 1 : a.localeCompare(b)));
     const needle = query.trim().toLowerCase();
+    // Fixed entries stay first, whatever the search, filters or sort
+    const rank = (e: DiskEntry) => { const at = trail.length ? -1 : fixed.findIndex((own) => own.name === e.name); return at < 0 ? fixed.length : at; };
     const shown = materials
-        .filter((e) => !needle || e.name.toLowerCase().includes(needle))
-        .filter((e) => !kinds.length || kinds.includes(kindOf(e)))
-        .filter((e) => !sizes.length || (!e.isFolder && SIZES.some((s) => sizes.includes(s.id) && s.test(e.length))))
+        .filter((e) => rank(e) < fixed.length || ((!needle || e.name.toLowerCase().includes(needle))
+            && (!kinds.length || kinds.includes(kindOf(e)))
+            && (!sizes.length || (!e.isFolder && SIZES.some((s) => sizes.includes(s.id) && s.test(e.length))))))
         .sort((a, b) => {
+            if (rank(a) !== rank(b)) return rank(a) - rank(b);
             if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1;
             const t = (e: DiskEntry) => new Date(e.modified).getTime() || 0;
             switch (sort) {
@@ -264,10 +346,10 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 {i > 0 && <NotebookIcons.ChevronRight className="h-3 w-3" />}
                 <Button variant="bare" type="button" onClick={() => goToFolder(trail.slice(0, i))} className={`truncate max-w-[180px] cursor-pointer hover:text-[var(--text-primary)] ${i === trail.length ? 'font-semibold text-[var(--text-primary)]' : ''}`}>{name}</Button>
             </React.Fragment>)}
-            <span className="ml-sm truncate text-2xs opacity-70" title={here}>{here}</span>
+            {showPath && <span className="ml-sm truncate text-2xs opacity-70" title={here}>{here}</span>}
         </nav>
 
-        <div className="mb-lg flex items-center gap-sm">
+        {tools && <div className="mb-lg flex items-center gap-sm">
             {onAddToChat && <Button size="sm" variant="secondary" className="shrink-0"
                 aria-label="Add current folder to chat" title="Add current folder to chat"
                 onClick={() => onAddToChat({ path: here, name: trail.at(-1) ?? rootName, isFolder: true })}>
@@ -287,14 +369,15 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                     {busy > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>
                 <Dropdown open={addOpen} onOpenChange={setAddOpen} anchorRef={addRef} align="end" panelClassName="w-44" options={[
-                    ...(!study ? [{ value: 'page', label: 'New page', icon: NotebookIcons.FilePlus, onSelect: newNote }] : []),
-                    { value: 'folder', label: 'New folder', icon: NotebookIcons.FolderPlus,
-                        onSelect: () => setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n) => makeFolder(joinPath(here, n)) }) },
+                    ...creators.map((creator) => ({ value: creator.label, label: creator.label, icon: creator.icon, onSelect: () => create(creator) })),
+                    ...(!study && newPage ? [{ value: 'page', label: 'New page', icon: NotebookIcons.FilePlus, onSelect: newNote }] : []),
+                    ...(newFolder ? [{ value: 'folder', label: 'New folder', icon: NotebookIcons.FolderPlus,
+                        onSelect: () => setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n: string) => makeFolder(joinPath(here, n)) }) }] : []),
                     { value: 'upload', label: 'Upload', icon: NotebookIcons.Upload, onSelect: () => fileInput.current?.click() },
                 ]} />
                 <input ref={fileInput} type="file" multiple hidden onChange={(e) => upload(e.target.files)} />
             </div>
-        </div>
+        </div>}
 
         {error && <p className="mb-md rounded-[var(--radius-md)] border border-[var(--status-error)]/30 bg-[var(--status-error)]/10 px-md py-sm text-sm text-[var(--status-error)]">{error}</p>}
         </div>
@@ -304,7 +387,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             : <div className={`min-w-0 ${folderLayout[view]}`}>
                 {view === 'list' && <FolderListHeader />}
                 {shown.map((entry) => <Tile key={entry.path} entry={entry} view={view} selected={selection === entry.path}
-                    onAddToChat={onAddToChat}
+                    onAddToChat={onAddToChat} fixed={fixedAt(entry.name)}
                     onSelect={showDetails ? () => setSelection(entry.path) : undefined} onOpen={() => open(entry)}
                     onRename={() => setNaming({ title: `Rename ${entry.isFolder ? 'folder' : 'file'}`, initial: entry.name, action: 'Rename', run: (n) => renamePath(entry.path, joinPath(here, n)) })}
                     onDelete={() => setDeleting(entry)} />)}
@@ -315,7 +398,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             overview={{ path: here, name: trail.at(-1) ?? rootName, description: trail.length ? undefined : description,
                 entries: materials, loading, loadTotals: loadDiskTotals }} />}
 
-        <NameDialog value={naming} onClose={() => setNaming(null)} onSave={(name) => { const run = naming!.run; void act(() => run(name)); }} />
+        <NameDialog value={naming} onClose={() => setNaming(null)} onSave={(name) => { const run = naming!.run; void add(() => run(name)); }} />
         <Dialog open={deleting !== null} size="sm" tone="danger"
             title={`Delete ${deleting?.isFolder ? 'folder' : 'file'} from disk?`}
             description={`"${deleting?.name}"${deleting?.isFolder ? ' and everything inside it' : ''} will be deleted from your computer.`}

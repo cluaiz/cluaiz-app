@@ -2,6 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { WORK_PATH, WORK_QUERY_PARAMS, WORK_URL_EVENT } from '../../core/router';
 
 const [VIEW, PROJECT, AREA, FOLDER, FILE] = WORK_QUERY_PARAMS;
+/** The fixed Personal view: Personal's agent files, with folders and files inside it like a project */
+export const PERSONAL_VIEW = 'personal';
 
 export interface WorkRoute {
     viewId: string;
@@ -22,7 +24,7 @@ export function readWorkRoute(search: string): WorkRoute {
     const params = new URLSearchParams(search);
     const viewId = params.get(VIEW) || 'all';
     const projectId = params.get(PROJECT) || undefined;
-    if (!projectId) return { viewId, trail: [] };
+    if (!projectId && viewId !== PERSONAL_VIEW) return { viewId, trail: [] };
     const area = params.get(AREA);
     const trail = params.getAll(FOLDER);
     const file = params.get(FILE) ?? undefined;
@@ -37,8 +39,8 @@ export function readWorkRoute(search: string): WorkRoute {
 export function openWorkRoute(route: Partial<WorkRoute> & Pick<WorkRoute, 'viewId'>): void {
     const params = new URLSearchParams();
     if (route.viewId !== 'all') params.set(VIEW, route.viewId);
-    if (route.projectId) {
-        params.set(PROJECT, route.projectId);
+    if (route.projectId || route.viewId === PERSONAL_VIEW) {
+        if (route.projectId) params.set(PROJECT, route.projectId);
         if (route.area) params.set(AREA, route.area);
         if (route.area === 'chats' && route.chatId !== undefined) params.set('c', route.chatId ?? '');
         for (const folder of route.trail ?? []) params.append(FOLDER, folder);

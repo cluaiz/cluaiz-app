@@ -8,11 +8,17 @@ function setup(handler){
   return {...h,...load('src/api/engine/fs/projectAgent.ts',{'../../client/cep':h,'../../client/errors':h.errors})};
 }
 const index={root:'/p',instructions:[{label:'.agents/AGENTS.md',path:'/p/.agents/AGENTS.md',chars:10}],
-  rules:[{name:'style',kind:'rule',path:'/p/.agents/rules/style.md'}],workflows:[],skills:[],memory:[],problems:[]};
+  rules:[{name:'style',kind:'rule',path:'/p/.agents/rules/style.md'}],skills:[],memory:[],problems:[]};
 
 test('index and facts validate every list',async()=>{
   assert.equal((await setup(body=>reply(body,index)).projectAgentApi.index()).rules[0].name,'style');
   await assert.rejects(setup(body=>reply(body,{...index,skills:null})).projectAgentApi.index(),{statusText:'INVALID_PROJECT_RESPONSE'});
+  // A project's own folder is sent as path; without one the params stay empty
+  const sent=[];
+  const withPath=setup(body=>{sent.push(JSON.parse(JSON.stringify(body.params)));return body.method==='workspace.index'?reply(body,index):reply(body,{text:'Use tabs.'});});
+  await withPath.projectAgentApi.index(undefined,'C:/w/reports');
+  await withPath.projectAgentApi.item('style','rule',undefined,'C:/w/reports');
+  assert.deepEqual(sent,[{path:'C:/w/reports'},{name:'style',kind:'rule',path:'C:/w/reports'}]);
   const facts=setup(body=>reply(body,{facts:[{name:'port',kind:'memory',path:'/p/.agents/memory/port.md',text:'8011'}]}));
   assert.equal((await facts.projectAgentApi.facts())[0].text,'8011');
   await assert.rejects(setup(body=>reply(body,{facts:[{name:'port',path:'x'}]})).projectAgentApi.facts(),{statusText:'INVALID_PROJECT_RESPONSE'});

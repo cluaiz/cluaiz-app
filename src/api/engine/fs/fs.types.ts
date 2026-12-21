@@ -59,6 +59,10 @@ export interface CopyRequest {
 export interface WorkspaceResponse {
   status: string;
   workspace: string;
+  /** The Cluaiz home (its CLUAIZ.md is read in every chat); only when the caller's roots hold it */
+  home?: string;
+  /** The default workspace: its `.agents/` is used when no project is chosen */
+  defaultWorkspace?: string;
   message?: string;
 }
 

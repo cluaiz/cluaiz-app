@@ -10,6 +10,8 @@ import {
     TiptapUnderline,
 } from "novel";
 import Document from "@tiptap/extension-document";
+import { Markdown } from "tiptap-markdown";
+import { Extension } from "@tiptap/core";
 import { InlineStyle, ColorHighlightExtension } from "./color-extension";
 import { Table } from "@tiptap/extension-table";
 import { TableRow } from "@tiptap/extension-table-row";
@@ -153,4 +155,19 @@ export const defaultExtensions = [
             return ReactNodeViewRenderer(CodeBlockComponent);
         },
     }).configure({ lowlight }),
+];
+
+/** Task lists are written without blank lines between items, as tiptap-markdown does for the other lists */
+const TightTaskList = Extension.create({
+    name: 'tightTaskList',
+    addGlobalAttributes: () => [{ types: ['taskList'], attributes: { tight: { default: true, rendered: false } } }],
+});
+
+/** For a Markdown file on disk: any first block, no length limit, and Markdown in and out */
+export const markdownExtensions = [
+    Document,
+    ...defaultExtensions.filter(extension => !['doc', 'characterCount', 'placeholder'].includes(extension.name)),
+    Placeholder.configure({ placeholder: "Write, or press '/' for blocks", includeChildren: false, emptyNodeClass: 'is-empty' }),
+    TightTaskList,
+    Markdown.configure({ html: true, bulletListMarker: '-', transformPastedText: true }),
 ];

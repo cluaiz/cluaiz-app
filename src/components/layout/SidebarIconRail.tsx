@@ -76,7 +76,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 
                     <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
                         <DockIconButton
-                            tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Models & Tools" : activeView === 'automation' ? "Automation navigation" : "Search & Chats"}
+                            tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Models & Tools" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
                             icon={SearchIcon}
                             isActive={!settingsOpen && isFlyoutOpen}
                             onClick={() => setIsFlyoutOpen(prev => !prev)}
@@ -123,7 +123,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     />
 
                     {releaseFeatures.automation && <DockIconButton
-                        tooltip="Automation"
+                        tooltip="Agents"
                         icon={Workflow}
                         isActive={!settingsOpen && activeView === 'automation'}
                         onClick={() => {

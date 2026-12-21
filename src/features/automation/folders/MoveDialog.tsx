@@ -13,7 +13,7 @@ export function MoveDialog({ count, folders, start, busy, onMove, onClose }: {
     const clean = cleanFolder(folder);
     const matches = folders.filter(item => !clean || item.toLowerCase().includes(clean.toLowerCase())).slice(0, 8);
 
-    return <Dialog open onClose={onClose} dismissible={!busy} size="sm" title={`Move ${count === 1 ? 'workflow' : `${count} workflows`} to a folder`}
+    return <Dialog open onClose={onClose} dismissible={!busy} size="sm" title={`Move ${count === 1 ? 'automation' : `${count} automations`} to a folder`}
         onSubmit={() => onMove(clean)}
         actions={[
             { label: 'Cancel', variant: 'ghost', disabled: busy, onClick: onClose },
@@ -26,7 +26,7 @@ export function MoveDialog({ count, folders, start, busy, onMove, onClose }: {
                     className={`flex w-full items-center gap-sm rounded-[var(--radius-md)] px-sm py-1.5 text-left text-base cursor-pointer ${item === clean ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]/50'}`}>
                     <Folder className="h-4 w-4 shrink-0" />{item}</button></li>)}
             </ul>}
-            <p className="text-sm text-[var(--text-muted)]">The folder is saved inside each workflow's file, so it stays with the file. Leave empty for no folder.</p>
+            <p className="text-sm text-[var(--text-muted)]">The folder is saved inside each automation's file, so it stays with the file. Leave empty for no folder.</p>
         </div>
     </Dialog>;
 }

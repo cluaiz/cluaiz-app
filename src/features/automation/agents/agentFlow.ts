@@ -15,7 +15,7 @@ export function agentFlowText(draft: AgentDraft): string {
         ? { id: 'work', agent: draft.instructions, with: { request: '${{ inputs.request }}' }, tools: draft.tools }
         : { id: 'work', ask: draft.instructions, with: { request: '${{ inputs.request }}' } };
     return stringify({
-        flow: 'cluaiz.flow/1',
+        automation: 'cluaiz.automation/1',
         name: draft.name,
         description: draft.description,
         inputs: { request: { type: 'string', description: 'What the agent should do' } },

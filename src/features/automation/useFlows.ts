@@ -2,13 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { flowsApi, missingPermissions, type FlowRef, type FlowRun, type FlowSummary, type MissingPermissions } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
+import { useAgentsHome } from '../../store/workspace/useAgentsHome';
 
-export const flowKey = (ref: FlowRef) => `${ref.scope}:${ref.name}`;
-const refOf = (flow: FlowSummary): FlowRef => ({ name: flow.name, scope: flow.scope });
+export const flowKey = (ref: FlowRef) => ref.name;
+const refOf = (flow: FlowSummary): FlowRef => ({ name: flow.name });
 
 export const describePermissions = (missing: MissingPermissions) => {
     const lines = Object.entries(missing).map(([kind, names]) => `${kind}: ${names.join(', ')}`);
-    return lines.length ? `This flow asks for: ${lines.join('; ')}.` : 'This flow asks for permissions that are not confirmed yet.';
+    return lines.length ? `This automation asks for: ${lines.join('; ')}.` : 'This automation asks for permissions that are not confirmed yet.';
 };
 
 /** Runs that are still moving; a waiting run can wait for days, so it is not watched. */
@@ -26,6 +27,10 @@ export function useFlows() {
     const [confirmation, setConfirmation] = useState<PendingConfirmation | null>(null);
     const reads = useRef<AbortController | null>(null);
 
+    // The automations are the chosen home's: read them again when the home changes
+    const project = useAgentsHome(state => state.home);
+    // Another project's list must not stay on screen while this one loads (or fails to)
+    useEffect(() => { setFlows(null); setRuns(null); }, [project]);
     const refresh = useCallback(async () => {
         reads.current?.abort();
         const controller = new AbortController();
@@ -39,7 +44,7 @@ export function useFlows() {
         } catch (reason) {
             if (!controller.signal.aborted) setError(errorMessage(reason));
         }
-    }, []);
+    }, [project]);
 
     useEffect(() => {
         void refresh();
@@ -81,7 +86,7 @@ export function useFlows() {
         act(flowKey(flow), () => flowsApi.remove(refOf(flow)), `${flow.name} removed`), [act]);
 
     const rerunFrom = useCallback((record: FlowRun, step: string) =>
-        act(record.run_id, () => flowsApi.rerunFrom(record.run_id, step), `${record.flow} started again from ${step}`), [act]);
+        act(record.run_id, () => flowsApi.rerunFrom(record.run_id, step), `${record.automation} started again from ${step}`), [act]);
 
     const confirm = useCallback(() => {
         const pending = confirmation;

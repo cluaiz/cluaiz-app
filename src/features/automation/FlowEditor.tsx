@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2 } from '@cluaiz/ui/icon';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { Button } from '@cluaiz/ui/button';
-import { Tabs } from '@cluaiz/ui/navigation';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
-import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowScope, type FlowSummary,
+import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowSummary,
     type MissingPermissions } from '../../api/engine/automation';
 import { describePermissions } from './useFlows';
 
 /** A new file that passes the checks: started by hand, one step to replace. */
 const starter = (version: string) =>
-    `flow: ${version}\nname: new-flow\non: [{ manual: {} }]\nsteps:\n  - id: first\n    set: { started: true }\n`;
+    `automation: ${version}\nname: new-automation\non: [{ manual: {} }]\nsteps:\n  - id: first\n    set: { started: true }\n`;
 
 interface FlowEditorProps {
     /** The saved flow to edit; absent for a new one */
@@ -32,7 +31,6 @@ function Problems({ problems }: { problems: FlowProblem[] }) {
 export function FlowEditor({ target, onClose }: FlowEditorProps) {
     const [text, setText] = useState<string | null>(null);
     const [format, setFormat] = useState<FlowFormat>(target?.format === 'json' ? 'json' : 'yaml');
-    const [scope, setScope] = useState<FlowScope>(target?.scope ?? 'user');
     const [problems, setProblems] = useState<FlowProblem[] | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -41,7 +39,7 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
     useEffect(() => {
         const controller = new AbortController();
         const read = target
-            ? flowsApi.get({ name: target.name, scope: target.scope }, controller.signal).then(file => { setFormat(file.format); return file.text; })
+            ? flowsApi.get({ name: target.name }, controller.signal).then(file => { setFormat(file.format); return file.text; })
             : flowsApi.schemaVersion(controller.signal).then(starter);
         read.then(setText).catch(reason => { if (!controller.signal.aborted) setError(errorMessage(reason)); });
         return () => controller.abort();
@@ -53,7 +51,7 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         try {
             const result = await flowsApi.validate({ text, format });
             setProblems(result.problems);
-            if (result.valid) toast.success('The flow is valid');
+            if (result.valid) toast.success('The automation is valid');
         } catch (reason) { setError(errorMessage(reason)); }
         finally { setBusy(false); }
     };
@@ -62,7 +60,7 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         if (text === null) return;
         setBusy(true); setError('');
         try {
-            const saved = await flowsApi.save({ text, format, scope, overwrite: Boolean(target),
+            const saved = await flowsApi.save({ text, format, overwrite: Boolean(target), ...(target && { enable: target.enabled }),
                 ...(permissionsConfirmed && { permissions_confirmed: true }) });
             toast.success(`${saved.name} saved`);
             onClose(true);
@@ -80,8 +78,6 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
                 <h2 className="text-base font-semibold text-[var(--text-primary)]">{target ? target.name : 'New flow'}</h2>
             </div>
             <div className="flex items-center gap-sm">
-                {!target && <Tabs variant="segment" size="sm" aria-label="Save to" items={[{ id: 'user', label: 'User' }, { id: 'project', label: 'Project' }]}
-                    value={scope} onChange={setScope} />}
                 <Button size="sm" variant="outline" disabled={busy || text === null} onClick={() => void validate()}>
                     <CheckCircle2 className="w-3.5 h-3.5 mr-xs" /> Check
                 </Button>
@@ -93,7 +89,7 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         {text !== null && <CodeEditor value={text} onChange={setText} language={format} height="60vh" showToolbar={false} />}
         {problems && (problems.length ? <Problems problems={problems} /> : <p className="text-sm text-[var(--text-secondary)]">No problems found.</p>)}
         <Dialog open={Boolean(confirming)} size="sm"
-            title="Confirm what this flow may do"
+            title="Confirm what this automation may do"
             description={confirming ? describePermissions(confirming) : ''}
             onClose={() => setConfirming(null)}
             actions={[
