@@ -18,6 +18,9 @@ export interface ImagePreviewProps extends PreviewHeaderOptions {
     resolver?: MediaResolver;
 }
 
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 20;
+
 export const ImagePreview: React.FC<ImagePreviewProps> = ({
     filePath,
     fileName,
@@ -96,37 +99,81 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
         return () => { isMounted = false; };
     }, [rootPath, filePath, content, syncUri, onChangeContent, resolveAsync]);
 
-    const handleZoomIn = useCallback(() => setZoom((prev) => Math.min(Number((prev * 1.2).toFixed(2)), 6)), []);
-    const handleZoomOut = useCallback(() => setZoom((prev) => Math.max(Number((prev / 1.2).toFixed(2)), 0.2)), []);
-    const handleResetZoom = useCallback(() => setZoom(1), []);
+    // The picture is drawn at its fitted size, centred, then moved by `offset` and scaled by `zoom` around its centre.
+    // The wheel zooms (with or without Ctrl) at the pointer: the point under the pointer stays under it. A drag moves
+    // the picture at any zoom. The viewer carries `data-own-zoom`, so the App's own zoom (Ctrl + wheel, Ctrl + "+" / "-"
+    // / "0", src/core/appZoom.ts) leaves the window alone while the pointer is on the picture; those keys zoom the
+    // picture instead.
+    const [offset, setOffset] = useState({ x: 0, y: 0 });
+    const view = useRef({ zoom: 1, offset: { x: 0, y: 0 } });
+    view.current = { zoom, offset };
+    const zoomAt = useCallback((next: number, clientX?: number, clientY?: number) => {
+        const { zoom: was, offset: at } = view.current;
+        const to = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(next.toFixed(3))));
+        if (to === was) return;
+        let point = { x: 0, y: 0 };
+        if (viewportEl && clientX !== undefined && clientY !== undefined) {
+            const box = viewportEl.getBoundingClientRect();
+            point = { x: clientX - box.left - box.width / 2, y: clientY - box.top - box.height / 2 };
+        }
+        // The picture's point under the pointer: (point - offset) / was. Keep it there after the zoom.
+        const moved = { x: point.x - (point.x - at.x) * (to / was), y: point.y - (point.y - at.y) * (to / was) };
+        setZoom(to);
+        setOffset(to === 1 && clientX === undefined ? { x: 0, y: 0 } : moved);
+    }, [viewportEl]);
+    const handleZoomIn = useCallback(() => zoomAt(view.current.zoom * 1.2), [zoomAt]);
+    const handleZoomOut = useCallback(() => zoomAt(view.current.zoom / 1.2), [zoomAt]);
+    const handleResetZoom = useCallback(() => { setZoom(1); setOffset({ x: 0, y: 0 }); }, []);
 
-    useEffect(() => { setZoom(1); }, [filePath, fileName]);
+    useEffect(() => { setZoom(1); setOffset({ x: 0, y: 0 }); }, [filePath, fileName]);
 
-    // Plain wheel scrolls the page normally; Ctrl+Wheel (or trackpad pinch) zooms the image.
     useEffect(() => {
         if (!viewportEl) return;
         const onWheel = (event: WheelEvent) => {
-            if (!event.ctrlKey && !event.metaKey) return;
             event.preventDefault();
             event.stopPropagation();
-            const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15;
-            setZoom((prev) => Math.min(6, Math.max(0.2, Number((prev * factor).toFixed(3)))));
+            // A mouse wheel notch is about 100; a trackpad sends small steps, so the step follows the distance
+            const factor = Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.0015);
+            zoomAt(view.current.zoom * factor, event.clientX, event.clientY);
         };
         viewportEl.addEventListener('wheel', onWheel, { passive: false });
         return () => viewportEl.removeEventListener('wheel', onWheel);
-    }, [viewportEl]);
+    }, [viewportEl, zoomAt]);
 
-    const dragRef = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+    // Ctrl + "+" / "-" / "0" while the pointer is on the picture zoom the picture (appZoom skips them here)
+    useEffect(() => {
+        if (!viewportEl) return;
+        let over = false;
+        const enter = () => { over = true; };
+        const leave = () => { over = false; };
+        const onKey = (event: KeyboardEvent) => {
+            if (!over || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+            if (event.key === '+' || event.key === '=' || event.code === 'NumpadAdd') { event.preventDefault(); zoomAt(view.current.zoom * 1.2); }
+            else if (event.key === '-' || event.key === '_' || event.code === 'NumpadSubtract') { event.preventDefault(); zoomAt(view.current.zoom / 1.2); }
+            else if (event.key === '0' || event.code === 'Numpad0') { event.preventDefault(); setZoom(1); setOffset({ x: 0, y: 0 }); }
+        };
+        viewportEl.addEventListener('pointerenter', enter);
+        viewportEl.addEventListener('pointerleave', leave);
+        window.addEventListener('keydown', onKey);
+        return () => {
+            viewportEl.removeEventListener('pointerenter', enter);
+            viewportEl.removeEventListener('pointerleave', leave);
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [viewportEl, zoomAt]);
+
+    const dragRef = useRef<{ x: number; y: number; from: { x: number; y: number } } | null>(null);
     const [dragging, setDragging] = useState(false);
-    const onMouseDownPan = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (zoom <= 1 || e.button !== 0 || !viewportEl) return;
-        dragRef.current = { x: e.clientX, y: e.clientY, left: viewportEl.scrollLeft, top: viewportEl.scrollTop };
+    const onPointerDownPan = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        dragRef.current = { x: e.clientX, y: e.clientY, from: view.current.offset };
         setDragging(true);
     };
-    const onMouseMovePan = (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!dragRef.current || !viewportEl) return;
-        viewportEl.scrollLeft = dragRef.current.left - (e.clientX - dragRef.current.x);
-        viewportEl.scrollTop = dragRef.current.top - (e.clientY - dragRef.current.y);
+    const onPointerMovePan = (e: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        setOffset({ x: drag.from.x + e.clientX - drag.x, y: drag.from.y + e.clientY - drag.y });
     };
     const stopPan = () => { dragRef.current = null; setDragging(false); };
 
@@ -137,8 +184,8 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
         return Math.min(availW / imageDimensions.width, availH / imageDimensions.height, 1);
     }, [imageDimensions, containerSize]);
 
-    const displayWidth = imageDimensions ? Math.round(imageDimensions.width * fitScale * zoom) : undefined;
-    const displayHeight = imageDimensions ? Math.round(imageDimensions.height * fitScale * zoom) : undefined;
+    const displayWidth = imageDimensions ? Math.round(imageDimensions.width * fitScale) : undefined;
+    const displayHeight = imageDimensions ? Math.round(imageDimensions.height * fitScale) : undefined;
     const meta = headerMeta ?? (imageDimensions ? `${imageDimensions.width} × ${imageDimensions.height}` : undefined);
 
     return (
@@ -163,11 +210,14 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
         >
             <div
                 ref={setViewportEl}
-                onMouseDown={onMouseDownPan}
-                onMouseMove={onMouseMovePan}
-                onMouseUp={stopPan}
-                onMouseLeave={stopPan}
-                className={`custom-scrollbar relative min-h-0 w-full flex-1 overflow-auto p-md select-none ${zoom > 1 ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''}`}
+                data-own-zoom
+                aria-label="Picture: the wheel zooms, a drag moves it"
+                onPointerDown={onPointerDownPan}
+                onPointerMove={onPointerMovePan}
+                onPointerUp={stopPan}
+                onPointerCancel={stopPan}
+                onDoubleClick={handleResetZoom}
+                className={`relative min-h-0 w-full flex-1 touch-none overflow-hidden select-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             >
                 {isLoading && !loadedUri ? (
                     <div className="flex min-h-full min-w-full flex-col items-center justify-center gap-sm text-[var(--text-muted)]">
@@ -175,7 +225,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         <span className="text-xs">Loading image...</span>
                     </div>
                 ) : (
-                    <div className="flex min-h-full min-w-full">
+                    <div className="flex h-full w-full">
                         {loadedUri && !hasError ? (
                             <img
                                 src={loadedUri}
@@ -189,6 +239,9 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                                     height: displayHeight ? `${displayHeight}px` : undefined,
                                     maxWidth: displayWidth ? 'none' : '100%',
                                     maxHeight: displayHeight ? 'none' : '100%',
+                                    transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
+                                    transformOrigin: 'center',
+                                    willChange: 'transform',
                                 }}
                                 className="block shrink-0 select-none"
                             />
