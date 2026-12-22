@@ -12,7 +12,12 @@ session writes to the stores configured in Settings → Storage.
   There is no second browser or filesystem copy to reconcile.
 - The chat opens with up to 50 messages. Earlier pages come from
   `sessions.messages`. Editing updates a message by ID. Deleting a message
-  reads the complete session first so the replacement preserves older pages.
+  reads the complete session first and writes it back without the deleted ids
+  (`replace: true`); the read and the write are one step of the write queue, so
+  no write from this window lands between them, and a failed read stops the
+  delete. This is the only replacing write; the save retry does not use one.
+- `settled()` resolves when the writes queued so far have finished; the save
+  retry waits for it before it looks at what failed.
 - `olderMessages(id, anchor, loaded)` gives a request the saved messages before
   a chat's loaded page. `sessions.messages` counts its offset from the newest
   message, so it skips the loaded messages (minus 3: the join point and the

@@ -126,6 +126,11 @@ export class ChatStorageManager implements IChatStorageDriver {
         return prefix;
     }
 
+    /** Resolves when every write queued so far has finished (whether it succeeded or failed). */
+    async settled(): Promise<void> {
+        await this.writes;
+    }
+
     async loadSessionMessages(sessionId: string, limit?: number, offset?: number): Promise<ChatMessage[]> {
         const started = this.generation;
         await this.writes;

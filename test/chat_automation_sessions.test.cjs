@@ -50,7 +50,7 @@ test('a chat kept by an automation step carries the automation from its header',
     assert.equal(kept.automation, 'daily');
     assert.equal(kept.engineProjectId, 'work-a');
     assert.equal(other.automation, undefined);
-    const { sessionFromIndexItem } = load('src/store/chat/sessionStorageSync.ts', { '../../services/storage/ChatStorageManager': { chatStorageManager: {} } });
+    const { sessionFromIndexItem } = load('src/store/chat/sessionStorageSync.ts', { '../../services/storage/ChatStorageManager': { chatStorageManager: {} }, './pendingWrites': {} });
     assert.equal(sessionFromIndexItem(kept).automation, 'daily');
     assert.equal(sessionFromIndexItem(other).automation, undefined);
 });

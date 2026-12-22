@@ -1,6 +1,7 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
 import type { ChatMessage, ChatSession } from './types';
+import { withoutDeleted } from './pendingWrites';
 
 /** Updates `saveErrors` map with a surfaced message when Engine persistence rejects. */
 export const withSaveError = (saveErrors: Record<string, string>, sessionId: string, detail: string): Record<string, string> | null =>
@@ -123,21 +124,6 @@ export const sessionFromRecoveredPage = (
     hasOlderMessages: total > messages.length,
 });
 
-/** Per chat, the ids of messages the user deleted whose delete was not saved: still saved, never sent or saved back. */
-const unsavedDeletes = new Map<string, Set<string>>();
-
-/** Records ids whose delete failed, so requests and a replacing retry leave them out. */
-export function rememberUnsavedDeletes(sessionId: string, ids: string[]): void {
-    const set = unsavedDeletes.get(sessionId) ?? new Set<string>();
-    for (const id of ids) set.add(id);
-    unsavedDeletes.set(sessionId, set);
-}
-
-/** Forgets them after a replacing save went through (it removed them from the saved chat). */
-export function forgetUnsavedDeletes(sessionId: string): void {
-    unsavedDeletes.delete(sessionId);
-}
-
 const CHANGED = 'Saved chat messages changed while loading; reopen the chat before sending.';
 
 /**
@@ -152,8 +138,7 @@ export async function historyWithOlderSaved(sessionId: string, current: () => Ch
     const session = current();
     if (!session) return [];
     if (!session.hasOlderMessages) return session.messages;
-    const deleted = unsavedDeletes.get(sessionId);
-    const kept = (messages: ChatMessage[]) => deleted ? messages.filter(message => !deleted.has(message.id)) : messages;
+    const kept = (messages: ChatMessage[]) => withoutDeleted(sessionId, messages);
     // Every loaded message was deleted: the saved chat itself is the chat
     if (!session.messages.length) return kept(await chatStorageManager.loadSessionMessages(sessionId));
     const anchor = session.messages[0].id;

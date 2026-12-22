@@ -148,11 +148,13 @@ test('cleanup eligibility is rechecked after waiting for the Engine',async()=>{
 test('actual store preserves selected chat and shows an error when deletion fails',async()=>{
  const h=deletionHarness({storage:async()=>{throw Error('disk full');}}),notices=[],routes=[];
  const storage={chatStorageManager:{}};
+ // Failed writes are remembered in their own module; share one instance between the store and its sync.
+ const pending=load('src/store/chat/pendingWrites.ts',{'../../services/storage/ChatStorageManager':storage,'../engine/useConnectionStore':{useConnectionStore:{subscribe:()=>{}}}});
  const {useChatStore}=load('src/store/chat/useChatStore.ts',{
   zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
   '../../services/storage/ChatStorageManager':storage,
   // The store's storage sync moved into its own module; load it with the same storage stub.
-  './sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
+  './pendingWrites':pending,'./sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage,'./pendingWrites':pending}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
   '../../core/router':{pushChatRoute:id=>routes.push(id)},'./deletion':h,
   '@cluaiz/ui/feedback':{toast:{error:message=>notices.push(message)}},'../../api/client/errors':{errorMessage:error=>error.message},
  });

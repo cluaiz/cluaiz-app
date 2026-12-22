@@ -182,9 +182,14 @@ test('storage write failures surface in saveErrors and clear on retrySaveMessage
     for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'loadSessionMetadata'] as const) {
         t.mock.method(chatStorageManager, name, async () => null);
     }
-    t.mock.method(chatStorageManager, 'appendMessage', async () => { throw new Error('disk quota full'); });
+    // The first save fails, the Engine then recovers; the retry saves the message itself, never a replacing write
     let savedAll: any[] = [];
-    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id, messages) => { savedAll = messages; });
+    let appends = 0;
+    t.mock.method(chatStorageManager, 'appendMessage', async (_id: string, message: any) => {
+        if (appends++ === 0) throw new Error('disk quota full');
+        savedAll = [...savedAll.filter(item => item.id !== message.id), message];
+    });
+    t.mock.method(chatStorageManager, 'saveAllMessages', async () => { throw new Error('the retry must not replace the chat'); });
     useChatStore.setState({ sessions: {}, activeSessionId: 's-save-test', saveErrors: {} });
     useChatStore.setState({
         sessions: {
@@ -309,8 +314,13 @@ test('retrying a failed save in a reopened 120-message chat deletes no older sav
     t.mock.method(chatStorageManager, 'loadSessionPage', page);
     t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) =>
         (await page(id, limit, offset)).messages);
-    t.mock.method(chatStorageManager, 'appendMessage', async () => { throw new Error('Engine unreachable'); });
-    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id: string, messages: any[]) => { saved = [...messages]; });
+    // The first save fails, the Engine then recovers; the retry saves the message itself, never a replacing write
+    let appends = 0;
+    t.mock.method(chatStorageManager, 'appendMessage', async (_id: string, message: any) => {
+        if (appends++ === 0) throw new Error('Engine unreachable');
+        saved = [...saved.filter(item => item.id !== message.id), message];
+    });
+    t.mock.method(chatStorageManager, 'saveAllMessages', async () => { throw new Error('the retry must not replace the chat'); });
     const id = 'long-save';
     useChatStore.setState({ activeSessionId: id, saveErrors: {}, sessions: { [id]: {
         id, title: 'Long save', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
@@ -342,9 +352,13 @@ test('retrying after a failed delete of the first loaded message does not save i
     t.mock.method(chatStorageManager, 'loadSessionPage', page);
     t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) =>
         (await page(id, limit, offset)).messages);
-    // The manager's own deleteMessages runs; the Engine write behind it fails
-    t.mock.method(chatStorageManager.getDriver(), 'deleteMessages', async () => { throw new Error('Engine unreachable'); });
-    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id: string, messages: any[]) => { saved = [...messages]; });
+    // The manager's own deleteMessages runs; the Engine write behind it fails once, then the Engine recovers
+    let deletes = 0;
+    t.mock.method(chatStorageManager.getDriver(), 'deleteMessages', async (_id: string, ids: string[]) => {
+        if (deletes++ === 0) throw new Error('Engine unreachable');
+        saved = saved.filter(item => !ids.includes(item.id));
+    });
+    t.mock.method(chatStorageManager, 'saveAllMessages', async () => { throw new Error('the retry must not replace the chat'); });
     const id = 'delete-retry';
     useChatStore.setState({ activeSessionId: id, saveErrors: {}, sessions: { [id]: {
         id, title: 'Delete retry', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
