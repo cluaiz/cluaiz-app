@@ -202,7 +202,7 @@ hand-built tab rows in the App. Only `variant` changes the look; the item is the
 | Item height and side padding | `sm` `--control-h-sm` / `--control-px-sm`, `md` `--control-h` / `--control-px-md`, `lg` `--control-h-lg` / `--control-px-lg` |
 | Item text | `--text-sm` (sm, md), `--text-base` (lg); `--text-secondary` at rest |
 | Item radius | `--radius-md`, the pill variant included (one control radius, section 6) |
-| Track radius | segment: `calc(--radius-md + --space-1)` (outer = inner + padding); track: `--radius-full` with full-pill items |
+| Track radius | segment: `--radius-md`, the radius of the buttons beside it, and its items `--radius-md - --space-1` (inner = outer - padding, section 6); its items' side padding is the size's padding minus `--space-1`, so a label is as far from the track's edge as a button's label (owner, 2026-12-22: a 14px outer corner and 12px item padding looked too round and too loose next to 10px buttons); track: `--radius-full` with full-pill items |
 | Height | the md size is `--control-h-md`, the height of every other md control; a segment or track row is that height including its track |
 | Hover | `--state-hover` background and `--text-primary` text (underline and segment: text only). Never a white fill |
 | Pressed | `--state-pressed`, plus the global press (section 10) |
