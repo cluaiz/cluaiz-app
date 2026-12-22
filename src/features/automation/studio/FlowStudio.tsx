@@ -14,7 +14,7 @@ import { toast } from '@cluaiz/ui/feedback';
 import { askContext, askContextAll, flowGraph, reviewChanges, type GraphNode, type Review } from '../model/flowGraph';
 import { describePermissions } from '../useFlows';
 import { errorMessage } from '../../../api/client/errors';
-import { flowsApi, missingPermissions } from '../../../api/engine/automation';
+import { flowsIn, missingPermissions } from '../../../api/engine/automation';
 import type { SelectionButton } from '../canvas/FlowGroups';
 import { addItem, apartNote, canConnect, copyText, duplicate, followReads, insertPlace, lineProblem, link, paletteValue, pasteEdit, pinnedPositions, placeAfter, placeAfterAll, relink, removalNote, removeEdge, removeNodes, stayPut, rename, renameProblem, tidy, toggleOff,
     addGroup, changeGroup, extractedFlow, looseAt, regroup, flowNameProblem, groupProblem, groupsOf, removeGroup } from './flowActions';
@@ -48,7 +48,9 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     /** Another automation made from here (the selection bar's "Move to a new automation"): the list shows it */
     onCreated?: (flow: FlowSummary) => void;
     dirtyRef: RefObject<boolean>; sidebar?: HTMLDivElement | null; flyout?: HTMLDivElement | null }) {
-    const doc = useFlowDocument(target);
+    // Every call of this editor goes to the home it was opened in, even when another home is chosen while it is open
+    const [api] = useState(() => flowsIn(useAgentsHome.getState().home));
+    const doc = useFlowDocument(target, api);
     const projectFlows = useProjectFlows();
     /** The sidebar shows the nodes or the home's chats (its heading's tabs switch them); a card asked about opens the
      * chats with that card */
@@ -65,7 +67,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const home = useAgentsHome(state => state.home);
     useEffect(() => { if (pane === 'chat') setChatSeen(true); }, [pane]);
     const { catalog, error: catalogError } = useFlowCatalog();
-    const runs = useFlowRuns(doc.summary?.name);
+    const runs = useFlowRuns(doc.summary?.name, api);
     const [selected, setSelected] = useState<string | null>(null);
     /** Cards picked together with `selected` by the last paste */
     const [pastedIds, setPastedIds] = useState<string[]>([]);
@@ -397,7 +399,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
         const text = doc.value && extractedFlow(graph, doc.value, ids, name);
         if (!text) { toast.error('Pick at least one step to make a new automation'); return; }
         setNaming(null);
-        const send = (confirmed: boolean) => flowsApi.save({ text, format: 'yaml', overwrite: false, ...(confirmed && { permissions_confirmed: true }) });
+        const send = (confirmed: boolean) => api.save({ text, format: 'yaml', overwrite: false, ...(confirmed && { permissions_confirmed: true }) });
         try {
             let made;
             try { made = await send(false); } catch (reason) {

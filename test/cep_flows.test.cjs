@@ -187,3 +187,38 @@ test('when the old list cannot tell a run\'s folder, Personal shows the whole li
   const down=setup(body=>failure(body,-32603,'automation storage unavailable'));
   await assert.rejects(down.flowsApi.runs(),/automation storage unavailable/);
 });
+
+test('an open editor keeps the project it was opened in when another home is chosen',async()=>{
+  engineUrl='http://127.0.0.1:8018';
+  let home='first-1a2b3c';
+  const sent=[];
+  const h=harness((url,body)=>{sent.push([body.method,plain(body.params)]);switch(body.method){
+    case 'automations.get':return reply(body,{automation:automation(),format:'yaml',text:'name: weekly\n'});
+    case 'automations.save':case 'automations.enable':case 'automations.disable':return reply(body,{automation:automation()});
+    case 'automations.validate':return reply(body,{valid:true,problems:[]});
+    case 'automations.run':return reply(body,{run_id:'run_2',task:{},status:'running'});
+    case 'automations.runs':return reply(body,{runs:[runRecord()],next:null});
+    default:throw Error(body.method);
+  }});
+  const api=load('src/api/engine/automation/flows.api.ts',{'../../client/cep':h,'../../client/cepTask':h,'../../client/errors':h.errors,
+    '../../../store/workspace/useAgentsHome':{useAgentsHome:{getState:()=>({home})}},'../../../store/engine/useConnectionStore':connectionStore});
+  const calls=async editor=>{
+    await editor.get({name:'weekly'});await editor.validate({text:'name: weekly\n',format:'yaml'});
+    await editor.save({text:'name: weekly\n',format:'yaml'});await editor.enable({name:'weekly'});await editor.disable({name:'weekly'});
+    await editor.run({name:'weekly'});await editor.runCopy({name:'weekly'});await editor.runs({name:'weekly'});
+  };
+  const opened=api.flowsIn(home);
+  home='second-4d5e6f';
+  await calls(opened);
+  assert.equal(sent.length,8);
+  for(const [method,params] of sent)assert.equal(params.project,'first-1a2b3c',method);
+  // Opened in Personal: no project is sent (runs ask for Personal's own), whichever project is chosen now
+  sent.length=0;
+  await calls(api.flowsIn(null));
+  for(const [method,params] of sent)assert.equal(params.project,undefined,method);
+  assert.deepEqual(sent.at(-1),['automations.runs',{name:'weekly',personal:true}]);
+  // The list and other calls still follow the home chosen now
+  sent.length=0;
+  await api.flowsApi.save({text:'name: weekly\n',format:'yaml'});
+  assert.equal(sent[0][1].project,'second-4d5e6f');
+});

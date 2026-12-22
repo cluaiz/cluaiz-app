@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Document } from 'yaml';
 import { errorMessage } from '../../../api/client/errors';
-import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowSummary,
+import { missingPermissions, type EditorFlows, type FlowFormat, type FlowProblem, type FlowSummary,
     type MissingPermissions } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
 import { editFlow, readFlow } from '../model/flowDoc';
@@ -20,7 +20,8 @@ interface History { past: string[]; future: string[]; mark: string; at: number }
  * One flow file being edited: its text (the single truth the canvas, the forms and the YAML view all change),
  * undo and redo, the Engine's checks as you go, and saving with the owner's confirmation of what it may do.
  */
-export function useFlowDocument(target?: FlowSummary) {
+/** `api`: the calls in the project the editor was opened in (`flowsIn`) */
+export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlows) {
     const [text, setText] = useState<string | null>(null);
     const [saved, setSaved] = useState<string | null>(null);
     const [format, setFormat] = useState<FlowFormat>(target?.format === 'json' ? 'json' : 'yaml');
@@ -40,12 +41,12 @@ export function useFlowDocument(target?: FlowSummary) {
     useEffect(() => {
         const controller = new AbortController();
         const read = target
-            ? flowsApi.get({ name: target.name }, controller.signal).then(file => { setFormat(file.format); return file.text; })
-            : flowsApi.schemaVersion(controller.signal).then(starter);
+            ? api.get({ name: target.name }, controller.signal).then(file => { setFormat(file.format); return file.text; })
+            : api.schemaVersion(controller.signal).then(starter);
         read.then(value => { put(value); setSaved(target ? value : null); history.current = { past: [], future: [], mark: '', at: 0 }; })
             .catch(reason => { if (!controller.signal.aborted) setError(errorMessage(reason)); });
         return () => controller.abort();
-    }, [target, put]);
+    }, [target, put, api]);
 
     const parsed = useMemo(() => text === null ? { value: null, error: '' } : readFlow(text), [text]);
 
@@ -54,13 +55,13 @@ export function useFlowDocument(target?: FlowSummary) {
         const controller = new AbortController();
         const timer = setTimeout(() => {
             setChecking(true);
-            flowsApi.validate({ text, format }, controller.signal)
+            api.validate({ text, format }, controller.signal)
                 .then(result => setProblems(result.problems))
                 .catch(reason => { if (!controller.signal.aborted) setProblems([{ severity: 'error', code: 'unchecked', path: '', message: errorMessage(reason) }]); })
                 .finally(() => { if (!controller.signal.aborted) setChecking(false); });
         }, VALIDATE_MS);
         return () => { clearTimeout(timer); controller.abort(); };
-    }, [text, format, parsed.error]);
+    }, [text, format, parsed.error, api]);
 
     /** Puts new text in, as one undo step (or merged into the last one when `mark` is the same place, typed just now) */
     const replace = useCallback((next: string, mark = '') => {
@@ -93,11 +94,11 @@ export function useFlowDocument(target?: FlowSummary) {
         if (text === null) return null;
         setSaving(true);
         try {
-            const result = await flowsApi.save({ text, format, overwrite: Boolean(saved !== null), ...(summary && { enable: summary.enabled }),
+            const result = await api.save({ text, format, overwrite: Boolean(saved !== null), ...(summary && { enable: summary.enabled }),
                 ...(permissionsConfirmed && { permissions_confirmed: true }) });
             // The Engine writes the confirmed permissions into the file: the canvas goes on with the file as it is now, or
             // it would keep asking for them. Text typed during the save stays, and the next save merges them again.
-            const written = await flowsApi.get({ name: result.name }).then(file => file.text).catch(() => text);
+            const written = await api.get({ name: result.name }).then(file => file.text).catch(() => text);
             if (latest.current === text) { put(written); setSaved(written); } else setSaved(text);
             setSummary(result);
             toast.success(`${result.name} saved`);
@@ -107,14 +108,14 @@ export function useFlowDocument(target?: FlowSummary) {
             if (missing) { after.current = 'save'; setConfirming(missing); } else toast.error(errorMessage(reason));
             return null;
         } finally { setSaving(false); }
-    }, [text, format, saved, summary, put]);
+    }, [text, format, saved, summary, put, api]);
 
     /** On or off from the editor, as the list's switch: the Engine turns on the saved file, and a later save keeps it so */
     const turn = useCallback(async (on: boolean, permissionsConfirmed = false) => {
         if (!summary) return null;
         setTurning(true);
         try {
-            const result = on ? await flowsApi.enable(summary, permissionsConfirmed) : await flowsApi.disable(summary);
+            const result = on ? await api.enable(summary, permissionsConfirmed) : await api.disable(summary);
             setSummary(result);
             toast.success(`${result.name} ${on ? 'enabled' : 'disabled'}`);
             return result;
@@ -123,7 +124,7 @@ export function useFlowDocument(target?: FlowSummary) {
             if (missing) { after.current = 'enable'; setConfirming(missing); } else toast.error(errorMessage(reason));
             return null;
         } finally { setTurning(false); }
-    }, [summary]);
+    }, [summary, api]);
 
     return {
         text, format, summary, value: parsed.value, parseError: parsed.error, error,

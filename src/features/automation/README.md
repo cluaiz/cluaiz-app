@@ -25,7 +25,11 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   answers -32602 unknown field once per address; then the App keeps the runs whose `project` is the `workspace.get`
   folder, and shows the whole list when the folder cannot be read or a run names no project. Overview, Activity,
   Automations, Runs, Approvals (`useFlows.ts`) and an automation's own runs in the editor (`studio/useFlowRuns.ts`)
-  use this call. Lists show the Engine's first page (20 runs); the App does not page with `next`. Personal and each project are
+  use this call. Lists show the Engine's first page (20 runs); the App does not page with `next`. An open editor
+  (`studio/FlowStudio.tsx`) keeps the home it was opened in: its reads, checks, saves, switches and runs go through
+  `flowsIn(home)`, so going Back or Forward to another home with the same automation name (or a new one) while it is
+  open no longer saves into that home. The steps' own pickers (run step, web input) still read the home chosen now.
+  Personal and each project are
   one row that opens its whole `.agents/` folder. Separate rows for AGENTS.md, Rules, Skills and Memory were dropped:
   they showed the same files the folder page shows. A project is added by the mark `app.agents = true`, saved with
   `projects.update` (`projects/useAgentsProjects.ts`); the + opens `projects/AddProjectDialog.tsx` (pick from the
