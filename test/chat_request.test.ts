@@ -109,6 +109,22 @@ test('main chat preserves legacy saved error flag on plain-text prompt while dro
     ]);
 });
 
+test('after a failed turn the next request keeps every earlier message at its position; an edit replaces it', () => {
+    const before = [message('user', 'hi bro'), message('assistant', 'Hey bro!'), message('user', 'Cluaiz buyer search')];
+    const failed = buildChatHistory([...before, message('assistant', '')], { preservePlainUserErrors: true });
+    const next = buildChatHistory([...before,
+        message('assistant', 'Request failed: (413) Request too large (TPM)', { finishReason: 'error' }),
+        message('user', 'contine'), message('assistant', '')], { preservePlainUserErrors: true });
+    // The Engine logs by position: a matching prefix means only `contine` is new, nothing is edited
+    assert.deepEqual(next.slice(0, failed.length), failed);
+    assert.equal(next.length, failed.length + 1);
+    // An edit removes the prompt and what followed it, then sends the new text at the same position
+    const edited = buildChatHistory([...before.slice(0, 2), message('user', 'Cluaiz seller search'), message('assistant', '')],
+        { preservePlainUserErrors: true });
+    assert.equal(edited.length, failed.length);
+    assert.equal(edited[2].content, 'Cluaiz seller search');
+});
+
 test('context preview and live send produce identical history across compaction and attachments', () => {
     const messages = [
         message('user', 'earlier prompt'),

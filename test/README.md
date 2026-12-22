@@ -111,7 +111,8 @@ Use the same command with `extension_identity` for the session checks. The broad
 Run from the App repository with the existing Node and esbuild dependencies; no package installation is required.
 
 ```powershell
-node --experimental-strip-types --test test/chat_request.test.ts
+node_modules/.bin/esbuild.cmd test/chat_request.test.ts --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --outfile=node_modules/.cache/cluaiz-tests/chat_request.test.mjs
+node node_modules/.cache/cluaiz-tests/chat_request.test.mjs
 node --experimental-strip-types --test test/chat_retention.test.ts
 node_modules/.bin/esbuild.cmd test/sse.test.ts --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --outfile=node_modules/.cache/cluaiz-tests/sse.test.mjs
 node node_modules/.cache/cluaiz-tests/sse.test.mjs
@@ -125,7 +126,10 @@ node node_modules/.cache/cluaiz-tests/chat_send.test.mjs
 (`attachment_serializer`, `extension_chat`, `extension_chat_ui`, `extension_routes_services`, `extension_stream`,
 `tts_response`).
 
-History tests preserve successful/current attachments and exclude failed or legacy unanswered turns. Stream tests cover structured errors, one completion notification, HTTP413, premature EOF, cancellation and consumer failures. The React hook test runs the actual hook, engine adapter, SSE reader and store, with storage/network boundaries replaced for isolation. It verifies the visible error message and same-chat retry payload; it does not inspect browser layout or run a model.
+`chat_request.test.ts` is bundled because `chatRequest.ts` imports sibling modules without the `.ts` extension, which
+Node's type stripping cannot resolve (`ERR_MODULE_NOT_FOUND` for `useChatControlsStore`).
+
+History tests preserve successful/current attachments and exclude failed or legacy unanswered turns. A failed plain-text prompt stays in the next request at the same position (the Engine matches messages by position, so a shifted prompt would be logged as edited); a real edit sends its new text at that position, and Retry sends the same messages as the failed attempt with the prompt once. Stream tests cover structured errors, one completion notification, HTTP413, premature EOF, cancellation and consumer failures. The React hook test runs the actual hook, engine adapter, SSE reader and store, with storage/network boundaries replaced for isolation. It verifies the visible error message and same-chat retry payload; it does not inspect browser layout or run a model.
 
 `chat_upload.browser.cjs` uses an existing Playwright package and installed Chrome with an isolated browser profile, an isolated release engine and the built App. It exercises the real upload button/file chooser, browser FileReader, HTTP/SSE, rendered answer and reload persistence. No inference response is replaced. The App picker offers audio, and also video when the selected model supports visual input; the existing staging checks still reject archives/executables.
 

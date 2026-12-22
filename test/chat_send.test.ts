@@ -156,6 +156,9 @@ test('plain-text prompt survives 413 provider failure across model switch for co
         { role: 'user', content: 'Cluaiz buyer search' },
         { role: 'user', content: 'contine' }
     ]);
+    // The Engine matches messages by position: every message of the failed request keeps its
+    // place in the next one, so the failed prompt is logged once and never as edited.
+    assert.deepEqual(payloads[1].messages.slice(0, payloads[0].messages.length), payloads[0].messages);
     await actions.handleSendMessage('aage batao');
     assert.equal(payloads.length, 3);
     messages = useChatStore.getState().sessions[id].messages;
@@ -167,6 +170,8 @@ test('plain-text prompt survives 413 provider failure across model switch for co
         'contine',
         'aage batao'
     ]);
+    // Retry sends the same conversation as the failed attempt: same prompt, same position, once
+    assert.deepEqual(payloads[3].messages, payloads[2].messages);
     messages = useChatStore.getState().sessions[id].messages;
     assert.equal(messages.filter(m => m.sender === 'user' && m.text === 'aage batao').length, 1);
     assert.equal(messages[messages.length - 1].text, 'Clean retry answer');
