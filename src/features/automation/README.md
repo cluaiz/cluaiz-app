@@ -27,8 +27,10 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   Automations, Runs, Approvals (`useFlows.ts`) and an automation's own runs in the editor (`studio/useFlowRuns.ts`)
   use this call. Lists show the Engine's first page (20 runs); the App does not page with `next`. An open editor
   (`studio/FlowStudio.tsx`) keeps the home it was opened in: its reads, checks, saves, switches and runs go through
-  `flowsIn(home)`, so going Back or Forward to another home with the same automation name (or a new one) while it is
-  open no longer saves into that home. The steps' own pickers (run step, web input) still read the home chosen now.
+  `flowsIn(home)`. The editor's `key` holds the home and the automation, so Back or Forward to another home opens that
+  home's editor (after the question about unsaved changes) and a save goes to the home in the address. Checked in
+  Chrome with a stand-in for the Engine: a new and a saved automation, each with the address and the last chosen home
+  different, Back between homes, and a refresh. The steps' own pickers (run step, web input) read the home chosen now.
   Personal and each project are
   one row that opens its whole `.agents/` folder. Separate rows for AGENTS.md, Rules, Skills and Memory were dropped:
   they showed the same files the folder page shows. A project is added by the mark `app.agents = true`, saved with

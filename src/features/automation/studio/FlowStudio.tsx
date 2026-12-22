@@ -48,7 +48,8 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     /** Another automation made from here (the selection bar's "Move to a new automation"): the list shows it */
     onCreated?: (flow: FlowSummary) => void;
     dirtyRef: RefObject<boolean>; sidebar?: HTMLDivElement | null; flyout?: HTMLDivElement | null }) {
-    // Every call of this editor goes to the home it was opened in, even when another home is chosen while it is open
+    // Every call of this editor goes to the home it was opened in; another home opens another editor (the `key` in
+    // `AutomationWorkspace.tsx`)
     const [api] = useState(() => flowsIn(useAgentsHome.getState().home));
     const doc = useFlowDocument(target, api);
     const projectFlows = useProjectFlows();

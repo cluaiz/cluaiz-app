@@ -176,7 +176,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         {editing === undefined && sidebar && createPortal(navigation, sidebar)}
         {editing === undefined && flyout && createPortal(navigation, flyout)}
         <Pane>
-        {editing !== undefined ? <FlowStudio key={editing ? flowKey(editing) : 'new'} target={editing ?? undefined} dirtyRef={editorDirty} sidebar={sidebar} flyout={flyout} chatRoot={homeProject?.work_dir ?? paths?.personal}
+        {editing !== undefined ? <FlowStudio key={`${home ?? ''}/${editing ? flowKey(editing) : 'new'}`} target={editing ?? undefined} dirtyRef={editorDirty} sidebar={sidebar} flyout={flyout} chatRoot={homeProject?.work_dir ?? paths?.personal}
             onClose={() => setEditing(undefined)} onSaved={saved => {
                 savedFlowKey.current = flowKey(saved);
                 writePlace({ section, home, flow: savedFlowKey.current }, true);
