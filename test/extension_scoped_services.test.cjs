@@ -35,7 +35,7 @@ test('missing keys and browser hosts cannot reach any shared provider',async()=>
   for(const action of [()=>f.api.listModels(signal),()=>f.api.generate({},signal),()=>f.api.stream({},()=>{},signal),()=>f.api.speak({},signal),()=>f.api.transcribe({},signal),()=>f.api.call('tools.list',{},signal),()=>f.api.chat({id:'test.scoped'}).call('sessions.list',{},signal)])await assert.rejects(action());
   assert.equal(f.calls.length,0);
  }
- assert.deepEqual(Array.from(services(false).api.capabilities),['storage.read','storage.write']);
+ assert.deepEqual(Array.from(services(false).api.capabilities),['storage.read','storage.write','ui.notify','ui.open-external','clipboard.write','dialog.pick-file','dialog.save-file']);
 });
 
 test('scoped saved chats use Engine ownership and refuse a different extension',async()=>{

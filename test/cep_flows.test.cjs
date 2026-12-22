@@ -85,7 +85,7 @@ test('run returns the run id; runs and run_get validate and normalize Engine aut
     if(body.method==='automations.run'){assert.deepEqual(plain(body.params),{name:'weekly'});return reply(body,{task:{task_id:'t',method:'automations.run',status:'working'},run_id:'run_1',status:'running'});}
     if(body.method==='automations.runs'){assert.deepEqual(plain(body.params),{});return reply(body,{runs:[runRecord()],next:null});}
     assert.equal(body.method,'automations.run_get');
-    assert.deepEqual(plain(body.params),{run_id:'run_1'});
+    assert.deepEqual(plain(body.params),{run_id:'run_1',limit:1000});
     return reply(body,{run:runRecord(),steps:[{id:'closed',kind:'tool',status:'succeeded',attempts:[{ms:12,error:null}]}]});
   });
   assert.equal(await h.flowsApi.run({name:'weekly'}),'run_1');
