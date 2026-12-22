@@ -118,7 +118,7 @@ other control is a CEP method at `POST /v1/cep` ([client/cep.ts](client/cep.ts);
 | [`memory/`](engine/memory/) | `/v1/embeddings`, `/v1/ingest` | |
 | [`notes/`](engine/notes/) | | `notes.list/create/confirm/pin/invalidate/move` |
 | [`tools/`](engine/tools/) | | `tools.*`, `chat.tools`, `chat.set_tools` (section 5) |
-| [`automation/`](engine/automation/) | | `automations.list/get/validate/save/delete/enable/disable/run/rerun_from/runs/run_get/schema/explain/draft` (Automation's methods, served at the same `/v1/cep`). Calls name the home chosen in the Agents section (`project`, from `store/workspace/useAgentsHome.ts`); for Personal no project is sent and the Engine uses its default workspace |
+| [`automation/`](engine/automation/) | | `automations.list/get/validate/save/delete/enable/disable/run/rerun_from/runs/run_get/schema/explain/draft` (Automation's methods, served at the same `/v1/cep`). Calls name the home chosen in the Agents section (`project`, from `store/workspace/useAgentsHome.ts`); for Personal no project is sent and the Engine uses its default workspace; Personal's `automations.runs` sends `personal: true` (an older Engine that refuses it is filtered by the run's `project`) |
 | [`prompts/`](engine/prompts/) | | `prompts.list/get/set/reset/history` |
 
 ---

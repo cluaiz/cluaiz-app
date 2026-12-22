@@ -6,10 +6,13 @@ const automation=(patch={})=>({name:'weekly',project:'~/work/reports',path:'~/wo
 const runRecord=(patch={})=>({run_id:'run_1',automation:'weekly',project:'~/work/reports',status:'succeeded',created_at:'2026-11-06T18:00:00Z',...patch});
 // The home chosen in the Agents section: an Engine project id, or none for Personal
 const homeStore=project=>({useAgentsHome:{getState:()=>({home:project??null})}});
+// The Engine address the App talks to; what an Engine supports is remembered per address
+let engineUrl='http://127.0.0.1:8011';
+const connectionStore={useConnectionStore:{getState:()=>({getBaseUrl:()=>engineUrl})}};
 function setup(handler,project){
   const h=harness((url,body,options)=>{assert.equal(url,'/v1/cep');return handler(body,options);});
   return {...h,...load('src/api/engine/automation/flows.api.ts',{'../../client/cep':h,'../../client/cepTask':h,'../../client/errors':h.errors,
-    '../../../store/workspace/useAgentsHome':homeStore(project)})};
+    '../../../store/workspace/useAgentsHome':homeStore(project),'../../../store/engine/useConnectionStore':connectionStore})};
 }
 // Adapters run in their own VM realm; compare their objects as plain data.
 const plain=value=>JSON.parse(JSON.stringify(value));
@@ -83,6 +86,9 @@ test('a permissions_unconfirmed refusal exposes what the automation still needs'
 test('run returns the run id; runs and run_get validate and normalize Engine automation records',async()=>{
   const h=setup(body=>{
     if(body.method==='automations.run'){assert.deepEqual(plain(body.params),{name:'weekly'});return reply(body,{task:{task_id:'t',method:'automations.run',status:'working'},run_id:'run_1',status:'running'});}
+    // An Engine from before `personal` refuses it; the App then sends the old call and keeps the current folder's runs
+    if(body.method==='automations.runs'&&plain(body.params).personal)return failure(body,-32602,'unknown field `personal`');
+    if(body.method==='workspace.get')return reply(body,{path:'~/work/reports'});
     if(body.method==='automations.runs'){assert.deepEqual(plain(body.params),{});return reply(body,{runs:[runRecord()],next:null});}
     assert.equal(body.method,'automations.run_get');
     assert.deepEqual(plain(body.params),{run_id:'run_1',limit:1000});
@@ -137,4 +143,47 @@ test('get, schema, validate, save, delete, rerun_from and explain/draft/fix matc
   await assert.rejects(wrongRemove.flowsApi.remove(ref),{statusText:'INVALID_FLOWS_RESPONSE'});
   const wrongGet=setup(body=>reply(body,{automation:automation(),format:'toml',text:''}));
   await assert.rejects(wrongGet.flowsApi.get(ref),{statusText:'INVALID_FLOWS_RESPONSE'});
+});
+
+test('Personal asks for its own runs with personal: true; a project home sends only its project',async()=>{
+  engineUrl='http://127.0.0.1:8017';
+  const sent=[];
+  const h=setup(body=>{sent.push(plain(body.params));return reply(body,{runs:[runRecord()],next:null});});
+  await h.flowsApi.runs();await h.flowsApi.runs({name:'weekly'});
+  assert.deepEqual(sent,[{personal:true},{name:'weekly',personal:true}]);
+  const project=[];
+  const p=setup(body=>{project.push(plain(body.params));return reply(body,{runs:[]});},'reports-1a2b3c');
+  await p.flowsApi.runs();await p.flowsApi.runs({name:'weekly'});
+  assert.deepEqual(project,[{project:'reports-1a2b3c'},{name:'weekly',project:'reports-1a2b3c'}]);
+});
+
+test('an Engine without personal is asked once per address; its runs are kept by the current folder',async()=>{
+  engineUrl='http://127.0.0.1:8012';
+  const sent=[];
+  const runs=[runRecord({run_id:'run_p',project:'C:\\Users\\me\\.cluaiz\\workspace\\'}),runRecord({run_id:'run_x',project:'D:/work/reports'})];
+  const h=setup(body=>{sent.push([body.method,plain(body.params)]);
+    if(body.method==='workspace.get')return reply(body,{path:'c:/users/me/.cluaiz/workspace'});
+    if(plain(body.params).personal)return failure(body,-32602,'Invalid params: unknown field `personal`, expected one of `name`, `project`');
+    return reply(body,{runs,next:null});});
+  assert.deepEqual((await h.flowsApi.runs()).map(item=>item.run_id),['run_p']);
+  assert.deepEqual((await h.flowsApi.runs()).map(item=>item.run_id),['run_p']);
+  assert.deepEqual(sent.filter(([method,params])=>method==='automations.runs'&&params.personal).length,1,'refused once, then not asked again');
+  engineUrl='http://127.0.0.1:8013';
+  await h.flowsApi.runs();
+  assert.equal(sent.filter(([method,params])=>method==='automations.runs'&&params.personal).length,2,'another Engine is asked again');
+});
+
+test('when the old list cannot tell a run\'s folder, Personal shows the whole list; other errors stay errors',async()=>{
+  engineUrl='http://127.0.0.1:8014';
+  const refuse=body=>failure(body,-32602,'unknown field `personal`');
+  const noProject=setup(body=>plain(body.params).personal?refuse(body):body.method==='workspace.get'?reply(body,{path:'/home/me'})
+    :reply(body,{runs:[runRecord({run_id:'run_a',project:'/home/me'}),runRecord({run_id:'run_b',project:undefined})]}));
+  assert.deepEqual((await noProject.flowsApi.runs()).map(item=>item.run_id),['run_a','run_b']);
+  engineUrl='http://127.0.0.1:8015';
+  const noFolder=setup(body=>plain(body.params).personal?refuse(body):body.method==='workspace.get'?failure(body,-32002,'forbidden')
+    :reply(body,{runs:[runRecord({run_id:'run_a',project:'/home/me'}),runRecord({run_id:'run_b',project:'/other'})]}));
+  assert.deepEqual((await noFolder.flowsApi.runs()).map(item=>item.run_id),['run_a','run_b']);
+  engineUrl='http://127.0.0.1:8016';
+  const down=setup(body=>failure(body,-32603,'automation storage unavailable'));
+  await assert.rejects(down.flowsApi.runs(),/automation storage unavailable/);
 });

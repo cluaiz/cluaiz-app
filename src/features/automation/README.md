@@ -19,7 +19,13 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
 - **Paths** come from the Engine: `workspace.get` gives the Cluaiz home and the default workspace
   (`files/useAgentsPaths.ts`); a project's folder comes from `projects.list`. Nothing is guessed in the App.
 - **Homes.** Personal or one added project is open (`store/workspace/useAgentsHome.ts`); every automation call
-  names its project (`automationProject` in `api/engine/automation/flows.api.ts`). Personal and each project are
+  names its project (`automationProject` in `api/engine/automation/flows.api.ts`).
+  Runs follow the home too: a project's lists send its id, Personal's send `automations.runs` `personal: true` (only
+  the current folder's runs; without it the Engine lists every project's runs). An Engine from before that field
+  answers -32602 unknown field once per address; then the App keeps the runs whose `project` is the `workspace.get`
+  folder, and shows the whole list when the folder cannot be read or a run names no project. Overview, Activity,
+  Automations, Runs, Approvals (`useFlows.ts`) and an automation's own runs in the editor (`studio/useFlowRuns.ts`)
+  use this call. Lists show the Engine's first page (20 runs); the App does not page with `next`. Personal and each project are
   one row that opens its whole `.agents/` folder. Separate rows for AGENTS.md, Rules, Skills and Memory were dropped:
   they showed the same files the folder page shows. A project is added by the mark `app.agents = true`, saved with
   `projects.update` (`projects/useAgentsProjects.ts`); the + opens `projects/AddProjectDialog.tsx` (pick from the
@@ -534,6 +540,7 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 | Connections in Personal | the Engine keeps a connection only for a registered project |
 | A web or database step run for real in a browser check | the browser script uses tool fixtures without code; an HTTP write is checked up to its approval and Deny |
 | Folders inside memory | the Engine reads only facts directly in that folder; rules and skills can be grouped in folders |
+| Older runs in the run lists | `automations.runs` answers 20 runs and a `next` cursor; the App reads the first page only |
 | Old parts (`home/HomeSide.tsx`, `home/Bars.tsx`) | no longer used; remove after the owner's look |
 | One step reached from two branches that do not meet there | the format holds a step in one list; a drawn line moves the step. It needs a change of the Engine's format |
 | Live run events pushed to the App | the run is read every 400 ms; the Engine's run events are read with `tasks.get`, which is asked for again and again too |

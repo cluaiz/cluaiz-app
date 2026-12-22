@@ -2,6 +2,7 @@ import { callCep, CepError } from '../../client/cep';
 import { callCepTask, cancelCepTask, type TaskObserver } from '../../client/cepTask';
 import { ApiError } from '../../client/errors';
 import { useAgentsHome } from '../../../store/workspace/useAgentsHome';
+import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import type { AutomationDraftRequest, AutomationDraftResult, AutomationExplainRequest, AutomationExplanation,
     AutomationFixRequest, AutomationFixResult, FlowFile, FlowNodes, FlowRef, FlowRun, FlowSave, FlowSchema,
     FlowSource, FlowSummary, FlowValidation, MissingPermissions, RunDetail, RunStatus } from './flows.types';
@@ -42,6 +43,42 @@ function run(value: unknown, method: string): FlowRun {
 function runId(result: unknown, method: string): string {
     if (!object(result) || !text(result.run_id)) throw invalid(method);
     return result.run_id;
+}
+
+function runList(result: unknown): FlowRun[] {
+    if (!object(result) || !Array.isArray(result.runs)) throw invalid('automations.runs');
+    return result.runs.map(value => run(value, 'automations.runs'));
+}
+
+/** Per Engine address: whether it knows `automations.runs` `personal` (false after it refused the field once) */
+const personalKnown = new Map<string, boolean>();
+const refusedPersonal = (error: unknown) => error instanceof CepError && error.code === -32602
+    && /unknown field `?personal/.test(`${error.message} ${JSON.stringify(error.data ?? '')}`);
+/** A folder as the Engine compares run projects (`project_key`): forward slashes, no trailing slash, lower case */
+const folderKey = (folder: string) => folder.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+/**
+ * Personal's runs: only those of the current folder's automations. Without `personal: true` the Engine lists every
+ * project's runs. An Engine from before the field refuses it (-32602 unknown field); then the runs are kept whose
+ * `project` is the current folder (`workspace.get`). When the folder cannot be read, or a run does not name its
+ * project, the whole list is shown, as before: nothing is left out on a guess.
+ */
+async function personalRuns(params: { name?: string }, signal?: AbortSignal): Promise<FlowRun[]> {
+    const engine = useConnectionStore.getState().getBaseUrl();
+    if (personalKnown.get(engine) !== false) {
+        try {
+            const runs = runList(await callCep<unknown>('automations.runs', { ...params, personal: true }, { signal }));
+            personalKnown.set(engine, true);
+            return runs;
+        } catch (error) {
+            if (!refusedPersonal(error)) throw error;
+            personalKnown.set(engine, false);
+        }
+    }
+    const runs = runList(await callCep<unknown>('automations.runs', params, { signal }));
+    const folder = await callCep<unknown>('workspace.get', {}, { signal }).catch(() => null);
+    if (!object(folder) || !text(folder.path) || !runs.every(item => text(item.project))) return runs;
+    return runs.filter(item => folderKey(item.project!) === folderKey(folder.path as string));
 }
 
 /** Changes must answer for the automation that was asked for. */
@@ -140,10 +177,10 @@ export const flowsApi = {
     /** A new run that reuses the earlier run's outputs before `from` and runs from that step. */
     rerunFrom: async (run: string, from: string, signal?: AbortSignal): Promise<string> =>
         runId(await callCep<unknown>('automations.rerun_from', { run_id: run, from }, { signal }), 'automations.rerun_from'),
+    /** The chosen home's runs: a project's by its id, Personal's with `personal: true` (see `personalRuns`) */
     runs: async (ref?: FlowRef, signal?: AbortSignal): Promise<FlowRun[]> => {
-        const result = await callCep<unknown>('automations.runs', inProject(ref?.name ? { name: ref.name } : {}), { signal });
-        if (!object(result) || !Array.isArray(result.runs)) throw invalid('automations.runs');
-        return result.runs.map(value => run(value, 'automations.runs'));
+        const params = inProject(ref?.name ? { name: ref.name } : {});
+        return params.project ? runList(await callCep<unknown>('automations.runs', params, { signal })) : personalRuns(params, signal);
     },
     /** Every page of the run's step records (`next`), so a loop of many rounds is shown whole, and its trigger data */
     runGet: async (runId: string, signal?: AbortSignal): Promise<RunDetail> => {
