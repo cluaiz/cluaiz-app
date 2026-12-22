@@ -11,6 +11,7 @@ function services(desktop=true, approved=true) {
   '../api/engine/audio/audio.api':{audioApi:{speech:async(payload,signal,token)=>{calls.push(['speech',token]);return new Blob();},transcriptions:async(payload,signal,token)=>{calls.push(['transcribe',token]);return {};}}},
   '../api/client/cep':{callCep:async(method,params,options)=>{calls.push([method,options]);return {};}},
   '../api/client/ipc':{isTauri:()=>desktop},
+  '@cluaiz/ui/feedback':{toast:{success:()=>{},warning:()=>{},error:()=>{},info:()=>{}}},
   '../store/engine/useConnectionStore':{useConnectionStore:{subscribe:listener=>{changed=listener;return()=>{};}}},
   './engineConnection':{extensionEngineScope:()=>async(action,signal)=>{scopeCalls++;if(!approved)throw Error('No approved key');return action({authToken:'extension-test',signal});}},
   './requests':{extensionTextPayload:request=>request,streamExtensionChat:async(payload,listener,signal,options)=>{calls.push(['stream',options]);}},

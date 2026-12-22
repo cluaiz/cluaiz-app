@@ -14,6 +14,7 @@ const shared = {
   '@cluaiz/ui/icon':namedIcons(lucide),
   './modelDownloadStore': { useModelDownloadStore: select => select({ download: running, paused }), useRepoDownload: () => null, useRepoPaused: repo => Object.keys(paused).some(key => key.startsWith(repo + ':')) ? Object.values(paused)[0] : undefined },
   '@cluaiz/ui/select': { Dropdown: 'Quantization' },
+  '@cluaiz/ui/feedback': { PageSkeleton: 'PageSkeleton' },
   '../../components/connected/MarkdownRenderer': { MarkdownRenderer: 'Markdown', parseMarkdownWithFrontmatter: text => ({ cleanBody: text }) },
   './useCatalogue': { useCatalogue: () => ({ busy: false, reply: { data: '' } }) },
   '../../api/catalogue/models': api,
