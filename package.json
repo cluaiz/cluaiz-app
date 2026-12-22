@@ -19,7 +19,8 @@
     "packages/file",
     "packages/chat",
     "packages/connect",
-    "packages/preview"
+    "packages/preview",
+    "packages/cluaiz"
   ],
   "scripts": {
     "sync:api": "node scripts/sync-api-docs.mjs",

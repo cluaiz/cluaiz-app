@@ -1,0 +1,47 @@
+{
+  "name": "@cluaiz/sdk",
+  "version": "0.1.0-alpha.3",
+  "description": "Install all Cluaiz UI, preview, editor, chat, connect, and Engine CEP packages in one command.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/cluaiz"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "files": [
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@cluaiz/ui": "0.1.0-alpha.3",
+    "@cluaiz/icon": "0.1.0-alpha.3",
+    "@cluaiz/emoji": "0.1.0-alpha.3",
+    "@cluaiz/picker": "0.1.0-alpha.3",
+    "@cluaiz/editor": "0.1.0-alpha.3",
+    "@cluaiz/content": "0.1.0-alpha.3",
+    "@cluaiz/preview": "0.1.0-alpha.3",
+    "@cluaiz/file": "0.1.0-alpha.3",
+    "@cluaiz/chat": "0.1.0-alpha.3",
+    "@cluaiz/connect": "0.1.0-alpha.3",
+    "@cluaiz/cep": "0.1.0-alpha.3"
+  },
+  "keywords": [
+    "cluaiz",
+    "ai",
+    "sdk",
+    "ui",
+    "components",
+    "cep",
+    "extensions",
+    "chat",
+    "editor",
+    "preview",
+    "typescript"
+  ]
+}
