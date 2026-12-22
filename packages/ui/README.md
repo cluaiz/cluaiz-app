@@ -1,158 +1,71 @@
-# Cluaiz UI
+# `@cluaiz/ui`
 
-The base package: theme, tokens, controls, overlays, layout and navigation. The App, the SDK
-showcase and extensions import from the same paths.
+Shared design system, semantic CSS theme tokens, and accessible UI components for the Cluaiz App and Cluaiz extensions.
 
-```tsx
-import { Button, IconButton } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
-import { Card } from '@cluaiz/ui/display';
-import '@cluaiz/ui/theme/tokens.css';
+**Live interactive docs:** https://cluaiz.com/docs/cluaiz-app/sdk/foundations-colors
+
+## What it is
+
+`@cluaiz/ui` gives you the core visual building blocks used across the Cluaiz App: semantic CSS variables, dark and light theme helpers, buttons, inputs, forms, choice controls, dropdowns, dialogs, drawers, tabs, feedback banners, toasts, and page skeletons.
+
+## Why use it
+
+- **Automatic theme matching:** every component reads semantic CSS variables (`--bg-primary`, `--bg-secondary`, `--text-primary`, `--border-color`, `--accent-color`). When a user switches themes, accent colors, fonts, or compact density, your UI updates automatically.
+- **Consistent sizing and spacing:** one control scale (40px default controls, 28px compact toolbar buttons, matched radii) keeps custom views aligned with the host App.
+- **Lightweight base install:** heavy optional peers (Monaco, Lottie, Mermaid, highlight.js) are marked optional, so installing `@cluaiz/ui` alone stays fast.
+
+## How it works
+
+```text
+Active Theme / Settings
+  -> @cluaiz/ui/theme/tokens.css  (semantic CSS variables)
+  -> @cluaiz/ui/*                 (Button, Card, Input, Dialog, Tabs, Skeleton)
+  -> Theme-matched UI
 ```
 
-Every colour, space, radius, shadow, text size and motion value comes from
-the variables listed in [FOUNDATION.md](FOUNDATION.md), with the rule for where each one is used.
-Component rules (icons, Sidebar, chat parts) are in [DESIGN.md](DESIGN.md).
+## What it can and cannot do
 
-## Subpaths
+| Can do | Cannot do |
+| --- | --- |
+| Render accessible controls that follow host themes | Talk to the Cluaiz Engine on its own (use `@cluaiz/cep` or `@cluaiz/connect`) |
+| Provide dialogs, drawers, dropdowns, tabs, toasts, and page skeletons | Bundle React for you (`react` and `react-dom` are peer dependencies) |
 
-One subpath per category. Each subpath is `src/<subpath>/index.ts`, which re-exports the files in
-that folder only.
+## Install
 
-| Subpath | Exports |
-|---|---|
-| `/theme` | `THEMES`, `THEME_CHOICES`, `THEME_ACCENTS`, `ThemePreviewCard`, `themeTokens`, `deriveThemeVars`, `deriveRadii`, `contrastColor`; CSS: `/theme/tokens.css` |
-| `/utils` | `cn`, `toCssPx` |
-| `/hooks` | `useIsInView`, `useScrollReveal`, `useZoom`, `useContextMenu`, `useCloseOnOutsideScroll` |
-| `/motion` | `useReducedMotion`, `Slot`, `Reveal`, `motionDuration`, `motionEase`, `motionSpring` |
-| `/effects` | `Backlight`, `BorderGlow`, `ClickSpark` |
-| `/button` | `Button`, `IconButton`, `HoldButton` |
-| `/input` | `Input`, `PasswordInput`, `TextArea` |
-| `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
-| `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
-| `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS` |
-| `/code` | `CodeEditor` (plain and `diff` mode, plus `editorOptions`), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
-| `/feedback` | `EmptyState`, `EditorLoadingSkeleton`, `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
-| `/file` | `flattenVisibleTree`, `visibleWindow`, `TREE_ROW_HEIGHT`, `TREE_OVERSCAN`, `TreeNodeLike`, `VisibleTreeRow` |
-| `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown`, `LabelModal` |
-| `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`, `ToolIcon`, `LogoMark`, `useOneColourLogo`, `isOneColourSvg`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
-| `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
-| `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES`, `ColorPicker` and `ColorField` (the one colour picker; never `<input type="color">`, owner 2026-12-14), `THEME_SWATCHES`, `normaliseHex` |
-| `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
-| `/menu` | `ActionListMenu` |
-| `/layout` | `AppFrame`, `Sidebar`, `SidebarNav`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
-| `/chat` | `ChatWindow` (the App's whole chat window: header with model, search, filters, menu and close; messages; composer; context line), and its parts: `ChatWindowHeader`, `ChatSearchField`, `ChatWindowMessageView`, `ChatWindowComposer`, `ChatContextMeter`, `ChatScrollToBottomButton`, `ChatAudioDeck` (the Read aloud sound bar), `ComposerFrame`, `ChatComposerContent`, `CollapsibleUserMessage`, `MessageTelemetry`, `WaitingIndicator` and the pickers. The App renders `ChatWindow` and keeps stores and Engine calls |
-| `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
+```bash
+npm i @cluaiz/ui@alpha react react-dom
+# or install all 11 SDK packages together:
+npm i @cluaiz/sdk@alpha react react-dom
+```
 
-The root entry (`@cluaiz/ui`), `@cluaiz/ui/styles.css`, and every subpath export (`dist/<name>.js`
-with shared chunks) are built by `npm run build:extensions`.
+## Quick start
 
-## Decisions
+```tsx
+import '@cluaiz/ui/styles.css';
+import { Button } from '@cluaiz/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 
-- **ChatWindow: one show rule and item-list menus (2026-12-14).** Every ChatWindow part is drawn when its show prop
-  is not false and the data or callback it needs is given; the rule is `chatPart(show, ...needs)` in
-  `src/chat/chatItems.ts`, and every part calls it instead of its own check. So a host hides a part by leaving its
-  data out: no `tools.skills` hides that + menu section, no `context` hides the context line, no `onVoiceStart`
-  hides voice, no `onApprovalChange` / `onEffortChange` / `onThinkModeChange` hides those pickers, no `onClose` hides
-  close, no `onMessageAction` hides Edit, Reply, Pin, Bookmark and Delete. Two parts are disabled, not hidden, because
-  they still say something: Send without `onSend`, and the model selector when `models` has no local and no cloud
-  model. An empty list counts as given (the part shows its empty line). The alternative, show flags that default to
-  true, drew pickers that changed nothing in a host that had not wired them. Every menu is a `ChatMenuItem` list
-  (`id`, `label`, `icon`, `onSelect`, `disabled`, `danger`, `divider`): `messageMenuItems`, `userMessageMenuItems`,
-  `assistantMessageMenuItems`, `chatMenuItems`, `selectionMenuItems`, `attachMenuItems` and the header's
-  `menuItems` take a list or a function of the built-in rows, so a host hides, reorders or adds rows; the built-in
-  rows are the same as before. Your own messages get no reactions row and are the only ones with Edit; answers get
-  Read aloud and Retry. Only the composer box has a border in the chat (owner, 2026-12-14); every other chat part
-  is told apart by `--bg-*` and the chat's menu panels take `!border-0`. Checked in the showcase Chat window page
-  (customMenus and the with* switches), screenshots in `.agent/screens/a11/`.
-- **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
-  with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
-  come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff
-  component. Before 2026-12-13 there were a `CodeEditor` and a `DiffEditor` in
-  the old SDK package's `ui/code-editor/` folder plus an App wrapper (`src/components/connected/CodeEditor.tsx`) that passed
-  the theme from the App store; the wrapper is gone because the editor now reads the theme class on `<body>` or
-  `<html>` and `--accent-color` and follows changes with a `MutationObserver` (Monaco themes take hex values, not
-  CSS variables). Light themes are the keys whose `--bg-primary` is light. The frame is `--radius-lg` with no
-  shadow; toolbar controls are `--control-h-sm` high with `--radius-md`. `monacoLoader.ts` bundles Monaco and its
-  workers, so no editor loads from a CDN. Checked on 2026-12-13: the showcase page drew the plain editor and,
-  with the Diff control on, one `.monaco-diff-editor`; the frame measured 14px radius.
-- **One Dialog.** Every modal window in the App, the SDK and the showcase is `Dialog` with props: `size`
-  (`sm` / `md` / `lg` / `xl` / `full`, widths `--dialog-w-*` in `tokens.css`), `tone` (`danger` for a
-  destructive confirm: `role="alertdialog"`, a warning icon, focus on the safe button), `title`, `description`,
-  `icon`, `headerExtra`, the body, footer `actions` (the SDK Button at its default size) and `footer`. It handles
-  Escape, a backdrop click, the Tab trap, focus return, the close stack and the open motion (`--motion-normal`,
-  scale 0.98 to 1 and fade, none with Reduce motion). The look is FOUNDATION.md section 7: `--radius-lg`,
-  `--bg-secondary`, a 1px `--border-color` border and `--shadow-lg` over the light `--scrim`. The alternative,
-  a component per job (`ConfirmationModal`, the `DialogContent` / `DialogHeader` / `DialogFooter` parts and the
-  hand-built `fixed inset-0` modals), gave each dialog its own width, radius, padding and a shadow up to
-  `--shadow-overlay` over a 55% black backdrop; they were deleted on 2026-12-13. Escape is skipped while a menu
-  inside the Dialog is open (its trigger has `aria-haspopup` and `aria-expanded="true"`), so the menu closes first.
-  Dialogs stay on `--z-dropdown`, so a menu portalled from inside one (also `--z-dropdown`, later in the DOM)
-  still draws over it.
-- **One package for every UI part.** Until 2026-12-13 icons, pickers, markdown, `ContextChip` and
-  `RichHoverCard` lived in a second package (the SDK package), which also held the
-  extension client. Two packages meant two import styles for one UI and a base package that imported
-  icons from outside itself. They moved here with `git mv` under the subpaths above; the client moved to
-  `@cluaiz/extension-sdk/guest`. The App's look won where both existed: the pure component here is
-  what the App renders, and App data enters only through `src/components/connected/` wrappers.
-- **One icon picker.** `IconPicker` (added 2026-12-12 with the App's project icon look) is the only
-  picker. `multiple` turns on several icons with removable chips and a count; `IconPickerButton multiple`
-  wraps it in a popover with Cancel and Done. The later multi icon picker (a second component with its
-  own "Choose icons" modal) was deleted. Picked icons are saved as names, so `PickedIcon` draws a saved
-  name; code that knows its icon imports it directly (`import { Folder } from '@cluaiz/ui/icon'`) and
-  there is no function that looks an icon up by a name string.
-- **A tool's icon comes from the tool.** `ToolIcon` draws a skill, plugin or connector from its own
-  `icon_svg`, else its `icon_url` (the App passes the published package's logo), else the first letter of
-  its name. The owner ruled out fixed icons per kind (Layers, Box, Server, Zap, Blocks, Cpu were removed
-  from the + menu, the @ list, Settings > Tools and the tool inspector, 2026-12-14). The SVG is drawn as a
-  `data:` image, never inserted as markup, so a tool file cannot run script; the App's `DynamicToolIcon`,
-  which inserted it as markup, was deleted. `LogoMark` draws a one-colour logo in the theme's text colour.
-- **Compiled subpath `dist` exports (2026-12-20).** `scripts/build-extension-packages.mjs` now
-  bundles every `@cluaiz/ui/*` subpath into `dist/<name>.js` with shared chunks (`dist/chunks/*.js`)
-  so extensions and external consumers can import any subpath without a workspace source checkout.
-  `types` also point at compiled `dist/types/packages/ui/src/<subpath>/index.d.ts` declarations
-  (and non-React peer dependencies are marked `optional: true` in `peerDependenciesMeta`), so external
-  consumers pass `tsc --noEmit --skipLibCheck false` without installing unused heavy peers. `sideEffects`
-  preserves `./src/code/monacoLoader.ts` and `./dist/chunks/*.js`.
-- **No old paths.** Files moved with `git mv`; the old SDK package paths and the App's
-  re-export files (`src/components/ui/Button.tsx` and similar) were deleted, and every importer
-  now names the subpath.
-- **Inside the package, imports are relative** to the file, never through a subpath barrel, so
-  no barrel imports itself.
-- **Chat logic lives with ChatWindow (2026-12-14).** `useChatSession` (local turns and a responder),
-  `useAppChat` (stream through an App connection), `useSavedChat` (a chat the App saves), `useDictation`
-  (microphone to text) and `chatExport` (Markdown and JSON export) are in `src/chat/`. The App's
-  `src/features/chat/hooks/useDictation.ts` and `utils/chatExport.ts` only pass the App's audio API and store
-  types to them, so the App and an extension run the same code. The alternative, one copy in the App and one
-  in the SDK, had already drifted once (dictation timing).
-- **`/chat` inlines Lottie assets.** `scripts/build-extension-packages.mjs` bundles `src/chat/index.ts` to
-  `dist/chat.js` with the greeting and quick-reaction Lottie files inlined (`__CLUAIZ_GREETINGS__`), because a
-  consumer has no `/emojis` folder. The App aliases `@cluaiz/ui/chat` back to the source in `app/vite.config.ts`.
-- **The App sidebar column and ribbons are SDK parts.** `ResizableSidebar` (`/layout`) is the App's sidebar
-  column from props: viewport (phone, tablet, desktop), collapsed rail, width with the drag border (260px to
-  30% of the window), side, peek, floating and Islands. `src/components/layout/ResizableSidebar.tsx` only reads
-  the layout store and panel style. `LabelModal` (`/overlay`) and `ChatRibbon` with `TAG_COLORS` (`/display`)
-  moved with `git mv` unchanged apart from imports. The nav `Sidebar` stays a separate component: it draws
-  items from data, while `ResizableSidebar` holds the App's own sidebar content. Checked 2026-12-14: the App web
-  build before and after gave the same sidebar pixels at 1440px, 900px and 420px, and a drag moved the width
-  352 to 412 and stopped at 432 (30% of 1440).
-- **The App title bar is the SDK TitleBar.** `src/components/layout/TitleBar.tsx` in the App only passes the
-  Tauri window calls, the logo and its two sidebar buttons to `TitleBar` from `/layout`.
+export function SettingsCard({ loading }: { loading?: boolean }) {
+  if (loading) return <PageSkeleton variant="cards" count={4} label="Loading" />;
+  return (
+    <Card>
+      <CardHeader><CardTitle>Connection</CardTitle></CardHeader>
+      <CardContent>
+        <Input placeholder="https://example.com" />
+        <Button>Save</Button>
+      </CardContent>
+    </Card>
+  );
+}
+```
 
-## Checks
+## Subpath exports
 
-From the App root:
+- `@cluaiz/ui`, `@cluaiz/ui/styles.css`, `@cluaiz/ui/theme`, `@cluaiz/ui/theme/tokens.css`
+- `@cluaiz/ui/button`, `@cluaiz/ui/input`, `@cluaiz/ui/form`, `@cluaiz/ui/choice`, `@cluaiz/ui/select`
+- `@cluaiz/ui/display`, `@cluaiz/ui/feedback`, `@cluaiz/ui/layout`, `@cluaiz/ui/navigation`, `@cluaiz/ui/overlay`, `@cluaiz/ui/menu`
+- `@cluaiz/ui/effects`, `@cluaiz/ui/motion`, `@cluaiz/ui/hooks`, `@cluaiz/ui/utils`
 
-- `npx tsc --noEmit -p app/tsconfig.json`
-- `npx vite build` in `app/`, and `npm run build:showcase`
-- `npm run check:ui` (`packages/ui/scripts/check-boundaries.mjs`; rule 11 lists imports that leave this package)
-- `node --test test/*.test.cjs test/*.test.mjs test/*.test.ts`
-
-## Pending
-
-| Item | Why it is open |
-|---|---|
-| Calendar inside DateDivider | `DateDivider` opens `Calendar` in a `Dropdown`, so `/display` depends on `/select`. |
-| App-only items planned for this package | `src/components/ui/menu/ActionMenu.tsx`, `src/components/PromptBar/` and `src/components/SwipeRow/` are imported by nothing; delete or move them only with the owner's word. `HoldButton`, `InlinePromptInput`, `TitleBar`, `LabelModal`, `ChatRibbon` and `ResizableSidebar` are done. |
-| New components | The items marked (new) in the SDK plan are not built yet. |
+For icons, emoji, pickers, editor, content, preview, file helpers, chat, connect, and CEP, install the dedicated `@cluaiz/*` package.
