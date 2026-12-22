@@ -14,7 +14,8 @@ import { modeForWorkView } from '../../features/notebook/projectModes';
 import { ProjectIcon } from '../../features/projects/ProjectIcons';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { ArrowLeft, MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon } from '@cluaiz/ui/icon';
+import { BackButton } from '@cluaiz/ui/button';
+import { MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
@@ -603,11 +604,10 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     </div>
                 )}
                 {(projectChatsId || (activeFilter === 'Project' && projectFilter)) && <div className="flex items-center gap-sm px-sm text-sm">
-                    <button type="button" aria-label={projectChatsId ? 'Back to Work' : 'Back to project list'} onClick={() => {
+                    <BackButton label={projectChatsId ? 'Back to Work' : 'Back to project list'} onClick={() => {
                         if (projectChatsId) openWorkRoute({ ...workRoute, area: modeForWorkView(workRoute.viewId) === 'study' && scopedProject?.modes?.includes('study') ? 'study' : undefined });
                         else { setProjectFilter(null); setSearchQuery(''); }
-                    }}
-                        className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><ArrowLeft size={14} /></button>
+                    }} />
                     {projectChatsId ? <span className="min-w-0 truncate">{scopedProject?.title ?? 'Work'}</span>
                         : projectFilter && <button type="button" onClick={() => openInWork(projectFilter)}
                             className="min-w-0 cursor-pointer truncate hover:text-[var(--accent-color)]">{workById.get(projectFilter)?.name ?? 'Open project in Work'}</button>}
@@ -672,15 +672,10 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 <div data-sidebar-surface className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
                     <div className="px-lg py-md flex items-center justify-between">
                         {activeView === 'toolkit' && !toolkitShowHub ? (
-                            <button
-                                type="button"
-                                onClick={() => toolkitBackToHub()}
-                                className="flex items-center gap-1.5 text-xl font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
-                                title="Back to Models & Tools"
-                            >
-                                <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
-                                <span>Models & Tools</span>
-                            </button>
+                            <div className="flex min-w-0 items-center gap-sm">
+                                <BackButton label="Back to Models & Tools" onClick={() => toolkitBackToHub()} />
+                                <h2 className="truncate text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">Models & Tools</h2>
+                            </div>
                         ) : (
                             <h2 className="flex items-end gap-xs text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">
                                 {sidebarTitle}

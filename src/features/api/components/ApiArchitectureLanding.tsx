@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Search, X } from '@cluaiz/ui/icon';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import { ApiArchitectureCanvas } from './ApiArchitectureCanvas';
@@ -75,7 +75,8 @@ export const ApiArchitectureLanding: React.FC = () => {
         setResetKey(previous => previous + 1);
     }
     const toolbar = <>
-        <Button variant="ghost" size="icon" aria-label="Back in graph" disabled={!view.path.length && !query} onClick={back}><ArrowLeft size={15} /></Button>
+        {/* The page bar rule (PageBar): 12px padding and 12px between parts; the search and the examples are both 32px (sm) */}
+        <BackButton label="Back in graph" disabled={!view.path.length && !query} onClick={back} />
         <nav aria-label="Graph breadcrumb" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
             {view.breadcrumbs.map((crumb, i) => <React.Fragment key={JSON.stringify(crumb.path)}>
                 {i > 0 && <ChevronRight size={11} className="shrink-0 text-[var(--text-muted)]" />}
@@ -83,13 +84,12 @@ export const ApiArchitectureLanding: React.FC = () => {
                     className="max-w-36 shrink-0 truncate rounded-sm px-1.5 py-xs text-sm text-[var(--text-secondary)] hover:text-[var(--accent-color)] focus-visible:outline focus-visible:outline-[var(--accent-color)]">{crumb.title}</button>
             </React.Fragment>)}
         </nav>
-        <span role="status" className="text-2xs text-[var(--text-muted)]">{isLoadingData ? 'Loading…' : graph.count + ' APIs'}</span>
-        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 pr-lg" data-architecture-search-controls>
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-sm" data-architecture-search-controls>
             <div className="min-w-0 shrink-0" style={{ width: 'clamp(180px, 22vw, 260px)', maxWidth: '100%' }}>
                 <Input aria-label="Search architecture APIs" value={query}
                     onChange={event => { setQuery(event.target.value); setMatchIndex(-1); setScenarioId(''); }}
                     onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); nextMatch(event.shiftKey ? -1 : 1); } }}
-                    placeholder="Search APIs · Enter to reveal" leftIcon={<Search size={13} />} sizeVariant="sm" />
+                    placeholder={isLoadingData ? 'Loading APIs…' : `Search ${graph.count} APIs`} leftIcon={<Search size={13} />} sizeVariant="sm" />
             </div>
             {query && <>
                 <span role="status" className="text-2xs text-[var(--text-secondary)]">{view.matches} matches</span>
@@ -97,7 +97,7 @@ export const ApiArchitectureLanding: React.FC = () => {
                 <Button variant="ghost" size="icon" aria-label="Next API match" disabled={!view.matches} onClick={() => nextMatch(1)}><ArrowRight size={13} /></Button>
                 <Button variant="ghost" size="icon" aria-label="Clear graph search" onClick={() => { setQuery(''); setMatchIndex(-1); }}><X size={13} /></Button>
             </>}
-            <div className="shrink-0" style={{ width: 160 }} aria-label="Example walkthrough selection"><Dropdown value={scenarioId} onChange={chooseScenario}
+            <div className="shrink-0" style={{ width: 160 }} aria-label="Example walkthrough selection"><Dropdown size="sm" value={scenarioId} onChange={chooseScenario}
                 placeholder="Examples" options={[{ value: '', label: 'Examples' }, ...scenarios.map(item => ({ value: item.id,
                     label: item.title + (item.available ? '' : ' · unavailable'), description: 'Explanation only · no request executes' }))]} /></div>
             {scenario && <>

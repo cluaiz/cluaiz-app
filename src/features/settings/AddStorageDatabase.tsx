@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useIconHover } from '@animateicons/react';
 import { chatStorageApi, type StoreSpec } from '../../api/engine/chat/chatStorage.api';
-import { ArrowLeft, Cloud, Database, Layers, Plug, Plus } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
+import { Cloud, Database, Layers, Plug, Plus } from '@cluaiz/ui/icon';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
@@ -34,8 +34,7 @@ export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; 
         <Button variant="outline" aria-haspopup="dialog" onClick={() => setVisible(true)}><Plus size={16} />Add database</Button>
         <Dialog open={visible} onClose={close} dismissible={!busy} size="md"
             title={<span className="flex items-center gap-sm">
-                {choice && <Button type="button" size="icon" variant="ghost" aria-label="Back to database types"
-                    disabled={busy} onClick={() => setChoice(undefined)}><ArrowLeft size={16} /></Button>}
+                {choice && <BackButton label="Back to database types" disabled={busy} onClick={() => setChoice(undefined)} />}
                 {choice ? `Add ${choice.label}` : 'Add database'}
             </span>}
             scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Plus as LucidePlus } from '@cluaiz/ui/icon';
+import { Plus as LucidePlus } from '@cluaiz/ui/icon';
+import { BackButton } from '@cluaiz/ui/button';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
 import { LabelModal } from '@cluaiz/ui/overlay';
@@ -109,15 +110,10 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                     <div className="p-3.5 pb-2.5 flex items-center justify-between border-b border-[var(--border-color)]" style={{ borderStyle: 'var(--border-style)' }}>
                         <div className="flex items-center gap-sm">
                             {activeView === 'toolkit' && !toolkitShowHub ? (
-                                <button
-                                    type="button"
-                                    onClick={() => toolkitBackToHub()}
-                                    className="flex items-center gap-1.5 text-base font-extrabold tracking-wide text-[var(--text-primary)] hover:text-[var(--accent-color)] transition-colors cursor-pointer group"
-                                    title="Back to Models & Tools"
-                                >
-                                    <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-color)] transition-colors" />
-                                    <span>Models & Tools</span>
-                                </button>
+                                <div className="flex min-w-0 items-center gap-sm">
+                                    <BackButton label="Back to Models & Tools" onClick={() => toolkitBackToHub()} />
+                                    <h3 className="truncate text-base font-extrabold tracking-wide text-[var(--text-primary)]">Models & Tools</h3>
+                                </div>
                             ) : (
                                 <h3 className="text-base font-extrabold tracking-wide text-[var(--text-primary)]">
                                     {sidebarTitle}

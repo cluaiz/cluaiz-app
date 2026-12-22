@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen, Bug, ExternalLink, Heart, MessageCircle, Settings, X, createAnimateIconsIcon } from '@cluaiz/ui/icon';
+import { BookOpen, Bug, ExternalLink, Heart, MessageCircle, Settings, X, createAnimateIconsIcon } from '@cluaiz/ui/icon';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { SettingSection, SettingItem } from './SharedComponents';
 import { GeneralSettings } from './GeneralSettings';
@@ -21,7 +21,7 @@ import { isTauri } from '../../core/tauri-api';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { usePanelStyle } from '../../core/panelStyle';
 import { useViewport, isMobileDevice } from '../../core/viewport';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { motionDuration, motionEase } from '@cluaiz/ui/motion';
 
@@ -307,10 +307,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                         {/* Header bar */}
                         <div className="h-14 px-2xl max-lg:px-5 max-sm:px-sm border-b border-[var(--border-color)] flex items-center gap-xs shrink-0 select-none">
                             {phone && (
-                                <Button variant="bare" type="button" onClick={() => setPhonePane('menu')} aria-label="Back to Settings"
-                                    className="w-9 h-9 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-primary)] active:bg-[var(--bg-tertiary)] cursor-pointer">
-                                    <ArrowLeft size={18} />
-                                </Button>
+                                <BackButton label="Back to Settings" onClick={() => setPhonePane('menu')} className="!-m-md !p-md !mr-0" />
                             )}
                            <div className="min-w-0 flex-1">
                                 <h2 className="text-base font-black text-[var(--text-primary)] uppercase tracking-wider truncate">

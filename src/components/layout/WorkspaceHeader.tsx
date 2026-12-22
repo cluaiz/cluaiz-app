@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft } from '@cluaiz/ui/icon';
+import { BackButton } from '@cluaiz/ui/button';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../core/router';
 
@@ -20,14 +20,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ icon: Icon, ti
     return (
         <header className="h-14 border-b border-[var(--border-color)]/80 bg-[var(--bg-secondary)]/60 backdrop-blur-md px-xl flex items-center justify-between flex-shrink-0 z-sticky">
             <div className="flex items-center gap-md">
-                <button
-                    type="button"
-                    onClick={backToChat}
-                    className="p-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
-                    title="Back to Chat"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                </button>
+                <BackButton label="Back to Chat" onClick={backToChat} />
                 <div className="h-4 w-px bg-[var(--border-color)]" />
                 <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)]">

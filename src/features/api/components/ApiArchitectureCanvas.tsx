@@ -90,7 +90,7 @@ export function ApiArchitectureCanvas({ view, highlighted, modelLabel, toolbar, 
                 </div>;
             })}
         </div>
-        <div className="absolute inset-x-0 top-0 z-sticky flex flex-wrap items-center gap-1.5 border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 px-5 py-sm shadow-[var(--shadow-sm)]" data-architecture-interactive data-architecture-toolbar>
+        <div className="absolute inset-x-0 top-0 z-sticky flex min-h-10 flex-wrap items-center gap-md border-b border-[var(--border-color)] bg-[var(--bg-primary)]/95 px-md py-xs shadow-[var(--shadow-sm)]" data-architecture-interactive data-architecture-toolbar>
             {toolbar}
         </div>
         <div className="absolute bottom-3 right-3 z-sticky flex items-center gap-0.5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-xs shadow-[var(--shadow-sm)]" data-architecture-interactive>
