@@ -36,6 +36,22 @@ flowchart TD
 | DesktopLifecycleBootstrap.tsx | Once-per-mounted-root initialization and visible startup failure toast |
 | viewport.ts | Screen class (phone / tablet / desktop) for the responsive layout; mobile device check |
 | panelStyle.ts | Panel style hook (Flat, Floating, Islands, Bordered); phones always draw Flat |
+| pageFullscreen.ts | Page fullscreen (a video's fullscreen button) covers the whole screen from a maximized window too |
+
+## Page fullscreen (pageFullscreen.ts)
+
+When a page element asks for fullscreen, Tauri makes the window fullscreen by itself
+(`tauri-runtime-wry` 2.11.2 listens to WebView2's `ContainsFullScreenElementChanged`). The App window
+has no frame, and for a frameless maximized window tao 0.35.3 keeps the client area inside the
+screen's work area even in fullscreen (`event_loop.rs`, WM_NCCALCSIZE, `is_maximized` branch), so a
+black strip the height of the taskbar stayed at the bottom (owner's screenshot, 2026-12-22: about
+46px). On `fullscreenchange` the module checks the window: if it is maximized, it leaves fullscreen,
+un-maximizes and enters fullscreen again; on leaving it maximizes the window again. A window that was
+not maximized is left to Tauri. Steps run one after another in a queue, so a quick enter and leave do
+not cross. It needs `core:window:allow-set-fullscreen` in `capabilities/default.json`.
+
+Not taken: patching tao (a vendored fork to keep up to date) or giving the window a frame (changes
+the title bar). Tested by the owner in the desktop App; a headless browser has no Tauri window.
 
 ## Screen sizes (viewport.ts)
 
