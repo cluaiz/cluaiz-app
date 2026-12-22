@@ -82,6 +82,7 @@ flowchart LR
 - **Session store:** prior valid state survives failed refresh/save. Per-chat request versions ignore older replies; reset invalidates in-flight session/catalog results. A write can still finish on Engine after a reset/disconnection; ignoring its UI response is not rollback. Consumers must reset this store when changing Engine connections. No cross-client transaction or restart-persistence guarantee is added.
 - **Existing chat UI:** its dedicated chat generation/SSE and tool-selection payload stay unchanged. The session facade/store is exported infrastructure; no new attach/detach/pin screen or extra per-message network call was introduced. Source search found no feature consumer of that exported store, so adapter acceptance must not be presented as a newly tested chat-management UI.
 - **tools.store.ts:** one read per count refresh. Separate feature consumers may each read; no cross-component cache is promised.
+- **connections.ts:** project HTTPS connections of the `http-request` plugin. One `connection:<project id>:<name>` key per `tools.set_settings` call (a JSON string with origin, kind, methods, secret and the query parameter for `api_key_query`); an empty string removes it. The saved setting must come back as set, else the save fails. `listConnections` reads `tools.get_settings` and keeps only names of that shape; the secret, origin and methods are never returned. `connectionProblem` repeats the Engine's checks (`agents/src/plugins/connection.rs`) so the form can say why before sending. It is separate from `settings.ts`, whose user settings accept only upper-case environment names.
 - **Features:** retain current visuals and consume real rich metadata through adapters.
 - **Still pending:** model metadata Inspector wiring, binary assets and permission/task UI workflows. Dedicated chat-binding controls are not added by this migration. Adapter checks do not certify every package or native execution; remaining audited model/history/terminal groups are separate.
 
@@ -92,6 +93,7 @@ cache result inferred through the existing components facade.
 
 ```text
 node --test test/cep_tools.test.cjs test/cep_tool_files.test.cjs test/cep_tool_execution.test.cjs test/cep_tool_settings.test.cjs test/cep_session_tools.test.cjs test/cep_chat.test.cjs
+node --test test/automation_web_nodes.test.cjs   # connections.ts: list filter, save payload, refusals, remove
 ```
 
 Actual adapter/caller/store tests cover catalog metadata, scope/identity errors, task outcomes, package files, execution results, binding merges/detach and late/reset replies. Release-Engine acceptance uses a disposable home, an owned local fixture registry and owned chat ids for mutations; user tools/chats/config are not changed. Actual Inspector browser checks use controlled client replies in a separate disposable profile. These checks do not certify packaged native UI, other platforms or arbitrary plugin/MCP processes.
