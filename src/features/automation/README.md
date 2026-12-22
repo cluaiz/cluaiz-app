@@ -9,7 +9,7 @@ rail as "Agents"; the view id and the address stay `automation`.
 The sidebar (SDK `SidebarNav`) follows the folders on disk, in the order the Engine reads them:
 
 ```text
-New chat · Overview · Activity · Runs · Approvals
+New chat · Overview · Activity · Runs · Approvals · Connections
 Personal    one row -> its whole folder        <home>/workspace/.agents/
 Projects +  <project>  -> the same page        <project folder>/.agents/
 Bottom      Settings: agent_files.json     <home>/config/agent_files.json
@@ -415,6 +415,50 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   ("Confirm and turn on"), and a later save keeps the state, because the save sends the switch's value. A paste selects
   every pasted card (`pasteEdit` returns their ids; `FlowCanvas` `alsoSelected`), as n8n. Check: `CLUAIZ_ACCEPTANCE_EXE=<cluaiz.exe>
   node .agent/automation-quickwins-browser.cjs` (23 checks on 2026-12-21) and the canvas script's paste section.
+- **Web and data nodes** (`model/webNodes.ts`, the "Web and data" group and "Web" tab of `studio/NodePalette.tsx`):
+  HTTP request (`plugin:http-request/http_request`), Read a web page, Find links and Crawl a site (`plugin:web-search/`
+  `web_fetch`, `web_discover`, `web_crawl`), Browser (`mcp:browser/agent_browser_*`), SQL query
+  (`mcp:sql-database/execute_sql`, or `mcp:sql-database-write` for Write) and MongoDB (`mcp:mongodb/find` and the other
+  operations). Each is a plain tool step; the YAML each adds is checked in `test/automation_web_nodes.test.cjs`.
+  Installed comes from `tools.list` (`studio/useInstalledTools.ts`), not from `automations.nodes`, because an MCP tool
+  lists its operations only after it has started once (`agents/src/mcp/client.rs`, the `.cache/tools_list.json` file).
+  A tool that is not installed shows "Install X in Toolkit" in the panel and the node window, and the Engine refuses to
+  save the step, so the node window shows that one note and not the Engine's "not installed" line as well. A failed
+  `tools.list` shows its error instead of calling a tool not installed; the list is read again when a panel opens and
+  when the window gets the focus back. Each node has its own name and icon (`model/webViews.ts`) in the panel, on the
+  canvas and as the node window's title. Alternative not taken: hiding those nodes; then nobody learns that they exist.
+- **Sections over the tool's form** (`nodes/web/WebInput.tsx`, pure parts in `nodes/web/webFields.ts`): HTTP has
+  Request (method, address), Connection, Query rows and a Body (None, JSON, Text, Form, File from the project) shown
+  only for POST, PUT, PATCH and DELETE; a move to GET, HEAD or OPTIONS drops the body. The Request says it asks for
+  approval whenever the Engine will ask: a write, or any call with a connection or a file (`agents/src/plugins/http.rs`
+  `protected`). Read a web page has What to read (selector, attribute, format) and Fields rows (name of 1 to 64
+  characters, selector, attribute; up to 12, only with a selector, text or csv and no attribute, as `selection.rs`
+  checks); Fields set before a change that the tool refuses stay on screen with a warning, so nothing typed is lost.
+  Browser and MongoDB have an Operation picker over the operations the Engine lists; a change keeps only the fields the
+  new operation takes, in one undo step. MongoDB always writes `connectionId: preconfigured`, which a write must send
+  (`agents/src/mcp/database_guard.rs`). SQL has Read and Write, which switch the tool. The tool's other fields and the
+  step's own `settings` share one "Options" list. Rows that are half typed stay on screen (`nodes/web/Rows.tsx`); the file gets only filled rows.
+- **Run step in another project** (`nodes/run/RunForm.tsx`): a Project picker (this project by default, then the
+  registered projects), that project's automations and "Wait for it to finish". It writes the step's `project`
+  (`automation/core/src/format/tables.rs`). The other project's automation must list this one in `run_from`; the save
+  asks to allow the target in this automation's `projects`.
+- **Connections** (`nodes/http/Connections.tsx`, adapter `api/engine/tools/connections.ts`, page
+  `connections/ConnectionsPage.tsx` in the sidebar): "New connection" in the HTTP node asks name, address, kind
+  (bearer, API key header, basic, API key in the query), allowed methods and the secret, checked as the Engine checks
+  them (`agents/src/plugins/connection.rs`), and saves one key with `tools.set_settings` on `http-request`. The step
+  names it as `connection:PROJECT_ID:NAME`. The Engine saves and lists connections for the project open in the Engine
+  (`Scope::owner`, the workspace `workspace.set` chose) and a run reads them for the run's own project
+  (`automation/host/src/http.rs`), so the App offers connections only for the automation's own project (its home), and
+  only while that project is the one open in the Engine. Otherwise the node says "Connections belong to <project>.
+  Open it in Work to add one." with New connection off; a Personal automation says it cannot use one. Lists show only
+  the name and "set": `tools.get_settings` never returns the secret. Remove asks first.
+- **Approvals of HTTP requests and database writes** (`approvals/RunApprovals.tsx`): the Approvals page lists the open
+  requests of automations (`approvals.list`) with the method, address, connection and body size the Engine wrote
+  (`automation/host/src/http.rs`), with Approve and Deny (`approvals.approve` / `approvals.reject`). The run's logs bar
+  shows the request of that run while it runs, and the Approvals menu item counts these requests with the waiting runs
+  (such a run stays `running`). Check: `CLUAIZ_ACCEPTANCE_EXE=<cluaiz.exe> node .agent/automation-web-nodes-browser.cjs`
+  (107 checks on 2026-12-22: Deny ends the run with `approval_rejected`; Approve lets it go on to the call, which then
+  fails because the fixture tool has no code; screenshots in `.agent/automation-web-nodes-proof/`).
 - **Cards keep their measured size between file changes** (`canvas/FlowCanvas.tsx`, the node list effect). React Flow
   hides a node whose size it does not know (`@xyflow/system` `adoptUserNodes`); the node list was rebuilt without it on
   every change, so after a drag every card and line vanished for 3 frames. The "+" at the end of a list stays under its
@@ -453,7 +497,8 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
 (agent files of a project folder). `node --test test/front_matter.test.cjs` (front matter fields).
 `node --test test/automation_*.test.cjs` (88 tests on 2026-12-21: lines, flow model, inputs of a step, references, notes,
 pins, run up to here, the condition rows and schedule form (`automation_node_forms`), the lines of every kind
-(`automation_ports`)). Full run:
+(`automation_ports`)); 96 tests on 2026-12-22 with `automation_web_nodes` (the YAML of each web and data node, body and
+fields rows, the connections adapter and its checks). Full run:
 `node --test test/*.test.cjs test/*.test.mjs` (515 of 520 pass on 2026-12-21; the failing tests are in the CEP
 methods documentation, the extension services and the extension build, not this folder). Browser scripts (git-ignored,
 `CLUAIZ_ACCEPTANCE_EXE=<cluaiz.exe> node .agent/<script>`): `automation-node-window-browser.cjs` 47 checks (values typed key by key: 1.5, 0.01, a cron line, a clashing name; 70% window, Escape, whole-screen button, JSON in the code editor, the
@@ -474,13 +519,18 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 | Item | Why open |
 |---|---|
 | Agents per home (AGENT.md, agents inside agents) | the Engine keeps agents only inside a chat session today |
-| Templates, Keys and secrets pages | the Engine has no template or secret methods; automations read secrets from environment variables (`env:NAME`) |
+| Templates page | the Engine has no template methods |
+| Origin and methods of a saved connection in the lists | `tools.get_settings` returns only the name and "set" (`agents/src/plugins/connection.rs`) |
+| HTTP file body picked from the project | the File body is typed as `project_id`, `path` and `sha256`; no file picker computes the hash yet |
+| Database connection strings in a dialog | set in the tool's settings in Toolkit; the nodes do not ask for them |
+| Connections in Personal | the Engine keeps a connection only for a registered project |
+| A web or database step run for real in a browser check | the browser script uses tool fixtures without code; an HTTP write is checked up to its approval and Deny |
 | Folders inside memory | the Engine reads only facts directly in that folder; rules and skills can be grouped in folders |
 | Old parts (`home/HomeSide.tsx`, `home/Bars.tsx`) | no longer used; remove after the owner's look |
 | One step reached from two branches that do not meet there | the format holds a step in one list; a drawn line moves the step. It needs a change of the Engine's format |
 | Live run events pushed to the App | the run is read every 400 ms; the Engine's run events are read with `tasks.get`, which is asked for again and again too |
 | Chat, Attachments and Tools of a model step in a browser check | the fields and the chat filter are checked by unit tests and the Engine's live runs (a test provider, not a real model); no browser script opens them yet |
 | A step written after Return or Fail in the same list is drawn with a line from it | the run ends at Return or Fail, so that step never runs; the canvas keeps the line so the step is not shown apart (`flowGraph.ts`, "keeps its output dot"). Showing it apart needs a decision |
-| n8n nodes the Engine has another way or not yet | there as expression operators: filter, sort, limit (`slice`), remove duplicates (`unique`), date and time (`add_time`, `format_time`, ...) and basic sums (`automation/core/src/expr/mod.rs`); error workflow: an `engine: automation.failed` trigger; HTTP: the `http-request` tool, where a POST, PUT, PATCH or DELETE waits for the owner's approval of that call (`automation/host/src/http.rs`). Not there: group by, merge by a matching field, JavaScript or Python code (only WebAssembly), Chat and Form triggers |
+| n8n nodes the Engine has another way or not yet | there as expression operators: filter, sort, limit (`slice`), remove duplicates (`unique`), date and time (`add_time`, `format_time`, ...) and basic sums (`automation/core/src/expr/mod.rs`); error workflow: an `engine: automation.failed` trigger; HTTP: the `http-request` tool, where a POST, PUT, PATCH or DELETE, and any call with a connection or a file, waits for the owner's approval of that call (`agents/src/plugins/http.rs` `protected`, `automation/host/src/http.rs`). Not there: group by, merge by a matching field, JavaScript or Python code (only WebAssembly), Chat and Form triggers |
 | The YAML tab writes each key it changed again | comments inside a changed key are lost (`setValue` makes a new node); keys left alone keep theirs. No check covers this yet |
 | Webhook: a test address that listens once, response code and headers, IP allow list | the Engine's webhook has none of them (`format/tables.rs` `TRIGGERS`) |
