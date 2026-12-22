@@ -109,6 +109,8 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     };
 
     const goToProject = () => openWorkRoute({ viewId: route.viewId, projectId: book.id });
+    /** Back from the project's root: to the folder it sits in, or to the project list */
+    const goBack = () => openWorkRoute(book.parentId ? { viewId: route.viewId, projectId: book.parentId } : { viewId: route.viewId });
     const openAgent = () => openWorkRoute({ viewId: route.viewId, projectId: book.id, area: 'agent' });
     if (route.invalidPath) {
         return <div role="status" className="space-y-md p-lg text-base">
@@ -184,7 +186,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
                 </div>
             )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
-                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying}
+                {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} onBack={goBack}
                     fixed={[{ name: '.agents', icon: Bot, folder: true, color: 'color-mix(in srgb, var(--status-info) 70%, var(--bg-tertiary))', iconColor: 'white', text: 'Agent files of this project', open: openAgent }]} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}

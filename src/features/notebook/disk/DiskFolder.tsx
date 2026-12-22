@@ -3,7 +3,7 @@ import { SlidersHorizontal } from '@cluaiz/ui/icon';
 import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
@@ -22,6 +22,8 @@ import { fsApi } from '../../../api/engine/fs';
 import { CepError } from '../../../api/client/cep';
 import { onWorkToolFinished } from '../../../core/workFileChanges';
 
+/** Where each folder's list was scrolled to, by full path: coming back from a file or a sub folder shows the same place (this App session only) */
+const folderScroll = new Map<string, number>();
 const kindOf = (e: DiskEntry) => (e.isFolder ? 'Folder' : extOf(e.name).toUpperCase() || 'File');
 type ChatReference = Pick<DiskEntry, 'path' | 'name' | 'isFolder'>;
 /** One more thing the + can make here. `run` asks for a name, writes it from the open folder and says where the file
@@ -142,7 +144,7 @@ function NameDialog({ value, onClose, onSave }: { value: { title: string; initia
  * the Toolkit filter menu and one "+" (new page as a .md file, new folder, upload). Folders open in place with a
  * path bar; files open in DiskFileView. What is added or changed here is changed on disk.
  */
-export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true }: {
+export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, onBack }: {
     root: string; rootName: string; description?: React.ReactNode; header?: React.ReactNode; route: WorkRoute; study?: boolean;
     onAddToChat?: (entry: ChatReference) => void;
     /** Where opening a folder or file goes. Default: the Work address. */
@@ -169,6 +171,8 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     onOpenFolder?: (trail: string[]) => boolean;
     /** Shown in place of "no longer in this folder" for the file in `route`; `reload` reads the folder again */
     missingFile?: (reload: () => void) => React.ReactNode;
+    /** Back from the root folder (inside a folder, Back goes up one folder) */
+    onBack?: () => void;
 }) {
     const { trail, file } = route;
     const here = joinPath(root, ...trail);
@@ -183,6 +187,17 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     const { view, details, sort, kinds, sizes, setView, toggleDetails, setSort, toggleFilter, clearFilters } =
         useFolderPreferences(preferences ?? `disk:${root}`);
     const { containerRef, detailsAvailable, selection, setSelection } = useFolderDetailsLayout();
+    const filesRef = useRef<HTMLDivElement>(null);
+    /** The folder whose saved scroll was put back into the list now on screen */
+    const restoredFor = useRef<string | null>(null);
+    useLayoutEffect(() => {
+        const list = filesRef.current;
+        if (file || !list) { restoredFor.current = null; return; }
+        // Only once this folder's own list is there (right after a move the old folder's entries are still shown)
+        if (restoredFor.current === here || loadedPath !== here || !entries.length) return;
+        restoredFor.current = here;
+        list.scrollTop = folderScroll.get(here) ?? 0;
+    });
     const showDetails = detailsAvailable && details;
     const [query, setQuery] = useState('');
     const [addOpen, setAddOpen] = useState(false);
@@ -343,6 +358,8 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         {header}
         {/* Where we are inside the project folder */}
         <nav className="mb-md flex min-w-0 flex-wrap items-center gap-xs text-sm text-[var(--text-muted)]" aria-label="Folder path">
+            {(trail.length > 0 || onBack) && <BackButton className="mr-xs" label={trail.length ? 'Up one folder' : 'Back'}
+                onClick={() => (trail.length ? goToFolder(trail.slice(0, -1)) : onBack?.())} />}
             {[rootName, ...trail].map((name, i) => <React.Fragment key={i}>
                 {i > 0 && <NotebookIcons.ChevronRight className="h-3 w-3" />}
                 <Button variant="bare" type="button" onClick={() => goToFolder(trail.slice(0, i))} className={`truncate max-w-[180px] cursor-pointer hover:text-[var(--text-primary)] ${i === trail.length ? 'font-semibold text-[var(--text-primary)]' : ''}`}>{name}</Button>
@@ -382,7 +399,8 @@ export function DiskFolder({ root, rootName, description, header, route, study =
 
         {error && <p className="mb-md rounded-[var(--radius-md)] border border-[var(--status-error)]/30 bg-[var(--status-error)]/10 px-md py-sm text-sm text-[var(--status-error)]">{error}</p>}
         </div>
-        <div data-work-files className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-md">
+        <div ref={filesRef} data-work-files onScroll={(e) => { if (restoredFor.current === here) folderScroll.set(here, e.currentTarget.scrollTop); }}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-md">
         {loading && !entries.length ? <PageSkeleton variant="cards" count={8} label="Reading folder" />
             : shown.length === 0 ? <p className="py-12 text-center text-base text-[var(--text-muted)]">{materials.length ? 'Nothing here matches the search or filters.' : study ? 'Add a note or upload study materials.' : 'This folder is empty. Use + to write a page, make a folder or upload a file.'}</p>
             : <div className={`min-w-0 ${folderLayout[view]}`}>

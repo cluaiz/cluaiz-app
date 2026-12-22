@@ -22,7 +22,14 @@ themselves 800 ms after the last change (Ctrl+S saves at once); there is no Save
 button. Markdown has Preview (eye) and Code icon toggles at the header's right, the
 header's own icon buttons with no track behind them; the last icon is as far from
 the right edge as the back arrow from the left (11.6 and 11.8 px, measured by
-`.agent/folder-bar-browser.cjs`). Images, video, audio
+`.agent/folder-bar-browser.cjs`). The folder path starts with a back arrow: inside
+a folder it goes up one folder, at a project's root it goes to the project list
+(or to the folder the project sits in); the arrow is as far from the page edge as
+from the first name (11.8 and 11.7 px). A folder list keeps its scroll place for
+the App session (`folderScroll` in `disk/DiskFolder.tsx`, by full path): back from a
+file or up from a sub folder shows the same rows (600 then 600, 820 then 820 px in
+the same check). It is put back only once that folder's own list has loaded, because
+right after a move the old folder's rows are still on screen. Images, video, audio
 and PDF use the IDE previews in `src/components/preview/` and fill the pane edge
 to edge. The video player draws its own thin seek and volume bars because the
 SDK ElasticSlider is a settings control with tick dots.
