@@ -6,8 +6,8 @@ export interface SDKReference {
     example: string;
 }
 function example(exports: string[], jsx: string, state = ''): SDKReference['example'] {
-    return `${state ? "import { useState } from 'react';\n" : ''}import { ${exports.join(', ')} } from '@cluaiz/extension-sdk/ui';
-import '@cluaiz/extension-sdk/ui.css';
+    return `${state ? "import { useState } from 'react';\n" : ''}import { ${exports.join(', ')} } from '@cluaiz/ui';
+import '@cluaiz/ui/styles.css';
 
 export default function Example() {
   ${state}
@@ -35,7 +35,7 @@ export const SDK_REFERENCES: Partial<Record<ComponentId, SDKReference>> = {
 };
 
 export function componentAvailability(id: ComponentId): { label: string; description: string } {
-    if (SDK_REFERENCES[id]) return { label: 'SDK export', description: 'Import from @cluaiz/extension-sdk/ui in your independent project.' };
+    if (SDK_REFERENCES[id]) return { label: 'SDK export', description: 'Import from @cluaiz/ui in your independent project.' };
     if (['typography', 'radius', 'colors'].includes(id)) return { label: 'Shared CSS tokens', description: 'Use ui.css and semantic CSS variables. Connected extensions inherit the host theme.' };
     if (['contextchip', 'richhovercard', 'themestudio'].includes(id)) return { label: 'App-connected', description: 'This preview uses App context, stores or services. It is not a standalone SDK export.' };
     return { label: 'Source reference', description: 'Available in the App source and gallery. This component is not currently exported by the independent SDK.' };

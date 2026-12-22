@@ -1,6 +1,6 @@
 import { Button } from '@cluaiz/ui/button';
 
-export const STYLE_EXAMPLE = `import '@cluaiz/extension-sdk/ui.css';
+export const STYLE_EXAMPLE = `import '@cluaiz/ui/styles.css';
 
 // Semantic tokens follow the App theme in a connected extension.
 const panel = {

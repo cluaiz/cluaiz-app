@@ -22,7 +22,7 @@ const TEMPLATES: TemplateSpec[] = [
         badge: 'Starter',
         defaultCaps: ['ui.theme'],
         starterCode: (appName) => `import { useEffect } from 'react';
-import { cluaiz, bindExtensionTheme } from '@cluaiz/extension-sdk/guest';
+import { cluaiz, bindExtensionTheme } from '@cluaiz/connect';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -50,7 +50,7 @@ export function App() {
         badge: 'Engine AI',
         defaultCaps: ['ui.theme', 'cep.call', 'ai.chat'],
         starterCode: (appName) => `import { useState } from 'react';
-import { cluaiz } from '@cluaiz/extension-sdk/guest';
+import { cluaiz } from '@cluaiz/connect';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -83,7 +83,7 @@ export function App() {
         badge: 'CEP Tools',
         defaultCaps: ['ui.theme', 'cep.call', 'tools.read'],
         starterCode: (appName) => `import { useState } from 'react';
-import { cluaiz } from '@cluaiz/extension-sdk/guest';
+import { cluaiz } from '@cluaiz/connect';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 
@@ -114,7 +114,7 @@ export function App() {
         badge: 'Storage',
         defaultCaps: ['ui.theme', 'storage'],
         starterCode: (appName) => `import { useEffect, useState } from 'react';
-import { cluaiz } from '@cluaiz/extension-sdk/guest';
+import { cluaiz } from '@cluaiz/connect';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
 

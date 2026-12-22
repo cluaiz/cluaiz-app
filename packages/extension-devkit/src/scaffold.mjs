@@ -8,8 +8,8 @@ export async function scaffold(target, options) {
         throw new Error('create needs --id, --sdk <local.tgz> and either --ui or legacy --devkit <local.tgz>.');
     }
     const short = !!options.ui;
-    const clientImport = '@cluaiz/extension-sdk/guest';
-    const uiImport = short ? '@cluaiz/ui' : '@cluaiz/extension-sdk/ui';
+    const clientImport = '@cluaiz/connect';
+    const uiImport = '@cluaiz/ui';
     const app = validateExtensionContract({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension',
         id: options.id, name: options.name || options.id, version: '0.1.0',
         host_api: { min: EXTENSION_HOST_API, max: EXTENSION_HOST_API },
@@ -40,7 +40,7 @@ export async function scaffold(target, options) {
     await fs.writeFile(path.join(target, 'index.html'), '<!doctype html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n');
     await fs.writeFile(path.join(target, 'src/main.tsx'), `import { createRoot } from 'react-dom/client';
 import { bootstrapExtension, bindExtensionTheme, type ExtensionConnection } from '${clientImport}';
-import '${short ? '@cluaiz/ui/styles.css' : '@cluaiz/extension-sdk/ui.css'}';
+import '@cluaiz/ui/styles.css';
 import { Workspace } from './Workspace';
 const root = createRoot(document.getElementById('root')!);
 // A reviewed host adapter may supply a connection. Standalone mode never invents one.

@@ -23,7 +23,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
             'Engine layer runs AI models, tools, MCP connectors, and audio only after the user approves permissions.',
         ],
         codeLabel: 'Connect and bind theme on mount',
-        code: `import { cluaiz, bindExtensionTheme } from '@cluaiz/extension-sdk/guest';
+        code: `import { cluaiz, bindExtensionTheme } from '@cluaiz/connect';
 
 const connection = await cluaiz.connect();
 const unbind = bindExtensionTheme(connection.sdk.theme, document.documentElement);
@@ -67,7 +67,7 @@ export function MyPanel() {
             'Handle ExtensionBusyError (HTTP 429) gracefully if the Engine is busy with another chat.',
         ],
         codeLabel: 'Calling Engine over CEP',
-        code: `import { cluaiz, ExtensionBusyError } from '@cluaiz/extension-sdk/guest';
+        code: `import { cluaiz, ExtensionBusyError } from '@cluaiz/connect';
 
 await cluaiz.connect();
 
@@ -91,7 +91,7 @@ try {
             'Keep secrets out of local storage — Engine keys stay managed by the App.',
         ],
         codeLabel: 'Read and write extension storage',
-        code: `import { cluaiz } from '@cluaiz/extension-sdk/guest';
+        code: `import { cluaiz } from '@cluaiz/connect';
 
 await cluaiz.connect();
 await cluaiz.app.storage.set('preferences', { compactMode: true });

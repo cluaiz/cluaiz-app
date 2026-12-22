@@ -15,7 +15,7 @@ export function ComponentReference({ id, copiedText, onCopy }: Props) {
         <p className="text-base text-[var(--text-secondary)]">{availability.description}</p>
         {reference && <>
             <div className="flex flex-wrap items-center justify-between gap-sm">
-                <code className="text-sm">@cluaiz/extension-sdk/ui</code>
+                <code className="text-sm">@cluaiz/ui</code>
                 <Button variant="outline" size="sm" onClick={() => onCopy(reference.example)}>
                     {copiedText === reference.example ? 'Copied example' : 'Copy example'}
                 </Button>
