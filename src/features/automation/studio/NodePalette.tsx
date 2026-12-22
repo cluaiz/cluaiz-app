@@ -10,6 +10,9 @@ import { stringify } from 'yaml';
 import type { FlowNodeRef, FlowSummary, JsonSchema } from '../../../api/engine/automation';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
 import { automationPreset, DATA_PRESETS, SOURCE_PRESETS, type Preset } from '../model/presets';
+import { installed, toolTitle, WEB_PRESETS } from '../model/webNodes';
+import { webViewOf } from '../model/webViews';
+import { useInstalledTools } from './useInstalledTools';
 import { DRAG_TYPE } from '../canvas/FlowCanvas';
 import { NodePreview } from '../canvas/FlowNodes';
 import { kindSchema, resolveRef } from './useFlowCatalog';
@@ -25,7 +28,9 @@ export type PaletteItem = { type: 'trigger'; kind: string } | { type: 'step'; ki
 /** What the panel offers: everything; only what goes on a line (`step`); or only what goes into one input of a step */
 export type PaletteFilter = 'step' | SlotId | null;
 
-interface Entry { key: string; title: string; description: string; icon: ReactNode; item: PaletteItem; marks?: string[] }
+interface Entry { key: string; title: string; description: string; icon: ReactNode; item: PaletteItem; marks?: string[];
+    /** Shown in place of the description: why the node cannot run here (its tool is not installed) */
+    note?: string }
 interface Folder { id: string; title: string; icon: ReactNode; entries: Entry[]; empty?: string }
 interface Group { id: string; title: string; icon: ReactNode; entries: Entry[]; folders: Folder[]; empty?: string }
 
@@ -33,8 +38,8 @@ interface Group { id: string; title: string; icon: ReactNode; entries: Entry[]; 
 const KINDS = { ai: ['ask', 'agent'], flow: ['if', 'switch', 'each', 'parallel', 'repeat', 'wait', 'run', 'emit', 'return', 'fail'], data: ['set', 'code'], human: ['approve'] };
 const CLOSED_KEY = 'cluaiz_flow_nodes_closed', DETAILS_KEY = 'cluaiz_flow_nodes_details';
 /** The filter tabs over the groups: All, or one group */
-type Category = 'all' | 'triggers' | 'ai' | 'tools' | 'sources' | 'automations' | 'flow' | 'data' | 'human' | 'engine';
-const TABS: { id: Category; label: string }[] = [{ id: 'all', label: 'All' }, { id: 'triggers', label: 'Triggers' }, { id: 'ai', label: 'AI' }, { id: 'tools', label: 'Tools' },
+type Category = 'all' | 'triggers' | 'ai' | 'web' | 'tools' | 'sources' | 'automations' | 'flow' | 'data' | 'human' | 'engine';
+const TABS: { id: Category; label: string }[] = [{ id: 'all', label: 'All' }, { id: 'triggers', label: 'Triggers' }, { id: 'ai', label: 'AI' }, { id: 'web', label: 'Web' }, { id: 'tools', label: 'Tools' },
     { id: 'sources', label: 'Files' }, { id: 'automations', label: 'Automations' }, { id: 'flow', label: 'Flow' }, { id: 'data', label: 'Data' }, { id: 'human', label: 'Human' }, { id: 'engine', label: 'Engine' }];
 /** How long the pointer rests on a row before its details are drawn: moving down the list draws nothing in between */
 const HOVER_MS = 90;
@@ -50,7 +55,7 @@ const nodeEntry = (node: FlowNodeRef): Entry => {
 };
 
 const presetEntry = (preset: Preset): Entry => {
-    const view = STEP_KINDS[preset.kind];
+    const view = (preset.steps.length === 1 && webViewOf(preset.steps[0])) || STEP_KINDS[preset.kind];
     return { key: preset.key, title: preset.title, description: preset.description, icon: icon(view.icon, view.tint, 'w-3.5 h-3.5'), item: { type: 'preset', preset } };
 };
 
@@ -96,6 +101,7 @@ export const NodePalette = memo(function NodePalette({ nodes, flows, current, de
     onPick: (item: PaletteItem) => void; onClose?: () => void;
 }) {
     const [query, setQuery] = useState('');
+    const { tools } = useInstalledTools();
     const [closed, setClosed] = useState<Set<string>>(() => { try { return new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]') as string[]); } catch { return new Set(); } });
     const [category, setCategory] = useState<Category>('all');
     /** The details panel draws the hovered row itself (its own state), so a hover does not draw the whole list again */
@@ -133,6 +139,11 @@ export const NodePalette = memo(function NodePalette({ nodes, flows, current, de
         const all: Group[] = [
             { id: 'triggers', title: 'Triggers', icon: icon(Lucide.Zap, 'text-amber-400'), entries: Object.entries(TRIGGER_KINDS).map(([kind, view]) => kindEntry('trigger', kind, view, descriptions[`trigger:${kind}`])), folders: [] },
             { id: 'ai', title: 'AI', icon: icon(Lucide.Sparkles, 'text-purple-400'), entries: step(KINDS.ai), folders: [] },
+            // Web and data: each a tool step on a registry tool; without the tool it still shows, says what to install, and cannot run
+            { id: 'web', title: 'Web and data', icon: icon(Lucide.Globe, 'text-sky-400'), folders: [], entries: WEB_PRESETS.map(preset => {
+                const tool = String(preset.steps[0].tool);
+                return { ...presetEntry(preset), ...(!installed(tool, tools) && { note: `Install ${toolTitle(tool)} in Toolkit`, marks: ['not installed'] }) };
+            }) },
             { id: 'tools', title: 'Tools, connectors and skills', icon: icon(Lucide.Plug, 'text-sky-400'), entries: [], folders: [
                 ...(mcp.length ? mcp : [{ id: 'mcp', title: 'Connectors (MCP)', icon: icon(Lucide.Plug, 'text-sky-400', 'w-3.5 h-3.5'), entries: [], empty: 'No MCP connector is installed. Add one in Tools.' }]),
                 { id: 'skills', title: 'Skills', icon: icon(Lucide.Sparkles, 'text-sky-400', 'w-3.5 h-3.5'), entries: skills, empty: 'No skill is turned on. Add one in Tools.' },
@@ -148,7 +159,7 @@ export const NodePalette = memo(function NodePalette({ nodes, flows, current, de
                 folders: [...methods].map(([space, list]) => ({ id: `engine:${space}`, title: space, icon: icon(Lucide.Terminal, 'text-[var(--text-muted)]', 'w-3.5 h-3.5'), entries: list.map(nodeEntry) })) },
         ];
         return only === 'tools' || only === 'notify' ? all.filter(group => group.id === 'tools') : only === 'step' ? all.filter(group => group.id !== 'triggers') : all;
-    }, [nodes, flows, current, descriptions, only, data]);
+    }, [nodes, flows, current, descriptions, only, data, tools]);
     const oneInput = only !== null && only !== 'step';
     // The tab chosen for the whole list can hold nothing of what fits here
     useEffect(() => { if (only) setCategory('all'); }, [only]);
@@ -179,7 +190,8 @@ export const NodePalette = memo(function NodePalette({ nodes, flows, current, de
             {entry.icon}
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-[var(--text-primary)]">{entry.title}</span>
-                {entry.description && entry.description !== entry.title && <span className="block truncate text-2xs text-[var(--text-muted)]">{entry.description}</span>}
+                {entry.note ? <span className="block truncate text-2xs text-[var(--status-warning)]">{entry.note}</span>
+                    : entry.description && entry.description !== entry.title && <span className="block truncate text-2xs text-[var(--text-muted)]">{entry.description}</span>}
             </span>
         </span>
     </AccordionItem>;
@@ -249,6 +261,7 @@ const NodeDetails = memo(function NodeDetails({ show, schema }: { show: MutableR
                 <div className="min-w-0">
                     <p className="text-sm font-semibold text-[var(--text-primary)]">{entry.title}</p>
                     {entry.description && <p className="text-xs text-[var(--text-secondary)]">{entry.description}</p>}
+                    {entry.note && <p className="text-xs text-[var(--status-warning)]">{entry.note}. Until then the step cannot run.</p>}
                     {entry.marks?.length ? <p className="mt-0.5 flex flex-wrap gap-1">{entry.marks.map(mark => <span key={mark} className="rounded bg-[var(--bg-secondary)] px-1 text-2xs text-[var(--status-warning)]">{mark}</span>)}</p> : null}
                 </div>
             </div>
