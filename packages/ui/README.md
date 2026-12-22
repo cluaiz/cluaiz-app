@@ -85,7 +85,7 @@ that folder only.
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown`, `LabelModal` |
 | `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`, `ToolIcon`, `LogoMark`, `useOneColourLogo`, `isOneColourSvg`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
 | `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
-| `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES`, `ColorPicker` and `ColorField` (the one colour picker; never `<input type="color">`, 2026-12-14), `THEME_SWATCHES`, `normaliseHex` |
+| `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES`, `ColorPicker` and `ColorField` (the one colour picker; never `<input type="color">`), `THEME_SWATCHES`, `normaliseHex` |
 | `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
 | `/menu` | `ActionListMenu` |
 | `/layout` | `AppFrame`, `PageBar`, `Sidebar`, `SidebarNav`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
@@ -102,7 +102,7 @@ component.
 
 ## Decisions
 
-- **ChatWindow: one show rule and item-list menus (2026-12-14).** Every ChatWindow part is drawn when its show prop
+- **ChatWindow: one show rule and item-list menus.** Every ChatWindow part is drawn when its show prop
   is not false and the data or callback it needs is given; the rule is `chatPart(show, ...needs)` in
   `src/chat/chatItems.ts`, and every part calls it instead of its own check. So a host hides a part by leaving its
   data out: no `tools.skills` hides that + menu section, no `context` hides the context line, no `onVoiceStart`
@@ -115,19 +115,17 @@ component.
   `assistantMessageMenuItems`, `chatMenuItems`, `selectionMenuItems`, `attachMenuItems` and the header's
   `menuItems` take a list or a function of the built-in rows, so a host hides, reorders or adds rows; the built-in
   rows are the same as before. Your own messages get no reactions row and are the only ones with Edit; answers get
-  Read aloud and Retry. Only the composer box has a border in the chat (2026-12-14); every other chat part
+  Read aloud and Retry. Only the composer box has a border in the chat; every other chat part
   is told apart by `--bg-*` and the chat's menu panels take `!border-0`. Checked in the showcase Chat window page
   (customMenus and the with* switches).
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
   come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff
-  component. Before 2026-12-13 there were a `CodeEditor` and a `DiffEditor` in
-  the old SDK package's `ui/code-editor/` folder plus an App wrapper (`src/components/connected/CodeEditor.tsx`) that passed
-  the theme from the App store; the wrapper is gone because the editor now reads the theme class on `<body>` or
-  `<html>` and `--accent-color` and follows changes with a `MutationObserver` (Monaco themes take hex values, not
+  component. A host needs no theme wrapper: unless `theme` / `accentColor` are passed, the editor reads the theme
+  class on `<body>` or `<html>` and `--accent-color` and follows changes with a `MutationObserver` (Monaco themes take hex values, not
   CSS variables). Light themes are the keys whose `--bg-primary` is light. The frame is `--radius-lg` with no
   shadow; toolbar controls are `--control-h-sm` high with `--radius-md`. `monacoLoader.ts` bundles Monaco and its
-  workers, so no editor loads from a CDN. Checked on 2026-12-13: the showcase page drew the plain editor and,
+  workers, so no editor loads from a CDN. Checked in the showcase page: it drew the plain editor and,
   with the Diff control on, one `.monaco-diff-editor`; the frame measured 14px radius.
 - **One Dialog.** Every modal window in the App, the SDK and the showcase is `Dialog` with props: `size`
   (`sm` / `md` / `lg` / `xl` / `full`, widths `--dialog-w-*` in `tokens.css`), `tone` (`danger` for a
@@ -138,23 +136,23 @@ component.
   `--bg-secondary`, a 1px `--border-color` border and `--shadow-lg` over the light `--scrim`. The alternative,
   a component per job (`ConfirmationModal`, the `DialogContent` / `DialogHeader` / `DialogFooter` parts and the
   hand-built `fixed inset-0` modals), gave each dialog its own width, radius, padding and a shadow up to
-  `--shadow-overlay` over a 55% black backdrop; they were deleted on 2026-12-13. Escape is skipped while a menu
+  `--shadow-overlay` over a 55% black backdrop; they were deleted. Escape is skipped while a menu
   inside the Dialog is open (its trigger has `aria-haspopup` and `aria-expanded="true"`), so the menu closes first.
   Dialogs stay on `--z-dropdown`, so a menu portalled from inside one (also `--z-dropdown`, later in the DOM)
   still draws over it.
-- **One package for every UI part.** Until 2026-12-13 icons, pickers, markdown, `ContextChip` and
-  `RichHoverCard` lived in a second package (the SDK package), which also held the
+- **One package for every UI part.** Icons, pickers, markdown, `ContextChip` and
+  `RichHoverCard` used to live in a second package (the SDK package), which also held the
   extension client. Two packages meant two import styles for one UI and a base package that imported
   icons from outside itself. They moved here with `git mv` under the subpaths above; the client moved to
   `@cluaiz/extension-sdk/guest`. The App's look won where both existed: the pure component here is
-  what the App renders, and App data enters only through `src/components/connected/` wrappers.
-- **Split packages wrap this one (2026-12-22).** Seven split packages (`icon`, `emoji`, `picker`, `editor`,
+  what the App renders, and App data enters only through wrappers on the App side, never through this package.
+- **Split packages wrap this one.** Seven split packages (`icon`, `emoji`, `picker`, `editor`,
   `content`, `file`, `chat`) re-export a subpath of this package, `connect` re-exports
   `@cluaiz/extension-sdk/guest`, and `preview` holds its own viewers built on this package.
   `scripts/build-extension-packages.mjs` builds them with `@cluaiz/ui` and `@cluaiz/extension-sdk` marked
   external, so a component exists once, here. The alternative, copying the sources into each package, would let
   two copies of one component drift apart. `@cluaiz/sdk` depends on all eleven packages for a one-line install.
-- **One icon picker.** `IconPicker` (added 2026-12-12 with the App's project icon look) is the only
+- **One icon picker.** `IconPicker` (with the App's project icon look) is the only
   picker. `multiple` turns on several icons with removable chips and a count; `IconPickerButton multiple`
   wraps it in a popover with Cancel and Done. The later multi icon picker (a second component with its
   own "Choose icons" modal) was deleted. Picked icons are saved as names, so `PickedIcon` draws a saved
@@ -163,10 +161,10 @@ component.
 - **A tool's icon comes from the tool.** `ToolIcon` draws a skill, plugin or connector from its own
   `icon_svg`, else its `icon_url` (the App passes the published package's logo), else the first letter of
   its name. Fixed icons per kind were ruled out (Layers, Box, Server, Zap, Blocks, Cpu were removed
-  from the + menu, the @ list, Settings > Tools and the tool inspector, 2026-12-14). The SVG is drawn as a
+  from the + menu, the @ list, Settings > Tools and the tool inspector). The SVG is drawn as a
   `data:` image, never inserted as markup, so a tool file cannot run script; the App's `DynamicToolIcon`,
   which inserted it as markup, was deleted. `LogoMark` draws a one-colour logo in the theme's text colour.
-- **Compiled subpath `dist` exports (2026-12-20).** `scripts/build-extension-packages.mjs` now
+- **Compiled subpath `dist` exports.** `scripts/build-extension-packages.mjs`
   bundles every `@cluaiz/ui/*` subpath into `dist/<name>.js` with shared chunks (`dist/chunks/*.js`)
   so extensions and external consumers can import any subpath without a workspace source checkout.
   `types` also point at compiled `dist/types/packages/ui/src/<subpath>/index.d.ts` declarations
@@ -174,28 +172,28 @@ component.
   consumers pass `tsc --noEmit --skipLibCheck false` without installing unused heavy peers. `sideEffects`
   preserves `./src/code/monacoLoader.ts` and `./dist/chunks/*.js`.
 - **No old paths.** Files moved with `git mv`; the old SDK package paths and the App's
-  re-export files (`src/components/ui/Button.tsx` and similar) were deleted, and every importer
+  re-export files were deleted, and every importer
   now names the subpath.
 - **Inside the package, imports are relative** to the file, never through a subpath barrel, so
   no barrel imports itself.
-- **Chat logic lives with ChatWindow (2026-12-14).** `useChatSession` (local turns and a responder),
+- **Chat logic lives with ChatWindow.** `useChatSession` (local turns and a responder),
   `useAppChat` (stream through an App connection), `useSavedChat` (a chat the App saves), `useDictation`
-  (microphone to text) and `chatExport` (Markdown and JSON export) are in `src/chat/`. The App's
-  `src/features/chat/hooks/useDictation.ts` and `utils/chatExport.ts` only pass the App's audio API and store
+  (microphone to text) and `chatExport` (Markdown and JSON export) are in `src/chat/`. The App's own
+  dictation and export code only passes the App's audio API and store
   types to them, so the App and an extension run the same code. The alternative, one copy in the App and one
   in the SDK, had already drifted once (dictation timing).
 - **`/chat` inlines Lottie assets.** `scripts/build-extension-packages.mjs` bundles `src/chat/index.ts` to
   `dist/chat.js` with the greeting and quick-reaction Lottie files inlined (`__CLUAIZ_GREETINGS__`), because a
-  consumer has no `/emojis` folder. The App aliases `@cluaiz/ui/chat` back to the source in `app/vite.config.ts`.
+  consumer has no `/emojis` folder. The App's build aliases `@cluaiz/ui/chat` back to the source.
 - **The App sidebar column and ribbons are SDK parts.** `ResizableSidebar` (`/layout`) is the App's sidebar
   column from props: viewport (phone, tablet, desktop), collapsed rail, width with the drag border (260px to
-  30% of the window), side, peek, floating and Islands. `src/components/layout/ResizableSidebar.tsx` only reads
-  the layout store and panel style. `LabelModal` (`/overlay`) and `ChatRibbon` with `TAG_COLORS` (`/display`)
+  30% of the window), side, peek, floating and Islands. The App's side only reads
+  its layout store and panel style and passes them as props. `LabelModal` (`/overlay`) and `ChatRibbon` with `TAG_COLORS` (`/display`)
   moved with `git mv` unchanged apart from imports. The nav `Sidebar` stays a separate component: it draws
-  items from data, while `ResizableSidebar` holds the App's own sidebar content. Checked 2026-12-14: the App web
+  items from data, while `ResizableSidebar` holds the App's own sidebar content. Checked: the App web
   build before and after gave the same sidebar pixels at 1440px, 900px and 420px, and a drag moved the width
   352 to 412 and stopped at 432 (30% of 1440).
-- **The App title bar is the SDK TitleBar.** `src/components/layout/TitleBar.tsx` in the App only passes the
+- **The App title bar is the SDK TitleBar.** The App's title bar code only passes the
   Tauri window calls, the logo and its two sidebar buttons to `TitleBar` from `/layout`.
 
 ## Checks
