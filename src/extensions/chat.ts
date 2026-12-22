@@ -84,9 +84,12 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
                 store.addMessage(handle.id, { sender: 'assistant', text: '', date: stamp, time });
                 const { messages, isIncognito } = owned(handle, signal);
                 turnIds = messages.slice(-2).map(message => message.id);
+                // The whole chat, also saved messages older than the loaded page (Engine positions).
                 // The placeholder is excluded by the same history selector used by the chat UI.
+                const history = await store.historyMessages(handle.id);
+                owned(handle, signal);
                 await streamExtensionChat({ ...payload, session_id: isIncognito ? undefined : handle.id,
-                    messages: buildChatHistory(messages) as ChatCompletionRequest['messages'] }, event => {
+                    messages: buildChatHistory(history) as ChatCompletionRequest['messages'] }, event => {
                     if (settled || closed || signal.aborted) return;
                     const current = owned(handle, signal).messages;
                     if (current[current.length - 1]?.id !== turnIds[1]) throw new Error('The active chat turn was removed.');

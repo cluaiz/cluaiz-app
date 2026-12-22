@@ -13,6 +13,14 @@ session writes to the stores configured in Settings → Storage.
 - The chat opens with up to 50 messages. Earlier pages come from
   `sessions.messages`. Editing updates a message by ID. Deleting a message
   reads the complete session first so the replacement preserves older pages.
+- `olderMessages(id, anchor, loaded)` gives a request the saved messages before
+  a chat's loaded page. `sessions.messages` counts its offset from the newest
+  message, so it skips the loaded messages (minus 3: the join point and the
+  turn being sent, which may not be saved yet) and reads only the older ones;
+  without the join point in that read it reads the whole chat once more. The
+  result is kept per chat until a message delete, a replacing save, a chat
+  delete or a connection change. Reads check the connection generation like
+  `loadSessionPage`.
 - Attachments are read and written using the Engine's blob references.
 - Engine failures are returned to the caller. Reload the sidebar to retry a
   failed catalog read.

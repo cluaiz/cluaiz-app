@@ -265,7 +265,9 @@ the store. Save the ID in the extension's existing state if it should be reopene
 
 `send` takes the same text request and synchronous delta listener as `ai.stream`.
 It appends the user/assistant turn through existing store actions and builds context
-with the existing history selector. Only this chat's history is sent; strict
+with the existing history selector. Only this chat's history is sent, all of it: a reopened
+chat holds its newest 50 messages, and the saved older ones are put in front
+(`historyMessages`), because the Engine matches messages by position. Strict
 temporary Engine policy and disabled tool selection remain. App history is saved,
 but Engine KV persistence, tools, voice-session reuse and multimodal input methods
 are not introduced by this interface. One chat answer at a time is retained from

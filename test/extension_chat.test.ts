@@ -70,8 +70,11 @@ async function setup(t: TestContext) {
             return result(value);
         }
         if (call.method === 'sessions.messages') {
+            // As the Engine pages: `offset` counts from the newest message, `limit` from that end
             const rows = messages.get(id) ?? [];
-            return result({ messages: rows, total: rows.length });
+            const { limit, offset } = input as { limit?: number; offset?: number };
+            const end = Math.max(0, rows.length - (offset ?? 0));
+            return result({ messages: rows.slice(limit === undefined ? 0 : Math.max(0, end - limit), end), total: rows.length });
         }
         if (call.method === 'sessions.put_messages') {
             const next = new Map((input.replace ? [] : messages.get(id) ?? []).map(row => [row.id, row]));
@@ -96,7 +99,8 @@ async function setup(t: TestContext) {
         if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);
         else Reflect.deleteProperty(globalThis, 'window');
     });
-    return { headers, urls, main, messages: (id: string) => messages.get(id) ?? [] };
+    return { headers, urls, main, messages: (id: string) => messages.get(id) ?? [],
+        seed: (id: string, rows: ChatMessage[]) => { messages.set(id, rows); } };
 }
 
 test('extension creates a normal saved chat without changing main selection or URL', async t => {
@@ -173,6 +177,29 @@ test('history rehydrates with its owner and the same package can reopen it witho
         snapshot.messages[1].text = 'Caller mutation';
         assert.equal(useChatStore.getState().sessions[old.id].messages[1].text, 'Saved answer');
     } finally { first.dispose(); second.dispose(); }
+});
+
+test('a reopened extension chat with more than one page sends its whole history', async t => {
+    const storage = await setup(t);
+    const payloads: { messages: { content: unknown }[] }[] = [];
+    t.mock.method(chatApi, 'streamCompletion', async (payload: never, options?: { onToken?: (text: string) => void }) => {
+        payloads.push(payload); await tick(); options?.onToken?.('Answer');
+    });
+    const owner = session();
+    try {
+        const chat = await owner.sdk.chat.create().result;
+        storage.seed(chat.id, Array.from({ length: 60 }, (_, i) => ({ id: `x${i}`, sender: i % 2 ? 'assistant' : 'user',
+            text: `message ${i}`, time: '', date: i })) as ChatMessage[]);
+        useChatStore.setState({ sessions: {}, activeSessionId: null, isHydrated: false });
+        await useChatStore.getState().hydrateFromStorage();
+        const reopened = await owner.sdk.chat.open(chat.id).result;
+        await owner.sdk.chat.send(reopened, { ...request, input: 'message 60' }, () => {}).result;
+        await tick();
+        assert.equal(useChatStore.getState().sessions[chat.id].messages[0].id, 'x10', 'the chat keeps its page of 50');
+        // The Engine logged positions 0..59: the request starts at message 0
+        assert.deepEqual(payloads[0].messages.map(message => message.content),
+            [...Array.from({ length: 60 }, (_, i) => `message ${i}`), 'message 60']);
+    } finally { owner.dispose(); }
 });
 
 test('another package, a copied handle and an ordinary chat cannot be claimed', async t => {

@@ -204,14 +204,27 @@ test('storage write failures surface in saveErrors and clear on retrySaveMessage
 });
 
 test('a reopened chat with more than one page sends its whole history so Engine positions do not shift', async t => {
-    for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages', 'saveMessages'] as const) {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'saveAllMessages'] as const) {
         t.mock.method(chatStorageManager, name, async () => {});
     }
     t.mock.method(console, 'log', () => {});
     // 60 saved messages (30 answered turns); the chat opens with the newest page of 50
-    const saved = Array.from({ length: 60 }, (_, i) => ({
+    const saved: any[] = Array.from({ length: 60 }, (_, i) => ({
         id: `m${i}`, sender: i % 2 ? 'assistant' : 'user', text: `message ${i}`, time: '', date: i,
     }));
+    // Saves land in the same list, as on the Engine (new ids appended, known ids updated)
+    const upsert = async (_id: string, messages: any[]) => {
+        for (const message of messages) {
+            const at = saved.findIndex(item => item.id === message.id);
+            if (at < 0) saved.push(message); else saved[at] = message;
+        }
+    };
+    t.mock.method(chatStorageManager, 'appendMessage', async (id: string, message: any) => upsert(id, [message]));
+    t.mock.method(chatStorageManager, 'saveMessages', upsert);
+    // The manager's own deleteMessages runs (it drops the cached older messages); only the Engine call is replaced
+    t.mock.method(chatStorageManager.getDriver(), 'deleteMessages', async (_id: string, ids: string[]) => {
+        for (const target of ids) { const at = saved.findIndex(item => item.id === target); if (at >= 0) saved.splice(at, 1); }
+    });
     const pages = { calls: 0 };
     const page = async (_id: string, limit?: number, offset = 0) => {
         pages.calls++;
@@ -219,8 +232,11 @@ test('a reopened chat with more than one page sends its whole history so Engine 
         return { messages: saved.slice(limit === undefined ? 0 : Math.max(0, end - limit), end), total: saved.length };
     };
     t.mock.method(chatStorageManager, 'loadSessionPage', page);
-    t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) =>
-        (await page(id, limit, offset)).messages);
+    const reads: (number | undefined)[][] = [];
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) => {
+        reads.push([limit, offset]);
+        return (await page(id, limit, offset)).messages;
+    });
     useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
     useEngineStore.setState({ permissions: null });
     const id = 'long-chat';
@@ -253,11 +269,28 @@ test('a reopened chat with more than one page sends its whole history so Engine 
     assert.equal(payloads.length, 1);
     // The Engine logged positions 0..59 from earlier requests: the next request must start at message 0
     assert.deepEqual(payloads[0].messages.map((m: any) => m.content),
-        [...saved.map(m => m.text), 'message 60']);
+        [...Array.from({ length: 60 }, (_, i) => `message ${i}`), 'message 60']);
+    // Only the older messages, the join point and the next two were read: the chat holds 52 messages
+    // from the join point (page of 50, new prompt, unsaved answer placeholder) and the skip is 52 - 3
+    assert.deepEqual(reads, [[undefined, 49]]);
     // The chat view keeps its loaded page; older messages still load on scroll
     const session = useChatStore.getState().sessions[id];
     assert.equal(session.hasOlderMessages, true);
     assert.equal(session.messages[0].id, 'm10');
+    // The next send reuses the older messages read once
+    await send('message 62');
+    await new Promise(resolve => setTimeout(resolve, 600));
+    assert.equal(payloads.length, 2);
+    assert.deepEqual(payloads[1].messages.slice(0, 10).map((m: any) => m.content), Array.from({ length: 10 }, (_, i) => `message ${i}`));
+    assert.equal(payloads[1].messages.length, 63);
+    assert.equal(reads.length, 1);
+    // A delete drops them, and a missing join point fails with an error instead of a shifted chat
+    // Deleting a loaded message (not the join point) still drops the cached older messages
+    useChatStore.getState().deleteMessages(id, [5]);
+    await new Promise(resolve => setTimeout(resolve, 25));
+    saved.splice(0, saved.length);
+    await assert.rejects(useChatStore.getState().historyMessages(id), /reopen the chat/);
+    assert.equal(reads.length, 3);
 });
 
 test('retrying a failed save in a reopened 120-message chat deletes no older saved message', async t => {
