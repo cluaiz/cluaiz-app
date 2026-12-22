@@ -2,6 +2,7 @@ import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
+import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
 
 // Only the Engine driver is replaced; the store, the storage manager and its write queue are real.
 const tick = (ms = 25) => new Promise(resolve => setTimeout(resolve, ms));
@@ -156,4 +157,43 @@ test('G: a failed delete keeps the save banner after an unrelated save succeeds'
     assert.equal(await store().retrySaveMessages('G'), true);
     assert.deepEqual(saved(), [...ids(0, 119), 'NEW']);
     assert.equal(store().saveErrors.G, undefined);
+});
+
+const shown = (list: { id: string; text?: string }[]) => list.map(m => m.text === 'NEW' ? 'NEW' : m.id);
+
+test('H: the request history of a chat whose page never loaded reads the saved chat', async t => {
+    const { state } = engine(t, 'H');
+    state.failRead = true;
+    await store().loadMessages('H').catch(() => {});
+    state.failRead = false;
+    store().addMessage('H', NEW);
+    assert.deepEqual(shown(await store().historyMessages('H')), [...ids(0, 120), 'NEW']);
+});
+
+test('H2: the request history of a never-loaded chat fails when the saved chat cannot be read', async t => {
+    const { state } = engine(t, 'H2');
+    state.failRead = true;
+    await store().loadMessages('H2').catch(() => {});
+    store().addMessage('H2', NEW);
+    await assert.rejects(store().historyMessages('H2'), /read failed/);
+});
+
+test('I: a new chat sends from memory without reading the Engine', async t => {
+    const { state } = engine(t, 'I0', 0);
+    t.mock.method(chatRecordsApi, 'create', async () => ({ id: 'I', title: '', created: '', updated: '' }) as any);
+    const id = await store().createNewSession(undefined, { activate: false });
+    state.failRead = true;
+    store().addMessage(id, NEW);
+    assert.deepEqual(shown(await store().historyMessages(id)), ['NEW']);
+});
+
+test('J: after every loaded message was deleted and a new message failed to save, the history still has the saved chat', async t => {
+    const { state } = engine(t, 'J');
+    await store().loadMessages('J');
+    store().deleteMessages('J', Array.from({ length: 50 }, (_, i) => i));
+    await tick();
+    state.failAppend = true;
+    store().addMessage('J', NEW);
+    await tick();
+    assert.deepEqual(shown(await store().historyMessages('J')), [...ids(0, 70), 'NEW']);
 });

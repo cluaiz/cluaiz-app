@@ -1,7 +1,7 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
 import type { ChatMessage, ChatSession } from './types';
-import { withoutDeleted } from './pendingWrites';
+import { isUnsaved, withoutDeleted } from './pendingWrites';
 
 /** Updates `saveErrors` map with a surfaced message when Engine persistence rejects. */
 export const withSaveError = (saveErrors: Record<string, string>, sessionId: string, detail: string): Record<string, string> | null =>
@@ -126,27 +126,42 @@ export const sessionFromRecoveredPage = (
 
 const CHANGED = 'Saved chat messages changed while loading; reopen the chat before sending.';
 
+/** The message is one the store saves (a user message with content, a non-empty assistant turn). */
+const persisted = (m: ChatMessage) => m.sender === 'user' ? Boolean(m.text || m.attachments?.length || m.parts?.length)
+    : m.sender === 'assistant' && Boolean(m.text || m.thinking || m.toolCalls?.length);
+
+/** The saved chat with the in-memory copies laid over it: loaded versions win, memory-only messages follow. */
+function withMemory(saved: ChatMessage[], memory: ChatMessage[]): ChatMessage[] {
+    const loaded = new Map(memory.map(m => [m.id, m]));
+    const ids = new Set(saved.map(m => m.id));
+    return [...saved.map(m => loaded.get(m.id) ?? m), ...memory.filter(m => !ids.has(m.id))];
+}
+
 /**
- * Every message of a chat for a request or a replacing save. The Engine logs a chat's messages by
- * position and every request sends the whole chat, so a reopened chat (only its newest page loaded)
- * would shift every position, and a replacing save of the page alone would delete the older ones.
- * The saved messages older than the loaded page come from `olderMessages` (read once per chat, kept
- * by the storage manager); the chat view keeps its page. Saved messages whose delete failed are left
- * out. When the join point cannot be found the call fails instead of returning a shorter chat.
+ * Every message of a chat for a request. The Engine logs a chat's messages by position and every
+ * request sends the whole chat, so a reopened chat (only its newest page loaded) would shift every
+ * position. A new chat (`hasOlderMessages` false) is complete in memory. A chat whose saved page never
+ * loaded (`hasOlderMessages` unset), or whose loaded messages are all unsaved, is read whole; a failed
+ * read fails the call. Otherwise the saved messages older than the first loaded saved message come from
+ * `olderMessages` (read once per chat, kept by the storage manager). Messages whose delete is running
+ * or failed are left out. When the join point cannot be found the call fails instead of returning a
+ * shorter chat.
  */
 export async function historyWithOlderSaved(sessionId: string, current: () => ChatSession | undefined): Promise<ChatMessage[]> {
     const session = current();
     if (!session) return [];
-    if (!session.hasOlderMessages) return session.messages;
+    if (session.isIncognito || session.hasOlderMessages === false) return session.messages;
     const kept = (messages: ChatMessage[]) => withoutDeleted(sessionId, messages);
-    // Every loaded message was deleted: the saved chat itself is the chat
-    if (!session.messages.length) return kept(await chatStorageManager.loadSessionMessages(sessionId));
-    const anchor = session.messages[0].id;
+    const anchor = session.hasOlderMessages ? session.messages.find(m => m.id && persisted(m) && !isUnsaved(sessionId, m.id))?.id : undefined;
+    if (!anchor) {
+        const saved = kept(await chatStorageManager.loadSessionMessages(sessionId));
+        return withMemory(saved, current()?.messages ?? []);
+    }
     const prefix = await chatStorageManager.olderMessages(sessionId, anchor, session.messages.length);
     if (!prefix) throw new Error(CHANGED);
-    // Older pages may have loaded meanwhile: join at the first message loaded now
+    // Older pages may have loaded meanwhile: they are in both lists
     const loaded = current()?.messages ?? [];
-    const at = loaded.findIndex(message => message.id === anchor);
-    if (at < 0) throw new Error(CHANGED);
-    return [...kept(prefix.slice(0, prefix.length - at)), ...loaded];
+    if (!loaded.some(message => message.id === anchor)) throw new Error(CHANGED);
+    const ids = new Set(loaded.map(m => m.id));
+    return [...kept(prefix).filter(m => !ids.has(m.id)), ...loaded];
 }

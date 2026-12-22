@@ -31,6 +31,9 @@ export function markSaved(sessionId: string, id: string): void {
     prune(sessionId);
 }
 
+/** The message's last save failed and no later save went through. */
+export const isUnsaved = (sessionId: string, id: string) => Boolean(writes.get(sessionId)?.unsaved.has(id));
+
 /** A message's save failed: a retry saves it again (its current content when it is still loaded). */
 export function markUnsaved(sessionId: string, message: ChatMessage): void {
     if (writes.get(sessionId)?.deleting.has(message.id)) return;

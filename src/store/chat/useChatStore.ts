@@ -139,6 +139,7 @@ export const useChatStore = create<ChatStore>()(
                 updatedAt: Date.parse(header?.updated ?? '') || Date.now(),
                 messageCount: 0,
                 messages: [],
+                hasOlderMessages: false,
                 isIncognito: options?.incognito || undefined,
             };
 
