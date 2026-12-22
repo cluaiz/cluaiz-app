@@ -259,3 +259,37 @@ test('a reopened chat with more than one page sends its whole history so Engine 
     assert.equal(session.hasOlderMessages, true);
     assert.equal(session.messages[0].id, 'm10');
 });
+
+test('retrying a failed save in a reopened 120-message chat deletes no older saved message', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata'] as const) {
+        t.mock.method(chatStorageManager, name, async () => {});
+    }
+    // The saved chat as the Engine keeps it: a replacing write deletes every id it does not list
+    let saved: any[] = Array.from({ length: 120 }, (_, i) => ({
+        id: `r${i}`, sender: i % 2 ? 'assistant' : 'user', text: `message ${i}`, time: '', date: i,
+    }));
+    const page = async (_id: string, limit?: number, offset = 0) => {
+        const end = saved.length - offset;
+        return { messages: saved.slice(limit === undefined ? 0 : Math.max(0, end - limit), end), total: saved.length };
+    };
+    t.mock.method(chatStorageManager, 'loadSessionPage', page);
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) =>
+        (await page(id, limit, offset)).messages);
+    t.mock.method(chatStorageManager, 'appendMessage', async () => { throw new Error('Engine unreachable'); });
+    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id: string, messages: any[]) => { saved = [...messages]; });
+    const id = 'long-save';
+    useChatStore.setState({ activeSessionId: id, saveErrors: {}, sessions: { [id]: {
+        id, title: 'Long save', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
+        muted: false, tags: [], messages: [], messageCount: 120,
+    } } });
+    await useChatStore.getState().loadMessages(id);
+    assert.equal(useChatStore.getState().sessions[id].messages.length, 50);
+    useChatStore.getState().addMessage(id, { sender: 'user', text: 'not saved yet', time: '', date: 200 });
+    await new Promise(resolve => setTimeout(resolve, 25));
+    assert.match(useChatStore.getState().saveErrors[id] || '', /Engine unreachable/);
+    assert.equal(await useChatStore.getState().retrySaveMessages(id), true);
+    assert.equal(saved.length, 121);
+    assert.deepEqual(saved.slice(0, 120).map(m => m.id), Array.from({ length: 120 }, (_, i) => `r${i}`));
+    assert.equal(saved[120].text, 'not saved yet');
+    assert.equal(useChatStore.getState().saveErrors[id], undefined);
+});

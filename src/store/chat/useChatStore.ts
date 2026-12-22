@@ -693,7 +693,8 @@ export const useChatStore = create<ChatStore>()(
                 return true;
             }
             try {
-                await chatStorageManager.saveAllMessages(sessionId, session.messages);
+                // A replacing save deletes every saved message it does not list: send the whole chat
+                await chatStorageManager.saveAllMessages(sessionId, await get().historyMessages(sessionId));
                 clearSaveFailure(sessionId);
                 syncIndexToStorage(get().sessions, get().activeSessionId);
                 return true;
