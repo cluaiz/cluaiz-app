@@ -198,12 +198,15 @@ component.
 
 ## Checks
 
-From the App root:
+From the root of the repository that holds this package:
 
-- `npx tsc --noEmit -p app/tsconfig.json`
-- `npx vite build` in `app/`, and `npm run build:showcase`
-- `npm run check:ui` (`packages/ui/scripts/check-boundaries.mjs`; rule 11 lists imports that leave this package)
-- `node --test test/*.test.cjs test/*.test.mjs test/*.test.ts`
+- `npm run build:extensions` bundles every subpath into `dist/` and emits its declarations with strict types;
+  a type error fails the build.
+- `npm run test:sdk-consumer` packs this package with the extension SDK and connect, installs them in a new
+  project outside the repository and runs `tsc --noEmit --skipLibCheck false`, check, build and pack there.
+- `npm run check:ui` (`scripts/check-boundaries.mjs` in this package; rule 11 lists imports that leave this
+  package). It reports findings and exits 0.
+- `npm run build:showcase` builds the component showcase from these components.
 
 ## Pending
 
