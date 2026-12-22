@@ -117,7 +117,7 @@ component.
   rows are the same as before. Your own messages get no reactions row and are the only ones with Edit; answers get
   Read aloud and Retry. Only the composer box has a border in the chat (2026-12-14); every other chat part
   is told apart by `--bg-*` and the chat's menu panels take `!border-0`. Checked in the showcase Chat window page
-  (customMenus and the with* switches), screenshots in `.agent/screens/a11/`.
+  (customMenus and the with* switches).
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
   come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff
@@ -212,5 +212,4 @@ From the App root:
 | Item | Why it is open |
 |---|---|
 | Calendar inside DateDivider | `DateDivider` opens `Calendar` in a `Dropdown`, so `/display` depends on `/select`. |
-| App-only items planned for this package | `src/components/ui/menu/ActionMenu.tsx`, `src/components/PromptBar/` and `src/components/SwipeRow/` are imported by nothing; they wait for a decision to delete or move them. `HoldButton`, `InlinePromptInput`, `TitleBar`, `LabelModal`, `ChatRibbon` and `ResizableSidebar` are done. |
-| New components | The items marked (new) in the SDK plan are not built yet. |
+| Swipe row | No component reveals a list row's actions on a swipe gesture; row actions open from `ActionListMenu` (`/menu`). |
