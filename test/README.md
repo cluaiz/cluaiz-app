@@ -311,7 +311,7 @@ Runtime evidence is ignored under node_modules/.cache/cluaiz-tests/extension-fin
 ## Real developer WebView chat acceptance (Windows)
 
 Build the independent author fixture with `npm run test:extension-artifact -- --live-chat`.
-It uses the real private SDK/devkit tarballs and produces
+It scaffolds a project from the real SDK, connect and UI tarballs and produces
 `node_modules/.cache/cluaiz-tests/extension-finish/live-chat-document.html`.
 
 Set `CLUAIZ_ACCEPT_ENGINE` to an existing compatible release executable,

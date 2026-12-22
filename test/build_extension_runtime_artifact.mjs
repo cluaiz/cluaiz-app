@@ -37,12 +37,15 @@ async function run(args, cwd, label) {
     return actual.stdout;
 }
 const sdk = JSON.parse(await run(['pack', '--workspace', '@cluaiz/extension-sdk', '--ignore-scripts', '--pack-destination', archives, '--json'], root, 'runtime-sdk-pack'))[0];
-const devkit = JSON.parse(await run(['pack', '--workspace', '@cluaiz/extension-devkit', '--ignore-scripts', '--pack-destination', archives, '--json'], root, 'runtime-devkit-pack'))[0];
+const connect = JSON.parse(await run(['pack', '--workspace', '@cluaiz/connect', '--ignore-scripts', '--pack-destination', archives, '--json'], root, 'runtime-connect-pack'))[0];
+// A short project (SDK, connect, UI): the fixtures import UI from @cluaiz/extension-sdk/ui, whose
+// declarations name @cluaiz/ui, so a project without @cluaiz/ui fails strict types.
+const ui = JSON.parse(await run(['pack', '--workspace', '@cluaiz/ui', '--ignore-scripts', '--pack-destination', archives, '--json'], root, 'runtime-ui-pack'))[0];
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'cluaiz-runtime-author-'));
 const project = path.join(temporary, 'author');
 try {
     await scaffold(project, { id: liveChat ? 'fixture.live-chat' : 'fixture.runtime', name: liveChat ? 'Extension live chat fixture' : 'Extension runtime fixture',
-        sdk: path.join(archives, sdk.filename), devkit: path.join(archives, devkit.filename) });
+        sdk: path.join(archives, sdk.filename), connect: path.join(archives, connect.filename), ui: path.join(archives, ui.filename) });
     const appRequire = createRequire(path.join(root, 'app/package.json'));
     const pkg = JSON.parse(await fs.readFile(path.join(project, 'package.json'), 'utf8'));
     // Pin only this isolated acceptance project to the already installed versions.
@@ -78,7 +81,7 @@ try {
     await fs.cp(path.join(project, 'src'), path.join(output, prefix + '-author-source'), { recursive: true });
     await fs.cp(path.join(project, 'artifacts'), path.join(output, prefix + '-author-artifacts'), { recursive: true });
     await fs.writeFile(path.join(output, prefix + '-artifact.json'), JSON.stringify({ sdkFiles: sdk.files.length,
-        devkitFiles: devkit.files.length, sdk: sdk.filename, devkit: devkit.filename,
+        uiFiles: ui.files.length, connectFiles: connect.files.length, sdk: sdk.filename, ui: ui.filename, connect: connect.filename,
         source: componentReference ? 'SDK_REFERENCES examples' : `test/fixtures/extensions/${liveChat ? 'live-chat' : 'runtime'}-guest.tsx`, projectOutsideApp: true }, null, 2));
 } finally {
     const actual = await fs.realpath(temporary);
