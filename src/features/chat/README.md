@@ -14,6 +14,10 @@ Cloud model inputs and documentation come from saved provider metadata and exact
 catalogue matches. The upload menu shows the connected Engine's per-file source
 limit. Provider file limits are shown as reference for their own API.
 Work project chat can mount the project file browser in the existing split.
+The code workspace sits beside the main chat only while it is open (`isWorkspaceOpen`: Open Workspace or a
+project's IDE). A chat picked from the Chats list, or a new chat from there or the rail, closes it, so a plain chat
+is the chat alone; before, the last split width kept the workspace beside every chat. Checked in
+`.agent/back-spacing-browser.cjs` (open, then New Chat closes it).
 Project file references reuse the workspace composer chips and are sent with
 the project's Engine ID.
 Sent file and folder chips keep their type icon and open the shared preview.

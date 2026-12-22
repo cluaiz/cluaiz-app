@@ -146,12 +146,15 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const splitReversed = hasProjectFiles ? projectFilesOnLeft : defaultSplitReversed;
     const [ownSplit, setOwnSplit] = useState(hasProjectFiles ? 60 : 50);
     const standaloneBrowserOpen = useBrowserStore(s => s.standaloneOpen && s.tabs.length > 0);
+    // The code workspace sits beside the main chat only while it is open (Open Workspace, a project's IDE); a plain
+    // chat is the chat alone, whatever split width was last used
+    const ideOpen = useProjectStore(state => state.isWorkspaceOpen);
     const ownsSplit = hasProjectFiles || workspace !== undefined;
     const visibleSplitPaneWidth = hasProjectFiles
         ? projectFilesOpen && canSplitProject
             ? Math.min(100 - WORKSPACE_MIN_PX / projectSplitWidth * 100, Math.max(CHAT_MIN_PX / projectSplitWidth * 100, ownSplit))
             : 100
-        : ownsSplit ? ownSplit : (CODE_WORKSPACE_ENABLED || standaloneBrowserOpen) && !projectChat ? (standaloneBrowserOpen && splitPaneWidth >= 100 ? 50 : splitPaneWidth) : 100;
+        : ownsSplit ? ownSplit : ((CODE_WORKSPACE_ENABLED && ideOpen) || standaloneBrowserOpen) && !projectChat ? (standaloneBrowserOpen && splitPaneWidth >= 100 ? 50 : splitPaneWidth) : 100;
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
     const isSidePaneMaximized = workspaceMaximized && !ownsSplit && !projectChat && visibleSplitPaneWidth < 100;
 

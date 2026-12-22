@@ -7,6 +7,7 @@ import { isTauri } from '../../core/tauri-api';
 import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useChatStore } from '../../store/chat/useChatStore';
+import { useProjectStore } from '../../store/workspace/useProjectStore';
 import { projectsApi, type EngineProject } from '../../api/engine/projects/projects.api';
 import { openWorkRoute, useWorkRoute } from '../../features/notebook/workNavigation';
 import { useNotebookStore } from '../../store/notebook/useNotebookStore';
@@ -44,6 +45,9 @@ interface SidebarContentProps {
 type MockChat = SidebarChatItem;
 
 
+
+/** A chat opened from the Chats list is the chat alone: the code workspace closes (it opens again from Workspace) */
+const closeIde = () => { if (useProjectStore.getState().isWorkspaceOpen) useProjectStore.getState().closeWorkspace(); };
 
 export function SidebarContent({ onOpenLauncher, automationSidebarRef, automationFlyoutRef }: SidebarContentProps) {
     // Islands: the icon rail and the panel are two rounded cards (Settings > Theme > Panel style)
@@ -247,6 +251,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             openWorkRoute({ ...workRoute, chatId: null });
         } else {
             if (!projectChatsId) {
+                closeIde();
                 if (!projectId) setActiveFilter('All');
                 useLayoutStore.getState().setActiveView('chat');
                 pushViewRoute('chat');
@@ -479,6 +484,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 onSelectChat={() => {
                     if (projectChatsId) openWorkRoute({ ...workRoute, chatId: chat.id });
                     else {
+                        closeIde();
                         useLayoutStore.getState().setActiveView('chat');
                         pushViewRoute('chat');
                         switchSession(chat.id);
@@ -658,6 +664,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     handleFlyoutOpen={handleFlyoutOpen}
                     handleFlyoutLeave={handleFlyoutLeave}
                     onNewChatClick={() => {
+                        closeIde();
                         setActiveFilter('All');
                         setProjectFilter(null);
                         setSearchQuery('');
