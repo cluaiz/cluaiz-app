@@ -49,28 +49,47 @@ export function hasNonTextPayload(message: Pick<ChatMessage, 'attachments' | 'pa
     return Boolean(message.attachments?.length || message.parts?.some(part => part.type !== 'text'));
 }
 
+/**
+ * A failed user turn without its media: its text parts (or its plain text) only. The Engine logs
+ * messages by position and compares their text, so keeping the text keeps every later message at
+ * its logged position; the media is never sent again implicitly. A turn with no text at all is
+ * dropped (null), because an empty user message can be refused by a provider.
+ */
+function withoutMedia(message: ChatMessage): ChatMessage | null {
+    if (message.parts?.length) {
+        const parts = message.parts.filter(part => part.type === 'text');
+        return parts.length ? { ...message, parts, attachments: undefined } : null;
+    }
+    return message.text.trim() ? { ...message, attachments: undefined } : null;
+}
+
 /** Keep safe plain-text prompts across provider failures, while never retrying failed attachments or failed answers implicitly. */
-export function selectChatContext(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
-    return messages.filter((message, index) => {
+export function selectChatContext(messages: ChatMessage[], contextOptions?: ChatContextOptions): ChatMessage[] {
+    const keepText = Boolean(contextOptions?.preservePlainUserErrors);
+    return messages.flatMap((message, index): ChatMessage[] => {
         // Compaction cards are sent as their summary (buildChatHistory), never as a message
-        if (message.compaction) return false;
+        if (message.compaction) return [];
+        // Main chat keeps a failed user turn's text at its position and drops only its media
+        const failedMedia = (): ChatMessage[] => {
+            const text = keepText && message.sender === 'user' ? withoutMedia(message) : null;
+            return text ? [text] : [];
+        };
         if (message.finishReason === 'error') {
-            if (!(contextOptions?.preservePlainUserErrors && message.sender === 'user' && !hasNonTextPayload(message))) {
-                return false;
-            }
+            if (message.sender !== 'user' || !keepText) return [];
+            if (hasNonTextPayload(message)) return failedMedia();
         }
-        if (message.sender === 'assistant') return Boolean(message.text || message.thinking);
+        if (message.sender === 'assistant') return message.text || message.thinking ? [message] : [];
         // Older clients saved transport errors as system messages, not model instructions.
-        if (message.sender === 'system') return !message.text.startsWith('[System Error]');
+        if (message.sender === 'system') return message.text.startsWith('[System Error]') ? [] : [message];
         // Older clients saved neither an error nor a completed answer for failed turns,
         // or left non-text attachment turns adjacent to an assistant failure.
         if (index < messages.length - 1) {
             const nextTurn = messages.slice(index + 1).find(next =>
                 next.sender === 'user' || (next.sender === 'assistant' && Boolean(next.text || next.thinking)));
-            if (nextTurn?.sender === 'user') return false;
-            if (nextTurn?.finishReason === 'error' && hasNonTextPayload(message)) return false;
+            if (nextTurn?.sender === 'user') return [];
+            if (nextTurn?.finishReason === 'error' && hasNonTextPayload(message)) return failedMedia();
         }
-        return true;
+        return [message];
     });
 }
 

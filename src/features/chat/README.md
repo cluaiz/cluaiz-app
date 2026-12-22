@@ -234,6 +234,11 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
 - `utils/toWindowMessage.ts`: a store message as a `ChatWindowMessage` (attachments with their text, tool calls,
   approvals, sources, thinking, model load with the installed model, retry), cached per message so a streaming
   answer does not redraw the others.
+- `utils/chatRequest.ts`: the request history (`buildChatHistory`). The Engine logs chat messages by position and
+  compares their text, so a message that moves is logged as edited. A failed plain-text prompt stays in place; a
+  failed turn with an attachment is sent as its text parts only, so its position holds and the media is not sent
+  again without Retry. A failed turn with media and no text is left out, because a provider can refuse an empty
+  user message. Extension chats and compaction pass no main-chat option and leave every failed turn out.
 - `hooks/useEngineSpeech.ts`: the Engine read-aloud as a hook (`useSpeechEngine`); the SDK sound bar is drawn
   from what it returns.
 

@@ -125,6 +125,48 @@ test('after a failed turn the next request keeps every earlier message at its po
     assert.equal(edited[2].content, 'Cluaiz seller search');
 });
 
+test('main chat keeps a failed attachment turn as its text at the same position and drops only the media', () => {
+    const parts = [{ type: 'text', text: 'read this' }, ...document];
+    const before = [message('user', 'hi'), message('assistant', 'Hello'),
+        message('user', 'read this', { parts, attachments: [{ name: 'receipt.txt' }] })];
+    // The failed request as the Engine logged it: the text part of the turn is its logged text
+    const failed = buildChatHistory([...before, message('assistant', '')], { preservePlainUserErrors: true });
+    assert.deepEqual(failed[2].content, parts);
+    const failedTurn = { ...before[2], finishReason: 'error' as const };
+    const history = [...before.slice(0, 2), failedTurn,
+        message('assistant', 'Request failed: extraction unavailable', { finishReason: 'error' }),
+        message('user', 'aage batao'), message('assistant', '')];
+    const next = buildChatHistory(history, { preservePlainUserErrors: true });
+    assert.deepEqual(next, [
+        { role: 'user', content: 'hi' },
+        { role: 'assistant', content: 'Hello' },
+        { role: 'user', content: [{ type: 'text', text: 'read this' }] },
+        { role: 'user', content: 'aage batao' },
+    ]);
+    // Same position and same text as the failed request, so the Engine logs only `aage batao` as new
+    assert.equal(next.length, failed.length + 1);
+    assert.deepEqual(next.slice(0, 2), failed.slice(0, 2));
+    const context = selectChatContext(history, { preservePlainUserErrors: true });
+    assert.equal(context[2].attachments, undefined);
+    assert.ok(context.every(item => !item.parts?.some(part => part.type !== 'text')));
+    // The saved turn keeps its media for display and Retry
+    assert.deepEqual(failedTurn.parts, parts);
+    // Older saves without the error flag on the user turn get the same treatment
+    const legacy = buildChatHistory([...before, ...history.slice(3)], { preservePlainUserErrors: true });
+    assert.deepEqual(legacy, next);
+    // A failed turn with only media has no text to keep and is still left out
+    const mediaOnly = buildChatHistory([before[0], before[1], message('user', '', { parts: document, finishReason: 'error' }),
+        ...history.slice(3)], { preservePlainUserErrors: true });
+    assert.deepEqual(mediaOnly.map(item => item.content), ['hi', 'Hello', 'aage batao']);
+    // Without the main-chat option every failed turn is still left out
+    assert.deepEqual(buildChatHistory(history).map(item => item.content), ['hi', 'Hello', 'aage batao']);
+    // An edit replaces the turn: the new text is sent at the same position
+    const edited = buildChatHistory([...before.slice(0, 2), message('user', 'read this again'), message('assistant', '')],
+        { preservePlainUserErrors: true });
+    assert.equal(edited[2].content, 'read this again');
+    assert.equal(edited.length, failed.length);
+});
+
 test('context preview and live send produce identical history across compaction and attachments', () => {
     const messages = [
         message('user', 'earlier prompt'),
