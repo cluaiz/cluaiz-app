@@ -18,16 +18,26 @@ function driverWith(handler) {
     return new EngineChatStorageDriver();
 }
 
-test('the chat list asks for chats only: an automation, its runs and agents are sessions, not chats', async () => {
+test('the chat list shows chats only: an automation, its runs and agents are sessions, not chats', async () => {
     let asked;
+    const at = { created: '2026-12-22T08:00:00Z', updated: '2026-12-22T08:01:00Z', last_seq: 1 };
+    const sessions = [
+        { id: 's_20261222_080000_aa11', title: 'no kind', ...at },
+        { id: 's_20261222_080000_bb22', title: 'a chat', kind: 'chat', ...at },
+        { id: 'auto_ab12_daily', title: 'daily', kind: 'automation', ...at },
+        { id: 'auto_ab12_daily/runs/run_1', title: 'run', kind: 'run', parent: 'auto_ab12_daily', ...at },
+        { id: 's_20261222_080000_cc33/agents/helper', title: 'helper', kind: 'agent', ...at },
+    ];
     const driver = driverWith((method, params) => {
         assert.equal(method, 'sessions.list');
         asked = params;
-        return { result: { sessions: [], total: 0 } };
+        return { result: { sessions, total: sessions.length } };
     });
-    await driver.loadSessionsIndex();
-    assert.equal(asked.kind, 'chat');
+    const index = await driver.loadSessionsIndex();
+    // An Engine from before the `kind` filter refuses an unknown field, so the App never sends it
+    assert.equal('kind' in asked, false);
     assert.equal(asked.limit, 5000);
+    assert.deepEqual(index.sessions.map(item => item.id).sort(), ['s_20261222_080000_aa11', 's_20261222_080000_bb22']);
 });
 
 test('a chat kept by an automation step carries the automation from its header', async () => {

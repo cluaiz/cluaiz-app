@@ -19,13 +19,18 @@ export interface SessionHeader {
     app?: Record<string, unknown> | null;
 }
 
+/** A session the chat list shows: a header with no kind is a chat */
+export const isChat = (header: SessionHeader) => !header.kind || header.kind === 'chat';
+
 export const chatRecordsApi = {
     create: (project_id?: string, title?: string, org_id?: string) =>
         callCep<SessionHeader>('sessions.create', { project_id, title, org_id }),
     /** Chats only (`kind: chat`, also a header with no kind): an automation's own session, its runs and an agent's
-     * conversation are kept by the Engine as sessions too, and are no chats to list */
+     * conversation are kept by the Engine as sessions too, and are no chats to list. Sorted here, not with the
+     * Engine's `kind` filter: an Engine from before that filter refuses the whole request */
     list: (project_id?: string, org_id?: string, signal?: AbortSignal) =>
-        callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, org_id, kind: 'chat', limit: 5000 }, { signal }),
+        callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, org_id, limit: 5000 }, { signal })
+            .then(page => ({ ...page, sessions: page.sessions.filter(isChat) })),
     header: (session_id: string) => callCep<SessionHeader>('sessions.header', { session_id }),
     saveHeader: (session_id: string, title?: string, project_id?: string, app?: Record<string, unknown>) =>
         callCep<SessionHeader>('sessions.set_header', { session_id, title, project_id, app }),

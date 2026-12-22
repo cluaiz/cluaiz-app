@@ -324,9 +324,9 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
     (ask: up to 3 rounds; agent: required list, and "Find more tools" for `tool_search`), Chat (`session`: one of the
     App's chats by id, or a typed name the Engine makes into a chat of this automation on the first run, with `parent`
     the automation's session and `app: {source: automation, automation: <name>}`), and Attachments (paths, http(s)
-    URLs or `${{ }}` file references, sent as the chat's content parts). The chat list asks the Engine for chats only
-    (`sessions.list` `kind: chat`; an automation's session, its runs and agents are sessions too, and showed as chats
-    before), and the editor's Chat tab has "This automation" beside "All chats" (`studio/FlowChats.tsx`, from the
+    URLs or `${{ }}` file references, sent as the chat's content parts). The chat list keeps chats only
+    (headers of `kind` chat or none, sorted in the App so Engine 0.3.0 still answers; an automation's session, its runs
+    and agents are sessions too, and showed as chats before), and the editor's Chat tab has "This automation" beside "All chats" (`studio/FlowChats.tsx`, from the
     chat's `app.automation`). Check: `node --test test/chat_automation_sessions.test.cjs`.
   - **The model** is the App's model picker (`features/chat/components/ModelChoice.tsx` with
     `features/chat/hooks/useChatModelChoices.ts`): the chat's Local and Cloud tabs and logos, the API Explorer's
