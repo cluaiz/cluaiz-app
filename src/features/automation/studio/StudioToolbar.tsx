@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Lucide, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '@cluaiz/ui/icon';
+import { CheckCircle2, FileCode2, LayoutGrid, Loader2, Lucide, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '@cluaiz/ui/icon';
 import type { FlowProblem } from '../../../api/engine/automation';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import type { FlowDocument } from './useFlowDocument';
@@ -36,8 +36,10 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
     const name = typeof doc.value?.name === 'string' ? doc.value.name : doc.summary?.name ?? 'Flow';
     const icon = 'w-4 h-4';
 
-    return <div className="@container shrink-0 flex items-center gap-1.5 px-sm py-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
-        <IconButton title="All flows" onClick={onBack}><ArrowLeft className={icon} /></IconButton>
+    // The page bar rule (PageBar): 40px high and 12px padding, so the arrow has 12px on every side; to the flow's
+    // icon it is the 6px gap and the name button's own 6px (measured in .agent/back-spacing-browser.cjs)
+    return <div className="@container shrink-0 flex h-10 items-center gap-1.5 px-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
+        <BackButton label="All flows" onClick={onBack} />
         <button type="button" onClick={onFlowSettings} title="Flow settings"
             className="flex items-center gap-sm min-w-0 shrink rounded-[var(--radius-md)] px-1.5 py-xs hover:bg-[var(--state-hover)] cursor-pointer">
             <Workflow className="w-4 h-4 text-[var(--accent-color)] shrink-0" />

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, MessageSquarePlus } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
+import { MessageSquarePlus } from '@cluaiz/ui/icon';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { useChatStore } from '../../../store/chat/useChatStore';
@@ -68,8 +68,8 @@ export function FlowChats({ projectId, root, automation, context, onContextTaken
         </div>
     </div>;
     return <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-center gap-sm border-b border-[var(--border-color)] px-sm py-1">
-            <Button size="sm" variant="ghost" onClick={() => setOpen(undefined)} aria-label="All chats"><ArrowLeft className="h-3.5 w-3.5" />Chats{chats.length ? ` (${chats.length})` : ''}</Button>
+        <div className="flex h-10 items-center gap-md border-b border-[var(--border-color)] px-md">
+            <BackButton label="All chats" onClick={() => setOpen(undefined)}>Chats{chats.length ? ` (${chats.length})` : ''}</BackButton>
             <span className="min-w-0 flex-1 truncate text-xs text-[var(--text-secondary)]">{(shownId && chats.find(chat => chat.id === shownId)?.name) || 'New chat'}</span>
             <Button size="sm" variant="ghost" onClick={() => setOpen(null)} aria-label="New chat" title="New chat"><MessageSquarePlus className="h-3.5 w-3.5" /></Button>
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Activity, Bot, History, KeyRound, LayoutDashboard, MessageSquarePlus, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
 import { useAgentsHome } from '../../store/workspace/useAgentsHome';
 import { EngineOfflineGuard } from '../settings/EngineOfflineGuard';
@@ -30,7 +30,6 @@ import { AgentsChat } from './chat/AgentsChat';
 import type { AgentsHome } from './chat/useSlashItems';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { WORK_URL_EVENT } from '../../core/router';
-import { BackButton } from '../notebook/components/BackButton';
 
 /** `undefined`: the sections; `null`: a new workflow; a flow: that flow's file */
 type Editing = FlowSummary | null | undefined;
@@ -185,10 +184,11 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             }} onCreated={() => void refresh()} /> : <>
         <input ref={file} type="file" accept=".yaml,.yml,.json" hidden onChange={event => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) void importFile(picked); }} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                <header className="flex h-14 shrink-0 items-center justify-between gap-md border-b border-[var(--border-color)]/80 px-xl">
-                    <div className="flex min-w-0 items-center gap-sm">
+                {/* The page bar rule (PageBar): 40px high, 12px padding, 12px between parts */}
+                <header className="flex h-10 shrink-0 items-center justify-between gap-md border-b border-[var(--border-color)] px-md">
+                    <div className="flex min-w-0 items-center gap-md">
                         {from && <BackButton onClick={back} />}
-                        <h1 className="text-lg font-semibold text-[var(--text-primary)]">{home ? <span className="text-[var(--text-muted)]">{homeName} › </span> : null}{TITLES[section].title}</h1>
+                        <h1 className="text-base font-semibold text-[var(--text-primary)]">{home ? <span className="text-[var(--text-muted)]">{homeName} › </span> : null}{TITLES[section].title}</h1>
                         <p className="hidden truncate text-sm text-[var(--text-muted)] sm:block">{TITLES[section].text}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-sm">
