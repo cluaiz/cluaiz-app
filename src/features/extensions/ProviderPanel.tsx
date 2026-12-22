@@ -8,6 +8,7 @@ import { ProviderHeroLogo, ProviderLogo } from './ProviderLogo';
 import { useCloudDirectory } from './useCloudDirectory';
 import { Card, CardContent } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
+import { PageBar } from '@cluaiz/ui/layout';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
@@ -15,7 +16,7 @@ import { errorMessage } from '../../api/client/errors';
 import type { CloudProvider } from '../../api/catalogue/providers';
 import { PROVIDER_NAME, providersApi, type ModelProvider } from '../../api/engine/providers';
 import { NEW_PROVIDER, useProvidersStore } from '../../store/cloud/useProvidersStore';
-import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Trash2 } from '@cluaiz/ui/icon';
+import { ArrowUpRight, ChevronDown, ChevronUp, Trash2 } from '@cluaiz/ui/icon';
 
 /** Model cards shown per provider on the overview; the provider's page shows all */
 const PREVIEW = 12;
@@ -104,14 +105,10 @@ export function ProviderPanel() {
     const models = preset?.models ?? [];
 
     return <div className="w-full flex flex-col min-h-full">
+        {/* The page bar rule (PageBar) */}
+        {selected && <PageBar backLabel="Back to All Providers" onBack={() => select(null)}
+            title={<><span className="text-[var(--text-muted)]">All Providers › </span>{name}</>} />}
         <div className="mx-auto w-full max-w-7xl p-xl space-y-5">
-            {selected && <div className="flex items-center gap-sm text-sm font-mono text-[var(--text-muted)]">
-                <Button variant="bare" type="button" onClick={() => select(null)} className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors">
-                    <ArrowLeft size={14} /> Back to All Providers
-                </Button>
-                <span className="text-[var(--border-color)]">/</span>
-                <span className="text-[var(--accent-color)] font-bold">{name}</span>
-            </div>}
             {catalogue.busy && !known.length && <PageSkeleton variant="cards" count={8} label="Loading providers" />}
             {catalogue.error && !known.length && <p role="alert">{catalogue.error}</p>}
             <CatalogueImageFilters />

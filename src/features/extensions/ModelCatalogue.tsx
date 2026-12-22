@@ -5,6 +5,7 @@ import { modelsApi } from '../../api/engine/models/models.api';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Button } from '@cluaiz/ui/button';
+import { PageBar } from '@cluaiz/ui/layout';
 import { Badge } from '@cluaiz/ui/display';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { useCatalogue } from './useCatalogue';
@@ -23,7 +24,7 @@ import { downloadPercent, useModelDownloadStore } from './modelDownloadStore';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { onToolkitHistory, setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { getSystemHardwareProfile, calculateModelHardwareScore, type CachedHardwareProfile } from './hardwareRecommendation';
-import { ArrowLeft, SlidersHorizontal } from '@cluaiz/ui/icon';
+import { SlidersHorizontal } from '@cluaiz/ui/icon';
 
 const resumeDownload: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeModelDownload>>>>[1] =
   (_target, id, signal, observer) => resumeModelDownload(id, signal, observer);
@@ -235,47 +236,17 @@ export function ModelCatalogue() {
 
   return (
     <div className="w-full flex flex-col min-h-full">
+      {/* A model page: back to its family. A family page: back to all families. The page bar rule (PageBar). */}
+      {selectedModel && <PageBar backLabel={`Back to ${family || 'All Families'}`} onBack={() => {
+          setSelectedModel(null);
+          updateUrl(family, '');
+        }} title={<><span className="text-[var(--text-muted)]">{family || 'All Families'} › </span>{selectedModel.name || selectedModel.id}</>} />}
+      {!selectedModel && family && <PageBar backLabel="Back to All Families" onBack={() => {
+          setFamily('');
+          setView('families');
+          updateUrl('', '');
+        }} title={<><span className="text-[var(--text-muted)]">All Families › </span>{family}</>} />}
       <div className="mx-auto w-full max-w-7xl p-xl space-y-5">
-        {/* Navigation Breadcrumb back to Family when inside a Model Detail page */}
-        {selectedModel && (
-          <div className="flex items-center gap-sm text-sm font-mono text-[var(--text-muted)]">
-            <Button variant="bare"
-              type="button"
-              onClick={() => {
-                setSelectedModel(null);
-                updateUrl(family, '');
-              }}
-              className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors"
-            >
-              <ArrowLeft size={14} /> Back to {family || 'All Families'}
-            </Button>
-            <span className="text-[var(--border-color)]">/</span>
-            <span className="text-[var(--accent-color)] font-bold truncate max-w-[200px]">
-              {selectedModel.name || selectedModel.id}
-            </span>
-          </div>
-        )}
-
-        {/* Navigation Breadcrumb back to All Families when inside Family Overview (Level 2) */}
-        {!selectedModel && family && (
-          <div className="flex items-center gap-sm text-sm font-mono text-[var(--text-muted)]">
-            <Button variant="bare"
-              type="button"
-              onClick={() => {
-                setFamily('');
-                setView('families');
-                updateUrl('', '');
-              }}
-              className="hover:text-[var(--text-primary)] cursor-pointer flex items-center gap-1.5 font-medium transition-colors"
-            >
-              <ArrowLeft size={14} /> Back to All Families
-            </Button>
-            <span className="text-[var(--border-color)]">/</span>
-            <span className="text-[var(--accent-color)] font-bold">
-              {family}
-            </span>
-          </div>
-        )}
 
         {/* Active Filter Chips (if any are selected in the sidebar) */}
         {activeChips.length > 0 && (
