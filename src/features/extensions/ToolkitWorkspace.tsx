@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { ProviderPanel } from './ProviderPanel';
 import { useModelCatalogueStore } from './modelCatalogueStore';
 import { isToolSection, SECTION_KIND } from './toolPackages';
@@ -30,12 +31,12 @@ export function ToolkitWorkspace() {
             <div className="flex-1 min-h-0 overflow-auto">
                 {section === 'models' && modelPlace === 'cloud' && <ProviderPanel />}
                 {section === 'models' && modelPlace !== 'cloud' && (
-                    <Suspense fallback={<p className="p-5 text-sm text-[var(--text-secondary)]">Opening models catalogue…</p>}>
+                    <Suspense fallback={<PageSkeleton variant="cards" count={8} label="Opening models catalogue" className="p-xl" />}>
                         <Models />
                     </Suspense>
                 )}
                 {isToolSection(section) && (
-                    <Suspense fallback={<p className="p-5 text-sm text-[var(--text-secondary)]">Opening tools catalogue…</p>}>
+                    <Suspense fallback={<PageSkeleton variant="cards" count={8} label="Opening tools catalogue" className="p-xl" />}>
                         <Tools key={section} initialKind={SECTION_KIND[section]} />
                     </Suspense>
                 )}

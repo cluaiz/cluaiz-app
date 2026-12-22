@@ -10,7 +10,7 @@ import type { FlowNodeRef, FlowProblem, FlowSummary, JsonSchema, RunStep } from 
 import { setValue, valueAt, type FlowPath, type FlowValue } from '../model/flowDoc';
 import type { GraphNode } from '../model/flowGraph';
 import { expressionHints } from '../model/hints';
-import { STEP_KINDS, TRIGGER_KINDS } from '../model/kinds';
+import { STEP_KINDS, TRIGGER_KINDS, triggerKind } from '../model/kinds';
 import type { FlowDocument } from '../studio/useFlowDocument';
 import { resolveRef } from '../studio/useFlowCatalog';
 import { ExpressionHints } from '../studio/ExpressionHints';
@@ -41,6 +41,8 @@ interface Props {
     records: RunStep[];
     /** Every step of the run shown: the Input pane and the reference list read them */
     runSteps?: RunStep[];
+    /** What the trigger of the run shown brought, with its `id`: shown in that trigger's Output */
+    runTrigger?: Record<string, unknown>;
     pinned?: boolean;
     onPin?: () => void;
     onRunUpTo?: () => void;
@@ -54,7 +56,15 @@ interface Props {
  * Every change goes into the file at once, so Ctrl+Z on the canvas takes it back. The flow's own settings use the
  * middle only.
  */
-export function NodeDialog({ doc, node, schema, nodes, flows, current, problems, records, runSteps, pinned, onPin, onRunUpTo, onClose }: Props) {
+/** Whether this trigger started the run: the Engine names a trigger without an id by its kind and place in `on`
+ * (`trigger/mod.rs`); a run started by hand (Run, `automations.run`) has no id, and the first trigger of its kind shows it */
+function startedBy(data: Record<string, unknown>, flow: FlowValue | null, kind: string, index: number, id: unknown) {
+    if (typeof data.id === 'string') return data.id === (typeof id === 'string' ? id : `${kind}_${index}`);
+    const on = flow && Array.isArray(flow.on) ? flow.on : [];
+    return data.kind === kind && on.findIndex(item => triggerKind(item) === kind) === index;
+}
+
+export function NodeDialog({ doc, node, schema, nodes, flows, current, problems, records, runSteps, runTrigger, pinned, onPin, onRunUpTo, onClose }: Props) {
     const [tab, setTab] = useState<Tab>('parameters');
     const [full, setFull] = useState(readFull);
     const toggleFull = () => setFull(now => { try { localStorage.setItem(FULL_KEY, now ? '0' : '1'); } catch { /* private mode: the size is not kept */ } return !now; });
@@ -109,7 +119,12 @@ export function NodeDialog({ doc, node, schema, nodes, flows, current, problems,
                     </Section>
                 </div>}
             </ExpressionHints>
-            {tab === 'yaml' && <YamlPart object value={value} height={480} onChange={next => doc.change(setValue(path, next), `yaml:${path.join('.')}`)}
+            {tab === 'yaml' && <YamlPart object value={value} height={480} onChange={next => doc.change(file => {
+                // Only the fields that changed are written, so the comments on the others stay in the file
+                const now = object(next) ? next : {};
+                for (const key of Object.keys(value)) if (!(key in now)) setValue([...path, key], undefined)(file);
+                for (const [key, item] of Object.entries(now)) if (JSON.stringify(item) !== JSON.stringify(value[key])) setValue([...path, key], item)(file);
+            }, `yaml:${path.join('.')}`)}
                 refuse={next => object(next) && !(kind in next) ? `The "${kind}" field must stay: it says what this ${trigger ? 'trigger' : 'step'} is`
                     : !trigger && object(next) && next.id !== value.id ? 'Rename the step on the canvas (F2 or its menu), so the steps that read it change too' : null} />}
         </div>
@@ -129,7 +144,8 @@ export function NodeDialog({ doc, node, schema, nodes, flows, current, problems,
         <div className="flex min-h-0 w-full flex-1 border-t border-[var(--border-color)]">
             {trigger
                 ? <SplitView className="flex-1" defaultSize={68} minSize={40} maxSize={85} primary={middle}
-                    secondary={<NodeOutput records={[]} trigger kind={kind} />} />
+                    secondary={<NodeOutput records={[]} trigger kind={kind}
+                        triggerData={runTrigger && startedBy(runTrigger, flow, kind, Number(path[1]), value.id) ? runTrigger : undefined} />} />
                 : <SplitView className="flex-1" defaultSize={26} minSize={12} maxSize={45}
                     primary={<NodeInput flow={flow} path={path} runSteps={runSteps} onRunUpTo={onRunUpTo} />}
                     secondary={<SplitView className="h-full" defaultSize={62} minSize={35} maxSize={85} primary={middle}

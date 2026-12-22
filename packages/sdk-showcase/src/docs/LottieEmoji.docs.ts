@@ -24,9 +24,9 @@ function Demo({ values }: { values: ControlValues }) {
 const doc: ComponentDoc = {
     id: 'lottie-emoji',
     title: 'LottieEmoji',
-    group: 'Icons',
+    group: 'Emoji',
     description: 'One animated emoji from a Lottie JSON file. Files are cached after the first load, and it falls back to alt text when the file is missing. AnimatedEmoji uses it with the emoji picker artwork.',
-    importLine: "import { LottieEmoji } from '@cluaiz/ui/emoji';",
+    importLine: "import { LottieEmoji } from '@cluaiz/emoji';",
     props: [
         { name: 'path', type: 'string', description: 'Required. URL of the Lottie JSON.' },
         { name: 'alt', type: 'string', description: 'Text shown while loading or when the file fails.' },

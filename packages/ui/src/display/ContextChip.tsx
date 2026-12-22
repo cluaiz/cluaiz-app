@@ -138,7 +138,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
             data-raw-path={rawPath || ''}
             data-line-range={lineRange || ''}
             onClick={handleChipClick}
-            className={`relative inline-flex items-center align-middle gap-1.5 pl-sm ${onRemove ? 'pr-sm group-hover:pr-5' : 'pr-sm'} py-0.5 mx-0.5 my-0.5 rounded-md bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-mono font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]/60 transition-all ${onPreview ? 'select-none' : 'select-all selection:bg-[var(--accent-color)] selection:text-white'} shadow-xs group cursor-pointer ${className}`}
+            className={`relative inline-flex items-center align-middle gap-1.5 pl-sm ${onRemove ? 'pr-sm group-hover:pr-5' : 'pr-sm'} py-0.5 mx-0.5 my-0.5 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] border border-[var(--border-color)] text-xs font-mono font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]/60 transition-all ${onPreview ? 'select-none' : 'select-all selection:bg-[var(--accent-color)] selection:text-white'} shadow-xs group cursor-pointer ${className}`}
             style={{
                 verticalAlign: 'baseline',
                 lineHeight: '1.15rem'

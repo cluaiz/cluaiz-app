@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Brain, RotateCcw, Settings2, SlidersHorizontal } from '../icon';
+import { Brain, RotateCcw, Settings2, SlidersHorizontal } from '../icon/lucide';
 import { Dialog } from '../overlay';
 import { Button } from '../button';
 import { Input, TextArea } from '../input';

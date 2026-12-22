@@ -3,6 +3,7 @@ import { Boxes, Code2, FolderGit2, MessageSquare, Settings as SettingsIcon } fro
 import { motion, AnimatePresence } from 'framer-motion';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
+import { useBrowserStore } from '../../features/browser';
 import { navigateTo } from '../../core/router';
 import { APP_DESTINATIONS } from './appsIcons';
 
@@ -32,6 +33,7 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
             useLayoutStore.getState().setActiveView('chat');
             document.dispatchEvent(new CustomEvent('start-new-chat'));
         } else if (action === 'workspace') {
+            useBrowserStore.getState().dismissStandalone();
             useLayoutStore.getState().setActiveView('chat');
             useProjectStore.getState().openWorkspace();
             useLayoutStore.getState().setSplitPaneWidth(50);

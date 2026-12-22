@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, Cloud, Cpu } from '../icon';
+import { ChevronRight, Cloud, Cpu } from '../icon/lucide';
 import { formatTokensK, formatDuration } from './formatters';
 import { Button } from '../button';
 

@@ -172,13 +172,38 @@ export function ColorPicker({ value, onChange, swatches = THEME_SWATCHES, classN
         void navigator.clipboard?.writeText(hex).then(() => setCopied(true), () => undefined);
     };
 
-    const canDrop = typeof window !== 'undefined' && 'EyeDropper' in window;
+    const tauriInternals = typeof window !== 'undefined'
+        ? (window as unknown as { __TAURI_INTERNALS__?: { invoke?: <T>(cmd: string) => Promise<T> } }).__TAURI_INTERNALS__
+        : undefined;
+    const hasTauriInvoke = typeof tauriInternals?.invoke === 'function';
+    const canDrop = typeof window !== 'undefined' && (hasTauriInvoke || 'EyeDropper' in window);
+    const [picking, setPicking] = React.useState(false);
+
     const pickFromScreen = async () => {
+        if (picking) return;
+        if (hasTauriInvoke && tauriInternals?.invoke) {
+            setPicking(true);
+            const prevCursor = document.body.style.cursor;
+            document.body.style.cursor = 'crosshair';
+            // Keep the Dropdown panel open when clicking anywhere on the screen to sample a pixel.
+            const swallow = (event: MouseEvent) => { event.stopPropagation(); event.preventDefault(); };
+            window.addEventListener('mousedown', swallow, true);
+            try {
+                const raw = await tauriInternals.invoke<string | null>('pick_screen_color');
+                const picked = raw ? normaliseHex(raw) : null;
+                if (picked) set(hexToHsv(picked));
+            } catch { /* cancelled or unsupported */ } finally {
+                window.removeEventListener('mousedown', swallow, true);
+                document.body.style.cursor = prevCursor;
+                setPicking(false);
+            }
+            return;
+        }
         try {
             const dropper = new (window as unknown as { EyeDropper: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper();
             const picked = normaliseHex((await dropper.open()).sRGBHex);
             if (picked) set(hexToHsv(picked));
-        } catch { /* closed with Escape */ }
+        } catch { /* closed with Escape or unavailable */ }
     };
 
     return (
@@ -241,7 +266,7 @@ export function ColorPicker({ value, onChange, swatches = THEME_SWATCHES, classN
                         if (next) set(hexToHsv(next));
                     }}
                 />
-                {canDrop && <IconButton size="sm" aria-label="Pick a colour from the screen" onClick={pickFromScreen}><Pipette /></IconButton>}
+                {canDrop && <IconButton size="sm" active={picking} aria-label="Pick a colour from the screen" onClick={pickFromScreen}><Pipette /></IconButton>}
             </div>
             {resolved.length > 0 && (
                 <div className="ui-cp-swatches" role="group" aria-label="Theme colours">

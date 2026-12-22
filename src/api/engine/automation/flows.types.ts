@@ -29,7 +29,8 @@ export interface RunStep {
     input?: unknown; output?: unknown; error?: { message?: string; kind?: string } | null;
 }
 
-export interface RunDetail { run: FlowRun; steps: RunStep[] }
+/** A run, its step records (every page) and the data its trigger brought (`trigger.*` in the run) */
+export interface RunDetail { run: FlowRun; steps: RunStep[]; trigger?: Record<string, unknown> }
 
 export interface FlowRef { name: string }
 

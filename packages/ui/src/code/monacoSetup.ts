@@ -4,6 +4,7 @@
 import { THEMES } from '../theme';
 
 export const getMonacoThemeName = (themeKey?: string): string => {
+    if (themeKey === 'vs-dark' || themeKey === 'vs' || themeKey === 'hc-black') return themeKey;
     if (!themeKey || !THEMES[themeKey]) return 'cluaiz-theme-cyberpunk';
     return `cluaiz-theme-${themeKey}`;
 };
@@ -102,29 +103,45 @@ export const defineCluaizThemes = (monaco: any, accentColor?: string, lightTheme
         const rules = isLightTheme ? [
             { token: 'comment', foreground: '6a737d', fontStyle: 'italic' },
             { token: 'keyword', foreground: 'd73a49', fontStyle: 'bold' },
+            { token: 'keyword.json', foreground: 'd73a49', fontStyle: 'bold' },
             { token: 'string', foreground: '032f62' },
+            { token: 'string.key.json', foreground: '0451a5' },
+            { token: 'string.value.json', foreground: 'a31515' },
             { token: 'number', foreground: '005cc5' },
+            { token: 'number.json', foreground: '098658' },
             { token: 'type', foreground: '6f42c1' }
         ] : key === 'matrix' ? [
             { token: 'comment', foreground: '007700', fontStyle: 'italic' },
             { token: 'keyword', foreground: '33ff33', fontStyle: 'bold' },
+            { token: 'keyword.json', foreground: '33ff33', fontStyle: 'bold' },
             { token: 'string', foreground: '00ee00' },
+            { token: 'string.key.json', foreground: '66ff99' },
+            { token: 'string.value.json', foreground: '00dd00' },
             { token: 'number', foreground: '00ff00' },
+            { token: 'number.json', foreground: '88ff44' },
             { token: 'identifier', foreground: '00ff00' },
             { token: 'type', foreground: '00ff88' },
             { token: 'operator', foreground: '00ff00' }
         ] : key === 'pixel' ? [
             { token: 'comment', foreground: '8c6a51', fontStyle: 'italic' },
             { token: 'keyword', foreground: 'f2a65a', fontStyle: 'bold' },
+            { token: 'keyword.json', foreground: 'f2a65a', fontStyle: 'bold' },
             { token: 'string', foreground: 'ffd180' },
+            { token: 'string.key.json', foreground: '8be9fd' },
+            { token: 'string.value.json', foreground: 'ffd180' },
             { token: 'number', foreground: 'ffab40' },
+            { token: 'number.json', foreground: 'ffab40' },
             { token: 'identifier', foreground: 'fce3b8' },
             { token: 'type', foreground: 'f2a65a' }
         ] : [
             { token: 'comment', foreground: '6272a4', fontStyle: 'italic' },
             { token: 'keyword', foreground: key === 'cyberpunk' ? 'ff007f' : 'ff79c6', fontStyle: 'bold' },
+            { token: 'keyword.json', foreground: key === 'cyberpunk' ? 'ff007f' : 'ff79c6', fontStyle: 'bold' },
             { token: 'string', foreground: key === 'cyberpunk' ? '00f0ff' : 'f1fa8c' },
+            { token: 'string.key.json', foreground: '8be9fd' },
+            { token: 'string.value.json', foreground: key === 'cyberpunk' ? '00f0ff' : 'f1fa8c' },
             { token: 'number', foreground: key === 'cyberpunk' ? 'ffe600' : 'bd93f9' },
+            { token: 'number.json', foreground: key === 'cyberpunk' ? 'ffe600' : 'bd93f9' },
             { token: 'identifier', foreground: 'f8f8f2' },
             { token: 'type', foreground: '8be9fd' },
             { token: 'delimiter', foreground: 'f8f8f2' },

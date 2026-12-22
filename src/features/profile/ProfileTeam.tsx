@@ -3,6 +3,7 @@ import { profileApi, type MemberRole } from '../../api/engine/profile/profile.ap
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
@@ -43,7 +44,7 @@ export function ProfileTeam({ orgId, userId, canManage, busy, run, bootstrap, on
                     <p>Could not load the team. {error}</p>
                     <Button variant="outline" onClick={refresh}>Retry</Button>
                 </div>
-            ) : !org ? <p role="status">Loading team…</p> : (
+            ) : !org ? <PageSkeleton variant="list" count={5} label="Loading team" /> : (
                 <>
                     {!bootstrap && <Card className="divide-y divide-[var(--border-color)]" role="table" aria-label="Organization members">
                         <div role="row" className="flex items-center justify-between gap-md px-5 py-lg">

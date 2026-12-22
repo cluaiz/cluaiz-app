@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { ChatWorkspace } from '../../chat/components/ChatWorkspace';
 import type { WorkRoute } from '../workNavigation';
@@ -32,7 +33,7 @@ export function WorkProjectChatContent({ projectId, chatId, root, projectName, r
     if (historyError) return <p role="alert" className="p-lg text-base">Could not load this chat.</p>;
     if (isHydrated && !belongs) return <p role="status" className="p-lg text-base">This chat is unavailable in this project.</p>;
     if (!isHydrated || activeSessionId !== chatId || (chatId === null && draftProjectId !== projectId)) {
-        return <p role="status" className="p-lg text-base">Opening chat…</p>;
+        return <PageSkeleton variant="chat" label="Opening chat" />;
     }
     const addToChat = (entry: Pick<DiskEntry, 'path' | 'name' | 'isFolder'>) => {
         document.dispatchEvent(new CustomEvent('insert-chat-context', { detail: entry }));

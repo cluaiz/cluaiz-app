@@ -113,7 +113,10 @@ export const audioApi = {
       body: JSON.stringify(speechPayload(payload)),
       signal,
     }, authToken);
-    if (res.status === 429) throw new ApiError('Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));
+    if (res.status === 429) {
+      const errBody = await res.clone().json().catch(() => null);
+      throw new ApiError(errBody?.error?.message || 'Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));
+    }
 
     const contentType = res.headers.get('content-type') || '';
     if (contentType.includes('text/event-stream')) {
@@ -182,7 +185,10 @@ export const audioApi = {
       body,
       signal,
     }, authToken);
-    if (res.status === 429) throw new ApiError('Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));
+    if (res.status === 429) {
+      const errBody = await res.clone().json().catch(() => null);
+      throw new ApiError(errBody?.error?.message || 'Busy', 429, 'busy', url, undefined, retryAfterSeconds(res.headers.get('Retry-After')));
+    }
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');

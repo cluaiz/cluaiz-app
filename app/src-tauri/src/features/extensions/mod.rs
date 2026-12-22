@@ -16,7 +16,7 @@ mod protocol;
 #[cfg(desktop)]
 mod surfaces;
 #[cfg(desktop)]
-pub(crate) use surfaces::{SurfaceState, HOST_VIEW};
+pub(crate) use surfaces::{Bounds, SurfaceState, HOST_VIEW};
 #[cfg(desktop)]
 pub use bridge::{extension_guest_message, extension_host_message};
 #[cfg(desktop)]

@@ -96,6 +96,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
             {sidebarCollapsed && isFlyoutOpen && (
                 <div
                     ref={flyoutRef}
+                    data-sidebar-surface
                     onMouseEnter={handleFlyoutOpen}
                     onMouseLeave={handleFlyoutLeave}
                     className="fixed top-3 bottom-3 w-80 bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[var(--radius-lg)] shadow-[var(--shadow-overlay)] z-toast flex flex-col overflow-hidden backdrop-blur-2xl animate-fade"

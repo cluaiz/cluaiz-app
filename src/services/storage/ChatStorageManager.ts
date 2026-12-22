@@ -108,6 +108,10 @@ export class ChatStorageManager implements IChatStorageDriver {
         return this.ordered(() => { this.writable(sessionId); return this.driver.deleteMessage(sessionId, messageId); });
     }
 
+    deleteMessages(sessionId: string, messageIds: string[]) {
+        return this.ordered(() => { this.writable(sessionId); return this.driver.deleteMessages(sessionId, messageIds); });
+    }
+
     async saveAllMessages(sessionId: string, messages: ChatMessage[]): Promise<void> {
         return this.ordered(() => { this.writable(sessionId); return this.driver.saveAllMessages(sessionId, messages); });
     }

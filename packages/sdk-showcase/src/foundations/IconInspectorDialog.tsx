@@ -34,9 +34,9 @@ function buildUsageCode(
         props.push(`trigger="${trigger}"`);
     }
 
-    return `import { ${name}Icon } from '@cluaiz/icon';
+    return `import { ${name} } from '@cluaiz/icon';
 
-<${name}Icon
+<${name}
   ${props.join('\n  ')}
 />`;
 }
@@ -103,6 +103,7 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                                     {trigger === 'hover' && 'Hover here to animate'}
                                     {trigger === 'click' && 'Click here to animate'}
                                     {trigger === 'loop' && 'Looping continuously'}
+                                    {trigger === 'pause' && 'Paused'}
                                 </span>
                             </div>
 
@@ -199,6 +200,7 @@ export function IconInspectorDialog({ iconName, onClose }: IconInspectorDialogPr
                                     { id: 'hover', label: 'Hover' },
                                     { id: 'click', label: 'Click' },
                                     { id: 'loop', label: 'Loop' },
+                                    { id: 'pause', label: 'Pause' },
                                 ]}
                             />
                         </div>

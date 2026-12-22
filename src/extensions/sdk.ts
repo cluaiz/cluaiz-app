@@ -8,9 +8,11 @@ import type { ChatCompletionResponse } from '../api/engine/chat/chat.types';
 import type { SpeechRequest, TranscriptionResponse } from '../api/engine/audio/audio.types';
 import type { ExtensionChatServices } from './chat';
 import type { ExtensionSDK, ExtensionTextRequest, ExtensionStreamListener, ExtensionTranscriptionRequest,
-    ExtensionChatHandle, ExtensionChatOptions } from './client';
+    ExtensionChatHandle, ExtensionChatOptions, ExtensionNoticeRequest, ExtensionPickFileOptions,
+    ExtensionPickedFile, ExtensionSaveFileRequest } from './client';
 export type { ExtensionSDK, ExtensionTextRequest, ExtensionStreamEvent, ExtensionStreamListener,
-    ExtensionTranscriptionRequest } from './client';
+    ExtensionTranscriptionRequest, ExtensionNoticeRequest, ExtensionNoticeTone,
+    ExtensionPickFileOptions, ExtensionPickedFile, ExtensionSaveFileRequest } from './client';
 export interface ExtensionServices {
     capabilities?: readonly ExtensionCapability[];
     listModels(signal: AbortSignal): Promise<InstalledModelsResponse>;
@@ -20,6 +22,11 @@ export interface ExtensionServices {
     transcribe(request: ExtensionTranscriptionRequest, signal: AbortSignal): Promise<TranscriptionResponse>;
     chat?(identity: Readonly<{ id: string; instanceId: string }>): ExtensionChatServices | Promise<ExtensionChatServices>;
     call?(method: string, params: Record<string, JsonValue>, signal: AbortSignal): Promise<unknown>;
+    notify?(request: ExtensionNoticeRequest): void | Promise<void>;
+    openExternal?(url: string): void | Promise<void>;
+    copyText?(text: string): void | Promise<void>;
+    pickFile?(options?: ExtensionPickFileOptions): Promise<ExtensionPickedFile[]>;
+    saveFile?(request: ExtensionSaveFileRequest): void | Promise<void>;
 }
 
 /** Host-issued context for reviewed bundled code. It is not a hostile-JS sandbox. */
@@ -50,7 +57,7 @@ export function createExtensionSession(input: unknown, granted: readonly Extensi
     }
     const sdk: ExtensionSDK = Object.freeze({
         identity,
-        host: Object.freeze({ ...EXTENSION_HOST, capabilities: Object.freeze([...supported]) }),
+        host: services.capabilities ? Object.freeze({ ...EXTENSION_HOST, capabilities: Object.freeze([...supported]) }) : EXTENSION_HOST,
         grantedCapabilities: Object.freeze([...permissions]),
         call: (method: string, params: Record<string, JsonValue>) => run('cep.call', signal => {
             if (!services.call) return Promise.reject(new Error('Extension Engine access is not connected.'));
@@ -92,6 +99,37 @@ export function createExtensionSession(input: unknown, granted: readonly Extensi
             list: () => ownedJobs.list(),
             cancel: (id: string) => { if (disposed) return false; return ownedJobs.cancel(id); },
             subscribe: (listener: () => void) => ownedJobs.subscribe(listener),
+        }),
+        ui: Object.freeze({
+            notify: async (request: ExtensionNoticeRequest) => {
+                requireCapability('ui.notify');
+                if (!services.notify) throw new Error('Notifications are unavailable in this host.');
+                await services.notify(request);
+            },
+            openExternal: async (url: string) => {
+                requireCapability('ui.open-external');
+                if (!services.openExternal) throw new Error('Opening external links is unavailable in this host.');
+                await services.openExternal(url);
+            },
+        }),
+        clipboard: Object.freeze({
+            write: async (text: string) => {
+                requireCapability('clipboard.write');
+                if (!services.copyText) throw new Error('Clipboard write is unavailable in this host.');
+                await services.copyText(text);
+            },
+        }),
+        dialog: Object.freeze({
+            pickFile: async (options?: ExtensionPickFileOptions) => {
+                requireCapability('dialog.pick-file');
+                if (!services.pickFile) throw new Error('File picker is unavailable in this host.');
+                return services.pickFile(options);
+            },
+            saveFile: async (request: ExtensionSaveFileRequest) => {
+                requireCapability('dialog.save-file');
+                if (!services.saveFile) throw new Error('File save dialog is unavailable in this host.');
+                await services.saveFile(request);
+            },
         }),
     });
     return Object.freeze({ sdk, dispose: () => {

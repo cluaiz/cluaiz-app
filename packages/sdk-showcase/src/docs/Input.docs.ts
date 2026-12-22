@@ -86,7 +86,7 @@ const doc: ComponentDoc = {
         },
         {
             title: 'No label, icon',
-            code: "import { Lucide } from '@cluaiz/ui/icon';\n\n<Input aria-label=\"Search\" leftIcon={<Lucide.Search size={14} />} placeholder=\"Search\" />",
+            code: "import { Lucide } from '@cluaiz/icon';\n\n<Input aria-label=\"Search\" leftIcon={<Lucide.Search size={14} />} placeholder=\"Search\" />",
             render: () => h('div', { style: { width: 360 } }, h(Input, { 'aria-label': 'Search', leftIcon: h(Lucide.Search, { size: 14 }), placeholder: 'Search' })),
         },
         {

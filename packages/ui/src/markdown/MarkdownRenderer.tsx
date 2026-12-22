@@ -1,12 +1,12 @@
 import React, { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Icons as AnimatedIcons } from '../icon/animated';
+import { Check, Copy, Maximize2, Minimize2, Table as TableIcon } from '../icon/lucide';
 import { cn } from '../utils';
+import { IconButton } from '../button';
 import { Dialog } from '../overlay';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
-const { Check, Copy, Maximize2, Minimize2, Table: TableIcon } = AnimatedIcons;
 
 /** A file or folder reference found in the Markdown text. */
 export interface MarkdownReference {
@@ -86,57 +86,53 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                         <TableIcon className="w-4 h-4 text-[var(--accent-color)]" />
                         <span>Expanded Table View</span>
                     </span>}
-                headerExtra={<div className="flex items-center gap-1.5">
-                        <button
-                            type="button"
+                headerExtra={<div className="flex items-center gap-[var(--space-xs)]">
+                        <IconButton
+                            size="sm"
                             onClick={handleCopyTable}
-                            className={cn(
-                                "p-1.5 rounded-md transition-all select-none cursor-pointer border",
-                                copied
-                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
-                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
-                            )}
+                            aria-label={copied ? "Copied table data!" : "Copy Table Data"}
                             title={copied ? "Copied table data!" : "Copy Table Data"}
+                            className={copied ? "text-[var(--status-success)] hover:text-[var(--status-success)]" : undefined}
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
-                        </button>
+                            {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                        </IconButton>
                     </div>}
                 scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
                     <div className="flex-1 overflow-auto custom-scrollbar p-lg bg-[var(--bg-primary)]">
-                        <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-lg">
+                        <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-[var(--radius-lg)]">
                             {children}
                         </table>
                     </div>
             </Dialog>
 
-            <div className="my-xl w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-lg overflow-hidden group shadow-xs">
-                <div className="flex items-center justify-between px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-2xs font-mono text-[var(--text-muted)] flex-shrink-0">
-                    <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+            <div className="my-xl w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-[var(--radius-lg)] overflow-hidden group">
+                <div className="flex items-center justify-between py-[var(--space-1)] pr-[var(--space-1)] pl-[var(--space-md)] bg-[var(--bg-secondary)] border-b border-[var(--border-color)] text-2xs font-mono text-[var(--text-muted)] flex-shrink-0">
+                    <span className="flex items-center gap-[var(--space-xs)] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                         <TableIcon className="w-3.5 h-3.5 text-[var(--accent-color)]" />
                         <span>Table</span>
                     </span>
-                    <div className="flex items-center gap-1.5">
-                        <button
-                            type="button"
+                    <div className="flex items-center gap-[var(--space-1)]">
+                        <IconButton
+                            size="xs"
                             onClick={handleCopyTable}
-                            className={cn(
-                                "p-1.5 rounded-md transition-all select-none cursor-pointer border",
-                                copied
-                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
-                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
-                            )}
+                            aria-label={copied ? "Copied table data!" : "Copy Table Data"}
                             title={copied ? "Copied table data!" : "Copy Table Data"}
+                            className={cn(
+                                "rounded-[calc(var(--radius-lg)-var(--space-1))]",
+                                copied && "text-[var(--status-success)] hover:text-[var(--status-success)]"
+                            )}
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" /> : <Copy className="w-3.5 h-3.5" />}
-                        </button>
-                        <button
-                            type="button"
+                            {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                        </IconButton>
+                        <IconButton
+                            size="xs"
                             onClick={() => setIsExpanded(true)}
-                            className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] transition-colors cursor-pointer"
+                            aria-label="Expand Table (Full View)"
                             title="Expand Table (Full View)"
+                            className="rounded-[calc(var(--radius-lg)-var(--space-1))]"
                         >
-                            <Maximize2 className="w-3.5 h-3.5" />
-                        </button>
+                            <Maximize2 aria-hidden="true" />
+                        </IconButton>
                     </div>
                 </div>
                 <div ref={tableContainerRef} className="w-full overflow-x-auto custom-scrollbar bg-[var(--bg-primary)]">
@@ -212,7 +208,7 @@ export function parseMarkdownWithFrontmatter(text: string): {
 
 const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ metadata }) => {
     return (
-        <div className="mb-2xl p-5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 backdrop-blur-sm space-y-3.5 select-none shadow-[var(--shadow-sm)]">
+        <div className="mb-2xl p-5 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] space-y-3.5 select-none">
             <div className="flex items-center justify-between flex-wrap gap-sm">
                 <div className="flex items-center gap-2.5">
                     {metadata.name && (
@@ -248,7 +244,7 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
                         {metadata.triggers.map((t: string, idx: number) => (
                             <span 
                                 key={idx} 
-                                className="text-2xs font-mono px-sm py-0.5 rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
+                                className="text-2xs font-mono px-sm py-0.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-color)]/60"
                             >
                                 {t}
                             </span>
@@ -266,7 +262,7 @@ const FrontmatterCard: React.FC<{ metadata: MarkdownFrontmatterMetadata }> = ({ 
                         {metadata.allowedTools.map((t: string, idx: number) => (
                             <span 
                                 key={idx} 
-                                className="text-2xs font-mono px-sm py-0.5 rounded-md bg-[var(--status-success)]/10 text-[var(--status-success)] border border-[var(--status-success)]/20 font-semibold"
+                                className="text-2xs font-mono px-sm py-0.5 rounded-[var(--radius-md)] bg-[var(--status-success)]/10 text-[var(--status-success)] border border-[var(--status-success)]/20 font-semibold"
                             >
                                 ✓ {t}
                             </span>
@@ -307,18 +303,18 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                    pre({ children }: any) { return <>{children}</>; },
-                    code({ inline, className: codeClassName, children, ...props }: any) {
-                        const match = /language-(\w+)/.exec(codeClassName || '');
-                        const codeString = String(children).replace(/\n$/, '');
-
-                        if (!inline && match?.[1]?.toLowerCase() === 'mermaid') return renderMermaid ? renderMermaid(codeString) : <MermaidDiagram content={codeString} />;
-
-                        if (!inline && (match || codeString.includes('\n'))) {
-                            const block = { language: match ? match[1] : '', value: codeString };
-                            return renderCodeBlock ? renderCodeBlock(block) : <CodeBlock {...block} />;
-                        }
-
+                    // react-markdown 10 has no `inline` prop: every fence comes through `pre`, so blocks are decided here.
+                    pre({ node, children }: any) {
+                        const code = node?.children?.[0];
+                        if (code?.tagName !== 'code') return <pre>{children}</pre>;
+                        const classes = ([] as string[]).concat(code.properties?.className ?? []).join(' ');
+                        const language = /language-([^\s]+)/.exec(classes)?.[1] ?? '';
+                        const text = (code.children ?? []).map((child: any) => child.value ?? '').join('').replace(/\n$/, '');
+                        if (language.toLowerCase() === 'mermaid') return renderMermaid ? renderMermaid(text) : <MermaidDiagram content={text} />;
+                        const block = { language, value: text };
+                        return renderCodeBlock ? renderCodeBlock(block) : <CodeBlock {...block} />;
+                    },
+                    code({ className: _codeClassName, children, node: _node, ...props }: any) {
                         return (
                             <code
                                 className="px-1.5 py-0.5 text-xs font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
@@ -414,7 +410,7 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
                         if (callout && CALLOUT_CFG[callout.type]) {
                             const cfg = CALLOUT_CFG[callout.type];
                             return (
-                                <div className={cn("my-xl p-5 border-l-4 rounded-r-lg select-text shadow-[var(--shadow-sm)]", cfg.border, cfg.bg)}>
+                                <div className={cn("my-xl p-5 border-l-4 rounded-r-[var(--radius-lg)] select-text", cfg.border, cfg.bg)}>
                                     <div className={cn("flex items-center gap-sm mb-sm text-2xs font-black uppercase tracking-widest select-none", cfg.text)}>
                                         <span>{cfg.icon}</span>
                                         <span>{cfg.label}</span>
@@ -533,6 +529,14 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
                                 href={href}
                                 target={href?.startsWith("http") ? "_blank" : undefined}
                                 rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                                onClick={(e) => {
+                                    if (!href || !/^https?:\/\//i.test(href)) return;
+                                    const evt = new CustomEvent('cluaiz:open-browser', { cancelable: true, detail: { url: href } });
+                                    document.dispatchEvent(evt);
+                                    if (evt.defaultPrevented) {
+                                        e.preventDefault();
+                                    }
+                                }}
                                 className="text-[var(--accent-color)] underline underline-offset-4 decoration-[var(--accent-color)]/40 hover:decoration-[var(--accent-color)] transition-all font-medium"
                                 {...props}
                             >
@@ -546,7 +550,7 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
                     img({ src, alt }: any) {
                         return (
                             <figure className="my-2xl">
-                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-lg shadow-[var(--shadow-sm)]" />
+                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)]" />
                                 {alt && (
                                     <figcaption className="mt-sm text-center text-2xs font-mono uppercase tracking-widest text-[var(--text-muted)]">
                                         {alt}

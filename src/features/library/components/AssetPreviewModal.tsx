@@ -9,17 +9,15 @@ import { LibraryAsset } from '../types';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore';
-import { Tooltip } from '@cluaiz/ui/feedback';
-import { toast } from '@cluaiz/ui/feedback';
-import { Button } from '@cluaiz/ui/button';
+import { PageSkeleton, toast, Tooltip } from '@cluaiz/ui/feedback';
+import { Button, IconButton } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { CODE_WORKSPACE_ENABLED } from '../../../store/workspace/useProjectStore';
-import { ExternalLink, Download, Copy, Check, MessageSquare, ArrowUpRight, Maximize2, Minimize2 } from '@cluaiz/ui/icon';
+import { Lucide } from '@cluaiz/ui/icon';
 
 interface AssetPreviewModalProps {
     asset: LibraryAsset | null;
     onClose: () => void;
-    onOpenInWorkspace: (asset: LibraryAsset) => void;
+    onOpenInWorkspace?: (asset: LibraryAsset) => void;
     onJumpToChat: (sessionId: string) => void;
 }
 
@@ -31,21 +29,18 @@ function formatBytes(bytes?: number | null): string {
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
-function formatDate(timestamp: number): string {
-    if (!timestamp) return '';
-    const date = new Date(timestamp);
-    return date.toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
 export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
     asset,
     onClose,
-    onOpenInWorkspace,
     onJumpToChat
 }) => {
     const [copied, setCopied] = useState(false);
     const [expanded, setExpanded] = useState(false);
-    React.useEffect(() => setExpanded(false), [asset]);
+    const [draftContent, setDraftContent] = useState<string | null>(null);
+    React.useEffect(() => {
+        setExpanded(false);
+        setDraftContent(null);
+    }, [asset]);
     const [referenceResult, setReferenceResult] = useState<{
         source: LibraryAsset;
         entries?: DiskItemDto[];
@@ -132,17 +127,21 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
 
     if (!asset) return null;
 
+    const canEdit = Boolean(asset.staged && asset.onUpdateContent);
+    const activeContent = canEdit && draftContent !== null ? draftContent : resolvedContent;
+    const displaySize = canEdit && draftContent !== null ? new TextEncoder().encode(activeContent).length : asset.size;
+
     const handleCopy = () => {
-        if (!resolvedContent) return;
-        navigator.clipboard.writeText(resolvedContent);
+        if (!activeContent) return;
+        navigator.clipboard.writeText(activeContent);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
         toast.success('Code copied to clipboard');
     };
 
     const handleDownload = () => {
-        if (resolvedContent) {
-            const blob = new Blob([resolvedContent], { type: asset.type || 'text/plain;charset=utf-8' });
+        if (activeContent) {
+            const blob = new Blob([activeContent], { type: asset.type || 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -174,74 +173,54 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
     return (
         <Dialog open onClose={onClose} size={expanded ? 'full' : 'xl'} aria-label={`Preview ${asset.name}`}
             className={`select-text ${expanded ? '' : 'h-[calc(85dvh/var(--app-zoom,1))] max-h-[900px]'}`}
-            icon={<span className="flex items-center justify-center">
-                {isFolder ? <FolderIcon folderName={asset.name} size={20} /> : <FileIcon
-                    fileName={asset.name}
-                    fileExtension={asset.extension || 'file'}
-                    size={20}
-                />}
-            </span>}
-            title={<span className="block truncate" title={asset.name}>{asset.name}</span>}
-            description={<div className="flex items-center gap-sm text-px-10.5 font-mono text-[var(--text-muted)]">
-                {!asset.reference && <>
-                    <span>{formatBytes(asset.size)}</span>
-                    <span>•</span>
-                    <span>{formatDate(asset.latestTimestamp)}</span>
-                </>}
-                <span className="uppercase text-px-9 px-1.5 py-0.2 rounded-sm bg-[var(--bg-primary)] border border-[var(--border-color)]">
-                    {isFolder ? 'Folder' : asset.extension || asset.category}
+            title={
+                <span className="flex items-center gap-sm min-w-0">
+                    <span className="shrink-0 flex items-center">
+                        {isFolder ? <FolderIcon folderName={asset.name} size={18} /> : <FileIcon
+                            fileName={asset.name}
+                            fileExtension={asset.extension || 'file'}
+                            size={18}
+                        />}
+                    </span>
+                    <span className="truncate font-semibold" title={asset.name}>{asset.name}</span>
+                    {!asset.reference && (
+                        <span className="text-xs font-mono font-normal text-[var(--text-muted)] shrink-0">
+                            {formatBytes(displaySize)}
+                        </span>
+                    )}
                 </span>
-            </div>}
-            headerExtra={<div className="flex items-center gap-sm shrink-0">
-                {resolvedContent && (
-                    <Tooltip title="Copy Code" position="bottom">
-                        <Button variant="bare"
-                            type="button"
+            }
+            headerExtra={<div className="flex items-center gap-[var(--space-xs)] shrink-0">
+                {activeContent && (
+                    <Tooltip title={copied ? 'Copied' : 'Copy'} position="bottom">
+                        <IconButton
+                            size="sm"
+                            aria-label={copied ? 'Copied' : 'Copy content'}
                             onClick={handleCopy}
-                            className="p-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            className={copied ? 'text-[var(--status-success)] hover:text-[var(--status-success)]' : undefined}
                         >
-                            {copied ? <Check className="w-4 h-4 text-[var(--status-success)]" /> : <Copy className="w-4 h-4" />}
-                        </Button>
+                            {copied ? <Lucide.Check aria-hidden="true" /> : <Lucide.Copy aria-hidden="true" />}
+                        </IconButton>
                     </Tooltip>
-                )}
-
-                {CODE_WORKSPACE_ENABLED && !asset.reference && (
-                <Tooltip title="Open in Workspace Editor" position="bottom">
-                    <Button variant="bare"
-                        type="button"
-                        onClick={() => {
-                            onOpenInWorkspace({
-                                ...asset,
-                                content: resolvedContent
-                            });
-                            onClose();
-                        }}
-                        className="flex items-center gap-1.5 px-md py-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] font-medium transition-colors cursor-pointer shadow-xs"
-                    >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Workspace</span>
-                    </Button>
-                </Tooltip>
                 )}
 
                 {/* No download button: the file is already on this computer (owner, 2026-11-27) */}
 
                 <Tooltip title={expanded ? 'Restore preview size' : 'Expand preview'} position="bottom">
-                    <Button variant="bare"
-                        type="button"
+                    <IconButton
+                        size="sm"
                         aria-label={expanded ? 'Restore preview size' : 'Expand preview'}
                         onClick={() => setExpanded(isExpanded => !isExpanded)}
-                        className="p-1.5 rounded-[var(--radius-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
                     >
-                        {expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-                    </Button>
+                        {expanded ? <Lucide.Minimize2 aria-hidden="true" /> : <Lucide.Maximize2 aria-hidden="true" />}
+                    </IconButton>
                 </Tooltip>
             </div>}
             scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
             {/* Modal Body: 100% Reused Existing Components (FilePreviewDispatcher or CodeEditor) */}
             <div className="flex-1 w-full h-full min-h-0 overflow-hidden bg-[var(--bg-primary)] flex flex-col relative">
                 {asset.reference && !reference ? (
-                    <p role="status" className="p-5 text-base text-[var(--text-muted)]">Loading preview…</p>
+                    <PageSkeleton variant="media" label="Loading preview" />
                 ) : reference?.error ? (
                     <p role="alert" className="p-5 text-base text-[var(--text-muted)]">{reference.error}</p>
                 ) : reference?.entries ? (
@@ -253,7 +232,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             <bdi>{entry.name}</bdi>
                         </li>)}
                     </ul>
-                ) : isPreviewableFile(asset.name) ? (
+                ) : !canEdit && isPreviewableFile(asset.name) ? (
                     <FilePreviewDispatcher
                         filePath={asset.name}
                         fileName={asset.name}
@@ -263,11 +242,15 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                     />
                 ) : (
                     <CodeEditor
-                        value={resolvedContent}
+                        value={activeContent}
+                        onChange={canEdit ? (next) => {
+                            setDraftContent(next);
+                            asset.onUpdateContent?.(next);
+                        } : undefined}
                         language={language}
                         filePath={asset.name}
                         fileName={asset.name}
-                        readOnly={true}
+                        readOnly={!canEdit}
                         height="100%"
                         className="h-full border-0 rounded-none shadow-none"
                         showToolbar={false}
@@ -277,40 +260,31 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                 )}
             </div>
 
-            {/* Modal Footer: Referenced Chats */}
-            <footer className="px-5 py-md border-t border-[var(--border-color)]/70 bg-[var(--bg-tertiary)]/50 flex flex-wrap items-center justify-between gap-md text-sm select-none shrink-0">
-                <div className="flex items-center gap-sm text-[var(--text-muted)] text-xs">
-                    {Array.isArray(asset.usages) && asset.usages.length > 0 ? (
-                        <>
-                            <span>Referenced in:</span>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                {asset.usages.map((u, uIdx) => (
-                                    <Button variant="bare"
-                                        key={`${u.sessionId}_${uIdx}`}
-                                        type="button"
-                                        onClick={() => {
-                                            onJumpToChat(u.sessionId);
-                                            onClose();
-                                        }}
-                                        className="flex items-center gap-xs px-2.5 py-xs rounded-[var(--radius-md)] bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/15 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--accent-color)] text-xs font-medium transition-colors cursor-pointer"
-                                        title={`Jump to chat: ${u.sessionTitle}`}
-                                    >
-                                        <MessageSquare className="w-3 h-3 text-[var(--accent-color)]" />
-                                        <span className="truncate max-w-[140px]">{u.sessionTitle}</span>
-                                        <ArrowUpRight className="w-3 h-3 opacity-50" />
-                                    </Button>
-                                ))}
-                            </div>
-                        </>
-                    ) : (
-                        <span className="text-[var(--text-muted)] opacity-70">Direct attachment / No linked chats</span>
-                    )}
-                </div>
-
-                <span className="text-2xs text-[var(--text-muted)] font-mono">
-                    Press ESC or click outside to close
-                </span>
-            </footer>
+            {/* Modal Footer: only shown when this asset is referenced in one or more chats */}
+            {Array.isArray(asset.usages) && asset.usages.length > 0 && (
+                <footer className="px-md py-sm border-t border-[var(--border-color)] bg-[var(--bg-secondary)] flex flex-wrap items-center gap-sm text-sm select-none shrink-0">
+                    <span className="text-[var(--text-muted)] text-xs">Referenced in:</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {asset.usages.map((u, uIdx) => (
+                            <Button variant="ghost"
+                                size="sm"
+                                key={`${u.sessionId}_${uIdx}`}
+                                type="button"
+                                onClick={() => {
+                                    onJumpToChat(u.sessionId);
+                                    onClose();
+                                }}
+                                className="gap-xs text-xs"
+                                title={`Jump to chat: ${u.sessionTitle}`}
+                            >
+                                <Lucide.MessageSquare size={12} className="text-[var(--accent-color)]" aria-hidden="true" />
+                                <span className="truncate max-w-[140px]">{u.sessionTitle}</span>
+                                <Lucide.ArrowUpRight size={12} className="opacity-50" aria-hidden="true" />
+                            </Button>
+                        ))}
+                    </div>
+                </footer>
+            )}
         </Dialog>
     );
 };

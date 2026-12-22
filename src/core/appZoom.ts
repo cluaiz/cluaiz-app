@@ -84,8 +84,14 @@ export function startAppZoom() {
     level = readSaved();
     if (level !== 1) void applyToPage(level);
 
+    // A part with its own zoom (the automation canvas, `data-own-zoom`) takes Ctrl + keys and Ctrl + wheel while the
+    // pointer is over it; the App zooms everywhere else
+    let under: EventTarget | null = null;
+    window.addEventListener('pointermove', (event) => { under = event.target; }, { capture: true, passive: true });
+    const ownZoom = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest('[data-own-zoom]'));
+
     window.addEventListener('keydown', (event) => {
-        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+        if (!(event.ctrlKey || event.metaKey) || event.altKey || ownZoom(under)) return;
         if (event.key === '+' || event.key === '=' || event.code === 'NumpadAdd') {
             event.preventDefault();
             zoomIn();
@@ -99,7 +105,7 @@ export function startAppZoom() {
     }, { capture: true });
 
     window.addEventListener('wheel', (event) => {
-        if (!event.ctrlKey) return;
+        if (!event.ctrlKey || ownZoom(event.target)) return;
         event.preventDefault();
         if (event.deltaY < 0) zoomIn(); else zoomOut();
     }, { passive: false, capture: true });

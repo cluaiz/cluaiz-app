@@ -2,6 +2,7 @@
 @plugin "@tailwindcss/typography";
 @source "..";
 @source "../../packages/ui/src";
+@source "../../packages/preview/src";
 @source "../../packages/sdk-showcase/src";
 
 /* ==========================================================================

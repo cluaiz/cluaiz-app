@@ -24,7 +24,7 @@ export function ComposerAttachment({ children, actions, below, onClick, title }:
     title?: string;
 }) {
     return (
-        <div className="w-full rounded-t-lg bg-[var(--bg-secondary)] border-b-0 transition-colors text-sm text-[var(--text-secondary)] select-none">
+        <div className="w-full rounded-t-[var(--radius-lg)] bg-[var(--bg-secondary)] border-b-0 transition-colors text-sm text-[var(--text-secondary)] select-none">
             <div className="flex items-center justify-between px-3.5 py-sm">
                 <div
                     onClick={onClick}

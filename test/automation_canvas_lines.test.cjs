@@ -267,6 +267,7 @@ test('copy and paste: new ids, lines and steps.<id> references inside the group 
   const after=apply(s,pasted.edit);
   assert.deepEqual(plain(after.value.steps.map(step=>step.id)),['a','b','c','b_2','c_2']);
   assert.equal(pasted.first,'b_2');
+  assert.deepEqual(plain(pasted.ids),['b_2','c_2','trigger:1'],'every pasted card is picked, not only the first');
   assert.deepEqual(plain(after.value.steps[4].needs),['b_2'],'b stays (copied), a goes (not copied)');
   assert.equal(after.value.steps[4].set.z,'${{ steps.b_2.output }} ${{ steps.a.output }} ${{ steps.bb.output }}','only references to copied steps change');
   assert.equal(after.value.on.length,2);

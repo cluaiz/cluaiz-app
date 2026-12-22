@@ -8,9 +8,9 @@ import { PickedIcon } from './iconSet';
 import { PickerPopover, type PickerPopoverProps } from '../overlay';
 
 const SIZES = {
-    sm: { box: 'w-8 h-8 rounded-md', icon: 'w-4 h-4', px: 16 },
-    md: { box: 'w-10 h-10 rounded-lg', icon: 'w-5 h-5', px: 20 },
-    lg: { box: 'w-12 h-12 rounded-lg', icon: 'w-6 h-6', px: 24 },
+    sm: { box: 'w-8 h-8 rounded-[var(--radius-md)]', icon: 'w-4 h-4', px: 16 },
+    md: { box: 'w-10 h-10 rounded-[var(--radius-md)]', icon: 'w-5 h-5', px: 20 },
+    lg: { box: 'w-12 h-12 rounded-[var(--radius-md)]', icon: 'w-6 h-6', px: 24 },
 } as const;
 
 type PopoverOptions = Pick<PickerPopoverProps, 'open' | 'onOpenChange' | 'anchor' | 'toCssPx'> & { size?: keyof typeof SIZES };
@@ -30,7 +30,7 @@ function DraftIcons({ value, onDone, onCancel, ...gridProps }: GridOptions & { v
     const [draft, setDraft] = useState(value);
     return <div className="flex h-full min-h-0 flex-col">
         <IconPicker autoFocus {...gridProps} multiple value={draft} onChange={setDraft} />
-        <div className="flex shrink-0 justify-end gap-sm border-t border-[var(--border-color)]/30 p-sm">
+        <div className="flex shrink-0 justify-end gap-sm border-t border-[var(--border-color)] p-sm">
             <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
             <Button size="sm" onClick={() => onDone(draft)}>Done</Button>
         </div>
@@ -67,7 +67,7 @@ export function IconPickerButton(props: IconPickerButtonProps) {
 export function EmojiPickerButton({ value, onChange, size = 'lg', ...rest }: PopoverOptions & { value?: string; onChange: (emoji: string) => void }) {
     return <PickerPopover label="Choose an emoji" {...rest} triggerClassName={boxClass(size)}
         trigger={value ? <AnimatedEmoji emoji={value} size={SIZES[size].px} /> : <ChoiceGlyph size={size} />}>
-        {close => <div className="min-h-0 flex-1 [&>div]:!h-full [&>div]:!w-full [&>div]:!rounded-none [&>div]:!border-0 [&>div]:!shadow-none">
+        {close => <div className="min-h-0 flex-1 [&>div]:!h-full [&>div]:!w-full [&>div]:!rounded-none [&>div]:!border-0 [&>div]:!shadow-none [&>div]:!bg-transparent">
             <EmojiPicker noAnimation onSelect={emoji => { onChange(emoji); close(); }} />
         </div>}
     </PickerPopover>;

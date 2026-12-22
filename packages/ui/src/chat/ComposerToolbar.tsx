@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Send, Square } from '../icon/animated/named';
+import { Plus, Send, Square } from '../icon/lucide';
 import { Button } from '../button';
 
 /** The row under the prompt field in the App chat's input: tools on the left, voice and send on the right. */

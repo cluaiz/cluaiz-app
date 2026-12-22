@@ -1,4 +1,4 @@
-import { RotateCw } from '../icon';
+import { RotateCw } from '../icon/lucide';
 import { Button } from '../button';
 
 export interface ChatOfflineNoticeProps {

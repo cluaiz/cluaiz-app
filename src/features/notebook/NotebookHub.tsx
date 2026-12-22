@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
-import { Tooltip } from '@cluaiz/ui/feedback';
+import { PageSkeleton, Tooltip } from '@cluaiz/ui/feedback';
 import {
     useNotebookStore,
     Notebook,
@@ -329,7 +329,7 @@ export const NotebookHub: React.FC = () => {
                     <div className="flex-1 overflow-y-auto p-lg sm:p-xl max-w-7xl mx-auto w-full pb-28">
 
                         {/* Items Presentation (Grid vs List) */}
-                        {loading ? <p role="status">Loading projects…</p> : loadError ? (
+                        {loading ? <PageSkeleton variant="cards" count={4} label="Loading projects" /> : loadError ? (
                             <div role="alert" className="space-y-md text-base">
                                 <p>{loadError}</p>
                                 <Button size="sm" onClick={() => void reload()}>Try again</Button>

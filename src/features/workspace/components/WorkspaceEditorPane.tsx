@@ -1,11 +1,15 @@
 import { RecentWorkspaces } from './RecentWorkspaces';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight } from '@cluaiz/ui/icon';
+import { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight, Lucide } from '@cluaiz/ui/icon';
 import { useProjectStore, pickFolderFromOS, syncFileToDisk } from '../../../store/workspace/useProjectStore';
+import { InbuiltBrowserSurface, useBrowserStore } from '../../browser';
 import { WorkspaceFileTree, getFileExtension } from './WorkspaceFileTree';
 import { WorkspaceTerminal } from './WorkspaceTerminal';
 import { EditorContextMenu } from './EditorContextMenu';
 import { EditorTabContextMenu } from './EditorTabContextMenu';
+import { EditorSettingsTab } from './EditorSettingsTab';
+import { useEditorSettingsStore, buildMonacoOptions } from '../../../store/workspace/useEditorSettingsStore';
+import { Settings2 } from '@cluaiz/ui/icon/lucide';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -45,8 +49,8 @@ export const WorkspaceEditorPane: React.FC = () => {
         openWorkspace
     } = useProjectStore();
 
-    const { splitPaneWidth, setSplitPaneWidth, splitReversed, toggleSplitReversed, workspaceSidebarOpen, setWorkspaceSidebarOpen } = useLayoutStore();
-    const [isMaximized, setIsMaximized] = useState(false);
+    const { splitPaneWidth, setSplitPaneWidth, splitReversed, toggleSplitReversed, workspaceSidebarOpen, setWorkspaceSidebarOpen, workspaceMaximized, setWorkspaceMaximized } = useLayoutStore();
+    const isMaximized = workspaceMaximized;
     const isSidebarOpen = workspaceSidebarOpen;
     const setIsSidebarOpen = (valOrFn: boolean | ((prev: boolean) => boolean)) => {
         if (typeof valOrFn === 'function') {
@@ -60,6 +64,9 @@ export const WorkspaceEditorPane: React.FC = () => {
     const [openingWorkspacePath, setOpeningWorkspacePath] = useState<string | null>(null);
     const [contextMenu, setContextMenu] = useState<{ x: number; y: number; editor: any } | null>(null);
     const [fileMenuOpen, setFileMenuOpen] = useState(false);
+    const [settingsTabOpen, setSettingsTabOpen] = useState(false);
+    const [settingsTabActive, setSettingsTabActive] = useState(false);
+    const editorSettings = useEditorSettingsStore();
     const [isTerminalOpen, setIsTerminalOpen] = useState(false);
     const [terminalTarget, setTerminalTarget] = useState<{ path: string; type: 'folder' | 'file' | 'root'; token: number }>({
         path: '',
@@ -81,6 +88,8 @@ export const WorkspaceEditorPane: React.FC = () => {
 
     const activeProject = getActiveProject();
     const activeFile = getActiveFile();
+    const { tabs: browserTabs, activeTabId: activeBrowserTabId, setActiveTab: setActiveBrowserTab, closeTab: closeBrowserTab } = useBrowserStore();
+    const activeBrowserTab = browserTabs.find((t) => t.id === activeBrowserTabId) ?? null;
     useEffect(() => {
         if (!activeProject) void loadRecentWorkspaces().catch((error) => console.warn('Could not load recent projects:', error));
     }, [activeProject, loadRecentWorkspaces]);
@@ -232,19 +241,45 @@ export const WorkspaceEditorPane: React.FC = () => {
 
     const toggleMaximize = () => {
         if (isMaximized) {
-            setSplitPaneWidth(50);
-            setIsMaximized(false);
+            setWorkspaceMaximized(false);
+            if (splitPaneWidth <= 0) setSplitPaneWidth(50);
         } else {
-            setSplitPaneWidth(0);
-            setIsMaximized(true);
+            setWorkspaceMaximized(true);
         }
     };
 
     const handleClose = () => {
         closeWorkspace();
+        setWorkspaceMaximized(false);
         setSplitPaneWidth(100);
-        setIsMaximized(false);
+        useBrowserStore.getState().dismissStandalone();
+        useBrowserStore.getState().setActiveTab(null);
     };
+
+    const renderHeaderActions = () => (
+        <div className="flex items-center gap-xs flex-shrink-0">
+            <Tooltip title={isMaximized ? "Restore split" : "Maximize editor"}>
+                <button
+                    type="button"
+                    onClick={toggleMaximize}
+                    aria-label={isMaximized ? "Restore split" : "Maximize editor"}
+                    className="ui-icon-btn"
+                >
+                    {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+                </button>
+            </Tooltip>
+            <Tooltip title="Close workspace">
+                <button
+                    type="button"
+                    onClick={handleClose}
+                    aria-label="Close workspace"
+                    className="ui-icon-btn hover:text-[var(--status-error)]"
+                >
+                    <X className="w-3.5 h-3.5" />
+                </button>
+            </Tooltip>
+        </div>
+    );
 
     const handleOpenFile = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -351,6 +386,7 @@ export const WorkspaceEditorPane: React.FC = () => {
     }, [activeFile?.path, applyLineHighlight]);
 
     const handleSelectFile = (path: string, lineNumber?: number) => {
+        setActiveBrowserTab(null);
         setActiveFile(path);
         if (lineNumber) {
             pendingNavRef.current = { path, startLine: lineNumber, endLine: lineNumber };
@@ -382,24 +418,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <CluaizLogo size={16} alt="Workspace Logo" />
                         <span className="text-sm font-semibold text-[var(--text-primary)]">Workspace</span>
                     </div>
-                    <div className="flex items-center gap-xs">
-                        <button
-                            type="button"
-                            onClick={toggleMaximize}
-                            className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                            title={isMaximized ? "Restore split" : "Maximize editor"}
-                        >
-                            {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleClose}
-                            className="p-1.5 rounded-sm hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--status-error)] transition-colors cursor-pointer"
-                            title="Close workspace"
-                        >
-                            <X className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
+                    {renderHeaderActions()}
                 </div>
 
                 {/* Empty Workspace Hero Area */}
@@ -512,6 +531,9 @@ export const WorkspaceEditorPane: React.FC = () => {
                                     <button type="button" onClick={() => { setFileMenuOpen(false); setActiveProject(null); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <LayoutGrid className="w-3.5 h-3.5 text-indigo-400" /><span>Open Workspace</span>
                                     </button>
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); setSettingsTabOpen(true); setSettingsTabActive(true); setActiveBrowserTab(null); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                        <Settings2 className="w-3.5 h-3.5 text-[var(--text-muted)]" /><span>Settings</span>
+                                    </button>
                                     <div className="my-xs border-t border-[var(--border-color)]/60" />
                                     <button type="button" onClick={() => { setFileMenuOpen(false); handleClose(); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-[var(--status-error)]/20 text-left text-[var(--status-error)] hover:brightness-125 transition-colors">
                                         <LogOut className="w-3.5 h-3.5" /><span>Close Workspace</span>
@@ -526,7 +548,8 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <button
                             type="button"
                             onClick={() => setIsSidebarOpen((prev) => !prev)}
-                            className={isSidebarOpen ? "ui-icon-btn ui-icon-btn-active" : "ui-icon-btn"}
+                            className="h-7 w-7 flex items-center justify-center rounded-[var(--radius-md)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                            aria-label={isSidebarOpen ? "Collapse Explorer" : "Expand Explorer"}
                         >
                             <SidebarToggleIcon side="left" open={isSidebarOpen} size={14} />
                         </button>
@@ -535,75 +558,78 @@ export const WorkspaceEditorPane: React.FC = () => {
                     <div className="h-4 w-px bg-[var(--border-color)]/60 mx-xs flex-shrink-0" />
                 </div>
 
-                {/* Zone 2: SCROLLABLE OPEN FILE TABS (Only tabs scroll horizontally!) */}
+                {/* Zone 2: SCROLLABLE OPEN FILE + BROWSER TABS (Only tabs scroll horizontally!) */}
                 <Tabs
                     variant="attached"
                     size="sm"
-                    aria-label="Open files"
+                    aria-label="Open files and browser tabs"
                     className="flex-1 self-end mr-sm"
-                    value={activeProject.activeFilePath ?? ''}
-                    onChange={setActiveFile}
-                    items={sortedOpenFilePaths.flatMap((filePath) => {
-                        const file = activeProject.files[filePath];
-                        if (!file) return [];
-                        const isPinned = pinnedFilePaths.includes(filePath);
-                        return [{
-                            id: filePath,
-                            title: filePath,
-                            icon: <FileIcon fileName={file.name} fileExtension={getFileExtension(file.name)} languageId={getFileExtension(file.name)} size={13} />,
-                            label: (
-                                <span className="flex items-center gap-1.5 font-mono">
-                                    <span className="truncate max-w-[130px]">{file.name}</span>
-                                    {isPinned && <Pin className="w-2.5 h-2.5 text-[var(--status-warning)] -rotate-45 shrink-0" />}
-                                    {file.isModified && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]" />}
-                                </span>
-                            ),
-                            ...(isPinned ? {} : { onClose: () => closeFile(filePath), closeLabel: `Close ${file.name}` }),
-                            onContextMenu: (e: React.MouseEvent) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setTabContextMenu({ x: e.clientX, y: e.clientY, filePath, fileName: file.name });
-                            },
-                        }];
-                    })}
+                    value={settingsTabActive ? 'editor:settings' : activeBrowserTab ? `browser:${activeBrowserTab.id}` : (activeProject.activeFilePath ?? '')}
+                    onChange={(tabId) => {
+                        if (tabId === 'editor:settings') {
+                            setSettingsTabActive(true);
+                            setActiveBrowserTab(null);
+                            return;
+                        }
+                        setSettingsTabActive(false);
+                        if (tabId.startsWith('browser:')) {
+                            setActiveBrowserTab(tabId.slice('browser:'.length));
+                            return;
+                        }
+                        setActiveBrowserTab(null);
+                        setActiveFile(tabId);
+                    }}
+                    items={[
+                        ...sortedOpenFilePaths.flatMap((filePath) => {
+                            const file = activeProject.files[filePath];
+                            if (!file) return [];
+                            const isPinned = pinnedFilePaths.includes(filePath);
+                            return [{
+                                id: filePath,
+                                title: filePath,
+                                icon: <FileIcon fileName={file.name} fileExtension={getFileExtension(file.name)} languageId={getFileExtension(file.name)} size={13} />,
+                                label: (
+                                    <span className="flex items-center gap-1.5 font-mono">
+                                        <span className="truncate max-w-[130px]">{file.name}</span>
+                                        {isPinned && <Pin className="w-2.5 h-2.5 text-[var(--status-warning)] -rotate-45 shrink-0" />}
+                                        {file.isModified && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]" />}
+                                    </span>
+                                ),
+                                ...(isPinned ? {} : { onClose: () => closeFile(filePath), closeLabel: `Close ${file.name}` }),
+                                onContextMenu: (e: React.MouseEvent) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    setTabContextMenu({ x: e.clientX, y: e.clientY, filePath, fileName: file.name });
+                                },
+                            }];
+                        }),
+                        ...browserTabs.map((bt) => ({
+                            id: `browser:${bt.id}`,
+                            title: bt.url,
+                            icon: <Lucide.Globe className="w-3.5 h-3.5 text-[var(--accent-color)]" aria-hidden="true" />,
+                            label: <span className="truncate max-w-[130px] font-sans">{bt.title}</span>,
+                            onClose: () => closeBrowserTab(bt.id),
+                            closeLabel: `Close ${bt.title}`,
+                        })),
+                        ...(settingsTabOpen ? [{
+                            id: 'editor:settings',
+                            title: 'Editor Settings',
+                            icon: <Settings2 className="w-3.5 h-3.5 text-[var(--text-muted)]" aria-hidden="true" />,
+                            label: <span className="truncate max-w-[130px] font-sans">Settings</span>,
+                            onClose: () => { setSettingsTabOpen(false); setSettingsTabActive(false); },
+                            closeLabel: 'Close Settings',
+                        }] : []),
+                    ]}
                 />
 
                 {/* Right: Actions */}
-                <div className="flex items-center gap-xs flex-shrink-0">
-                    {/* Hidden Native File Pickers */}
-                    <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        onChange={handleOpenFile}
-                    />
-
-
-
-                    <Tooltip title={isMaximized ? "Restore split" : "Maximize editor"}>
-                        <button
-                            type="button"
-                            onClick={toggleMaximize}
-                            className="ui-icon-btn"
-                        >
-                            {isMaximized ? (
-                                <Minimize2 className="w-3.5 h-3.5" />
-                            ) : (
-                                <Maximize2 className="w-3.5 h-3.5" />
-                            )}
-                        </button>
-                    </Tooltip>
-
-                    <Tooltip title="Close workspace">
-                        <button
-                            type="button"
-                            onClick={handleClose}
-                            className="ui-icon-btn hover:text-[var(--status-error)]"
-                        >
-                            <X className="w-3.5 h-3.5" />
-                        </button>
-                    </Tooltip>
-                </div>
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="hidden"
+                    onChange={handleOpenFile}
+                />
+                {renderHeaderActions()}
             </div>
 
             {/* Split Workspace Body: File Tree (Left) + Monaco CodeEditor (Right) */}
@@ -628,7 +654,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                 activeFilePath={activeProject.activeFilePath}
                                 workspaceName={activeProject.name}
                                 rootPath={activeProject.rootPath}
-                                onSelectFile={handleSelectFile}
+                                onSelectFile={(path, line) => { setSettingsTabActive(false); handleSelectFile(path, line); }}
                                 onCreateFile={(fileName) => createFile(fileName)}
                                 onCreateFolder={(folderName) => createFolder(folderName)}
                                 onDeleteFile={(filePath) => deleteFile(filePath)}
@@ -650,9 +676,13 @@ export const WorkspaceEditorPane: React.FC = () => {
                     />
                 )}
 
-                {/* Monaco Editor Container */}
+                {/* Monaco Editor / Editor Settings Tab / Inbuilt Browser Container */}
                 <div className="flex-1 h-full bg-[var(--bg-primary)] overflow-hidden flex flex-col relative">
-                    {activeFile ? (
+                    {settingsTabActive ? (
+                        <EditorSettingsTab />
+                    ) : activeBrowserTab ? (
+                        <InbuiltBrowserSurface tab={activeBrowserTab} />
+                    ) : activeFile ? (
                         <>
                             {/* VS Code Style Breadcrumbs Bar */}
                             <div className="h-6 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/40 flex items-center px-md text-xs font-mono text-[var(--text-muted)] gap-1.5 flex-shrink-0 select-none overflow-x-auto custom-scrollbar">
@@ -703,6 +733,10 @@ export const WorkspaceEditorPane: React.FC = () => {
                                             height="100%"
                                             className="h-full border-0 rounded-none shadow-none"
                                             showToolbar={false}
+                                            showMinimap={editorSettings.minimap}
+                                            showStatusBar={editorSettings.showStatusBar}
+                                            theme={editorSettings.editorTheme === 'auto' ? undefined : editorSettings.editorTheme}
+                                            editorOptions={buildMonacoOptions(editorSettings)}
                                             onMount={(editor) => {
                                                 editorInstanceRef.current = editor;
                                                 if (pendingNavRef.current && activeFile && (

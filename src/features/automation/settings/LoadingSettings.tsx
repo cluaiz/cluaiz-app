@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Card, CardDescription, CardTitle } from '@cluaiz/ui/display';
-import { Spinner } from '@cluaiz/ui/feedback';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Dropdown } from '@cluaiz/ui/select';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { EngineProject } from '../../../api/engine/projects/projects.api';
@@ -47,7 +47,7 @@ export function LoadingSettings({ projects, base, file }: { projects: EngineProj
         return () => controller.abort();
     }, [base]);
 
-    if (!files) return error ? <p role="alert" className="text-base text-[var(--status-error)]">{error}</p> : <Spinner />;
+    if (!files) return error ? <p role="alert" className="text-base text-[var(--status-error)]">{error}</p> : <PageSkeleton variant="list" count={6} label="Loading automation settings" />;
     // The index leaves out a skill that is off, so the names in the file are added back
     const skills = [...new Set([...names, ...Object.keys(files.skills)])].sort();
     const room = [...new Set([0, 25, 50, 75, 100, files.global.room_pct])].sort((a, b) => a - b);

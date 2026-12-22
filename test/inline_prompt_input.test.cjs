@@ -25,6 +25,7 @@ function mount() {
         '../../utils/filePath': { extractBaseName: () => { throw Error('No paths expected'); } },
         // The quote's remove icon, jump-back and hover card; no quote chip is drawn in these tests
         '../icon': { X: () => null },
+        '../icon/lucide': { X: () => null },
         './textRange': { jumpToChatMessage: () => { throw Error('No quote jump expected'); } },
         '../overlay/RichHoverCard': { RichHoverCard: () => null },
     };

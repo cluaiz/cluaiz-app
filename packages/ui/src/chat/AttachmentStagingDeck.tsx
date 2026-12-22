@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '../icon';
+import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '../icon/lucide';
 import { FileIcon } from 'react-material-icon-theme';
 import { Button } from '../button';
 
@@ -17,6 +17,8 @@ export interface AttachmentPreviewAsset {
     latestTimestamp: number;
     /** The card is still in the input (it has a remove button), not in a sent message. */
     staged: boolean;
+    /** Updates staged pasted-text content while in the input (absent once sent). */
+    onUpdateContent?: (content: string) => void;
 }
 
 export interface StagedAttachment {
@@ -35,6 +37,8 @@ export interface AttachmentStagingDeckProps {
     attachments: StagedAttachment[];
     onRemove?: (id: string) => void;
     onExpandPastedText?: (attachment: StagedAttachment) => void;
+    /** Updates staged pasted-text content in place while still in the composer. */
+    onUpdateStagedContent?: (id: string, content: string) => void;
     /** A card was clicked: open its preview. */
     onPreview?: (asset: AttachmentPreviewAsset) => void;
 }
@@ -48,11 +52,14 @@ function formatBytes(bytes?: number | null) {
 }
 
 function getFileExt(name: string, type?: string): string {
-    const fromName = name.split('.').pop()?.toLowerCase();
-    if (fromName && fromName !== name.toLowerCase()) return fromName;
+    if (!/^Pasted:/i.test(name) && name.includes('.')) {
+        const fromName = name.split('.').pop()?.toLowerCase();
+        if (fromName && fromName !== name.toLowerCase() && /^[a-z0-9]{1,12}$/i.test(fromName)) return fromName;
+    }
     if (type?.startsWith('image/')) return type.split('/')[1]?.toLowerCase() || 'png';
     if (type?.startsWith('video/')) return type.split('/')[1]?.toLowerCase() || 'mp4';
     if (type?.startsWith('audio/')) return type.split('/')[1]?.toLowerCase() || 'mp3';
+    if (type?.startsWith('text/') || /^Pasted:/i.test(name)) return 'txt';
     return '';
 }
 
@@ -65,7 +72,7 @@ const renderCardBody = (item: {
     isPastedText?: boolean;
     pastedContent?: string;
     lineCount?: number;
-}) => {
+}, hasExpandAction = false) => {
     const ext = (getFileExt(item.name, item.type) || 'file').toUpperCase();
     const isImg = (item.type?.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(item.name)) && Boolean(item.previewUrl);
     const isVid = item.type?.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/i.test(item.name);
@@ -166,7 +173,7 @@ const renderCardBody = (item: {
                             SNIPPET
                         </span>
                     </div>
-                    <FileCode className="w-4 h-4 text-[var(--accent-color)]" />
+                    <FileCode className={`w-4 h-4 text-[var(--accent-color)] ${hasExpandAction ? 'group-hover:opacity-0 transition-opacity' : ''}`} />
                 </div>
             </div>
         );
@@ -239,12 +246,13 @@ export const AttachmentCard: React.FC<{
     };
     onRemove?: () => void;
     onExpandPastedText?: () => void;
+    onUpdateContent?: (content: string) => void;
     draggable?: boolean;
     onDragStart?: (e: React.DragEvent) => void;
     className?: string;
     /** The card was clicked: open its preview (the file's text or URL is read here). */
     onPreview?: (asset: AttachmentPreviewAsset) => void;
-}> = ({ item, onRemove, onExpandPastedText, draggable, onDragStart, className = '', onPreview }) => {
+}> = ({ item, onRemove, onExpandPastedText, onUpdateContent, draggable, onDragStart, className = '', onPreview }) => {
     const isMedia = item.type?.startsWith('image/') || item.type?.startsWith('video/') || /\.(png|jpe?g|webp|gif|svg|bmp|ico|mp4|mov|avi|mkv|webm)$/i.test(item.name);
     return (
         <div
@@ -291,13 +299,14 @@ export const AttachmentCard: React.FC<{
                     size: item.size || 0,
                     type: item.type || '',
                     category: isMedia ? 'media' : 'files',
-                    extension: item.name.split('.').pop()?.toLowerCase() || '',
+                    extension: getFileExt(item.name, item.type),
                     previewUrl,
-                    content: content || item.pastedContent,
+                    content: content ?? item.pastedContent,
                     usages: [],
                     latestTimestamp: Date.now(),
                     // Only the input's cards can be removed; a sent message's cannot
-                    staged: Boolean(onRemove)
+                    staged: Boolean(onRemove),
+                    onUpdateContent: onRemove && item.isPastedText ? onUpdateContent : undefined,
                 };
 
                 onPreview?.(assetToPreview);
@@ -306,7 +315,7 @@ export const AttachmentCard: React.FC<{
         >
             {/* Inner Card Content */}
             <div className="w-full h-full rounded-[var(--radius-lg)] overflow-hidden relative">
-                {renderCardBody(item as StagedAttachment)}
+                {renderCardBody(item as StagedAttachment, Boolean(onExpandPastedText))}
             </div>
 
             {/* Floating Rich Tooltip on Hover */}
@@ -367,6 +376,7 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
     attachments,
     onRemove,
     onExpandPastedText,
+    onUpdateStagedContent,
     onPreview
 }) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -461,13 +471,16 @@ export const AttachmentStagingDeck: React.FC<AttachmentStagingDeckProps> = ({
                             item={item}
                             onRemove={onRemove ? () => onRemove(item.id) : undefined}
                             onExpandPastedText={onExpandPastedText ? () => onExpandPastedText(item) : undefined}
+                            onUpdateContent={onUpdateStagedContent ? (next) => onUpdateStagedContent(item.id, next) : undefined}
                             onPreview={onPreview}
                             draggable={Boolean(item.isPastedText)}
                             onDragStart={(e) => {
-                                if (item.isPastedText && item.pastedContent) {
-                                    e.dataTransfer.setData('application/cluaiz-pasted-text', item.pastedContent);
+                                if (item.isPastedText) {
+                                    const text = item.pastedContent ?? '';
+                                    e.dataTransfer.effectAllowed = 'copyMove';
+                                    e.dataTransfer.setData('application/cluaiz-pasted-text', text);
                                     e.dataTransfer.setData('application/cluaiz-snippet-id', item.id);
-                                    e.dataTransfer.setData('text/plain', item.pastedContent);
+                                    e.dataTransfer.setData('text/plain', text);
                                 }
                             }}
                         />

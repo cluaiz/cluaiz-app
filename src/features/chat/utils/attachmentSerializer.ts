@@ -3,6 +3,7 @@ import type { ChatMessagePart } from '../../../api/engine/chat/chat.types';
 import { cloudAttachmentKind } from './cloudAttachments';
 import { getFileExtension } from '../../../utils/filePath';
 import { getMimeFromExt } from '../../../utils/mimeSniffer';
+import { encodeTextDataUri, formatSnippetPart } from './pastedSnippet';
 
 /**
  * Converts a File or Blob into a Base64 Data URI (e.g. data:image/png;base64,...).
@@ -47,16 +48,17 @@ export async function serializeStagedAttachments(
     for (const att of attachments) {
         summaryNames.push(att.name);
 
-        // Pasted Code Snippet
-        if (att.isPastedText && att.pastedContent) {
+        // Pasted Code Snippet: keep a UTF-8 data URI so sent cards & Library previews stay readable after reload
+        if (att.isPastedText && att.pastedContent !== undefined) {
             parts.push({
                 type: 'text',
-                text: `\`\`\`\n// Snippet: ${att.name}\n${att.pastedContent}\n\`\`\``
+                text: formatSnippetPart(att.name, att.pastedContent)
             });
             attachmentsMeta.push({
                 name: att.name,
                 size: att.size,
-                type: 'text/plain'
+                type: 'text/plain',
+                previewUrl: att.previewUrl || encodeTextDataUri(att.pastedContent)
             });
             continue;
         }

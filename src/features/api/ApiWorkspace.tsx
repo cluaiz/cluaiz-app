@@ -4,7 +4,6 @@ import { RequestHeader } from './components/RequestHeader';
 import { RequestTabs } from './components/RequestTabs';
 import { ResponsePanel } from './components/ResponsePanel';
 import { ApiArchitectureLanding } from './components/ApiArchitectureLanding';
-import { GripHorizontal, GripVertical } from '@cluaiz/ui/icon';
 
 export const ApiWorkspace: React.FC = () => {
     const { loadApiData, apiData, activeEndpoint, selectEndpoint, layoutOrientation, activeTab } = useApiStore();
@@ -141,22 +140,16 @@ export const ApiWorkspace: React.FC = () => {
                 {/* Resizer & Response Panel only shown when on Body Payload or Headers */}
                 {showResponsePanel && (
                     <>
-                        {/* Draggable Resizer Bar */}
+                        {/* Thin hairline resizer divider */}
                         <div
                             onMouseDown={handleMouseDown}
-                            className={`bg-[var(--bg-secondary)] hover:bg-[var(--accent-color)]/30 flex items-center justify-center select-none transition-colors group z-sticky ${
+                            className={`relative shrink-0 bg-[var(--border-color)] hover:bg-[var(--accent-color)] transition-colors select-none z-sticky ${
                                 isRightLayout
-                                    ? 'w-2 h-full cursor-col-resize border-x border-[var(--border-color)]'
-                                    : 'w-full h-2 cursor-row-resize border-y border-[var(--border-color)]'
+                                    ? 'w-px h-full cursor-col-resize before:absolute before:inset-y-0 before:-left-1 before:-right-1 before:content-[""]'
+                                    : 'h-px w-full cursor-row-resize before:absolute before:inset-x-0 before:-top-1 before:-bottom-1 before:content-[""]'
                             }`}
                             title={isRightLayout ? 'Drag to resize width' : 'Drag to resize height'}
-                        >
-                            {isRightLayout ? (
-                                <GripVertical className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-color)]" />
-                            ) : (
-                                <GripHorizontal className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--accent-color)]" />
-                            )}
-                        </div>
+                        />
 
                         {/* Panel 2: Response Viewer / Live Preview */}
                         <div

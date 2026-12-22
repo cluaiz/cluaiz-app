@@ -12,16 +12,19 @@ interface CodeBlockProps {
     allowWorkspaceOpen?: boolean;
 }
 
-/** App wrapper: wires the SDK code block to the workspace, layout and flow builder stores. */
+/** App wrapper: wires the SDK code block to the workspace (only when a real project workspace is active/open), layout and flow builder stores. */
 export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWorkspaceOpen: allowWorkspaceProp = false }) => {
-    // No "Open in Workspace" button or project card while the code workspace is hidden
-    const allowWorkspaceOpen = allowWorkspaceProp && CODE_WORKSPACE_ENABLED;
+    const hasLinkedWorkspace = useProjectStore(state => Boolean(
+        state.activeProjectId && state.projects[state.activeProjectId] && state.isWorkspaceOpen
+    ));
+    // Only show "Open in Workspace" when a real coding project is actually active and open alongside chat.
+    const allowWorkspaceOpen = allowWorkspaceProp && CODE_WORKSPACE_ENABLED && hasLinkedWorkspace;
     const { setSplitPaneWidth } = useLayoutStore();
     const flowTarget = useFlowApplyTarget(state => state.target);
     const isFlow = useMemo(() => Boolean(flowTarget) && /^(ya?ml|json)$/i.test(language) && isFlowText(value), [flowTarget, language, value]);
 
     // Multi-file project manifest block
-    if (allowWorkspaceOpen && (language === 'project' || language === 'workspace')) {
+    if (allowWorkspaceProp && CODE_WORKSPACE_ENABLED && (language === 'project' || language === 'workspace')) {
         try {
             const parsed = JSON.parse(value);
             if (parsed && parsed.files && typeof parsed.files === 'object') {
@@ -41,16 +44,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
         try {
             const store = useProjectStore.getState();
             const activeProj = store.getActiveProject();
-            if (activeProj) {
-                await store.createFile(filename, code);
-                store.setActiveFile(filename);
-                store.openWorkspace();
-            } else {
-                const projId = `workspace_snippet_${Date.now()}`;
-                await store.createOrUpdateProject(projId, 'Scratch Workspace', { [filename]: code }, 'Created from chat snippet');
-                store.openWorkspace(projId);
-                store.setActiveFile(filename);
-            }
+            if (!activeProj || !store.isWorkspaceOpen) return;
+            await store.createFile(filename, code);
+            store.setActiveFile(filename);
+            store.openWorkspace();
             setSplitPaneWidth(50);
         } catch (err) {
             console.error('Failed to open snippet in workspace:', err);

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { profileApi } from '../../api/engine/profile/profile.api';
 import * as Icons from '@cluaiz/ui/icon';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
 import { Calendar, Dropdown } from '@cluaiz/ui/select';
 import { downloadFile } from '../workspace/utils/zipExport';
@@ -54,7 +55,7 @@ export function ProfileUsage({ orgId, owner, busy, run }: {
                 })}>Download CSV</Button>
             </div>
         </div>
-        {error ? <p role="alert">Could not load usage. {error}</p> : !data ? <p role="status">Loading usage…</p> :
+        {error ? <p role="alert">Could not load usage. {error}</p> : !data ? <PageSkeleton variant="workspace" label="Loading usage" /> :
             <Card className="overflow-x-auto p-lg">
                 {data.rows.length === 0 ? <p>No usage recorded for this range.</p> : <table className="w-full text-left text-base">
                     <thead><tr>{['User', 'Model', 'Requests', 'Input tokens', 'Output tokens', 'Time (ms)'].map(heading =>

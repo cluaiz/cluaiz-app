@@ -11,6 +11,64 @@ const { build: buildVite } = await import(pathToFileURL(appRequire.resolve('vite
 const { default: tailwind } = await import(pathToFileURL(appRequire.resolve('@tailwindcss/vite')));
 const sdk = path.join(root, 'packages/extension-sdk');
 const devkit = path.join(root, 'packages/extension-devkit');
+// Build @cluaiz/ui subpaths first so @cluaiz/extension-sdk can resolve them from packages/ui/dist.
+const output = path.join(root, 'packages/ui/dist');
+const packageRoot = path.dirname(output);
+if (await fs.realpath(packageRoot) !== packageRoot) {
+    throw new Error('Refusing package cleanup through a linked package directory.');
+}
+try {
+    if ((await fs.lstat(output)).isSymbolicLink() || await fs.realpath(output) !== output) {
+        throw new Error('Refusing package cleanup outside generated output.');
+    }
+    await fs.rm(output, { recursive: true, force: true });
+} catch (error) { if (error.code !== 'ENOENT') throw error; }
+await fs.mkdir(output, { recursive: true });
+const peerExternals = [
+    ...Object.keys(JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')).peerDependencies),
+    'react/*', 'react-dom/*', 'highlight.js/*', 'monaco-editor', 'monaco-editor/*',
+];
+const uiSubpaths = [
+    'button', 'choice', 'code', 'display', 'effects', 'emoji', 'feedback', 'file', 'form', 'hooks',
+    'icon', 'input', 'layout', 'markdown', 'menu', 'motion', 'navigation', 'overlay',
+    'picker', 'select', 'theme', 'utils',
+];
+await bundle({
+    entryPoints: {
+        ...Object.fromEntries(uiSubpaths.map(name => [name, path.join(packageRoot, 'src', name, 'index.ts')])),
+        'icon/lucide': path.join(packageRoot, 'src/icon/lucide.ts'),
+    },
+    bundle: true, splitting: true, format: 'esm', platform: 'browser', jsx: 'automatic',
+    external: peerExternals, outdir: output, chunkNames: 'chunks/[name]-[hash]', logLevel: 'warning',
+});
+
+// Emit strict .d.ts declarations for all @cluaiz/ui subpaths first so @cluaiz/extension-sdk
+// and external consumers with skipLibCheck:false resolve compiled .d.ts instead of raw .tsx.
+const uiEntries = [
+    ...uiSubpaths.map(name => path.join(packageRoot, 'src', name, 'index.ts')),
+    path.join(packageRoot, 'src/chat/index.ts'),
+    path.join(packageRoot, 'src/icon/lucide.ts'),
+];
+const uiBaseOptions = {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
+    strict: true, skipLibCheck: true, types: ['vite/client'], declaration: true, emitDeclarationOnly: true,
+    rootDir: root,
+};
+const uiProgram = ts.createProgram(uiEntries, { ...uiBaseOptions, outDir: path.join(output, 'types') });
+const uiDiag = ts.getPreEmitDiagnostics(uiProgram);
+if (uiDiag.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(uiDiag, {
+    getCanonicalFileName: name => name, getCurrentDirectory: () => root, getNewLine: () => '\n',
+}));
+for (const source of uiProgram.getSourceFiles()) {
+    if (source.isDeclarationFile || source.scriptKind === ts.ScriptKind.JSON) continue;
+    const emitted = uiProgram.emit(source);
+    if (emitted.emitSkipped || emitted.diagnostics.length) throw new Error(
+        ts.formatDiagnosticsWithColorAndContext(emitted.diagnostics, {
+            getCanonicalFileName: name => name, getCurrentDirectory: () => root, getNewLine: () => '\n',
+        }) || `@cluaiz/ui declaration emit failed for ${source.fileName}.`);
+}
+
 const entries = ['index', 'ui', 'guest'].map(name => path.join(sdk, 'src', `${name}.ts`));
 await fs.mkdir(path.join(sdk, 'dist'), { recursive: true });
 await bundle({ entryPoints: entries, bundle: true, format: 'esm', platform: 'browser', jsx: 'automatic',
@@ -77,21 +135,6 @@ await bundle({ entryPoints: [path.join(devkit, 'src/cli.mjs')], bundle: true, fo
     external: ['typescript', 'vite'], outfile: path.join(sdk, 'dist/cli.mjs'), logLevel: 'warning' });
 await fs.copyFile(path.join(devkit, 'dist/preview.js'), path.join(sdk, 'dist/preview.js'));
 await fs.copyFile(path.join(devkit, 'src/preview.d.ts'), path.join(sdk, 'dist/preview.d.ts'));
-// The short @cluaiz/ui entry reuses the exact built UI and declaration graph.
-const output = path.join(root, 'packages/ui/dist');
-// This directory contains generated output only. Refuse a linked package root
-// as well as a linked dist directory before removing obsolete bundle files.
-const packageRoot = path.dirname(output);
-if (await fs.realpath(packageRoot) !== packageRoot) {
-    throw new Error('Refusing package cleanup through a linked package directory.');
-}
-try {
-    if ((await fs.lstat(output)).isSymbolicLink() || await fs.realpath(output) !== output) {
-        throw new Error('Refusing package cleanup outside generated output.');
-    }
-    await fs.rm(output, { recursive: true, force: true });
-} catch (error) { if (error.code !== 'ENOENT') throw error; }
-await fs.mkdir(output, { recursive: true });
 // Consumers must not need a JSX transform for files under node_modules.
 const chatRoot = path.join(packageRoot, 'src/chat');
 const greeting = await fs.readFile(path.join(chatRoot, 'DynamicGreeting.tsx'), 'utf8');
@@ -108,10 +151,78 @@ for (const [, emoji] of actions.matchAll(/emoji: '([^']+)'/gu)) {
 const animations = Object.fromEntries(await Promise.all([...assets].map(async asset =>
     [asset, JSON.parse(await fs.readFile(path.join(root, 'public', asset), 'utf8'))])));
 await bundle({ entryPoints: [path.join(chatRoot, 'index.ts')], bundle: true, format: 'esm', platform: 'browser',
-    external: Object.keys(JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')).peerDependencies),
+    external: peerExternals,
     jsx: 'automatic', outfile: path.join(output, 'chat.js'),
     define: { __CLUAIZ_GREETINGS__: JSON.stringify(animations) } });
 await fs.copyFile(path.join(sdk, 'dist/ui.js'), path.join(output, 'ui.js'));
 await fs.cp(types, path.join(output, 'types'), { recursive: true });
 await fs.copyFile(path.join(sdk, 'dist/ui.css'), path.join(output, 'styles.css'));
-console.log('Built SDK ESM/types with author CLI and preview, @cluaiz/ui, shared CSS and devkit preview. No packages published.');
+
+// Build @cluaiz/cep (zero-dependency typed Engine CEP client)
+const cepRoot = path.join(root, 'packages/cep');
+const cepOut = path.join(cepRoot, 'dist');
+await fs.rm(cepOut, { recursive: true, force: true });
+await fs.mkdir(cepOut, { recursive: true });
+const cepEntry = path.join(cepRoot, 'src/index.ts');
+await bundle({
+    entryPoints: [cepEntry], bundle: true, format: 'esm', platform: 'neutral',
+    outfile: path.join(cepOut, 'index.js'), logLevel: 'warning',
+});
+const cepProgram = ts.createProgram([cepEntry], {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler, strict: true, skipLibCheck: true,
+    declaration: true, emitDeclarationOnly: true, rootDir: root, outDir: path.join(cepOut, 'types'),
+});
+const cepDiag = ts.getPreEmitDiagnostics(cepProgram);
+if (cepDiag.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(cepDiag, {
+    getCanonicalFileName: name => name, getCurrentDirectory: () => root, getNewLine: () => '\n',
+}));
+for (const source of cepProgram.getSourceFiles()) {
+    if (source.isDeclarationFile) continue;
+    const emitted = cepProgram.emit(source);
+    if (emitted.emitSkipped || emitted.diagnostics.length) throw new Error(`@cluaiz/cep declaration emit failed for ${source.fileName}`);
+}
+
+// Build thin split SDK packages (wrap compiled @cluaiz/ui and @cluaiz/extension-sdk with zero duplication)
+const wrapperPackages = ['icon', 'emoji', 'picker', 'editor', 'content', 'file', 'chat', 'connect', 'preview'];
+for (const pkgName of wrapperPackages) {
+    const pkgDir = path.join(root, 'packages', pkgName);
+    const pkgMeta = JSON.parse(await fs.readFile(path.join(pkgDir, 'package.json'), 'utf8'));
+    const pkgOut = path.join(pkgDir, 'dist');
+    await fs.rm(pkgOut, { recursive: true, force: true });
+    await fs.mkdir(pkgOut, { recursive: true });
+    const entryPoints = {};
+    const tsEntries = [];
+    for (const [sub, spec] of Object.entries(pkgMeta.exports)) {
+        const srcRel = spec.default || spec.import;
+        if (typeof srcRel !== 'string' || !srcRel.startsWith('./src/')) continue;
+        const baseName = path.basename(srcRel, path.extname(srcRel));
+        const abs = path.join(pkgDir, srcRel.slice(2));
+        entryPoints[baseName] = abs;
+        tsEntries.push(abs);
+    }
+    await bundle({
+        entryPoints, bundle: true, format: 'esm', platform: 'browser', jsx: 'automatic',
+        external: ['react', 'react/*', 'react-dom', 'react-dom/*', '@cluaiz/ui', '@cluaiz/ui/*', '@cluaiz/extension-sdk', '@cluaiz/extension-sdk/*'],
+        outdir: pkgOut, logLevel: 'warning',
+    });
+    const wrapperProg = ts.createProgram(tsEntries, {
+        target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX, strict: true, skipLibCheck: true,
+        declaration: true, emitDeclarationOnly: true, rootDir: root, outDir: path.join(pkgOut, 'types'),
+    });
+    const wrapperDiag = ts.getPreEmitDiagnostics(wrapperProg);
+    if (wrapperDiag.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(wrapperDiag, {
+        getCanonicalFileName: name => name, getCurrentDirectory: () => root, getNewLine: () => '\n',
+    }));
+    const normPkgDir = path.resolve(pkgDir).toLowerCase() + path.sep;
+    for (const source of wrapperProg.getSourceFiles()) {
+        if (source.isDeclarationFile || !path.resolve(source.fileName).toLowerCase().startsWith(normPkgDir)) continue;
+        const emitted = wrapperProg.emit(source);
+        if (emitted.emitSkipped || emitted.diagnostics.length) {
+            throw new Error(`@cluaiz/${pkgName} declaration emit failed for ${source.fileName}`);
+        }
+    }
+}
+
+console.log('Built SDK ESM/types with author CLI and preview, all @cluaiz/ui subpaths, @cluaiz/cep, 9 split packages, shared CSS and devkit preview. No packages published.');

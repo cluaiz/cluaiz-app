@@ -5,6 +5,7 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Badge } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
@@ -126,7 +127,7 @@ function Profile({ onNewChat, engine }: { onNewChat: (orgId: string) => void; en
                         <p role="alert">Could not load your profile. {error || directory.error}</p>
                         <Button variant="outline" onClick={refresh}>Retry</Button>
                     </Card>
-                ) : !data || !directory.data ? <p role="status" className="text-base text-[var(--text-secondary)]">Loading profile…</p> : (
+                ) : !data || !directory.data ? <PageSkeleton variant="workspace" label="Loading profile" /> : (
                     <>
                         {section === 'account' && (
                             <><Card>

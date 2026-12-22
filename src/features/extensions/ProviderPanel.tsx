@@ -10,7 +10,7 @@ import { Card, CardContent } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { toast } from '@cluaiz/ui/feedback';
+import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import type { CloudProvider } from '../../api/catalogue/providers';
 import { PROVIDER_NAME, providersApi, type ModelProvider } from '../../api/engine/providers';
@@ -112,7 +112,7 @@ export function ProviderPanel() {
                 <span className="text-[var(--border-color)]">/</span>
                 <span className="text-[var(--accent-color)] font-bold">{name}</span>
             </div>}
-            {catalogue.busy && !known.length && <p role="status">Loading providers…</p>}
+            {catalogue.busy && !known.length && <PageSkeleton variant="cards" count={8} label="Loading providers" />}
             {catalogue.error && !known.length && <p role="alert">{catalogue.error}</p>}
             <CatalogueImageFilters />
 

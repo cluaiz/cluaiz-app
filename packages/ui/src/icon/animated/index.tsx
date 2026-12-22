@@ -28,6 +28,10 @@ import {
   BookOpenTextIcon as AnimateBookOpenTextIcon,
   PencilIcon as AnimatePencilIcon,
   PenToolIcon as AnimatePenToolIcon,
+  ChevronDownIcon as AnimateChevronDownIcon,
+  ChevronLeftIcon as AnimateChevronLeftIcon,
+  ChevronRightIcon as AnimateChevronRightIcon,
+  ChevronUpIcon as AnimateChevronUpIcon,
 } from '@animateicons/react/lucide';
 import * as AnimateLucide from '@animateicons/react/lucide';
 import { useIconHover } from '@animateicons/react';
@@ -53,10 +57,6 @@ import boxAnimation from 'react-useanimations/lib/box';
 import calendarAnimation from 'react-useanimations/lib/calendar';
 import checkAnimation from 'react-useanimations/lib/check';
 import checkmarkAnimation from 'react-useanimations/lib/checkmark';
-import chevronDownAnimation from 'react-useanimations/lib/chevronDown';
-import chevronLeftAnimation from 'react-useanimations/lib/chevronLeft';
-import chevronRightAnimation from 'react-useanimations/lib/chevronRight';
-import chevronUpAnimation from 'react-useanimations/lib/chevronUp';
 import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import codeAnimation from 'react-useanimations/lib/code';
 import copyAnimation from 'react-useanimations/lib/copy';
@@ -149,13 +149,17 @@ export function withSectionHover(Comp: React.ComponentType<any>): React.ForwardR
   return Wrapped;
 }
 
+export type AnimatedIconTrigger = 'hover' | 'click' | 'loop' | 'pause';
+
 // Helper to create real vector animated icon components with default hover interaction and imperative ref triggers
 function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'hover', defaults: { autoplay?: boolean } = {}): React.ForwardRefExoticComponent<any> {
-  const UseAnimatedIcon = React.forwardRef<any, IconProps>((props, ref) => {
-    const { size, className = '', ...rest } = props;
+  const UseAnimatedIcon = React.forwardRef<any, IconProps & { trigger?: AnimatedIconTrigger; isAnimated?: boolean; duration?: number }>((props, ref) => {
+    const { size, className = '', trigger = 'hover', isAnimated: isAnimatedProp = true, duration = 1, onClick, ...rest } = props;
     const rawSize = resolveIconSize(size, className);
     // Vector animations have intrinsic canvas padding, maintain at least 16px to prevent collapse
     const resolvedSize = Math.max(16, rawSize);
+    const reducedMotion = useReducedMotion();
+    const paused = trigger === 'pause' || !isAnimatedProp || reducedMotion;
     // Hover plays the animation once and leaving does nothing ('hover-replay'), so moving the pointer out
     // does not play it backwards (owner, 2026-11-29). Icons drawn as an in/out pair ('hover', such as a bin
     // lid) or as a two-state toggle ('click-toggle') keep 'hover', which returns them to their first frame.
@@ -163,6 +167,8 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
     const interaction = (rest as any).interaction
       || (defaultInteraction !== 'hover' ? defaultInteraction : own === 'hover' || own === 'click-toggle' ? 'hover' : 'hover-replay');
     const replayOnClick = interaction === 'click-replay';
+    const hoverActive = trigger === 'hover' && !paused && !replayOnClick;
+    const clickActive = (trigger === 'click' || (trigger === 'hover' && replayOnClick)) && !paused;
 
     const triggerAnimRef = React.useRef<{ start: () => void; stop: () => void }>({
       start: () => {},
@@ -183,15 +189,28 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
     );
 
     const anchorRef = React.useRef<HTMLSpanElement>(null);
-    useSectionHover(anchorRef, () => { if (!replayOnClick) triggerAnimRef.current.start(); }, () => triggerAnimRef.current.stop());
+    useSectionHover(anchorRef, () => { if (hoverActive) triggerAnimRef.current.start(); }, () => triggerAnimRef.current.stop());
     React.useEffect(() => {
-      if (!replayOnClick) return;
+      if (paused) triggerAnimRef.current.stop();
+    }, [paused]);
+    React.useEffect(() => {
+      if (trigger !== 'loop' || paused) return;
+      const play = () => {
+        triggerAnimRef.current.stop();
+        requestAnimationFrame(() => triggerAnimRef.current.start());
+      };
+      play();
+      const timer = setInterval(play, Math.max(400, Math.round(duration * 1000) + 200));
+      return () => clearInterval(timer);
+    }, [trigger, duration, paused]);
+    React.useEffect(() => {
+      if (!clickActive) return;
       const target = anchorRef.current?.closest(SECTION_SELECTOR) ?? anchorRef.current;
       if (!target) return;
       const replay = () => triggerAnimRef.current.start();
       target.addEventListener('click', replay);
       return () => target.removeEventListener('click', replay);
-    }, [replayOnClick]);
+    }, [clickActive]);
 
     return (
       <span ref={anchorRef} className={cn('inline-flex items-center justify-center shrink-0 select-none leading-none', className)}>
@@ -200,21 +219,24 @@ function createUseAnimationIcon(animationData: any, defaultInteraction: any = 'h
           size={resolvedSize}
           strokeColor="currentColor"
           interaction={interaction}
-          autoplay={defaults.autoplay ? true : undefined}
+          autoplay={defaults.autoplay && !paused ? true : undefined}
           render={(eventProps, animationProps) => {
             triggerAnimRef.current.start = () => {
               if (motionReduced()) return;
-              const trigger = replayOnClick ? eventProps.onClick : eventProps.onMouseEnter;
-              trigger({ defaultPrevented: false } as any);
+              const fn = replayOnClick ? eventProps.onClick : eventProps.onMouseEnter;
+              fn({ defaultPrevented: false } as any);
             };
             triggerAnimRef.current.stop = () => eventProps.onMouseLeave({ defaultPrevented: false } as any);
             return (
               <span
                 {...animationProps}
                 {...eventProps}
-                onClick={replayOnClick ? undefined : eventProps.onClick}
-                onMouseEnter={event => { if (!motionReduced()) eventProps.onMouseEnter(event); }}
-                onFocus={event => { if (!motionReduced()) eventProps.onFocus(event); }}
+                onClick={event => {
+                  if (!paused && !replayOnClick) eventProps.onClick?.(event);
+                  if (typeof onClick === 'function') onClick(event as any);
+                }}
+                onMouseEnter={event => { if (hoverActive) eventProps.onMouseEnter(event); }}
+                onFocus={event => { if (hoverActive) eventProps.onFocus(event); }}
               />
             );
           }}
@@ -255,8 +277,6 @@ export function wrapLucideIcon(Component: LucideIcon): React.ForwardRefExoticCom
   return PureIcon;
 }
 
-export type AnimatedIconTrigger = 'hover' | 'click' | 'loop';
-
 // Helper to wrap @animateicons/react animated components with consistent sizing and ref forwarding
 export function createAnimateIconsIcon(Component: React.ComponentType<any>): React.ForwardRefExoticComponent<any> {
   const AnimateIconWrapped = React.forwardRef<any, IconProps & { duration?: number; isAnimated?: boolean; color?: string; trigger?: AnimatedIconTrigger }>(
@@ -264,7 +284,8 @@ export function createAnimateIconsIcon(Component: React.ComponentType<any>): Rea
       const resolvedSize = resolveIconSize(size, className);
       // Reduce motion (Settings > Theme) also stops the icon's own hover animation
       const reducedMotion = useReducedMotion();
-      const isAnimated = trigger === 'hover' && isAnimatedProp && !reducedMotion;
+      const paused = trigger === 'pause' || !isAnimatedProp || reducedMotion;
+      const isAnimated = trigger === 'hover' && !paused;
       const iconRef = React.useRef<any>(null);
       const anchorRef = React.useRef<HTMLSpanElement>(null);
       React.useImperativeHandle(ref, () => ({
@@ -273,7 +294,10 @@ export function createAnimateIconsIcon(Component: React.ComponentType<any>): Rea
       }), []);
       useSectionHover(anchorRef, () => { if (isAnimated) iconRef.current?.startAnimation?.(); }, () => { if (isAnimated) iconRef.current?.stopAnimation?.(); });
       React.useEffect(() => {
-        if (trigger !== 'loop' || reducedMotion) return;
+        if (paused) iconRef.current?.stopAnimation?.();
+      }, [paused]);
+      React.useEffect(() => {
+        if (trigger !== 'loop' || paused) return;
         const play = () => {
           iconRef.current?.stopAnimation?.();
           requestAnimationFrame(() => iconRef.current?.startAnimation?.());
@@ -281,9 +305,9 @@ export function createAnimateIconsIcon(Component: React.ComponentType<any>): Rea
         play();
         const timer = setInterval(play, Math.max(400, Math.round(duration * 1000) + 200));
         return () => clearInterval(timer);
-      }, [trigger, duration, reducedMotion]);
+      }, [trigger, duration, paused]);
       const handleClick = (e: React.MouseEvent<any>) => {
-        if (trigger === 'click' && !reducedMotion) {
+        if (trigger === 'click' && !paused) {
           iconRef.current?.stopAnimation?.();
           requestAnimationFrame(() => iconRef.current?.startAnimation?.());
         }
@@ -334,10 +358,10 @@ export const ArrowRight = createUseAnimationIcon(arrowRightAnimation);
 export const ArrowDown = createUseAnimationIcon(arrowDownAnimation);
 export const ArrowUp = createUseAnimationIcon(arrowUpAnimation);
 export const ArrowUpDown = createUseAnimationIcon(arrowDownAnimation);
-export const ChevronRight = createUseAnimationIcon(chevronRightAnimation);
-export const ChevronLeft = createUseAnimationIcon(chevronLeftAnimation);
-export const ChevronDown = createUseAnimationIcon(chevronDownAnimation);
-export const ChevronUp = createUseAnimationIcon(chevronUpAnimation);
+export const ChevronRight = createAnimateIconsIcon(AnimateChevronRightIcon);
+export const ChevronLeft = createAnimateIconsIcon(AnimateChevronLeftIcon);
+export const ChevronDown = createAnimateIconsIcon(AnimateChevronDownIcon);
+export const ChevronUp = createAnimateIconsIcon(AnimateChevronUpIcon);
 export const LayoutGrid = wrapLucideIcon(LucideIcons.LayoutGrid);
 export const Grid = wrapLucideIcon(LucideIcons.Grid);
 export const List = wrapLucideIcon(LucideIcons.List);

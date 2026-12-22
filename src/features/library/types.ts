@@ -22,5 +22,7 @@ export interface LibraryAsset {
     latestTimestamp: number;
     /** Still in the chat input, not sent yet: only then may the preview offer a Code view */
     staged?: boolean;
+    /** Updates staged pasted-text content while in the composer before send. */
+    onUpdateContent?: (content: string) => void;
     reference?: { path: string; isFolder: boolean };
 }

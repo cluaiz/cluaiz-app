@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../icon';
+import { AlertCircle, RotateCcw, ChevronDown, ChevronRight, WifiOff } from '../icon/lucide';
 import { Button } from '../button';
 
 export interface ChatErrorCardProps {

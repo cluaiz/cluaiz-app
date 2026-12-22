@@ -91,8 +91,16 @@ export class EngineChatStorageDriver implements IChatStorageDriver {
     }
 
     async deleteMessage(id: string, messageId: string): Promise<void> {
+        await this.deleteMessages(id, [messageId]);
+    }
+
+    async deleteMessages(id: string, messageIds: string[]): Promise<void> {
+        const targets = new Set(messageIds.filter(Boolean));
+        if (targets.size === 0) return;
         const messages = await this.loadSessionMessages(id);
-        await this.saveAllMessages(id, messages.filter((message) => message.id !== messageId));
+        const remaining = messages.filter((message) => !targets.has(message.id));
+        if (remaining.length === messages.length) return;
+        await this.saveAllMessages(id, remaining);
     }
 
     async saveAllMessages(id: string, messages: ChatMessage[]): Promise<void> {

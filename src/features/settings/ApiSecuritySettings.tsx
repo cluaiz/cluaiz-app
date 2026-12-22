@@ -3,6 +3,7 @@ import { profileApi } from '../../api/engine/profile/profile.api';
 import { securityApi, type AuthConfig, type KeyStorage } from '../../api/engine/profile/security.api';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
@@ -62,7 +63,7 @@ export function ApiSecuritySettings() {
                 else void save(patch);
             }}>
                 <PolicyFields key={revision} config={config} busy={busy || Boolean(pending)} />
-            </form> : !settings.error && <p role="status">Loading authentication settings…</p>}
+            </form> : !settings.error && <PageSkeleton variant="list" count={5} label="Loading authentication settings" />}
         </Card>
         {config?.key_storage && <SecurityAccessLog />}
         <Dialog open={Boolean(pending)} size="sm" tone="danger"

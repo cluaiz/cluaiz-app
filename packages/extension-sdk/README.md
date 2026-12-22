@@ -27,7 +27,7 @@ and Tooltip, with their owning public props types. React and ReactDOM 19 are
 peer dependencies; the package does not embed a second React renderer. Card's
 header/title/description/content/footer exports remain available.
 
-Open /components or Toolkit → UI components & SDK for live examples, imports,
+Open /components or Toolkit → App SDK for live examples, imports,
 props/defaults and CSS setup. Only entries labelled SDK export are standalone
 package imports. App-connected and source-reference entries are not advertised
 as independently available controls. Import ui.css once; custom author utility
@@ -83,12 +83,14 @@ The App guest/surface READMEs document protocol/resource limits and platform pro
 
 ## Files and build
 
-The same build also prepares the short local UI package at `packages/ui`. Its root
-entry reuses this package's compiled UI. The UI stylesheet is exported as
-`@cluaiz/ui/styles.css`. The author command (`dist/cli.mjs`, bin `cluaiz-extension`)
-and the preview (`@cluaiz/extension-sdk/preview`) are bundled into this package's
-`dist`, so a short project needs only this package and `@cluaiz/ui`.
-The proposed CEP call surface remains pending host credential integration.
+The same build also compiles all 24 `@cluaiz/ui/*` subpaths (including `/chat`,
+`/file`, `/feedback`, and `/icon/lucide`) into `packages/ui/dist/` with shared chunks, prepares
+the root `@cluaiz/ui` entry and `@cluaiz/ui/styles.css`, and builds the
+companion zero-dependency `@cluaiz/cep` package in `packages/cep/dist/`.
+The author command (`dist/cli.mjs`, bin `cluaiz-extension`) and the preview
+(`@cluaiz/extension-sdk/preview`) are bundled into this package's `dist`, so a
+short project needs only this package and `@cluaiz/ui` (plus `@cluaiz/cep` when
+using typed CEP calls).
 
 - `src/index.ts`: pure metadata validation and type exports only.
 - `src/ui.ts`: direct shared UI entry; `src/guest.ts`: author connection entry.
@@ -138,6 +140,37 @@ Test: `node --test test/extension_public_sdk.test.cjs`.
 Until 2026-12-13 this client lived in a separate SDK package together with
 UI components. That package was removed: the UI components moved into `@cluaiz/ui`
 subpaths and this client moved here, so each import names the package that owns it.
+
+## Host UI, clipboard, and dialog helpers
+
+Guest connections expose five scoped helper methods gated by explicit lowercase
+manifest capabilities (all enforced on the host in `src/extensions/guest/host.ts`):
+
+| Guest call | Capability | Limits & safety |
+|---|---|---|
+| `sdk.ui.notify({ message, tone? })` | `ui.notify` | Non-empty trimmed `message` (max 280 chars); `tone` is `info`, `success`, `warning`, or `error`. |
+| `sdk.ui.openExternal(url)` | `ui.open-external` | Max 2048 chars; only `http:` and `https:` URLs allowed (other schemes return `DENIED`). |
+| `sdk.clipboard.write(text)` | `clipboard.write` | Max 64 KiB string (`64 * 1024` chars). |
+| `sdk.dialog.pickFile({ accept?, multiple? })` | `dialog.pick-file` | Browser file picker; returns selected file metadata/content with no OS path leak (`accept` trimmed to 200 chars). |
+| `sdk.dialog.saveFile({ name, content, mimeType? })` | `dialog.save-file` | Rejects path separators (`/`, `\`, `:`, `\0`), `.`, and `..`; `name` max 180 chars, `content` max 512 KiB. |
+
+## Typed CEP companion (`@cluaiz/cep`)
+
+For typed access to Engine CEP methods over an extension connection (requires
+the `cep.call` capability and user-approved Engine groups/scopes):
+
+```ts
+import { bootstrapExtension } from '@cluaiz/extension-sdk/guest';
+import { createCepClient } from '@cluaiz/cep';
+
+const connection = await bootstrapExtension();
+if (!connection) throw new Error('Run inside Cluaiz App');
+const cep = createCepClient(connection.sdk);
+const models = await cep.models.list();
+```
+
+See `packages/cep/README.md` for standalone HTTP usage and regeneration from
+the Engine's `docs/api/cep/openrpc.json` (`test/cep_client_drift.test.mjs`).
 
 ## Author command
 

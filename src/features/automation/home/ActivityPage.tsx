@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardStat, CardTitle } from '@cluaiz/ui/display';
-import { EmptyState, Spinner } from '@cluaiz/ui/feedback';
+import { EmptyState, PageSkeleton } from '@cluaiz/ui/feedback';
 import { Activity } from '@cluaiz/ui/icon';
 import { activityApi, type ActivityLine, type ActivityTotals } from '../../../api/engine/system';
 import type { FlowRun } from '../../../api/engine/automation';
@@ -47,7 +47,7 @@ export function ActivityPage({ runs }: { runs: FlowRun[] }) {
     const failed = runs.filter(run => run.status === 'failed').length;
 
     if (error) return <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>;
-    if (!month || !day) return <Spinner />;
+    if (!month || !day) return <PageSkeleton variant="workspace" label="Loading activity" />;
     const t = month.totals;
     const models = Object.entries(t.models).sort((a, b) => b[1].actions - a[1].actions);
     const automations = Object.entries(t.automations).sort((a, b) => b[1].actions - a[1].actions);

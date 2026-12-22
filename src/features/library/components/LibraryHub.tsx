@@ -64,12 +64,14 @@ export const LibraryHub: React.FC = () => {
         setSplitPaneWidth,
         splitReversed,
         toggleSplitReversed,
+        workspaceMaximized,
         setPreviewModalAsset
     } = useLayoutStore();
 
     // A width saved while the code workspace was on must not open it while it is hidden.
     const splitPaneWidth = CODE_WORKSPACE_ENABLED ? savedSplitPaneWidth : 100;
     const isSplitOpen = splitPaneWidth < 100;
+    const isWorkspaceMaximized = workspaceMaximized && isSplitOpen;
 
     const containerRef = useRef<HTMLDivElement>(null);
     const headerMenuRef = useRef<HTMLButtonElement>(null);
@@ -164,8 +166,8 @@ export const LibraryHub: React.FC = () => {
         >
             {/* Primary Library Area */}
             <div
-                style={{ width: splitPaneWidth < 100 ? `${splitPaneWidth}%` : '100%' }}
-                className="h-full flex flex-col min-w-0 overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] select-none"
+                style={isWorkspaceMaximized ? undefined : { width: splitPaneWidth < 100 ? `${splitPaneWidth}%` : '100%' }}
+                className={`${isWorkspaceMaximized ? 'hidden' : 'flex'} h-full flex-col min-w-0 overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] select-none`}
             >
                 {/* Top Workspace Header Bar */}
                 <header className="h-16 border-b border-[var(--border-color)]/80 bg-[var(--bg-secondary)]/80 backdrop-blur-md px-md sm:px-xl flex items-center justify-between gap-sm flex-shrink-0 z-20 min-w-0">
@@ -271,21 +273,23 @@ export const LibraryHub: React.FC = () => {
             {/* Right: Workspace Split Pane (Only visible when user explicitly opens it) */}
             {splitPaneWidth < 100 && (
                 <>
-                    <ResizableDivider
-                        onMouseDown={(e) => {
-                            e.preventDefault();
-                            setIsDragging(true);
-                        }}
-                        centerAction={{
-                            icon: <Icons.ArrowLeftRight className="w-3.5 h-3.5" />,
-                            tooltip: splitReversed ? "Swap Layout (Library on Left)" : "Swap Layout (Library on Right)",
-                            onClick: () => toggleSplitReversed()
-                        }}
-                    />
+                    {!isWorkspaceMaximized && (
+                        <ResizableDivider
+                            onMouseDown={(e) => {
+                                e.preventDefault();
+                                setIsDragging(true);
+                            }}
+                            centerAction={{
+                                icon: <Icons.ArrowLeftRight className="w-3.5 h-3.5" />,
+                                tooltip: splitReversed ? "Swap Layout (Library on Left)" : "Swap Layout (Library on Right)",
+                                onClick: () => toggleSplitReversed()
+                            }}
+                        />
+                    )}
 
 
                     <div
-                        style={{ width: `${100 - splitPaneWidth}%` }}
+                        style={{ width: isWorkspaceMaximized ? '100%' : `${100 - splitPaneWidth}%` }}
                         className="h-full flex flex-col bg-[var(--bg-secondary)] overflow-hidden z-sticky"
                     >
                         <WorkspaceEditorPane />

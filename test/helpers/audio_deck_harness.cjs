@@ -68,7 +68,7 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
     const runtime = { jsx, jsxs: jsx };
     const chat = load('packages/ui/src/chat/ChatAudioDeck.tsx', {
         react: hooks, 'react/jsx-runtime': runtime,
-        '@animateicons/react/lucide': {}, '../icon': namedIcons(),
+        '@animateicons/react/lucide': {}, '../icon': namedIcons(), '../icon/lucide': namedIcons(),
     }, { window: { addEventListener() {}, removeEventListener() {} } });
     // The App's read-aloud engine is a hook (useEngineSpeech); ChatWindow draws the SDK ChatAudioDeck from what it returns.
     const { useEngineSpeech } = load('src/features/chat/hooks/useEngineSpeech.ts', {

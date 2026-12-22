@@ -6,8 +6,7 @@ import { join } from 'node:path';
 import { buildCatalog, readPage, examplesFromBody, syncApiDocs } from '../scripts/sync-api-docs.mjs';
 
 const shortReferences = new Set(JSON.parse(await readFile(new URL('./fixtures/short-api-references.json', import.meta.url), 'utf8')));
-const undescribedSourceParams = new Set(['embeddings.get.session_id', 'embeddings.put_document.session_id',
-    'embeddings.remove_document.ref', 'embeddings.remove_document.session_id', 'agents.set.role', 'agents.set.skills']);
+const undescribedSourceParams = new Set([]);
 function described(param, path) {
     assert.equal(typeof param.desc, 'string', `${path}.${param.name} needs a description field`);
     if (undescribedSourceParams.has(`${path}.${param.name}`)) return;
@@ -52,11 +51,12 @@ test('CEP methods and dedicated HTTP pages produce unique documented requests', 
     const catalog = await buildCatalog();
     const endpoints = catalog.flatMap(group => group.endpoints);
     const discovery = JSON.parse(await readFile(new URL('../../cluaiz/docs/api/cep/openrpc.json', import.meta.url), 'utf8'));
-    // Automation methods share /v1/cep but are not Engine methods, so they are not in openrpc.json.
+    // Automation methods share /v1/cep and are included in v0.3.0+ openrpc.json.
     const automation = catalog.filter(group => group.category === 'automation').flatMap(group => group.endpoints);
+    const includesAutomation = automation.every(item => discovery.methods.some(method => method.name === item.path));
     {
         const endpoints = catalog.flatMap(group => group.endpoints).filter(endpoint => endpoint.path !== '/metrics');
-        assert.equal(endpoints.length, discovery.methods.length + automation.length + 10);
+        assert.equal(endpoints.length, discovery.methods.length + (includesAutomation ? 0 : automation.length) + 10);
     }
     const http = endpoints.filter(endpoint => !endpoint.transport_path);
     assert.deepEqual(http.map(endpoint => `${endpoint.method} ${endpoint.path}`).sort(), [
@@ -65,12 +65,12 @@ test('CEP methods and dedicated HTTP pages produce unique documented requests', 
         'POST /api/show', 'GET /v1/models', 'GET /health', 'GET /metrics',
     ].sort());
     assert.ok(http.some(endpoint => endpoint.path === '/metrics' && endpoint.response.startsWith('# HELP')));
-    for (const method of ['search', 'get', 'status', 'reindex', 'put_document', 'remove_document']) {
+    for (const method of ['search', 'get', 'status', 'reindex', 'put_document', 'retract_document']) {
         assert.ok(endpoints.some(endpoint => endpoint.path === `embeddings.${method}`));
     }
     assert.ok(endpoints.some(endpoint => endpoint.path === 'usage.get'));
     assert.ok(endpoints.some(endpoint => endpoint.path === 'system.backup'));
-    assert.equal(endpoints.filter(endpoint => endpoint.transport_path).length, discovery.methods.length + automation.length);
+    assert.equal(endpoints.filter(endpoint => endpoint.transport_path).length, discovery.methods.length + (includesAutomation ? 0 : automation.length));
     assert.equal(new Set(endpoints.map(endpoint => `${endpoint.method} ${endpoint.path}`)).size, endpoints.length);
     assert.equal(new Set(catalog.map(group => group.category)).size, automation.length ? 6 : 5);
     const validParams = (params, path) => {

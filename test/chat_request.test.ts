@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildChatHistory, processingLabel, selectChatContext } from '../src/features/chat/utils/chatRequest.ts';
+import { buildChatHistory, chatHistoryOptions, contextPreviewRequest, processingLabel, selectChatContext } from '../src/features/chat/utils/chatRequest.ts';
 import type { ChatMessage } from '../src/store/chat/useChatStore.ts';
 
 function message(sender: ChatMessage['sender'], text: string, extra: Partial<ChatMessage> = {}): ChatMessage {
@@ -56,4 +56,92 @@ test('code upload distinguishes historical PNG encoding from reading the current
     assert.equal(processingLabel({ ...event, stage: 'reading', attachment: { message_index: 2, part_index: 0 } }, messages),
         'Reading attachment · squares.py');
     assert.equal(buildChatHistory(messages)[2].content, code);
+});
+
+test('plain-text prompt stays in context after assistant failure so continue works across model switch', () => {
+    const messages = [
+        message('user', 'hi bro'),
+        message('assistant', 'Hey bro!'),
+        message('user', 'Cluaiz buyer search'),
+        message('assistant', 'Request failed: groq/qwen3.8-27b (413) Request too large (ITPM)', { finishReason: 'error' }),
+        message('user', 'contine'),
+        message('assistant', '')
+    ];
+    assert.deepEqual(buildChatHistory(messages), [
+        { role: 'user', content: 'hi bro' },
+        { role: 'assistant', content: 'Hey bro!' },
+        { role: 'user', content: 'Cluaiz buyer search' },
+        { role: 'user', content: 'contine' }
+    ]);
+});
+
+test('hindi follow-up preserves failed plain-text turn while still stripping failed media turns', () => {
+    const messages = [
+        message('user', 'read this', { parts: document }),
+        message('assistant', 'Request failed: extraction unavailable', { finishReason: 'error' }),
+        message('user', 'Cluaiz pricing compare karo'),
+        message('assistant', 'Request failed: rate limit 429', { finishReason: 'error' }),
+        message('user', 'aage batao'),
+        message('assistant', '')
+    ];
+    assert.deepEqual(buildChatHistory(messages).map(item => item.content), [
+        'Cluaiz pricing compare karo',
+        'aage batao'
+    ]);
+});
+
+test('main chat preserves legacy saved error flag on plain-text prompt while dropping failed media', () => {
+    const messages = [
+        message('user', 'hi bro'),
+        message('assistant', 'Hey bro!'),
+        message('user', 'read broken file', { parts: document, finishReason: 'error' }),
+        message('assistant', 'Request failed: extraction failed', { finishReason: 'error' }),
+        message('user', 'Cluaiz buyer search', { finishReason: 'error' }),
+        message('assistant', 'Request failed: Limit 7000', { finishReason: 'error' }),
+        message('user', 'contine'),
+        message('assistant', '')
+    ];
+    assert.deepEqual(buildChatHistory(messages, { preservePlainUserErrors: true }), [
+        { role: 'user', content: 'hi bro' },
+        { role: 'assistant', content: 'Hey bro!' },
+        { role: 'user', content: 'Cluaiz buyer search' },
+        { role: 'user', content: 'contine' }
+    ]);
+});
+
+test('context preview and live send produce identical history across compaction and attachments', () => {
+    const messages = [
+        message('user', 'earlier prompt'),
+        message('assistant', 'earlier reply'),
+        message('system', '', { compaction: { status: 'done', summary: 'Buyer research summary', originalTokens: 1200, compactedTokens: 120 } as any }),
+        message('user', 'inspect doc', { parts: document }),
+        message('assistant', 'Checked receipt.'),
+        message('user', 'follow up'),
+        message('assistant', '')
+    ];
+    const live = buildChatHistory(messages, { preservePlainUserErrors: true });
+    const preview = contextPreviewRequest(messages, '').messages;
+    assert.deepEqual(live, preview);
+    assert.equal(live[0].role, 'user');
+    assert.match(String(live[0].content), /Buyer research summary/);
+    assert.equal(live[2].content, document);
+});
+
+test('private chat mode maps personalized to lite and unpersonalized to strict without adaptive recall', () => {
+    assert.deepEqual(chatHistoryOptions(undefined, false), {
+        temporary_chat: undefined,
+        history_mode: 'adaptive',
+    });
+    assert.deepEqual(chatHistoryOptions(undefined, true, 'personalized'), {
+        temporary_chat: 'lite',
+        history_mode: undefined,
+    });
+    assert.deepEqual(chatHistoryOptions(undefined, true), {
+        temporary_chat: 'lite',
+        history_mode: undefined,
+    });
+    assert.deepEqual(chatHistoryOptions({ history_mode: 'adaptive' }, true, 'unpersonalized'), {
+        temporary_chat: 'strict',
+        history_mode: undefined,
+    });
 });

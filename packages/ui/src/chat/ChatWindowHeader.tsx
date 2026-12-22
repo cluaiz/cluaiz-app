@@ -1,5 +1,5 @@
 import React from 'react';
-import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, X } from '../icon';
+import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, X } from '../icon/lucide';
 import { Button } from '../button';
 import { Dropdown, DropdownItem, type DropdownIcon } from '../select';
 

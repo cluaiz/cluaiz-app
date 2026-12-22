@@ -89,3 +89,20 @@ test('binary attachments and session deletion go through sessions CEP', async ()
     assert.equal(await driver.resolveAssetUrl('session-a', ref), 'data:image/png;base64,' + png);
     await driver.deleteSession('session-a');
 });
+
+test('batch deleteMessages removes multiple ids in one replace write and skips no-op deletes', async () => {
+    const messages = [{ id: 'keep', text: 'A' }, { id: 'drop-1', text: 'B' }, { id: 'drop-2', text: 'C' }];
+    const writes = [];
+    const driver = records((method, params) => {
+        if (method === 'sessions.messages') return { result: { messages, total: messages.length } };
+        assert.equal(method, 'sessions.put_messages');
+        writes.push(params);
+        return { result: { written: params.messages.length, total: params.messages.length } };
+    });
+    await driver.deleteMessages('session-a', ['missing-id']);
+    assert.equal(writes.length, 0, 'deleting a non-existent id must not perform a replace write');
+    await driver.deleteMessages('session-a', ['drop-1', 'drop-2']);
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].replace, true);
+    assert.deepEqual(writes[0].messages, [{ id: 'keep', text: 'A' }]);
+});

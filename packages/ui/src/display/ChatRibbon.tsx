@@ -1,4 +1,6 @@
 
+import { normaliseHex } from '../picker/ColorPicker';
+
 export interface ChatRibbonProps {
     tags?: string[] | string;
 }
@@ -21,13 +23,43 @@ export const TAG_COLORS: Record<string, { bg: string; text: string }> = {
     purple:   { bg: '#8b5cf6', text: '#fff' },
 };
 
+/** Computes dark or light foreground text for any 6-digit hex background colour. */
+export function contrastText(hex: string): '#000' | '#fff' {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return '#fff';
+    const r = Number.parseInt(clean.slice(0, 2), 16);
+    const g = Number.parseInt(clean.slice(2, 4), 16);
+    const b = Number.parseInt(clean.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return lum > 0.58 ? '#000' : '#fff';
+}
+
+/** Resolves a ribbon preset name (`urgent`, `success`, ...) or custom `#hex` colour to bg/text values. */
+export function resolveRibbonColor(colorKey?: string): { bg: string; text: string } {
+    const trimmed = colorKey?.trim().toLowerCase() ?? '';
+    if (trimmed && TAG_COLORS[trimmed]) return TAG_COLORS[trimmed];
+    const hex = trimmed ? normaliseHex(trimmed) : null;
+    if (hex) return { bg: hex, text: contrastText(hex) };
+    return TAG_COLORS.success;
+}
+
+/** Parses a `name:colour` ribbon tag cleanly, preserving any extra text before/after the first colon. */
+export function parseRibbonTag(tag: string): { name: string; colorKey: string } {
+    const sep = tag.indexOf(':');
+    if (sep < 0) return { name: tag, colorKey: 'success' };
+    return {
+        name: tag.slice(0, sep),
+        colorKey: tag.slice(sep + 1) || 'success',
+    };
+}
+
 /** The ribbon on a chat card's top-left corner: the first tag, `name:colour`, in that colour */
 export function ChatRibbon({ tags }: ChatRibbonProps) {
     const activeTag = Array.isArray(tags) ? tags[0] : tags;
     if (!activeTag) return null;
 
-    const [name, colorName] = activeTag.includes(':') ? activeTag.split(':') : [activeTag, 'success'];
-    const colors = TAG_COLORS[colorName.toLowerCase()] || TAG_COLORS.success;
+    const { name, colorKey } = parseRibbonTag(activeTag);
+    const colors = resolveRibbonColor(colorKey);
 
     return (
         <div className="absolute left-0 top-0 z-sticky pointer-events-none">
@@ -40,7 +72,7 @@ export function ChatRibbon({ tags }: ChatRibbonProps) {
                 }}
                 className="h-[12px] pl-xs flex items-center"
             >
-                <span className="text-px-7 font-black uppercase tracking-[0.08em] whitespace-nowrap leading-none">
+                <span className="text-[9px] font-black uppercase tracking-[0.08em] whitespace-nowrap leading-none">
                     {name}
                 </span>
             </div>

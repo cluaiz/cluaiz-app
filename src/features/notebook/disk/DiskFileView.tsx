@@ -4,7 +4,7 @@ import { BackButton } from '../components/BackButton';
 import { WorkItemIcon } from '../components/WorkItemIcon';
 import { Button } from '@cluaiz/ui/button';
 import { CodeEditor, type CodeEditorLanguage } from '@cluaiz/ui/code';
-import { Tooltip } from '@cluaiz/ui/feedback';
+import { PageSkeleton, Tooltip } from '@cluaiz/ui/feedback';
 import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { type DiskEntry, errorText, extOf, isPreviewable, readBlob, readText, writeText } from './diskApi';
 import { FilePreviewDispatcher, isMarkdownFile } from '../../../components/preview/FilePreviewDispatcher';
@@ -112,7 +112,7 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
             {media ? <FilePreviewDispatcher filePath={entry.path} fileName={entry.name} content={url ?? ''} hideHeader />
                 : text !== null ? page
                     ? <div className="mx-auto max-w-[900px] px-md" onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); void save(); } }}>
-                        <Suspense fallback={<p className="py-12 text-center text-base text-[var(--text-muted)]">Opening…</p>}>
+                        <Suspense fallback={<PageSkeleton variant="document" label="Opening document" />}>
                             <MarkdownFileEditor text={text} onChange={setText} name={entry.name} />
                         </Suspense>
                     </div>
@@ -128,7 +128,7 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
                             filePath={entry.path} fileName={entry.name} height="100%" showToolbar={false} />
                     </div>
                 : !error && editable
-                    ? <p className="py-12 text-center text-base text-[var(--text-muted)]">Opening…</p>
+                    ? <PageSkeleton variant="document" label="Opening file" />
                     : <p className="py-12 text-center text-base text-[var(--text-muted)]">This file is too large to open as text here. It is at <span className="font-mono">{entry.path}</span></p>}
         </div>
     </div>;

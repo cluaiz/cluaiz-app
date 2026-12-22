@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Brain, Pin, RefreshCw } from '../icon';
+import { Brain, Pin, RefreshCw } from '../icon/lucide';
 import { Dialog } from '../overlay';
 import { Button } from '../button';
 import { Input, TextArea } from '../input';

@@ -1,9 +1,9 @@
 /* ==========================================================================
    CLUAIZ CODE EDITOR INTEGRATION
-   Monaco Editor theme integration and gutter/line highlight overrides
+   Monaco Editor theme integration, Find widget styling, and hover fixes
    ========================================================================== */
 
-/* Match active line highlight with active theme accent, remove harsh red borders */
+/* Match active line highlight with active theme accent, remove harsh borders */
 .monaco-editor .current-line,
 .monaco-editor .current-line-both {
   border: none !important;
@@ -15,4 +15,78 @@
   border: none !important;
   outline: none !important;
   background-color: transparent !important;
+}
+
+/* Breathing room on the left of line numbers so 4-5 digit numbers don't touch the gutter edge */
+.monaco-editor .margin-view-overlays .line-numbers {
+  padding-left: 10px !important;
+}
+
+/* Compact, Cluaiz-themed Monaco Find & Replace widget */
+.monaco-editor .find-widget {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-top: none !important;
+  border-radius: 0 0 var(--radius-md) var(--radius-md) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.monaco-editor .find-widget .monaco-inputbox {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  outline: none !important;
+}
+
+.monaco-editor .find-widget .monaco-inputbox.synthetic-focus {
+  border-color: var(--accent-color) !important;
+  outline: none !important;
+}
+
+.monaco-editor .find-widget .button,
+.monaco-editor .find-widget .monaco-custom-toggle {
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-secondary) !important;
+}
+
+.monaco-editor .find-widget .button:hover,
+.monaco-editor .find-widget .monaco-custom-toggle:hover {
+  background-color: var(--state-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.monaco-editor .find-widget .monaco-custom-toggle.checked {
+  background-color: color-mix(in srgb, var(--accent-color) 18%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent-color) 50%, transparent) !important;
+  color: var(--accent-color) !important;
+}
+
+/* Monaco action tooltips (e.g. Find Close "(Escape)"):
+   .context-view.monaco-component is a SIBLING of .monaco-editor, so do NOT prefix with .monaco-editor.
+   1) Never intercept clicks on the Close button
+   2) Match Cluaiz theme cleanly
+   3) Move top-clipped tooltips (.context-view.top) cleanly BELOW the 33px Find bar */
+.context-view.monaco-component:has(.workbench-hover),
+.context-view.monaco-component .workbench-hover-container,
+.context-view.monaco-component .workbench-hover {
+  pointer-events: none !important;
+}
+
+.context-view.monaco-component.top .workbench-hover-container {
+  transform: translateY(60px) !important;
+}
+
+.context-view.monaco-component .workbench-hover {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-overlay) !important;
+  font-size: 11px !important;
+}
+
+.context-view.monaco-component .workbench-hover-pointer {
+  display: none !important;
 }

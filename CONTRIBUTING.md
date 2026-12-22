@@ -22,7 +22,8 @@ You are responsible for every line you send, however it was written. A reviewer 
   current `main` and the current Engine release.
 - **Status:** "tested and working", or "partly tested" and what was not tested.
 - **Fit:** reuse the existing components and themes; the App shows what the Engine answers and does not redo the
-  Engine's work.
+  Engine's work. Screens are built from the SDK (`@cluaiz/ui`); a control it lacks is added to `packages/ui`
+  first and then imported.
 - **Docs:** the README of every folder you touched is updated in the same pull request.
 - **Clean:** no tokens, keys or personal paths in code, logs or screenshots; no stray files in the diff.
 

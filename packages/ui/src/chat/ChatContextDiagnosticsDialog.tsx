@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { Activity, Cpu, Play, RefreshCw } from '../icon';
+import { Activity, Cpu, Play, RefreshCw } from '../icon/lucide';
 import { Dialog } from '../overlay';
 import { Button } from '../button';
 import { Input } from '../input';

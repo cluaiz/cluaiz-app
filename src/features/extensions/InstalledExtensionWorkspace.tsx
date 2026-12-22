@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { installedExtensions, type InstalledExtensionStore } from '../../extensions/packages/store';
 import type { ExtensionRoute } from '../../extensions/routes';
 import type { ExtensionServices } from '../../extensions/sdk';
@@ -30,7 +31,7 @@ export function InstalledExtensionWorkspace({ extensionId, viewId, services, sta
     }, [extensionId, viewId, store]);
     useEffect(() => { if (error) onError?.(error); }, [error, onError]);
     if (error) return <p role="alert" className="p-5">{error}</p>;
-    if (!loaded) return <p role="status" className="p-5">Opening installed extension…</p>;
+    if (!loaded) return <PageSkeleton variant="workspace" label="Opening installed extension" />;
     return <GuestWorkspaceHost key={loaded.record.revision} document={loaded.document} grants={loaded.record.grants} services={services} stateStorage={stateStorage}
         floating={floating} onClosed={onClosed} onError={onError} />;
 }

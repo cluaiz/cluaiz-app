@@ -134,6 +134,7 @@ export interface ChatWindowComposerProps {
     attachments?: StagedAttachment[];
     onRemoveAttachment?(id: string): void;
     onExpandPastedText?(item: StagedAttachment): void;
+    onUpdateAttachmentContent?(id: string, content: string): void;
     onPreviewAttachment?(asset: AttachmentPreviewAsset): void;
     /** The model selector when the window puts it in the composer. */
     modelSelector?: React.ReactNode;
@@ -201,7 +202,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
     toolLogo = defaultToolLogo,
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
-    attachments, onRemoveAttachment, onExpandPastedText, onPreviewAttachment, modelSelector,
+    attachments, onRemoveAttachment, onExpandPastedText, onUpdateAttachmentContent, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
     showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend,
     approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
@@ -359,8 +360,24 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     };
     const chooseEffort = (level: string | number) => { setOwnEffort(level); burst(2000); onEffortChange?.(String(level)); };
 
+    React.useEffect(() => {
+        if (!dragging) return;
+        const clear = () => setDragging(false);
+        window.addEventListener('dragend', clear);
+        window.addEventListener('drop', clear);
+        return () => {
+            window.removeEventListener('dragend', clear);
+            window.removeEventListener('drop', clear);
+        };
+    }, [dragging]);
+
     const drop = !filesOff && {
-        onDragOver: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); e.stopPropagation(); setDragging(true); },
+        onDragOver: (e: React.DragEvent<HTMLDivElement>) => {
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = 'copy';
+            setDragging(true);
+        },
         onDragLeave: (e: React.DragEvent<HTMLDivElement>) => { e.preventDefault(); e.stopPropagation(); setDragging(false); },
         onDrop: (e: React.DragEvent<HTMLDivElement>) => {
             e.preventDefault(); e.stopPropagation(); setDragging(false);
@@ -370,6 +387,10 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     };
     const removeStaged = (id: string) => { if (attachments) onRemoveAttachment?.(id); else files.remove(id); };
     const expandStaged = (item: StagedAttachment) => { if (attachments) onExpandPastedText?.(item); else files.expand(item); };
+    const updateStagedContent = (id: string, next: string) => {
+        if (attachments) onUpdateAttachmentContent?.(id, next);
+        else files.updateText(id, next);
+    };
     const queueShown = queue ?? ownQueue;
     const approvalCards = approvals ?? (pendingApprovals?.length && onDecideApproval
         ? <ChatApprovalCards approvals={pendingApprovals} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} /> : null);
@@ -382,7 +403,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             sparkCanvasRef={sparkCanvas}
             notice={offline && <ChatOfflineNotice {...offline} />}
             staging={files.staged.length > 0 && <AttachmentStagingDeck attachments={files.staged} onRemove={removeStaged}
-                onExpandPastedText={expandStaged} onPreview={onPreviewAttachment} />}
+                onExpandPastedText={expandStaged} onUpdateStagedContent={attachments && !onUpdateAttachmentContent ? undefined : updateStagedContent} onPreview={onPreviewAttachment} />}
             inputAreaProps={{
                 'data-chat-composer': !textOnly || undefined,
                 onInput: () => { if (voiceActive) onVoiceCancel?.(); },
@@ -394,7 +415,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
                 onSubmit={() => send()}
                 onDropFiles={filesOff ? undefined : (dropped => onDropFiles ? onDropFiles(Array.from(dropped as FileList)) : files.stageFiles(Array.from(dropped as FileList)))}
                 onPasteLargeText={filesOff ? undefined : (pasted => files.stageText(pasted))}
-                onDropSnippet={id => removeStaged(id)}
+                onDropSnippet={id => { setDragging(false); removeStaged(id); }}
                 disabled={disabled || isOffline} minHeight={isOffline ? '0px' : '22px'} maxHeight="160px" />}
             showAttach={attachOn}
             attachDisabled={filesOff}

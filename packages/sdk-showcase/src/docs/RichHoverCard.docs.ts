@@ -45,7 +45,7 @@ const doc: ComponentDoc = {
     title: 'RichHoverCard',
     group: 'Overlays',
     description: 'A card that opens at once on hover over its child. It previews a file or document (name, line range, step badge, text) or a chat turn (one line of the question, two lines of the answer, Markdown stripped). All text comes from props or loadPreview.',
-    importLine: "import { RichHoverCard } from '@cluaiz/ui/overlay';",
+    importLine: "import { RichHoverCard } from '@cluaiz/content/hover-card';",
     props: [
         { name: 'children', type: 'ReactNode', description: 'Required. The hover target.' },
         { name: 'title', type: 'string', description: 'Card heading; by default the base name of filePath, else "Document".' },

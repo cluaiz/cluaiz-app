@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import * as NotebookIcons from '../icons';
+import { BackButton } from './BackButton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@cluaiz/ui/button';
 import { TextArea } from '@cluaiz/ui/input';
@@ -148,9 +149,7 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
                     <div className="flex items-center gap-md">
                         {/* Back to the notebook this page is in (the Work bar is hidden inside a project) */}
                         <Tooltip title="Back" position="bottom">
-                            <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-[var(--radius-md)]">
-                                <ArrowLeft size="sm" />
-                            </Button>
+                            <BackButton onClick={onBack} />
                         </Tooltip>
                         {/* Page Icon Picker Trigger */}
                         <div className="relative">

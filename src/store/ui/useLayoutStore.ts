@@ -45,6 +45,7 @@ interface LayoutState {
     splitPaneWidth: number;
     splitReversed: boolean;
     workspaceSidebarOpen: boolean;
+    workspaceMaximized: boolean;
     dateRange: DateRange | undefined;
     toggleSidebar: () => void;
     setSidebarWidth: (width: number) => void;
@@ -57,6 +58,8 @@ interface LayoutState {
     setSplitPaneWidth: (width: number) => void;
     toggleSplitReversed: () => void;
     setWorkspaceSidebarOpen: (open: boolean) => void;
+    setWorkspaceMaximized: (maximized: boolean) => void;
+    toggleWorkspaceMaximized: () => void;
     setDateRange: (range: DateRange | undefined) => void;
     activeChatData: ActiveChatData | null;
     setActiveChatData: (data: ActiveChatData | null) => void;
@@ -95,6 +98,7 @@ export const useLayoutStore = create<LayoutState>()(
             splitPaneWidth: 100, // default 100% (hidden right pane)
             splitReversed: false,
             workspaceSidebarOpen: true,
+            workspaceMaximized: false,
             dateRange: undefined,
             toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
             setSidebarWidth: (width) => set({ sidebarWidth: width }),
@@ -104,14 +108,19 @@ export const useLayoutStore = create<LayoutState>()(
             setSidebarPeeked: (sidebarPeeked) => set({ sidebarPeeked }),
             toggleRightPanel: () => set((state) => ({ rightPanelOpen: !state.rightPanelOpen })),
             setRightPanelWidth: (rightPanelWidth) => set({ rightPanelWidth }),
-            setSplitPaneWidth: (splitPaneWidth) => set({ splitPaneWidth }),
+            setSplitPaneWidth: (splitPaneWidth) => set((state) => ({
+                splitPaneWidth,
+                workspaceMaximized: splitPaneWidth >= 100 ? false : state.workspaceMaximized,
+            })),
             toggleSplitReversed: () => set((state) => ({ splitReversed: !state.splitReversed })),
             setWorkspaceSidebarOpen: (workspaceSidebarOpen) => set({ workspaceSidebarOpen }),
+            setWorkspaceMaximized: (workspaceMaximized) => set({ workspaceMaximized }),
+            toggleWorkspaceMaximized: () => set((state) => ({ workspaceMaximized: !state.workspaceMaximized })),
             setDateRange: (dateRange) => set({ dateRange }),
             activeChatData: null,
             setActiveChatData: (activeChatData) => set({ activeChatData }),
             ...initialRouteView(),
-            setActiveView: (activeView) => set({ activeView }),
+            setActiveView: (activeView) => set({ activeView, workspaceMaximized: false }),
             setActiveExtension: (activeExtension) => set({ activeView: 'extensions', activeExtension }),
             previewModalAsset: null,
             setPreviewModalAsset: (previewModalAsset) => set({ previewModalAsset }),

@@ -75,7 +75,7 @@ export function PickerPopover({ trigger, triggerClassName = '', label, open: ope
                 <div ref={popoverRef} role="dialog" aria-label={label}
                     style={{ position: 'fixed', left: coords.left, top: coords.top, width, height, zIndex: 9999 }}
                     onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } }}
-                    className="ui-dropdown flex flex-col overflow-hidden">
+                    className="ui-surface flex flex-col">
                     {children(() => setOpen(false))}
                 </div>,
                 document.body,

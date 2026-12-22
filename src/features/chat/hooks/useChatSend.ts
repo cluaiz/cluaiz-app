@@ -7,13 +7,14 @@ import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { errorMessage } from '../../../api/client/errors';
-import { buildChatHistory, chatHistoryOptions, finalizeChatModelLoad, processingLabel, reduceChatModelLoading, selectChatContext } from '../utils/chatRequest';
+import { buildChatHistory, chatHistoryOptions, finalizeChatModelLoad, hasNonTextPayload, processingLabel, reduceChatModelLoading, selectChatContext, type PrivateChatMode } from '../utils/chatRequest';
 import type { useChatTelemetry } from './useChatTelemetry';
 import { soundManager } from '../../../services/sound/soundManager';
 import { receiveChatApproval } from '../approvals';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { appendChatLoadActivity } from '../utils/chatLoadActivity';
+import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
 
 type Reply = { text: string; messageIndex: number; type?: 'message' } | null;
@@ -23,6 +24,7 @@ interface SendState {
     replyingTo: Reply;
     setReplyingTo: Dispatch<SetStateAction<Reply>>;
     isIncognito: boolean;
+    privateMode?: PrivateChatMode;
     messages: ChatMessage[];
     telemetry: ReturnType<typeof useChatTelemetry>;
 }
@@ -30,7 +32,7 @@ interface SendState {
 let creatingChat = false;
 
 /** Owns one chat request's progress, error recovery and conversation updates. */
-export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, messages, telemetry }: SendState) {
+export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, privateMode = 'personalized', messages, telemetry }: SendState) {
     const { startStreaming, endStreaming, recordToken, recordToolExecution, setBreakdown, syncSessionTokens } = telemetry;
     const [processing, setProcessing] = useState<{ sessionId: string; label: string; loadingModel?: string } | null>(null);
     const handleSendMessage = async (customText?: string, options?: import('../../../core/engine').SendChatOptions, onAccepted?: () => void) => {
@@ -62,6 +64,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             creatingChat = true;
             try {
                 sessionId = await store.createNewSession(undefined, { incognito: isIncognito, engineProjectId, orgId });
+                if (isIncognito) store.updateSession(sessionId, s => ({ ...s, privateMode }));
             } catch (error) {
                 toast.error(`Could not start the chat. ${errorMessage(error)}`);
                 return;
@@ -72,7 +75,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             // Keep that chat's composer and do not send an invisible request.
             if (useChatStore.getState().activeSessionId !== sessionId) return;
         } else if (isIncognito) {
-            store.updateSession(sessionId, s => ({ ...s, isIncognito: true }));
+            store.updateSession(sessionId, s => ({ ...s, isIncognito: true, privateMode }));
         }
 
         const replyContext = replyingTo ? {
@@ -134,7 +137,10 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const items = current.sessions[sessionId]?.messages || [];
             const userIndex = items.findIndex(message => message.id === userId);
             const assistantIndex = items.findIndex(message => message.id === assistantId);
-            if (userIndex >= 0) current.updateMessage(sessionId, userIndex, message => ({ ...message, finishReason: 'error' }));
+            if (userIndex >= 0) {
+                current.updateMessage(sessionId, userIndex, message =>
+                    hasNonTextPayload(message) ? { ...message, finishReason: 'error' } : message);
+            }
             if (assistantIndex >= 0) current.updateMessage(sessionId, assistantIndex, message => ({
                 ...message, finishReason: 'error', time: timeStr,
                 ...(thinkingDurationSec && !message.thinkingDuration ? { thinkingDuration: thinkingDurationSec } : {}),
@@ -170,16 +176,20 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             }
             // Build conversation history from the active session for context memory
             const currentSession = useChatStore.getState().sessions[sessionId];
-            const contextMessages = selectChatContext(currentSession?.messages || []);
-            const conversationMessages = buildChatHistory(contextMessages);
+            const sessionMessages = currentSession?.messages || [];
+            const contextMessages = selectChatContext(sessionMessages, { preservePlainUserErrors: true });
+            const conversationMessages = buildChatHistory(sessionMessages, { preservePlainUserErrors: true });
 
             const isPrivateSession = Boolean(currentSession?.isIncognito);
+            const effectivePrivateMode: PrivateChatMode = currentSession?.privateMode ?? privateMode;
+            const unpersonalized = isPrivateSession && effectivePrivateMode === 'unpersonalized';
             const chatOptions = {
                 ...options,
+                ...(unpersonalized ? { system_prompt: undefined } : {}),
                 model: currentModelName,
                 session_id: isPrivateSession ? undefined : sessionId,
                 project_id: isPrivateSession ? undefined : currentSession?.engineProjectId,
-                ...chatHistoryOptions(options, isPrivateSession),
+                ...chatHistoryOptions(options, isPrivateSession, effectivePrivateMode),
                 messages: conversationMessages
             };
 
@@ -215,6 +225,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                         syncSessionTokens(activeSess.messages);
                     }
                     liveStore.finalizeAssistantMessage(sessionId);
+                    void maybeGenerateChatTitle({ sessionId, model: currentModelName });
                     soundManager.playComplete();
                     const finalAnswer = activeSess?.messages?.[activeSess.messages.length - 1]?.text || '';
                     soundManager.notifyBackground('Cluaiz Assistant', {
@@ -365,6 +376,9 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                                 : {}),
                         }));
                         currentStore.finalizeAssistantMessage(sessionId);
+                        if (lastMsg.finishReason !== 'error' && lastMsg.text?.trim()) {
+                            void maybeGenerateChatTitle({ sessionId, model: currentModelName });
+                        }
                     }
                 }
             }
@@ -422,10 +436,10 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             // 1. Remove the failed assistant message row and its user message turn
             // so re-sending it produces a clean, fresh turn without duplicating the user prompt.
             const userIdx = assistantMsgIndex - 1;
-            store.deleteMessage(sessionId, assistantMsgIndex);
-            if (userIdx >= 0 && session.messages[userIdx]?.sender === 'user') {
-                store.deleteMessage(sessionId, userIdx);
-            }
+            const toDelete = userIdx >= 0 && session.messages[userIdx]?.sender === 'user'
+                ? [userIdx, assistantMsgIndex]
+                : [assistantMsgIndex];
+            store.deleteMessages(sessionId, toDelete);
 
             // 2. Re-send original user prompt cleanly
             if (userPrompt || userAttachments || userParts) {

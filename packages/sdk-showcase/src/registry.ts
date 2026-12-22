@@ -5,7 +5,7 @@ import type { ComponentDoc } from './types';
 const modules = import.meta.glob<{ default: ComponentDoc }>('./docs/*.docs.ts', { eager: true });
 
 /** Sidebar group order; groups not listed here come after, in name order. */
-export const GROUP_ORDER = ['Foundations', 'Theme', 'Icons', 'Motion', 'Inputs', 'Overlays', 'Display', 'Layout', 'Chat patterns', 'UI', 'Patterns'];
+export const GROUP_ORDER = ['Foundations', 'Theme', 'Icons', 'Emoji', 'Motion', 'Inputs', 'Overlays', 'Display', 'Layout', 'Preview', 'Chat patterns', 'UI', 'Patterns'];
 
 export const COMPONENT_DOCS: ComponentDoc[] = Object.values(modules)
     .map(module => module.default)

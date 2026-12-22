@@ -40,6 +40,8 @@ export interface FlowCanvasProps extends CanvasContext {
     onCopy: (ids: string[]) => string | null;
     /** Clipboard text let into the file (Ctrl+V); false when it holds no steps */
     onPaste: (text: string) => boolean;
+    /** Picked with `selected` once, when this list is new (the cards a paste made) */
+    alsoSelected?: string[];
     onDuplicate: (ids: string[]) => void;
     /** F2 on the selected step or trigger */
     onRename: (id: string) => void;
@@ -74,7 +76,9 @@ export interface FlowCanvasProps extends CanvasContext {
 type XY = { x: number; y: number };
 /** `card`: let go on this step's card, which takes it as one of its inputs when it fits one */
 export type DropTarget = { card: string; else: DropTarget } | { at: InsertAt } | { source: string; handle: string | null } | { loose: true };
-export interface CanvasControls { selectAll: () => void; clear: () => void; noteAt: () => XY }
+export interface CanvasControls { selectAll: () => void; clear: () => void; noteAt: () => XY;
+    /** The steps and triggers selected now (a drag box or Ctrl+click picks several) */
+    picked: () => string[] }
 export interface CanvasMenu { ids: string[]; x: number; y: number; at?: InsertAt; pin?: XY }
 /** How long nodes take to slide to their new places after a change */
 const SETTLE_MS = 220;
@@ -98,7 +102,7 @@ const MAP_CORNER = { width: 216, height: 166 };
 /** How far one press of an arrow key moves the canvas (held, it repeats) */
 const ARROW_PAN = 80;
 
-function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConnect, onRelink, onHint, onLinkOut, onRemove, onCopy, onPaste, onDuplicate, onRename, onOpen, onContextMenu, controls, onDropItem, canJoin, groups, onSelectionButton, onRegroup, notes, editNote, onAddNote, ...context }: FlowCanvasProps) {
+function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConnect, onRelink, onHint, onLinkOut, onRemove, onCopy, onPaste, alsoSelected, onDuplicate, onRename, onOpen, onContextMenu, controls, onDropItem, canJoin, groups, onSelectionButton, onRegroup, notes, editNote, onAddNote, ...context }: FlowCanvasProps) {
     const [laid, setLaid] = useState<Positions>({});
     const [drawn, setDrawn] = useState<Positions>({});
     const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
@@ -215,23 +219,26 @@ function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConn
     /** The selection is React Flow's (box, Ctrl+click, Ctrl+A); a new `selected` from outside (a pick, an add) replaces it
      * unless React Flow already holds that node, as after a Ctrl+click */
     const shownSelected = useRef(selected);
+    const shownAlso = useRef(alsoSelected);
     useEffect(() => {
         const held = new Set(nodesRef.current.filter(node => node.selected).map(node => node.id));
         const replace = shownSelected.current !== selected && !(selected && held.has(selected));
         shownSelected.current = selected;
+        const also = new Set(shownAlso.current !== alsoSelected ? alsoSelected ?? [] : []);
+        shownAlso.current = alsoSelected;
         // Each node keeps its measured size: a node without it is hidden by React Flow until measured again, so every
         // file change (a drag, an add) made all cards and lines blink for a frame (@xyflow/system `adoptUserNodes`)
         // A note stays selected while React Flow holds it: a click on it picks no step, which must not drop it; a step picked
         // or added after it does, or Delete would take both
-        const notesHeld = new Set((replace && selected ? [] : [...held]).filter(id => id.startsWith(NOTE_PREFIX)));
+        const notesHeld = new Set([...(replace && selected ? [] : [...held]), ...also].filter(id => id.startsWith(NOTE_PREFIX)));
         setNodes(now => { const measured = new Map(now.map(node => [node.id, node.measured])); return [...noteNodes(notes, notesHeld, editNote ?? null), ...graph.nodes.map((node: GraphNode) => ({
             measured: measured.get(node.id),
-            id: node.id, type: node.type, data: node.data, selected: node.id === selected || (!replace && held.has(node.id)),
+            id: node.id, type: node.type, data: node.data, selected: node.id === selected || also.has(node.id) || (!replace && held.has(node.id)),
             position: drawn[node.id] ?? targets[node.id],
             deletable: node.type === 'step' || node.type === 'trigger',
             draggable: node.type !== 'add',
         }))]; });
-    }, [graph, drawn, targets, selected, setNodes, notes, editNote]);
+    }, [graph, drawn, targets, selected, alsoSelected, setNodes, notes, editNote]);
 
     useEffect(() => {
         if (fitted.current || !Object.keys(laid).length) return;
@@ -347,7 +354,7 @@ function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConn
             Object.fromEntries(cards.map(node => [node.id, sizeOf(node)])));
         return Object.fromEntries(after.map(node => [node.id, { x: snap(now[node.id].x), y: snap(now[node.id].y) }]));
     };
-    if (controls) controls.current = { selectAll, noteAt, clear: () => { setNodes(all => all.map(node => ({ ...node, selected: false }))); onSelect(null); } };
+    if (controls) controls.current = { selectAll, noteAt, picked: () => nodes.filter(node => node.selected && (node.type === 'step' || node.type === 'trigger')).map(node => node.id), clear: () => { setNodes(all => all.map(node => ({ ...node, selected: false }))); onSelect(null); } };
     /** The cards a right-click acts on: every selected one when the clicked card is among them, else that card */
     const menuIds = (id: string) => { const picked = nodesRef.current.filter(node => node.selected && (node.type === 'step' || node.type === 'trigger')).map(node => node.id);
         return picked.includes(id) ? picked : [id]; };

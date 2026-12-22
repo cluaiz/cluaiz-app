@@ -375,6 +375,15 @@ mod desktop {
         Ok(app.state::<DesktopLifecycle>().claim_quit(id, 0))
     }
 
+    #[tauri::command]
+    pub fn desktop_set_theme(app: tauri::AppHandle, webview: tauri::Webview, dark: bool) -> Result<(), String> {
+        admit(webview.label())?;
+        if let Some(main) = app.get_window(HOST_VIEW) {
+            let _ = main.set_theme(Some(if dark { tauri::Theme::Dark } else { tauri::Theme::Light }));
+        }
+        Ok(())
+    }
+
     #[cfg(test)]
     mod tests {
         use super::*;
@@ -446,6 +455,10 @@ mod unavailable {
     #[tauri::command]
     pub fn desktop_quit() -> Result<(), String> {
         Err("Desktop lifetime is unavailable on this platform".into())
+    }
+    #[tauri::command]
+    pub fn desktop_set_theme() -> Result<(), String> {
+        Ok(())
     }
 }
 #[cfg(not(desktop))]

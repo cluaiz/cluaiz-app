@@ -1,114 +1,40 @@
 import React from 'react';
-import { ImagePreview } from './ImagePreview';
-import { VideoPreview } from './VideoPreview';
-import { AudioPreview } from './AudioPreview';
-import { PdfPreview } from './PdfPreview';
-import { MarkdownPreview } from './MarkdownPreview';
-import { BinaryFileCard } from './BinaryFileCard';
 import {
+    FilePreviewDispatcher as BaseFilePreviewDispatcher,
     isImageFile,
     isVideoFile,
     isAudioFile,
     isPdfFile,
     isMarkdownFile,
     isBinaryUnsupportedFile,
-    isPreviewableFile
-} from '../../utils/mediaResolver';
+    isPreviewableFile,
+    type FilePreviewDispatcherProps as BaseProps,
+} from '../../../packages/preview/src/FilePreviewDispatcher';
+import { resolveMediaUrl, resolveMediaUrlSync } from '../../utils/mediaResolver';
+import { MarkdownRenderer } from '../connected/MarkdownRenderer';
 
 export { isImageFile, isVideoFile, isAudioFile, isPdfFile, isMarkdownFile, isBinaryUnsupportedFile, isPreviewableFile };
 
-interface FilePreviewDispatcherProps {
-    filePath: string;
-    fileName: string;
-    content: string;
-    rootPath?: string;
-    onChangeContent?: (newContent: string) => void;
-    /** The caller already shows the file's name and actions (preview window) */
-    hideHeader?: boolean;
-    /** Markdown: offer the Code view next to Preview (read-only); off for sent attachments */
-    allowCode?: boolean;
-}
+const APP_RESOLVER = { resolveSync: resolveMediaUrlSync, resolve: resolveMediaUrl };
 
-export const FilePreviewDispatcher: React.FC<FilePreviewDispatcherProps> = ({
-    filePath,
-    fileName,
-    content,
-    rootPath,
-    onChangeContent,
-    hideHeader,
-    allowCode = true,
-}) => {
-    if (isImageFile(fileName)) {
-        return (
-            <ImagePreview
-                filePath={filePath}
-                fileName={fileName}
-                content={content}
-                rootPath={rootPath}
-                onChangeContent={onChangeContent}
-            />
-        );
+const openExternal = (url: string) => {
+    if (/^https?:\/\//i.test(url)) {
+        document.dispatchEvent(new CustomEvent('cluaiz:open-browser', { cancelable: true, detail: { url } }));
+        return;
     }
-
-    if (isVideoFile(fileName)) {
-        return (
-            <VideoPreview
-                filePath={filePath}
-                fileName={fileName}
-                rootPath={rootPath}
-                content={content}
-            />
-        );
-    }
-
-    if (isAudioFile(fileName)) {
-        return (
-            <AudioPreview
-                filePath={filePath}
-                fileName={fileName}
-                rootPath={rootPath}
-                content={content}
-            />
-        );
-    }
-
-    if (isPdfFile(fileName)) {
-        return (
-            <PdfPreview
-                filePath={filePath}
-                fileName={fileName}
-                content={content}
-                rootPath={rootPath}
-                hideHeader={hideHeader}
-            />
-        );
-    }
-
-    if (isMarkdownFile(fileName)) {
-        return (
-            <MarkdownPreview
-                filePath={filePath}
-                fileName={fileName}
-                content={content}
-                onChange={onChangeContent}
-                allowCode={allowCode}
-                hideHeader={hideHeader && !allowCode}
-                readOnly={hideHeader}
-            />
-        );
-    }
-
-    if (isBinaryUnsupportedFile(fileName)) {
-        return (
-            <BinaryFileCard
-                filePath={filePath}
-                fileName={fileName}
-                rootPath={rootPath}
-                content={content}
-            />
-        );
-    }
-
-    return null;
+    window.open(url, '_blank');
 };
 
+const handleAskAi = (selection: { path: string; name: string; selectedText: string; language: string }) => {
+    document.dispatchEvent(new CustomEvent('insert-chat-context', { detail: selection }));
+};
+
+export const FilePreviewDispatcher: React.FC<Omit<BaseProps, 'resolver' | 'onOpenExternal' | 'renderMarkdown' | 'onAskAi'>> = (props) => (
+    <BaseFilePreviewDispatcher
+        {...props}
+        resolver={APP_RESOLVER}
+        onOpenExternal={openExternal}
+        renderMarkdown={(content) => <MarkdownRenderer content={content} />}
+        onAskAi={handleAskAi}
+    />
+);

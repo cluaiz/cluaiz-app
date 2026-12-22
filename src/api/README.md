@@ -104,7 +104,7 @@ other control is a CEP method at `POST /v1/cep` ([client/cep.ts](client/cep.ts);
 
 | Folder | Direct routes | CEP methods |
 |---|---|---|
-| [`system/`](engine/system/) | `/health` | `system.info`, `system.live`, `system.ps`, `system.plan`, `system.exec`, `system.audit` and `system.update_check` ([maintenance.ts](engine/system/maintenance.ts)) |
+| [`system/`](engine/system/) | `/health` | `system.info`, `system.live`, `system.ps`, `system.plan`, `system.exec`, `system.audit` and `system.update_check` ([maintenance.ts](engine/system/maintenance.ts)); `activity.month` and `activity.day` ([activity.ts](engine/system/activity.ts)) |
 | [`config/`](engine/config/) | | `config.get`, `config.set` (shared by `permission/`, `inference/`, `llm-optimization/`, `models/`) |
 | [`permission/`](engine/permission/) | | `tokens.list/create/revoke`, `approvals.list/approve/reject` |
 | [`chat/`](engine/chat/) | `/v1/chat/completions` (SSE) | `chat.cancel`, `chat.skip_reasoning`, `chat.telemetry`, `context.*`, `sessions.*` (history) |
@@ -113,12 +113,12 @@ other control is a CEP method at `POST /v1/cep` ([client/cep.ts](client/cep.ts);
 | [`inference/`](engine/inference/) | | `config.get/set` (sections `gguf`, `onnx`) |
 | [`llm-optimization/`](engine/llm-optimization/) | | `config.get/set` (section `optimization`) |
 | [`storage/`](engine/storage/) | | `storage.status`, `storage.clean` |
-| [`fs/`](engine/fs/) | | `fs.*`, `workspace.get/set`; the project's agent files `workspace.index/item/memory/remember/forget` ([projectAgent.ts](engine/fs/projectAgent.ts)) |
+| [`fs/`](engine/fs/) | | `fs.*`, `workspace.get/set` (`get` also gives the Cluaiz home and the default workspace when the caller's roots hold them); the project's agent files `workspace.index/item/memory/remember/forget` ([projectAgent.ts](engine/fs/projectAgent.ts)); `index` and `item` take a project folder (`path`) for a project other than the workspace |
 | [`audio/`](engine/audio/) | `/v1/audio/speech`, `/v1/audio/transcriptions` | `audio.voices`, `audio.languages` |
 | [`memory/`](engine/memory/) | `/v1/embeddings`, `/v1/ingest` | |
 | [`notes/`](engine/notes/) | | `notes.list/create/confirm/pin/invalidate/move` |
 | [`tools/`](engine/tools/) | | `tools.*`, `chat.tools`, `chat.set_tools` (section 5) |
-| [`automation/`](engine/automation/) | | `flows.list/get/validate/save/remove/enable/disable/run/rerun_from/runs/run_get/schema` (Automation's methods, served at the same `/v1/cep`) |
+| [`automation/`](engine/automation/) | | `automations.list/get/validate/save/delete/enable/disable/run/rerun_from/runs/run_get/schema/explain/draft` (Automation's methods, served at the same `/v1/cep`). Calls name the home chosen in the Agents section (`project`, from `store/workspace/useAgentsHome.ts`); for Personal no project is sent and the Engine uses its default workspace |
 | [`prompts/`](engine/prompts/) | | `prompts.list/get/set/reset/history` |
 
 ---

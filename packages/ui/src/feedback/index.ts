@@ -1,4 +1,6 @@
 export * from './EmptyState';
+export * from './EditorLoadingSkeleton';
+export * from './Skeleton';
 export * from './ErrorDiagnosticsPopover';
 export * from './Spinner';
 export * from './Tooltip';

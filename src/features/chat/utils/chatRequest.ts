@@ -21,40 +21,67 @@ export function chatControlOptions(controls: ChatControls): Pick<SendChatOptions
     return options;
 }
 
-/** Saved chats use adaptive recall; private chats keep the existing temporary policy. */
-export function chatHistoryOptions(options: SendChatOptions | undefined, privateChat: boolean) {
-    return { temporary_chat: privateChat ? 'lite' as const : undefined,
-        history_mode: options?.history_mode ?? (privateChat ? undefined : 'adaptive' as const) };
+export type PrivateChatMode = 'personalized' | 'unpersonalized';
+
+/** Saved chats use adaptive recall; private chats use 'lite' (personalized) or 'strict' (unpersonalized). */
+export function chatHistoryOptions(
+    options: SendChatOptions | undefined,
+    privateChat: boolean,
+    privateMode: PrivateChatMode = 'personalized',
+) {
+    if (!privateChat) {
+        return { temporary_chat: undefined, history_mode: options?.history_mode ?? 'adaptive' as const };
+    }
+    if (privateMode === 'unpersonalized') {
+        return { temporary_chat: 'strict' as const, history_mode: undefined };
+    }
+    return { temporary_chat: 'lite' as const, history_mode: options?.history_mode };
 }
 
-/** Keep failed turns visible in the conversation, but never retry their attachments implicitly. */
-export function selectChatContext(messages: ChatMessage[]) {
+/** Options controlling how saved error turns are filtered from outgoing chat context. */
+export interface ChatContextOptions {
+    /** Main chat preserves plain-text user prompts even when an older build saved `finishReason: 'error'` on them. */
+    preservePlainUserErrors?: boolean;
+}
+
+/** Return true when a turn carries binary/file/media parts that must not be implicitly retried after failure. */
+export function hasNonTextPayload(message: Pick<ChatMessage, 'attachments' | 'parts'>) {
+    return Boolean(message.attachments?.length || message.parts?.some(part => part.type !== 'text'));
+}
+
+/** Keep safe plain-text prompts across provider failures, while never retrying failed attachments or failed answers implicitly. */
+export function selectChatContext(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
     return messages.filter((message, index) => {
         // Compaction cards are sent as their summary (buildChatHistory), never as a message
         if (message.compaction) return false;
-        if (message.finishReason === 'error') return false;
+        if (message.finishReason === 'error') {
+            if (!(contextOptions?.preservePlainUserErrors && message.sender === 'user' && !hasNonTextPayload(message))) {
+                return false;
+            }
+        }
         if (message.sender === 'assistant') return Boolean(message.text || message.thinking);
         // Older clients saved transport errors as system messages, not model instructions.
         if (message.sender === 'system') return !message.text.startsWith('[System Error]');
-        // Older clients saved neither an error nor a completed answer for failed turns.
-        // Omit those turns too, including subsequent unanswered "hi" messages.
+        // Older clients saved neither an error nor a completed answer for failed turns,
+        // or left non-text attachment turns adjacent to an assistant failure.
         if (index < messages.length - 1) {
             const nextTurn = messages.slice(index + 1).find(next =>
                 next.sender === 'user' || (next.sender === 'assistant' && Boolean(next.text || next.thinking)));
-            if (nextTurn?.sender === 'user' || nextTurn?.finishReason === 'error') return false;
+            if (nextTurn?.sender === 'user') return false;
+            if (nextTurn?.finishReason === 'error' && hasNonTextPayload(message)) return false;
         }
         return true;
     });
 }
 
-export function buildChatHistory(messages: ChatMessage[]) {
+export function buildChatHistory(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
     // After a finished compaction only its summary and the messages after it are sent
     const last = messages.map(m => m.compaction?.status === 'done').lastIndexOf(true);
     const summary = last >= 0 ? [
         { role: 'user' as const, content: `Summary of our conversation so far (it replaces the earlier messages):\n${messages[last].compaction!.summary}` },
         { role: 'assistant' as const, content: 'Understood. I will continue from this summary.' },
     ] : [];
-    return [...summary, ...selectChatContext(messages.slice(last + 1)).map(message => {
+    return [...summary, ...selectChatContext(messages.slice(last + 1), contextOptions).map(message => {
         let content = message.parts?.length ? message.parts : message.text;
         if (message.sender === 'user' && message.replyTo?.text && typeof content === 'string') {
             content = `[In reply to: "${message.replyTo.text}"]\n\n${content}`;
@@ -70,7 +97,7 @@ export function contextPreviewRequest(messages: ChatMessage[], nextMessage: stri
         ...(modelId ? { model: modelId } : {}),
         ...options,
         ...chatHistoryOptions(options, false),
-        messages: [...buildChatHistory(messages), ...(prompt ? [{ role: 'user' as const, content: prompt }] : [])],
+        messages: [...buildChatHistory(messages, { preservePlainUserErrors: true }), ...(prompt ? [{ role: 'user' as const, content: prompt }] : [])],
     };
 }
 

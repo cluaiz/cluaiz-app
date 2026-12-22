@@ -3,6 +3,7 @@ import * as Icons from '@cluaiz/ui/icon';
 import { useIconHover } from '@cluaiz/ui/icon';
 import { FileIcon } from 'react-material-icon-theme';
 import { CODE_WORKSPACE_ENABLED } from '../../workspace';
+import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
@@ -217,6 +218,9 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
     variant = 'overlay',
 }) => {
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const hasLinkedWorkspace = useProjectStore((s) =>
+        CODE_WORKSPACE_ENABLED && Boolean(s.activeProjectId && s.projects[s.activeProjectId] && s.isWorkspaceOpen)
+    );
     const usages = asset.usages || [];
     const hasMultipleUsages = usages.length > 1;
     const hasSingleUsage = usages.length === 1;
@@ -239,20 +243,20 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                 className={triggerButtonClass}
                 title="More options"
             >
-                <Icons.MoreVertical className="w-3.5 h-3.5" />
+                <Icons.Lucide.MoreVertical className="w-3.5 h-3.5" />
             </Button>
 
             <Dropdown open={isOpen} onOpenChange={open => { if (!open) onClose(); }} anchorRef={triggerRef} align="end">
                 <DropdownItem
-                    icon={<Icons.Eye className="w-3.5 h-3.5" />}
+                    icon={<Icons.Lucide.Eye className="w-3.5 h-3.5" />}
                     onClick={onPreview}
                 >
                     Preview
                 </DropdownItem>
 
-                {CODE_WORKSPACE_ENABLED && (
+                {hasLinkedWorkspace && (
                 <DropdownItem
-                    icon={<Icons.ExternalLink className="w-3.5 h-3.5" />}
+                    icon={<Icons.Lucide.ExternalLink className="w-3.5 h-3.5" />}
                     onClick={onOpenWorkspace}
                 >
                     Open in Workspace
@@ -261,7 +265,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
 
                 {asset.previewUrl && (
                     <DropdownItem
-                        icon={<Icons.Download className="w-3.5 h-3.5" />}
+                        icon={<Icons.Lucide.Download className="w-3.5 h-3.5" />}
                         onClick={onDownload}
                     >
                         Download
@@ -270,7 +274,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
 
                 {hasSingleUsage && primaryUsage ? (
                     <DropdownItem
-                        icon={<Icons.MessageSquare className="w-3.5 h-3.5" />}
+                        icon={<Icons.Lucide.MessageSquare className="w-3.5 h-3.5" />}
                         onClick={() => onJumpToChat(primaryUsage.sessionId)}
                     >
                         View in Chat ({primaryUsage.sessionTitle})
@@ -283,7 +287,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                         {usages.map((u, uIdx) => (
                             <DropdownItem
                                 key={`${u.sessionId}_${uIdx}`}
-                                icon={<Icons.MessageSquare className="w-3.5 h-3.5" />}
+                                icon={<Icons.Lucide.MessageSquare className="w-3.5 h-3.5" />}
                                 onClick={() => onJumpToChat(u.sessionId)}
                             >
                                 {u.sessionTitle}
@@ -296,7 +300,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
 
                 <DropdownItem
                     danger
-                    icon={<Icons.Trash2 className="w-3.5 h-3.5 text-[var(--status-error)]" />}
+                    icon={<Icons.Lucide.Trash2 className="w-3.5 h-3.5 text-[var(--status-error)]" />}
                     onClick={onDelete}
                 >
                     Delete

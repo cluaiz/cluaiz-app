@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Lock, ShieldCheck, ShieldAlert, Shield } from '../icon';
+import { Check, Lock, ShieldCheck, ShieldAlert, Shield } from '../icon/lucide';
 import { Button } from '../button';
 
 /** The approval modes the Engine takes as `approval_mode`; '' follows Settings. */

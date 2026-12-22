@@ -109,7 +109,7 @@ test('host discovery, session identity and granted snapshots are immutable and a
         assert.equal(sdk.host.hostApi, 1);
         assert.deepEqual(sdk.host.capabilities, [
             'storage.read', 'storage.write', 'models.list', 'ai.generate', 'ai.stream', 'audio.speech', 'audio.transcribe',
-            'chat.sessions', 'chat.send',
+            'chat.sessions', 'chat.send', 'cep.call',
         ]);
         assert.deepEqual(sdk.grantedCapabilities, sdk.host.capabilities);
         for (const frozen of [sdk, sdk.identity, sdk.grantedCapabilities, sdk.host, ...Object.values(sdk.host)]) {

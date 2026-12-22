@@ -187,81 +187,62 @@ export const RequestHeader: React.FC = () => {
 
 
     return (
-        <div className="flex flex-col gap-sm p-md bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
-            {/* Top Controls Row */}
-            <div className="flex items-center gap-sm flex-wrap">
-                {/* Fixed HTTP Method Badge (Matches Sidebar Style) */}
-                <span
-                    className={`h-8 px-md flex items-center justify-center text-sm font-mono font-bold uppercase rounded-[var(--radius-lg)] border select-none ${getMethodBadgeStyle(
-                        reqMethod
-                    )}`}
-                    title={`Endpoint HTTP Method: ${reqMethod}`}
-                >
-                    {reqMethod}
-                </span>
-
-                {/* Protocol Selector (Custom Dropdown) */}
+        <div className="flex flex-wrap items-center gap-sm p-md bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
+            <span
+                className={`h-9 shrink-0 px-md flex items-center justify-center text-sm font-mono font-bold uppercase rounded-[var(--radius-md)] border select-none ${getMethodBadgeStyle(
+                    reqMethod
+                )}`}
+                title={`Method: ${reqMethod}`}
+            >
+                {reqMethod}
+            </span>
+            <Input
+                type="text"
+                sizeVariant="sm"
+                value={reqUrl}
+                onChange={(e) => setReqUrl(e.target.value)}
+                placeholder="http://localhost:8000/v1/..."
+                wrapperClassName="min-w-[220px] flex-1"
+                className="font-mono"
+            />
+            {isModelEndpoint && (
+                <ModelChoice value={selectedModel} onChange={setSelectedModel}
+                    local={modelChoices.local} cloud={modelChoices.cloud} extras={modelChoices.extras}
+                    localNotice={<p className="px-sm py-xs text-sm text-[var(--text-muted)]">No installed model fits this API.</p>} />
+            )}
+            {isSpeechEndpoint && (
                 <Dropdown
-                    value={reqProtocol}
-                    onChange={(val) => setReqProtocol(val as ApiProtocol)}
-                    options={protocolOptions} />
-
-                {/* Reuse the same selector for every endpoint that accepts a model. */}
-                {isModelEndpoint && (
-                    <ModelChoice value={selectedModel} onChange={setSelectedModel}
-                        local={modelChoices.local} cloud={modelChoices.cloud} extras={modelChoices.extras} />
+                    value={selectedVoice}
+                    onChange={(val) => setSelectedVoice(val)}
+                    options={voiceOptions} />
+            )}
+            <button
+                type="button"
+                onClick={resetPayload}
+                className="h-9 w-9 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
+                title="Reset Payload"
+                aria-label="Reset Payload"
+            >
+                <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+            <button
+                type="button"
+                onClick={handleSend}
+                disabled={isExecuting || !activeEndpoint}
+                className="h-9 shrink-0 px-5 flex items-center gap-sm text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
+            >
+                {isExecuting ? (
+                    <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Sending...</span>
+                    </>
+                ) : (
+                    <>
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Send</span>
+                    </>
                 )}
-
-                {/* Speaker choices belong only to speech synthesis. */}
-                {isSpeechEndpoint && (
-                    <Dropdown
-                        value={selectedVoice}
-                        onChange={(val) => setSelectedVoice(val)}
-                        options={voiceOptions} />
-                )}
-
-                {/* Reset Payload Button */}
-                <button
-                    type="button"
-                    onClick={resetPayload}
-                    className="ml-auto h-8 px-md flex items-center gap-1.5 text-sm font-medium rounded-[var(--radius-md)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] transition-colors cursor-pointer"
-                    title="Restore default payload schema"
-                >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset Payload</span>
-                </button>
-            </div>
-
-            {/* URL Bar & Send Button Row */}
-            <div className="flex items-center gap-sm">
-                <Input
-                    type="text"
-                    sizeVariant="sm"
-                    value={reqUrl}
-                    onChange={(e) => setReqUrl(e.target.value)}
-                    placeholder="http://localhost:8000/v1/..."
-                    wrapperClassName="flex-1"
-                    className="font-mono"
-                />
-                <button
-                    type="button"
-                    onClick={handleSend}
-                    disabled={isExecuting || !activeEndpoint}
-                    className="h-9 px-5 flex items-center gap-sm text-sm font-semibold rounded-[var(--radius-md)] bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 transition-all disabled:opacity-disabled disabled:cursor-not-allowed shadow-[var(--shadow-md)] shadow-[color:var(--accent-color)]/20 cursor-pointer"
-                >
-                    {isExecuting ? (
-                        <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Sending...</span>
-                        </>
-                    ) : (
-                        <>
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                            <span>Send</span>
-                        </>
-                    )}
-                </button>
-            </div>
+            </button>
         </div>
     );
 };

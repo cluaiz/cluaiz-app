@@ -9,7 +9,17 @@
     "app",
     "packages/extension-sdk",
     "packages/extension-devkit",
-    "packages/ui"
+    "packages/ui",
+    "packages/cep",
+    "packages/icon",
+    "packages/emoji",
+    "packages/picker",
+    "packages/editor",
+    "packages/content",
+    "packages/file",
+    "packages/chat",
+    "packages/connect",
+    "packages/preview"
   ],
   "scripts": {
     "sync:api": "node scripts/sync-api-docs.mjs",

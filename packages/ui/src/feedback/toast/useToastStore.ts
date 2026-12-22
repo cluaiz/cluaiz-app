@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { ToastItemData } from './toastTypes';
 
-interface ToastStore {
+export interface ToastStore {
     toasts: ToastItemData[];
     addToast: (toast: Omit<ToastItemData, 'id'>) => string;
     updateToast: (id: string, updates: Partial<Omit<ToastItemData, 'id'>>) => void;
@@ -9,11 +9,19 @@ interface ToastStore {
     clearToasts: () => void;
 }
 
+export interface ToastStoreHook {
+    (): ToastStore;
+    <T>(selector: (state: ToastStore) => T): T;
+    getState: () => ToastStore;
+    setState: (partial: Partial<ToastStore> | ((state: ToastStore) => Partial<ToastStore>)) => void;
+    subscribe: (listener: (state: ToastStore, prevState: ToastStore) => void) => () => void;
+}
+
 /** The same message twice shows once: the newer toast replaces the older, so its timer starts again */
 const same = (a: Omit<ToastItemData, 'id'>, b: Omit<ToastItemData, 'id'>) =>
     a.type !== 'loading' && a.type === b.type && a.message === b.message && a.title === b.title;
 
-export const useToastStore = create<ToastStore>((set) => ({
+export const useToastStore: ToastStoreHook = create<ToastStore>((set) => ({
     toasts: [],
     addToast: (toast) => {
         const id = 'toast_' + Math.random().toString(36).substring(2, 9);

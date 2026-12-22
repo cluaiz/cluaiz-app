@@ -3,6 +3,8 @@ import type { ChatMessage } from '../../store/chat/types';
 export interface SessionIndexItem {
     id: string;
     extensionId?: string;
+    /** The automation whose steps keep this chat (the Engine's `app.automation`); absent on other chats */
+    automation?: string;
     projectId?: string;
     engineProjectId?: string;
     orgId?: string;
@@ -36,6 +38,8 @@ export function withoutSession(index: SessionsIndex, id: string): SessionsIndex 
 export interface SessionMetadata {
     id: string;
     extensionId?: string;
+    /** The automation whose steps keep this chat (the Engine's `app.automation`) */
+    automation?: string;
     projectId?: string;
     engineProjectId?: string;
     orgId?: string;

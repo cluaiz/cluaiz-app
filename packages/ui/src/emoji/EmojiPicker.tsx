@@ -87,10 +87,10 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
     return (
         <ContainerComponent
             {...animationProps}
-            className="w-[320px] max-w-[calc(100vw-1rem)] h-[360px] bg-[var(--bg-secondary)] backdrop-blur-md border border-[var(--border-color)] rounded-xl shadow-[var(--shadow-overlay)] flex flex-col overflow-hidden text-[var(--text-primary)]"
+            className="ui-surface w-[320px] max-w-[calc(100vw-1rem)] h-[360px] flex flex-col"
         >
             {/* Header with Search and Categories - shrink-0 prevents cut-off */}
-            <div className="p-md border-b border-[var(--border-color)]/30 bg-[var(--bg-tertiary)]/40 space-y-md shrink-0">
+            <div className="p-md border-b border-[var(--border-color)] space-y-md shrink-0">
                 <Input
                     placeholder="Search emojis..."
                     value={search}
@@ -149,7 +149,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ onSelect, noAnimation 
                             <button
                                 key={code}
                                 onClick={() => handleSelect(getEmojiFromCodepoint(code), code)}
-                                className="aspect-square flex items-center justify-center hover:bg-[var(--state-hover)] rounded-lg cursor-pointer"
+                                className="aspect-square flex items-center justify-center hover:bg-[var(--state-hover)] rounded-[var(--radius-md)] cursor-pointer"
                                 title={data.name}
                             >
                                 <LottieEmoji

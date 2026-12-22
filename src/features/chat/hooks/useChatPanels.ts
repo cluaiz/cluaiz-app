@@ -30,7 +30,7 @@ export function useChatPanels({ enabled, chatId, privateChat, workspacePath, mes
         aiMemory, conversationMemory,
         contextDiagnostics: {
             ...context,
-            historyCount: buildChatHistory(messages).length,
+            historyCount: buildChatHistory(messages, { preservePlainUserErrors: true }).length,
             runPreview: (nextMessage: string) => context.runPreview(
                 contextPreviewRequest(messages, nextMessage, getRequestOptions()) as ChatCompletionRequest),
         },

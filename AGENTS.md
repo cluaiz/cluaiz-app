@@ -41,6 +41,9 @@ settings are never touched.
 - One task per commit and per pull request. Title: `type(scope): description`.
 - Reuse the existing components (dialogs, menus, lists, buttons) and themes. A new look for an existing kind of
   control is not taken.
+- Every screen is built from the SDK (`@cluaiz/ui/<subpath>`, `packages/ui`). A control the SDK does not have is
+  added to `packages/ui` first, with its `DESIGN.md` entry, and then imported; a screen does not draw its own
+  version with class names. Extensions build with the same SDK, so what the App can show, an extension can show.
 - The Engine owns its rules (model variants, placement, quantization tags, permissions). The App shows the Engine's
   answer and does not compute its own.
 - A new Engine method in the App: its typed adapter in `src/api/`, its API explorer entry and its documentation

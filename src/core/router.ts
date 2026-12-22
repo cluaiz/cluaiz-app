@@ -167,7 +167,7 @@ const TOOLKIT_QUERY_PARAMS = [
     'section', 'place', 'list', 'show', 'family', 'model', 'pick', 'package',
     'provider', 'type', 'format', 'traits', 'status', 'picker',
 ];
-/** Automation's place: `s` the section, `flow` the open workflow (`scope:name`, or `new`) */
+/** Automation's place: `s` the section, `flow` the open automation (its name, or `new`) */
 export const AUTOMATION_QUERY_PARAMS = ['s', 'flow'];
 export const WORK_QUERY_PARAMS = ['workView', 'workProject', 'workArea', 'workFolder', 'workFile'] as const;
 export const WORK_URL_EVENT = 'cluaiz:work-url';
@@ -336,9 +336,17 @@ export function pushApiRoute(
         params.set('tab', tab);
     }
 
+    const currentPath = window.location.pathname;
+    const onAppStudio = currentPath.toLowerCase() === '/app-studio' || currentPath.toLowerCase() === '/app-studio/';
+    if (onAppStudio) {
+        const panel = new URLSearchParams(window.location.search).get('panel');
+        params.set('panel', panel || 'cep');
+    }
+
     const queryString = params.toString();
-    const targetUrl = queryString ? `/apis?${queryString}` : '/apis';
-    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    const basePath = onAppStudio ? currentPath : '/apis';
+    const targetUrl = queryString ? `${basePath}?${queryString}` : basePath;
+    const currentUrl = `${currentPath}${window.location.search}`;
 
     if (currentUrl === targetUrl) {
         return;

@@ -8,7 +8,9 @@ import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
+import type { PrivateChatMode } from '../utils/chatRequest';
 import * as Icons from '@cluaiz/ui/icon';
+import { Button } from '@cluaiz/ui/button';
 import { toast } from '@cluaiz/ui/feedback';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { ChatSplitSidePane } from './ChatSplitSidePane';
@@ -36,13 +38,14 @@ import { useChatSend } from '../hooks/useChatSend';
 import { cluaizEngine } from '../../../core/engine';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
+import { useBrowserStore } from '../../browser';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
 import { ChatWindow } from '@cluaiz/ui/chat';
 
 /** The user message's Markdown: inherits the bubble's colour, compact paragraphs and lists. */
 const USER_MARKDOWN = 'user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md';
-const HardDrive = Icons.HardDrive;
+const HardDrive = Icons.Lucide.HardDrive;
 
 /** The App's own "..." row goes before Delete chat. */
 const insertBeforeDelete = (rows: ChatWindowMenuItem[], row: ChatWindowMenuItem) => {
@@ -73,7 +76,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     onSlashPick?: (item: MentionItem, composer: ChatWindowComposerHandle | null) => void;
 } = {}) {
     const isBoundChat = chatBinding !== undefined;
-    const { splitPaneWidth, setSplitPaneWidth, splitReversed: defaultSplitReversed, toggleSplitReversed, activeChatData } = useLayoutStore();
+    const { splitPaneWidth, setSplitPaneWidth, splitReversed: defaultSplitReversed, toggleSplitReversed, workspaceMaximized, activeChatData } = useLayoutStore();
     const activeAudioDeck = useSpeechHighlightStore((s) => s.activeDeck);
     const closeAudioDeck = useSpeechHighlightStore((s) => s.closeDeck);
     const openAudioDeck = useSpeechHighlightStore((s) => s.openDeck);
@@ -87,6 +90,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const [dateRange, setDateRange] = useState<DateRange | undefined>();
     // "Save chat history" off in Settings → Chats & History: new chats start in Private Mode
     const [isIncognito, setIsIncognito] = useState(() => !currentChatPrefs().saveHistory);
+    const [privateMode, setPrivateMode] = useState<PrivateChatMode>('personalized');
     const previewOptionsRef = useRef<(() => import('../../../core/engine').SendChatOptions) | null>(null);
     const composerRef = useRef<ChatWindowComposerHandle>(null);
     const ideRoot = useProjectStore(state => state.projects[state.activeProjectId || '']?.rootPath);
@@ -95,11 +99,15 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const {
         activeSessionId: mainSessionId,
         sessions,
+        saveErrors,
         switchSession,
         deleteSession,
         updateSession,
         updateMessage,
-        deleteMessage
+        deleteMessage,
+        deleteMessages,
+        retrySaveMessages,
+        clearSaveError
     } = useChatStore();
 
     // The active session's messages
@@ -116,6 +124,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
 
     // Chat Project Workspace resolution (Left Chat + Right Project Workspace, or Full-Screen on Create / Empty Project)
     const privateNow = activeSession ? Boolean(activeSession.isIncognito) : isIncognito;
+    const privateModeNow: PrivateChatMode = activeSession?.isIncognito ? (activeSession.privateMode ?? 'personalized') : privateMode;
     const hasProjectFiles = projectFiles !== undefined;
     const resolvedWorkspace = projectFiles ?? workspace;
     const [availableWidth, setAvailableWidth] = useState(0);
@@ -136,13 +145,15 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const overlayProjectFiles = projectFilesOpen && !canSplitProject;
     const splitReversed = hasProjectFiles ? projectFilesOnLeft : defaultSplitReversed;
     const [ownSplit, setOwnSplit] = useState(hasProjectFiles ? 60 : 50);
+    const standaloneBrowserOpen = useBrowserStore(s => s.standaloneOpen && s.tabs.length > 0);
     const ownsSplit = hasProjectFiles || workspace !== undefined;
     const visibleSplitPaneWidth = hasProjectFiles
         ? projectFilesOpen && canSplitProject
             ? Math.min(100 - WORKSPACE_MIN_PX / projectSplitWidth * 100, Math.max(CHAT_MIN_PX / projectSplitWidth * 100, ownSplit))
             : 100
-        : ownsSplit ? ownSplit : CODE_WORKSPACE_ENABLED && !projectChat ? splitPaneWidth : 100;
+        : ownsSplit ? ownSplit : (CODE_WORKSPACE_ENABLED || standaloneBrowserOpen) && !projectChat ? (standaloneBrowserOpen && splitPaneWidth >= 100 ? 50 : splitPaneWidth) : 100;
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
+    const isSidePaneMaximized = workspaceMaximized && !ownsSplit && !projectChat && visibleSplitPaneWidth < 100;
 
     const [inputValue, setInputValue] = useState('');
     const permissions = useEngineStore((state) => state.permissions);
@@ -216,11 +227,13 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
             setEditing(null);
             composerRef.current?.clear();
             setIsIncognito(false);
+            setPrivateMode('personalized');
         };
         const handleNewPrivateChat = () => {
             stopIfPrivate();
             switchSession(null);
             setIsIncognito(true);
+            setPrivateMode('personalized');
         };
         document.addEventListener('start-new-chat', handleNewChat);
         document.addEventListener('start-new-private-chat', handleNewPrivateChat);
@@ -345,15 +358,16 @@ main().catch(console.error);`);
     // A long reply can exceed the viewport; reveal on any overlap, without animating live text.
 
     const { handleSendMessage: sendMainMessage, handleRetryMessage, processing } = useChatSend({
-        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, messages, telemetry
+        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, privateMode: privateModeNow, messages, telemetry
     });
     const activeProcessingLabel = useSystemEventsStore(state => processing?.sessionId === activeSessionId && processing
         ? chatLoadLabel(processing.label, processing.loadingModel, state.activeLoad)
         : undefined);
+    const activeSaveError = activeSessionId ? saveErrors[activeSessionId] : undefined;
     const sendEdited: typeof sendMainMessage = (...args) => {
         if (editing && activeSessionId) {
             const count = useChatStore.getState().sessions[activeSessionId]?.messages.length ?? 0;
-            for (let at = count - 1; at >= editing.messageIndex; at--) deleteMessage(activeSessionId, at);
+            deleteMessages(activeSessionId, Array.from({ length: Math.max(0, count - editing.messageIndex) }, (_, offset) => editing.messageIndex + offset));
             setEditing(null);
         }
         return sendMainMessage(...args);
@@ -473,9 +487,21 @@ main().catch(console.error);`);
             {/* The chat pane is @cluaiz/ui ChatWindow. The App passes data and callbacks only: the stores' messages,
                 the composer's and header's data (useChatComposerProps, useChatHeaderProps), the context numbers and
                 the Engine speech engine. Every part is drawn by the SDK. */}
+            <div
+                style={isSidePaneMaximized ? undefined : { width: `${visibleSplitPaneWidth}%`, minWidth: visibleSplitPaneWidth < 100 ? CHAT_MIN_PX : undefined }}
+                className={isSidePaneMaximized ? 'hidden' : 'h-full flex flex-col min-w-0'}
+            >
+            {activeSaveError && activeSessionId && (
+                <div role="alert" className="mx-lg mt-sm px-md py-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-surface)] flex items-center justify-between gap-md text-xs text-[var(--status-error)] shrink-0">
+                    <span className="truncate">Chat save failed: {activeSaveError}</span>
+                    <div className="flex items-center gap-xs shrink-0">
+                        <Button size="sm" variant="outline" onClick={() => void retrySaveMessages(activeSessionId)}>Retry save</Button>
+                        <Button size="sm" variant="ghost" onClick={() => clearSaveError(activeSessionId)}>Dismiss</Button>
+                    </div>
+                </div>
+            )}
             <ChatWindow
-                style={{ width: `${visibleSplitPaneWidth}%`, minWidth: visibleSplitPaneWidth < 100 ? CHAT_MIN_PX : undefined }}
-                className="h-full"
+                className="flex-1 min-h-0"
                 showHeader={!isBoundChat}
                 {...(isBoundChat ? {} : headerProps)}
                 searchShortcut={() => !useLayoutStore.getState().settingsOpen}
@@ -495,6 +521,13 @@ main().catch(console.error);`);
                     : rows}
                 showPrivateToggle={!isBoundChat && !projectChat}
                 isPrivate={privateNow}
+                privateMode={privateModeNow}
+                onPrivateModeChange={mode => {
+                    setPrivateMode(mode);
+                    if (activeSessionId && activeSession?.isIncognito) {
+                        updateSession(activeSessionId, s => ({ ...s, privateMode: mode }));
+                    }
+                }}
                 onPrivateChange={async () => {
                     if (isIncognito && activeSessionId) {
                         try { await cluaizEngine.stop(); }
@@ -503,6 +536,7 @@ main().catch(console.error);`);
                         switchSession(null);
                     }
                     setIsIncognito(!isIncognito);
+                    if (isIncognito) setPrivateMode('personalized');
                 }}
                 streaming={streamingHere}
                 showComposer={!(isBoundChat && !activeSession)}
@@ -525,7 +559,7 @@ main().catch(console.error);`);
                 useSpeechEngine={useChatSpeech}
                 selecting={isSelectionMode} onSelectingChange={setIsSelectionMode}
                 selectedIndices={selectedMessageIndices} onSelectedIndicesChange={setSelectedMessageIndices}
-                onDeleteMessages={indices => { if (activeSessionId) indices.forEach(i => deleteMessage(activeSessionId, i)); }}
+                onDeleteMessages={indices => { if (activeSessionId) deleteMessages(activeSessionId, indices); }}
                 readOnly={readOnly}
                 readOnlyLabel={accessLabel}
                 canEditMessage={(_, i) => !streamingHere && messages[i]?.sender === 'user' && !messages.slice(i + 1).some(m => m.sender === 'user')}
@@ -569,9 +603,11 @@ main().catch(console.error);`);
                 </Dialog>}
                 </>}
             />
+            </div>
 
             <ChatSplitSidePane
                 visibleSplitPaneWidth={visibleSplitPaneWidth}
+                hideDivider={isSidePaneMaximized}
                 hasProjectFiles={hasProjectFiles}
                 projectFilesOpen={projectFilesOpen}
                 overlayProjectFiles={overlayProjectFiles}

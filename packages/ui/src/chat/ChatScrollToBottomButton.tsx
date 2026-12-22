@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from '../icon';
+import { ChevronDown } from '../icon/lucide';
 import { Spinner } from '../feedback';
 
 /**

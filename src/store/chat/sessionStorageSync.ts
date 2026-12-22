@@ -2,6 +2,17 @@ import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
 import type { ChatMessage, ChatSession } from './types';
 
+/** Updates `saveErrors` map with a surfaced message when Engine persistence rejects. */
+export const withSaveError = (saveErrors: Record<string, string>, sessionId: string, detail: string): Record<string, string> | null =>
+    saveErrors[sessionId] === detail ? null : { ...saveErrors, [sessionId]: detail };
+
+/** Clears a resolved `saveErrors` entry for one session when a subsequent write succeeds. */
+export const withoutSaveError = (saveErrors: Record<string, string>, sessionId: string): Record<string, string> | null => {
+    if (!(sessionId in saveErrors)) return null;
+    const { [sessionId]: _removed, ...rest } = saveErrors;
+    return rest;
+};
+
 /** Serializes non-incognito chat sessions and saves the index to storage. */
 export const syncIndexToStorage = (sessions: Record<string, ChatSession>, activeId: string | null) => {
     const sessionList: SessionIndexItem[] = Object.values(sessions)
@@ -15,6 +26,7 @@ export const syncIndexToStorage = (sessions: Record<string, ChatSession>, active
             return {
                 id: s.id,
                 extensionId: s.extensionId,
+                automation: s.automation,
                 projectId: s.projectId,
                 engineProjectId: s.engineProjectId,
                 projectFileIds: s.projectFileIds,
@@ -62,6 +74,7 @@ export const syncSessionMeta = (session: ChatSession) => {
 export const sessionFromIndexItem = (s: SessionIndexItem): ChatSession => ({
     id: s.id,
     extensionId: s.extensionId,
+    automation: s.automation,
     projectId: s.projectId,
     engineProjectId: s.engineProjectId,
     orgId: s.orgId,
@@ -91,6 +104,7 @@ export const sessionFromRecoveredPage = (
 ): ChatSession => ({
     id,
     extensionId: meta?.extensionId,
+    automation: meta?.automation,
     projectId: meta?.projectId,
     engineProjectId: meta?.engineProjectId,
     orgId: meta?.orgId,

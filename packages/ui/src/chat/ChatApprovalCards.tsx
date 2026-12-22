@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, CheckIcon as Check, X, ChevronDown, ChevronUp, MessageSquare } from '../icon';
+import { ShieldAlert, Check, X, ChevronDown, ChevronUp, MessageSquare } from '../icon/lucide';
 import { Button } from '../button';
 import { Input } from '../input';
 import { ComposerAttachment } from './ComposerAttachment';
@@ -63,17 +63,17 @@ function ApprovalCard({ approval, onDecide, allowInChat }: { approval: ChatPendi
                         </div>
                     )}
                     <div className="flex items-center gap-sm">
-                        <Button variant="bare" type="button" className={`${button} text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]`} disabled={busy} onClick={() => setShowReason(open => !open)} title="Write a reason for the model">
+                        <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => setShowReason(open => !open)} title="Write a reason for the model">
                             <MessageSquare size={14} /> Reason
                         </Button>
                         <div className="flex-1" />
-                        <Button variant="bare" type="button" className={quiet} disabled={busy} onClick={() => void decide(false)} title="Reject this call">
+                        <Button variant="ghost" size="sm" type="button" disabled={busy} onClick={() => void decide(false)} title="Reject this call">
                             <X size={14} /> Reject
                         </Button>
-                        {allowInChat && <Button variant="bare" type="button" className={quiet} disabled={busy} onClick={() => void decide(true, 'chat')} title="Approve, and let this tool run without asking in this chat for an hour">
+                        {allowInChat && <Button variant="outline" size="sm" type="button" disabled={busy} onClick={() => void decide(true, 'chat')} title="Approve, and let this tool run without asking in this chat for an hour">
                             <Check size={14} /> Allow in this chat
                         </Button>}
-                        <Button variant="bare" type="button" className={`${button} bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90`} disabled={busy} onClick={() => void decide(true)} title="Approve this call">
+                        <Button variant="default" size="sm" type="button" disabled={busy} onClick={() => void decide(true)} title="Approve this call">
                             <Check size={14} /> Approve
                         </Button>
                     </div>

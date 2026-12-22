@@ -63,6 +63,8 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const { catalog, error: catalogError } = useFlowCatalog();
     const runs = useFlowRuns(doc.summary?.name);
     const [selected, setSelected] = useState<string | null>(null);
+    /** Cards picked together with `selected` by the last paste */
+    const [pastedIds, setPastedIds] = useState<string[]>([]);
     /** The logs under the canvas: opened by a run started here, as n8n opens its logs panel */
     const [logsOpen, setLogsOpen] = useState(false);
     /** The step, trigger or 'flow' whose settings panel is open: a double-click or Enter opens it, a click only selects (n8n `CanvasNodeDefault.vue` @dblclick -> activate) */
@@ -234,6 +236,15 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
         doc.change(file => { if (!written) renameId(step.data.path, id, name)(file); setPin(flow, name, given)(file); });
     };
     pinRef.current = id => togglePin(id);
+    /** D and the menu's Deactivate: each card picked is turned over, off or back on, in one change */
+    const turnOver = (ids: string[]) => {
+        const edits = ids.map(id => node(id)).map(item => item && toggleOff(item)).filter((edit): edit is NonNullable<typeof edit> => Boolean(edit));
+        if (edits.length) doc.change(file => { for (const edit of edits) edit(file); });
+        return edits.length > 0;
+    };
+    /** A run started here is still being played: Ctrl+Enter waits for it, as the toolbar's Run does */
+    const runningRef = useRef(false);
+    runningRef.current = runs.live && (Object.values(statuses).includes('running') || ['queued', 'running'].includes(runs.detail?.run.status ?? ''));
 
     useEffect(() => {
         const keys = (event: KeyboardEvent) => {
@@ -248,17 +259,29 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             }
             // P pins the selected step's output or unpins it, as n8n's keymap `p`
             if (!typing && event.key === 'p' && !event.ctrlKey && !event.metaKey && !event.altKey && selectedNode?.type === 'step') { event.preventDefault(); pinRef.current(selectedNode.id); return; }
+            // D turns the selected cards off or on, as n8n's keymap `d` (deactivate)
+            if (!typing && event.key === 'd' && !event.ctrlKey && !event.metaKey && !event.altKey && doc.value) {
+                if (turnOver(controls.current?.picked() ?? (selectedNode ? [selectedNode.id] : []))) event.preventDefault();
+                return;
+            }
             // Shift+Alt+T tidies the flow, as n8n's keymap `shift_alt_t`
             if (!typing && event.shiftKey && event.altKey && event.code === 'KeyT' && doc.value) { event.preventDefault(); doc.change(tidy(doc.value)); return; }
             if (!(event.ctrlKey || event.metaKey) || typing) return;
             const key = event.key.toLowerCase();
             if (key === 's') { event.preventDefault(); void save(); }
+            // Ctrl+Enter runs the automation, as n8n's keymap `ctrl_enter` (the toolbar's Run, with its checks)
+            else if (key === 'enter' && !runningRef.current && !doc.isNew && !doc.problems.some(problem => problem.severity === 'error')) { event.preventDefault(); void run(); }
+            // Ctrl+G groups the selected cards, as n8n's keymap `ctrl_g`
+            else if (key === 'g' && !event.shiftKey) {
+                const ids = controls.current?.picked() ?? [];
+                if (ids.length) { event.preventDefault(); setNaming({ ids, as: 'group' }); }
+            }
             else if (key === 'z' && !event.shiftKey) { event.preventDefault(); doc.undo(); }
             else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); doc.redo(); }
         };
         window.addEventListener('keydown', keys);
         return () => window.removeEventListener('keydown', keys);
-    }, [doc, save, selectedNode, insertTarget, docked]);
+    }, [doc, save, selectedNode, insertTarget, docked, graph, run, turnOver]);
 
     /** Copied steps into the file, as one undo step; the first new one is selected */
     const paste = (text: string, at?: InsertAt | null) => {
@@ -266,6 +289,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
         if (!made) return false;
         doc.change(made.edit);
         setSelected(made.first || null);
+        setPastedIds(made.ids);
         return true;
     };
 
@@ -273,14 +297,16 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     /** What the menu acts on, named as n8n's menu names it ("Copy 2 nodes") */
     const menuNode = menu?.ids.length === 1 ? node(menu.ids[0]) : undefined;
     const subject = menu && menu.ids.length > 1 ? ` ${menu.ids.length} nodes` : '';
+    const turnable = (menu?.ids ?? []).map(id => node(id)).filter((item): item is GraphNode => Boolean(item && toggleOff(item)));
     /** The right-click menu in n8n's order and look (`useContextMenu.ts`): no icons, shortcuts as key caps, groups split
-     * by lines; only what Cluaiz can do (Execute step, Deactivate and Pin need the Engine) */
+     * by lines; only what Cluaiz can do */
     const menuActions = (picked: string[]) => picked.length ? [
         ...(menuNode ? [{ id: 'open', label: 'Open…', keys: ['↵'] }] : []),
         ...(menuNode?.type === 'step' ? [{ id: 'upto', label: 'Run up to here' }] : []),
         ...(menuNode?.type === 'step' && runs.shown ? [{ id: 'rerun', label: 'Run again from here' }] : []),
         ...(menuNode?.type === 'step' ? [{ id: 'pin', label: pins[menuNode.id] !== undefined ? 'Unpin output' : 'Pin output', keys: ['P'] }] : []),
         ...(menuNode ? [{ id: 'rename', label: 'Rename', keys: ['F2'] }] : []),
+        ...(turnable.length ? [{ id: 'toggle', label: `${turnable.every(item => (item.type === 'step' || item.type === 'trigger') && item.data.off) ? 'Activate' : 'Deactivate'}${subject}`, keys: ['D'] }] : []),
         { id: 'copy', label: `Copy${subject}`, keys: ['Ctrl', 'C'] },
         { id: 'duplicate', label: `Duplicate${subject}`, keys: ['Ctrl', 'D'] },
         ...(picked.some(id => groups.some(group => group.nodes.includes(id))) ? [{ id: 'leave', label: 'Remove from group', divider: true }] : []),
@@ -299,6 +325,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             delete: () => removeNodes(graph, doc.value!, ids), tidy: () => tidy(doc.value!) };
         if (action === 'open' && menuNode) { setSelected(menuNode.id); setOpened(menuNode.id); }
         else if (action === 'rename' && menuNode) setRenaming(menuNode.id);
+        else if (action === 'toggle') turnOver(ids);
         else if (action === 'upto' && menuNode) void runUpTo(menuNode);
         else if (action === 'pin' && menuNode) togglePin(menuNode.id);
         else if (action === 'rerun' && runs.shown && menuNode?.type === 'step') void runs.start({ run: runs.shown, step: menuNode.data.stepId });
@@ -404,7 +431,8 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             paletteOpen={paletteOpen} onBack={() => { if (!doc.dirty || window.confirm('Leave this automation and discard unsaved changes?')) onClose(); }} onPalette={docked ? undefined : () => { setPaletteOpen(open => !open); setInsertTarget(null); }}
             onTidy={() => doc.value && doc.change(tidy(doc.value))} onYaml={() => setYamlView(on => !on)}
             onRun={() => void run()} onSave={() => void save()} onFlowSettings={() => setOpened('flow')}
-            running={runs.live && (Object.values(statuses).includes('running') || ['queued', 'running'].includes(runs.detail?.run.status ?? ''))}
+            onTurn={on => void doc.turn(on).then(result => { if (result) onSaved(result); })}
+            running={runningRef.current}
             onProblem={problem => { const id = Object.entries(problems).find(([, list]) => list.includes(problem))?.[0]; setSelected(id ?? null); setOpened(id ?? 'flow'); setYamlView(false); }} />
         <div className="relative flex-1 min-h-0">
             {doc.error && <p role="alert" className="p-xl text-base text-[var(--status-error)]">{doc.error}</p>}
@@ -417,7 +445,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             {doc.text !== null && !yamlView && !doc.parseError && <>
                 {review && <ReviewBanner review={review} onKeep={() => setReview(null)}
                     onUndo={() => { doc.replace(review.before, 'chat-undo'); setReview(null); }} />}
-                <FlowCanvas graph={graph} pinned={pinned} selected={selected} statuses={statuses} problems={problems}
+                <FlowCanvas graph={graph} pinned={pinned} selected={selected} alsoSelected={pastedIds} statuses={statuses} problems={problems}
                     insertTarget={insertTarget} review={review?.marks ?? {}}
                     onInsert={at => { setInsertTarget(at); if (!docked) setPaletteOpen(true); }}
                     onRemoveEdge={(edge, drawn = {}) => {
@@ -500,7 +528,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
                     onPick={pick} onClose={() => { setPaletteOpen(false); setInsertTarget(null); }} />}
                 {catalogError && <p className="absolute left-3 bottom-14 z-sticky text-xs text-[var(--status-error)]">{catalogError}</p>}
                 {inspected && catalog && <NodeDialog key={opened ?? ''} doc={doc} node={inspected} schema={catalog.schema} nodes={catalog.nodes.nodes} flows={projectFlows} current={flowName}
-                    problems={problems[opened ?? ''] ?? []} records={records} runSteps={runs.detail?.steps}
+                    problems={problems[opened ?? ''] ?? []} records={records} runSteps={runs.detail?.steps} runTrigger={runs.detail?.trigger}
                     pinned={inspected !== 'flow' && Boolean(pinnedOutputs[inspected.id])} onPin={inspected !== 'flow' && inspected.type === 'step' ? () => togglePin(inspected.id) : undefined}
                     onRunUpTo={inspected !== 'flow' && inspected.type === 'step' ? () => void runUpTo(inspected) : undefined} onClose={() => setOpened(null)} />}
             </>}
@@ -515,7 +543,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             </div>
             {/* One chat window only: in the sidebar, or in its flyout while the sidebar is folded */}
             {chatSeen && (index === 0) === !collapsed && <div className={pane === 'chat' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
-                <FlowChats projectId={home ?? undefined} root={chatRoot} context={askCard} onContextTaken={takeCard} />
+                <FlowChats projectId={home ?? undefined} root={chatRoot} automation={doc.summary?.name ?? undefined} context={askCard} onContextTaken={takeCard} />
             </div>}
         </div>, slot, `side-${index}`))}
         {renamed && doc.value && <RenameDialog name={renamed.type === 'step' ? renamed.data.stepId : renamed.type === 'trigger' ? String(valueAt(doc.value, [...renamed.data.path, 'id']) ?? renamed.data.kind) : ''}
@@ -541,7 +569,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             onClose={doc.cancelConfirm}
             actions={[
                 { label: 'Cancel', onClick: doc.cancelConfirm },
-                { label: 'Confirm and save', onClick: doc.confirm },
+                { label: doc.confirmLabel, onClick: doc.confirm },
             ]} />
     </div>;
 }

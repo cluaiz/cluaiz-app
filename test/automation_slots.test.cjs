@@ -32,10 +32,10 @@ const card=(state,id)=>state.g.nodes.find(node=>node.id===id);
 const inputs=(state,id)=>plain(Object.fromEntries(card(state,id).data.slots.map(slot=>[slot.id,slot.items.map(item=>item.detail)])));
 const at=['steps',1];
 
-test('each kind has the inputs the Engine reads: an agent four, an ask three, an approval one, others none',()=>{
+test('each kind has the inputs the Engine reads: an agent four, an ask four, an approval one, others none',()=>{
   const names=kind=>plain((slots.SLOTS[kind]??[]).map(slot=>slot.id));
   assert.deepEqual(names('agent'),['model','tools','data','answer']);
-  assert.deepEqual(names('ask'),['model','data','answer'],'the Engine does not run tools on an ask step');
+  assert.deepEqual(names('ask'),['model','tools','data','answer'],'an ask step may call tools, up to 3 rounds');
   assert.deepEqual(names('approve'),['notify']);
   assert.deepEqual(names('set'),[]);
   const s=open(FLOW);

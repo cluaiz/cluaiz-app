@@ -27,7 +27,7 @@ import { Dropdown } from '../select/Dropdown';
  */
 
 export type TabsVariant = 'underline' | 'pill' | 'segment' | 'sidebar' | 'attached' | 'track';
-export type TabsSize = 'sm' | 'md' | 'lg';
+export type TabsSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface TabItem<T extends string = string> {
     id: T;
@@ -235,6 +235,37 @@ export function Tabs<T extends string = string>({
         row.scrollLeft += Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
     };
 
+    const dragRef = useRef<{ startX: number; scrollLeft: number; moved: boolean } | null>(null);
+    const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (managed || vertical || event.button !== 0) return;
+        const row = event.currentTarget;
+        if (row.scrollWidth <= row.clientWidth) return;
+        dragRef.current = { startX: event.clientX, scrollLeft: row.scrollLeft, moved: false };
+    };
+    const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        const delta = event.clientX - drag.startX;
+        if (Math.abs(delta) > 4) drag.moved = true;
+        if (drag.moved) event.currentTarget.scrollLeft = drag.scrollLeft - delta;
+    };
+    const clearDrag = () => {
+        if (!dragRef.current) return;
+        const moved = dragRef.current.moved;
+        if (moved) {
+            window.setTimeout(() => { dragRef.current = null; }, 0);
+        } else {
+            dragRef.current = null;
+        }
+    };
+    const onClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (dragRef.current?.moved) {
+            event.preventDefault();
+            event.stopPropagation();
+            dragRef.current = null;
+        }
+    };
+
     const tablist = (
         <div
             role="tablist"
@@ -242,6 +273,11 @@ export function Tabs<T extends string = string>({
             aria-labelledby={ariaLabelledBy}
             aria-orientation={vertical ? 'vertical' : 'horizontal'}
             onWheel={onWheel}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={clearDrag}
+            onPointerCancel={clearDrag}
+            onClickCapture={onClickCapture}
             ref={listRef}
             data-overflow-managed={managed ? '' : undefined}
             className={`ui-tabs ui-tabs-${variant} ui-tabs-${size}${fullWidth && !vertical ? ' ui-tabs-full' : ''} ${className}`}

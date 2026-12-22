@@ -29,7 +29,7 @@ export function TitleBar() {
         };
         void checkMaximized();
         window.addEventListener('resize', checkMaximized);
-        // SDK overlays (Drawer) start below this bar: --overlay-top is the free space at the top of the window.
+        // SDK overlays (Dialog, Drawer) start below this bar: --overlay-top is the free space at the top of the window.
         document.documentElement.style.setProperty('--overlay-top', 'var(--titlebar-h)');
         return () => {
             window.removeEventListener('resize', checkMaximized);

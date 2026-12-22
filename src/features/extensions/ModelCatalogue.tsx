@@ -6,6 +6,7 @@ import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { useCatalogue } from './useCatalogue';
 import { Dropdown, filterEntries } from '@cluaiz/ui/select';
 import { CatalogueChips, CatalogueHero, CatalogueImageFilters, CatalogueHeroImage, CatalogueTags, CatalogueToolbar } from './CatalogueUI';
@@ -281,7 +282,7 @@ export function ModelCatalogue() {
           <CatalogueChips clear={clearFilters} values={activeChips} />
         )}
 
-        {catalogue.busy && <p role="status">Loading catalogue…</p>}
+        {catalogue.busy && <PageSkeleton variant="cards" count={8} label="Loading catalogue" />}
         {catalogue.error && !catalogue.reply && !catalogue.busy && <div role="alert" className="flex flex-wrap items-center gap-md text-base text-[var(--status-error)]">
           <span>The model list could not be loaded. {catalogueErrorText(catalogue.error)}</span>
           <Button variant="secondary" size="sm" onClick={() => void catalogue.refresh()}>Try again</Button>

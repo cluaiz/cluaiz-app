@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, Plus, Cloud } from '../icon';
+import { ChevronDown, Plus, Cloud } from '../icon/lucide';
 import { Button } from '../button';
 import { Dropdown, DropdownItem } from '../select';
 import { ModelPickerList, type ModelPickerLogos, type PickerCloudModel, type PickerLocalModel } from './ModelPickerList';

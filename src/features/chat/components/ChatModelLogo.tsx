@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Cloud } from '@cluaiz/ui/icon';
+import { Lucide } from '@cluaiz/ui/icon';
+const Cloud = Lucide.Cloud;
 import { modelCatalogue, type PublicModel } from '../../../api/catalogue/models';
 import { providerLogo } from '../../../api/catalogue/providers';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';

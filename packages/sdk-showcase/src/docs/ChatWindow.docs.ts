@@ -3,14 +3,14 @@ import { ChatWindowDemo, type ChatWindowDemoProps } from '../demos/ChatWindowDem
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 import { CHAT_WINDOW_PROPS, ROWS } from './ChatWindow.props';
 
-const ANSWER = `This window is **ChatWindow** from \`@cluaiz/ui/chat\`, the component the App's chat renders.
+const ANSWER = `This window is **ChatWindow** from \`@cluaiz/chat\`, the component the App's chat renders.
 
 - The header holds the model, Search this chat with its filter menu, the ... menu and close.
 - Each answer shows its thinking, tool calls, Markdown text, sources and the speed line.
 - The composer is one pill row while it has no left toolbar parts ([+] [field] [voice] [Send]), and eases back to the box radius when a left part shows or the text reaches two lines.
 
 \`\`\`ts
-import { ChatWindow } from '@cluaiz/ui/chat';
+import { ChatWindow } from '@cluaiz/chat';
 \`\`\``;
 const THINKING = 'The user asks which parts draw a message. List the header, the answer parts and the composer.';
 
@@ -94,7 +94,7 @@ const SAMPLE: Record<string, string> = {
 };
 
 /** Every prop of ChatWindow, one per line, with its value in this use case and, on the right, its default and what it does. A prop not used here is a commented line. */
-const connectedExample = `import { ChatWindow, useAppChat } from '@cluaiz/ui/chat';
+const connectedExample = `import { ChatWindow, useAppChat } from '@cluaiz/chat';
 import '@cluaiz/ui/styles.css';
 
 // Pass the App connection and an installed model ID. Use ai.stream permission for sending.
@@ -154,7 +154,7 @@ const doc: ComponentDoc = {
     group: 'Chat patterns',
     order: 0,
     description: "The App's chat window. Every part is a prop. The Code tab lists every prop with its default.",
-    importLine: "import { ChatWindow } from '@cluaiz/ui/chat';",
+    importLine: "import { ChatWindow } from '@cluaiz/chat';",
     props: CHAT_WINDOW_PROPS,
     examples: [{ title: '1. Chat with sample data', description: 'Try the controls with a sample response. The code example connects to the App.', code: code({}), render: () => h(ChatWindowDemo, DEFAULTS) }, ...USE_CASES.map(([title, description, v]) => ({
         title, description, code: shortCode(v), render: () => h(ChatWindowDemo, props(v)),

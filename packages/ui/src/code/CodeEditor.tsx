@@ -44,7 +44,8 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
     onOriginalChange: _onOriginalChange,
     originalEditable: _originalEditable,
     originalLanguage: _originalLanguage,
-    initialRenderSideBySide: _initialRenderSideBySide
+    initialRenderSideBySide: _initialRenderSideBySide,
+    editorOptions
 }) => {
 
     const editorRef = useRef<any>(null);
@@ -102,6 +103,8 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
     const handleOnMount: OnMount = (editor, monaco) => {
         editorRef.current = editor;
         monacoRef.current = monaco;
+        defineCluaizThemes(monaco, accentColor, lightThemes);
+        monaco.editor.setTheme(activeMonacoTheme);
 
         // Sync markers / syntax errors
         const updateMarkers = () => {
@@ -655,7 +658,8 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
                         // Hover inspection tooltips
                         hover: {
                             enabled: 'on',
-                            delay: 250
+                            delay: 250,
+                            above: false
                         },
 
                         // CodeLens references (disabled for zero scroll measuring overhead)
@@ -673,9 +677,9 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
 
                         // Line Numbers, Gutter & Glyphs
                         lineNumbers: isLineNumbersEnabled ? 'on' : 'off',
-                        lineNumbersMinChars: 3,
+                        lineNumbersMinChars: 5,
                         glyphMargin: false,
-                        lineDecorationsWidth: 6,
+                        lineDecorationsWidth: 14,
 
                         // Word Wrap & Layout
                         wordWrap: isWordWrap ? 'on' : 'off',
@@ -779,7 +783,10 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
                         },
 
                         // Padding
-                        padding: { top: 10, bottom: 10 }
+                        padding: { top: 10, bottom: 10 },
+
+                        // Caller-supplied Monaco overrides (e.g. Editor Settings store)
+                        ...editorOptions
                     }}
                 />
             </div>

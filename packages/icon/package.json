@@ -1,0 +1,28 @@
+{
+  "name": "@cluaiz/icon",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/icon/src/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./src/index.ts"
+    },
+    "./lucide": {
+      "types": "./dist/types/packages/icon/src/lucide.d.ts",
+      "import": "./dist/lucide.js",
+      "default": "./src/lucide.ts"
+    }
+  },
+  "peerDependencies": {
+    "@cluaiz/ui": "0.1.0-alpha.1"
+  },
+  "license": "Apache-2.0"
+}

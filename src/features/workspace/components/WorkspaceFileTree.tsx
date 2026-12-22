@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, CaseSensitive, RefreshCw, Loader2 } from '@cluaiz/ui/icon';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { FileTreeNode, ProjectFile } from '../types';
@@ -6,6 +6,7 @@ import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMen
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { Input } from '@cluaiz/ui/input';
+import { flattenVisibleTree, visibleWindow, TREE_ROW_HEIGHT, type VisibleTreeRow } from './virtualTree';
 
 interface WorkspaceFileTreeProps {
     files: Record<string, ProjectFile>;
@@ -114,6 +115,25 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
     const [collapsedSearchFiles, setCollapsedSearchFiles] = useState<Record<string, boolean>>({});
 
     const treeNodes = useMemo(() => buildFileTree(files, folders), [files, folders]);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const [scrollTop, setScrollTop] = useState(0);
+    const [viewportHeight, setViewportHeight] = useState(600);
+
+    useEffect(() => {
+        const el = scrollContainerRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        const sync = () => setViewportHeight(el.clientHeight || 600);
+        sync();
+        const ro = new ResizeObserver(sync);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+
+    const visibleRows = useMemo(
+        () => flattenVisibleTree(treeNodes, expandedFolders, loadingFolders, isCreating ? creationParentFolder : null),
+        [treeNodes, expandedFolders, loadingFolders, isCreating, creationParentFolder],
+    );
+    const win = visibleWindow(visibleRows.length, scrollTop, viewportHeight);
 
     const searchResults = useMemo(() => {
         if (!searchQuery.trim()) return [];
@@ -258,6 +278,61 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
         setExpandedFolders(allCollapsed);
     };
 
+    const renderRow = (row: VisibleTreeRow) => {
+        if (row.kind === 'create') {
+            return (
+                <div
+                    key={row.key}
+                    className="flex items-center gap-1.5 px-sm rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)]"
+                    style={{ height: TREE_ROW_HEIGHT, paddingLeft: `${row.depth * 12 + 6}px` }}
+                >
+                    {isCreating === 'file' ? (
+                        <FileIcon
+                            fileName={newItemName || 'file'}
+                            fileExtension={getFileExtension(newItemName)}
+                            languageId={getFileExtension(newItemName)}
+                            size={15}
+                        />
+                    ) : (
+                        <FolderIcon folderName={newItemName || 'folder'} isOpen={false} size={15} />
+                    )}
+                    <Input
+                        variant="bare"
+                        type="text"
+                        value={newItemName}
+                        autoFocus
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => setNewItemName(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleCreateSubmit();
+                            else if (e.key === 'Escape') {
+                                setIsCreating(null);
+                                setCreationParentFolder('');
+                                setNewItemName('');
+                            }
+                        }}
+                        onBlur={handleCreateSubmit}
+                        placeholder={isCreating === 'file' ? 'filename.ext' : 'folder-name'}
+                        className="bg-transparent text-sm text-[var(--text-primary)] outline-none w-full font-mono placeholder:text-[var(--text-muted)]"
+                    />
+                </div>
+            );
+        }
+        if (row.kind === 'loading') {
+            return (
+                <div
+                    key={row.key}
+                    className="flex items-center gap-1.5 px-sm text-xs text-zinc-400 font-mono italic animate-pulse"
+                    style={{ height: TREE_ROW_HEIGHT, paddingLeft: `${row.depth * 12 + 6}px` }}
+                >
+                    <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-color)]" />
+                    <span>Loading folder...</span>
+                </div>
+            );
+        }
+        return renderNode(row.node, row.depth);
+    };
+
     const renderNode = (node: FileTreeNode, depth = 0) => {
         const isExpanded = !!expandedFolders[node.path];
         const isLoading = !!loadingFolders[node.path];
@@ -297,7 +372,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         className={`flex items-center gap-1.5 py-xs px-sm rounded-[var(--radius-md)] cursor-pointer transition-colors text-sm font-mono group select-none ${
                             isFolderSelected ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
                         } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
-                        style={{ paddingLeft: `${depth * 12 + 8}px` }}
+                        style={{ height: TREE_ROW_HEIGHT, paddingLeft: `${depth * 12 + 8}px` }}
                     >
                         <span className="text-zinc-500 group-hover:text-zinc-300 transition-colors flex items-center justify-center w-3.5 h-3.5">
                             {isLoading ? (
@@ -328,58 +403,6 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                             <span className="truncate flex-1">{node.name}</span>
                         )}
                     </div>
-
-                    {isExpanded && (
-                        <div className="border-l border-[var(--border-color)]/50 ml-md">
-                            {/* In-tree nested creation directly inside this folder */}
-                            {isCreating && creationParentFolder === node.path && (
-                                <div 
-                                    className="my-xs mr-xs flex items-center gap-1.5 px-sm py-0.5 rounded-sm bg-[var(--bg-secondary)] border border-[var(--border-color)]"
-                                    style={{ paddingLeft: `${(depth + 1) * 12 + 6}px` }}
-                                >
-                                    {isCreating === 'file' ? (
-                                        <FileIcon 
-                                            fileName={newItemName || 'file'} 
-                                            fileExtension={getFileExtension(newItemName)} 
-                                            languageId={getFileExtension(newItemName)} 
-                                            size={15} 
-                                        />
-                                    ) : (
-                                        <FolderIcon folderName={newItemName || 'folder'} isOpen={false} size={15} />
-                                    )}
-                                    <Input
-                                        variant="bare"
-                                        type="text"
-                                        value={newItemName}
-                                        autoFocus
-                                        onClick={(e) => e.stopPropagation()}
-                                        onChange={(e) => setNewItemName(e.target.value)}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter') handleCreateSubmit();
-                                            else if (e.key === 'Escape') {
-                                                setIsCreating(null);
-                                                setCreationParentFolder('');
-                                                setNewItemName('');
-                                            }
-                                        }}
-                                        onBlur={handleCreateSubmit}
-                                        placeholder={isCreating === 'file' ? 'filename.ext' : 'folder-name'}
-                                        className="bg-transparent text-sm text-[var(--text-primary)] outline-none w-full font-mono placeholder:text-[var(--text-muted)]"
-                                    />
-                                </div>
-                            )}
-                            {isLoading && (!node.children || node.children.length === 0) && (
-                                <div 
-                                    className="flex items-center gap-1.5 py-xs px-sm text-xs text-zinc-400 font-mono italic animate-pulse"
-                                    style={{ paddingLeft: `${(depth + 1) * 12 + 6}px` }}
-                                >
-                                    <Loader2 className="w-3 h-3 animate-spin text-[var(--accent-color)]" />
-                                    <span>Loading folder...</span>
-                                </div>
-                            )}
-                            {node.children && node.children.map(child => renderNode(child, depth + 1))}
-                        </div>
-                    )}
                 </div>
             );
         }
@@ -416,7 +439,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                 className={`flex items-center gap-1.5 py-xs px-sm rounded-[var(--radius-md)] cursor-pointer transition-colors text-sm font-mono select-none group ${
                     isActive ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
                 } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
-                style={{ paddingLeft: `${depth * 12 + 14}px` }}
+                style={{ height: TREE_ROW_HEIGHT, paddingLeft: `${depth * 12 + 14}px` }}
             >
                 <FileIcon 
                     fileName={node.name} 
@@ -655,9 +678,9 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                             }
                         }}
                         title="Sync & Refresh files from Disk"
-                        className={`ui-icon-btn ${isSyncing ? 'animate-spin text-[var(--accent-color)]' : ''}`}
+                        className={`ui-icon-btn ${isSyncing ? 'text-[var(--accent-color)]' : ''}`}
                     >
-                        <RefreshCw className="w-3.5 h-3.5" />
+                        <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                     </button>
                 </div>
             </div>
@@ -703,7 +726,11 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
             )}
 
             {/* Scrollable File & Folder Tree List OR Search Results */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar py-xs">
+            <div
+                ref={scrollContainerRef}
+                onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+                className="flex-1 overflow-y-auto custom-scrollbar py-xs"
+            >
                 {isSearchOpen && searchQuery.trim() ? (
                     <div className="space-y-1.5 py-xs px-xs font-mono text-sm">
                         {searchResults.map((result) => {
@@ -791,8 +818,10 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                             </div>
                         )}
 
-                        <div className="space-y-0.5 px-xs">
-                            {treeNodes.map(node => renderNode(node, 0))}
+                        <div className="px-xs" style={{ height: win.totalHeight, position: 'relative' }}>
+                            <div style={{ transform: `translateY(${win.offsetY}px)` }}>
+                                {visibleRows.slice(win.start, win.end).map(renderRow)}
+                            </div>
                         </div>
                     </>
                 )}

@@ -3,7 +3,7 @@ import { MessageContextMenu } from './MessageContextMenu';
 import { GlobalChatContextMenu } from './GlobalChatContextMenu';
 import { ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionTools';
 import type { ChatWindowMessage } from './ChatWindowMessages';
-import { RotateCcw, Volume2 } from '../icon';
+import { RotateCcw, Volume2 } from '../icon/lucide';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 import { CHAT_PANEL_IDS, ChatWindowPanelDialogs, hasChatPanel, type ChatPanelId, type ChatWindowPanels } from './ChatWindowPanels';
 

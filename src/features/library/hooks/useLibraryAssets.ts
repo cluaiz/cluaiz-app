@@ -3,6 +3,7 @@ import { useChatStore, ChatMessage } from '../../../store/chat/useChatStore';
 import { chatStorageManager } from '../../../services/storage/ChatStorageManager';
 import { LibraryAsset, LibraryCategory, LibrarySortOption, AssetUsage } from '../types';
 import { countLibraryAssets, filterLibraryAssets } from '../components/LibraryAssetParts';
+import { extractSnippetPartText } from '../../chat/utils/pastedSnippet';
 
 export function useLibraryAssets() {
     const sessions = useChatStore((state) => state.sessions);
@@ -117,6 +118,10 @@ export function useLibraryAssets() {
                                 } catch {}
                             }
                         }
+                        if (decodedContent === undefined) {
+                            decodedContent = (att as { pastedContent?: string }).pastedContent
+                                ?? extractSnippetPartText(msg.parts, att.name);
+                        }
 
                         // Deduplication key: identical preview URI length + name, or url, or name + size
                         const groupKey = resolvedUrl
@@ -147,7 +152,9 @@ export function useLibraryAssets() {
                                 existing.content = decodedContent;
                             }
                         } else {
-                            const extension = att.name.split('.').pop()?.toLowerCase() || '';
+                            const rawExt = att.name.includes('.') ? (att.name.split('.').pop()?.toLowerCase() || '') : '';
+                            const extension = /^[a-z0-9]{1,12}$/.test(rawExt) ? rawExt
+                                : (att.type?.startsWith('text/') || att.name.startsWith('Pasted:') ? 'txt' : '');
                             const isMedia =
                                 (att.type && (att.type.startsWith('image/') || att.type.startsWith('video/'))) ||
                                 /\.(png|jpe?g|webp|gif|svg|bmp|ico|tiff|mp4|webm|mov|mkv)$/i.test(att.name);

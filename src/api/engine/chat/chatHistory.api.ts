@@ -10,6 +10,8 @@ export interface SessionHeader {
     org_id?: string | null;
     owner?: string | null;
     kind?: string | null;
+    /** The session this one belongs to, such as an automation's session for a chat its steps keep */
+    parent?: string | null;
     share?: SessionSharing | null;
     created?: string;
     updated?: string;
@@ -20,8 +22,10 @@ export interface SessionHeader {
 export const chatRecordsApi = {
     create: (project_id?: string, title?: string, org_id?: string) =>
         callCep<SessionHeader>('sessions.create', { project_id, title, org_id }),
+    /** Chats only (`kind: chat`, also a header with no kind): an automation's own session, its runs and an agent's
+     * conversation are kept by the Engine as sessions too, and are no chats to list */
     list: (project_id?: string, org_id?: string, signal?: AbortSignal) =>
-        callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, org_id, limit: 5000 }, { signal }),
+        callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, org_id, kind: 'chat', limit: 5000 }, { signal }),
     header: (session_id: string) => callCep<SessionHeader>('sessions.header', { session_id }),
     saveHeader: (session_id: string, title?: string, project_id?: string, app?: Record<string, unknown>) =>
         callCep<SessionHeader>('sessions.set_header', { session_id, title, project_id, app }),

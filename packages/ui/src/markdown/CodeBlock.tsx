@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Icons as AnimatedIcons } from '../icon/animated';
+import { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow } from '../icon/lucide';
 import { FileIcon } from 'react-material-icon-theme';
 import { cn } from '../utils';
+import { Button, IconButton } from '../button';
 import { Dialog } from '../overlay';
 import hljs from 'highlight.js';
-const { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow } = AnimatedIcons;
 // @ts-ignore
 // Highlight colours are set by ThemeProvider (Settings > Theme > Code blocks)
 
@@ -98,20 +98,16 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                             {lines.length} lines
                         </span>
                     </span>}
-                headerExtra={<div className="flex items-center gap-1.5">
-                        <button
-                            type="button"
-                            onClick={handleCopy}
-                            className={cn(
-                                "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
-                                copied
-                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
-                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)]"
-                            )}
+                headerExtra={<div className="flex items-center gap-[var(--space-xs)]">
+                        <IconButton
+                            size="sm"
+                            aria-label={copied ? "Copied code!" : "Copy code"}
                             title={copied ? "Copied code!" : "Copy code"}
+                            onClick={handleCopy}
+                            className={copied ? "text-[var(--status-success)] hover:text-[var(--status-success)]" : undefined}
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" size={14} /> : <Copy className="w-3.5 h-3.5" size={14} />}
-                        </button>
+                            {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                        </IconButton>
                     </div>}
                 scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
                     <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-sm leading-relaxed bg-[var(--code-bg,var(--bg-primary))]">
@@ -126,9 +122,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                     </div>
             </Dialog>
 
-            <div className="relative my-5 w-full min-w-0 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden shadow-[var(--shadow-sm)] font-mono">
+            <div className="relative my-5 w-full min-w-0 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden font-mono">
                 {/* Code Editor Header */}
-                <div className="flex items-center justify-between px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none">
+                <div className="flex items-center justify-between py-[var(--space-1)] pr-[var(--space-1)] pl-[var(--space-md)] bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none">
                     <div className="flex items-center gap-sm min-w-0">
                         <FileIcon
                             fileName={`code.${ext}`}
@@ -141,60 +137,63 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-[var(--space-1)] shrink-0">
                         {/* Workspace button ONLY when explicitly enabled (in Chat) - Icon Only */}
                         {onOpenInWorkspace && (
-                            <button
-                                type="button"
+                            <IconButton
+                                size="xs"
                                 disabled={isOpeningWorkspace}
                                 onClick={handleOpenInWorkspace}
-                                className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer disabled:opacity-disabled"
+                                aria-label="Open in Workspace Editor"
                                 title="Open in Workspace Editor"
+                                className="rounded-[calc(var(--radius-lg)-var(--space-1))]"
                             >
                                 {isOpeningWorkspace ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-color)]" />
+                                    <Loader2 className="animate-spin text-[var(--accent-color)]" aria-hidden="true" />
                                 ) : (
-                                    <ArrowUpRight className="w-3.5 h-3.5" />
+                                    <ArrowUpRight aria-hidden="true" />
                                 )}
-                            </button>
+                            </IconButton>
                         )}
 
                         {/* A whole flow file, while a flow is open in the Automation builder */}
                         {flowAction && (
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => flowAction.apply(value)}
-                                className="flex items-center gap-xs px-sm py-xs rounded-md text-xs font-medium text-[var(--accent-color)] hover:bg-[var(--state-hover)] border border-[var(--accent-color)]/40 hover:border-[var(--accent-color)] transition-all select-none cursor-pointer"
+                                className="h-[var(--control-h-xs)] gap-[var(--space-xs)] px-[var(--space-sm)] rounded-[calc(var(--radius-lg)-var(--space-1))] text-xs font-medium text-[var(--accent-color)]"
                                 title={`Apply to the flow ${flowAction.name}`}
                             >
-                                <Workflow className="w-3.5 h-3.5 shrink-0" /> <span className="hidden whitespace-nowrap @sm/chat:inline">Apply to flow</span>
-                            </button>
+                                <Workflow className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> <span className="hidden whitespace-nowrap @sm/chat:inline">Apply to flow</span>
+                            </Button>
                         )}
 
                         {/* Copy Code Button - Icon Only */}
-                        <button
-                            type="button"
+                        <IconButton
+                            size="xs"
                             onClick={handleCopy}
-                            className={cn(
-                                "w-7 h-7 shrink-0 flex items-center justify-center rounded-md transition-all select-none cursor-pointer border",
-                                copied
-                                    ? "text-[var(--status-success)] bg-[var(--status-success)]/10 border-[var(--status-success)]/40"
-                                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border-[var(--border-color)] hover:border-[var(--accent-color)]/60"
-                            )}
+                            aria-label={copied ? "Copied code!" : "Copy code"}
                             title={copied ? "Copied code!" : "Copy code"}
+                            className={cn(
+                                "rounded-[calc(var(--radius-lg)-var(--space-1))]",
+                                copied && "text-[var(--status-success)] hover:text-[var(--status-success)]"
+                            )}
                         >
-                            {copied ? <Check className="w-3.5 h-3.5 text-[var(--status-success)]" size={14} /> : <Copy className="w-3.5 h-3.5" size={14} />}
-                        </button>
+                            {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                        </IconButton>
 
                         {/* Expand Code Button - Icon Only */}
-                        <button
-                            type="button"
+                        <IconButton
+                            size="xs"
                             onClick={() => setIsExpanded(true)}
-                            className="w-7 h-7 shrink-0 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] hover:border-[var(--accent-color)]/60 transition-all select-none cursor-pointer"
+                            aria-label="Expand Code (Full View)"
                             title="Expand Code (Full View)"
+                            className="rounded-[calc(var(--radius-lg)-var(--space-1))]"
                         >
-                            <Maximize2 className="w-3.5 h-3.5" size={14} />
-                        </button>
+                            <Maximize2 aria-hidden="true" />
+                        </IconButton>
                     </div>
                 </div>
 

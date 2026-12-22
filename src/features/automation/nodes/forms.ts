@@ -17,9 +17,8 @@ import { WebhookForm } from './webhook/WebhookForm';
  * gets the form the node window makes from the Engine's schema. New node: its folder here and one line below.
  */
 export const STEP_FORMS: Record<string, NodeForm> = {
-    // `ask.tools` and `session` are checked by the Engine but not run yet (`run/kinds.rs` `not_built`)
-    ask: { Form: AiForm, owns: ['ask', 'model', 'system'], hide: ['tools', 'session'] },
-    agent: { Form: AiForm, owns: ['agent', 'model', 'system', 'tools'], hide: ['session'] },
+    ask: { Form: AiForm, owns: ['ask', 'model', 'system', 'tools', 'session', 'attachments'] },
+    agent: { Form: AiForm, owns: ['agent', 'model', 'system', 'tools', 'session', 'attachments', 'tool_search'] },
     if: { Form: IfForm, owns: ['if'] },
     switch: { Form: SwitchForm, owns: ['switch', 'match'] },
     set: { Form: SetForm, owns: ['set'] },

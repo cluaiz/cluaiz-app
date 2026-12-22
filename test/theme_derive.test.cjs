@@ -43,11 +43,11 @@ test('dark theme with default knobs gives the values ThemeProvider set before th
         '--chat-bubble-fg-my':'#ffffff',
         '--chat-bubble-font-size':'14.5px',
         '--bg-glow-opacity':'0.15',
-        // The foundation shadows for a dark theme (FOUNDATION.md section 7), in place of the old --popup-shadow.
-        '--shadow-sm':'inset 0 0 0 100vmax color-mix(in srgb, var(--text-primary) 5%, transparent), 0 1px 3px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.4)',
-        '--shadow-md':'inset 0 0 0 100vmax color-mix(in srgb, var(--text-primary) 7%, transparent), 0 4px 12px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4)',
-        '--shadow-lg':'inset 0 0 0 100vmax color-mix(in srgb, var(--text-primary) 9%, transparent), 0 12px 32px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4)',
-        '--shadow-overlay':'inset 0 0 0 100vmax color-mix(in srgb, var(--text-primary) 11%, transparent), 0 16px 48px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4)',
+        // The foundation shadows for a dark theme (FOUNDATION.md section 7), without extra surface tinting.
+        '--shadow-sm':'0 1px 3px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.4)',
+        '--shadow-md':'0 4px 12px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4)',
+        '--shadow-lg':'0 12px 32px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4)',
+        '--shadow-overlay':'0 16px 48px rgb(0 0 0 / 0.75), 0 2px 8px rgb(0 0 0 / 0.4)',
         '--scrollbar-bg':'#121214',
         '--scrollbar-thumb':'#27272a',
         '--radius-none':'0px','--radius-sm':'4px','--radius-md':'8px','--radius-lg':'8px','--radius-xl':'16px','--radius-full':'9999px',

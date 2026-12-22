@@ -235,12 +235,12 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   is only moved never joins anything.
 - **Inputs of a step** (`model/slots.ts`, drawn by `Slots` in `canvas/FlowNodes.tsx`), as n8n's AI agent has inputs
   besides its line (`Agent/V2/utils.ts` `getInputs`). An `agent` has Model, Tools (needed), Data and Answer; an `ask`
-  Model, Data and Answer; an `approve` Notify; other kinds none. Each is one field the Engine already reads (`model`,
+  Model, Tools, Data and Answer; an `approve` Notify; other kinds none. Each is one field the Engine already reads (`model`,
   `tools`, `with`, `output_schema`, `notify`), so the file has nothing new and the settings panel shows the same
   values. What an input holds stands under the card as a round card with a button that takes it out. They are part of
   the step's card, not nodes of the graph: they have no place, line or run of their own to keep right. The layout
-  gives such a card the room of its whole row (`slotRoom`). Memory is not offered: the Engine does not run `session`
-  on these steps yet, nor `tools` on an `ask`.
+  gives such a card the room of its whole row (`slotRoom`). An `ask` has Tools too (up to 3 rounds, `ask.md`). The
+  chat a step keeps its exchange in (`session`) is a field of the node window, not an input: it is one chat.
 - **The nodes panel shows what fits** (`NodePalette` `only`), as n8n's creator opened from an input
   (`openNodeCreatorForConnectingNode`): the "+" of an input lists only its own kind (models, tools, what this step can
   read, answer shapes); a "+" on a line everything but triggers. A model or tool let go on a card goes into the input
@@ -262,6 +262,11 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   (`${{ steps.<id>.output.<field> }}`); loops show each round; errors show in full with their tries. A step opens its
   settings or runs again from it (`automations.rerun_from`); arrow keys walk the steps; the top edge drags the height,
   a button makes it tall. A run started here opens it. The run picker moved here from the toolbar.
+- **A run is read whole** (`api/engine/automation/flows.api.ts` `runGet`): `automations.run_get` gives at most 1000 step
+  records a call (200 when not asked) and a `next` cursor; the App follows it to the end (at most 50 calls), so a loop of
+  250 rounds shows all 250 (the first page alone stopped at 200). The run's `trigger` (what the trigger brought) shows in
+  the Output of the trigger that started it: by its id, or, for a run started with Run (no id, `by: cep`), in the first
+  trigger of that kind; the other triggers list what they would bring. Quick-wins browser script sections 2 and 3.
 - **Nodes panel as the API Explorer's list** (`studio/NodePalette.tsx`, SDK `AccordionGroup`): filter tabs, then folding
   groups with counts (Triggers; AI (`ask`, `agent`); Tools
   with each MCP connector's tools, skills and each plugin's tools from `automations.nodes` `source`; Flow; Data; Human;
@@ -315,8 +320,14 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
     a curl line), `file/`, `events/`, `tool/` (tool and method), `run/`, `approve/`. Kinds without a folder (code, each,
     parallel, repeat, return, fail, the plain triggers) get the form made from the schema. New node: a folder and one line
     in `forms.ts`.
-  - **Fields the Engine checks but does not run yet are not offered**: `session` on ask and agent, `tools` on ask
-    (`run/kinds.rs` answers `not_built`). Offering them made a step that passed validation and failed when it ran.
+  - **Ask and agent go through the App's own chat** (`ai/AiForm.tsx`; Engine `docs/automation/steps/ask.md`): Tools
+    (ask: up to 3 rounds; agent: required list, and "Find more tools" for `tool_search`), Chat (`session`: one of the
+    App's chats by id, or a typed name the Engine makes into a chat of this automation on the first run, with `parent`
+    the automation's session and `app: {source: automation, automation: <name>}`), and Attachments (paths, http(s)
+    URLs or `${{ }}` file references, sent as the chat's content parts). The chat list asks the Engine for chats only
+    (`sessions.list` `kind: chat`; an automation's session, its runs and agents are sessions too, and showed as chats
+    before), and the editor's Chat tab has "This automation" beside "All chats" (`studio/FlowChats.tsx`, from the
+    chat's `app.automation`). Check: `node --test test/chat_automation_sessions.test.cjs`.
   - **The model** is the App's model picker (`features/chat/components/ModelChoice.tsx` with
     `features/chat/hooks/useChatModelChoices.ts`): the chat's Local and Cloud tabs and logos, the API Explorer's
     picker too. A cloud model is written as `<provider>/<model>`, as the Engine reads it; a model id can also be typed
@@ -396,6 +407,14 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
 - **A click only selects; a double-click or Enter opens the node window**, as n8n (`CanvasNodeDefault.vue`
   `@dblclick` -> activate, keymap `enter`). A click used to open the panel over the canvas each time. The menu's Open does
   the same. Browser script section 13.
+- **Keys and the on/off switch, as n8n's keymap** (`studio/FlowStudio.tsx`, `studio/StudioToolbar.tsx`): Ctrl+Enter runs
+  the automation (the toolbar's Run, with its checks); D turns every selected card off or back on in one change
+  (`toggleOff`); the right-click menu has Deactivate or Activate, for one card or several ("Deactivate 2 nodes"); Ctrl+G
+  asks a name for a group of the selected cards. The toolbar's switch turns the saved automation on or off
+  (`automations.enable` / `disable`); permissions it still needs are confirmed in the same dialog a save uses
+  ("Confirm and turn on"), and a later save keeps the state, because the save sends the switch's value. A paste selects
+  every pasted card (`pasteEdit` returns their ids; `FlowCanvas` `alsoSelected`), as n8n. Check: `CLUAIZ_ACCEPTANCE_EXE=<cluaiz.exe>
+  node .agent/automation-quickwins-browser.cjs` (23 checks on 2026-12-21) and the canvas script's paste section.
 - **Cards keep their measured size between file changes** (`canvas/FlowCanvas.tsx`, the node list effect). React Flow
   hides a node whose size it does not know (`@xyflow/system` `adoptUserNodes`); the node list was rebuilt without it on
   every change, so after a drag every card and line vanished for 3 frames. The "+" at the end of a list stays under its
@@ -460,9 +479,8 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 | Old parts (`home/HomeSide.tsx`, `home/Bars.tsx`) | no longer used; remove after the owner's look |
 | One step reached from two branches that do not meet there | the format holds a step in one list; a drawn line moves the step. It needs a change of the Engine's format |
 | Live run events pushed to the App | the run is read every 400 ms; the Engine's run events are read with `tasks.get`, which is asked for again and again too |
-| A paste of several cards selects only the first | not built |
-| Chat memory as an input of an agent or ask step; tools on an ask step | the Engine answers `not_built` for `session` and for an ask's `tools`; the node window does not offer them until it runs them |
+| Chat, Attachments and Tools of a model step in a browser check | the fields and the chat filter are checked by unit tests and the Engine's live runs (a test provider, not a real model); no browser script opens them yet |
 | A step written after Return or Fail in the same list is drawn with a line from it | the run ends at Return or Fail, so that step never runs; the canvas keeps the line so the step is not shown apart (`flowGraph.ts`, "keeps its output dot"). Showing it apart needs a decision |
-| n8n nodes with no Engine step: HTTP request, Merge, Filter, Aggregate, Sort, Limit, Remove duplicates, Date and time, Code in JavaScript or Python, Chat and Form triggers, Error trigger | Engine work; data presets cover filter, sort, limit and remove duplicates as `set` steps |
-| The YAML tab writes the whole step again | comments inside the step are lost on the first change there (`setValue` makes a new node) |
+| n8n nodes the Engine has another way or not yet | there as expression operators: filter, sort, limit (`slice`), remove duplicates (`unique`), date and time (`add_time`, `format_time`, ...) and basic sums (`automation/core/src/expr/mod.rs`); error workflow: an `engine: automation.failed` trigger; HTTP: the `http-request` tool, where a POST, PUT, PATCH or DELETE waits for the owner's approval of that call (`automation/host/src/http.rs`). Not there: group by, merge by a matching field, JavaScript or Python code (only WebAssembly), Chat and Form triggers |
+| The YAML tab writes each key it changed again | comments inside a changed key are lost (`setValue` makes a new node); keys left alone keep theirs. No check covers this yet |
 | Webhook: a test address that listens once, response code and headers, IP allow list | the Engine's webhook has none of them (`format/tables.rs` `TRIGGERS`) |

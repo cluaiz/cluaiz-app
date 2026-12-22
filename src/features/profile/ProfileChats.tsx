@@ -4,6 +4,7 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { useIconHover } from '@animateicons/react';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { navigateTo, pushChatRoute } from '../../core/router';
@@ -49,7 +50,7 @@ export function ProfileChats({ orgId, orgName, userId, isPersonal, canManage, re
                 </div>
             </div>
             {error ? <p role="alert">Could not load chats. {error}</p> : !data ? (
-                <p role="status">Loading chats…</p>
+                <PageSkeleton variant="list" count={5} label="Loading chats" />
             ) : (
                 <>
                     <Card className="divide-y divide-[var(--border-color)]">

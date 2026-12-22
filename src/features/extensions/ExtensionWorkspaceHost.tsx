@@ -10,6 +10,7 @@ import { documentStateStorage } from '../../extensions/storage';
 import type { ExtensionRoute } from '../../extensions/routes';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { Button } from '@cluaiz/ui/button';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { InstalledExtensionWorkspace } from './InstalledExtensionWorkspace';
 
 interface Props extends ExtensionRoute {
@@ -22,7 +23,7 @@ const DeveloperExtensionWorkspace = lazy(() => import('./DeveloperExtensionWorks
 
 export function ExtensionWorkspaceHost({ extensionId, viewId, registry = workspaceExtensions, services, stateStorage }: Props) {
     if (extensionId === 'developer.preview' && viewId === 'main' && import.meta.env.DEV) {
-        return <Suspense fallback={<p role="status">Opening extension developer preview…</p>}><DeveloperExtensionWorkspace /></Suspense>;
+        return <Suspense fallback={<PageSkeleton variant="workspace" label="Opening extension developer preview" />}><DeveloperExtensionWorkspace /></Suspense>;
     }
     return <ViewFailureBoundary key={`${extensionId}/${viewId}`}>
         {registry === workspaceExtensions && !registry.get(extensionId)
@@ -65,7 +66,7 @@ function MountedWorkspace({ extensionId, viewId, registry = workspaceExtensions,
         };
     }, [extensionId, viewId, registry, services, stateStorage]);
     if (error) return <WorkspaceFailure message={error} />;
-    if (!ready) return <div className="flex h-full items-center justify-center text-[var(--text-secondary)]" role="status">Opening workspace…</div>;
+    if (!ready) return <PageSkeleton variant="workspace" label="Opening workspace" />;
     const workspace = <ready.View sdk={ready.sdk} />;
     return ready.withChat ? <ExtensionChatWorkspace View={ready.View} sdk={ready.sdk} /> : workspace;
 }

@@ -31,21 +31,22 @@ that folder only.
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS` |
-| `/code` | `CodeEditor` (plain and `diff` mode), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
-| `/feedback` | `EmptyState`, `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
+| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS` |
+| `/code` | `CodeEditor` (plain and `diff` mode, plus `editorOptions`), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
+| `/feedback` | `EmptyState`, `EditorLoadingSkeleton`, `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
+| `/file` | `flattenVisibleTree`, `visibleWindow`, `TREE_ROW_HEIGHT`, `TREE_OVERSCAN`, `TreeNodeLike`, `VisibleTreeRow` |
 | `/overlay` | `Dialog` (with `DialogAction`, `closeTopDialog`, `useDialogStack`, `useModalFocus`), `Drawer`, `PickerPopover`, `RichHoverCard`, `stripMarkdown`, `LabelModal` |
 | `/icon` | `Icon`, the `Lucide` namespace, every animated icon as a named export (`Folder`, `Search`...), `createAnimateIconsIcon`, `useIconHover`, `useSectionHover`, `ToolIcon`, `LogoMark`, `useOneColourLogo`, `isOneColourSvg`; `/icon/lucide` (static lucide icons), `/icon/animated/<name>` (one frame icon file) |
 | `/emoji` | `EmojiPicker`, `AnimatedEmoji`, `LottieEmoji`, `EmojiMeta` |
 | `/picker` | `IconPicker` (one icon, or several with `multiple`), `IconEmojiPicker`, `IconPickerButton`, `EmojiPickerButton`, `IconEmojiPickerButton`, `ChoiceGlyph`, `PickedIcon`, `ICON_NAMES`, `ColorPicker` and `ColorField` (the one colour picker; never `<input type="color">`, owner 2026-12-14), `THEME_SWATCHES`, `normaliseHex` |
 | `/markdown` | `MarkdownRenderer`, `parseMarkdownWithFrontmatter`, `CodeBlock`, `MermaidDiagram` |
 | `/menu` | `ActionListMenu` |
-| `/layout` | `AppFrame`, `Sidebar`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
+| `/layout` | `AppFrame`, `Sidebar`, `SidebarNav`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
 | `/chat` | `ChatWindow` (the App's whole chat window: header with model, search, filters, menu and close; messages; composer; context line), and its parts: `ChatWindowHeader`, `ChatSearchField`, `ChatWindowMessageView`, `ChatWindowComposer`, `ChatContextMeter`, `ChatScrollToBottomButton`, `ChatAudioDeck` (the Read aloud sound bar), `ComposerFrame`, `ChatComposerContent`, `CollapsibleUserMessage`, `MessageTelemetry`, `WaitingIndicator` and the pickers. The App renders `ChatWindow` and keeps stores and Engine calls |
 | `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
 
-The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extension entry from
-`npm run build:extensions`; they are unchanged by the subpath layout.
+The root entry (`@cluaiz/ui`), `@cluaiz/ui/styles.css`, and every subpath export (`dist/<name>.js`
+with shared chunks) are built by `npm run build:extensions`.
 
 ## Decisions
 
@@ -107,11 +108,13 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   from the + menu, the @ list, Settings > Tools and the tool inspector, 2026-12-14). The SVG is drawn as a
   `data:` image, never inserted as markup, so a tool file cannot run script; the App's `DynamicToolIcon`,
   which inserted it as markup, was deleted. `LogoMark` draws a one-colour logo in the theme's text colour.
-- **Exports point at source.** In this workspace each subpath export is the `.ts` source, so the
-  App, the showcase and TypeScript use it without a build step (the workspace link
-  `node_modules/@cluaiz/ui` points at this folder). The alternative, a Vite and tsconfig alias per
-  subpath, would add a second place that maps names to folders. Publishing needs built `dist`
-  files per subpath; that build is not written yet (see Pending).
+- **Compiled subpath `dist` exports (2026-12-20).** `scripts/build-extension-packages.mjs` now
+  bundles every `@cluaiz/ui/*` subpath into `dist/<name>.js` with shared chunks (`dist/chunks/*.js`)
+  so extensions and external consumers can import any subpath without a workspace source checkout.
+  `types` also point at compiled `dist/types/packages/ui/src/<subpath>/index.d.ts` declarations
+  (and non-React peer dependencies are marked `optional: true` in `peerDependenciesMeta`), so external
+  consumers pass `tsc --noEmit --skipLibCheck false` without installing unused heavy peers. `sideEffects`
+  preserves `./src/code/monacoLoader.ts` and `./dist/chunks/*.js`.
 - **No old paths.** Files moved with `git mv`; the old SDK package paths and the App's
   re-export files (`src/components/ui/Button.tsx` and similar) were deleted, and every importer
   now names the subpath.
@@ -123,10 +126,9 @@ The root entry (`@cluaiz/ui`) and `@cluaiz/ui/styles.css` are the built extensio
   `src/features/chat/hooks/useDictation.ts` and `utils/chatExport.ts` only pass the App's audio API and store
   types to them, so the App and an extension run the same code. The alternative, one copy in the App and one
   in the SDK, had already drifted once (dictation timing).
-- **`/chat` is the one built subpath.** `scripts/build-extension-packages.mjs` bundles `src/chat/index.ts` to
+- **`/chat` inlines Lottie assets.** `scripts/build-extension-packages.mjs` bundles `src/chat/index.ts` to
   `dist/chat.js` with the greeting and quick-reaction Lottie files inlined (`__CLUAIZ_GREETINGS__`), because a
-  consumer has no `/emojis` folder; `package.json` points `import` there and `types` at the source. The App and
-  the showcase alias `@cluaiz/ui/chat` back to the source in their Vite configs, so they never read `dist`.
+  consumer has no `/emojis` folder. The App aliases `@cluaiz/ui/chat` back to the source in `app/vite.config.ts`.
 - **The App sidebar column and ribbons are SDK parts.** `ResizableSidebar` (`/layout`) is the App's sidebar
   column from props: viewport (phone, tablet, desktop), collapsed rail, width with the drag border (260px to
   30% of the window), side, peek, floating and Islands. `src/components/layout/ResizableSidebar.tsx` only reads
@@ -152,6 +154,5 @@ From the App root:
 | Item | Why it is open |
 |---|---|
 | Calendar inside DateDivider | `DateDivider` opens `Calendar` in a `Dropdown`, so `/display` depends on `/select`. |
-| Per-subpath `dist` build and publish exports | `scripts/build-extension-packages.mjs` builds the root entry and `/chat` only. |
 | App-only items planned for this package | `src/components/ui/menu/ActionMenu.tsx`, `src/components/PromptBar/` and `src/components/SwipeRow/` are imported by nothing; delete or move them only with the owner's word. `HoldButton`, `InlinePromptInput`, `TitleBar`, `LabelModal`, `ChatRibbon` and `ResizableSidebar` are done. |
 | New components | The items marked (new) in the SDK plan are not built yet. |

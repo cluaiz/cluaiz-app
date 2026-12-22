@@ -82,6 +82,8 @@ export interface ChatSession {
     id: string;
     /** App-owned package identity; absent on ordinary chats. Not an Engine credential. */
     extensionId?: string;
+    /** The automation whose ask or agent steps keep this chat (set by the Engine); absent on other chats */
+    automation?: string;
     /** Chat Project folder ID when this chat belongs to a Project */
     projectId?: string;
     engineProjectId?: string;
@@ -107,6 +109,7 @@ export interface ChatSession {
     lastMessagePreview?: string;
     messageCount?: number;
     isIncognito?: boolean;
+    privateMode?: 'personalized' | 'unpersonalized';
     lastEngineContext?: any;
     droppedBoundaryMessageId?: string;
 }
@@ -119,6 +122,8 @@ export interface ChatStore {
     isHydrated: boolean;
     /** Why the Engine chat history could not be read; null when it loaded. */
     historyError: string | null;
+    /** Per-session Engine message write failure shown in chat until cleared or retried. */
+    saveErrors: Record<string, string>;
     isLoadingMessages: boolean;
     /** Chat whose answer is being generated now (it keeps streaming while another chat is open) */
     streamingSessionId: string | null;
@@ -163,6 +168,9 @@ export interface ChatStore {
     resolvePermissionRequest: (sessionId: string, requestId: string, decision: 'approved' | 'rejected' | 'timeout', feedback?: string) => void;
     updateMessage: (sessionId: string, messageIndex: number, updater: (msg: ChatMessage) => ChatMessage) => void;
     deleteMessage: (sessionId: string, messageIndex: number) => void;
+    deleteMessages: (sessionId: string, messageIndices: number[]) => void;
+    clearSaveError: (sessionId: string) => void;
+    retrySaveMessages: (sessionId: string) => Promise<boolean>;
     updateSession: (sessionId: string, updater: (session: ChatSession) => ChatSession) => void;
     setSessionEngineContext: (sessionId: string, context: any, boundaryId?: string) => void;
     setLastMessageFinishReason: (sessionId: string, finishReason: string) => void;

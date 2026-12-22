@@ -21,6 +21,11 @@ export type ExtensionStreamListener = (event: ExtensionStreamEvent) => void;
 export interface ExtensionTranscriptionRequest { file: string; model?: string; language?: string; }
 export interface ExtensionChatHandle { readonly id: string; }
 export interface ExtensionChatOptions { title?: string; incognito?: boolean; }
+export type ExtensionNoticeTone = 'info' | 'success' | 'warning' | 'error';
+export interface ExtensionNoticeRequest { message: string; tone?: ExtensionNoticeTone; }
+export interface ExtensionPickFileOptions { accept?: string; multiple?: boolean; }
+export interface ExtensionPickedFile { readonly name: string; readonly type: string; readonly size: number; readonly text: string; }
+export interface ExtensionSaveFileRequest { name: string; content: string; mimeType?: string; }
 export interface ExtensionChatSnapshot {
     readonly id: string;
     readonly title: string;
@@ -62,5 +67,16 @@ export interface ExtensionSDK {
         list(): readonly ExtensionJobSnapshot[];
         cancel(id: string): boolean;
         subscribe(listener: () => void): () => void;
+    }>;
+    readonly ui: Readonly<{
+        notify(request: ExtensionNoticeRequest): Promise<void>;
+        openExternal(url: string): Promise<void>;
+    }>;
+    readonly clipboard: Readonly<{
+        write(text: string): Promise<void>;
+    }>;
+    readonly dialog: Readonly<{
+        pickFile(options?: ExtensionPickFileOptions): Promise<ExtensionPickedFile[]>;
+        saveFile(request: ExtensionSaveFileRequest): Promise<void>;
     }>;
 }

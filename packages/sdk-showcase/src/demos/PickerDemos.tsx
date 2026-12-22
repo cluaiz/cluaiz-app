@@ -21,7 +21,7 @@ export const pickerFields = (withMultiple: boolean): ControlField[] => [
     { name: 'categories', kind: 'boolean', default: true },
 ];
 
-const panel = 'ui-dropdown flex h-[25rem] w-80 flex-col overflow-hidden';
+const panel = 'ui-surface flex h-[25rem] w-80 flex-col';
 
 export function IconPickerDemo({ values }: { values: ControlValues }) {
     const [icon, setIcon] = useState('Rocket');

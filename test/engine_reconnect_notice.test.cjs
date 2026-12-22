@@ -28,6 +28,7 @@ function setup(initialStatus = 'error') {
   const { ChatOfflineNotice } = load('packages/ui/src/chat/ChatOfflineNotice.tsx', {
     'react/jsx-runtime': { jsx, jsxs: jsx },
     '../icon': namedIcons({ RotateCw: 'RotateCw' }),
+    '../icon/lucide': namedIcons({ RotateCw: 'RotateCw' }),
     '../button': { Button: 'Button' },
   });
   // The App keeps only the retry logic (useEngineReconnect); the line is @cluaiz/ui ChatOfflineNotice

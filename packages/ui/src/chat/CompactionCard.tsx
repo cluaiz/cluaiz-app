@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '../icon';
+import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '../icon/lucide';
 import { Button } from '../button';
 
 /** A compaction: the model's summary replaces the messages before it in later requests. */

@@ -4,6 +4,7 @@ import type { ApiKeyRule, IssuedKey } from '../../api/engine/profile/security.ap
 import { ApiKeyRules, readRateWindows } from './ApiKeyRules';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
@@ -30,7 +31,7 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
             {count !== undefined && max !== undefined && <p className="text-sm tabular-nums text-[var(--text-secondary)]">{count} of {max} API keys used</p>}
         </div>
         {error ? <div role="alert"><p>{error}</p><Button variant="outline" onClick={refresh}>Retry</Button></div>
-            : count === undefined || max === undefined ? <p role="status">Loading API keys…</p> : <>
+            : count === undefined || max === undefined ? <PageSkeleton variant="list" count={3} label="Loading API keys" /> : <>
                 <form className="space-y-md" onSubmit={event => {
                     event.preventDefault();
                     if (!name.trim() || busy || count >= max) return;
@@ -142,7 +143,7 @@ export function ProfileUsers({ busy, run }: Actions) {
                 <Button variant="ghost" size="sm" onClick={refresh}>Refresh</Button>
             </div>
             {error ? <p role="alert" className="px-lg py-md text-base">{error}</p>
-                : !data ? <p role="status" className="px-lg py-md text-base">Loading users…</p>
+                : !data ? <PageSkeleton variant="list" count={4} label="Loading users" />
                     : data.users.map(user => <div key={user.id} className="grid gap-xs px-lg py-md text-base sm:grid-cols-2 sm:px-5">
                         <span dir="auto" className="break-words font-medium">{user.name || user.id}</span>
                         <span className="break-all font-mono text-[var(--text-secondary)]">{user.id}</span>
@@ -160,7 +161,7 @@ export function ProfileCompanySignIn({ busy, run }: Actions) {
     const config = draft ?? data?.auth.oidc;
     return <Card className="space-y-lg p-5">
         <h3 className="font-semibold">Company sign-in</h3>
-        {error ? <p role="alert">{error}</p> : !config ? <p role="status">Loading sign-in settings…</p> :
+        {error ? <p role="alert">{error}</p> : !config ? <PageSkeleton variant="list" count={3} label="Loading sign-in settings" /> :
             <form className="space-y-md" onSubmit={event => {
                 event.preventDefault();
                 if (!draft || busy) return;

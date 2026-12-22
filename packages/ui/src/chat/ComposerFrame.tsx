@@ -44,9 +44,9 @@ export function ComposerFrame({ children, floating = false, isPrivate = false, d
                 onDragOver={onDragOver}
                 onDragLeave={onDragLeave}
                 onDrop={onDrop}
-                className={`relative z-sticky flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[var(--composer-r)] border p-2.5 @lg/chat:p-md @max-[300px]/chat:p-1.5 transition-all duration-normal ${draggingOver
+                className={`relative z-sticky flex flex-col w-full max-w-full min-w-0 gap-1.5 bg-[var(--bg-secondary)] rounded-[var(--composer-r)] border-[length:var(--border-w-hair)] p-2.5 @lg/chat:p-md @max-[300px]/chat:p-1.5 transition-all duration-normal ${draggingOver
                     ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]/30 bg-[var(--accent-color)]/5'
-                    : 'border-[var(--border-color)]/60 hover:border-[var(--border-color)] focus-within:border-[var(--accent-color)]/40 focus-within:shadow-[0_0_0_1px_rgba(var(--accent-color-rgb),0.15)]'
+                    : 'border-[var(--border-subtle)] hover:border-[var(--border-color)] focus-within:border-[color-mix(in_srgb,var(--accent-color)_65%,transparent)]'
                 }`}
                 style={{
                     borderStyle: isPrivate ? 'dashed' : 'var(--border-style)',

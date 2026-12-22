@@ -5,7 +5,7 @@ import { Showcase } from '../../packages/sdk-showcase/src/Showcase';
 import { useSdkComponentId } from '../features/extensions/SdkShowcaseNav';
 
 export function ComponentShowcase() {
-    const id = useSdkComponentId();
+    const id = useSdkComponentId() || 'foundations-colors';
     return id === 'chat-window' ? <ChatPreview /> : <Showcase hideSidebar activeId={id} />;
 }
 

@@ -78,7 +78,9 @@ export function attachExtensionHost(options: GuestHostOptions) {
         const sdk = session.sdk;
         const arity: Record<GuestMethod, number> = { 'storage.get': 1, 'storage.set': 2, 'storage.remove': 1,
             'models.list': 0, 'ai.generate': 1, 'ai.stream': 1, 'audio.speech': 1, 'audio.transcribe': 1,
-            'chat.create': 1, 'chat.open': 1, 'chat.read': 1, 'chat.send': 2, 'cep.call': 2 };
+            'chat.create': 1, 'chat.open': 1, 'chat.read': 1, 'chat.send': 2, 'cep.call': 2,
+            'ui.notify': 1, 'ui.openExternal': 1, 'clipboard.write': 1,
+            'dialog.pickFile': 1, 'dialog.saveFile': 1 };
         if (args.length !== arity[method]) return invalid();
         switch (method) {
             case 'cep.call': {
@@ -141,6 +143,43 @@ export function attachExtensionHost(options: GuestHostOptions) {
             case 'chat.send': {
                 const request = fields(args[1], { model: 'string', input: 'string', maxTokens: 'number' }, ['model', 'input']);
                 return sdk.chat.send(own(args[0]), request as unknown as ExtensionTextRequest, event);
+            }
+            case 'ui.notify': {
+                const request = fields(args[0], { message: 'string', tone: 'string' }, ['message']);
+                const msg = string(request.message).trim();
+                const tone = request.tone === undefined ? 'info' : string(request.tone);
+                if (!msg || msg.length > 280 || !['info', 'success', 'warning', 'error'].includes(tone)) return invalid();
+                return sdk.ui.notify({ message: msg, tone: tone as 'info' | 'success' | 'warning' | 'error' }).then(() => null);
+            }
+            case 'ui.openExternal': {
+                const rawUrl = string(args[0]).trim();
+                if (!rawUrl || rawUrl.length > 2048) return invalid();
+                let parsed: URL;
+                try { parsed = new URL(rawUrl); } catch { return invalid(); }
+                if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new ExtensionError('DENIED');
+                return sdk.ui.openExternal(parsed.href).then(() => null);
+            }
+            case 'clipboard.write': {
+                const text = string(args[0]);
+                if (text.length > 64 * 1024) return invalid();
+                return sdk.clipboard.write(text).then(() => null);
+            }
+            case 'dialog.pickFile': {
+                const opts = args[0] === null ? {} : fields(args[0], { accept: 'string', multiple: 'boolean' }, []);
+                const accept = opts.accept === undefined ? undefined : string(opts.accept).slice(0, 200);
+                return sdk.dialog.pickFile({
+                    ...(accept ? { accept } : {}),
+                    ...(opts.multiple !== undefined ? { multiple: Boolean(opts.multiple) } : {}),
+                });
+            }
+            case 'dialog.saveFile': {
+                const req = fields(args[0], { name: 'string', content: 'string', mimeType: 'string' }, ['name', 'content']);
+                const name = string(req.name).trim();
+                const content = string(req.content);
+                if (!name || name.length > 180 || /[\\/:\0]/.test(name) || name === '.' || name === '..') return invalid();
+                if (content.length > 512 * 1024) return invalid();
+                const mimeType = req.mimeType === undefined ? undefined : string(req.mimeType).slice(0, 120);
+                return sdk.dialog.saveFile({ name, content, ...(mimeType ? { mimeType } : {}) }).then(() => null);
             }
         }
     }

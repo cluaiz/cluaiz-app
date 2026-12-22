@@ -23,20 +23,18 @@ test('toolkitSection accurately parses specific category routes for 1-click dril
   assert.equal(toolkitSection('?section=mcp'), 'mcp');
   assert.equal(toolkitSection('?section=skills'), 'skills');
   assert.equal(toolkitSection('?section=plugins'), 'plugins');
-  assert.equal(toolkitSection('?section=extensions'), 'extensions');
-  assert.equal(toolkitSection('?section=components'), 'components');
+  assert.equal(toolkitSection('?section=extensions'), 'models');
+  assert.equal(toolkitSection('?section=components'), 'models');
 });
 
-test('TOOLKIT_SECTIONS defines all 6 dedicated categories without landing hub', () => {
+test('TOOLKIT_SECTIONS defines all 4 dedicated categories without landing hub', () => {
   const ids = Array.from(TOOLKIT_SECTIONS).map(s => s.id);
-  assert.equal(ids.join(','), 'models,mcp,skills,plugins,extensions,components');
+  assert.equal(ids.join(','), 'models,mcp,skills,plugins');
 });
 
 test('toolkitSectionUrl formats specific category URLs cleanly', () => {
-  assert.equal(toolkitSectionUrl('models'), '/toolkit?section=models');
-  assert.equal(toolkitSectionUrl('mcp'), '/toolkit?section=mcp');
-  assert.equal(toolkitSectionUrl('skills'), '/toolkit?section=skills');
-  assert.equal(toolkitSectionUrl('plugins'), '/toolkit?section=plugins');
-  assert.equal(toolkitSectionUrl('extensions'), '/toolkit?section=extensions');
-  assert.equal(toolkitSectionUrl('components'), '/toolkit?section=components');
+  assert.equal(toolkitSectionUrl('models'), '/models-and-tools?section=models');
+  assert.equal(toolkitSectionUrl('mcp'), '/models-and-tools?section=mcp');
+  assert.equal(toolkitSectionUrl('skills'), '/models-and-tools?section=skills');
+  assert.equal(toolkitSectionUrl('plugins'), '/models-and-tools?section=plugins');
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Copy, Trash2, X, Quote } from '../icon';
+import { Copy, Trash2, X, Quote } from '../icon/lucide';
 import { Button } from '../button';
 import type { ChatMenuItem } from './chatItems';
 

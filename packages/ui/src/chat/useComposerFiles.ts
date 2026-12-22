@@ -67,16 +67,33 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
     });
 
     /** A long paste (or text from elsewhere in the page) becomes a text card in the deck. */
+    const snippetFields = (text: string, customName?: string) => {
+        const lineCount = text.split('\n').length;
+        const first = text.trim().split('\n')[0].slice(0, 24);
+        return {
+            name: customName || (first ? `Pasted: "${first}..."` : `Pasted Document (${lineCount} lines)`),
+            size: new Blob([text]).size,
+            pastedContent: text,
+            lineCount,
+        };
+    };
+
     const stageText = (text: string, name?: string) => {
         if (off) return false;
         if (onPasteLargeText) return onPasteLargeText(text);
         if (controlled) return false;
-        const lines = text.split('\n').length;
-        const first = text.trim().split('\n')[0].slice(0, 24);
         setOwn(prev => [{ id: `snippet-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            name: name || (first ? `Pasted: "${first}..."` : `Pasted Document (${lines} lines)`),
-            size: new Blob([text]).size, type: 'text/plain', isPastedText: true, pastedContent: text, lineCount: lines }, ...prev]);
+            type: 'text/plain', isPastedText: true, ...snippetFields(text, name) }, ...prev]);
         return true;
+    };
+
+    const updateText = (id: string, text: string) => {
+        if (off || controlled) return;
+        setOwn(prev => prev.map(item => {
+            if (item.id !== id || !item.isPastedText) return item;
+            const autoNamed = item.name.startsWith('Pasted:') || item.name.startsWith('Pasted Document');
+            return { ...item, ...snippetFields(text, autoNamed ? undefined : item.name) };
+        }));
     };
 
     const expand = (item: StagedAttachment) => {
@@ -97,7 +114,7 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
         if (off) return;
         const pasted = e.dataTransfer.getData('application/cluaiz-pasted-text');
         const snippetId = e.dataTransfer.getData('application/cluaiz-snippet-id');
-        if (pasted) { input.current?.insertText(pasted); if (snippetId) remove(snippetId); return; }
+        if (pasted || snippetId) { if (pasted) input.current?.insertText(pasted); if (snippetId) remove(snippetId); return; }
         const custom = e.dataTransfer.getData('application/cluaiz-path');
         if (custom) {
             try { const parsed = JSON.parse(custom); if (parsed.path) { insertPath(parsed.path, Boolean(parsed.isFolder), parsed.name); return; } } catch { /* not a path */ }
@@ -119,5 +136,5 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
         onRejected?.(visual.flatMap(a => a.file instanceof File ? [a.file] : []), 'type');
     }, [visionOff]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    return { staged, stageFiles, stageText, remove, expand, insertPath, drop, clear: () => setOwn([]) };
+    return { staged, stageFiles, stageText, updateText, remove, expand, insertPath, drop, clear: () => setOwn([]) };
 }

@@ -58,19 +58,19 @@ export function IconPicker(props: IconPickerProps) {
     const tabs = categories?.length ? [{ id: 'all', label: 'All' }, ...categories] : [];
     return (
         <div className="flex min-h-0 flex-1 flex-col">
-            {props.multiple && <div className="flex shrink-0 flex-wrap items-center gap-xs border-b border-[var(--border-color)]/30 p-sm">
+            {props.multiple && <div className="flex shrink-0 flex-wrap items-center gap-xs border-b border-[var(--border-color)] p-sm">
                 <span className="px-xs text-sm text-[var(--text-muted)]">{selected.length} selected</span>
                 {selected.map(name => <span key={name} className="ui-tag ui-tag-active inline-flex items-center gap-xs">
                     <PickedIcon name={name} fallback={null} className="h-3.5 w-3.5" />{name}
                     <button type="button" aria-label={`Remove ${name}`} className="cursor-pointer opacity-70 hover:opacity-100" onClick={() => toggle(name)}><X size={12} /></button>
                 </span>)}
             </div>}
-            <div className="shrink-0 space-y-sm border-b border-[var(--border-color)]/30 p-md">
+            <div className="shrink-0 space-y-sm border-b border-[var(--border-color)] p-md">
                 <Input placeholder={`Search ${ICON_NAMES.length} icons...`} value={search} sizeVariant="sm" autoFocus={autoFocus}
                     onChange={event => { setSearch(event.target.value); setShown(pageSize); }} />
                 {tabs.length > 0 && <div className="no-scrollbar flex gap-xs overflow-x-auto">
                     {tabs.map(tab => <button key={tab.id} type="button" onClick={() => { setCategory(tab.id); setShown(pageSize); }}
-                        className={`shrink-0 cursor-pointer rounded-md px-2.5 py-xs text-sm font-bold transition-colors ${category === tab.id ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
+                        className={`shrink-0 cursor-pointer rounded-[var(--radius-md)] px-2.5 py-xs text-sm font-bold transition-colors ${category === tab.id ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
                         {tab.label}
                     </button>)}
                 </div>}
@@ -81,7 +81,7 @@ export function IconPicker(props: IconPickerProps) {
                         {names.slice(0, shown).map(name => {
                             const on = selected.includes(name);
                             return <button key={name} type="button" title={name} aria-pressed={on} onClick={() => toggle(name)}
-                                className={`flex aspect-square cursor-pointer items-center justify-center rounded-lg transition-colors ${on ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
+                                className={`flex aspect-square cursor-pointer items-center justify-center rounded-[var(--radius-md)] transition-colors ${on ? 'bg-[var(--accent-color)]/15 text-[var(--accent-color)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]'}`}>
                                 <PickedIcon name={name} fallback={null} className="h-5 w-5" />
                             </button>;
                         })}

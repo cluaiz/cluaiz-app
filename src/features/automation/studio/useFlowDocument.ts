@@ -30,6 +30,9 @@ export function useFlowDocument(target?: FlowSummary) {
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const [confirming, setConfirming] = useState<MissingPermissions | null>(null);
+    /** What the permissions asked for go on to: the save, or turning the automation on */
+    const after = useRef<'save' | 'enable'>('save');
+    const [turning, setTurning] = useState(false);
     const history = useRef<History>({ past: [], future: [], mark: '', at: 0 });
     const latest = useRef<string | null>(null);
     const put = useCallback((value: string) => { latest.current = value; setText(value); }, []);
@@ -101,17 +104,35 @@ export function useFlowDocument(target?: FlowSummary) {
             return result;
         } catch (reason) {
             const missing = permissionsConfirmed ? null : missingPermissions(reason);
-            if (missing) setConfirming(missing); else toast.error(errorMessage(reason));
+            if (missing) { after.current = 'save'; setConfirming(missing); } else toast.error(errorMessage(reason));
             return null;
         } finally { setSaving(false); }
     }, [text, format, saved, summary, put]);
+
+    /** On or off from the editor, as the list's switch: the Engine turns on the saved file, and a later save keeps it so */
+    const turn = useCallback(async (on: boolean, permissionsConfirmed = false) => {
+        if (!summary) return null;
+        setTurning(true);
+        try {
+            const result = on ? await flowsApi.enable(summary, permissionsConfirmed) : await flowsApi.disable(summary);
+            setSummary(result);
+            toast.success(`${result.name} ${on ? 'enabled' : 'disabled'}`);
+            return result;
+        } catch (reason) {
+            const missing = on && !permissionsConfirmed ? missingPermissions(reason) : null;
+            if (missing) { after.current = 'enable'; setConfirming(missing); } else toast.error(errorMessage(reason));
+            return null;
+        } finally { setTurning(false); }
+    }, [summary]);
 
     return {
         text, format, summary, value: parsed.value, parseError: parsed.error, error,
         problems, checking, saving, confirming, dirty: text !== null && text !== saved, isNew: saved === null && !target,
         canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0,
-        replace, change, undo: () => step('past'), redo: () => step('future'), save,
-        confirm: () => { setConfirming(null); void save(true); }, cancelConfirm: () => setConfirming(null),
+        replace, change, undo: () => step('past'), redo: () => step('future'), save, turn, turning,
+        /** The confirm dialog's button: what it goes on to */
+        confirmLabel: after.current === 'enable' ? 'Confirm and turn on' : 'Confirm and save',
+        confirm: () => { setConfirming(null); void (after.current === 'enable' ? turn(true, true) : save(true)); }, cancelConfirm: () => setConfirming(null),
     };
 }
 

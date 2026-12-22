@@ -17,6 +17,8 @@ export const GUEST_METHODS = Object.freeze({
     'audio.speech': 'audio.speech', 'audio.transcribe': 'audio.transcribe',
     'chat.create': 'chat.sessions', 'chat.open': 'chat.sessions',
     'chat.read': 'chat.sessions', 'chat.send': 'chat.send',
+    'ui.notify': 'ui.notify', 'ui.openExternal': 'ui.open-external', 'clipboard.write': 'clipboard.write',
+    'dialog.pickFile': 'dialog.pick-file', 'dialog.saveFile': 'dialog.save-file',
 } as const);
 export type GuestMethod = keyof typeof GUEST_METHODS;
 export type WireValue = null | boolean | number | string | Blob | WireValue[] | { [key: string]: WireValue };

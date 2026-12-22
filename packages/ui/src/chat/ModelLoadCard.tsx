@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, CheckCircle2, ChevronDown } from '../icon';
+import { AlertCircle, CheckCircle2, ChevronDown } from '../icon/lucide';
 import { Button } from '../button';
 
 /** One Engine model-load progress event (CEP `load` event). */

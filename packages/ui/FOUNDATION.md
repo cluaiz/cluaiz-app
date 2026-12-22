@@ -98,13 +98,9 @@ one text size. An icon button's click area is at least 24px (WCAG 2.2, 2.5.8 Tar
 Widths `--border-w-hair` 0.5px (dense tables; drawn as 1px on a 1x screen), `--border-w-1` 1px (almost
 everything), `--border-w-2` 2px (rare). One colour per theme, `--border-color` (moved by Settings > Theme >
 Borders), with `--border-subtle` (50% of it) and `--border-strong` (30% text colour mixed in) around it, and
-`--border-error` (`--status-error`). Text fields (Input, PasswordInput, TextArea: one field box, `.ui-field-box` in `tokens.css`, since
-2026-12-13) have no border: the `--bg-secondary` fill draws them, `--bg-tertiary` under the pointer, and the
-`--focus-ring-w` `--focus-ring-color` ring on focus (`--border-error` while `error` is set), the same box as the
-Dropdown field trigger and ElasticSlider. WCAG 2.2 level AA (2.4.7 Focus Visible) is met by the ring. A border goes only where space or a surface colour cannot
-separate things: cards on the same colour, panel edges, table rows. List rows, filled buttons and items
-inside a bordered card get no border. The classes live in `tokens.css`. The chat composer keeps its 1px border:
-strong under the pointer, accent on focus, no halo.
+`--border-error` (`--status-error`). Text fields (Input, PasswordInput, TextArea: `.ui-field-box` in `tokens.css`) and `.motion-border` wrappers carry a dim hairline edge (`--border-w-hair` `0.5px`, `--border-subtle`) at rest, move to `--border-color` on hover, and show `--accent-color` on focus (`--border-error` while `error` is set), with zero layout jump. `ElasticSlider` carries no border in any state. WCAG 2.2 level AA (2.4.7 Focus Visible) is kept for controls. A border goes only where space or a surface colour cannot
+separate things: cards on the same colour, panel edges, table rows, and text fields. List rows, filled buttons, sliders, and items
+inside a bordered card get no border. The classes live in `tokens.css`. The chat composer keeps its hairline (`0.5px`) dim border (`--border-subtle`), moving to accent on focus.
 
 ## 6. Border radius
 
@@ -134,11 +130,9 @@ first or last row or a scrollbar never pokes out of the rounded corner. A row in
 2026-12-13). The Dialog look is fixed: `--radius-lg`, `--bg-secondary`, a 1px `--border-color` border, `--shadow-lg`,
 `--space-lg` padding in the header, body and footer.
 `--shadow-sm`, `--shadow-md`, `--shadow-lg` only for a small lift. Things on the page have no shadow. Every
-shadow on a light theme is a soft dark shade mixed from `--text-primary`. On a dark theme it is a black shadow plus
-a lighter face: an inset fill of 5% (sm), 7% (md), 9% (lg) or 11% (overlay) `--text-primary`, the elevation
-overlay of Material Design's dark theme. A black shadow alone cannot show on a pure black (OLED) page; the lighter
-face can. No border, edge or glow. The values are `SHADOW_VALUES` in `src/theme/shadows.ts`; `deriveThemeVars`
-sets them per theme, so ThemeProvider puts them on the App and the showcase uses the same set. Code writes
+shadow on a light theme is a soft dark shade mixed from `--text-primary`. On a dark theme it is a soft black shadow;
+floating surfaces keep only the 3 surface variables plus a `1px` `--border-color` edge, with no extra inset wash over the fill.
+The values are `SHADOW_VALUES` in `src/theme/shadows.ts`; `deriveThemeVars` sets them per theme, so ThemeProvider puts them on the App and the showcase uses the same set. Code writes
 `shadow-[var(--shadow-sm)]` and so on; Tailwind's black `shadow-sm` ... `shadow-2xl` and `--popup-shadow` were
 replaced on 2026-12-12 (212 changes: xl and 2xl became the overlay shadow). Which floating thing sits above which
 is the Layers section.

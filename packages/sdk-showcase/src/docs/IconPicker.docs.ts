@@ -21,7 +21,7 @@ const doc: ComponentDoc = {
     title: 'Icon picker',
     group: 'Icons',
     description: 'Search and a grid over the animated icon set. As a trigger button with a popover, or inline. With multiple, picked icons show as removable chips with a count; the button version saves on Done and drops the draft on Cancel.',
-    importLine: "import { useState } from 'react';\nimport { IconPicker, IconPickerButton } from '@cluaiz/ui/picker';",
+    importLine: "import { useState } from 'react';\nimport { IconPicker, IconPickerButton } from '@cluaiz/picker/icon';",
     props: [
         { name: 'multiple', type: 'boolean', default: 'false', description: 'Pick several icons; value is then string[].' },
         { name: 'value', type: 'string | string[]', description: 'Selected name, or names with multiple.' },

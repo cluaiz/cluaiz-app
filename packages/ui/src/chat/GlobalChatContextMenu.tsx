@@ -1,6 +1,5 @@
 import React from 'react';
-import { Archive, Brain, Cpu, History, Home, Moon, Sun, Volume2, VolumeX } from '../icon';
-import { X as AnimatedX } from '../icon/animated/x';
+import { Archive, Brain, Cpu, History, Home, Moon, Sun, Volume2, VolumeX, X } from '../icon/lucide';
 import { ActionListMenu } from '../menu';
 import type { ChatMenuItem } from './chatItems';
 
@@ -43,14 +42,14 @@ export const GlobalChatContextMenu: React.FC<GlobalChatContextMenuProps> = ({
         { id: 'conversation_memory', label: 'Conversation Memory', icon: History },
         { id: 'context_diagnostics', label: 'Context Diagnostics', icon: Cpu },
         ...(allowArchive && !isPrivateChat ? [{ id: 'archive', label: isArchived ? 'Unarchive' : 'Archive', icon: Archive }] : []),
-        { id: 'close', label: 'Close chat', icon: AnimatedX, color: 'text-[var(--status-error)]' },
+        { id: 'close', label: 'Close chat', icon: X, color: 'text-[var(--status-error)]' },
     ];
 
     const widgetActions = [
         { id: 'back_home', label: 'Back to Home', icon: Home, color: 'text-zinc-400' },
         { id: 'toggle_mute', label: isMuted ? 'Unmute Sounds' : 'Mute Sounds', icon: isMuted ? Volume2 : VolumeX, color: 'text-[var(--status-error)]' },
         { id: 'toggle_theme', label: isDark ? 'Light Mode' : 'Dark Mode', icon: isDark ? Sun : Moon, color: 'text-[var(--status-warning)]' },
-        { id: 'close_widget', label: 'Close Chat', icon: AnimatedX, color: 'text-[var(--status-error)]' },
+        { id: 'close_widget', label: 'Close Chat', icon: X, color: 'text-[var(--status-error)]' },
     ];
 
     const builtIn: ChatMenuItem[] = (viewMode === 'widget' ? widgetActions : dashboardActions).map((act, index) => ({ ...act,

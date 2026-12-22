@@ -1,6 +1,7 @@
 import React from 'react';
-import { Volume2Icon, VolumeXIcon } from '@animateicons/react/lucide';
+import { Volume2, VolumeX } from '../icon/lucide';
 import { Button } from '../button';
+import { Checkbox } from '../choice/Checkbox';
 import { LottieEmoji, EmojiMeta } from '../emoji';
 import { AssistantMessage, AssistantMessageFooter, AssistantMessageText } from './AssistantMessage';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
@@ -11,7 +12,7 @@ import type { MessageTelemetryProps } from './MessageTelemetry';
 import { SourcesList, type ToolSource } from './SourcesList';
 import { ThoughtProcessCard } from './ThoughtProcessCard';
 import { ToolCallAccordion, type ToolCallData } from './ToolCallAccordion';
-import { UserMessageBubble } from './UserMessageBubble';
+import { MessageBookmarkBadge, UserMessageBubble } from './UserMessageBubble';
 import { WaitingIndicator } from './WaitingIndicator';
 
 export interface ChatMessageBubbleProps {
@@ -85,11 +86,11 @@ export function ChatReactions({ reactions }: { reactions?: string[] }) {
 /** The Read aloud button under an answer: animated speaker, crossed out while its player is open. */
 export function ChatSpeakerButton({ active, onToggle }: { active: boolean; onToggle(): void }) {
     return <Button variant="bare" type="button" onClick={onToggle}
-        className={`p-xs rounded-md transition-colors cursor-pointer flex items-center justify-center ${active
+        className={`p-xs rounded-[var(--radius-md)] transition-colors cursor-pointer flex items-center justify-center ${active
             ? 'text-[var(--accent-color)] bg-[var(--bg-tertiary)]'
             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'}`}
         title={active ? 'Close audio player' : 'Read aloud'}>
-        {active ? <VolumeXIcon size={14} isAnimated /> : <Volume2Icon size={14} isAnimated />}
+        {active ? <VolumeX size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}
     </Button>;
 }
 
@@ -119,47 +120,55 @@ export function ChatMessageBubble(p: ChatMessageBubbleProps) {
     };
 
     return <div id={`msg-turn-${p.id || index}`} data-message-index={index}
-        className={`flex relative w-full gap-md group group/turn ${isUser ? 'justify-end items-end' : 'justify-start items-start'}`}
+        className={`flex relative w-full items-start gap-md group group/turn transition-colors duration-fast ${selectable ? 'cursor-pointer rounded-[var(--radius-lg)] px-sm py-xs' : ''} ${selectable && selected ? 'bg-[var(--state-hover)]' : ''}`}
         onClick={() => { if (selectable && onToggleSelect) onToggleSelect(); }}>
-        {/* The selection checkbox keeps its border: without it an unticked box is invisible (it is a control, not a card) */}
-        {selectable && <div className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer mt-xs ${selected
-            ? 'bg-[var(--accent-color)] border-[var(--accent-color)]'
-            : 'border-[var(--border-color)] group-hover:border-[var(--text-muted)]'}`}>
-            {selected && <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-white"><polyline points="20 6 9 17 4 12" /></svg>}
-        </div>}
+        {selectable && (
+            <span className="pt-sm shrink-0 flex items-center" onClick={e => e.stopPropagation()}>
+                <Checkbox
+                    checked={Boolean(selected)}
+                    onChange={() => onToggleSelect?.()}
+                    aria-label="Select message"
+                />
+            </span>
+        )}
 
-        {isUser ? <div className="flex flex-col items-end self-end max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] w-fit min-w-0 max-w-full gap-1.5 group/bubble select-text">
-            {p.attachments && p.attachments.length > 0 && <div className="w-full max-w-full overflow-hidden">
-                <AttachmentStagingDeck attachments={p.attachments} onPreview={p.onPreviewAttachment} />
-            </div>}
-            {text ? <UserMessageBubble onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo} time={time} reactions={reactions}>
-                <CollapsibleUserMessage text={text} renderContent={p.renderUserText ?? plain} onMouseUp={onMouseUp} />
-            </UserMessageBubble> : <div className="flex items-center justify-end gap-xs px-sm py-0.5 rounded-full bg-[var(--bg-secondary)] font-[family-name:var(--font-family)] text-2xs text-[var(--text-muted)] select-none ml-auto"
-                style={{ fontFamily: 'var(--font-family)' }}>
-                <span>{time}</span>
-            </div>}
-        </div> : <AssistantMessage onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo}>
-            {p.before}
-            {p.thinking && <div className="w-full mb-xs">
-                <ThoughtProcessCard thinking={p.thinking} isStreaming={Boolean(p.thinkingStreaming)} duration={p.thinkingDuration}
-                    onSkipThinking={p.onSkipThinking} renderMarkdown={p.renderThought} />
-            </div>}
-            {p.toolCalls && p.toolCalls.length > 0 && <div className="flex flex-col gap-1.5 my-1.5 w-full">
-                {p.toolCalls.map(tc => <ToolCallAccordion key={tc.id} toolCall={tc} />)}
-            </div>}
-            {p.afterTools}
-            {p.postToolThinking && <div className="w-full mb-xs">
-                <ThoughtProcessCard thinking={p.postToolThinking} isStreaming={Boolean(p.postToolThinkingStreaming)} duration={p.postToolThinkingDuration}
-                    onSkipThinking={p.onSkipThinking} renderMarkdown={p.renderThought} />
-            </div>}
-            {body()}
-            {p.sources && <SourcesList sources={p.sources} />}
-            {p.waiting && <WaitingIndicator label={p.waitingLabel} />}
-            <AssistantMessageFooter
-                telemetry={p.telemetry ? { tps: p.telemetry.tps, elapsed: formatSecondsOnly(p.telemetry.elapsed),
-                    ttft: formatSecondsOnly(p.telemetry.ttft), tokens: p.telemetry.tokens } : undefined}
-                reactions={reactions} time={time}
-                actions={p.speaker ? <ChatSpeakerButton active={p.speaker.active} onToggle={p.speaker.onToggle} /> : undefined} />
-        </AssistantMessage>}
+        <div className={`flex-1 min-w-0 flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
+            {isUser ? <div className="flex flex-col items-end self-end max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] w-fit min-w-0 max-w-full gap-1.5 group/bubble select-text">
+                {p.attachments && p.attachments.length > 0 && <div className="w-full max-w-full overflow-hidden">
+                    <AttachmentStagingDeck attachments={p.attachments} onPreview={p.onPreviewAttachment} />
+                </div>}
+                {text ? <UserMessageBubble onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo} time={time} reactions={reactions}>
+                    <CollapsibleUserMessage text={text} renderContent={p.renderUserText ?? plain} onMouseUp={onMouseUp} />
+                </UserMessageBubble> : <div className="flex items-center justify-end gap-xs px-sm py-0.5 rounded-full bg-[var(--bg-secondary)] font-[family-name:var(--font-family)] text-2xs text-[var(--text-muted)] select-none ml-auto"
+                    style={{ fontFamily: 'var(--font-family)' }}>
+                    {bookmarked && <MessageBookmarkBadge />}
+                    <span>{time}</span>
+                </div>}
+            </div> : <AssistantMessage onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo}>
+                {p.before}
+                {p.thinking && <div className="w-full mb-xs">
+                    <ThoughtProcessCard thinking={p.thinking} isStreaming={Boolean(p.thinkingStreaming)} duration={p.thinkingDuration}
+                        onSkipThinking={p.onSkipThinking} renderMarkdown={p.renderThought} />
+                </div>}
+                {p.toolCalls && p.toolCalls.length > 0 && <div className="flex flex-col gap-1.5 my-1.5 w-full">
+                    {p.toolCalls.map(tc => <ToolCallAccordion key={tc.id} toolCall={tc} />)}
+                </div>}
+                {p.afterTools}
+                {p.postToolThinking && <div className="w-full mb-xs">
+                    <ThoughtProcessCard thinking={p.postToolThinking} isStreaming={Boolean(p.postToolThinkingStreaming)} duration={p.postToolThinkingDuration}
+                        onSkipThinking={p.onSkipThinking} renderMarkdown={p.renderThought} />
+                </div>}
+                {body()}
+                {p.sources && <SourcesList sources={p.sources} />}
+                {p.waiting && <WaitingIndicator label={p.waitingLabel} />}
+                <AssistantMessageFooter
+                    telemetry={p.telemetry ? { tps: p.telemetry.tps, elapsed: formatSecondsOnly(p.telemetry.elapsed),
+                        ttft: formatSecondsOnly(p.telemetry.ttft), tokens: p.telemetry.tokens } : undefined}
+                    reactions={reactions}
+                    bookmarked={bookmarked}
+                    time={time}
+                    actions={p.speaker ? <ChatSpeakerButton active={p.speaker.active} onToggle={p.speaker.onToggle} /> : undefined} />
+            </AssistantMessage>}
+        </div>
     </div>;
 }

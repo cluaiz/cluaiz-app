@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Cloud, HardDrive } from '../icon';
+import { Cloud, HardDrive } from '../icon/lucide';
 import { DropdownItem } from '../select';
 import { Input } from '../input';
 import { Tabs } from '../navigation';

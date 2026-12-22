@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
-import { EmptyState, Spinner, toast } from '@cluaiz/ui/feedback';
+import { EmptyState, PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { FileText, Pencil } from '@cluaiz/ui/icon';
 import { errorMessage } from '../../../api/client/errors';
 import { joinPath, listFolder, writeText, type DiskEntry } from '../../notebook/disk/diskApi';
@@ -21,7 +21,7 @@ export function AgentFile({ folder, name, what }: { folder: string; name: string
     };
 
     if (error) return <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>;
-    if (entry === undefined) return <Spinner />;
+    if (entry === undefined) return <PageSkeleton variant="document" label={`Loading ${name}`} />;
     if (entry === null) return <EmptyState icon={<FileText className="h-6 w-6" />} title={`No ${name} yet`}
         description={<>{what}<br /><span className="font-mono text-sm break-all">{joinPath(folder, name)}</span></>}
         action={<Button onClick={() => void write()}><Pencil className="h-4 w-4" /> Write {name}</Button>} />;

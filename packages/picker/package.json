@@ -1,0 +1,33 @@
+{
+  "name": "@cluaiz/picker",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/picker/src/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./src/index.ts"
+    },
+    "./icon": {
+      "types": "./dist/types/packages/picker/src/icon.d.ts",
+      "import": "./dist/icon.js",
+      "default": "./src/icon.ts"
+    },
+    "./color": {
+      "types": "./dist/types/packages/picker/src/color.d.ts",
+      "import": "./dist/color.js",
+      "default": "./src/color.ts"
+    }
+  },
+  "peerDependencies": {
+    "@cluaiz/ui": "0.1.0-alpha.1"
+  },
+  "license": "Apache-2.0"
+}

@@ -22,7 +22,7 @@ const ONE: Ports = { in: 1, out: ['next'] };
 
 export const STEP_PORTS: Record<string, Ports> = {
     tool: ONE, call: ONE, code: ONE, set: ONE, wait: ONE, run: ONE, emit: ONE,
-    ask: { ...ONE, inputs: ['Model', 'Data', 'Answer'] },
+    ask: { ...ONE, inputs: ['Model', 'Tools', 'Data', 'Answer'] },
     agent: { ...ONE, inputs: ['Model', 'Tools', 'Data', 'Answer'] },
     approve: { ...ONE, inputs: ['Notify'] },
     if: { in: 1, out: ['then', 'else'] },

@@ -215,19 +215,21 @@
 .ui-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
 .ui-field-label-top { font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); }
 .ui-field-box {
+  --ui-field-h: var(--control-h);
+  --ui-field-px: calc((var(--ui-field-h) - var(--icon-sm)) / 2 - var(--border-w-1));
   position: relative; display: flex; align-items: center; gap: var(--control-gap);
-  box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--control-px-md);
-  border: 0; border-radius: var(--radius-md); background-color: var(--bg-secondary); color: var(--text-primary);
+  box-sizing: border-box; width: 100%; min-width: 0; height: var(--ui-field-h); padding: 0 var(--ui-field-px);
+  border: var(--border-w-hair) var(--border-style, solid) var(--border-subtle); border-radius: var(--radius-md); background-color: var(--bg-secondary); color: var(--text-primary);
   font-size: var(--text-base); cursor: text;
-  transition: background-color var(--motion-fast) var(--ease-standard);
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
 }
-.ui-field-box:hover { background-color: var(--bg-tertiary); }
-.ui-field-box:focus-within { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
-.ui-field-box[data-invalid] { outline: var(--focus-ring-w) solid var(--border-error); outline-offset: calc(var(--focus-ring-w) * -1); }
+.ui-field-box:hover { background-color: var(--bg-tertiary); border-color: var(--border-color); }
+.ui-field-box:focus-within { outline: none; border-color: color-mix(in srgb, var(--accent-color) 65%, transparent); }
+.ui-field-box[data-invalid] { outline: none; border-color: var(--border-error); }
 .ui-field-box[data-disabled] { cursor: not-allowed; opacity: var(--opacity-disabled); }
-.ui-field-box[data-disabled]:hover { background-color: var(--bg-secondary); }
-.ui-field-box.ui-field-sm { height: var(--control-h-sm); padding: 0 var(--control-px-sm); font-size: var(--text-sm); }
-.ui-field-box.ui-field-lg { height: var(--control-h-lg); padding: 0 var(--control-px-lg); }
+.ui-field-box[data-disabled]:hover { background-color: var(--bg-secondary); border-color: var(--border-subtle); }
+.ui-field-box.ui-field-sm { --ui-field-h: var(--control-h-sm); font-size: var(--text-sm); }
+.ui-field-box.ui-field-lg { --ui-field-h: var(--control-h-lg); }
 .ui-field-label { flex-shrink: 0; font-weight: 500; color: var(--text-primary); white-space: nowrap; cursor: inherit; }
 .ui-field-input {
   flex: 1 1 auto; min-width: 0; height: 100%; margin: 0; padding: 0;
@@ -240,28 +242,29 @@
 .ui-field-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
 .ui-field-clear {
   display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
-  width: var(--control-h-xs); height: var(--control-h-xs); margin-right: calc(var(--space-1) * -1);
+  width: var(--control-h-xs); height: var(--control-h-xs); margin-right: calc((var(--icon-sm) - var(--control-h-xs)) / 2);
   border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard);
 }
-/* An IconButton at the end of a field (copy, show/hide) sits --space-1 from the top, the right and the bottom
-   edge alike (owner, 2026-12-14: the right gap was wider than the top and bottom). Its size follows the field
-   height, so every field size keeps the same equal gap. */
-.ui-field-box { --ui-field-h: var(--control-h); --ui-field-px: var(--control-px-md); }
-.ui-field-box.ui-field-sm { --ui-field-h: var(--control-h-sm); --ui-field-px: var(--control-px-sm); }
-.ui-field-box.ui-field-lg { --ui-field-h: var(--control-h-lg); --ui-field-px: var(--control-px-lg); }
+/* End icons inside a field keep --icon-sm glyphs equidistant on all 4 sides (--ui-field-px from the inner border)
+   and keep a transparent background on hover so only the icon brightens. */
 .ui-field-box > .ui-field-end:last-child > .ui-icon-btn:last-child {
-  width: calc(var(--ui-field-h) - var(--space-1) * 2); height: calc(var(--ui-field-h) - var(--space-1) * 2);
-  margin-right: calc(var(--space-1) - var(--ui-field-px)); border-radius: var(--radius-sm);
+  width: var(--control-h-xs); height: var(--control-h-xs);
+  margin-right: calc((var(--icon-sm) - var(--control-h-xs)) / 2); border-radius: var(--radius-sm);
 }
-.ui-field-clear:hover { background-color: var(--state-hover); color: var(--text-primary); }
+.ui-field-clear:hover,
+.ui-field-box .ui-icon-btn.ui-icon-btn:hover { background-color: transparent; color: var(--text-primary); }
 .ui-field-clear:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); }
 .ui-field-clear > svg { width: var(--icon-sm); height: var(--icon-sm); }
 .ui-field-error { font-size: var(--text-2xs); font-weight: 500; color: var(--status-error); }
-/* TextArea: the same box, the height follows the rows; the label (inline) is the first line inside. */
-.ui-field-box.ui-field-multi { flex-direction: column; align-items: stretch; gap: var(--space-1); height: auto; min-height: var(--control-h); padding: var(--space-2) var(--control-px-md); }
-.ui-field-box.ui-field-multi.ui-field-sm { min-height: var(--control-h-sm); padding: var(--space-1) var(--control-px-sm); }
-.ui-field-box.ui-field-multi.ui-field-lg { min-height: var(--control-h-lg); }
-.ui-field-input.ui-field-textarea { display: block; height: auto; line-height: 1.5; resize: vertical; }
+/* TextArea: outer box sets 0 padding so the textarea and its bottom-right resize handle sit flush in the corner;
+   padding lives on the textarea itself (and inline label when shown). */
+.ui-field-box.ui-field-multi { flex-direction: column; align-items: stretch; gap: 0; height: auto; min-height: var(--control-h); padding: 0; }
+.ui-field-box.ui-field-multi.ui-field-sm { min-height: var(--control-h-sm); padding: 0; }
+.ui-field-box.ui-field-multi.ui-field-lg { min-height: var(--control-h-lg); padding: 0; }
+.ui-field-box.ui-field-multi.ui-field-inline > .ui-field-label { padding: var(--space-sm) var(--ui-field-px) 0; }
+.ui-field-input.ui-field-textarea { display: block; width: 100%; height: auto; line-height: 1.5; resize: vertical; padding: var(--space-sm) var(--ui-field-px); }
+.ui-field-box.ui-field-multi.ui-field-inline > .ui-field-textarea { padding-top: var(--space-xs); }
 .ui-field-inline > .ui-field-input.ui-field-textarea { text-align: left; }
 /* autoResize: TextArea sets the height from the content, so the drag handle is hidden. */
 .ui-field-input.ui-textarea-auto { resize: none; }
@@ -299,6 +302,7 @@
   outline-offset: var(--focus-ring-w);
 }
 
+.ui-icon-btn.ui-icon-btn-xs:disabled,
 .ui-icon-btn.ui-icon-btn-sm:disabled,
 .ui-icon-btn.ui-icon-btn-md:disabled,
 .ui-icon-btn.ui-icon-btn-lg:disabled {
@@ -511,7 +515,7 @@
 @layer components {
   .ui-modal-overlay {
     position: fixed;
-    inset: 0;
+    inset: var(--overlay-top) 0 0 0;
     background-color: var(--scrim);
     backdrop-filter: blur(var(--blur-backdrop));
     z-index: var(--z-dropdown);
@@ -528,12 +532,15 @@
 
   .ui-dialog-layer {
     position: fixed;
-    inset: 0;
+    inset: var(--overlay-top) 0 0 0;
     z-index: var(--z-dropdown);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: var(--space-xl);
+  }
+  .ui-dialog-layer:has(.ui-dialog-full) {
+    padding: 0;
   }
 
   .ui-dialog {
@@ -549,7 +556,15 @@
   .ui-dialog-md { width: var(--dialog-w-md); }
   .ui-dialog-lg { width: var(--dialog-w-lg); }
   .ui-dialog-xl { width: var(--dialog-w-xl); }
-  .ui-dialog-full { width: var(--dialog-w-full); height: var(--dialog-max-h); }
+  .ui-dialog-full {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    border-width: 0;
+    border-top-width: var(--border-w-1);
+  }
 
   .ui-dialog-header {
     display: flex;
@@ -1257,15 +1272,32 @@
   --ui-elastic-inner: 100%;
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
   box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-md);
-  overflow: hidden; border-radius: var(--radius-md); background: var(--bg-secondary); font-size: var(--text-base);
+  overflow: hidden; border: 0; border-radius: var(--radius-md); background: var(--bg-secondary); font-size: var(--text-base);
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
-.ui-elastic:hover { background: var(--bg-tertiary); }
 .ui-elastic-fill {
   position: absolute; inset: 0 auto 0 0; pointer-events: none;
   width: calc(var(--ui-elastic-inner) * var(--ui-elastic-p, 0));
-  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  background: var(--bg-tertiary);
   transition: width var(--motion-fast) var(--ease-standard);
+}
+/* Controls inside a raised surface (.ui-modal, .ui-surface, .ui-card, .ui-sidebar, [data-sidebar-surface]) sit on --bg-secondary, so they step down
+   to --bg-primary. ElasticSlider keeps --bg-primary cleanly separated from the modal and its --bg-tertiary fill
+   with zero border; fields and field-dropdowns step to --bg-tertiary under the pointer. */
+.ui-modal .ui-elastic, .ui-surface .ui-elastic, .ui-card .ui-elastic, .ui-sidebar .ui-elastic, [data-sidebar-surface] .ui-elastic,
+.ui-modal .ui-field-box, .ui-surface .ui-field-box, .ui-card .ui-field-box, .ui-sidebar .ui-field-box, [data-sidebar-surface] .ui-field-box,
+.ui-modal .ui-dd-field, .ui-surface .ui-dd-field, .ui-card .ui-dd-field, .ui-sidebar .ui-dd-field, [data-sidebar-surface] .ui-dd-field {
+  background-color: var(--bg-primary);
+}
+.ui-modal .ui-elastic:hover, .ui-surface .ui-elastic:hover, .ui-card .ui-elastic:hover, .ui-sidebar .ui-elastic:hover, [data-sidebar-surface] .ui-elastic:hover {
+  background-color: var(--bg-primary);
+}
+.ui-modal .ui-field-box:hover, .ui-surface .ui-field-box:hover, .ui-card .ui-field-box:hover, .ui-sidebar .ui-field-box:hover, [data-sidebar-surface] .ui-field-box:hover,
+.ui-modal .ui-dd-field:hover:not(:disabled), .ui-surface .ui-dd-field:hover:not(:disabled), .ui-card .ui-dd-field:hover:not(:disabled), .ui-sidebar .ui-dd-field:hover:not(:disabled), [data-sidebar-surface] .ui-dd-field:hover:not(:disabled) {
+  background-color: var(--bg-tertiary);
+}
+.ui-modal .ui-field-box[data-disabled]:hover, .ui-surface .ui-field-box[data-disabled]:hover, .ui-card .ui-field-box[data-disabled]:hover, .ui-sidebar .ui-field-box[data-disabled]:hover, [data-sidebar-surface] .ui-field-box[data-disabled]:hover {
+  background-color: var(--bg-primary);
 }
 .ui-elastic[data-held] .ui-elastic-fill { transition: none; }
 .ui-elastic-dots {
@@ -1291,7 +1323,10 @@
   height: calc(var(--control-h) - 2 * var(--space-1));
   background: linear-gradient(to bottom, var(--text-primary) 0 var(--space-2), transparent var(--space-2) calc(100% - var(--space-2)), var(--text-primary) calc(100% - var(--space-2)));
 }
-.ui-elastic:has(.ui-elastic-input:focus-visible) { outline: var(--focus-ring-w) solid var(--focus-ring-color); outline-offset: calc(var(--focus-ring-w) * -1); }
+.ui-elastic:has(.ui-elastic-input:focus),
+.ui-elastic:has(.ui-elastic-input:focus-visible) {
+  outline: none;
+}
 .ui-elastic-label { position: relative; z-index: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--text-primary); pointer-events: none; user-select: none; }
 .ui-elastic-value { position: relative; z-index: 1; flex-shrink: 0; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); pointer-events: none; user-select: none; }
 /* Over the whole control, full height, with a 1px thumb so a click lands on the value under the pointer. */
@@ -1372,6 +1407,7 @@
   scrollbar-width: none;
 }
 .ui-tabs::-webkit-scrollbar { display: none; }
+.ui-tabs-xs { --tabs-h: var(--space-xl); --tabs-px: var(--space-sm); --tabs-font: var(--text-xs); }
 .ui-tabs-sm { --tabs-h: var(--control-h-sm); --tabs-px: var(--control-px-sm); --tabs-font: var(--text-sm); }
 .ui-tabs-md { --tabs-h: var(--control-h); --tabs-px: var(--control-px-md); --tabs-font: var(--text-sm); }
 .ui-tabs-lg { --tabs-h: var(--control-h-lg); --tabs-px: var(--control-px-lg); --tabs-font: var(--text-base); }
@@ -1931,13 +1967,13 @@ span.ui-tag-main { cursor: default; }
  * :focus-within also covers a wrapper whose input inside has the focus.
  */
 .motion-border {
-  border: var(--border-w-1, 1px) var(--border-style, solid) var(--border-color);
+  border: var(--border-w-hair, 0.5px) var(--border-style, solid) var(--border-subtle);
   outline: none;
   transition: border-color var(--motion-fast) var(--ease-standard);
 }
-.motion-border:hover { border-color: var(--border-strong); }
+.motion-border:hover { border-color: var(--border-color); }
 .motion-border:focus-visible,
-.motion-border:focus-within { border-color: var(--accent-color); }
+.motion-border:focus-within { border-color: color-mix(in srgb, var(--accent-color) 65%, transparent); }
 .motion-border[aria-invalid='true'] { border-color: var(--border-error); }
 .motion-border:disabled,
 .motion-border[aria-disabled='true'] { border-color: var(--border-subtle); cursor: not-allowed; }
@@ -2027,7 +2063,7 @@ span.ui-tag-main { cursor: default; }
 .transition-shadow { transition-property: box-shadow, scale; }
 
 /* Dropdown search field: no box of its own inside the panel (unlayered so it beats .ui-field-box). */
-.ui-dd-search .ui-field-box, .ui-dd-search .ui-field-box:hover, .ui-dd-search .ui-field-box:focus-within { background-color: transparent; outline: none; box-shadow: none; }
+.ui-dd-search .ui-field-box, .ui-dd-search .ui-field-box:hover, .ui-dd-search .ui-field-box:focus-within { border: 0; background-color: transparent; outline: none; box-shadow: none; }
 
 /* Chat controls: one height per bar, from tokens. The header bar is md (40px) tall and its buttons, like the composer
    toolbar, use the sm height (32px). Text chips (model, approval, effort) and round icon buttons (+, private, Send)

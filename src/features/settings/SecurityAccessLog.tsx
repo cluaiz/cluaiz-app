@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { accessResults, securityApi, type AccessFilter } from '../../api/engine/profile/security.api';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import { useProfileQuery } from '../profile/useProfileQuery';
@@ -38,7 +39,7 @@ export function SecurityAccessLog() {
             <Button className="self-end" type="submit">Filter access log</Button>
         </form>
         {error && <p role="alert">{error}</p>}
-        {!log.data && !log.error && <p role="status">Loading access log…</p>}
+        {!log.data && !log.error && <PageSkeleton variant="list" count={5} label="Loading access log" />}
         {log.data && (log.data.lines.length ? <div className="overflow-auto"><table className="w-full text-left text-base">
             <thead><tr>{['Time', 'Key', 'Address', 'Route', 'Result'].map(label => <th scope="col" className="p-sm" key={label}>{label}</th>)}</tr></thead>
             <tbody>{log.data.lines.map((line, index) => <tr key={`${line.ts}-${index}`} className="border-t border-[var(--border-color)]">

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import * as NotebookIcons from '../icons';
+import { BackButton } from './BackButton';
+import { WorkItemIcon } from './WorkItemIcon';
 import { Button } from '@cluaiz/ui/button';
-import { Tooltip } from '@cluaiz/ui/feedback';
+import { PageSkeleton, Tooltip } from '@cluaiz/ui/feedback';
 import type { Notebook } from '../../../store/notebook/useNotebookStore';
 import { readWorkFile } from '../../../store/notebook/workFiles';
 
@@ -35,18 +37,18 @@ export const FilePreview: React.FC<{ page: Notebook; onBack: () => void }> = ({ 
 
     return <div className="flex h-full flex-col bg-[var(--bg-primary)]">
         <div className="flex items-center justify-between gap-md border-b border-[var(--border-color)]/60 px-xl py-sm">
-            <div className="flex min-w-0 items-center gap-md">
+            <div className="flex min-w-0 items-center gap-sm">
                 <Tooltip title="Back" position="bottom">
-                    <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back" className="h-8 w-8 rounded-[var(--radius-md)]"><NotebookIcons.ArrowLeft size="sm" /></Button>
+                    <BackButton onClick={onBack} />
                 </Tooltip>
-                <NotebookIcons.FileText className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                <span className="flex shrink-0"><WorkItemIcon name={file.name} size={16} /></span>
                 <span className="truncate text-base font-semibold text-[var(--text-primary)]">{file.name}</span>
             </div>
             {url && <a href={url} download={file.name}><Button variant="outline"><NotebookIcons.Download size="sm" className="mr-1.5" />Download</Button></a>}
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
             {missing ? <p className="p-10 text-center text-base text-[var(--text-muted)]">This file is not stored on this device.</p>
-                : !url ? <p className="p-10 text-center text-base text-[var(--text-muted)]">Opening…</p>
+                : !url ? <PageSkeleton variant="media" label="Opening file preview" />
                 : isPdf ? <iframe title={file.name} src={url} className="h-full w-full border-0" />
                 : isImage ? <div className="flex min-h-full items-center justify-center p-xl"><img src={url} alt={file.name} className="max-h-full max-w-full rounded-[var(--radius-lg)]" /></div>
                 : text !== null ? <pre className="mx-auto max-w-4xl whitespace-pre-wrap p-2xl font-mono text-sm text-[var(--text-primary)] select-text">{text}</pre>

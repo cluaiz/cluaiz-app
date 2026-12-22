@@ -1,6 +1,6 @@
 import React, { useRef, useState, useImperativeHandle, forwardRef, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from '../icon';
+import { X } from '../icon/lucide';
 import { RichHoverCard } from '../overlay/RichHoverCard';
 import { jumpToChatMessage } from './textRange';
 
@@ -152,6 +152,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     const editorRef = useRef<HTMLDivElement>(null);
     const [activeChips, setActiveChips] = useState<ActiveMountedChip[]>([]);
     const [isEmpty, setIsEmpty] = useState(true);
+    const [isFocused, setIsFocused] = useState(false);
+    const [hasRawInput, setHasRawInput] = useState(false);
     const lastSavedRangeRef = useRef<Range | null>(null);
 
     // "@" list: the text typed after "@" up to the caret, and the highlighted row
@@ -258,6 +260,9 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     // Input/change events still keep the visual placeholder in sync.
     const checkEmpty = useCallback(() => {
         const empty = readEmpty();
+        const rawText = (editorRef.current?.innerText ?? editorRef.current?.textContent ?? '').replace(/\u200B/g, '');
+        const hasNodes = (editorRef.current?.childNodes?.length ?? 0) > 0 && rawText.length > 0;
+        setHasRawInput(rawText.length > 0 || hasNodes);
         setIsEmpty(empty);
         return empty;
     }, [readEmpty]);
@@ -462,6 +467,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
             editorRef.current.innerHTML = '';
         }
         setActiveChips([]);
+        setHasRawInput(false);
         setIsEmpty(true);
         lastSavedRangeRef.current = null;
         if (onTextChange) onTextChange('');
@@ -503,6 +509,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 }
             }
         }
+        if (group && mention) { setMention({ ...mention, query: '', index: 0, within: item }); return; }
         setMention(null);
         (mention?.sign === '/' ? onSlashPick : onMentionPick)?.(item);
         checkEmpty();
@@ -675,8 +682,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         // 0. Dragged pasted text snippet from staging deck back into input
         const pastedSnippet = e.dataTransfer.getData('application/cluaiz-pasted-text');
         const snippetId = e.dataTransfer.getData('application/cluaiz-snippet-id');
-        if (pastedSnippet) {
-            insertText(pastedSnippet);
+        if (pastedSnippet || snippetId) {
+            if (pastedSnippet) insertText(pastedSnippet);
             if (onDropSnippet && snippetId) {
                 onDropSnippet(snippetId, pastedSnippet);
             }
@@ -736,8 +743,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
 
     return (
         <div ref={rootRef} className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
-            {/* Native placeholder when empty */}
-            {isEmpty && (
+            {/* Native placeholder only when idle, unfocused, and free of whitespace/breaks/chips */}
+            {isEmpty && !isFocused && !hasRawInput && (
                 <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none select-none text-base font-medium leading-[24px] text-[var(--text-muted)] truncate max-w-full">
                     {placeholder}
                 </div>
@@ -751,6 +758,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 aria-multiline="true"
                 dir="auto"
                 tabIndex={0}
+                onFocus={() => setIsFocused(true)}
                 onInput={() => {
                     checkEmpty();
                     saveCaretPosition();
@@ -767,7 +775,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 onKeyUp={saveCaretPosition}
                 onMouseUp={saveCaretPosition}
                 onClick={saveCaretPosition}
-                onBlur={() => { saveCaretPosition(); window.setTimeout(() => setMention(null), 150); }}
+                onBlur={() => { setIsFocused(false); checkEmpty(); saveCaretPosition(); window.setTimeout(() => setMention(null), 150); }}
                 onCopy={handleCopy}
                 onCut={handleCut}
                 onPaste={handlePaste}

@@ -4,7 +4,7 @@ import { LayoutDashboard, Store as StoreIcon, useSectionHover } from '@cluaiz/ui
 
 export const APP_DESTINATIONS = [
     { view: 'app-store', label: 'App Store', icon: StoreIcon },
-    { view: 'app-studio', label: 'App Studio', icon: LayoutDashboard },
+    { view: 'app-studio', label: 'App SDK', icon: LayoutDashboard },
 ] as const;
 
 const dotCoordinates = [6, 12, 18];

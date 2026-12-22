@@ -160,6 +160,10 @@ import { Lucide } from '@cluaiz/ui/icon';
 - The look is the `ui-sidebar` rules in `packages/ui/src/theme/tokens.css`, copied from the App's sidebar
   (`src/components/layout/SidebarIconRail.tsx`, `SidebarButtons.tsx`, `SwipeableChatCard.tsx`,
   `SidebarContent.tsx`). The App's own sidebar does not use this component yet.
+- A section may carry an `action` (such as an add button) shown at the end of its heading.
+- `SidebarNav` is the same rows without the column (no width, border, header or collapse): for a view whose
+  list sits inside a panel that already has a frame, such as the App sidebar's Agents list. It takes
+  `sections`, `activeId`, `onSelect`, a required `aria-label` and an optional `footer` kept at the bottom.
 
 ## TitleBar
 

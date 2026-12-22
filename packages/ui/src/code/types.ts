@@ -46,6 +46,8 @@ export interface CodeEditorProps {
     originalLanguage?: CodeEditorLanguage;
     /** Diff mode: start side by side (default true) or inline. */
     initialRenderSideBySide?: boolean;
+    /** Extra Monaco editor options merged on top of the defaults. */
+    editorOptions?: Record<string, any>;
 }
 
 export interface DiffStats {

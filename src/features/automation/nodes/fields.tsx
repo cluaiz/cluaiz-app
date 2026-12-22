@@ -63,6 +63,10 @@ export function ModelField({ value, onChange }: { value: unknown; onChange: (mod
         localNotice={<p className="px-sm py-xs text-sm text-[var(--text-muted)]">{models.loading ? 'Reading the installed models…' : models.error || 'No chat model is installed. Download one in Toolkit → AI Models.'}</p>} />;
 }
 
+/** A value as text with its keys in one order, so two values that differ only in key order read the same */
+const canonical = (value: unknown): string => JSON.stringify(value, (_, item: unknown) => item !== null && typeof item === 'object' && !Array.isArray(item)
+    ? Object.fromEntries(Object.entries(item as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b))) : item);
+
 /** A part of the file as YAML, read on every change that parses (and, for a step or trigger, is an object) */
 export function YamlPart({ value, onChange, height = 320, object = false, refuse }: { value: unknown; onChange: (value: unknown) => void; height?: number; object?: boolean;
     /** Says why a parsed change is not taken (it is then not written), or null */
@@ -72,7 +76,7 @@ export function YamlPart({ value, onChange, height = 320, object = false, refuse
     const [error, setError] = useState('');
     // What this editor wrote last: when the file comes back with it, the text being typed stays as it is
     const wrote = useRef<string | null>(null);
-    useEffect(() => { if (text === wrote.current) return; wrote.current = null; setDraft(text); setError(''); }, [text]);
+    useEffect(() => { if (canonical(value) === wrote.current) return; wrote.current = null; setDraft(text); setError(''); }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
     return <div className="space-y-1.5">
         <CodeEditor value={draft} language="yaml" height={height} showToolbar={false} showStatusBar={false} showLineNumbers onChange={next => {
             setDraft(next);
@@ -81,7 +85,7 @@ export function YamlPart({ value, onChange, height = 320, object = false, refuse
                 if (object && (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))) { setError('This part must stay an object'); return; }
                 const refused = refuse?.(parsed);
                 if (refused) { setError(refused); return; }
-                setError(''); wrote.current = toYaml(parsed); onChange(parsed);
+                setError(''); wrote.current = canonical(parsed); onChange(parsed);
             }
             catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
         }} />

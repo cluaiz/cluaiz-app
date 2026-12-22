@@ -41,7 +41,7 @@ const doc: ComponentDoc = {
     title: 'MarkdownRenderer',
     group: 'Display',
     description: 'Draws Markdown with GitHub extensions: tables with copy and full view, callouts ([!NOTE], [!TIP], ...), code through CodeBlock, mermaid diagrams, and file references from @[path] mentions and file links. Every special block can be swapped with a render prop.',
-    importLine: "import { MarkdownRenderer } from '@cluaiz/ui/markdown';",
+    importLine: "import { MarkdownRenderer } from '@cluaiz/content/markdown';",
     props: [
         { name: 'content', type: 'string', description: 'Required. The Markdown text.' },
         { name: 'className', type: 'string', description: 'Classes on the wrapper.' },

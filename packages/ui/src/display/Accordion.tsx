@@ -1,7 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Icons as AnimatedIcons } from '../icon/animated';
-import { useScrollReveal } from '../hooks/useScrollReveal';
 const { ChevronDown, ChevronRight } = AnimatedIcons;
 
 /** The API Explorer's folding list: a `group` box holds `subgroup` boxes or items; a `subgroup` box holds items. */
@@ -61,13 +59,11 @@ export function AccordionGroup({ level = 'group', icon, title, count, open, onTo
 export function AccordionItem({ selected, onClick, title, action, children }: {
     selected: boolean; onClick: () => void; title?: string; action?: React.ReactNode; children: React.ReactNode;
 }) {
-    const scrollReveal = useScrollReveal();
     const item = (
-        <motion.button
-            {...scrollReveal}
+        <button
             type="button"
             onClick={onClick}
-            className={`w-full min-w-0 flex items-center gap-sm px-sm py-1.5 rounded-sm text-left text-sm transition-all cursor-pointer ${
+            className={`w-full min-w-0 flex items-center gap-sm px-sm py-1.5 rounded-[var(--radius-sm)] text-left text-sm transition-[color,background-color,transform] duration-[var(--motion-fast)] active:scale-[0.99] cursor-pointer ${
                 selected
                     ? 'bg-[var(--accent-color)]/15 border border-[var(--accent-color)]/40 text-[var(--text-primary)] font-medium shadow-[var(--shadow-sm)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--text-primary)]/[0.04]'
@@ -75,7 +71,7 @@ export function AccordionItem({ selected, onClick, title, action, children }: {
             title={title}
         >
             {children}
-        </motion.button>
+        </button>
     );
     return action ? <div className="flex items-center gap-xs">{item}{action}</div> : item;
 }

@@ -10,6 +10,7 @@ Ordinary App calls omit both and retain their existing authentication behavior.
 - **Purpose:** one chat-domain adapter for existing App/extension consumers, sharing transport and SSE parser owners.
 - **Generation:** POST /v1/chat/completions retains its dedicated JSON/SSE API; it is not moved into CEP.
 - **Session creation:** `chatHistory.api.ts` calls `sessions.create`. The returned header supplies the ID used for storage and inference.
+- **Chat list:** `chatRecordsApi.list` asks `sessions.list` for `kind: 'chat'` (a header with no kind counts as a chat). The Engine also keeps each automation, its runs and agents' own conversations as sessions; without the filter they showed in the chat list as chats. A chat an automation's step keeps is a chat (`parent` its automation's session, `app.automation` its name) and stays in the list. Check: `node --test test/chat_automation_sessions.test.cjs`.
 - **Organization chats:** The same adapter filters saved sessions by organization and writes sharing through `sessions.set_header`. An organization draft passes its ID to `sessions.create`.
 - **Storage:** `chatStorage.api.ts` maps the store configuration, media status
   and cleanup, storage rules, and the Engine tasks for switching, copying, and

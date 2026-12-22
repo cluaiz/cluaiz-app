@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, ChevronDown } from '../icon';
+import { Globe, ChevronDown } from '../icon/lucide';
 import { Button } from '../button';
 
 /** One web page a tool call returned (web search, deep research, page fetch). */

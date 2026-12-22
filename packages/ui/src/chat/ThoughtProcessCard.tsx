@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown } from '../icon';
+import { ChevronDown } from '../icon/lucide';
 import { MarkdownRenderer } from '../markdown';
 import { formatSecondsOnly } from './formatters';
 import { Button } from '../button';

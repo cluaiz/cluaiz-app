@@ -3,6 +3,7 @@ import { useApiStore } from '../../../store/api/useApiStore';
 import { AudioVisualizer } from './AudioVisualizer';
 import { ResponsePreview } from './ResponsePreview';
 import { CodeEditor } from '@cluaiz/ui/code';
+import { EditorContextMenu } from '../../workspace/components/EditorContextMenu';
 import { Check, Copy, Terminal, Volume2, Clock, HardDrive, Eye, Columns2, Rows2 } from '@cluaiz/ui/icon';
 
 /** JSON when the whole reply parses, else plain text (a half-streamed reply, SSE lines, an HTML error page) */
@@ -25,6 +26,7 @@ export const ResponsePanel: React.FC = () => {
     } = useApiStore();
 
     const [copied, setCopied] = useState(false);
+    const [contextMenu, setContextMenu] = useState<{ x: number; y: number; editor?: any } | null>(null);
 
     const handleCopy = () => {
         navigator.clipboard.writeText(responseBody);
@@ -47,8 +49,8 @@ export const ResponsePanel: React.FC = () => {
 
     return (
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)] overflow-hidden">
-            {/* Header / Metrics Bar */}
-            <div className="flex items-center justify-between px-md py-sm bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none flex-wrap gap-sm">
+            {/* Header / Metrics Bar — exact same height as RequestTabs header (h-11) */}
+            <div className="h-11 shrink-0 flex items-center justify-between px-md bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none gap-sm">
                 {/* Left: Title & Subtabs */}
                 <div className="flex items-center gap-sm">
                     <div className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -198,11 +200,22 @@ export const ResponsePanel: React.FC = () => {
                 ) : (
                     // The request body's editor, read only: JSON is highlighted, folds and wraps; a stream or a
                     // non-JSON reply is shown as plain text in the same editor
-                    <div className="h-full p-md min-h-0">
-                        <CodeEditor value={responseBody} readOnly allowLanguageChange={false} language={responseLanguage(responseBody)} />
+                    <div className="h-full p-sm min-h-0">
+                        <CodeEditor value={responseBody} readOnly allowLanguageChange={false} showToolbar={false}
+                            disableNativeContextMenu onContextMenu={setContextMenu}
+                            language={responseLanguage(responseBody)} />
                     </div>
                 )}
             </div>
+            {contextMenu && (
+                <EditorContextMenu
+                    x={contextMenu.x}
+                    y={contextMenu.y}
+                    isOpen
+                    onClose={() => setContextMenu(null)}
+                    editor={contextMenu.editor}
+                />
+            )}
         </div>
     );
 };

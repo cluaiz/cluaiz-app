@@ -570,7 +570,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             <div className="mb-xs shrink-0">
                 <Tabs
                     variant="pill"
-                    size="sm"
+                    size="xs"
+                    overflow={false}
                     aria-label="Chat filters"
                     className={inFlyout ? 'px-md' : 'px-lg'}
                     items={filterTabs}
@@ -668,7 +669,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 />
 
                 {!sidebarCollapsed && (
-                <div className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
+                <div data-sidebar-surface className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
                     <div className="px-lg py-md flex items-center justify-between">
                         {activeView === 'toolkit' && !toolkitShowHub ? (
                             <button

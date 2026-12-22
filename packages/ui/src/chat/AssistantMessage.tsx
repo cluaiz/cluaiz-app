@@ -14,15 +14,14 @@ export interface AssistantMessageProps {
 }
 
 /** The App chat's answer: no box, full width, on the chat background. */
-export function AssistantMessage({ children, bookmarked, replyTo, selectable, onContextMenu }: AssistantMessageProps) {
+export function AssistantMessage({ children, replyTo, selectable, onContextMenu }: AssistantMessageProps) {
     return (
         <div
             onContextMenu={onContextMenu}
             className={`flex flex-col w-full max-w-full bg-transparent border-0 p-0 shadow-none text-[var(--text-primary)] relative group/bubble transition-opacity duration-normal select-text ${selectable ? 'cursor-pointer hover:opacity-90' : ''}`}
         >
-            {bookmarked && <MessageBookmarkBadge />}
             {replyTo?.text && (
-                <div className="mb-sm px-md py-1.5 rounded-lg bg-[var(--bg-secondary)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
+                <div className="mb-sm px-md py-1.5 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] text-sm text-[var(--text-muted)] text-left select-none max-w-xl">
                     <div className="font-semibold text-2xs text-[var(--accent-color)] uppercase tracking-wider mb-0.5">In reply to {replyTo.from}</div>
                     <div className="line-clamp-2 italic text-xs leading-snug">{replyTo.text}</div>
                 </div>
@@ -57,12 +56,14 @@ export interface AssistantMessageFooterProps {
     reactions?: React.ReactNode;
     /** Buttons before the time (the App puts Read aloud here). */
     actions?: React.ReactNode;
+    /** Subtle bookmark indicator shown beside time when bookmarked. */
+    bookmarked?: boolean;
     /** Time, already formatted. */
     time?: React.ReactNode;
 }
 
 /** The line under an answer: MessageTelemetry and reactions on the left, actions and time on the right. */
-export function AssistantMessageFooter({ telemetry, reactions, actions, time }: AssistantMessageFooterProps) {
+export function AssistantMessageFooter({ telemetry, reactions, actions, bookmarked, time }: AssistantMessageFooterProps) {
     return (
         <div
             className="flex items-center justify-between gap-md mt-2.5 pt-1.5 font-[family-name:var(--font-family)] text-[var(--text-muted)] select-none w-full "
@@ -74,6 +75,7 @@ export function AssistantMessageFooter({ telemetry, reactions, actions, time }: 
             </div>
             <div className="flex items-center gap-sm ml-auto shrink-0" style={{ fontSize: 'inherit' }}>
                 {actions}
+                {bookmarked && <MessageBookmarkBadge />}
                 {time !== undefined && <span>{time}</span>}
             </div>
         </div>

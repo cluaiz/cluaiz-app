@@ -15,12 +15,12 @@ const doc: ComponentDoc = {
     id: 'icon',
     title: 'Icon',
     group: 'Icons',
-    description: 'Animated vector icons sized from icon tokens and coloured with currentColor. Test hover, click, or loop triggers and animation patterns directly in the playground.',
-    importLine: "import { Star } from '@cluaiz/ui/icon';",
+    description: 'Animated vector icons sized from icon tokens and coloured with currentColor. Test hover, click, loop, or pause triggers and animation patterns directly in the playground.',
+    importLine: "import { Star } from '@cluaiz/icon';",
     props: [
         { name: 'size', type: "number | 'xs' | 'sm' | 'md' | 'lg'", default: '24', description: 'Icon size in pixels or token name.' },
         { name: 'duration', type: 'number', default: '1', description: 'Animation duration in seconds.' },
-        { name: 'trigger', type: "'hover' | 'click' | 'loop'", default: "'hover'", description: 'When the icon animates.' },
+        { name: 'trigger', type: "'hover' | 'click' | 'loop' | 'pause'", default: "'hover'", description: 'When the icon animates, or paused.' },
         { name: 'color', type: 'string', default: "'currentColor'", description: 'Stroke color passed to the vector icon.' },
         { name: 'className', type: 'string', description: 'Extra classes on the svg.' },
     ],
@@ -28,12 +28,12 @@ const doc: ComponentDoc = {
     examples: [
         {
             title: 'Sizes',
-            code: "import { Star } from '@cluaiz/ui/icon';\n\n" + sizes.map(s => `<Star size={${s.px}} />`).join('\n'),
+            code: sizes.map(s => `<Star size={${s.px}} />`).join('\n'),
             render: () => sizes.map(s => h(Star, { key: s.key, size: s.px })),
         },
         {
             title: 'Colour and label',
-            code: "import { Sun, Moon } from '@cluaiz/ui/icon';\n\n<span className=\"text-[var(--status-warning)]\"><Sun size={24} /></span>\n<Moon size={24} />",
+            code: "import { Sun, Moon } from '@cluaiz/icon';\n\n<span className=\"text-[var(--status-warning)]\"><Sun size={24} /></span>\n<Moon size={24} />",
             render: () => [
                 h('span', { key: 1, className: 'text-[var(--status-warning)]' }, h(Sun, { size: 24 })),
                 h(Moon, { key: 2, size: 24 }),

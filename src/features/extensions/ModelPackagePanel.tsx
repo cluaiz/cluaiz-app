@@ -6,6 +6,7 @@ import { HoldButton } from '@cluaiz/ui/button';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Dropdown } from '@cluaiz/ui/select';
 import { MarkdownRenderer, parseMarkdownWithFrontmatter } from '../../components/connected/MarkdownRenderer';
 import { chooseModelVariant, installedModelForVariant } from './catalogueView';
@@ -91,7 +92,7 @@ function ModelReadme({ model }: { model: PublicModel }) {
   const load = useCallback((refresh?: boolean) => modelReadme(model, refresh), [model.familyId, model.id]);
   const readme = useCatalogue(load);
   const body = parseMarkdownWithFrontmatter(readme.reply?.data ?? '').cleanBody.trim();
-  if (readme.busy) return <p role="status" className="text-sm text-[var(--text-secondary)]">Loading README…</p>;
+  if (readme.busy) return <PageSkeleton variant="document" label="Loading README" />;
   if (!body) return null;
   return <Card><CardHeader><CardTitle className="flex items-center gap-sm"><FileText size={15} /> README</CardTitle></CardHeader>
     <CardContent><MarkdownRenderer content={body} /></CardContent>

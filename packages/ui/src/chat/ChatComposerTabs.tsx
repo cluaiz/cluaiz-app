@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pencil, X, CornerDownRight, Trash2 } from '../icon';
+import { Pencil, X, CornerDownRight, Trash2 } from '../icon/lucide';
 import { ComposerAttachment, composerAttachmentAction, composerAttachmentIcon } from './ComposerAttachment';
 import { Button } from '../button';
 

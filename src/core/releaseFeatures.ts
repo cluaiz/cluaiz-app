@@ -1,3 +1,3 @@
 export const releaseFeatures = {
-    automation: false,
+    automation: true,
 };

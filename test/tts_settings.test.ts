@@ -34,14 +34,27 @@ test('corrupt or invalid storage does not leak invalid speech settings', () => {
 
 test('default-only model capabilities retain independent supported languages', async t => {
     const capabilities = { languages: ['en', 'es'], language_control: 'explicit', voice_mode: 'reference_source', coherent_input: true };
-    t.mock.method(globalThis, 'fetch', async () => Response.json({ model: 'test', data: [{ id: 'default', language: null, default: true }], capabilities }));
+    t.mock.method(globalThis, 'fetch', async () => Response.json({
+        jsonrpc: '2.0',
+        id: 1,
+        result: { object: 'list', model: 'test', data: [{ id: 'default', language: null, default: true }], capabilities },
+    }));
     const catalog = await audioApi.voiceCatalog('test');
     assert.deepEqual(catalog.capabilities, capabilities);
     assert.equal(catalog.data.length, 1);
 });
 
-test('old engine voice responses stay compatible without invented languages', async t => {
-    t.mock.method(globalThis, 'fetch', async () => Response.json({ data: [{ id: 'one', language: 'hi', default: false }] }));
+test('explicit speech catalogue keeps engine languages without inventing extra voices or presets', async t => {
+    t.mock.method(globalThis, 'fetch', async (_url, options) => Response.json({
+        jsonrpc: '2.0',
+        id: JSON.parse(String(options?.body)).id,
+        result: {
+            object: 'list',
+            model: 'hindi-tts',
+            data: [{ id: 'one', language: 'hi', default: false }],
+            capabilities: { languages: ['hi'], language_control: 'explicit', voice_mode: 'preset', coherent_input: false },
+        },
+    }));
     assert.deepEqual((await audioApi.voiceCatalog()).capabilities.languages, ['hi']);
     assert.equal((await audioApi.voices()).length, 1);
 });

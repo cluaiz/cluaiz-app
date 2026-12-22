@@ -5,17 +5,17 @@ import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Package } from '@cluaiz/ui/icon';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { APP_DESTINATIONS } from './appsIcons';
-import { toolkitParam } from '../../features/extensions/toolkitNavigation';
 import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';
 
 const SdkShowcaseNav = lazy(() => import('../../features/extensions/SdkShowcaseNav').then(m => ({ default: m.SdkShowcaseNav })));
 
-/** The Apps sidebar: the UI SDK component list while App Studio's UI SDK tab is open, else the Apps directory. */
+/** The Apps sidebar: the App SDK component list while App SDK is open, else the Apps directory. */
 export function AppsSidebarBody(props: { activeView: MainViewId; activeExtensionId?: string; onNavigate: () => void }) {
     useToolkitUrl();
-    if (props.activeView === 'app-studio' && toolkitParam('panel') === 'sdk') {
-        return <Suspense fallback={<p role="status" className="px-lg text-sm text-[var(--text-muted)]">Loading components…</p>}>
+    if (props.activeView === 'app-studio') {
+        return <Suspense fallback={<PageSkeleton variant="list" label="Loading components" />}>
             <SdkShowcaseNav onNavigate={props.onNavigate} />
         </Suspense>;
     }

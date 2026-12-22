@@ -3,6 +3,7 @@ import type { ChatMessage } from '../../../store/chat/types';
 import { messageApprovals } from '../approvals';
 import { extractToolSources } from './toolSources';
 import { messageKinds } from './chatExport';
+import { encodeTextDataUri, extractSnippetPartText } from './pastedSnippet';
 
 const TEXT_FILE = /\.(tsx?|jsx?|rs|py|json|md|txt|html|css|yaml|yml|toml|sh|bat|cmd|env|lock|sql|c|cpp|h|java|go|xml)$/i;
 
@@ -44,9 +45,21 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
         // A sent file's preview URL or text comes from the message parts when the attachment has none
         attachments: msg.attachments?.map((att, k) => {
             const part = msg.parts?.find(p => (p.type === 'file_url' && p.file_url?.name === att.name) || (p.type === 'image_url' && p.image_url?.name === att.name));
-            const url = att.previewUrl || part?.file_url?.url || part?.image_url?.url;
-            return { id: (att as { id?: string }).id || `att-${k}`, name: att.name, size: att.size || 0, type: att.type || '', previewUrl: url,
-                pastedContent: decodeText(url, att.type || '', att.name) };
+            const rawUrl = att.previewUrl || part?.file_url?.url || part?.image_url?.url;
+            const snippetText = (att as { pastedContent?: string }).pastedContent
+                ?? decodeText(rawUrl, att.type || '', att.name)
+                ?? extractSnippetPartText(msg.parts, att.name);
+            const url = rawUrl || (snippetText !== undefined && (att.type === 'text/plain' || att.name.startsWith('Pasted:'))
+                ? encodeTextDataUri(snippetText)
+                : undefined);
+            return {
+                id: (att as { id?: string }).id || `att-${k}`,
+                name: att.name,
+                size: att.size || 0,
+                type: att.type || '',
+                previewUrl: url,
+                pastedContent: snippetText,
+            };
         }),
         thinking: msg.thinking,
         thinkingDuration: msg.thinkingDuration,

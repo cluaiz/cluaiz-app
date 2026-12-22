@@ -16,6 +16,16 @@ opens the pane on a narrow screen. Open a file to read or edit it, or drag a
 file or folder into chat to add its path. The file menu also offers Add to chat.
 Chat tool results refresh the mounted file list and clean file previews.
 The text editor keeps unsaved edits when the file still exists after a refresh.
+A Work file opens under one header: Back, the type icon from the icon manager
+and the name. Text files of any type open in the IDE code editor and save by
+themselves 800 ms after the last change (Ctrl+S saves at once); there is no Save
+button. Markdown has Preview and Code tabs in that header. Images, video, audio
+and PDF use the IDE previews in `src/components/preview/` and fill the pane edge
+to edge. The video player draws its own thin seek and volume bars because the
+SDK ElasticSlider is a settings control with tick dots.
+The SDK Markdown renderer decides code blocks in `pre`: react-markdown 10 no
+longer passes `inline`, so a one-line fence without a language used to show as
+inline code. Such blocks now render as full blocks with automatic highlighting.
 Browser storage holds presentation preferences such as layout and sort order.
 In the folder preview, a closed folder's arrow nudges right on hover. Opening
 the folder turns the arrow down to show that its contents are expanded.

@@ -6,8 +6,8 @@ import { isAlias, isMap, isScalar, isSeq, type Document } from 'yaml';
  * What a step takes besides the line it runs on, as n8n gives its AI nodes inputs of their own (`Agent/V2/utils.ts`
  * `getInputs`: chat model, memory, tool, output parser): each input takes only certain things, some just one. Here each is a
  * field of the step that the Engine reads (`format/tables.rs` `ASK_FIELDS`, `AGENT_FIELDS`, `approve`), so nothing new is
- * written for it. An `ask` has no tools and neither has a chat memory: the Engine does not run those fields yet
- * (`run/kinds.rs`, `run/agent.rs` `not_built`).
+ * written for it. An `ask` may have tools (up to 3 rounds); an agent needs its list. A chat to keep the exchange in
+ * (`session`) is a field of the node window, not an input: it is one chat, picked or named.
  */
 export type SlotId = 'model' | 'tools' | 'data' | 'answer' | 'notify';
 export interface Slot {
@@ -23,7 +23,7 @@ const MODEL: Slot = { id: 'model', label: 'Model', field: 'model', empty: 'The d
 const DATA: Slot = { id: 'data', label: 'Data', field: 'with', many: true, empty: 'The model gets no data, only its instruction' };
 const ANSWER: Slot = { id: 'answer', label: 'Answer', field: 'output_schema', empty: 'The answer is free text' };
 export const SLOTS: Record<string, Slot[]> = {
-    ask: [MODEL, DATA, ANSWER],
+    ask: [MODEL, { id: 'tools', label: 'Tools', field: 'tools', many: true, empty: 'The model answers without tools' }, DATA, ANSWER],
     agent: [MODEL, { id: 'tools', label: 'Tools', field: 'tools', many: true, required: true, empty: 'An agent needs at least one tool to work with' }, DATA, ANSWER],
     approve: [{ id: 'notify', label: 'Notify', field: 'notify', empty: 'The question shows in the App only' }],
 };

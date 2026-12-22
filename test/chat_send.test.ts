@@ -102,3 +102,98 @@ test('real chat hook shows SSE failure and the same chat recovers on the next hi
     assert.deepEqual(toolStatuses, ['failed']);
     assert.equal(tokenCount, 1);
 });
+
+test('plain-text prompt survives 413 provider failure across model switch for continue and clean retry', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
+        t.mock.method(chatStorageManager, name, async () => {});
+    }
+    t.mock.method(chatStorageManager, 'loadSessionMetadata', async () => null);
+    t.mock.method(console, 'log', () => {});
+    useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
+    useChatStore.setState({ sessions: {}, activeSessionId: null });
+    useEngineStore.setState({ permissions: null, loadedModels: ['groq/qwen3.8-27b'] as any });
+    let created = 0;
+    t.mock.method(chatRecordsApi, 'create', async (_projectId?: string, title?: string) => ({
+        id: `engine-text-${++created}`, title, last_seq: 0,
+    }));
+    const payloads: any[] = [];
+    t.mock.method(globalThis, 'fetch', async (_url, options) => {
+        const parsed = JSON.parse(String(options?.body));
+        if (!parsed.session_id || parsed.stream === false) {
+            return new Response(JSON.stringify({ choices: [{ message: { content: 'Cluaiz Buyer Search' } }] }), {
+                headers: { 'Content-Type': 'application/json' },
+            });
+        }
+        payloads.push(parsed);
+        const turn = payloads.length;
+        const body = turn === 1
+            ? 'data: {"error":{"message":"Request too large for model (ITPM): Limit 7000, Requested 8719","type":"rate_limit_error"}}\n\n'
+            : turn === 2
+                ? 'data: {"choices":[{"delta":{"content":"Resumed buyers list"}}]}\n\n'
+                : turn === 3
+                    ? 'data: {"error":{"message":"Temporary 503 overloaded","type":"server_error"}}\n\n'
+                    : 'data: {"choices":[{"delta":{"content":"Clean retry answer"}}]}\n\n';
+        return new Response(body + 'data: [DONE]\n\n');
+    });
+    let actions!: ReturnType<typeof useChatSend>;
+    function Harness() {
+        actions = useChatSend({ inputValue: '', setInputValue: () => {}, replyingTo: null,
+            setReplyingTo: () => {}, isIncognito: false, messages: [], telemetry: {
+                startStreaming: () => {}, endStreaming: () => null, recordToken: () => {},
+                recordToolExecution: () => {}, setBreakdown: () => {}, syncSessionTokens: () => {}
+            } as any });
+        return null;
+    }
+    renderToString(React.createElement(Harness));
+    await actions.handleSendMessage('Cluaiz buyer search');
+    const id = payloads[0].session_id;
+    let messages = useChatStore.getState().sessions[id].messages;
+    assert.equal(messages[0].finishReason, undefined);
+    assert.equal(messages[1].finishReason, 'error');
+    useEngineStore.setState({ loadedModels: ['gemini-3.1-flash-lite'] as any });
+    await actions.handleSendMessage('contine');
+    assert.deepEqual(payloads[1].messages, [
+        { role: 'user', content: 'Cluaiz buyer search' },
+        { role: 'user', content: 'contine' }
+    ]);
+    await actions.handleSendMessage('aage batao');
+    assert.equal(payloads.length, 3);
+    messages = useChatStore.getState().sessions[id].messages;
+    assert.equal(messages[messages.length - 1].finishReason, 'error');
+    await actions.handleRetryMessage(messages.length - 1);
+    await new Promise(resolve => setTimeout(resolve, 600));
+    assert.deepEqual(payloads[3].messages.filter((m: any) => m.role === 'user').map((m: any) => m.content), [
+        'Cluaiz buyer search',
+        'contine',
+        'aage batao'
+    ]);
+    messages = useChatStore.getState().sessions[id].messages;
+    assert.equal(messages.filter(m => m.sender === 'user' && m.text === 'aage batao').length, 1);
+    assert.equal(messages[messages.length - 1].text, 'Clean retry answer');
+});
+
+test('storage write failures surface in saveErrors and clear on retrySaveMessages', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'loadSessionMetadata'] as const) {
+        t.mock.method(chatStorageManager, name, async () => null);
+    }
+    t.mock.method(chatStorageManager, 'appendMessage', async () => { throw new Error('disk quota full'); });
+    let savedAll: any[] = [];
+    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id, messages) => { savedAll = messages; });
+    useChatStore.setState({ sessions: {}, activeSessionId: 's-save-test', saveErrors: {} });
+    useChatStore.setState({
+        sessions: {
+            's-save-test': {
+                id: 's-save-test', title: 'Save Test', createdAt: 1, updatedAt: 1, unread: 0,
+                pinned: false, archived: false, muted: false, tags: [], messages: [],
+            },
+        },
+    });
+    useChatStore.getState().addMessage('s-save-test', { sender: 'user', text: 'persist me', time: '09:00', date: 1 });
+    await new Promise(resolve => setTimeout(resolve, 25));
+    assert.match(useChatStore.getState().saveErrors['s-save-test'] || '', /disk quota full/);
+    const ok = await useChatStore.getState().retrySaveMessages('s-save-test');
+    assert.equal(ok, true);
+    assert.equal(useChatStore.getState().saveErrors['s-save-test'], undefined);
+    assert.equal(savedAll.length, 1);
+    assert.equal(savedAll[0].text, 'persist me');
+});

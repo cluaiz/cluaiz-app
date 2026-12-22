@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from '../icon/animated/named';
+import { ChevronDown, ChevronUp } from '../icon/lucide';
 import { Button } from '../button';
 
 export interface CollapsibleUserMessageProps {

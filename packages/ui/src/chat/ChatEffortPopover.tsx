@@ -1,5 +1,5 @@
 import React from 'react';
-import { SlidersHorizontal } from '../icon';
+import { SlidersHorizontal } from '../icon/lucide';
 import { getEffortColor, getEffortConfig, PROMPT_EFFORTS, type EffortVisualConfig } from './effort';
 import { Button } from '../button';
 const CELESTIAL_STARS = [

@@ -4,6 +4,7 @@ import { isEngineOwner } from '../../api/engine/profile/profile.api';
 import { ApiError } from '../../api/client/errors';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
@@ -35,7 +36,7 @@ function StorageRuleControl({ level, id }: { level: 'project' | 'session'; id: s
     const [message, setMessage] = useState('');
     const { data: config, error } = useProfileQuery(chatStorageApi.config, revision);
     if (error) return <p role="alert">Could not load storage rules.</p>;
-    if (!config) return <p role="status">Loading storage rule…</p>;
+    if (!config) return <PageSkeleton variant="list" count={3} label="Loading storage rule" />;
     const saved = config[level === 'project' ? 'projects' : 'sessions'][id] ?? {};
     const update = async (patch: typeof saved) => {
         if (busy) return;
@@ -96,7 +97,7 @@ function OwnerStorageSettings() {
         } finally { setBusy(false); }
     };
     if (config.error) return <div className="p-lg space-y-md"><p role="alert">Could not load storage settings.</p><Button onClick={reload}>Retry</Button></div>;
-    if (!config.data) return <p role="status">Loading storage settings…</p>;
+    if (!config.data) return <PageSkeleton variant="list" count={5} label="Loading storage settings" />;
     const storage = config.data;
     const configuredPrimary = storage.default.primary ?? computer;
     const primary = storage.default.never_remote && !isLocal(storage, configuredPrimary) ? computer : configuredPrimary;
@@ -113,7 +114,7 @@ function OwnerStorageSettings() {
                 <p>Chats are saved by default in <strong>{storeLabel(primary)}</strong>.</p>
                 {storage.default.assets && <p>Files are saved in {storeLabel(storage.default.assets)}.</p>}
                 {media.data && <p>Temporary media on this computer · {media.data.file_count} files · {formatBytes(media.data.total_size_bytes)}</p>}
-                {state.error ? <p role="alert">Could not load sync status.</p> : !state.data ? <p role="status">Loading sync status…</p> : <>
+                {state.error ? <p role="alert">Could not load sync status.</p> : !state.data ? <PageSkeleton variant="list" count={3} label="Loading sync status" /> : <>
                     {!state.data.replicas.length && !Object.keys(state.data.outboxes).length && <p>No chat copies waiting to sync.</p>}
                     {state.data.replicas.map(replica => <p key={replica.name}>{storeLabel(replica.name)} · {replica.sessions_behind} chats and {replica.events_behind} events behind
                         {replica.last_error ? ' · Last sync failed' : replica.last_synced ? ` · ${new Date(replica.last_synced).toLocaleString()}` : ''}</p>)}

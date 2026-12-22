@@ -144,14 +144,23 @@ export const flowsApi = {
         if (!object(result) || !Array.isArray(result.runs)) throw invalid('automations.runs');
         return result.runs.map(value => run(value, 'automations.runs'));
     },
+    /** Every page of the run's step records (`next`), so a loop of many rounds is shown whole, and its trigger data */
     runGet: async (runId: string, signal?: AbortSignal): Promise<RunDetail> => {
-        const result = await callCep<unknown>('automations.run_get', { run_id: runId }, { signal });
-        if (!object(result) || !Array.isArray(result.steps)) throw invalid('automations.run_get');
-        const value = run(result.run, 'automations.run_get');
-        if (value.run_id !== runId || !result.steps.every(step => object(step) && text(step.id) && text(step.status))) {
-            throw invalid('automations.run_get');
+        const steps: RunDetail['steps'] = [];
+        let after: string | undefined, value: FlowRun | undefined, trigger: Record<string, unknown> | undefined;
+        for (let page = 0; page < 50; page++) {
+            const result = await callCep<unknown>('automations.run_get', { run_id: runId, limit: 1000, ...(after && { after }) }, { signal });
+            if (!object(result) || !Array.isArray(result.steps)) throw invalid('automations.run_get');
+            value = run(result.run, 'automations.run_get');
+            if (value.run_id !== runId || !result.steps.every(step => object(step) && text(step.id) && text(step.status))) {
+                throw invalid('automations.run_get');
+            }
+            steps.push(...result.steps as RunDetail['steps']);
+            if (object(result.trigger)) trigger = result.trigger;
+            if (!text(result.next)) break;
+            after = result.next;
         }
-        return { run: value, steps: result.steps as RunDetail['steps'] };
+        return { run: value!, steps, ...(trigger && { trigger }) };
     },
     explain: async (params: AutomationExplainRequest, signal?: AbortSignal): Promise<AutomationExplanation> => {
         const result = await callCep<unknown>('automations.explain', inProject(params), { signal });

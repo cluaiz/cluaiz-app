@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
-import * as Icons from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
+import { CodeBlock } from '@cluaiz/ui/markdown';
+import { Badge } from '@cluaiz/ui/display';
+import { toolkitParam } from './toolkitNavigation';
+import { useToolkitUrl } from './useToolkitUrl';
 
-interface AppApiItem {
+export interface AppApiItem {
     id: string;
     group: string;
     label: string;
@@ -14,299 +14,236 @@ interface AppApiItem {
     methods: readonly [string, string][];
 }
 
-const APP_API_ITEMS: AppApiItem[] = [
+/** Real implemented guest SDK surface backed by src/extensions/guest/host.ts and contract.ts. */
+export const APP_API_ITEMS: AppApiItem[] = [
     {
         id: 'connect',
         group: 'HOST & LIFECYCLE',
         label: 'Connect & Host Info',
-        pkg: '@cluaiz/app',
+        pkg: '@cluaiz/connect',
         tag: 'Core',
-        description: 'Lazily connect your extension frontend to the Cluaiz App host and inspect granted capabilities.',
-        example: `import { app } from '@cluaiz/app';
+        description: 'Connect an extension frontend to the Cluaiz App host over its private transport and inspect granted capabilities.',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
 
-const conn = await app.connect();
-console.log(conn.host.kind);                // 'desktop' | 'web'
-console.log(conn.host.appVersion);          // e.g. '0.1.0'
-console.log(conn.host.grantedCapabilities); // ['app.theme', 'app.storage']
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
 
-// Always close on unmount:
-app.close();`,
+console.log(conn.sdk.identity.id);
+console.log(conn.sdk.grantedCapabilities);
+
+// Close on unmount to abort pending jobs:
+conn.close();`,
         methods: [
-            ['app.connect()', 'Returns Promise<AppConnection>. Performs zero I/O until called.'],
-            ['conn.host.kind', "'desktop' | 'web'"],
-            ['conn.host.grantedCapabilities', 'Readonly list of user-approved capability strings.'],
-            ['app.close()', 'Closes the host connection and aborts pending calls.'],
+            ['bootstrapExtension(opts?)', 'Connects to the host-injected MessagePort or native bridge; returns null in standalone mode.'],
+            ['connectExtension(transport)', 'Connects over a custom GuestTransport (useful for tests or custom surfaces).'],
+            ['conn.sdk.grantedCapabilities', 'Readonly list of user-approved capability strings for this session.'],
+            ['conn.close()', 'Closes the bridge, cancels pending requests, and cleans up handles.'],
         ],
     },
     {
         id: 'theme',
         group: 'HOST & LIFECYCLE',
         label: 'Theme Sync',
-        pkg: '@cluaiz/app',
+        pkg: '@cluaiz/connect',
         tag: 'Live',
-        description: 'Read the active App theme, subscribe to live theme changes, and bind CSS variables to your root element.',
+        description: 'Bind the active App theme CSS variables and theme classes onto your extension root and react to live theme changes.',
         example: `import { useEffect } from 'react';
-import { app, bindTheme } from '@cluaiz/app';
+import { bootstrapExtension, bindExtensionTheme } from '@cluaiz/connect';
 
 export function useCluaizTheme() {
   useEffect(() => {
-    let unbind = () => {};
-    void bindTheme(document.documentElement).then(fn => { unbind = fn; });
-    return () => unbind();
+    let stop = () => {};
+    void bootstrapExtension().then((conn) => {
+      if (!conn) return;
+      stop = bindExtensionTheme(conn.sdk.theme, document.documentElement);
+    });
+    return () => stop();
   }, []);
-}
-
-// Or read & subscribe manually:
-const current = await app.theme.current();
-const unsubscribe = await app.theme.subscribe((theme) => {
-  console.log('Active theme:', theme.mode, theme.accent);
-});`,
+}`,
         methods: [
-            ['app.theme.current()', 'Returns current GuestTheme snapshot (mode, accent, tokens).'],
-            ['app.theme.subscribe(fn)', 'Subscribes to live theme updates; resolves to unsubscribe().'],
-            ['bindTheme(el)', 'Applies current and future host theme variables onto an HTMLElement.'],
+            ['sdk.theme.current()', 'Returns the current GuestTheme snapshot (variables and classes).'],
+            ['sdk.theme.subscribe(fn)', 'Subscribes to live theme updates; returns an unsubscribe function.'],
+            ['bindExtensionTheme(theme, el)', 'Applies current and future host theme variables onto an HTMLElement and restores on cleanup.'],
         ],
     },
     {
         id: 'storage',
-        group: 'DATA & FILES',
+        group: 'STORAGE',
         label: 'Extension Storage',
-        pkg: '@cluaiz/app',
-        description: 'Isolated per-extension JSON storage persisted by the App host without needing a backend.',
-        example: `import { app } from '@cluaiz/app';
+        pkg: '@cluaiz/connect',
+        description: 'Isolated per-extension JSON storage persisted by the App host (requires storage.read / storage.write).',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
 
-await app.connect();
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
 
-// Save JSON-safe settings or state
-await app.storage.set('preferences', { density: 'compact', pinned: true });
-
-// Read saved value (returns null if missing)
-const prefs = await app.storage.get('preferences');
-
-// Remove a key
-await app.storage.remove('preferences');`,
+await conn.sdk.storage.set('preferences', { density: 'compact', pinned: true });
+const prefs = await conn.sdk.storage.get('preferences');
+await conn.sdk.storage.remove('preferences');`,
         methods: [
-            ['app.storage.get(key)', 'Reads a JSON value by key; returns null if unset.'],
-            ['app.storage.set(key, value)', 'Persists a JSON-serializable value for this extension ID.'],
-            ['app.storage.remove(key)', 'Deletes a stored key for this extension.'],
+            ['sdk.storage.get(key)', 'Reads a JSON value by key for this extension ID; returns null if unset.'],
+            ['sdk.storage.set(key, value)', 'Persists a JSON-serializable value (await writes before reads).'],
+            ['sdk.storage.remove(key)', 'Deletes a stored key for this extension.'],
         ],
     },
     {
-        id: 'file-picker',
-        group: 'DATA & FILES',
-        label: 'File Picker (Safe)',
-        pkg: '@cluaiz/app',
-        tag: 'Safe I/O',
-        description: 'Let users pick files to import or confirm exports via the OS dialog. No silent disk writes.',
-        example: `import { app } from '@cluaiz/app';
+        id: 'ai',
+        group: 'AI & MODELS',
+        label: 'Models, Generate & Stream',
+        pkg: '@cluaiz/connect',
+        description: 'List installed models and run text generation or streaming completions (requires models.list / ai.generate / ai.stream).',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
 
-await app.connect();
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
 
-// 1. Pick files from user OS dialog
-const files = await app.filePicker.open({
-  multiple: true,
-  accept: ['.pdf', '.md', '.json', '.png'],
-  readAs: 'text', // 'text' | 'bytes' | 'metadata'
+const models = await conn.sdk.models.list();
+const job = conn.sdk.ai.stream(
+  { model: models[0].id, input: 'Summarize today’s notes.' },
+  (event) => console.log(event.type, event.text),
+);
+const finalText = await job.result;`,
+        methods: [
+            ['sdk.models.list()', 'Lists available models through the App model service.'],
+            ['sdk.ai.generate(req)', 'Starts a stateless text generation job; returns { id, result, cancel }.'],
+            ['sdk.ai.stream(req, onEvent)', 'Streams text/reasoning events sequentially; returns { id, result, cancel }.'],
+        ],
+    },
+    {
+        id: 'audio',
+        group: 'AUDIO',
+        label: 'Speech & Transcription',
+        pkg: '@cluaiz/connect',
+        description: 'Synthesize speech to an audio Blob and transcribe bounded inline audio data URIs (requires audio.speech / audio.transcribe).',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
+
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
+
+const speech = conn.sdk.audio.speech({ text: 'Hello from Cluaiz!', voice: 'default' });
+const blob = await speech.result;`,
+        methods: [
+            ['sdk.audio.speech(req)', 'Synthesizes speech into a small Blob (streaming speech is not available in this bridge).'],
+            ['sdk.audio.transcribe(req)', 'Transcribes a bounded inline data:audio/*;base64 URI (OS paths/URLs are refused).'],
+        ],
+    },
+    {
+        id: 'chat',
+        group: 'CHATS',
+        label: 'App-Owned Chats',
+        pkg: '@cluaiz/connect',
+        description: 'Create, reopen, read, and stream messages into chats owned by your extension (requires chat.sessions / chat.send).',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
+
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
+
+const handle = await conn.sdk.chat.create({ title: 'Extension notes' });
+const turn = conn.sdk.chat.send(handle, { model: 'default', input: 'Draft a checklist.' }, (ev) => {
+  console.log(ev.text);
 });
+await turn.result;`,
+        methods: [
+            ['sdk.chat.create(opts?)', 'Creates an extension-owned saved chat and returns an opaque handle (max 32 per connection).'],
+            ['sdk.chat.open(id)', 'Reopens a previously saved owned chat ID after reconnecting.'],
+            ['sdk.chat.read(handle)', 'Reads messages from an owned chat handle.'],
+            ['sdk.chat.send(handle, req, onEvent)', 'Streams a text turn into an owned chat; returns { id, result, cancel }.'],
+        ],
+    },
+    {
+        id: 'ui-helpers',
+        group: 'HOST & LIFECYCLE',
+        label: 'Notifications, Links & Clipboard',
+        pkg: '@cluaiz/connect',
+        description: 'Show App toast notifications, open http/https links safely, and copy text to the clipboard (requires ui.notify / ui.open-external / clipboard.write).',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
 
-for (const f of files) {
-  console.log(f.name, f.size, f.text);
-}
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
 
-// 2. Optional user-confirmed export
-await app.filePicker.saveAs({
-  suggestedName: 'export.md',
-  content: '# Report',
+await conn.sdk.ui.notify({ message: 'Saved successfully', tone: 'success' });
+await conn.sdk.ui.openExternal('https://cluaiz.com/docs');
+await conn.sdk.clipboard.write('Copied text');`,
+        methods: [
+            ['sdk.ui.notify({ message, tone? })', 'Displays an App toast (max 280 chars; tone: info | success | warning | error).'],
+            ['sdk.ui.openExternal(url)', 'Opens an http:// or https:// URL in the browser (max 2048 chars; other schemes denied).'],
+            ['sdk.clipboard.write(text)', 'Writes UTF-8 text to the clipboard (max 64 KiB).'],
+        ],
+    },
+    {
+        id: 'dialogs',
+        group: 'FILES (SAFE I/O)',
+        label: 'File Picker & Save',
+        pkg: '@cluaiz/connect',
+        tag: 'Safe I/O',
+        description: 'Let users pick text files (max 512 KiB each, max 10 files) or save generated files without exposing OS filesystem paths (requires dialog.pick-file / dialog.save-file).',
+        example: `import { bootstrapExtension } from '@cluaiz/connect';
+
+const conn = await bootstrapExtension();
+if (!conn) throw new Error('Run inside Cluaiz App');
+
+const files = await conn.sdk.dialog.pickFile({ accept: '.md,.json,.txt', multiple: true });
+for (const file of files) console.log(file.name, file.size, file.text);
+
+await conn.sdk.dialog.saveFile({
+  name: 'report.md',
+  content: '# Summary',
   mimeType: 'text/markdown',
 });`,
         methods: [
-            ['app.filePicker.open(opts)', 'Opens OS file chooser; returns PickedFile[] chosen by the user.'],
-            ['app.filePicker.saveAs(opts)', 'Opens OS Save dialog so the user explicitly chooses destination.'],
-        ],
-    },
-    {
-        id: 'sidebar-slots',
-        group: 'WORKSPACE & UI SLOTS',
-        label: 'Sidebar & Workspace Slots',
-        pkg: '@cluaiz/app',
-        description: 'Declare workspace views in manifest and open linked chat handles in split-pane layouts.',
-        example: `// manifest.json contributes.views
-{
-  "contributes": {
-    "views": [
-      { "id": "main", "title": "My App", "slot": "workspace", "layout": "with-chat" }
-    ]
-  }
-}
-
-// Inside your view component:
-import { app } from '@cluaiz/app';
-
-await app.workspace.showChat(chatHandle);`,
-        methods: [
-            ['slot: "workspace"', 'Renders your app inside the main Cluaiz App workspace and Apps sidebar.'],
-            ['layout: "full" | "with-chat"', 'Full workspace canvas or split view alongside a Cluaiz Chat pane.'],
-            ['app.workspace.showChat(handle)', 'Opens the given chat handle in the adjacent chat pane.'],
-        ],
-    },
-    {
-        id: 'notifications',
-        group: 'WORKSPACE & UI SLOTS',
-        label: 'Notifications & Shortcuts',
-        pkg: '@cluaiz/app',
-        description: 'Show host toast notifications and register scoped keyboard shortcuts while your view is active.',
-        example: `import { app } from '@cluaiz/app';
-
-await app.connect();
-
-await app.notifications.show({
-  variant: 'success',
-  title: 'Saved',
-  message: 'Extension settings updated.',
-});`,
-        methods: [
-            ['app.notifications.show(opts)', 'Displays a host-managed toast (info, success, warning, error).'],
-            ['app.shortcuts.register(key, fn)', 'Registers a scoped shortcut active inside the extension view.'],
+            ['sdk.dialog.pickFile(opts?)', 'Opens a user-initiated file chooser and returns { name, type, size, text }[] (max 512 KiB per file).'],
+            ['sdk.dialog.saveFile({ name, content, mimeType? })', 'Triggers a user-confirmed download (max 512 KiB; path separators rejected).'],
         ],
     },
     {
         id: 'errors',
-        group: 'ERRORS & PREVIEW',
-        label: 'Host Errors & Preview',
-        pkg: '@cluaiz/app',
-        description: 'Handle permission denials cleanly and wrap standalone dev builds with ExtensionPreview.',
-        example: `import { app, AppError, PermissionDeniedError } from '@cluaiz/app';
-import { ExtensionPreview } from '@cluaiz/app/preview';
+        group: 'ERRORS & LIMITS',
+        label: 'Errors & Protocol Limits',
+        pkg: '@cluaiz/connect',
+        description: 'Typed errors and host-enforced safety limits on every guest connection.',
+        example: `import { ExtensionError, ExtensionCepError, ExtensionBusyError } from '@cluaiz/connect';
 
 try {
-  await app.storage.set('k', 1);
+  await conn.sdk.call('models.list', {});
 } catch (err) {
-  if (err instanceof PermissionDeniedError) {
-    console.warn('Grant storage permission in App settings.');
-  } else if (err instanceof AppError) {
-    console.error(err.code, err.message);
-  }
-}
-
-// Standalone dev preview wrapper:
-<ExtensionPreview>{/* <App /> */}</ExtensionPreview>`,
+  if (err instanceof ExtensionBusyError) console.warn('Rate limited, retry in', err.retryAfterSeconds);
+  else if (err instanceof ExtensionCepError) console.error('CEP error', err.code, err.message);
+  else if (err instanceof ExtensionError) console.error('Host error', err.code);
+}`,
         methods: [
-            ['PermissionDeniedError', 'Thrown when the user has not granted the required capability.'],
-            ['AppError', "Host error with code: 'UNAVAILABLE' | 'CLOSED' | 'CANCELLED' | 'INVALID_REQUEST'."],
-            ['ExtensionPreview', "From '@cluaiz/app/preview' for standalone browser preview."],
+            ['ExtensionError', 'Codes: DENIED, UNAVAILABLE, INVALID_REQUEST, PROTOCOL, CLOSED, SERVICE_FAILED.'],
+            ['ExtensionCepError', 'JSON-RPC error returned by Engine CEP methods (code, message, data).'],
+            ['ExtensionBusyError', 'Rate-limit / 429 error with retryAfterSeconds.'],
+            ['Protocol bounds', 'Max 4 concurrent requests, 1 MiB + 64 KiB envelope, 16 KiB stream chunks, 32 chat handles.'],
         ],
     },
 ];
 
-/** Two-column directory + reference stage for @cluaiz/app, matching the UI SDK layout without any logo clutter. */
-export function AppStudioAppTab() {
-    const [selectedId, setSelectedId] = useState(APP_API_ITEMS[0].id);
-    const [search, setSearch] = useState('');
-    const [copiedText, setCopiedText] = useState<string | null>(null);
-
-    const filtered = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        if (!q) return APP_API_ITEMS;
-        return APP_API_ITEMS.filter(i =>
-            i.label.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.example.toLowerCase().includes(q)
-        );
-    }, [search]);
-
-    const groups = useMemo(() => {
-        const map = new Map<string, AppApiItem[]>();
-        for (const item of filtered) {
-            const list = map.get(item.group) ?? [];
-            list.push(item);
-            map.set(item.group, list);
-        }
-        return Array.from(map.entries());
-    }, [filtered]);
-
-    const active = APP_API_ITEMS.find(i => i.id === selectedId) ?? APP_API_ITEMS[0];
-
-    function copy(text: string) {
-        void navigator.clipboard.writeText(text);
-        setCopiedText(text);
-        setTimeout(() => setCopiedText(null), 1500);
-    }
+/** Single-pane reference stage for @cluaiz/connect (wrapping @cluaiz/extension-sdk/guest); selection lives in the shared App SDK sidebar (?app=...). */
+export function AppStudioAppTab({ selectedId: propId }: { selectedId?: string } = {}) {
+    useToolkitUrl();
+    const id = propId || toolkitParam('app');
+    const active = APP_API_ITEMS.find(i => i.id === id) ?? APP_API_ITEMS[0];
 
     return (
-        <div className="flex h-full min-h-0 flex-col lg:flex-row">
-            <aside className="flex w-full shrink-0 flex-col border-b border-[var(--border-color)] lg:w-64 lg:border-r lg:border-b-0">
-                <div className="space-y-md border-b border-[var(--border-color)] p-lg">
-                    <div className="flex items-center justify-between gap-sm">
-                        <div>
-                            <span className="block text-sm font-black uppercase tracking-wider text-[var(--text-primary)]">Cluaiz App API</span>
-                            <span className="font-mono text-2xs text-[var(--text-muted)]">@cluaiz/app</span>
-                        </div>
-                        <span className="rounded-full bg-[var(--accent-color)]/15 px-sm py-0.5 font-mono text-2xs font-bold text-[var(--accent-color)]">
-                            {APP_API_ITEMS.length} modules
-                        </span>
-                    </div>
-                    <Input
-                        sizeVariant="sm"
-                        type="text"
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        placeholder="Search App APIs..."
-                        aria-label="Search App APIs"
-                        leftIcon={<Icons.Search />}
-                        clearable
-                        onClear={() => setSearch('')}
-                    />
-                </div>
-                <div className="flex-1 space-y-lg overflow-y-auto p-md">
-                    {groups.map(([group, items]) => (
-                        <div key={group} className="space-y-xs">
-                            <p className="px-sm text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{group}</p>
-                            {items.map(item => (
-                                <Button variant="bare"
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => setSelectedId(item.id)}
-                                    className={`flex w-full cursor-pointer items-center justify-between rounded-[var(--radius-md)] px-2.5 py-1.5 text-left text-sm transition-colors ${
-                                        item.id === active.id
-                                            ? 'bg-[var(--bg-tertiary)] font-semibold text-[var(--text-primary)]'
-                                            : 'text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
-                                    }`}
-                                >
-                                    <span className="truncate">{item.label}</span>
-                                    {item.tag && (
-                                        <span className="rounded-sm bg-[var(--accent-color)]/15 px-1.5 py-0.5 text-[10px] text-[var(--accent-color)]">{item.tag}</span>
-                                    )}
-                                </Button>
-                            ))}
-                        </div>
-                    ))}
-                </div>
-            </aside>
-
+        <div className="flex h-full min-h-0 flex-col">
             <main className="min-w-0 flex-1 overflow-y-auto bg-[var(--bg-primary)]">
-                <div className="flex flex-col justify-between gap-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/20 px-2xl py-5 md:flex-row md:items-center">
-                    <div>
-                        <div className="flex items-center gap-2.5">
-                            <h2 className="text-2xl font-black tracking-tight text-[var(--text-primary)]">{active.label}</h2>
-                            <span className="rounded-[var(--radius-md)] border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/10 px-sm py-0.5 font-mono text-2xs text-[var(--accent-color)]">
-                                {active.pkg}
-                            </span>
-                        </div>
-                        <p className="mt-xs text-sm text-[var(--text-muted)]">{active.description}</p>
+                <div className="border-b border-[var(--border-color)] bg-[var(--bg-secondary)]/20 px-2xl py-5">
+                    <div className="flex flex-wrap items-center gap-sm">
+                        <h2 className="text-2xl font-black tracking-tight text-[var(--text-primary)]">{active.label}</h2>
+                        <Badge tone="accent">{active.pkg}</Badge>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => copy(active.example)}>
-                        {copiedText === active.example ? 'Copied code' : 'Copy code'}
-                    </Button>
+                    <p className="mt-xs text-sm text-[var(--text-muted)]">{active.description}</p>
                 </div>
 
                 <div className="max-w-4xl space-y-5 p-xl">
                     <div className="space-y-sm">
-                        <h3 className="text-base font-semibold">Import & Usage</h3>
-                        <pre className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-lg font-mono text-sm leading-relaxed">
-                            <code>{active.example}</code>
-                        </pre>
+                        <h3 className="text-base font-semibold">Import &amp; Usage</h3>
+                        <CodeBlock language="ts" value={active.example} />
                     </div>
 
                     <div className="space-y-sm">
-                        <h3 className="text-base font-semibold">Methods & Contracts</h3>
+                        <h3 className="text-base font-semibold">Methods &amp; Contracts</h3>
                         <table className="w-full text-left text-base">
                             <thead>
                                 <tr className="border-b border-[var(--border-color)] text-sm text-[var(--text-muted)]">

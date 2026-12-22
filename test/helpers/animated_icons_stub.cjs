@@ -8,5 +8,9 @@ exports.animatedIcons = (names = {}) => ({
 // Stub for @cluaiz/ui/icon, which features import animated icons from by name.
 // Same rule: each icon renders as its own name, or as the name the harness gives it.
 exports.namedIcons = (names = {}) => new Proxy({}, {
-    get: (_, name) => name === '__esModule' ? true : typeof name === 'string' ? (names[name] ?? name) : undefined,
+    get: (_, name) => {
+        if (name === '__esModule') return true;
+        if (name === 'Lucide') return exports.namedIcons(names);
+        return typeof name === 'string' ? (names[name] ?? name) : undefined;
+    },
 });

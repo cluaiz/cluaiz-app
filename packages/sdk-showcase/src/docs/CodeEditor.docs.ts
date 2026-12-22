@@ -37,7 +37,7 @@ const doc: ComponentDoc = {
     title: 'CodeEditor',
     group: 'Inputs',
     description: 'The one Monaco code editor of the App and the SDK. Plain mode has a toolbar (language, find, format, fold, minimap, wrap, zoom, copy, full screen), an error list and a line and column status bar. With diff it shows original against value, side by side or inline, with the diff toolbar (next and previous change, hide unchanged, ignore whitespace, swap, copy). The colours follow the page theme and accent.',
-    importLine: "import { CodeEditor } from '@cluaiz/ui/code';",
+    importLine: "import { CodeEditor } from '@cluaiz/editor/code';",
     props: [
         { name: 'value', type: 'string', description: 'Required. The text; in diff mode the new (right) side.' },
         { name: 'onChange', type: '(value: string) => void', description: 'Called on every edit.' },

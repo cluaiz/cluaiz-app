@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useApiStore } from '../../../store/api/useApiStore';
 import { ApiDocumentation } from './ApiDocumentation';
 import { CodeEditor } from '@cluaiz/ui/code';
+import { EditorContextMenu } from '../../workspace/components/EditorContextMenu';
 import { Dropdown } from '@cluaiz/ui/select';
 import { Tabs } from '@cluaiz/ui/navigation';
-import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles, RotateCcw } from '@cluaiz/ui/icon';
+import { FileText, Code2, Braces, Sliders, Check, Copy, Sparkles } from '@cluaiz/ui/icon';
 
 export const RequestTabs: React.FC = () => {
     const {
@@ -23,6 +24,7 @@ export const RequestTabs: React.FC = () => {
     const [activeSnippetLang, setActiveSnippetLang] = useState<string>('curl');
     const [copiedSnippet, setCopiedSnippet] = useState(false);
     const [payloadExample, setPayloadExample] = useState('');
+    const [contextMenu, setContextMenu] = useState<{ x: number; y: number; editor?: any } | null>(null);
     useEffect(() => setPayloadExample(''), [activeEndpoint?.path]);
 
     const handleCopySnippet = (code: string) => {
@@ -47,56 +49,40 @@ export const RequestTabs: React.FC = () => {
 
     return (
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)]">
-            {/* Tab Navigation. Phone and tablet: the tabs scroll sideways instead of being cut off */}
-            <div className="flex items-end px-md pt-sm bg-[var(--bg-secondary)] select-none">
-                <Tabs variant="underline" size="sm" aria-label="Request" className="flex-1" value={activeTab} onChange={setActiveTab} items={[
-                    { id: 'params', label: 'Body Payload', icon: Braces },
-                    { id: 'headers', label: 'Headers', icon: Sliders },
-                    { id: 'docs', label: 'Documentation', icon: FileText },
-                    { id: 'snippets', label: 'Code Snippets', icon: Code2 },
-                ]} />
+            {/* Exact same height as ResponsePanel header (h-11) so bottom borders align */}
+            <div className="h-11 shrink-0 flex items-center px-md bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none min-w-0 gap-sm">
+                <div className="custom-scrollbar min-w-0 flex-1 overflow-x-auto h-full flex items-end">
+                    <Tabs variant="underline" size="sm" overflow={false} aria-label="Request" value={activeTab} onChange={setActiveTab} items={[
+                        { id: 'params', label: 'Body Payload', icon: Braces },
+                        { id: 'headers', label: 'Headers', icon: Sliders },
+                        { id: 'docs', label: 'Documentation', icon: FileText },
+                        { id: 'snippets', label: 'Code Snippets', icon: Code2 },
+                    ]} />
+                </div>
 
-                {activeTab === 'params' && (
-                    <div className="self-stretch flex items-center gap-1.5 shrink-0 pl-sm border-b border-[var(--border-color)]">
-                        <button
-                            type="button"
-                            onClick={resetPayload}
-                            className="px-sm py-0.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] rounded-sm transition-colors cursor-pointer flex items-center gap-xs"
-                            title="Reset payload to default schema from definition"
-                        >
-                            <RotateCcw className="w-3 h-3" />
-                            <span>Reset Schema</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleFormatJson}
-                            className="px-sm py-0.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] border border-[var(--border-color)] rounded-sm transition-colors cursor-pointer"
-                        >
-                            Beautify JSON
-                        </button>
+                {activeTab === 'params' && !!activeEndpoint?.payload_examples?.length && (
+                    <div className="flex items-center shrink-0">
+                        <Dropdown value={payloadExample} placeholder="Template..."
+                            options={activeEndpoint.payload_examples.map(example => ({value: example.id, label: example.title}))}
+                            onChange={id => { useApiStore.getState().applyPayloadExample(id); setPayloadExample(id); }} />
                     </div>
                 )}
             </div>
 
             {/* Tab Contents */}
-            <div className="flex-1 overflow-auto p-md custom-scrollbar">
+            <div className="flex-1 overflow-auto p-sm custom-scrollbar">
                 {/* 1. Body Editor Tab */}
                 {activeTab === 'params' && (
                     <div className="h-full flex flex-col">
-                        {!!activeEndpoint?.payload_examples?.length && (
-                            <div className="flex items-center gap-sm pb-sm">
-                                <span className="text-sm text-[var(--text-muted)]">Payload example</span>
-                                <Dropdown value={payloadExample} placeholder="Choose input type..."
-                                    options={activeEndpoint.payload_examples.map(example => ({value: example.id, label: example.title}))}
-                                    onChange={id => { useApiStore.getState().applyPayloadExample(id); setPayloadExample(id); }} />
-                            </div>
-                        )}
                         <div className="flex-1 min-h-0">
                             <CodeEditor
                                 value={reqBody}
                                 onChange={setReqBody}
                                 language={reqLanguage || 'json'}
                                 allowLanguageChange={false}
+                                showToolbar={false}
+                                disableNativeContextMenu
+                                onContextMenu={setContextMenu}
                             />
                         </div>
                     </div>
@@ -114,6 +100,9 @@ export const RequestTabs: React.FC = () => {
                                 onChange={setReqHeaders}
                                 language="json"
                                 allowLanguageChange={false}
+                                showToolbar={false}
+                                disableNativeContextMenu
+                                onContextMenu={setContextMenu}
                             />
                         </div>
                     </div>
@@ -229,7 +218,8 @@ export const RequestTabs: React.FC = () => {
                                 {activeSnippet && (
                                     // The same editor as the request body, read only: real highlighting per language
                                     <div className="flex-1 min-h-0">
-                                        <CodeEditor value={activeSnippet.code} readOnly allowLanguageChange={false}
+                                        <CodeEditor value={activeSnippet.code} readOnly allowLanguageChange={false} showToolbar={false}
+                                            disableNativeContextMenu onContextMenu={setContextMenu}
                                             language={/^(curl|shell|bash|sh)$/i.test(activeSnippet.language) ? 'shell' : activeSnippet.language.toLowerCase()} />
                                     </div>
                                 )}
@@ -242,6 +232,15 @@ export const RequestTabs: React.FC = () => {
                     </div>
                 )}
             </div>
+            {contextMenu && (
+                <EditorContextMenu
+                    x={contextMenu.x}
+                    y={contextMenu.y}
+                    isOpen
+                    onClose={() => setContextMenu(null)}
+                    editor={contextMenu.editor}
+                />
+            )}
         </div>
     );
 };

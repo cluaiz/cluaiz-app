@@ -541,11 +541,11 @@ export function placeAfterAll(graph: FlowGraph, ids: string[]): InsertAt | null 
  * `needs` and `steps.<id>` references inside the copied group follow the new ids, and `needs` on steps outside it are
  * left out, as n8n keeps only the lines inside a copied group (such a step then waits for the step above it).
  */
-export function pasteEdit(text: string, flow: FlowValue, at: InsertAt): { edit: Edit; first: string } | null {
+export function pasteEdit(text: string, flow: FlowValue, at: InsertAt): { edit: Edit; first: string; ids: string[] } | null {
     const read = readFlow(/^\s*-/.test(text) ? `steps:\n${text}` : text).value;
     const steps = (Array.isArray(read?.steps) ? read.steps : []).filter(isObject), on = (Array.isArray(read?.on) ? read.on : []).filter(isObject);
     const notes = notesOf(read), pasted = notes.length ? pasteNotes(flow, notes) : null;
-    if (!steps.length && !on.length) return pasted && { edit: pasted.edit, first: `${NOTE_PREFIX}${pasted.ids[0]}` };
+    if (!steps.length && !on.length) return pasted && { edit: pasted.edit, first: `${NOTE_PREFIX}${pasted.ids[0]}`, ids: pasted.ids.map(id => `${NOTE_PREFIX}${id}`) };
     const used = stepIds(flow), names = new Map<string, string>();
     for (const old of stepIds(steps)) { const id = freshId(old, used); used.add(id); names.set(old, id); }
     const alternatives = [...names.keys()].map(id => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') || '(?!)';
@@ -570,7 +570,10 @@ export function pasteEdit(text: string, flow: FlowValue, at: InsertAt): { edit: 
     const edits = [...keep, ...steps.map((step, i) => insertStep({ list: at.list, index: at.index + i }, rename(step))),
         ...on.map((trigger, i) => insertStep({ list: ['on'], index: count + i }, rename(trigger))), ...(pasted ? [pasted.edit] : [])];
     const first = steps.length ? String(names.get(String(steps[0].id)) ?? '') : `trigger:${count}`;
-    return { edit: all(...edits), first };
+    // Every pasted card is picked, as n8n selects all it pasted: steps by their new ids, triggers by their place, notes
+    const ids = [...steps.map(step => names.get(String(step.id))).filter((id): id is string => Boolean(id)),
+        ...on.map((_, i) => `trigger:${count + i}`), ...(pasted ? pasted.ids.map(id => `${NOTE_PREFIX}${id}`) : [])];
+    return { edit: all(...edits), first, ids };
 }
 
 /** Why a step or trigger cannot take this name, or null when it can (F2; the Engine's id rule, no name used twice) */

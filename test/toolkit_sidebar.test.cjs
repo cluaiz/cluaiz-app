@@ -16,28 +16,24 @@ test('toolkitSection accurately resolves deep categories and defaults to models 
   assert.equal(toolkitSection('?section=mcp'), 'mcp');
   assert.equal(toolkitSection('?section=skills'), 'skills');
   assert.equal(toolkitSection('?section=plugins'), 'plugins');
-  assert.equal(toolkitSection('?section=extensions'), 'extensions');
-  assert.equal(toolkitSection('?section=components'), 'components');
+  assert.equal(toolkitSection('?section=extensions'), 'models');
+  assert.equal(toolkitSection('?section=components'), 'models');
 });
 
 test('toolkitSectionUrl produces clean routes for sidebar 1-click drill down', () => {
-  assert.equal(toolkitSectionUrl('models'), '/toolkit?section=models');
-  assert.equal(toolkitSectionUrl('mcp'), '/toolkit?section=mcp');
-  assert.equal(toolkitSectionUrl('skills'), '/toolkit?section=skills');
-  assert.equal(toolkitSectionUrl('plugins'), '/toolkit?section=plugins');
-  assert.equal(toolkitSectionUrl('extensions'), '/toolkit?section=extensions');
-  assert.equal(toolkitSectionUrl('components'), '/toolkit?section=components');
+  assert.equal(toolkitSectionUrl('models'), '/models-and-tools?section=models');
+  assert.equal(toolkitSectionUrl('mcp'), '/models-and-tools?section=mcp');
+  assert.equal(toolkitSectionUrl('skills'), '/models-and-tools?section=skills');
+  assert.equal(toolkitSectionUrl('plugins'), '/models-and-tools?section=plugins');
 });
 
-test('TOOLKIT_SECTIONS has 6 dedicated sections without landing hub', () => {
+test('TOOLKIT_SECTIONS has 4 dedicated sections without landing hub', () => {
   const sections = Array.from(TOOLKIT_SECTIONS);
-  assert.equal(sections.length, 6);
+  assert.equal(sections.length, 4);
   assert.equal(sections[0].id, 'models');
   assert.equal(sections[1].id, 'mcp');
   assert.equal(sections[2].id, 'skills');
   assert.equal(sections[3].id, 'plugins');
-  assert.equal(sections[4].id, 'extensions');
-  assert.equal(sections[5].id, 'components');
 });
 
 test('dock search tooltip accurately reflects activeView and retains text on hover', () => {

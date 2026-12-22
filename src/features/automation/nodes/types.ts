@@ -29,11 +29,9 @@ export interface NodeContext {
 
 /**
  * One node's form. `owns` names the fields it draws itself; the node window draws the kind's other fields from the
- * Engine's schema, so a field the Engine adds is never lost. `hide` names fields the Engine reads and checks but does
- * not run yet (`run/kinds.rs` `not_built`): offering them would make a step that fails when it runs.
+ * Engine's schema, so a field the Engine adds is never lost.
  */
 export interface NodeForm {
     Form: ComponentType<{ ctx: NodeContext }>;
     owns: string[];
-    hide?: string[];
 }

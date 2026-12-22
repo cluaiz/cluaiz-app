@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, FileCode2, LayoutGrid, Loader2, Lucide, Plus, Redo2, Save, TriangleAlert, Undo2, Workflow } from '@cluaiz/ui/icon';
 import type { FlowProblem } from '../../../api/engine/automation';
 import { Button } from '@cluaiz/ui/button';
+import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import type { FlowDocument } from './useFlowDocument';
 import type { useFlowRuns } from './useFlowRuns';
@@ -14,6 +15,8 @@ interface StudioToolbarProps {
     onBack: () => void; /** Left out while the nodes panel is docked in the sidebar: it is always there */
     onPalette?: () => void; onTidy: () => void; onYaml: () => void;
     onRun: () => void; onSave: () => void; onFlowSettings: () => void; onProblem: (problem: FlowProblem) => void;
+    /** Turns the saved automation on or off (its triggers start runs only while on) */
+    onTurn: (on: boolean) => void;
     /** A run started here is still being played on the canvas */
     running: boolean;
 }
@@ -27,7 +30,7 @@ function IconButton({ title, onClick, active, disabled, children }: { title: str
 
 /** The flow's name and checks on the left; building, viewing, running and saving on the right */
 export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBack, onPalette, onTidy, onYaml,
-    onRun, onSave, onFlowSettings, onProblem, running }: StudioToolbarProps) {
+    onRun, onSave, onFlowSettings, onProblem, onTurn, running }: StudioToolbarProps) {
     const [listOpen, setListOpen] = useState(false);
     const errors = problems.filter(problem => problem.severity === 'error').length;
     const name = typeof doc.value?.name === 'string' ? doc.value.name : doc.summary?.name ?? 'Flow';
@@ -60,6 +63,13 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
         </div>
 
         <div className="flex-1 min-w-2" />
+        {doc.summary && <Tooltip title={doc.summary.enabled ? 'On: its triggers start runs. Turn off' : 'Off: only Run starts it. Turn on'} position="bottom">
+            <span className="shrink-0 flex items-center gap-xs px-xs text-xs text-[var(--text-muted)]">
+                <ToggleSwitch size="sm" aria-label={`${doc.summary.name} on`} active={doc.summary.enabled} loading={doc.turning}
+                    disabled={doc.turning || errors > 0} onToggle={() => onTurn(!doc.summary!.enabled)} />
+                <span className="hidden @[760px]:inline">{doc.summary.enabled ? 'On' : 'Off'}</span>
+            </span>
+        </Tooltip>}
         <div className="shrink-0 flex items-center gap-0.5">
         {onPalette && <IconButton title="Add a step or trigger" active={paletteOpen} disabled={yamlView} onClick={onPalette}><Plus className={icon} /></IconButton>}
         <IconButton title="Undo (Ctrl+Z)" disabled={!doc.canUndo} onClick={doc.undo}><Undo2 className={icon} /></IconButton>

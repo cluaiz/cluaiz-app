@@ -13,6 +13,7 @@ import { Cpu, Database, Maximize2 } from '@cluaiz/ui/icon';
 import { useThemeStore, isThemeDark } from './store/ui/useThemeStore';
 import { showPage, useLayoutStore } from './store/ui/useLayoutStore';
 import { ExtensionWorkspaceHost } from './features/extensions/ExtensionWorkspaceHost';
+import { BrowserBridge } from './features/browser';
 import { ExtensionActivities } from './features/extensions/ExtensionActivities';
 import { DesktopLifecycleBootstrap } from './core/DesktopLifecycleBootstrap';
 import { bundledWorkspaceRoutes } from './extensions/bundled';
@@ -25,7 +26,6 @@ import { AppStudio } from './features/extensions/AppStudio';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
 import { isProfileViewer, useProfileAccess } from './features/profile/ProfileAccessState';
-import { openAttachmentInWorkspace } from './features/chat/utils/workspaceAttachmentOpener';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId, VALID_SETTINGS_TABS } from './core/router';
 import { startChatHistory, useChatStore } from './store/chat/useChatStore';
@@ -240,9 +240,16 @@ function MainAppContent() {
         };
         document.addEventListener('contextmenu', handleContextMenu);
 
+        // With Tauri dragDropEnabled=false for HTML5 drag-and-drop, keep drops outside dropzones from navigating the WebView.
+        const preventWindowDrop = (e: DragEvent) => { e.preventDefault(); };
+        window.addEventListener('dragover', preventWindowDrop);
+        window.addEventListener('drop', preventWindowDrop);
+
         return () => {
             document.removeEventListener('open-launcher', handleOpenLauncher);
             document.removeEventListener('contextmenu', handleContextMenu);
+            window.removeEventListener('dragover', preventWindowDrop);
+            window.removeEventListener('drop', preventWindowDrop);
             window.removeEventListener('popstate', handlePopState);
             document.removeEventListener('open-settings', handleOpenSettingsEvent);
             document.removeEventListener('close-settings', handleCloseSettingsEvent);
@@ -322,15 +329,6 @@ function MainAppContent() {
             <AssetPreviewModal
                 asset={previewModalAsset}
                 onClose={() => setPreviewModalAsset(null)}
-                onOpenInWorkspace={(asset) => {
-                    openAttachmentInWorkspace({
-                        name: asset.name,
-                        size: asset.size,
-                        type: asset.type,
-                        previewUrl: asset.previewUrl,
-                        pastedContent: asset.content
-                    });
-                }}
                 onJumpToChat={async (sessionId) => {
                     useLayoutStore.getState().setActiveView('chat');
                     pushViewRoute('chat');
@@ -341,6 +339,7 @@ function MainAppContent() {
 
             {/* Global Notification & Toast Portal */}
             <ToastContainer />
+            <BrowserBridge />
             <ZoomPopup />
             {/* Logo and name with a moving light on every start, above everything, until the first Engine check answers (1.5 to 6 seconds) */}
             <LaunchSplash ready={engineAnswered} />

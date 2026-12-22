@@ -33,12 +33,14 @@ export const ResizableDivider: React.FC<ResizableDividerProps> = ({
     return (
         <div
             {...rest}
-            className={`${vertical ? 'w-2 h-full cursor-col-resize' : 'h-2 w-full cursor-row-resize'} relative select-none flex-shrink-0 group z-20 focus-visible:outline-none ${className}`}
+            className={`${vertical ? 'w-[var(--divider-line-w)] h-full cursor-col-resize' : 'h-[var(--divider-line-w)] w-full cursor-row-resize'} relative select-none flex-shrink-0 group z-20 focus-visible:outline-none ${className}`}
             onMouseDown={onMouseDown}
             title={centerAction ? undefined : title}
         >
+            {/* Invisible hit area so dragging is easy without adding an empty gap between adjacent panes */}
+            <div aria-hidden="true" className={`absolute ${vertical ? 'inset-y-0 -left-1 -right-1' : 'inset-x-0 -top-1 -bottom-1'}`} />
             {/* Visual subtle divider line without harsh glow */}
-            <div className={`absolute ${vertical ? 'inset-y-0 left-1/2 -translate-x-1/2 w-[var(--divider-line-w)]' : 'inset-x-0 top-1/2 -translate-y-1/2 h-[var(--divider-line-w)]'} bg-[var(--border-color)] group-hover:bg-[var(--accent-color)]/70 group-focus-visible:bg-[var(--accent-color)] transition-all duration-fast pointer-events-none`} />
+            <div className={`absolute inset-0 bg-[var(--border-color)] group-hover:bg-[var(--accent-color)]/70 group-focus-visible:bg-[var(--accent-color)] transition-all duration-fast pointer-events-none`} />
 
             {/* Optional center action button (e.g. swap layout), visible strictly on hover */}
             {centerAction && (

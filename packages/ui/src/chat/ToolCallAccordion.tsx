@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Terminal, Check, Loader2, ChevronDown } from '../icon';
+import { Terminal, Check, Loader2, ChevronDown } from '../icon/lucide';
 import { formatDuration } from './formatters';
 import { Button } from '../button';
 
@@ -141,7 +141,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                             <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Arguments
                             </div>
-                            <pre className="bg-[var(--bg-primary)] p-sm rounded-sm text-[var(--text-primary)] max-h-40 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
+                            <pre className="bg-[var(--bg-primary)] p-sm rounded-[var(--radius-sm)] text-[var(--text-primary)] max-h-40 overflow-y-auto whitespace-pre-wrap" style={{ fontSize: '0.9em' }}>
                                 {toolCall.arguments}
                             </pre>
                         </div>
@@ -153,7 +153,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                             <div className="font-semibold text-[var(--text-muted)] uppercase tracking-wider mb-xs" style={{ fontSize: '0.8em' }}>
                                 Trace
                             </div>
-                            <div className="bg-[var(--bg-primary)] p-sm rounded-sm text-[var(--text-secondary)] font-mono flex flex-col gap-0.5 max-h-32 overflow-y-auto" style={{ fontSize: '0.9em' }}>
+                            <div className="bg-[var(--bg-primary)] p-sm rounded-[var(--radius-sm)] text-[var(--text-secondary)] font-mono flex flex-col gap-0.5 max-h-32 overflow-y-auto" style={{ fontSize: '0.9em' }}>
                                 {toolCall.logs.map((log, i) => (
                                     <div key={i}>{log}</div>
                                 ))}

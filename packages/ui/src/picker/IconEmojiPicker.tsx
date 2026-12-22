@@ -18,13 +18,13 @@ export function IconEmojiPicker({ value, onSelect, ...iconProps }: IconEmojiPick
     const [tab, setTab] = useState<'icon' | 'emoji'>(value?.type ?? 'icon');
     return (
         <div className="flex h-full min-h-0 flex-col">
-            <div className="shrink-0 p-sm">
+            <div className="shrink-0 border-b border-[var(--border-color)] p-sm">
                 <Tabs variant="segment" size="sm" fullWidth aria-label="Icons or emoji" value={tab} onChange={setTab}
                     items={[{ id: 'icon', label: 'Icons' }, { id: 'emoji', label: 'Emoji' }]} />
             </div>
             {tab === 'icon'
                 ? <IconPicker {...iconProps} value={value?.type === 'icon' ? value.value : undefined} onSelect={name => onSelect({ type: 'icon', value: name })} />
-                : <div className="min-h-0 flex-1 [&>div]:!h-full [&>div]:!w-full [&>div]:!rounded-none [&>div]:!border-0 [&>div]:!shadow-none">
+                : <div className="min-h-0 flex-1 [&>div]:!h-full [&>div]:!w-full [&>div]:!rounded-none [&>div]:!border-0 [&>div]:!shadow-none [&>div]:!bg-transparent">
                     <EmojiPicker noAnimation onSelect={emoji => onSelect({ type: 'emoji', value: emoji })} />
                 </div>}
         </div>

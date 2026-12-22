@@ -62,15 +62,16 @@ export function EventPicker({ value, flows, current, own, sends, onChange }: { v
         onChange={onChange} />;
 }
 
-/** An agent step's tools: the installed ones, added one by one; each goes away with its button */
-export function ToolsPicker({ value, tools, onChange }: { value: unknown; tools: { value: string; label: string; description?: string }[]; onChange: (tools: string[]) => void }) {
+/** A list of names picked one by one (an agent's tools, a model step's attachments); each goes away with its button */
+export function ToolsPicker({ value, tools, onChange, placeholder, label }: { value: unknown; tools: { value: string; label: string; description?: string }[]; onChange: (tools: string[]) => void;
+    placeholder?: string; label?: string }) {
     const list = (Array.isArray(value) ? value : []).filter((tool): tool is string => typeof tool === 'string');
     return <div className="space-y-1.5">
         {list.map(tool => <div key={tool} className="flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] px-2 py-1 text-xs">
             <span className="min-w-0 flex-1 truncate font-mono text-[var(--text-primary)]" title={tool}>{tool}</span>
             <IconButton size="xs" aria-label={`Remove ${tool}`} onClick={() => onChange(list.filter(item => item !== tool))}><X /></IconButton>
         </div>)}
-        <Dropdown allowCustomInput searchable value="" placeholder={tools.length ? 'Add a tool' : 'No tool is installed. Type a name'} options={tools.filter(tool => !list.includes(tool.value))}
+        <Dropdown allowCustomInput searchable value="" aria-label={label} placeholder={placeholder ?? (tools.length ? 'Add a tool' : 'No tool is installed. Type a name')} options={tools.filter(tool => !list.includes(tool.value))}
             onChange={tool => { if (tool && !list.includes(tool)) onChange([...list, tool]); }} />
     </div>;
 }

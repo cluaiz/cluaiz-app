@@ -4,6 +4,7 @@ import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
 import { Button } from '@cluaiz/ui/button';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { toCssPx } from '@cluaiz/ui/utils';
@@ -294,7 +295,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
 
     if (file) {
         const back = () => { goToFolder(trail); void load(); };
-        if (loadedPath !== here || loading) return <p className="p-lg text-base" role="status">Loading file…</p>;
+        if (loadedPath !== here || loading) return <PageSkeleton variant="document" label="Loading file" />;
         const opened = entries.find((entry) => !entry.isFolder && entry.name === file);
         if (opened) return <DiskFileView key={opened.path} entry={opened} onBack={back} study={study} revision={fileRevision} rich={rich}
             onAddToChat={onAddToChat ? () => onAddToChat(opened) : undefined} />;
@@ -382,7 +383,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         {error && <p className="mb-md rounded-[var(--radius-md)] border border-[var(--status-error)]/30 bg-[var(--status-error)]/10 px-md py-sm text-sm text-[var(--status-error)]">{error}</p>}
         </div>
         <div data-work-files className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-md">
-        {loading && !entries.length ? <p className="py-12 text-center text-base text-[var(--text-muted)]">Reading the folder…</p>
+        {loading && !entries.length ? <PageSkeleton variant="cards" count={8} label="Reading folder" />
             : shown.length === 0 ? <p className="py-12 text-center text-base text-[var(--text-muted)]">{materials.length ? 'Nothing here matches the search or filters.' : study ? 'Add a note or upload study materials.' : 'This folder is empty. Use + to write a page, make a folder or upload a file.'}</p>
             : <div className={`min-w-0 ${folderLayout[view]}`}>
                 {view === 'list' && <FolderListHeader />}

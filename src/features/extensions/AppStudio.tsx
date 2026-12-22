@@ -1,37 +1,31 @@
 import { lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
-import { Tabs } from '@cluaiz/ui/navigation';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { ExtensionPackageImport } from './ExtensionPackageImport';
 import { AppStudioAppTab } from './AppStudioAppTab';
-import { AppStudioCepTab } from './AppStudioCepTab';
-import { setToolkitParams, toolkitParam } from './toolkitNavigation';
+import { CepSdkPanel } from './CepSdkPanel';
+import { SdkHomePage } from './SdkHomePage';
+import { toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
 
 const DeveloperPreview = lazy(() => import('./DeveloperExtensionWorkspace'));
 const Showcase = lazy(() => import('../../components/ComponentShowcase').then((m) => ({ default: m.ComponentShowcase })));
-const panels = [
-    { id: 'build', label: 'Build' },
-    { id: 'sdk', label: 'UI SDK' },
-    { id: 'app', label: 'App API' },
-    { id: 'cep', label: 'CEP & Engine' },
-    ...(import.meta.env.DEV ? [{ id: 'preview', label: 'Preview' }] : []),
-];
+const VALID_PANELS = new Set(['overview', 'sdk', 'build', 'app', 'cep', ...(import.meta.env.DEV ? ['preview'] : [])]);
 
 export function AppStudio() {
     useToolkitUrl();
-    const panel = panels.find(item => item.id === toolkitParam('panel'))?.id ?? 'build';
+    const raw = toolkitParam('panel');
+    const component = toolkitParam('component');
+    const panel = VALID_PANELS.has(raw) ? raw : (component ? 'sdk' : 'overview');
 
     return (
         <section className="flex h-full min-h-0 flex-col">
-            <header className="shrink-0 border-b border-[var(--border-color)] px-xl pt-5">
-                <h1 className="mb-md text-xl font-bold">App Studio</h1>
-                <Tabs variant="underline" aria-label="App Studio" items={panels} value={panel} onChange={value => setToolkitParams({ panel: value === 'build' ? null : value, component: null })} />
-            </header>
             <div className="min-h-0 flex-1 overflow-auto">
-                {panel === 'sdk' && <Suspense fallback={<p role="status" className="p-xl">Opening UI SDK…</p>}><Showcase /></Suspense>}
+                {panel === 'overview' && <SdkHomePage />}
+                {panel === 'sdk' && <Suspense fallback={<PageSkeleton variant="docs" label="Opening App SDK" />}><Showcase /></Suspense>}
                 {panel === 'app' && <AppStudioAppTab />}
-                {panel === 'cep' && <AppStudioCepTab />}
-                {panel === 'preview' && <Suspense fallback={<p role="status" className="p-xl">Opening preview…</p>}><DeveloperPreview /></Suspense>}
+                {panel === 'cep' && <CepSdkPanel />}
+                {panel === 'preview' && <Suspense fallback={<PageSkeleton variant="workspace" label="Opening preview" />}><DeveloperPreview /></Suspense>}
                 {panel === 'build' && <div className="mx-auto w-full max-w-4xl space-y-5 p-xl">
                     <Card>
                         <CardHeader><CardTitle>Build an extension</CardTitle></CardHeader>

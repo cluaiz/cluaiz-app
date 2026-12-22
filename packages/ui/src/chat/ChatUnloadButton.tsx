@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Power } from '../icon';
+import { Loader2, Power } from '../icon/lucide';
 import { Button } from '../button';
 
 export interface ChatUnloadButtonProps {

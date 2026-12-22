@@ -16,7 +16,12 @@ use features::chat::storage::{
     storage_save_asset, storage_save_session_messages, storage_save_session_metadata,
     storage_save_sessions_index,
 };
+use features::browser::{
+    browser_surface_action, browser_surface_bounds, browser_surface_close,
+    browser_surface_navigate, browser_surface_open, BrowserState, OPEN_URL_EVENT,
+};
 use features::code_editor::{pick_folder, start_fs_watcher, stop_fs_watcher};
+use features::color_picker::pick_screen_color;
 use features::extensions::{
     extension_guest_message, extension_host_message, extension_surface_close,
     extension_surface_open, extension_surface_resize,
@@ -24,8 +29,8 @@ use features::extensions::{
     extension_engine_credential_read, extension_engine_credential_save, extension_engine_credential_remove,
     extension_engine_connection_id,
 };
-use tauri::Manager;
-use features::desktop_lifecycle::{desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit, desktop_stop_engine, desktop_tray_connection, desktop_tray_ack_quit};
+use tauri::{Emitter, EventTarget, Manager};
+use features::desktop_lifecycle::{desktop_lifecycle_status, desktop_set_background, desktop_set_theme, desktop_show_main, desktop_quit, desktop_stop_engine, desktop_tray_connection, desktop_tray_ack_quit};
 
 macro_rules! native_handler {
     (main [$($main:ident),*] guest [$($guest:ident),*]) => {
@@ -47,12 +52,23 @@ fn is_app_origin(uri: &str) -> bool {
 }
 
 #[cfg(windows)]
+fn is_external_http_url(uri: &str) -> bool {
+    (uri.starts_with("http://") || uri.starts_with("https://")) && !is_app_origin(uri)
+}
+
+#[cfg(windows)]
 fn allow_microphone(app: &tauri::AppHandle) {
     use webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_PERMISSION_STATE_ALLOW;
-    use webview2_com::{take_pwstr, PermissionRequestedEventHandler};
+    use webview2_com::{
+        take_pwstr, NavigationStartingEventHandler, NewWindowRequestedEventHandler,
+        PermissionRequestedEventHandler,
+    };
     use windows_core::PWSTR;
-    for window in app.webview_windows().into_values() {
-        let _ = window.with_webview(|webview| unsafe {
+    for (label, window) in app.webview_windows() {
+        let is_main = label == "main";
+        let nav_app = app.clone();
+        let win_app = app.clone();
+        let _ = window.with_webview(move |webview| unsafe {
             let Ok(core) = webview.controller().CoreWebView2() else { return };
             // The App has its own 50%-150% zoom (src/core/appZoom.ts); WebView2's browser zoom
             // (25%-500% with its own popup) is turned off so the two never fight.
@@ -72,6 +88,46 @@ fn allow_microphone(app: &tauri::AppHandle) {
             let mut token = 0i64;
             let _ = core.add_PermissionRequested(&handler, &mut token);
             reset_saved_permissions(&core);
+
+            if is_main {
+                let nav_handler = NavigationStartingEventHandler::create(Box::new(move |_, args| {
+                    if let Some(args) = args {
+                        let mut uri = PWSTR::null();
+                        args.Uri(&mut uri)?;
+                        let target = take_pwstr(uri);
+                        if is_external_http_url(&target) {
+                            args.SetCancel(true)?;
+                            let _ = nav_app.emit_to(
+                                EventTarget::webview("main"),
+                                OPEN_URL_EVENT,
+                                target,
+                            );
+                        }
+                    }
+                    Ok(())
+                }));
+                let mut nav_token = 0i64;
+                let _ = core.add_NavigationStarting(&nav_handler, &mut nav_token);
+
+                let new_win_handler = NewWindowRequestedEventHandler::create(Box::new(move |_, args| {
+                    if let Some(args) = args {
+                        let mut uri = PWSTR::null();
+                        args.Uri(&mut uri)?;
+                        let target = take_pwstr(uri);
+                        if is_external_http_url(&target) {
+                            args.SetHandled(true)?;
+                            let _ = win_app.emit_to(
+                                EventTarget::webview("main"),
+                                OPEN_URL_EVENT,
+                                target,
+                            );
+                        }
+                    }
+                    Ok(())
+                }));
+                let mut win_token = 0i64;
+                let _ = core.add_NewWindowRequested(&new_win_handler, &mut win_token);
+            }
         });
     }
 }
@@ -116,6 +172,7 @@ pub fn run() {
     features::desktop_lifecycle::configure(features::extensions::configure(tauri::Builder::default()))
         .manage(EngineState::default())
         .manage(NativeRequests::default())
+        .manage(BrowserState::default())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(app_commands!(native_handler))
         .setup(|app| {
@@ -128,6 +185,7 @@ pub fn run() {
             features::desktop_lifecycle::window_event(window, event);
             if matches!(event, tauri::WindowEvent::Destroyed) {
                 features::extensions::window_destroyed(window.app_handle(), window.label());
+                features::browser::close_owner(window.app_handle(), window.label());
                 window
                     .state::<NativeRequests>()
                     .cancel_owner(window.label());

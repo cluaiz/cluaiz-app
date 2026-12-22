@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, MessageSquarePlus } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
-import { Spinner } from '@cluaiz/ui/feedback';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { ChatWorkspace } from '../../chat/components/ChatWorkspace';
 import { SwipeableChatCard } from '../../../components/layout/SwipeableChatCard';
@@ -16,17 +17,24 @@ type Open = string | null | undefined;
 /**
  * The Chat tab beside the nodes in the editor's sidebar: this home's chats (the project's, or Personal ones), the App's
  * own chat window for the open one, and a new chat. With one chat or none it opens straight into it. "Ask the chat"
- * on a card opens a chat here and puts the card into its message box.
+ * on a card opens a chat here and puts the card into its message box. The chats this automation's ask and agent steps
+ * keep (`session`; the Engine marks them with the automation) are the same chats, picked out by a filter.
  */
-export function FlowChats({ projectId, root, context, onContextTaken }: {
-    projectId?: string; root?: string; context: ChatContext | null; onContextTaken: () => void;
+export function FlowChats({ projectId, root, automation, context, onContextTaken }: {
+    projectId?: string; root?: string;
+    /** The open automation's name: its steps' chats carry it (`app.automation`) */
+    automation?: string;
+    context: ChatContext | null; onContextTaken: () => void;
 }) {
     const sessions = useChatStore(state => state.sessions);
     const hydrated = useChatStore(state => state.isHydrated);
+    const [only, setOnly] = useState<'all' | 'automation'>('all');
+    const home = useMemo(() => Object.entries(sessions).filter(([, chat]) => !chat.archived && !chat.extensionId && (chat.engineProjectId ?? undefined) === projectId), [sessions, projectId]);
+    const ownCount = home.filter(([, chat]) => automation && chat.automation === automation).length;
     const chats = useMemo(() => {
-        const mine = Object.fromEntries(Object.entries(sessions).filter(([, chat]) => !chat.archived && !chat.extensionId && (chat.engineProjectId ?? undefined) === projectId));
+        const mine = Object.fromEntries(only === 'automation' ? home.filter(([, chat]) => automation && chat.automation === automation) : home);
         return mapSessionsToSidebarChats(mine).sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
-    }, [sessions, projectId]);
+    }, [home, only, automation]);
     const [open, setOpenState] = useState<Open>(undefined);
     /** Each pick draws the chat window anew; a new chat that gets its id with its first message keeps its window */
     const [view, setView] = useState(0);
@@ -43,8 +51,10 @@ export function FlowChats({ projectId, root, context, onContextTaken }: {
     useEffect(() => { if (context && open === undefined && decided.current) setOpen(chats[0]?.id ?? null); }, [context, open, chats]); // eslint-disable-line react-hooks/exhaustive-deps
     const shownId = open ?? active;
 
-    if (!hydrated) return <div className="p-lg"><Spinner /></div>;
+    if (!hydrated) return <PageSkeleton variant="list" count={6} label="Loading automation chats" />;
     if (open === undefined) return <div className="flex min-h-0 flex-1 flex-col" aria-label="Chats">
+        {automation && <Tabs<'all' | 'automation'> variant="segment" size="sm" aria-label="Which chats" value={only} onChange={setOnly} className="mx-md mt-sm"
+            items={[{ id: 'all', label: 'All chats' }, { id: 'automation', label: `This automation (${ownCount})` }]} />}
         <div className="flex items-center justify-between gap-sm px-md py-sm">
             <span className="text-xs text-[var(--text-muted)]">{chats.length} chat{chats.length === 1 ? '' : 's'}</span>
             <Button size="sm" variant="outline" onClick={() => setOpen(null)}><MessageSquarePlus className="h-3.5 w-3.5" />New chat</Button>
@@ -83,6 +93,6 @@ function OpenChat({ chatId, projectId, root, context, onContextTaken }: {
         document.dispatchEvent(new CustomEvent('insert-chat-context', { detail: context }));
         onContextTaken();
     }, [shown, context, onContextTaken]);
-    if (!shown) return <div className="p-lg"><Spinner /></div>;
+    if (!shown) return <PageSkeleton variant="chat" label="Opening chat" />;
     return <div className="flex min-h-0 flex-1 flex-col"><ChatWorkspace projectChat={Boolean(projectId)} projectRoot={root} /></div>;
 }

@@ -42,7 +42,7 @@ keyring = { version = "4.2", features = ["v1"] }
 tauri-plugin-single-instance = "2"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_System_JobObjects", "Win32_Foundation", "Win32_System_Threading"] }
+windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_System_JobObjects", "Win32_Foundation", "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
 # Same versions Tauri's wry already uses; needed to answer WebView2 permission requests.
 webview2-com = "0.38"
 windows-core = "0.61"

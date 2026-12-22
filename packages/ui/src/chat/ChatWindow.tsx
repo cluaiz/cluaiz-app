@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChatAudioDeck, type ChatAudioDeckProps } from './ChatAudioDeck';
 import { useBrowserSpeech } from './useBrowserSpeech';
 import { motionDuration, motionEase } from '../motion/tokens';
-import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, Search, Trash2, WifiOff } from '../icon';
+import { Archive, ArchiveRestore, CheckSquare, FileCode, FileText, Search, Trash2, WifiOff } from '../icon/lucide';
 import { ChatUnloadButton } from './ChatUnloadButton';
 import { useScrollReveal } from '../hooks';
 import { ChatScrollbarMinimap, type ChatMinimapMessage } from './ChatScrollbarMinimap';
@@ -17,7 +17,7 @@ import { ChatWindowComposer, type ChatWindowComposerHandle, type ChatWindowCompo
 import { useChatSearchHighlight } from './useChatSearchHighlight';
 import { useChatWindowMenus, type ChatWindowMenuProps, type ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
-import { PrivateGreeting, PrivateModeToggleButton } from './ChatPrivateBanner';
+import { PrivateGreeting, PrivateModeSelector, PrivateModeToggleButton, type PrivateChatMode } from './ChatPrivateBanner';
 import { chatPart } from './chatItems';
 import { useChatScroll } from './useChatScroll';
 import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers } from './ChatWindowMessages';
@@ -72,6 +72,9 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMessa
     /** When the private toggle shows: 'new-chat' only while the chat has no messages (or is private, so it can be turned off), 'always' on every chat. Default 'new-chat'. */
     privateToggleWhen?: 'new-chat' | 'always';
     onPrivateChange?(isPrivate: boolean): void;
+    /** Whether a private chat uses memory/plugins/instructions ('personalized', default) or ignores them ('unpersonalized'). */
+    privateMode?: PrivateChatMode;
+    onPrivateModeChange?(mode: PrivateChatMode): void;
     headerEnd?: React.ReactNode;
     /** Ctrl+F opens and closes Search this chat while showSearch is on. Default true. */
     searchShortcut?: boolean | (() => boolean);
@@ -174,7 +177,7 @@ function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
 export function ChatWindow(props: ChatWindowProps) {
     const { background = 'var(--bg-primary)', className = '', style, showHeader = true, header, modelPlacement = 'header', modelSelector, models,
         modelStatus, loadedModel, onUnloadModel, onModelMenuOpen, showSelectMessages, onExport, archived, onArchiveChange, onDeleteChat, chatTitle, readOnlyLabel,
-        renderThought, onSkipThinking, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange,
+        renderThought, onSkipThinking, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange, privateMode = 'personalized', onPrivateModeChange,
         searchShortcut = true, showPaneToggle, paneOpen, paneSide, paneLabel, onPaneToggle,
         messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, speech: hostSpeech, useSpeechEngine, showScrollToBottom = true, scrollButton,
@@ -290,11 +293,11 @@ export function ChatWindow(props: ChatWindowProps) {
                 dates={messages.flatMap(m => m.date === undefined ? [] : [new Date(m.date)])} onClose={() => setSearching(false)} />}
             showMenu={showMenu && messages.length > 0}
             menuItems={headerItems}
-            end={<>{chatPart(showPrivateToggle, onPrivateChange) && (privateToggleWhen === 'always' || messages.length === 0 || rest.isPrivate) && <PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} />}{headerEnd}</>}
+            end={<>{chatPart(showPrivateToggle, onPrivateChange) && (privateToggleWhen === 'always' || messages.length === 0 || rest.isPrivate) && <>{rest.isPrivate && onPrivateModeChange && <PrivateModeSelector mode={privateMode} onChange={onPrivateModeChange} />}<PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} /></>}{headerEnd}</>}
             showClose={chatPart(showClose, onClose) && messages.length > 0} onClose={onClose} />)}
 
         {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
-            {emptyState ?? (rest.isPrivate ? <PrivateGreeting /> : <DynamicGreeting />)}
+            {emptyState ?? (rest.isPrivate ? <PrivateGreeting mode={privateMode} /> : <DynamicGreeting />)}
             {/* Engine offline: a faint WifiOff mark behind the greeting */}
             {rest.offline && <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
                 <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />

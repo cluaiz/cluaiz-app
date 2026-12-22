@@ -1,4 +1,4 @@
-import { Brain, Zap, Sparkles, Flame, Wand2 } from '../icon';
+import { Brain, Zap, Sparkles, Flame, Wand2 } from '../icon/lucide';
 
 /** The reasoning effort steps of the composer slider, left (faster) to right (smarter). */
 export const PROMPT_EFFORTS = ['Low', 'Medium', 'High', 'Max'] as const;

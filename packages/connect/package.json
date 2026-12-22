@@ -1,0 +1,23 @@
+{
+  "name": "@cluaiz/connect",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/connect/src/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "@cluaiz/extension-sdk": "0.1.0-alpha.1"
+  },
+  "license": "Apache-2.0"
+}

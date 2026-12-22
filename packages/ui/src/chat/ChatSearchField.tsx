@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, Search, SlidersHorizontal, Bookmark, X } from '../icon';
+import { CalendarDays, Code2, FileText, Film, Image as ImageIcon, Search, SlidersHorizontal, Bookmark, X } from '../icon/lucide';
 import { Button } from '../button';
 import { Input } from '../input';
 import { Calendar, Dropdown, DropdownItem, type DateRange, type DropdownEntry } from '../select';

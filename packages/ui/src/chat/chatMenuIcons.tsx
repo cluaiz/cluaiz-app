@@ -1,21 +1,19 @@
 import React from 'react';
-import * as AnimateLucide from '@animateicons/react/lucide';
-import { createAnimateIconsIcon } from '../icon';
+import { CloudUpload, Layers, Box, Plug, Brain, SlidersHorizontal } from '../icon/lucide';
 
 const menuIcon = (Icon: React.ComponentType<any>) => {
-    const Wrapped = createAnimateIconsIcon(Icon);
-    const MenuRowIcon = () => <Wrapped size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />;
+    const MenuRowIcon = () => <Icon size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />;
     return MenuRowIcon;
 };
 
-/** The animated row icons of the composer's + menu (they move on row hover). */
+/** Static row icons for the composer's + menu (no hover wobble animation). */
 export const MenuIcon = {
-    Upload: menuIcon(AnimateLucide.CloudUploadIcon),
-    Skills: menuIcon(AnimateLucide.LayersIcon),
-    Plugins: menuIcon(AnimateLucide.BoxIcon),
-    Connectors: menuIcon(AnimateLucide.PlugIcon),
-    Thinking: menuIcon(AnimateLucide.BrainIcon),
-    Settings: menuIcon(AnimateLucide.SlidersHorizontalIcon),
+    Upload: menuIcon(CloudUpload),
+    Skills: menuIcon(Layers),
+    Plugins: menuIcon(Box),
+    Connectors: menuIcon(Plug),
+    Thinking: menuIcon(Brain),
+    Settings: menuIcon(SlidersHorizontal),
 };
 
 /** Formats attachment byte size for display in composer chips. */

@@ -37,6 +37,7 @@ const sizeClass: Record<InputSize, string> = { sm: 'ui-field-sm', default: '', l
 
 interface FieldFrameProps extends FieldBoxProps {
     id: string;
+    leftIcon?: React.ReactNode;
     multiline?: boolean;
     disabled?: boolean;
     children: React.ReactNode;
@@ -44,17 +45,19 @@ interface FieldFrameProps extends FieldBoxProps {
 
 /**
  * The one field box. Input, PasswordInput and TextArea all draw through it, so every text field in the SDK
- * and the App has the same box as Button, Dropdown trigger and ElasticSlider: --control-h tall, --radius-md,
- * --bg-secondary fill, no border at rest, --bg-tertiary under the pointer, the focus ring on focus.
+ * and the App has the same box as Button and Dropdown trigger: --control-h tall, --radius-md, --bg-secondary
+ * fill, dim hairline border (--border-w-hair / --border-subtle) at rest, --bg-tertiary on hover, soft accent
+ * border on focus.
  */
-export function FieldFrame({ id, label, labelPosition = 'inline', error, sizeVariant = 'default', wrapperClassName = '', multiline, disabled, children }: FieldFrameProps) {
+export function FieldFrame({ id, label, labelPosition = 'inline', error, leftIcon, sizeVariant = 'default', wrapperClassName = '', multiline, disabled, children }: FieldFrameProps) {
     const stacked = label != null && labelPosition === 'stacked';
     const inline = label != null && !stacked;
     return (
         <div className={`ui-field ${wrapperClassName}`}>
             {stacked && <label htmlFor={id} className="ui-field-label-top">{label}</label>}
-            <div className={`ui-field-box ${sizeClass[sizeVariant]} ${multiline ? 'ui-field-multi' : ''} ${inline ? 'ui-field-inline' : ''}`}
+            <div className={`ui-field-box border-hair ${sizeClass[sizeVariant]} ${multiline ? 'ui-field-multi' : ''} ${inline ? 'ui-field-inline' : ''}`}
                 data-invalid={error ? true : undefined} data-disabled={disabled || undefined}>
+                {leftIcon && <span className="ui-field-icon" aria-hidden="true">{leftIcon}</span>}
                 {inline && <label htmlFor={id} className="ui-field-label">{label}</label>}
                 {children}
             </div>
@@ -77,8 +80,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         }
         const hasValue = props.value != null && String(props.value) !== '';
         return (
-            <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} disabled={props.disabled}>
-                {leftIcon && <span className="ui-field-icon" aria-hidden="true">{leftIcon}</span>}
+            <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} leftIcon={leftIcon} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} disabled={props.disabled}>
                 <input {...props} ref={ref} id={fieldId} className={`ui-field-input ${className}`} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy} />
                 {clearable && hasValue && !props.disabled && (
                     <button type="button" className="ui-field-clear" aria-label={clearLabel} title={clearLabel} onClick={onClear}>

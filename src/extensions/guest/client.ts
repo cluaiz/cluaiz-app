@@ -163,6 +163,22 @@ export function connectExtension(transport: GuestTransport, options: ConnectOpti
                     return () => { themeListeners.delete(listener); };
                 },
             }),
+            ui: Object.freeze({
+                notify: (payload: Parameters<GuestExtensionSDK['ui']['notify']>[0]) =>
+                    run<void>('ui.notify', [payload], undefined, () => undefined).result,
+                openExternal: (url: string) =>
+                    run<void>('ui.openExternal', [url], undefined, () => undefined).result,
+            }),
+            clipboard: Object.freeze({
+                write: (text: string) =>
+                    run<void>('clipboard.write', [text], undefined, () => undefined).result,
+            }),
+            dialog: Object.freeze({
+                pickFile: (options?: Parameters<GuestExtensionSDK['dialog']['pickFile']>[0]) =>
+                    run<Awaited<ReturnType<GuestExtensionSDK['dialog']['pickFile']>>>('dialog.pickFile', [options ?? null]).result,
+                saveFile: (request: Parameters<GuestExtensionSDK['dialog']['saveFile']>[0]) =>
+                    run<void>('dialog.saveFile', [request], undefined, () => undefined).result,
+            }),
         });
     }
     function receive(raw: unknown) {

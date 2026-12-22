@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, X, Clock, ShieldAlert } from '../icon';
+import { Check, X, Clock, ShieldAlert } from '../icon/lucide';
 /** A tool call that asked for approval, and its outcome. */
 export interface ChatToolApproval {
     toolName: string;

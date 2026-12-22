@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import type { ExtensionViewProps } from '../../extensions/registry';
 import type { ExtensionChatHandle } from '../../extensions/chat';
 import type { ExtensionSDK } from '../../extensions/sdk';
@@ -24,7 +25,7 @@ export function ExtensionChatWorkspace({ View, sdk }: { View: React.ComponentTyp
         setBinding({ sdk, handle });
     }, [sdk]);
     const workspace = <View sdk={sdk} showChat={showChat} />;
-    return <Suspense fallback={<div role="status">Opening chat workspace…</div>}>
+    return <Suspense fallback={<PageSkeleton variant="chat" label="Opening chat workspace" />}>
         <SharedChatWorkspace workspace={workspace} chatBinding={binding ?? null} />
     </Suspense>;
 }

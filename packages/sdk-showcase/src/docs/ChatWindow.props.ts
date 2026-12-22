@@ -7,7 +7,7 @@ const items = (args: string) => `ChatMenuItem[] | ((defaults: ChatMenuItem[]${ar
 
 /**
  * Every prop of ChatWindow, including the ones it passes to its children (header, message view, menus, composer).
- * "Shown with X" is the show rule (chatPart in @cluaiz/ui/chat): the part is drawn when its show prop is not false
+ * "Shown with X" is the show rule (chatPart in @cluaiz/chat): the part is drawn when its show prop is not false
  * and X is given; leave X out and the part hides (or, where it says so, is disabled) on its own.
  */
 export const ROWS: Row[] = [

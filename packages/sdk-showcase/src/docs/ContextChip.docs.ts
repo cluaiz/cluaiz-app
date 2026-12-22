@@ -43,7 +43,7 @@ const doc: ComponentDoc = {
     title: 'ContextChip',
     group: 'Display',
     description: 'An inline chip for a file, folder or skill reference inside text, with the file-type icon and an optional line range. A file chip shows a preview card on hover; a remove button appears on hover when onRemove is set. Opening is left to your callbacks.',
-    importLine: "import { ContextChip } from '@cluaiz/ui/display';",
+    importLine: "import { ContextChip } from '@cluaiz/content/context-chip';",
     props: [
         { name: 'id', type: 'string', description: 'Required. Path for files and folders, identifier for skills.' },
         { name: 'type', type: "'file' | 'folder' | 'skill'", default: "'file'", description: 'Picks the icon, the hover content and the click action.' },

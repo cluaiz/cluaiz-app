@@ -3,6 +3,7 @@ import type { RegistryKind } from '../../api/catalogue/tools';
 import { installTool, resumeToolInstall } from '../../api/engine/tools/lifecycle';
 import type { ToolKind } from '../../api/engine/tools/catalog';
 import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { CatalogueStickyHeader } from './CatalogueUI';
 import { PackageLogo } from './ToolSidebarDirectory';
 import { ToolPackagePanel } from './ToolPackagePanel';
@@ -92,7 +93,7 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
           approval: installation.task?.stage === 'approval' ? installation.task.stageEvent : undefined } : undefined}
         canInstall={Boolean(selected.tool) && selected.tool!.kind !== 'extension' && installation.canStart && inventoryReady && ENGINE_ID.test(selected.id)}
         onInstall={() => void install(selected)} /> : <>
-        {catalogue.busy && !packages.length && <p role="status" className="text-sm text-[var(--text-secondary)]">Loading packages…</p>}
+        {catalogue.busy && !packages.length && <PageSkeleton variant="cards" count={8} label="Loading packages" />}
         {listing === 'installed' ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)]/20">
           <p className="text-sm font-mono text-[var(--text-muted)]">{packages.some(item => item.installed)
             ? 'Pick an installed package in the sidebar to manage it.' : 'Nothing installed here yet. Open Browse to install a package.'}</p>

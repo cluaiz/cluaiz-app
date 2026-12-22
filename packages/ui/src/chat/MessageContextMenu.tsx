@@ -1,12 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Bookmark, Trash2 } from '../icon';
-import { EmojiMeta } from '../emoji';
-import { LottieEmoji } from '../emoji';
-import { EmojiPicker } from '../emoji';
-import { Plus } from '../icon/animated/plus';
-import { AnimateIcon } from '../icon/animated/icon';
+import { CheckSquare, Copy, Pencil, Phone, Pin, PinOff, Reply, Bookmark, Trash2, Plus } from '../icon/lucide';
+import { EmojiMeta, LottieEmoji, EmojiPicker } from '../emoji';
+import { Button, IconButton } from '../button';
 import type { ChatMenuItem } from './chatItems';
 
 export interface MessageContextMenuProps {
@@ -121,7 +118,7 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                     <>
                         {/* reactions row */}
                         {showReactions && !readOnly && !isDeleted && (
-                            <div className="flex items-center gap-sm px-2.5 py-sm bg-transparent rounded-t-xl">
+                            <div className="flex items-center gap-sm px-2.5 py-sm bg-transparent rounded-t-[var(--radius-lg)]">
                                 <div className="flex items-center gap-0.5">
                                     {reactions.map((r) => {
                                         const codepoint = [...r.emoji].map(c => c.codePointAt(0)?.toString(16)).filter(Boolean).join('_');
@@ -155,17 +152,17 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
                                     })}
                                 </div>
                                 <div className="w-[1px] h-6 bg-[var(--border-color)] shrink-0" />
-                                <AnimateIcon animateOnHover={true} asChild>
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setShowPicker(true);
-                                        }}
-                                        className="flex items-center justify-center bg-transparent rounded-full transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)] w-7 h-7 shrink-0 cursor-pointer"
-                                    >
-                                        <Plus size={14} />
-                                    </button>
-                                </AnimateIcon>
+                                <IconButton
+                                    size="xs"
+                                    aria-label="Pick reaction emoji"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowPicker(true);
+                                    }}
+                                    className="rounded-[var(--radius-full)]"
+                                >
+                                    <Plus aria-hidden="true" />
+                                </IconButton>
                             </div>
                         )}
 

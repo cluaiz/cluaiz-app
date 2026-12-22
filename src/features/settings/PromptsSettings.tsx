@@ -22,7 +22,7 @@ const GROUPS: { id: string; title: string; icon: React.ReactNode; test: (id: str
     { id: 'tools', title: 'Tools and tool calls', icon: <Wrench className="w-3.5 h-3.5" />, test: id => id.startsWith('tools.') || id === 'chat.flow_hint' },
     { id: 'chat', title: 'Chat', icon: <MessagesSquare className="w-3.5 h-3.5" />, test: id => id.startsWith('chat.') },
     { id: 'project', title: 'Project files (AGENTS.md, rules, skills)', icon: <FolderTree className="w-3.5 h-3.5" />, test: id => id.startsWith('workspace.') },
-    { id: 'workflow', title: 'Workflows', icon: <Workflow className="w-3.5 h-3.5" />, test: () => true },
+    { id: 'other', title: 'Other', icon: <Workflow className="w-3.5 h-3.5" />, test: () => true },
 ];
 
 /** Shown first: the texts a person most often wants to change (agent instructions, compaction, titles, thinking) */

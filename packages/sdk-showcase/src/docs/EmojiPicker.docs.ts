@@ -10,9 +10,9 @@ function code(values: ControlValues): string {
 const doc: ComponentDoc = {
     id: 'emoji-picker',
     title: 'Emoji picker',
-    group: 'Icons',
+    group: 'Emoji',
     description: 'Search and category tabs over the emoji set. As a trigger button with a popover, or inline in your own panel.',
-    importLine: "import { useState } from 'react';\nimport { EmojiPicker } from '@cluaiz/ui/emoji';\nimport { EmojiPickerButton } from '@cluaiz/ui/picker';",
+    importLine: "import { useState } from 'react';\nimport { EmojiPicker } from '@cluaiz/emoji';\nimport { EmojiPickerButton } from '@cluaiz/picker/icon';",
     props: [
         { name: 'onSelect', type: '(emoji: string) => void', description: 'EmojiPicker: called with the clicked emoji.' },
         { name: 'noAnimation', type: 'boolean', default: 'false', description: 'EmojiPicker: skip the open animation.' },

@@ -3,86 +3,25 @@ import { isTauri } from '../core/tauri-api';
 import { readDiskFileFast } from '../core/engineBridge';
 import { toSniffedDataUri, fixDataUriMime, base64ToBlobUrl } from './mimeSniffer';
 
-export const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg', 'bmp', 'avif']);
-export const VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mkv', 'mov']);
-export const AUDIO_EXTENSIONS = new Set(['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a']);
-
-export const ARCHIVE_EXTENSIONS = new Set([
-    'zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'iso', 'zst',
-    'tgz', 'tbz2', 'txz', 'cab', 'deb', 'rpm', 'jar', 'war', 'ear', 'whl',
-    'img', 'vmdk', 'vdi', 'qcow2', 'vhd', 'vhdx'
-]);
-
-export const EXECUTABLE_EXTENSIONS = new Set([
-    'exe', 'msi', 'dll', 'bin', 'so', 'dylib', 'dmg', 'pkg', 'apk', 'sys',
-    'com', 'scr', 'ocx', 'cpl', 'efi', 'ipa', 'aab',
-    'o', 'obj', 'a', 'lib', 'elf', 'ko',
-    'class', 'pyc', 'pyo', 'pyd', 'wasm', 'dex'
-]);
-
-export const OTHER_BINARY_EXTENSIONS = new Set([
-    'db', 'sqlite', 'sqlite3', 'db3', 'sdb', 'rdb', 'mdb', 'accdb',
-    'ttf', 'otf', 'woff', 'woff2', 'eot', 'fon',
-    'docx', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'odt', 'ods', 'odp',
-    'blend', 'fbx', '3ds', 'max', 'dwg', 'dxf'
-]);
-
-export const isImageFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return IMAGE_EXTENSIONS.has(ext);
-};
-
-export const isVideoFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return VIDEO_EXTENSIONS.has(ext);
-};
-
-export const isAudioFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return AUDIO_EXTENSIONS.has(ext);
-};
-
-export const isPdfFile = (fileName: string): boolean => {
-    return fileName.toLowerCase().endsWith('.pdf');
-};
-
-export const isMarkdownFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return ext === 'md' || ext === 'markdown';
-};
-
-export const isArchiveFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return ARCHIVE_EXTENSIONS.has(ext);
-};
-
-export const isExecutableFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return EXECUTABLE_EXTENSIONS.has(ext);
-};
-
-export const isOtherBinaryFile = (fileName: string): boolean => {
-    const ext = fileName.split('.').pop()?.toLowerCase() || '';
-    return OTHER_BINARY_EXTENSIONS.has(ext);
-};
-
-export const isBinaryUnsupportedFile = (fileName: string): boolean => {
-    return isArchiveFile(fileName) || isExecutableFile(fileName) || isOtherBinaryFile(fileName);
-};
-
-export const isMediaOrBinaryFile = (fileName: string): boolean => {
-    return (
-        isImageFile(fileName) ||
-        isVideoFile(fileName) ||
-        isAudioFile(fileName) ||
-        isPdfFile(fileName) ||
-        isBinaryUnsupportedFile(fileName)
-    );
-};
-
-export const isPreviewableFile = (fileName: string): boolean => {
-    return isMediaOrBinaryFile(fileName) || isMarkdownFile(fileName);
-};
+export {
+    IMAGE_EXTENSIONS,
+    VIDEO_EXTENSIONS,
+    AUDIO_EXTENSIONS,
+    ARCHIVE_EXTENSIONS,
+    EXECUTABLE_EXTENSIONS,
+    OTHER_BINARY_EXTENSIONS,
+    isImageFile,
+    isVideoFile,
+    isAudioFile,
+    isPdfFile,
+    isMarkdownFile,
+    isArchiveFile,
+    isExecutableFile,
+    isOtherBinaryFile,
+    isBinaryUnsupportedFile,
+    isMediaOrBinaryFile,
+    isPreviewableFile,
+} from '../../packages/preview/src/fileKinds';
 
 // High-speed In-Memory Blob & Asset URL Cache for 0ms re-opens
 const mediaUrlCache = new Map<string, string>();

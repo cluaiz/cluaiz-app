@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Plus, ChevronRight, Globe, Telescope, Check, ToolIcon } from '../icon';
+import { Plus, ChevronRight, Globe, Telescope, Check } from '../icon/lucide';
+import { ToolIcon } from '../icon';
 import { formatBytes, MenuIcon } from './chatMenuIcons';
 import { Button } from '../button';
 import type { ChatMenuItem } from './chatItems';

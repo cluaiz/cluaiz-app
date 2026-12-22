@@ -31,7 +31,7 @@ export function NodeParameters({ ctx, schema }: { ctx: NodeContext; schema: Json
     const branch = kindSchema(schema, trigger ? 'trigger' : 'step', kind);
     const common = commonFields(schema, trigger ? 'trigger' : 'step');
     const properties = object(branch?.properties) ? branch!.properties as Record<string, unknown> : {};
-    const skip = new Set([...common, ...form?.owns ?? [], ...form?.hide ?? []]);
+    const skip = new Set([...common, ...form?.owns ?? []]);
     const rest = Object.keys(properties).filter(name => !skip.has(name) && !isSteps(properties[name]));
     const resolve = (part: Schema) => resolveRef(schema, part);
     const ref = !trigger && (kind === 'tool' || kind === 'call') && typeof value[kind] === 'string' ? ctx.nodes.find(item => item.ref === value[kind]) : undefined;

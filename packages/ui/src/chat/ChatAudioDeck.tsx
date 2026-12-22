@@ -1,6 +1,5 @@
 import React from 'react';
-import { PlayIcon, PauseIcon } from '@animateicons/react/lucide';
-import { Loader2, X } from '../icon';
+import { Loader2, Pause, Play, X } from '../icon/lucide';
 
 /** Bar heights (px) of the waveform: an organic speech profile, 5px to 26px. */
 export const CHAT_AUDIO_DECK_BARS = [
@@ -72,7 +71,7 @@ export function ChatAudioDeck({ playing, loading = false, progress, duration, le
                 <button type="button" onClick={() => (playing ? onPause() : onPlay())} title={playing ? 'Pause' : 'Play'}
                     className="flex items-center justify-center text-[var(--accent-color)] hover:text-[var(--text-primary)] transition-colors cursor-pointer flex-shrink-0 z-sticky p-xs">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-color)]" />
-                        : playing ? <PauseIcon size={18} isAnimated /> : <PlayIcon size={18} isAnimated className="ml-0.5" />}
+                        : playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} className="ml-0.5" aria-hidden="true" />}
                 </button>
 
                 <div ref={wave} title={live ? 'Streaming audio…' : 'Click or drag across waveform to seek'}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Spinner } from '@cluaiz/ui/feedback';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import type { ChatWindowComposerHandle, MentionItem } from '@cluaiz/ui/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { ChatWorkspace } from '../../chat/components/ChatWorkspace';
@@ -42,6 +42,6 @@ export function AgentsChat({ projectId, root, homes, onHome, attach, fresh = '' 
         if (onHome && !started && home !== (projectId ?? null)) onHome(home);
     };
 
-    if (!hydrated || !ready) return <div className="p-lg"><Spinner /></div>;
+    if (!hydrated || !ready) return <PageSkeleton variant="chat" label="Loading agent chat" />;
     return <ChatWorkspace projectChat={Boolean(projectId)} projectRoot={root} slashItems={slashItems} onSlashPick={pick} />;
 }

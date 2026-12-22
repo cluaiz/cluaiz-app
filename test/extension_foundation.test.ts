@@ -93,9 +93,10 @@ test('release versions accept SemVer metadata and reject malformed or padded ver
 
 test('bundled discovery is lazy and validates requested views before executing a loader', async () => {
     const registry = new WorkspaceExtensionRegistry();
+    const bundledManifest = { ...manifest(), capabilities: EXTENSION_CAPABILITIES.filter(cap => cap !== 'cep.call') };
     let loads = 0;
     const View = () => null;
-    registry.registerBundled({ manifest: manifest(), grants: ['models.list'],
+    registry.registerBundled({ manifest: bundledManifest, grants: ['models.list'],
         load: async () => { loads++; return { views: { main: View } }; } });
     assert.deepEqual(registry.list().map(entry => entry.id), ['test.workspace']);
     assert.equal(loads, 0);
@@ -105,7 +106,7 @@ test('bundled discovery is lazy and validates requested views before executing a
     const loaded = await registry.loadView('test.workspace', 'main');
     assert.equal(loaded.View, View);
     assert.equal(loads, 1);
-    assert.throws(() => registry.registerBundled({ manifest: manifest(), grants: [], load: async () => ({ views: {} }) }), /Duplicate/);
+    assert.throws(() => registry.registerBundled({ manifest: bundledManifest, grants: [], load: async () => ({ views: {} }) }), /Duplicate/);
     assert.throws(() => registry.registerBundled({ manifest: { ...manifest('test.other'), capabilities: [] },
         grants: ['models.list'], load: async () => ({ views: {} }) }), /not requested/);
     assert.throws(() => registry.registerBundled({ manifest: { ...manifest('test.other'), host_api: 99 },
@@ -123,7 +124,7 @@ test('downloaded packages fail closed without executing supplied code', () => {
 
 test('a declared view must be provided as an own property, not inherited from Object', async () => {
     const registry = new WorkspaceExtensionRegistry();
-    registry.registerBundled({ manifest: { ...manifest(), contributes: {
+    registry.registerBundled({ manifest: { ...manifest(), capabilities: EXTENSION_CAPABILITIES.filter(cap => cap !== 'cep.call'), contributes: {
         views: [{ id: 'constructor', title: 'Constructor', slot: 'workspace' }],
     } }, grants: [], load: async () => ({ views: {} }) });
     await assert.rejects(registry.loadView('test.workspace', 'constructor'), /did not provide/);

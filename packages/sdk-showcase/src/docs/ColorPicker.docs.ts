@@ -25,7 +25,7 @@ const doc: ComponentDoc = {
     title: 'ColorPicker',
     group: 'Inputs',
     description: 'The one colour picker: a shade area, a hue bar, a live preview with the hex field and the eyedropper, and the theme\'s own colours as quick picks. ColorField opens it from a field or a round swatch in the dropdown panel.',
-    importLine: "import { ColorField, ColorPicker } from '@cluaiz/ui/picker';",
+    importLine: "import { ColorField, ColorPicker } from '@cluaiz/picker/color';",
     props: [
         { name: 'value', type: 'string', description: 'Required. The colour as hex (#6b98ad).' },
         { name: 'onChange', type: '(hex: string) => void', description: 'Required. Called with the new colour as lower-case #rrggbb.' },

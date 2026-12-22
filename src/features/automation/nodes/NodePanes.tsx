@@ -44,14 +44,20 @@ export function NodeInput({ flow, path, runSteps, onRunUpTo }: { flow: FlowValue
  * The right pane, as n8n's OUTPUT: this step's record in the run shown (each round of a loop), its output, the input it
  * was given and its error; its output can be pinned for test runs. A trigger says what a run reads from it.
  */
-export function NodeOutput({ stepId, records, trigger, kind, pinned, onPin }: { stepId?: string; records: RunStep[]; trigger: boolean;
+export function NodeOutput({ stepId, records, trigger, kind, triggerData, pinned, onPin }: { stepId?: string; records: RunStep[]; trigger: boolean;
     /** The trigger's kind: what a run reads from it differs by kind */
-    kind?: string; pinned?: boolean; onPin?: () => void }) {
+    kind?: string;
+    /** What this trigger brought in the run shown, when that run started from it */
+    triggerData?: Record<string, unknown>; pinned?: boolean; onPin?: () => void }) {
     const [round, setRound] = useState(0);
     const [part, setPart] = useState<'output' | 'input'>('output');
     const [mode, setMode] = useState<DataMode>('table');
     const record = records[Math.min(round, records.length - 1)];
     const fields = trigger ? ['id', 'kind', 'at', 'by', ...TRIGGER_FIELDS[kind ?? ''] ?? []] : [];
+    if (trigger && triggerData) return <div className="flex h-full min-h-0 flex-col bg-[var(--bg-primary)]" aria-label="Output">
+        <Head title="Output"><span className="text-2xs text-[var(--text-muted)]">From the run shown</span></Head>
+        <div className="min-h-0 flex-1"><RunData title="Output" value={triggerData} base="trigger" mode={mode} onMode={setMode} /></div>
+    </div>;
     if (trigger) return <div className="flex h-full min-h-0 flex-col bg-[var(--bg-primary)]" aria-label="Output">
         <Head title="Output" />
         <Empty>

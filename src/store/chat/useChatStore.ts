@@ -6,7 +6,7 @@ import { createSessionDeleter } from './deletion';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
-import { sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta } from './sessionStorageSync';
+import { sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
 
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
@@ -18,16 +18,24 @@ const MESSAGE_PAGE_SIZE = 50;
 let sessionSwitchGeneration = 0;
 
 const loadingOlder = new Set<string>();
-const reportMessageSaveError = (error: unknown) => toast.error(errorMessage(error));
 
 export const useChatStore = create<ChatStore>()(
-    (set, get) => ({
+    (set, get) => {
+        const recordSaveError = (sessionId: string, error: unknown) => {
+            const detail = errorMessage(error);
+            toast.error(`Chat could not be saved: ${detail}`);
+            set(state => { const next = withSaveError(state.saveErrors, sessionId, detail); return next ? { saveErrors: next } : state; });
+        };
+        const clearSaveFailure = (sessionId: string) =>
+            set(state => { const next = withoutSaveError(state.saveErrors, sessionId); return next ? { saveErrors: next } : state; });
+        return {
         sessions: {},
         activeSessionId: typeof window !== 'undefined' ? (parseCurrentRoute().activeChatId ?? null) : null,
         draftProjectId: undefined,
         draftOrgId: undefined,
         isHydrated: false,
         historyError: null,
+        saveErrors: {},
         isLoadingMessages: false,
         streamingSessionId: null,
         setStreamingSession: (sessionId) => set({ streamingSessionId: sessionId }),
@@ -308,15 +316,14 @@ export const useChatStore = create<ChatStore>()(
                 };
             });
 
-            // Reviewer Option A: Persist user message immediately on dispatch (never for private chats)
+            // Persist user message immediately on dispatch (never for private chats)
             if (!get().sessions[sessionId]?.isIncognito && message.sender === 'user' && (message.text || message.attachments?.length || message.parts?.length)) {
                 chatStorageManager.appendMessage(sessionId, newMessage)
                     .then(() => {
+                        clearSaveFailure(sessionId);
                         syncIndexToStorage(get().sessions, get().activeSessionId);
                     })
-                    .catch(err => {
-                        console.error(`[ChatStore] Failed to append user message in session ${sessionId}:`, err);
-                    });
+                    .catch(err => recordSaveError(sessionId, err));
             }
         },
 
@@ -336,6 +343,7 @@ export const useChatStore = create<ChatStore>()(
             try {
                 // Atomic append of completed assistant turn
                 await chatStorageManager.appendMessage(sessionId, lastMsg);
+                clearSaveFailure(sessionId);
                 if (!session.title) {
                     const metadata = await chatStorageManager.loadSessionMetadata(sessionId).catch(() => null);
                     const title = metadata?.title;
@@ -347,7 +355,7 @@ export const useChatStore = create<ChatStore>()(
                 }
                 syncIndexToStorage(get().sessions, get().activeSessionId);
             } catch (err) {
-                console.error(`[ChatStore] Failed finalizing assistant message for ${sessionId}:`, err);
+                recordSaveError(sessionId, err);
             }
         },
 
@@ -635,16 +643,30 @@ export const useChatStore = create<ChatStore>()(
                 };
             });
 
-            if (updatedMessage) void chatStorageManager.appendMessage(sessionId, updatedMessage).catch(reportMessageSaveError);
+            if (updatedMessage) {
+                void chatStorageManager.appendMessage(sessionId, updatedMessage)
+                    .then(() => clearSaveFailure(sessionId))
+                    .catch(err => recordSaveError(sessionId, err));
+            }
         },
 
         deleteMessage: (sessionId, messageIndex) => {
-            let deletedId: string | undefined;
+            get().deleteMessages(sessionId, [messageIndex]);
+        },
+
+        deleteMessages: (sessionId, messageIndices) => {
+            const targets = new Set(messageIndices.filter(index => Number.isInteger(index) && index >= 0));
+            if (targets.size === 0) return;
+            const deletedIds: string[] = [];
             set((state) => {
                 const session = state.sessions[sessionId];
-                if (!session?.messages[messageIndex]) return state;
-                if (!session.isIncognito) deletedId = session.messages[messageIndex].id;
-                const messages = session.messages.filter((_, i) => i !== messageIndex);
+                if (!session) return state;
+                const messages = session.messages.filter((message, index) => {
+                    if (!targets.has(index)) return true;
+                    if (!session.isIncognito && message.id) deletedIds.push(message.id);
+                    return false;
+                });
+                if (messages.length === session.messages.length) return state;
                 return {
                     sessions: {
                         ...state.sessions,
@@ -653,7 +675,30 @@ export const useChatStore = create<ChatStore>()(
                 };
             });
 
-            if (deletedId) void chatStorageManager.deleteMessage(sessionId, deletedId).catch(reportMessageSaveError);
+            if (deletedIds.length > 0) {
+                void chatStorageManager.deleteMessages(sessionId, deletedIds)
+                    .then(() => clearSaveFailure(sessionId))
+                    .catch(err => recordSaveError(sessionId, err));
+            }
+        },
+
+        clearSaveError: (sessionId) => clearSaveFailure(sessionId),
+
+        retrySaveMessages: async (sessionId) => {
+            const session = get().sessions[sessionId];
+            if (!session || session.isIncognito) {
+                clearSaveFailure(sessionId);
+                return true;
+            }
+            try {
+                await chatStorageManager.saveAllMessages(sessionId, session.messages);
+                clearSaveFailure(sessionId);
+                syncIndexToStorage(get().sessions, get().activeSessionId);
+                return true;
+            } catch (err) {
+                recordSaveError(sessionId, err);
+                return false;
+            }
         },
 
         updateSession: (sessionId, updater) => {
@@ -724,7 +769,8 @@ export const useChatStore = create<ChatStore>()(
                 };
             });
         }
-    })
+    };
+    }
 );
 
 let historyStartup: Promise<void> | undefined;
