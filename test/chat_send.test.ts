@@ -202,3 +202,60 @@ test('storage write failures surface in saveErrors and clear on retrySaveMessage
     assert.equal(savedAll.length, 1);
     assert.equal(savedAll[0].text, 'persist me');
 });
+
+test('a reopened chat with more than one page sends its whole history so Engine positions do not shift', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages', 'saveMessages'] as const) {
+        t.mock.method(chatStorageManager, name, async () => {});
+    }
+    t.mock.method(console, 'log', () => {});
+    // 60 saved messages (30 answered turns); the chat opens with the newest page of 50
+    const saved = Array.from({ length: 60 }, (_, i) => ({
+        id: `m${i}`, sender: i % 2 ? 'assistant' : 'user', text: `message ${i}`, time: '', date: i,
+    }));
+    const pages = { calls: 0 };
+    const page = async (_id: string, limit?: number, offset = 0) => {
+        pages.calls++;
+        const end = saved.length - offset;
+        return { messages: saved.slice(limit === undefined ? 0 : Math.max(0, end - limit), end), total: saved.length };
+    };
+    t.mock.method(chatStorageManager, 'loadSessionPage', page);
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) =>
+        (await page(id, limit, offset)).messages);
+    useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
+    useEngineStore.setState({ permissions: null });
+    const id = 'long-chat';
+    useChatStore.setState({ activeSessionId: id, streamingSessionId: null, sessions: { [id]: {
+        id, title: 'Long chat', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
+        muted: false, tags: [], messages: [], messageCount: 60,
+    } } });
+    await useChatStore.getState().loadMessages(id);
+    assert.equal(useChatStore.getState().sessions[id].messages.length, 50);
+    assert.equal(useChatStore.getState().sessions[id].hasOlderMessages, true);
+    const payloads: any[] = [];
+    t.mock.method(globalThis, 'fetch', async (_url, options) => {
+        const parsed = JSON.parse(String(options?.body));
+        if (parsed.stream === false) return new Response(JSON.stringify({ choices: [{ message: { content: 'Title' } }] }));
+        payloads.push(parsed);
+        return new Response('data: {"choices":[{"delta":{"content":"next answer"}}]}\n\ndata: [DONE]\n\n');
+    });
+    let send!: ReturnType<typeof useChatSend>['handleSendMessage'];
+    function Harness() {
+        send = useChatSend({ inputValue: '', setInputValue: () => {}, replyingTo: null,
+            setReplyingTo: () => {}, isIncognito: false, messages: [], telemetry: {
+                startStreaming: () => {}, endStreaming: () => null, recordToken: () => {},
+                recordToolExecution: () => {}, setBreakdown: () => {}, syncSessionTokens: () => {}
+            } as any }).handleSendMessage;
+        return null;
+    }
+    renderToString(React.createElement(Harness));
+    await send('message 60');
+    await new Promise(resolve => setTimeout(resolve, 600));
+    assert.equal(payloads.length, 1);
+    // The Engine logged positions 0..59 from earlier requests: the next request must start at message 0
+    assert.deepEqual(payloads[0].messages.map((m: any) => m.content),
+        [...saved.map(m => m.text), 'message 60']);
+    // The chat view keeps its loaded page; older messages still load on scroll
+    const session = useChatStore.getState().sessions[id];
+    assert.equal(session.hasOlderMessages, true);
+    assert.equal(session.messages[0].id, 'm10');
+});

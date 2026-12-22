@@ -6,7 +6,7 @@ import { createSessionDeleter } from './deletion';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
-import { sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
+import { historyWithOlderSaved, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
 
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
@@ -185,6 +185,8 @@ export const useChatStore = create<ChatStore>()(
                 });
             } finally { loadingOlder.delete(sessionId); }
         },
+
+        historyMessages: sessionId => historyWithOlderSaved(sessionId, () => get().sessions[sessionId]),
 
         openSavedSession: async (sessionId) => {
             const selection = sessionSwitchGeneration;

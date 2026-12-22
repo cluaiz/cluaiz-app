@@ -122,3 +122,20 @@ export const sessionFromRecoveredPage = (
     messages,
     hasOlderMessages: total > messages.length,
 });
+
+/**
+ * Every message of a chat for a request. The Engine logs a chat's messages by position and every
+ * request sends the whole chat, so a reopened chat (only its newest page loaded) would shift every
+ * position. The saved messages older than the loaded page are read for the request only; the chat
+ * view keeps its page. `current` is read again after the read, since older pages may load meanwhile.
+ */
+export async function historyWithOlderSaved(sessionId: string, current: () => ChatSession | undefined): Promise<ChatMessage[]> {
+    const session = current();
+    if (!session) return [];
+    if (!session.hasOlderMessages || !session.messages.length) return session.messages;
+    const saved = await chatStorageManager.loadSessionMessages(sessionId);
+    const loaded = current()?.messages ?? session.messages;
+    const first = loaded.length ? saved.findIndex(message => message.id === loaded[0].id) : -1;
+    if (first < 0) throw new Error('Saved chat messages changed while loading; reopen the chat before sending.');
+    return [...saved.slice(0, first), ...loaded];
+}

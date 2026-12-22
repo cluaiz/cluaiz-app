@@ -137,6 +137,8 @@ export interface ChatStore {
     openSavedSession: (sessionId: string) => Promise<void>;
     loadMessages: (sessionId: string) => Promise<void>;
     loadOlderMessages: (sessionId: string) => Promise<void>;
+    /** Every message of the chat for a request: the loaded ones, after the saved ones not loaded yet. */
+    historyMessages: (sessionId: string) => Promise<ChatMessage[]>;
     /** True only after acknowledged Engine and App storage cleanup; errors stay visible. */
     deleteSession: (sessionId: string, eligible?: () => boolean) => Promise<boolean>;
     finalizeAssistantMessage: (sessionId: string) => Promise<void>;

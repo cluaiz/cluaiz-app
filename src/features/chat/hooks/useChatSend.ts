@@ -176,7 +176,8 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             }
             // Build conversation history from the active session for context memory
             const currentSession = useChatStore.getState().sessions[sessionId];
-            const sessionMessages = currentSession?.messages || [];
+            // The whole chat, also the saved messages older than the loaded page (Engine positions)
+            const sessionMessages = await useChatStore.getState().historyMessages(sessionId);
             const contextMessages = selectChatContext(sessionMessages, { preservePlainUserErrors: true });
             const conversationMessages = buildChatHistory(sessionMessages, { preservePlainUserErrors: true });
 
