@@ -414,3 +414,24 @@ test('R2: in one retry step a message that keeps failing does not stop the other
     assert.deepEqual(texts(state).slice(-2), ['f0', 'f2']);
     assert.match(store().saveErrors.R2b ?? '', /append failed/);
 });
+
+test('P3: older pages keep coming when the loaded saved messages are not counted', async t => {
+    // The newest 50 saved messages are system cards (a compaction is one), which the offset does not count
+    const { state } = engine(t, 'P3');
+    state.saved = state.saved.map((m: any, i: number) => i >= 70 ? { ...m, sender: 'system' } : m);
+    await store().loadMessages('P3');
+    for (let i = 0; i < 4 && store().sessions.P3.hasOlderMessages; i++) await store().loadOlderMessages('P3');
+    assert.deepEqual(store().sessions.P3.messages.map(m => m.id), ids(0, 120));
+    assert.equal(store().sessions.P3.hasOlderMessages, false);
+});
+
+test('P3: older pages keep coming after about 50 deletes that failed', async t => {
+    const { state } = engine(t, 'P3b');
+    await store().loadMessages('P3b');
+    state.failDelete = true;
+    store().deleteMessages('P3b', Array.from({ length: 49 }, (_, i) => i));
+    await tick();
+    for (let i = 0; i < 4 && store().sessions.P3b.hasOlderMessages; i++) await store().loadOlderMessages('P3b');
+    assert.deepEqual(store().sessions.P3b.messages.map(m => m.id), [...ids(0, 70), 'd119']);
+    assert.equal(store().sessions.P3b.hasOlderMessages, false);
+});

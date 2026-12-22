@@ -182,15 +182,28 @@ export async function loadOlderPage(sessionId: string, size: number, get: () => 
     loadingOlder.add(sessionId);
     try {
         const saved = session.messages.filter(m => persisted(m) && !isUnsaved(sessionId, m.id)).length;
-        const offset = Math.max(0, saved - OVERLAP);
-        const { messages, total } = await chatStorageManager.loadSessionPage(sessionId, size + saved - offset, offset);
+        const loaded = new Set(session.messages.map(message => message.id));
+        const fresh = (list: ChatMessage[]) => withoutDeleted(sessionId, list).filter(message => !loaded.has(message.id)).length;
+        let offset = Math.max(0, saved - OVERLAP);
+        let { messages, total } = await chatStorageManager.loadSessionPage(sessionId, size + saved - offset, offset);
+        // Counted too low (saved messages persisted() does not count, or deletes still running or failed): the page
+        // brings fewer new messages than a page. The next older pages are added until it does or the start is reached,
+        // so a scroll always brings a page; each page is the one right before the last, so nothing is skipped.
+        let read = messages.length;
+        while (messages.length && offset + read < total && fresh(messages) < size) {
+            const older = await chatStorageManager.loadSessionPage(sessionId, size, offset + read);
+            if (!older.messages.length) break;
+            messages = [...older.messages, ...messages];
+            read += older.messages.length;
+            total = older.total;
+        }
         set(state => {
             const current = state.sessions[sessionId];
             if (!current || current.messages !== session.messages) return state;
             const seen = new Set(current.messages.map(message => message.id));
             const combined = [...withoutDeleted(sessionId, messages).filter(message => !seen.has(message.id)), ...current.messages];
             return { sessions: { ...state.sessions, [sessionId]: {
-                ...current, messages: combined, hasOlderMessages: messages.length > 0 && offset + messages.length < total,
+                ...current, messages: combined, hasOlderMessages: messages.length > 0 && offset + read < total,
             } } };
         });
     } finally { loadingOlder.delete(sessionId); }
