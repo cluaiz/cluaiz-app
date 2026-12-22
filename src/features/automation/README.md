@@ -341,7 +341,11 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   - **Lines** (`ports.ts`): what each kind takes in and gives out, and what is never drawn (into a trigger, out of
     Return or Fail, back except through a loop). The canvas draws and refuses lines on its own (`model/flowGraph.ts`,
     `studio/flowActions.ts` `link`); `test/automation_ports.test.cjs` checks that both say the same for every kind.
-- **Nodes and Chat tabs in the sidebar** (`studio/FlowChats.tsx`): Chat lists the home's chats (the project's, or
+- **Nodes and Chat tabs in the sidebar** (`studio/FlowChats.tsx`, tabs in `studio/studioPane.tsx`): the tabs take
+  the sidebar title's row (`useStudioPane`, read by `SidebarContent` and its flyout), so the panel has one row less.
+  That row then has the nodes panel's 12px padding: the tabs have 12px left, above and below, and the close icon
+  12px on the right (measured by `.agent/back-spacing-browser.cjs`, 2026-12-22). The toolbar is a 40px bar with
+  12px padding (the page-bar rule in `packages/ui/FOUNDATION.md`), so its back arrow has about 12px on every side. Chat lists the home's chats (the project's, or
   Personal ones), opens straight into the chat when there is one or none, and makes new chats; the window is the
   App's own `ChatWorkspace`. "Ask the chat" on a card or a selection opens this tab (and the sidebar, when folded) and
   puts the card into its message box. Before, the card was sent to a chat window that was not on screen while an

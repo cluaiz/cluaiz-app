@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { Plus as LucidePlus } from '@cluaiz/ui/icon';
 import { BackButton } from '@cluaiz/ui/button';
+import { StudioPaneTabs } from '../../features/automation/studio/studioPane';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
 import { LabelModal } from '@cluaiz/ui/overlay';
@@ -39,6 +40,8 @@ interface SidebarFlyoutPortalProps {
     toolkitShowHub: boolean;
     toolkitBackToHub: () => void;
     sidebarTitle: string;
+    /** An open automation's Nodes | Chat tabs take the title's place */
+    studioTabs?: boolean;
     appsView: boolean;
     filteredChatsCount: number;
     startSidebarChat: () => void;
@@ -58,7 +61,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
         isLabelModalOpen, onCloseLabelModal, poolRibbons, targetChatTags, onApplyLabel,
         onCreateLabel, onDeleteLabel, sidebarCollapsed, isFlyoutOpen, flyoutRef,
         handleFlyoutOpen, handleFlyoutLeave, sidebarPosition, activeView, toolkitShowHub,
-        toolkitBackToHub, sidebarTitle, appsView, filteredChatsCount, startSidebarChat,
+        toolkitBackToHub, sidebarTitle, studioTabs, appsView, filteredChatsCount, startSidebarChat,
         onCloseFlyout, projectChatsId, automationFlyoutRef, renderChatDirectory, renderAppsDirectory,
     } = props;
     const menuChat = chats.find(c => c.id === contextMenu?.chatId);
@@ -114,7 +117,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                                     <BackButton label="Back to Models & Tools" onClick={() => toolkitBackToHub()} />
                                     <h3 className="truncate text-base font-extrabold tracking-wide text-[var(--text-primary)]">Models & Tools</h3>
                                 </div>
-                            ) : (
+                            ) : studioTabs ? <StudioPaneTabs /> : (
                                 <h3 className="text-base font-extrabold tracking-wide text-[var(--text-primary)]">
                                     {sidebarTitle}
                                 </h3>

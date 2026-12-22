@@ -80,7 +80,8 @@ export const ExpandSidebarButton: React.FC<{
     );
 };
 
-/** Header button to collapse the expanded sidebar or close its flyout. */
+/** Header button to collapse the expanded sidebar or close its flyout. It is the last item of its row: `-mr-1.5`
+ * puts the drawn icon (not its 28px hover box) at the row's padding, the same gap the title has on the left. */
 export const CloseSidebarButton: React.FC<{
     sidebarPosition: 'left' | 'right';
     onClick: () => void;
@@ -91,7 +92,7 @@ export const CloseSidebarButton: React.FC<{
                 type="button"
                 aria-label="Close Sidebar"
                 onClick={onClick}
-                className="w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+                className="-mr-1.5 w-7 h-7 flex items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--state-hover)] text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
             >
                 <SidebarToggleIcon side={sidebarPosition} open size={16} />
             </button>

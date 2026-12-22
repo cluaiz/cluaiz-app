@@ -32,7 +32,7 @@ import { useProjectFlows } from './useProjectFlows';
 import { useFlowDocument } from './useFlowDocument';
 import { useFlowRuns } from './useFlowRuns';
 import { FlowChats, type ChatContext } from './FlowChats';
-import { Tabs } from '@cluaiz/ui/navigation';
+import { useStudioPane } from './studioPane';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useAgentsHome } from '../../../store/workspace/useAgentsHome';
 import { addNote, changeNotes, notesOf, NOTE_PREFIX, removeNotes, splitNoteIds } from '../model/notes';
@@ -41,8 +41,6 @@ import type { NoteChange } from '../canvas/canvasContext';
 const EMPTY_GRAPH = { nodes: [], edges: [], pointers: new Map<string, string>() };
 /** Canvas, nodes panel, inspector and runs for one flow file. The nodes panel fills the App sidebar (and its flyout) when
  * they are given; without them it floats over the canvas behind the toolbar's +. */
-type SidePane = 'nodes' | 'chat';
-const SIDE_TABS: { id: SidePane; label: string }[] = [{ id: 'nodes', label: 'Nodes' }, { id: 'chat', label: 'Chat' }];
 
 export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, sidebar, flyout, chatRoot }: { target?: FlowSummary; onClose: () => void; onSaved: (flow: FlowSummary) => void;
     /** The folder the home's chats work in (a project's files, or Personal's) */
@@ -52,8 +50,14 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     dirtyRef: RefObject<boolean>; sidebar?: HTMLDivElement | null; flyout?: HTMLDivElement | null }) {
     const doc = useFlowDocument(target);
     const projectFlows = useProjectFlows();
-    /** The sidebar shows the nodes or the home's chats; a card asked about opens the chats with that card */
-    const [pane, setPane] = useState<SidePane>('nodes');
+    /** The sidebar shows the nodes or the home's chats (its heading's tabs switch them); a card asked about opens the
+     * chats with that card */
+    const pane = useStudioPane(state => state.pane);
+    const setPane = useStudioPane(state => state.setPane);
+    useEffect(() => {
+        useStudioPane.setState({ open: true, pane: 'nodes' });
+        return () => useStudioPane.setState({ open: false });
+    }, []);
     const [chatSeen, setChatSeen] = useState(false);
     const [askCard, setAskCard] = useState<ChatContext | null>(null);
     const takeCard = useCallback(() => setAskCard(null), []);
@@ -536,7 +540,6 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
         {!yamlView && doc.text !== null && <RunLogs detail={runs.detail} runs={runs.runs} shownRun={runs.shown} statuses={statuses} titles={titles} picked={selected}
             open={logsOpen} onOpen={setLogsOpen} onPick={setSelected} onShowRun={runs.setShown} onClear={clearRun} onOpenStep={openStep} onRerun={rerunFrom} pinned={pinnedOutputs} onPin={pinFromLogs} />}
         {[sidebar, flyout].map((slot, index) => slot && createPortal(<div className="flex h-full min-h-0 w-full flex-col">
-            <Tabs<SidePane> variant="segment" size="sm" aria-label="Sidebar" value={pane} onChange={setPane} items={SIDE_TABS} className="mx-md mt-sm" />
             <div className={pane === 'nodes' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
                 <NodePalette docked nodes={catalog?.nodes.nodes ?? []} flows={projectFlows} current={flowName} descriptions={descriptions} schema={catalog?.schema ?? null}
                     inserting={inserting} only={only} data={slotData} onPick={stablePick} onClose={insertTarget ? closeInsert : undefined} />

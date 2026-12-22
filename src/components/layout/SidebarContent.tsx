@@ -21,6 +21,7 @@ import { Input } from '@cluaiz/ui/input';
 import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
+import { StudioPaneTabs, useStudioPane } from '../../features/automation/studio/studioPane';
 import { useToolkitNavStore } from '../../features/extensions/toolkitStore';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ChatRibbon } from '@cluaiz/ui/display';
@@ -68,6 +69,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const appsView = activeView === 'extensions' || APP_DESTINATIONS.some(destination => destination.view === activeView);
     useToolkitUrl();
     const sdkList = activeView === 'app-studio' && toolkitParam('panel') === 'sdk';
+    // An open automation puts its Nodes | Chat tabs in the title's row
+    const studioTabs = useStudioPane(state => state.open) && activeView === 'automation';
     const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
         ? 'Models & Tools' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Work'
         : activeView === 'profile' ? 'Profile' : 'Chats';
@@ -677,13 +680,14 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
                 {!sidebarCollapsed && (
                 <div data-sidebar-surface className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
-                    <div className="px-lg py-md flex items-center justify-between">
+                    {/* An open automation's tabs line up with its nodes panel (12px), and have 12px above and below too */}
+                    <div className={`${studioTabs ? 'px-md' : 'px-lg'} py-md flex items-center justify-between`}>
                         {activeView === 'toolkit' && !toolkitShowHub ? (
                             <div className="flex min-w-0 items-center gap-sm">
                                 <BackButton label="Back to Models & Tools" onClick={() => toolkitBackToHub()} />
                                 <h2 className="truncate text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">Models & Tools</h2>
                             </div>
-                        ) : (
+                        ) : studioTabs ? <StudioPaneTabs /> : (
                             <h2 className="flex items-end gap-xs text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">
                                 {sidebarTitle}
                                 {activeView === 'notebook' && !projectChatsId && <WorkspaceCount />}
@@ -757,6 +761,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 toolkitShowHub={toolkitShowHub}
                 toolkitBackToHub={toolkitBackToHub}
                 sidebarTitle={sidebarTitle}
+                studioTabs={studioTabs}
                 appsView={appsView}
                 filteredChatsCount={filteredChats.length}
                 startSidebarChat={startSidebarChat}
