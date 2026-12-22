@@ -5,6 +5,8 @@ import { kindSchema, resolveRef } from '../studio/useFlowCatalog';
 import { STEP_FORMS, TRIGGER_FORMS } from './forms';
 import { Section } from './fields';
 import { PathPicker, RunInputs } from './pickers';
+import { WebInput } from './web/WebInput';
+import { webNode } from '../model/webNodes';
 import type { NodeContext } from './types';
 
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -45,17 +47,22 @@ export function NodeParameters({ ctx, schema }: { ctx: NodeContext; schema: Json
     // ingest reads a document: its source is picked as a file (a list of sources is written in YAML)
     const document = call === 'ingest' && (!object(value.with) || value.with.source === undefined || typeof value.with.source === 'string');
     const ai = kind === 'ask' || kind === 'agent';
+    // A web node draws its input in sections (`web/WebInput.tsx`); the tool's other fields and the step's own share its Options
+    const web = !trigger && kind === 'tool' ? webNode(value.tool) : null;
 
+    // The kind's other fields (a tool step's per-call `settings`)
+    const more = rest.length > 0 && <Section title={form ? 'More' : 'Settings'}>
+        <SchemaForm schema={{ ...branch, properties: Object.fromEntries(rest.map(name => [name, properties[name]])) }} value={value} resolve={resolve}
+            onChange={(name, next) => ctx.set([name], next)} />
+    </Section>;
     return <div className="space-y-6">
         {form && <form.Form ctx={ctx} />}
-        {rest.length > 0 && <Section title={form ? 'More' : 'Settings'}>
-            <SchemaForm schema={{ ...branch, properties: Object.fromEntries(rest.map(name => [name, properties[name]])) }} value={value} resolve={resolve}
-                onChange={(name, next) => ctx.set([name], next)} />
-        </Section>}
+        {!web && more}
         {document && <Section title="Document">
             <PathPicker value={object(value.with) ? value.with.source : ''} mode="file" onChange={(next, folder) => ctx.setPaths([['with', 'source']], next, folder)} />
         </Section>}
-        {!trigger && kind !== 'set' && <Section title={ai ? 'Data for the model' : kind === 'emit' ? 'Event data' : 'Input'}
+        {web && <WebInput ctx={ctx} node={web} schema={withSchema} step={{ names: rest, properties, resolve }} />}
+        {!trigger && kind !== 'set' && !web && <Section title={ai ? 'Data for the model' : kind === 'emit' ? 'Event data' : 'Input'}
             hint={ai ? 'Named values the model gets with the instruction. Type ${{ or drag fields from the Input pane.' : 'What the step gets. Type ${{ for a step\'s result, or drag a field from the Input pane.'}>
             {kind === 'run'
                 ? <RunInputs name={typeof value.run === 'string' && !value.run.includes('${{') ? value.run : ''} project={typeof value.project === 'string' ? value.project : undefined}
