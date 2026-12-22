@@ -1,6 +1,6 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
-import type { ChatMessage, ChatSession } from './types';
+import type { ChatMessage, ChatSession, ChatStore } from './types';
 import { isUnsaved, withoutDeleted } from './pendingWrites';
 
 /** Updates `saveErrors` map with a surfaced message when Engine persistence rejects. */
@@ -124,6 +124,7 @@ export const sessionFromRecoveredPage = (
     hasOlderMessages: total > messages.length,
 });
 
+
 const CHANGED = 'Saved chat messages changed while loading; reopen the chat before sending.';
 
 /** The message is one the store saves (a user message with content, a non-empty assistant turn). */
@@ -143,9 +144,9 @@ function withMemory(saved: ChatMessage[], memory: ChatMessage[]): ChatMessage[] 
  * position. A new chat (`hasOlderMessages` false) is complete in memory. A chat whose saved page never
  * loaded (`hasOlderMessages` unset), or whose loaded messages are all unsaved, is read whole; a failed
  * read fails the call. Otherwise the saved messages older than the first loaded saved message come from
- * `olderMessages` (read once per chat, kept by the storage manager). Messages whose delete is running
- * or failed are left out. When the join point cannot be found the call fails instead of returning a
- * shorter chat.
+ * `olderMessages` (read once per chat, kept by the storage manager); when that message's own save
+ * failed meanwhile, the saved chat is read whole. Messages whose delete is running or failed are left
+ * out. When the join point is gone otherwise, the call fails instead of returning a shorter chat.
  */
 export async function historyWithOlderSaved(sessionId: string, current: () => ChatSession | undefined): Promise<ChatMessage[]> {
     const session = current();
@@ -153,15 +154,44 @@ export async function historyWithOlderSaved(sessionId: string, current: () => Ch
     if (session.isIncognito || session.hasOlderMessages === false) return session.messages;
     const kept = (messages: ChatMessage[]) => withoutDeleted(sessionId, messages);
     const anchor = session.hasOlderMessages ? session.messages.find(m => m.id && persisted(m) && !isUnsaved(sessionId, m.id))?.id : undefined;
-    if (!anchor) {
-        const saved = kept(await chatStorageManager.loadSessionMessages(sessionId));
-        return withMemory(saved, current()?.messages ?? []);
-    }
+    const whole = async () => withMemory(kept(await chatStorageManager.loadSessionMessages(sessionId)), current()?.messages ?? []);
+    if (!anchor) return whole();
     const prefix = await chatStorageManager.olderMessages(sessionId, anchor, session.messages.length);
-    if (!prefix) throw new Error(CHANGED);
     // Older pages may have loaded meanwhile: they are in both lists
     const loaded = current()?.messages ?? [];
-    if (!loaded.some(message => message.id === anchor)) throw new Error(CHANGED);
+    // The join point's own save failed meanwhile (a prompt sent after every loaded message was deleted): read whole
+    if (!prefix && isUnsaved(sessionId, anchor)) return whole();
+    if (!prefix || !loaded.some(message => message.id === anchor)) throw new Error(CHANGED);
     const ids = new Set(loaded.map(m => m.id));
     return [...kept(prefix).filter(m => !ids.has(m.id)), ...loaded];
+}
+
+const loadingOlder = new Set<string>();
+/** Older pages overlap the loaded messages by this many, joined by id, so a miscount cannot skip a saved message */
+const OVERLAP = 3;
+
+/**
+ * Loads the next older page into the chat view. Its position counts only the loaded messages that are saved
+ * (counted low: an empty answer still streaming or a message whose save failed is not in the saved chat), and
+ * the page starts `OVERLAP` messages earlier; messages already loaded are taken once.
+ */
+export async function loadOlderPage(sessionId: string, size: number, get: () => ChatStore,
+    set: (change: (state: ChatStore) => Partial<ChatStore>) => void): Promise<void> {
+    const session = get().sessions[sessionId];
+    if (!session?.hasOlderMessages || loadingOlder.has(sessionId)) return;
+    loadingOlder.add(sessionId);
+    try {
+        const saved = session.messages.filter(m => persisted(m) && !isUnsaved(sessionId, m.id)).length;
+        const offset = Math.max(0, saved - OVERLAP);
+        const { messages, total } = await chatStorageManager.loadSessionPage(sessionId, size + saved - offset, offset);
+        set(state => {
+            const current = state.sessions[sessionId];
+            if (!current || current.messages !== session.messages) return state;
+            const seen = new Set(current.messages.map(message => message.id));
+            const combined = [...withoutDeleted(sessionId, messages).filter(message => !seen.has(message.id)), ...current.messages];
+            return { sessions: { ...state.sessions, [sessionId]: {
+                ...current, messages: combined, hasOlderMessages: messages.length > 0 && offset + messages.length < total,
+            } } };
+        });
+    } finally { loadingOlder.delete(sessionId); }
 }

@@ -6,9 +6,9 @@ import { createSessionDeleter } from './deletion';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
-import { historyWithOlderSaved, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
+import { historyWithOlderSaved, loadOlderPage, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
 
-import { forgetWrites, hasFailedWrites, markDeleted, markDeleteFailed, markDeleting, markSaved, markUnsaved, retryWrites, withoutDeleted } from './pendingWrites';
+import { forgetWrites, hasFailedWrites, markDeleted, markDeleteFailed, markDeleting, markSaved, markUnsaved, retryWrites, track, withoutDeleted } from './pendingWrites';
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
 
@@ -18,11 +18,11 @@ const MESSAGE_PAGE_SIZE = 50;
 // Monotonic generation counter to prevent race conditions during rapid session switching
 let sessionSwitchGeneration = 0;
 
-const loadingOlder = new Set<string>();
-
 export const useChatStore = create<ChatStore>()(
     (set, get) => {
         const recordSaveError = (sessionId: string, error: unknown) => {
+            // A write refused because the chat was deleted meanwhile leaves no banner behind
+            if (!get().sessions[sessionId]) return;
             const detail = errorMessage(error);
             toast.error(`Chat could not be saved: ${detail}`);
             set(state => { const next = withSaveError(state.saveErrors, sessionId, detail); return next ? { saveErrors: next } : state; });
@@ -31,9 +31,9 @@ export const useChatStore = create<ChatStore>()(
         const clearSaveFailure = (sessionId: string, dismiss = false) => (dismiss || !hasFailedWrites(sessionId)) &&
             set(state => { const next = withoutSaveError(state.saveErrors, sessionId); return next ? { saveErrors: next } : state; });
         /** Saves one message (new or changed); a failure is remembered for Retry save. True when saved. */
-        const saveMessage = (sessionId: string, message: ChatMessage) => chatStorageManager.appendMessage(sessionId, message)
+        const saveMessage = (sessionId: string, message: ChatMessage) => track(sessionId, chatStorageManager.appendMessage(sessionId, message)
             .then(() => { markSaved(sessionId, message.id); clearSaveFailure(sessionId); return true; })
-            .catch(err => { markUnsaved(sessionId, message); recordSaveError(sessionId, err); return false; });
+            .catch(err => { markUnsaved(sessionId, message); recordSaveError(sessionId, err); return false; }));
         return {
         sessions: {},
         activeSessionId: typeof window !== 'undefined' ? (parseCurrentRoute().activeChatId ?? null) : null,
@@ -175,23 +175,7 @@ export const useChatStore = create<ChatStore>()(
             });
         },
 
-        loadOlderMessages: async (sessionId) => {
-            const session = get().sessions[sessionId];
-            if (!session?.hasOlderMessages || loadingOlder.has(sessionId)) return;
-            loadingOlder.add(sessionId);
-            try {
-                const { messages, total } = await chatStorageManager.loadSessionPage(sessionId, MESSAGE_PAGE_SIZE, session.messages.length);
-                set((state) => {
-                    const current = state.sessions[sessionId];
-                    if (!current || current.messages !== session.messages) return state;
-                    const seen = new Set(current.messages.map((message) => message.id));
-                    const combined = [...withoutDeleted(sessionId, messages).filter((message) => !seen.has(message.id)), ...current.messages];
-                    return { sessions: { ...state.sessions, [sessionId]: {
-                        ...current, messages: combined, hasOlderMessages: messages.length > 0 && total > combined.length,
-                    } } };
-                });
-            } finally { loadingOlder.delete(sessionId); }
-        },
+        loadOlderMessages: sessionId => loadOlderPage(sessionId, MESSAGE_PAGE_SIZE, get, set),
 
         historyMessages: sessionId => historyWithOlderSaved(sessionId, () => get().sessions[sessionId]),
 
@@ -263,6 +247,7 @@ export const useChatStore = create<ChatStore>()(
             },
             removed: sessionId => set((state) => {
                 forgetWrites(sessionId);
+                const { [sessionId]: _gone, ...saveErrors } = state.saveErrors;
                 const newSessions = { ...state.sessions };
                 delete newSessions[sessionId];
                 const newActive = state.activeSessionId === sessionId
@@ -271,7 +256,8 @@ export const useChatStore = create<ChatStore>()(
                 if (state.activeSessionId === sessionId) pushChatRoute(null);
                 return {
                     sessions: newSessions,
-                    activeSessionId: newActive
+                    activeSessionId: newActive,
+                    saveErrors,
                 };
             }),
         }),
@@ -673,9 +659,9 @@ export const useChatStore = create<ChatStore>()(
 
             if (deletedIds.length > 0) {
                 markDeleting(sessionId, deletedIds);
-                void chatStorageManager.deleteMessages(sessionId, deletedIds)
+                void track(sessionId, chatStorageManager.deleteMessages(sessionId, deletedIds)
                     .then(() => { markDeleted(sessionId, deletedIds); clearSaveFailure(sessionId); })
-                    .catch(err => { markDeleteFailed(sessionId, deletedIds); recordSaveError(sessionId, err); });
+                    .catch(err => { markDeleteFailed(sessionId, deletedIds); recordSaveError(sessionId, err); }));
             }
         },
 
@@ -692,7 +678,8 @@ export const useChatStore = create<ChatStore>()(
                 await retryWrites(sessionId, () => get().sessions[sessionId]?.messages ?? []);
                 clearSaveFailure(sessionId);
                 syncIndexToStorage(get().sessions, get().activeSessionId);
-                return true;
+                // A write that failed meanwhile keeps the banner
+                return !hasFailedWrites(sessionId);
             } catch (err) {
                 recordSaveError(sessionId, err);
                 return false;

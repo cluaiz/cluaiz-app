@@ -18,6 +18,10 @@ session writes to the stores configured in Settings → Storage.
   delete. This is the only replacing write; the save retry does not use one.
 - `settled()` resolves when the writes queued so far have finished; the save
   retry waits for it before it looks at what failed.
+- `appendLatest(id, pick)` is a queued save whose message is taken when its
+  step runs, so a newer copy queued before it is not overwritten by an older
+  one; `connection()` changes value on every connection change, so the save
+  retry can stop when the Engine changed under it.
 - `olderMessages(id, anchor, loaded)` gives a request the saved messages before
   a chat's loaded page. `sessions.messages` counts its offset from the newest
   message, so it skips the loaded messages (minus 3: the join point and the
@@ -37,5 +41,5 @@ the wire contract, message paging, attachment references and deletion queue.
 
 | Pending | Dependency |
 | --- | --- |
-| Keep a message deletion atomic across multiple App clients | Engine operation to delete one message by ID |
+| Keep a message deletion atomic across multiple App clients (today a message another window saves between the delete's read and its replacing write is removed) | Engine operation to delete one message by ID |
 | Clear the kept older messages when another App window changes the chat | A change notice from the Engine for a session's app messages |

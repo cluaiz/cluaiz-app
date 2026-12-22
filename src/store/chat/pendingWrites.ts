@@ -1,5 +1,4 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
-import { useConnectionStore } from '../engine/useConnectionStore';
 import type { ChatMessage } from './types';
 
 /** Per chat, writes the Engine has not confirmed: messages whose save failed (with that attempt's content) and
@@ -19,11 +18,21 @@ function entry(sessionId: string): ChatWrites {
 
 const prune = (sessionId: string) => { const f = writes.get(sessionId); if (f && !f.unsaved.size && !f.deleting.size) writes.delete(sessionId); };
 
-// Writes belong to the Engine they were sent to; after a connection change they are dropped, as the
-// storage manager drops its queued writes (the chat ids name another Engine's chats, or none).
-useConnectionStore.subscribe((next, previous) => {
-    if (next.protocol !== previous.protocol || next.host !== previous.host || next.port !== previous.port) writes.clear();
-});
+// Writes are kept across an Engine connection change: the same Engine often comes back on another address (another
+// port, 0.0.0.0 -> 127.0.0.1). A retry on an Engine without the chat fails with its error and keeps them.
+
+/** Saves and deletes still on their way, with their outcome handlers: a retry waits for them first. */
+const inflight = new Map<string, Set<Promise<unknown>>>();
+
+/** Registers a running write (its promise ends after the write's outcome was recorded). */
+export function track<T>(sessionId: string, write: Promise<T>): Promise<T> {
+    let set = inflight.get(sessionId);
+    if (!set) inflight.set(sessionId, set = new Set());
+    set.add(write);
+    const done = () => { set!.delete(write); if (!set!.size && inflight.get(sessionId) === set) inflight.delete(sessionId); };
+    write.then(done, done);
+    return write;
+}
 
 /** A message's save went through. */
 export function markSaved(sessionId: string, id: string): void {
@@ -76,35 +85,48 @@ export function forgetWrites(sessionId: string): void {
     writes.delete(sessionId);
 }
 
+const running = new Map<string, Promise<void>>();
+
 /**
- * Redoes a chat's failed writes in the storage manager's write queue, after the writes already
- * queued have finished: saves each unsaved message (its loaded content if still loaded, else the
- * content of the failed attempt; the same id updates, never duplicates), in chat order, then
- * deletes the failed ids. Only writes that went through are forgotten. Throws the first failure.
+ * Redoes a chat's failed writes. A second call while one runs joins it. It waits for the writes on their
+ * way, then in the storage manager's queue saves each unsaved message with its content when its step
+ * runs (the loaded message, else the content of the failed attempt; the same id updates, a new id is
+ * added at the end by the Engine), then deletes the failed ids. Every write is tried; only the ones
+ * that went through are forgotten, and the first failure is thrown. A connection change during the
+ * retry stops it with an error.
  */
-export async function retryWrites(sessionId: string, loaded: () => ChatMessage[]): Promise<void> {
+export function retryWrites(sessionId: string, loaded: () => ChatMessage[]): Promise<void> {
+    const now = running.get(sessionId);
+    if (now) return now;
+    const job = redo(sessionId, loaded).finally(() => running.delete(sessionId));
+    running.set(sessionId, job);
+    return job;
+}
+
+async function redo(sessionId: string, loaded: () => ChatMessage[]): Promise<void> {
     await chatStorageManager.settled();
+    while (inflight.get(sessionId)?.size) await Promise.allSettled([...inflight.get(sessionId)!]);
     const found = writes.get(sessionId);
     if (!found) return;
+    const connection = chatStorageManager.connection();
+    const errors: unknown[] = [];
+    const attempt = async (write: () => Promise<void>) => {
+        if (chatStorageManager.connection() !== connection) throw new Error('The Engine connection changed during the retry; retry again.');
+        try { await write(); } catch (error) { errors.push(error); }
+    };
     const current = loaded();
-    // Loaded ones in chat order; ones no longer loaded (insertion order) first
+    // The order the writes are sent in: messages no longer loaded first, then the loaded ones in chat order
     const ids = [...[...found.unsaved.keys()].filter(id => !current.some(m => m.id === id)),
         ...current.map(m => m.id).filter(id => found.unsaved.has(id))];
-    for (const id of ids) {
-        const message = current.find(m => m.id === id) ?? found.unsaved.get(id);
-        if (!message || !found.unsaved.has(id)) continue;
-        await chatStorageManager.appendMessage(sessionId, message);
-        markSaved(sessionId, id);
-    }
+    for (const id of ids) await attempt(async () => {
+        const latest = () => found.unsaved.has(id) ? loaded().find(m => m.id === id) ?? found.unsaved.get(id) : undefined;
+        if (await chatStorageManager.appendLatest(sessionId, latest)) markSaved(sessionId, id);
+    });
     const failed = [...found.deleting].filter(([, state]) => state === 'failed').map(([id]) => id);
-    if (failed.length) {
+    if (failed.length) await attempt(async () => {
         for (const id of failed) found.deleting.set(id, 'running');
-        try {
-            await chatStorageManager.deleteMessages(sessionId, failed);
-        } catch (error) {
-            markDeleteFailed(sessionId, failed);
-            throw error;
-        }
+        try { await chatStorageManager.deleteMessages(sessionId, failed); } catch (error) { markDeleteFailed(sessionId, failed); throw error; }
         markDeleted(sessionId, failed);
-    }
+    });
+    if (errors.length) throw errors[0];
 }

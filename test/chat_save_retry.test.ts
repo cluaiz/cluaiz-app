@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
+import { useConnectionStore } from '../src/store/engine/useConnectionStore';
 
 // Only the Engine driver is replaced; the store, the storage manager and its write queue are real.
 const tick = (ms = 25) => new Promise(resolve => setTimeout(resolve, ms));
@@ -196,4 +197,191 @@ test('J: after every loaded message was deleted and a new message failed to save
     store().addMessage('J', NEW);
     await tick();
     assert.deepEqual(shown(await store().historyMessages('J')), [...ids(0, 70), 'NEW']);
+});
+
+// Review round 2: one test per item. Writes may be slowed or fail by text; the driver mocks follow a new driver
+// after a connection change (the manager makes one per address).
+function appends(t: TestContext, state: any, options: { delay?: number; fails?: (message: any) => boolean } = {}) {
+    const driver = chatStorageManager.getDriver() as any;
+    t.mock.method(driver, 'appendMessage', async (_id: string, message: any) => {
+        if (options.delay) await tick(options.delay);
+        if (state.failAppend || options.fails?.(message)) throw new Error(state.appendError ?? 'append failed');
+        const at = state.saved.findIndex((item: any) => item.id === message.id);
+        state.saved = at < 0 ? [...state.saved, message] : state.saved.map((item: any) => item.id === message.id ? message : item);
+    });
+}
+function everyDriver(t: TestContext) {
+    const driver = chatStorageManager.getDriver() as any;
+    for (const name of ['loadSessionPage', 'loadSessionMessages', 'deleteMessages', 'appendMessage', 'saveAllMessages', 'deleteSession'])
+        if (typeof driver[name]?.mock === 'object') t.mock.method(Object.getPrototypeOf(driver), name, driver[name]);
+}
+const port = () => useConnectionStore.getState().port;
+const texts = (state: any) => state.saved.map((m: any) => m.text);
+/** Saved messages: the starting ones by id, new ones by text */
+const kept = (state: any) => state.saved.map((m: any) => /^d\d+$/.test(m.id) ? m.id : m.text);
+
+test('M1: a retry during an answer saves the answer as it is when its write runs, never an older copy', async t => {
+    const { state } = engine(t, 'M1');
+    await store().loadMessages('M1');
+    state.failAppend = true;
+    store().addMessage('M1', NEW);
+    store().addMessage('M1', { sender: 'assistant', text: 'par', time: '', date: 1000 });
+    store().updateMessage('M1', 51, m => ({ ...m, thinkingDuration: '1' } as any));
+    await tick();
+    state.failAppend = false;
+    appends(t, state, { delay: 20 });
+    const retry = store().retrySaveMessages('M1');
+    await tick(5);
+    store().appendTokenToLastMessage('M1', 'tial and the full answer');
+    await store().finalizeAssistantMessage('M1');
+    assert.equal(await retry, true);
+    await tick(80);
+    assert.deepEqual(texts(state).slice(-2), ['NEW', 'partial and the full answer']);
+    assert.equal(store().saveErrors.M1, undefined);
+});
+
+test('M2: unsaved messages are kept across a connection change; an Engine without the chat keeps the error', async t => {
+    const { state } = engine(t, 'M2');
+    await store().loadMessages('M2');
+    appends(t, state);
+    everyDriver(t);
+    const before = port();
+    t.after(() => useConnectionStore.setState({ port: before }));
+    state.failAppend = true;
+    store().addMessage('M2', NEW);
+    await tick();
+    state.failAppend = false;
+    useConnectionStore.setState({ port: before + 1 });
+    state.appendError = 'session_not_found';
+    state.failAppend = true;
+    assert.equal(await store().retrySaveMessages('M2'), false);
+    assert.match(store().saveErrors.M2 ?? '', /session_not_found/);
+    state.failAppend = false;
+    assert.equal(await store().retrySaveMessages('M2'), true);
+    assert.deepEqual(kept(state), [...ids(0, 120), 'NEW']);
+    assert.equal(store().saveErrors.M2, undefined);
+});
+
+test('M2: a connection change during a retry stops it with an error and keeps the rest', async t => {
+    const { state } = engine(t, 'M2b');
+    await store().loadMessages('M2b');
+    everyDriver(t);
+    const before = port();
+    t.after(() => useConnectionStore.setState({ port: before }));
+    state.failAppend = true;
+    store().addMessage('M2b', { sender: 'user', text: 'a1', time: '', date: 1 });
+    store().addMessage('M2b', { sender: 'user', text: 'a2', time: '', date: 2 });
+    await tick();
+    state.failAppend = false;
+    appends(t, state, { delay: 20 });
+    everyDriver(t);
+    const retry = store().retrySaveMessages('M2b');
+    await tick(5);
+    useConnectionStore.setState({ port: before + 1 });
+    assert.equal(await retry, false);
+    assert.match(store().saveErrors.M2b ?? '', /connection changed/);
+    assert.deepEqual(texts(state).slice(-1), ['a1']);
+    assert.equal(await store().retrySaveMessages('M2b'), true);
+    assert.deepEqual(texts(state).slice(-2), ['a1', 'a2']);
+});
+
+test('M3: scrolling up past unsaved messages (1 and 3) skips no saved message', async t => {
+    for (const unsaved of [1, 3]) {
+        const id = `M3-${unsaved}`;
+        const { state } = engine(t, id);
+        await store().loadMessages(id);
+        state.failAppend = true;
+        if (unsaved === 1) store().addMessage(id, { sender: 'assistant', text: '', time: '', date: 1 });
+        else for (const text of ['u1', 'u2', 'u3']) store().addMessage(id, { sender: 'user', text, time: '', date: 1 });
+        await tick();
+        await store().loadOlderMessages(id);
+        await store().loadOlderMessages(id);
+        const view = store().sessions[id].messages;
+        assert.deepEqual(view.slice(0, 120).map(m => m.id), ids(0, 120), `${unsaved} unsaved`);
+        assert.equal(view.length, 120 + unsaved);
+        assert.equal(store().sessions[id].hasOlderMessages, false);
+    }
+});
+
+test('L1: a message that keeps failing does not stop the other saves or the deletes', async t => {
+    const { state } = engine(t, 'L1');
+    await store().loadMessages('L1');
+    state.failAppend = true;
+    state.failDelete = true;
+    store().addMessage('L1', { sender: 'user', text: 'BIG', time: '', date: 1 });
+    store().addMessage('L1', { sender: 'user', text: 'ok', time: '', date: 2 });
+    store().deleteMessages('L1', [0]);
+    await tick();
+    state.failAppend = false;
+    state.failDelete = false;
+    appends(t, state, { fails: message => message.text === 'BIG' });
+    assert.equal(await store().retrySaveMessages('L1'), false);
+    assert.match(store().saveErrors.L1 ?? '', /append failed/);
+    assert.deepEqual(kept(state), [...ids(0, 70), ...ids(71, 120), 'ok']);
+    assert.ok(!texts(state).includes('BIG'));
+});
+
+test('L2: a second Retry while one runs joins it', async t => {
+    const { state } = engine(t, 'L2');
+    await store().loadMessages('L2');
+    state.failDelete = true;
+    store().deleteMessages('L2', [0]);
+    await tick();
+    const driver = chatStorageManager.getDriver() as any;
+    const calls = driver.deleteMessages.mock.callCount();
+    const first = store().retrySaveMessages('L2'), second = store().retrySaveMessages('L2');
+    assert.equal(await second, false);
+    assert.equal(await first, false);
+    assert.equal(driver.deleteMessages.mock.callCount() - calls, 1);
+    assert.match(store().saveErrors.L2 ?? '', /Engine unreachable/);
+});
+
+test('L3: a Retry while a failing save is still running does not report success', async t => {
+    const { state } = engine(t, 'L3');
+    await store().loadMessages('L3');
+    state.failAppend = true;
+    store().addMessage('L3', NEW);
+    assert.equal(await store().retrySaveMessages('L3'), false);
+    assert.match(store().saveErrors.L3 ?? '', /append failed/);
+});
+
+test('L4: a send after every loaded message was deleted goes on when its prompt fails to save', async t => {
+    const { state } = engine(t, 'L4');
+    await store().loadMessages('L4');
+    store().deleteMessages('L4', Array.from({ length: 50 }, (_, i) => i));
+    await tick();
+    state.failAppend = true;
+    store().addMessage('L4', NEW);
+    store().addMessage('L4', { sender: 'assistant', text: '', time: '', date: 1000 });
+    const history = await store().historyMessages('L4');
+    assert.deepEqual(shown(history).slice(0, 71), [...ids(0, 70), 'NEW']);
+});
+
+test('L6: deleting a chat leaves no save error behind', async t => {
+    const { state } = engine(t, 'L6');
+    t.mock.method(chatStorageManager.getDriver() as any, 'deleteSession', async () => {});
+    await store().loadMessages('L6');
+    state.failAppend = true;
+    store().addMessage('L6', NEW);
+    await tick();
+    assert.match(store().saveErrors.L6 ?? '', /append failed/);
+    assert.equal(await store().deleteSession('L6'), true);
+    assert.equal(store().saveErrors.L6, undefined);
+});
+
+test('L6: a chat deleted while its retry runs leaves no save error behind', async t => {
+    const { state } = engine(t, 'L6b');
+    t.mock.method(chatStorageManager.getDriver() as any, 'deleteSession', async () => {});
+    await store().loadMessages('L6b');
+    state.failAppend = true;
+    store().addMessage('L6b', { sender: 'user', text: 'a', time: '', date: 1 });
+    store().addMessage('L6b', { sender: 'user', text: 'b', time: '', date: 2 });
+    await tick();
+    state.failAppend = false;
+    appends(t, state, { delay: 20 });
+    const retry = store().retrySaveMessages('L6b');
+    await tick(3);
+    assert.equal(await store().deleteSession('L6b'), true);
+    await retry;
+    assert.equal(store().saveErrors.L6b, undefined);
 });

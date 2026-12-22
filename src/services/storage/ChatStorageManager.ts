@@ -144,6 +144,21 @@ export class ChatStorageManager implements IChatStorageDriver {
         return this.ordered(() => { this.writable(sessionId); return this.driver.appendMessage(sessionId, message); });
     }
 
+    /** Saves the message `pick` gives when this queued step runs (its content at that moment); none: nothing is written. */
+    async appendLatest(sessionId: string, pick: () => ChatMessage | undefined): Promise<boolean> {
+        return this.ordered(async () => {
+            this.writable(sessionId);
+            const message = pick();
+            if (message) await this.driver.appendMessage(sessionId, message);
+            return Boolean(message);
+        });
+    }
+
+    /** Counts Engine connection changes: a value read earlier differs once the connection changed. */
+    connection(): number {
+        return this.generation;
+    }
+
     async loadSessionPage(sessionId: string, limit: number, offset = 0) {
         const started = this.generation;
         await this.writes;
