@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Activity, Bot, History, LayoutDashboard, MessageSquarePlus, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
+import { Activity, Bot, History, KeyRound, LayoutDashboard, MessageSquarePlus, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Button } from '@cluaiz/ui/button';
 import { SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
@@ -16,6 +16,7 @@ import { WorkflowsPage } from './workflows/WorkflowsPage';
 import { AgentsPage } from './agents/AgentsPage';
 import { NewAgentDialog } from './agents/NewAgentDialog';
 import { ApprovalsPage } from './approvals/ApprovalsPage';
+import { ConnectionsPage } from './connections/ConnectionsPage';
 import { RunList } from './RunList';
 import { MoveDialog } from './folders/MoveDialog';
 import { moveToFolder, useFlowFolders } from './folders/flowFolders';
@@ -44,6 +45,7 @@ const TITLES: Record<Section, { title: string; text: string }> = {
     agents: { title: 'Chat tools', text: 'Automations your chats can use as tools' },
     runs: { title: 'Runs', text: 'Every run, step by step' },
     approvals: { title: 'Approvals', text: 'Runs waiting for your yes' },
+    connections: { title: 'Connections', text: 'Saved keys for HTTPS APIs, by name' },
 };
 
 /** Owns the Automation section's navigation and renders it in the App shell's sidebar slots. Agent files (Personal and
@@ -151,6 +153,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             { id: 'activity', label: TITLES.activity.title, icon: Activity },
             { id: 'runs', label: 'Runs', icon: History, badge: running || undefined },
             { id: 'approvals', label: 'Approvals', icon: ShieldCheck, badge: waiting || undefined },
+            { id: 'connections', label: TITLES.connections.title, icon: KeyRound },
         ] },
     ];
 
@@ -204,6 +207,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                         {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} onNew={() => setNewAgent(true)} onOpen={setEditing} onToggle={actions.onToggle} />}
                         {ready && section === 'runs' && <RunList runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)} />}
                         {ready && section === 'approvals' && <ApprovalsPage runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)} />}
+                        {section === 'connections' && <ConnectionsPage />}
                     </div>
                 </main>}
             </div>

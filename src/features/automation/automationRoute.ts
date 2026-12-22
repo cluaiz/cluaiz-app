@@ -1,6 +1,6 @@
 import type { Section } from './home/AutomationHome';
 
-const SECTIONS: Section[] = ['chat', 'home', 'activity', 'workflows', 'agents', 'runs', 'approvals'];
+const SECTIONS: Section[] = ['chat', 'home', 'activity', 'workflows', 'agents', 'runs', 'approvals', 'connections'];
 
 /** Where Automation is, as the address says: `/automation?s=runs&home=<project id>`, `?flow=name`, `?flow=new` */
 export interface AutomationPlace { section: Section; flow: string | null; home: string | null }

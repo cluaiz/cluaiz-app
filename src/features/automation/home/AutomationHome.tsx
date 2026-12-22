@@ -11,7 +11,7 @@ import { summary } from './homeText';
 import { isAgent } from './WorkflowRow';
 
 /** The pages of the Automation section. Agent files (Personal and each project) are in Work, not here. */
-export type Section = 'chat' | 'home' | 'activity' | 'workflows' | 'agents' | 'runs' | 'approvals';
+export type Section = 'chat' | 'home' | 'activity' | 'workflows' | 'agents' | 'runs' | 'approvals' | 'connections';
 type Show = 'all' | 'automations' | 'tools';
 
 /**
