@@ -8,7 +8,7 @@ const icons=new Proxy({},{get:(_,name)=>name});
 const kinds=load('src/features/automation/model/kinds.ts',{'lucide-react':icons,'@cluaiz/ui/icon':icons});
 const doc=load('src/features/automation/model/flowDoc.ts',{yaml});
 const slots=load('src/features/automation/model/slots.ts',{yaml,'./flowDoc':doc});
-const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots});
+const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots,'./webNodes':load('src/features/automation/model/webNodes.ts',{})});
 const presets=load('src/features/automation/model/presets.ts',{'./flowDoc':doc});
 const notes=load('src/features/automation/model/notes.ts',{'./flowDoc':doc});
 const actions=load('src/features/automation/studio/flowActions.ts',{yaml,'../model/hints':load('src/features/automation/model/hints.ts',{'./flowDoc':doc,'./kinds':kinds,'./reach':load('src/features/automation/model/reach.ts',{'./flowDoc':doc})}),'../model/flowDoc':doc,'../model/flowGraph':graph,'../model/kinds':kinds,'../model/presets':presets,'../model/notes':notes});

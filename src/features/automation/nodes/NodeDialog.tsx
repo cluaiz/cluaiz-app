@@ -11,6 +11,7 @@ import { setValue, valueAt, type FlowPath, type FlowValue } from '../model/flowD
 import type { GraphNode } from '../model/flowGraph';
 import { expressionHints } from '../model/hints';
 import { STEP_KINDS, TRIGGER_KINDS, triggerKind } from '../model/kinds';
+import { webViewOf } from '../model/webViews';
 import type { FlowDocument } from '../studio/useFlowDocument';
 import { resolveRef } from '../studio/useFlowCatalog';
 import { ExpressionHints } from '../studio/ExpressionHints';
@@ -88,8 +89,11 @@ export function NodeDialog({ doc, node, schema, nodes, flows, current, problems,
 
     const trigger = node.type === 'trigger';
     const kind = node.data.kind;
-    const view = trigger ? TRIGGER_KINDS[kind] : STEP_KINDS[kind];
+    // A web and data node goes by its own name; its tool form says what to install, so the Engine's "not installed" is not repeated
+    const web = !trigger && kind === 'tool' ? webViewOf(value) : null;
+    const view = web ?? (trigger ? TRIGGER_KINDS[kind] : STEP_KINDS[kind]);
     const Icon = view?.icon ?? Settings2;
+    const shown = web ? problems.filter(problem => problem.code !== 'unknown_node') : problems;
     const ctx: NodeContext = {
         kind, trigger, value, path, flow, set, nodes, flows, current,
         edit: edit => doc.change(edit),
@@ -104,12 +108,12 @@ export function NodeDialog({ doc, node, schema, nodes, flows, current, problems,
 
     const middle = <div className="flex h-full min-h-0 flex-col bg-[var(--bg-secondary)]">
         <div className="shrink-0 px-lg pt-sm"><Tabs variant="underline" size="sm" aria-label="Node sections" items={TABS} value={tab} onChange={setTab} /></div>
-        {problems.length > 0 && <ul className="mx-lg mt-sm space-y-xs rounded-[var(--radius-md)] bg-[var(--status-error)]/5 px-md py-sm">
-            {problems.map((problem, index) => <li key={index} className={`text-xs ${problem.severity === 'error' ? 'text-[var(--status-error)]' : 'text-[var(--status-warning)]'}`}>
+        {shown.length > 0 && <ul className="mx-lg mt-sm space-y-xs rounded-[var(--radius-md)] bg-[var(--status-error)]/5 px-md py-sm">
+            {shown.map((problem, index) => <li key={index} className={`text-xs ${problem.severity === 'error' ? 'text-[var(--status-error)]' : 'text-[var(--status-warning)]'}`}>
                 <span className="font-mono opacity-70">{problem.path.split('/').slice(path.length + 1).join('.') || problem.code}</span> {problem.message}
             </li>)}
         </ul>}
-        <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-lg py-md">
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] px-lg py-md">
             <ExpressionHints hints={hints}>
                 {tab === 'parameters' && <NodeParameters key={path.join('/')} ctx={ctx} schema={schema} />}
                 {tab === 'settings' && <div className="space-y-6">
@@ -133,7 +137,8 @@ export function NodeDialog({ doc, node, schema, nodes, flows, current, problems,
     // 70% of the screen at first, so the canvas shows around it and the window is easy to close; the button makes it whole
     return <Dialog open size={full ? 'full' : 'xl'} onClose={onClose} scrollBody={false} bodyClassName="!p-0 flex-1 min-h-0 flex"
         className={`flow-inspector ${full ? '' : 'h-[70vh] w-[70vw] max-w-[70vw]'}`}
-        title={node.data.title} description={<>{trigger ? `Trigger · ${view?.label ?? kind}` : view?.label ?? kind}{stepId && <span className="ml-sm font-mono">id: {stepId}</span>}</>}
+        title={web && typeof value.name !== 'string' ? web.label : node.data.title}
+        description={<>{web ? (typeof value.name === 'string' ? web.label : '') : trigger ? `Trigger · ${view?.label ?? kind}` : view?.label ?? kind}{stepId && <span className={`${web && typeof value.name !== 'string' ? '' : 'ml-sm '}font-mono`}>id: {stepId}</span>}</>}
         icon={<Icon className={`h-4 w-4 ${view?.tint ?? ''}`} />}
         headerExtra={<div className="flex items-center gap-1.5">
             {onRunUpTo && <Button size="sm" variant="outline" onClick={onRunUpTo}><Play className="h-3.5 w-3.5" />Run up to here</Button>}

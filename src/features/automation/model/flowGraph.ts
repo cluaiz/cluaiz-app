@@ -1,5 +1,6 @@
 import { STEP_KINDS, stepKind, TRIGGER_KINDS, triggerKind } from './kinds';
 import { slotsOf, type SlotView } from './slots';
+import { WEB_LABELS, webNode, type WebNode } from './webNodes';
 import { keptLines, LOOSE, pointerOf, type KeptLine, valueAt, type FlowPath, type FlowValue, type InsertAt } from './flowDoc';
 
 /** A source handle a step sends along: a branch of `if`/`switch`/`parallel`, a loop's body, or its error steps */
@@ -9,6 +10,8 @@ export interface Outlet { id: string; label: string; tone?: 'error' | 'loop';
 
 export interface StepData {
     kind: string; stepId: string; title: string; detail: string; path: FlowPath;
+    /** A web and data node (`model/webNodes.ts`): its own name and icon */
+    web: WebNode | null;
     /** Small facts shown under the title: retry, timeout, when, approval… */
     marks: string[];
     outlets: Outlet[];
@@ -142,11 +145,12 @@ export function flowGraph(flow: FlowValue): FlowGraph {
             const id = typeof raw.id === 'string' ? raw.id : generatedId(parent, part, index);
             const outlets: Outlet[] = [];
             const view = STEP_KINDS[kind];
+            const web = kind === 'tool' ? webNode(raw.tool) : null;
             const node: GraphNode = { id, type: 'step', data: {
-                kind, stepId: id, path: stepPath, outlets, slots: slotsOf(kind, raw), loops: kind === 'each' || kind === 'repeat', ends: endsRun(kind, raw), off: raw.when === false, loose: path[0] === LOOSE[0], ownWhen: raw.when !== undefined && raw.when !== false,
+                kind, web, stepId: id, path: stepPath, outlets, slots: slotsOf(kind, raw), loops: kind === 'each' || kind === 'repeat', ends: endsRun(kind, raw), off: raw.when === false, loose: path[0] === LOOSE[0], ownWhen: raw.when !== undefined && raw.when !== false,
                 marks: path[0] === LOOSE[0] ? ['not connected', ...marks(raw)] : marks(raw),
                 title: typeof raw.name === 'string' ? raw.name : typeof raw.id === 'string' ? raw.id : view.label,
-                detail: detail(kind, raw),
+                detail: web ? WEB_LABELS[web] : detail(kind, raw),
             } };
             nodes.push(node);
             pointers.set(pointerOf(stepPath), id);

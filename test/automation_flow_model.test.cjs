@@ -8,7 +8,7 @@ const icons=new Proxy({},{get:(_,name)=>name});
 const kinds=load('src/features/automation/model/kinds.ts',{'lucide-react':icons,'@cluaiz/ui/icon':icons});
 const doc=load('src/features/automation/model/flowDoc.ts',{yaml});
 const slots=load('src/features/automation/model/slots.ts',{yaml,'./flowDoc':doc});
-const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots});
+const graph=load('src/features/automation/model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots,'./webNodes':load('src/features/automation/model/webNodes.ts',{})});
 const plain=value=>JSON.parse(JSON.stringify(value));
 
 const FLOW=`# keeps notes

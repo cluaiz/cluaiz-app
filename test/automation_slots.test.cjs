@@ -8,7 +8,7 @@ const icons=new Proxy({},{get:(_,name)=>name}), dir='src/features/automation/';
 const kinds=load(dir+'model/kinds.ts',{'lucide-react':icons,'@cluaiz/ui/icon':icons});
 const doc=load(dir+'model/flowDoc.ts',{yaml});
 const slots=load(dir+'model/slots.ts',{yaml,'./flowDoc':doc});
-const graph=load(dir+'model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots});
+const graph=load(dir+'model/flowGraph.ts',{'./kinds':kinds,'./flowDoc':doc,'./slots':slots,'./webNodes':load(dir+'model/webNodes.ts',{})});
 const reach=load(dir+'model/reach.ts',{'./flowDoc':doc});
 const hints=load(dir+'model/hints.ts',{'./flowDoc':doc,'./kinds':kinds,'./reach':reach});
 const presets=load(dir+'model/presets.ts',{'./flowDoc':doc});

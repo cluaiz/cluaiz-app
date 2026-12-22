@@ -4,6 +4,7 @@ import { Braces, CheckCircle2, CircleSlash, Loader2, Lucide, MessageSquare, Paus
 import { IconButton } from '@cluaiz/ui/button';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { STEP_KINDS, TRIGGER_KINDS, type KindView } from '../model/kinds';
+import { WEB_VIEWS } from '../model/webViews';
 import { NODE_SIZE } from '../model/layout';
 import type { StepData, TriggerData } from '../model/flowGraph';
 import type { InsertAt } from '../model/flowDoc';
@@ -158,7 +159,7 @@ function Slots({ id, slots }: { id: string; slots: SlotView[] }) {
 export const StepNode = memo(({ id, data, selected }: NodeProps<Node<StepData>>) => {
     const { ring, mark, status } = useRing(id);
     const { pinnedOutputs } = useCanvas();
-    const view = STEP_KINDS[data.kind];
+    const view = data.web ? WEB_VIEWS[data.web] : STEP_KINDS[data.kind];
     const outlets = data.outlets, slots = data.slots, Icon = view.icon;
     return <div className={`${shell(selected, ring)} rounded-lg ${data.off ? 'opacity-60' : ''} ${status === 'succeeded' ? 'flow-run-done' : ''}`} style={slots.length ? { width: slotPlaces(slots).card, height: NODE_SIZE.step.height } : NODE_SIZE.step} title={view.label}>
         {status === 'running' && <span className="flow-run-ring" />}
