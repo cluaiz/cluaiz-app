@@ -8,7 +8,7 @@ import type { InstalledExtensionRecord } from '../../extensions/packages/records
 import { ExtensionPackageImport } from './ExtensionPackageImport';
 
 const PIPELINE_STEPS = [
-    { step: '1. Create', cmd: 'npx cluaiz-extension create ./my-app', desc: 'Generate starter files from template' },
+    { step: '1. Create', cmd: 'Create tab: terminal steps', desc: 'Pack the SDK, connect and UI packages, then scaffold a project from them' },
     { step: '2. Check', cmd: 'npm run check', desc: 'Validate TypeScript & manifest' },
     { step: '3. Build & Pack', cmd: 'npm run build && npm run pack', desc: 'Produce installable .tgz package' },
     { step: '4. Install & Launch', cmd: 'Choose .tgz below', desc: 'Approve permissions & run in Cluaiz' },

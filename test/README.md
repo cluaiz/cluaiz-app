@@ -223,6 +223,15 @@ this fixture's scope.
 
 ## Independent author SDK/devkit
 
+`test/extension_create_steps.test.ts` checks the create steps that App Studio, the developer guide and the
+showcase show: the tarball names equal what `npm pack --dry-run` writes, and the shown `cli.mjs create` line
+scaffolds a project that declares the SDK, connect and UI packages. Run it bundled:
+
+```powershell
+node_modules/.bin/esbuild.cmd test/extension_create_steps.test.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/cluaiz-tests/extension_create_steps.test.mjs
+node node_modules/.cache/cluaiz-tests/extension_create_steps.test.mjs
+```
+
 Build private packages with `npm run build:extensions`; behavior tests run with
 `npm run test:extensions`. The latter needs npm's supplied CLI path for its actual
 archive test; it creates disposable projects, validates rejection cases and uses

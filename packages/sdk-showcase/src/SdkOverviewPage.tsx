@@ -19,6 +19,7 @@ import {
     Wand2,
 } from '@cluaiz/ui/icon/lucide';
 import { COMPONENT_DOCS } from './registry';
+import { extensionCreateSteps } from '../../extension-devkit/src/createSteps';
 
 export interface SdkOverviewPageProps {
     onOpenComponent: (id: string) => void;
@@ -37,10 +38,7 @@ interface PackageEntry {
     action: (props: SdkOverviewPageProps) => void;
 }
 
-const QUICKSTART_CLI = `npx cluaiz-extension create my-app --id author.myapp
-cd my-app
-npm install
-npm run dev`;
+const QUICKSTART_CLI = extensionCreateSteps('my-app', 'author.myapp');
 
 const QUICKSTART_CODE = `import { bootstrapExtension, bindExtensionTheme } from '@cluaiz/connect';
 import { createCepClient } from '@cluaiz/cep';

@@ -117,6 +117,7 @@ export function App() {
 import { cluaiz } from '@cluaiz/connect';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
+import { extensionCreateSteps } from '../../../packages/extension-devkit/src/createSteps';
 
 export function App() {
   const [note, setNote] = useState('');
@@ -189,7 +190,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
     }
 
     const folderSlug = appId.split('.').pop() || 'my-app';
-    const cliCommand = `npx cluaiz-extension create ./${folderSlug} --id ${appId || 'author.my-app'}\ncd ${folderSlug}\nnpm install\nnpm run dev`;
+    const cliCommand = extensionCreateSteps(folderSlug, appId || 'author.my-app');
     const manifestPreview = JSON.stringify({
         id: appId || 'author.my-app',
         name: appName || 'My Cluaiz App',

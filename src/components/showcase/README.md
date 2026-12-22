@@ -35,8 +35,9 @@ flowchart LR
   examples and prop/default notes. Other entries are explicitly identified as
   shared CSS tokens, App-connected controls or source references.
 - **ComponentReference.tsx / DeveloperGuide.tsx:** Render reference and separate
-  project workflow in the same gallery. The guide distinguishes local tarballs,
-  UI-only preview, developer-connected execution and unavailable general install.
+  project workflow in the same gallery. The guide shows the terminal steps from
+  `extensionCreateSteps` (pack the SDK, connect and UI tarballs, then scaffold with
+  `packages/extension-devkit/src/cli.mjs`), UI-only preview and developer-connected execution.
 
 ## Failure, testing and boundaries
 - **Unsupported export:** No standalone import/example is offered for a control

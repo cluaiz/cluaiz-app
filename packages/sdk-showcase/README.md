@@ -63,6 +63,10 @@ Measured on 2026-12-12 with 61 pages: `sdk-showcase.js` 568,212 bytes (166 KB gz
 itself, so Monaco and its workers are bundled chunks in `dist/` and no CDN request is made. The DiffEditor page
 was folded into the CodeEditor page (the `diff` control and the Diff example).
 
+The overview page's quick start (`SdkOverviewPage.tsx`) shows `extensionCreateSteps` from
+`packages/extension-devkit/src/createSteps.ts`, the same create steps as App Studio, so the shown command
+scaffolds a project (checked by `test/extension_create_steps.test.ts`).
+
 Manual check used: serve `dist/` with any static server, load a page that imports
 `sdk-showcase.js`, links `sdk-showcase.css` and calls `mountShowcase(document.getElementById('root'))`,
 then open it in a browser.

@@ -1,4 +1,5 @@
 import { Button } from '@cluaiz/ui/button';
+import { extensionCreateSteps } from '../../../packages/extension-devkit/src/createSteps';
 
 export const STYLE_EXAMPLE = `import '@cluaiz/ui/styles.css';
 
@@ -14,14 +15,14 @@ export function DeveloperGuide({ onCopy, copiedText }: { onCopy(text: string): v
     return <details className="border-b border-[var(--border-color)] p-5">
         <summary className="font-semibold cursor-pointer">Developer guide · build outside the App</summary>
         <div className="space-y-lg mt-lg text-base text-[var(--text-secondary)]">
-            <p>Create a separate project in VS Code or your editor. Your extension does not live inside cluaiz-app.
-                The private SDK/devkit are currently supplied as local tarballs; a public npm package is not published.</p>
+            <p>Create a separate project in VS Code or your editor. Your extension lives in its own folder, outside cluaiz-app.
+                The project installs the SDK, connect and UI packages from local tarballs packed from a cluaiz-app checkout.</p>
             <ol className="list-decimal pl-5 space-y-sm">
-                <li>Maintainer: run <code>npm run build:extensions</code>, then <code>npm pack --workspace @cluaiz/extension-sdk --ignore-scripts</code> and the same for <code>@cluaiz/extension-devkit</code>.</li>
-                <li>From the App checkout, scaffold a new independent folder with the existing CLI:</li>
+                <li>In the cluaiz-app checkout, build the packages and pack them into a folder next to it.</li>
+                <li>Scaffold a new independent folder from those tarballs with the CLI in <code>packages/extension-devkit</code>.</li>
             </ol>
-            <pre className="p-md bg-[var(--bg-secondary)] overflow-x-auto text-sm"><code>{'node packages/extension-devkit/src/cli.mjs create <new-project-folder> --id author.notes --sdk <sdk.tgz> --devkit <devkit.tgz>'}</code></pre>
-            <p>Inside that new project: <code>npm install</code> → <code>npm run dev</code> → <code>npm run check</code> → <code>npm run build</code> → <code>npm run pack</code>.
+            <pre className="p-md bg-[var(--bg-secondary)] overflow-x-auto text-sm"><code>{extensionCreateSteps('notes', 'author.notes')}</code></pre>
+            <p>Then, inside that new project: <code>npm run check</code> → <code>npm run build</code> → <code>npm run pack</code>.
                 Dependencies belong to that project. The build embeds compiled UI/CSS; users do not install the author node_modules.</p>
             <p>The standalone preview is UI-only. A connected developer run receives the App theme and only its approved SDK services.
                 In a development App, open Apps → App Studio → Preview and select your built <code>dist/index.html</code>.
