@@ -112,7 +112,7 @@ function PreviewBlock({ render, code, onReset, fill }: { render: () => React.Rea
             </div>
             {tab === 'preview' ? (
                 <div className={fill ? 'sc-preview sc-preview-fill' : 'sc-preview'}>
-                    <div key={run} className="flex w-full flex-wrap items-center justify-center gap-[var(--sc-s3)]" style={{ maxWidth: width }}>
+                    <div key={run} className="@container flex w-full min-w-0 flex-wrap items-center justify-center gap-[var(--sc-s3)] overflow-x-auto" style={{ maxWidth: width }}>
                         {render()}
                     </div>
                 </div>
@@ -296,9 +296,9 @@ function ComponentPage({ doc }: { doc: ComponentDoc }) {
     // With controls every example is listed below, since the main preview shows the Customize values.
     const rest = doc.controls ? doc.examples : doc.examples.slice(1);
     return (
-        <article className="mx-auto flex max-w-5xl flex-col gap-[var(--sc-s8)] px-[var(--sc-s8)] py-[var(--sc-s8)]">
-            <header className="flex flex-col gap-[var(--sc-s2)]">
-                <div className="flex items-center gap-[var(--sc-s3)]">
+        <article className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-[var(--sc-s6)] px-[var(--sc-s3)] py-[var(--sc-s6)] sm:gap-[var(--sc-s8)] sm:px-[var(--sc-s6)] sm:py-[var(--sc-s8)] lg:px-[var(--sc-s8)]">
+            <header className="flex min-w-0 flex-col gap-[var(--sc-s2)]">
+                <div className="flex flex-wrap items-center gap-[var(--sc-s3)]">
                     <h1 className="sc-h1">{doc.title}</h1>
                     <Badge tone="accent">{doc.group}</Badge>
                 </div>
@@ -343,7 +343,7 @@ export function Showcase({ initialId, activeId: controlledId, onSelect, hideSide
     const active = COMPONENT_DOCS.find(doc => doc.id === activeId);
 
     return (
-        <div className="sc-root flex h-full min-h-0 w-full">
+        <div className={hideSidebar ? 'sc-root sc-root-flow w-full min-w-0' : 'sc-root flex h-full min-h-0 w-full'}>
             {!hideSidebar && <Sidebar
                 sections={sections}
                 activeId={activeId}
@@ -358,7 +358,7 @@ export function Showcase({ initialId, activeId: controlledId, onSelect, hideSide
                     </div>
                 )}
             />}
-            <main className="min-w-0 flex-1 overflow-y-auto">
+            <main className={hideSidebar ? 'w-full min-w-0' : 'min-w-0 flex-1 overflow-y-auto'}>
                 {activeId === 'overview' ? (
                     <SdkOverviewPage onOpenComponent={select} />
                 ) : active ? (

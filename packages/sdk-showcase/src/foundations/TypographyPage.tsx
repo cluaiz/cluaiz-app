@@ -10,17 +10,17 @@ export const PREVIEW_FONTS: Record<string, string> = {
 /** The main preview: every step at its fixed size in the chosen font. */
 export function TypographyPreview({ settings, sample }: { settings: SandboxSettings; sample: string }) {
     return (
-        <Sandbox settings={settings} className="flex flex-col gap-[var(--space-lg)]">
+        <Sandbox settings={settings} className="flex w-full min-w-0 flex-col gap-[var(--space-lg)]">
             <Caption name="--font-family" note="Settings > Theme > Font. Every size below is a name; a screen writes the name, never a number." />
-            <div className="flex flex-col">
+            <div className="flex w-full min-w-0 flex-col">
                 {TYPE_STEPS.map(step => (
-                    <div key={step.name} className="flex items-baseline gap-[var(--space-lg)] border-b border-[var(--border-color)] py-[var(--space-md)] last:border-b-0">
-                        <span className="flex w-36 shrink-0 flex-col">
+                    <div key={step.name} className="flex min-w-0 flex-col gap-[var(--space-xs)] border-b border-[var(--border-color)] py-[var(--space-md)] last:border-b-0 @md:flex-row @md:items-baseline @md:gap-[var(--space-lg)]">
+                        <span className="flex shrink-0 flex-row items-baseline justify-between gap-[var(--space-sm)] @md:w-36 @md:flex-col @md:justify-start">
                             <code className="font-mono text-[length:var(--text-xs)] text-[var(--text-primary)]">{step.name}</code>
                             <span className="font-mono text-[length:var(--text-xs)] text-[var(--text-muted)]">{step.size}</span>
                         </span>
                         <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]" style={{ fontSize: `var(${step.name})` }}>{sample}</span>
-                        <span className="hidden w-48 shrink-0 text-right text-[length:var(--text-xs)] text-[var(--text-secondary)] md:block">{step.use}</span>
+                        <span className="hidden w-44 shrink-0 text-right text-[length:var(--text-xs)] text-[var(--text-secondary)] @2xl:block">{step.use}</span>
                     </div>
                 ))}
             </div>

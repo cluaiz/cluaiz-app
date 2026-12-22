@@ -28,12 +28,12 @@ export const zClass = (name: string) => Z[name];
 /** The stack drawn apart, like sheets of paper: each layer a little higher and to the right of the one below. */
 export function StackDemo() {
     return (
-        <Sandbox className="flex justify-center">
-            <div className="relative h-[19rem] w-[22rem]">
+        <Sandbox className="flex justify-center overflow-x-auto">
+            <div className="relative h-[19rem] w-full max-w-[22rem] min-w-[16rem]">
                 {LAYERS.map((layer, index) => (
                     <div key={layer.name}
-                        className={`absolute flex h-16 w-56 flex-col justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] px-[var(--space-md)] shadow-[var(--shadow-md)] ${zClass(layer.name)}`}
-                        style={{ left: `${index * 1.25}rem`, bottom: `${index * 2.25}rem` }}>
+                        className={`absolute flex h-16 w-[min(14rem,78%)] flex-col justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] px-[var(--space-md)] shadow-[var(--shadow-md)] ${zClass(layer.name)}`}
+                        style={{ left: `${index * 8}%`, bottom: `${index * 2.25}rem` }}>
                         <code className="font-mono text-[length:var(--text-xs)] text-[var(--text-primary)]">{layer.name}: {layer.value}</code>
                         <span className="truncate text-[length:var(--text-xs)] text-[var(--text-muted)]">{layer.use}</span>
                     </div>
@@ -104,7 +104,7 @@ export function BlurDemo() {
     return (
         <Sandbox className="flex flex-wrap justify-center gap-[var(--space-xl)]">
             {BLUR_STEPS.map(step => (
-                <div key={step.name} className="flex w-64 flex-col gap-[var(--space-sm)]">
+                <div key={step.name} className="flex w-full max-w-[16rem] flex-col gap-[var(--space-sm)]">
                     <div className="relative h-28 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)]">
                         {busy}
                         <div className={`absolute inset-x-0 ${step.cls === 'layer-bar' ? 'top-0 h-10 border-b border-[var(--border-color)]' : 'inset-y-0'} ${step.cls}`} />

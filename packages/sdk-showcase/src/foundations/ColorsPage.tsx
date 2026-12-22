@@ -35,8 +35,8 @@ function ColorRing({ values }: { values: Record<string, string> }) {
     const size = 220, r = 80, stroke = 34, c = 2 * Math.PI * r, gap = 3;
     const part = c / order.length;
     return (
-        <div className="flex flex-wrap items-center gap-[var(--space-xl)]">
-            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="The 8 colours from lightest to darkest">
+        <div className="flex min-w-0 flex-wrap items-center justify-center gap-[var(--space-lg)] @md:justify-start @md:gap-[var(--space-xl)]">
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="h-auto max-w-full shrink-0" role="img" aria-label="The 8 colours from lightest to darkest">
                 <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
                     {order.map((name, i) => (
                         <circle key={name} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`var(${name})`} strokeWidth={stroke}
@@ -48,12 +48,12 @@ function ColorRing({ values }: { values: Record<string, string> }) {
                 <text x="50%" y="47%" textAnchor="middle" fill="var(--text-primary)" fontSize="28" fontWeight="600">8</text>
                 <text x="50%" y="58%" textAnchor="middle" fill="var(--text-muted)" fontSize="11">colours</text>
             </svg>
-            <ol className="m-0 flex list-none flex-col gap-[var(--space-xs)] p-0">
+            <ol className="m-0 flex min-w-0 list-none flex-col gap-[var(--space-xs)] p-0">
                 {order.map((name, i) => (
-                    <li key={name} className="flex items-center gap-[var(--space-sm)] text-[length:var(--text-sm)]">
-                        <span className="w-4 text-right text-[var(--text-muted)]">{i + 1}</span>
-                        <span className="h-4 w-4 rounded-[var(--radius-sm)] border border-[var(--border-color)]" style={{ background: `var(${name})` }} />
-                        <code className="font-mono text-[var(--text-primary)]">{name}</code>
+                    <li key={name} className="flex min-w-0 flex-wrap items-center gap-[var(--space-sm)] text-[length:var(--text-sm)]">
+                        <span className="w-4 shrink-0 text-right text-[var(--text-muted)]">{i + 1}</span>
+                        <span className="h-4 w-4 shrink-0 rounded-[var(--radius-sm)] border border-[var(--border-color)]" style={{ background: `var(${name})` }} />
+                        <code className="break-all font-mono text-[var(--text-primary)]">{name}</code>
                         <span className="font-mono text-[var(--text-muted)]">{values[name]}</span>
                     </li>
                 ))}
@@ -72,7 +72,7 @@ function ColorList() {
             {['Surface', 'Text', 'Border', 'Accent'].map(group => (
                 <div key={group} className="flex flex-col gap-[var(--space-sm)]">
                     <span className="text-[length:var(--text-sm)] font-semibold text-[var(--text-secondary)]">{group}</span>
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-[var(--space-md)]">
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-[var(--space-md)]">
                         {COLOR_VARS.filter(item => item.group === group).map(item => (
                             <div key={item.name} className="flex items-start gap-[var(--space-md)] rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-[var(--space-md)]">
                                 <span className="h-10 w-10 shrink-0 rounded-[var(--radius-md)] border border-[var(--border-color)]" style={{ background: `var(${item.name})` }} />
@@ -97,7 +97,7 @@ function ColorList() {
 export function ColorsPreview({ settings, onChange }: { settings: SandboxSettings; onChange: (next: SandboxSettings) => void }) {
     return (
         <Sandbox settings={settings} className="flex flex-col gap-[var(--space-xl)]">
-            <div className="grid grid-cols-2 gap-[var(--space-lg)] lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-[var(--space-lg)] @sm:grid-cols-2 @xl:grid-cols-4">
                 {THEME_CHOICES.map(id => (
                     <ThemePreviewCard key={id} id={id as AppTheme} active={settings.theme === id}
                         accent={settings.theme === id && settings.accent ? settings.accent : THEME_ACCENTS[id][0]}
