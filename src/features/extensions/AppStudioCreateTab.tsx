@@ -4,6 +4,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { Checkbox } from '@cluaiz/ui/choice';
+import { extensionCreateSteps } from '../../../packages/extension-devkit/src/createSteps';
 
 interface TemplateSpec {
     id: string;
@@ -117,7 +118,6 @@ export function App() {
 import { cluaiz } from '@cluaiz/connect';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@cluaiz/ui';
 import '@cluaiz/ui/styles.css';
-import { extensionCreateSteps } from '../../../packages/extension-devkit/src/createSteps';
 
 export function App() {
   const [note, setNote] = useState('');

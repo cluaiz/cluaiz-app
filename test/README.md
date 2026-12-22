@@ -225,11 +225,15 @@ this fixture's scope.
 
 `test/extension_create_steps.test.ts` checks the create steps that App Studio, the developer guide and the
 showcase show: the tarball names equal what `npm pack --dry-run` writes, and the shown `cli.mjs create` line
-scaffolds a project that declares the SDK, connect and UI packages. Run it bundled:
+scaffolds a project that declares the SDK, connect and UI packages. `test/app_studio_create_tab.test.tsx` renders the
+App Studio Create tab with those steps and checks that the create-steps import is a module import, not text inside a
+starter template. Run both bundled:
 
 ```powershell
-node_modules/.bin/esbuild.cmd test/extension_create_steps.test.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/cluaiz-tests/extension_create_steps.test.mjs
+node_modules/.bin/esbuild.cmd test/extension_create_steps.test.ts --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --jsx=automatic --outfile=node_modules/.cache/cluaiz-tests/extension_create_steps.test.mjs
 node node_modules/.cache/cluaiz-tests/extension_create_steps.test.mjs
+node_modules/.bin/esbuild.cmd test/app_studio_create_tab.test.tsx --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --jsx=automatic --outfile=node_modules/.cache/cluaiz-tests/app_studio_create_tab.test.mjs
+node node_modules/.cache/cluaiz-tests/app_studio_create_tab.test.mjs
 ```
 
 Build private packages with `npm run build:extensions`; behavior tests run with
