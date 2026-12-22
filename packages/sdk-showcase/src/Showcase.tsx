@@ -15,6 +15,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { COMPONENT_DOCS, GROUP_ORDER } from './registry';
 import { defaultValues } from './controls';
+import { SdkOverviewPage } from './SdkOverviewPage';
 import './showcase-scale.css';
 import type { ComponentDoc, ControlField, ControlValue, ControlValues, ExampleDoc, SectionDoc } from './types';
 
@@ -358,7 +359,11 @@ export function Showcase({ initialId, activeId: controlledId, onSelect, hideSide
                 )}
             />}
             <main className="min-w-0 flex-1 overflow-y-auto">
-                {active ? <ComponentPage key={active.id} doc={active} /> : (
+                {activeId === 'overview' ? (
+                    <SdkOverviewPage onOpenComponent={select} />
+                ) : active ? (
+                    <ComponentPage key={active.id} doc={active} />
+                ) : (
                     <p className="p-2xl text-base text-[var(--text-muted)]">No component matches.</p>
                 )}
             </main>
