@@ -8,6 +8,7 @@ import { useConnectionStore } from '../src/store/engine/useConnectionStore';
 import { useEngineStore } from '../src/store/engine/useEngineStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
+import { historyWithOlderSaved } from '../src/store/chat/sessionStorageSync';
 
 test('delayed session creation cannot clear or send from a newer chat draft', async t => {
     for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
@@ -325,4 +326,85 @@ test('retrying a failed save in a reopened 120-message chat deletes no older sav
     assert.deepEqual(saved.slice(0, 120).map(m => m.id), Array.from({ length: 120 }, (_, i) => `r${i}`));
     assert.equal(saved[120].text, 'not saved yet');
     assert.equal(useChatStore.getState().saveErrors[id], undefined);
+});
+
+test('retrying after a failed delete of the first loaded message does not save it back', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata'] as const) {
+        t.mock.method(chatStorageManager, name, async () => {});
+    }
+    let saved: any[] = Array.from({ length: 120 }, (_, i) => ({
+        id: `d${i}`, sender: i % 2 ? 'assistant' : 'user', text: `message ${i}`, time: '', date: i,
+    }));
+    const page = async (_id: string, limit?: number, offset = 0) => {
+        const end = saved.length - offset;
+        return { messages: saved.slice(limit === undefined ? 0 : Math.max(0, end - limit), end), total: saved.length };
+    };
+    t.mock.method(chatStorageManager, 'loadSessionPage', page);
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async (id: string, limit?: number, offset?: number) =>
+        (await page(id, limit, offset)).messages);
+    // The manager's own deleteMessages runs; the Engine write behind it fails
+    t.mock.method(chatStorageManager.getDriver(), 'deleteMessages', async () => { throw new Error('Engine unreachable'); });
+    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id: string, messages: any[]) => { saved = [...messages]; });
+    const id = 'delete-retry';
+    useChatStore.setState({ activeSessionId: id, saveErrors: {}, sessions: { [id]: {
+        id, title: 'Delete retry', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
+        muted: false, tags: [], messages: [], messageCount: 120,
+    } } });
+    await useChatStore.getState().loadMessages(id);
+    assert.equal(useChatStore.getState().sessions[id].messages[0].id, 'd70');
+    useChatStore.getState().deleteMessages(id, [0]);
+    await new Promise(resolve => setTimeout(resolve, 25));
+    assert.match(useChatStore.getState().saveErrors[id] || '', /Engine unreachable/);
+    assert.equal(await useChatStore.getState().retrySaveMessages(id), true);
+    assert.equal(saved.length, 119);
+    assert.ok(!saved.some(m => m.id === 'd70'), 'the deleted message is not saved back');
+    assert.deepEqual(saved.slice(0, 70).map(m => m.id), Array.from({ length: 70 }, (_, i) => `d${i}`));
+});
+
+test('a reopened chat whose loaded messages were all deleted is read whole, never saved as empty', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata'] as const) {
+        t.mock.method(chatStorageManager, name, async () => {});
+    }
+    let saved: any[] = Array.from({ length: 60 }, (_, i) => ({ id: `e${i}`, sender: 'user', text: `message ${i}`, time: '', date: i }));
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async (_id: string, limit?: number, offset = 0) =>
+        saved.slice(limit === undefined ? 0 : Math.max(0, saved.length - offset - limit), saved.length - offset));
+    t.mock.method(chatStorageManager, 'saveAllMessages', async (_id: string, messages: any[]) => { saved = [...messages]; });
+    const id = 'emptied';
+    useChatStore.setState({ activeSessionId: id, saveErrors: {}, sessions: { [id]: {
+        id, title: 'Emptied', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
+        muted: false, tags: [], messages: [], messageCount: 60, hasOlderMessages: true,
+    } } });
+    assert.equal(await useChatStore.getState().retrySaveMessages(id), true);
+    assert.equal(saved.length, 60);
+});
+
+test('a join point removed while the older messages load fails instead of returning a stale chat', async t => {
+    const older = [{ id: 'j0', sender: 'user', text: 'old', time: '', date: 0 }];
+    t.mock.method(chatStorageManager, 'olderMessages', async () => older);
+    const base = { id: 'join', title: '', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,
+        muted: false, tags: [], hasOlderMessages: true } as any;
+    const before = { ...base, messages: [{ id: 'j1', sender: 'user', text: 'a', time: '', date: 1 }] };
+    const after = { ...base, messages: [{ id: 'j2', sender: 'user', text: 'b', time: '', date: 2 }] };
+    let reads = 0;
+    await assert.rejects(historyWithOlderSaved('join', () => (reads++ ? after : before)), /reopen the chat/);
+    reads = 0;
+    assert.deepEqual((await historyWithOlderSaved('join', () => before)).map(m => m.id), ['j0', 'j1']);
+});
+
+test('an older-messages read that started before a delete does not fill the cache', async t => {
+    const saved = Array.from({ length: 5 }, (_, i) => ({ id: `c${i}`, sender: 'user', text: `m${i}`, time: '', date: i }));
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    let reads = 0;
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async () => { reads++; if (reads === 1) await gate; return saved; });
+    t.mock.method(chatStorageManager.getDriver(), 'deleteMessages', async () => {});
+    const pending = chatStorageManager.olderMessages('race', 'c3', 2);
+    await new Promise(resolve => setTimeout(resolve, 5));
+    await chatStorageManager.deleteMessages('race', ['c4']);
+    release();
+    assert.deepEqual((await pending)?.map(m => m.id), ['c0', 'c1', 'c2']);
+    await chatStorageManager.olderMessages('race', 'c3', 2);
+    assert.equal(reads, 2, 'the second call reads again: the first result was not kept');
+    await chatStorageManager.olderMessages('race', 'c3', 2);
+    assert.equal(reads, 2, 'a read with no clear in between is kept');
 });

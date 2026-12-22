@@ -19,8 +19,10 @@ session writes to the stores configured in Settings → Storage.
   turn being sent, which may not be saved yet) and reads only the older ones;
   without the join point in that read it reads the whole chat once more. The
   result is kept per chat until a message delete, a replacing save, a chat
-  delete or a connection change. Reads check the connection generation like
-  `loadSessionPage`.
+  delete or a connection change; a read that started before one of those does
+  not store its result. Only the 8 most recent chats are kept. Reads check the
+  connection generation like `loadSessionPage`. Another App window writing the
+  same chat does not clear this window's copy (see Pending).
 - Attachments are read and written using the Engine's blob references.
 - Engine failures are returned to the caller. Reload the sidebar to retry a
   failed catalog read.
@@ -31,3 +33,4 @@ the wire contract, message paging, attachment references and deletion queue.
 | Pending | Dependency |
 | --- | --- |
 | Keep a message deletion atomic across multiple App clients | Engine operation to delete one message by ID |
+| Clear the kept older messages when another App window changes the chat | A change notice from the Engine for a session's app messages |

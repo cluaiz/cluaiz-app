@@ -6,7 +6,7 @@ import { createSessionDeleter } from './deletion';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
-import { historyWithOlderSaved, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
+import { forgetUnsavedDeletes, historyWithOlderSaved, rememberUnsavedDeletes, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
 
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
@@ -680,7 +680,7 @@ export const useChatStore = create<ChatStore>()(
             if (deletedIds.length > 0) {
                 void chatStorageManager.deleteMessages(sessionId, deletedIds)
                     .then(() => clearSaveFailure(sessionId))
-                    .catch(err => recordSaveError(sessionId, err));
+                    .catch(err => { rememberUnsavedDeletes(sessionId, deletedIds); recordSaveError(sessionId, err); });
             }
         },
 
@@ -695,7 +695,7 @@ export const useChatStore = create<ChatStore>()(
             try {
                 // A replacing save deletes every saved message it does not list: send the whole chat
                 await chatStorageManager.saveAllMessages(sessionId, await get().historyMessages(sessionId));
-                clearSaveFailure(sessionId);
+                forgetUnsavedDeletes(sessionId); clearSaveFailure(sessionId);
                 syncIndexToStorage(get().sessions, get().activeSessionId);
                 return true;
             } catch (err) {

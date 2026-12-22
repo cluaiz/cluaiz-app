@@ -123,21 +123,45 @@ export const sessionFromRecoveredPage = (
     hasOlderMessages: total > messages.length,
 });
 
+/** Per chat, the ids of messages the user deleted whose delete was not saved: still saved, never sent or saved back. */
+const unsavedDeletes = new Map<string, Set<string>>();
+
+/** Records ids whose delete failed, so requests and a replacing retry leave them out. */
+export function rememberUnsavedDeletes(sessionId: string, ids: string[]): void {
+    const set = unsavedDeletes.get(sessionId) ?? new Set<string>();
+    for (const id of ids) set.add(id);
+    unsavedDeletes.set(sessionId, set);
+}
+
+/** Forgets them after a replacing save went through (it removed them from the saved chat). */
+export function forgetUnsavedDeletes(sessionId: string): void {
+    unsavedDeletes.delete(sessionId);
+}
+
+const CHANGED = 'Saved chat messages changed while loading; reopen the chat before sending.';
+
 /**
- * Every message of a chat for a request. The Engine logs a chat's messages by position and every
- * request sends the whole chat, so a reopened chat (only its newest page loaded) would shift every
- * position. The saved messages older than the loaded page come from `olderMessages` (read once per
- * chat, kept by the storage manager); the chat view keeps its page.
+ * Every message of a chat for a request or a replacing save. The Engine logs a chat's messages by
+ * position and every request sends the whole chat, so a reopened chat (only its newest page loaded)
+ * would shift every position, and a replacing save of the page alone would delete the older ones.
+ * The saved messages older than the loaded page come from `olderMessages` (read once per chat, kept
+ * by the storage manager); the chat view keeps its page. Saved messages whose delete failed are left
+ * out. When the join point cannot be found the call fails instead of returning a shorter chat.
  */
 export async function historyWithOlderSaved(sessionId: string, current: () => ChatSession | undefined): Promise<ChatMessage[]> {
     const session = current();
     if (!session) return [];
-    if (!session.hasOlderMessages || !session.messages.length) return session.messages;
+    if (!session.hasOlderMessages) return session.messages;
+    const deleted = unsavedDeletes.get(sessionId);
+    const kept = (messages: ChatMessage[]) => deleted ? messages.filter(message => !deleted.has(message.id)) : messages;
+    // Every loaded message was deleted: the saved chat itself is the chat
+    if (!session.messages.length) return kept(await chatStorageManager.loadSessionMessages(sessionId));
     const anchor = session.messages[0].id;
     const prefix = await chatStorageManager.olderMessages(sessionId, anchor, session.messages.length);
-    if (!prefix) throw new Error('Saved chat messages changed while loading; reopen the chat before sending.');
+    if (!prefix) throw new Error(CHANGED);
     // Older pages may have loaded meanwhile: join at the first message loaded now
-    const loaded = current()?.messages ?? session.messages;
+    const loaded = current()?.messages ?? [];
     const at = loaded.findIndex(message => message.id === anchor);
-    return at < 0 ? [...prefix, ...session.messages] : [...prefix.slice(0, prefix.length - at), ...loaded];
+    if (at < 0) throw new Error(CHANGED);
+    return [...kept(prefix.slice(0, prefix.length - at)), ...loaded];
 }

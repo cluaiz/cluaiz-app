@@ -9,6 +9,9 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
  * folder: a silent local fallback hid failed Engine reads and writes, so the sidebar showed a
  * different, almost empty list (2026-11-28). An Engine failure is now returned to the caller.
  */
+/** How many chats keep their older messages for requests at once. */
+const OLDER_CHATS_KEPT = 8;
+
 export class ChatStorageManager implements IChatStorageDriver {
     private driver: EngineChatStorageDriver;
     private writes: Promise<unknown> = Promise.resolve();
@@ -16,6 +19,13 @@ export class ChatStorageManager implements IChatStorageDriver {
     private deleted = new Set<string>();
     /** Per chat: the saved messages before a loaded page's first message (`anchor`), for requests. */
     private older = new Map<string, { anchor: string; prefix: ChatMessage[] }>();
+    /** Counts clears of `older`; a read started before a clear does not store its result. */
+    private olderClears = 0;
+
+    private forgetOlder(sessionId?: string): void {
+        ++this.olderClears;
+        if (sessionId === undefined) this.older.clear(); else this.older.delete(sessionId);
+    }
     /** Connection generation whose chat index was read successfully; -1 = not read yet. */
     private indexLoadedFor = -1;
 
@@ -38,7 +48,7 @@ export class ChatStorageManager implements IChatStorageDriver {
             if (next.protocol !== previous.protocol || next.host !== previous.host || next.port !== previous.port) {
                 ++this.generation;
                 this.deleted.clear();
-                this.older.clear();
+                this.forgetOlder();
                 this.driver = new EngineChatStorageDriver();
             }
         });
@@ -91,12 +101,14 @@ export class ChatStorageManager implements IChatStorageDriver {
      * from the newest message, so skipping all loaded messages but the anchor returns the older ones
      * and the anchor. The skip is 2 shorter because the turn being sent (the prompt and the empty
      * answer that is still streaming) may not be saved yet; if the anchor is still missing, everything is read. Kept
-     * until a delete, a replacing save or a connection change; null when the anchor is not saved.
+     * until a delete, a replacing save or a connection change (a read that started before one of
+     * those does not store its result), for the 8 most recent chats; null when the anchor is not saved.
      */
     async olderMessages(sessionId: string, anchor: string, loaded: number): Promise<ChatMessage[] | null> {
         const cached = this.older.get(sessionId);
         if (cached?.anchor === anchor) return cached.prefix;
         const started = this.generation;
+        const clears = this.olderClears;
         let saved = await this.loadSessionMessages(sessionId, undefined, Math.max(0, loaded - 3));
         let first = saved.findIndex(message => message.id === anchor);
         if (first < 0 && loaded > 3) {
@@ -105,7 +117,12 @@ export class ChatStorageManager implements IChatStorageDriver {
         }
         if (first < 0) return null;
         const prefix = saved.slice(0, first);
-        if (started === this.generation) this.older.set(sessionId, { anchor, prefix });
+        if (started === this.generation && clears === this.olderClears) {
+            // Keep the most recent chats only; Map order is insertion order
+            this.older.delete(sessionId);
+            this.older.set(sessionId, { anchor, prefix });
+            if (this.older.size > OLDER_CHATS_KEPT) this.older.delete(this.older.keys().next().value!);
+        }
         return prefix;
     }
 
@@ -136,22 +153,22 @@ export class ChatStorageManager implements IChatStorageDriver {
     }
 
     deleteMessage(sessionId: string, messageId: string) {
-        this.older.delete(sessionId);
+        this.forgetOlder(sessionId);
         return this.ordered(() => { this.writable(sessionId); return this.driver.deleteMessage(sessionId, messageId); });
     }
 
     deleteMessages(sessionId: string, messageIds: string[]) {
-        this.older.delete(sessionId);
+        this.forgetOlder(sessionId);
         return this.ordered(() => { this.writable(sessionId); return this.driver.deleteMessages(sessionId, messageIds); });
     }
 
     async saveAllMessages(sessionId: string, messages: ChatMessage[]): Promise<void> {
-        this.older.delete(sessionId);
+        this.forgetOlder(sessionId);
         return this.ordered(() => { this.writable(sessionId); return this.driver.saveAllMessages(sessionId, messages); });
     }
 
     async deleteSession(sessionId: string, assertCurrent = () => {}): Promise<void> {
-        this.older.delete(sessionId);
+        this.forgetOlder(sessionId);
         return this.ordered(async () => {
             assertCurrent();
             await this.driver.deleteSession(sessionId, assertCurrent);
