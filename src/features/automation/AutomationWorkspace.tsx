@@ -16,6 +16,7 @@ import { WorkflowsPage } from './workflows/WorkflowsPage';
 import { AgentsPage } from './agents/AgentsPage';
 import { NewAgentDialog } from './agents/NewAgentDialog';
 import { ApprovalsPage } from './approvals/ApprovalsPage';
+import { useAutomationApprovals } from './approvals/RunApprovals';
 import { ConnectionsPage } from './connections/ConnectionsPage';
 import { RunList } from './RunList';
 import { MoveDialog } from './folders/MoveDialog';
@@ -44,7 +45,7 @@ const TITLES: Record<Section, { title: string; text: string }> = {
     workflows: { title: 'Automations', text: 'Steps the Engine runs on a trigger' },
     agents: { title: 'Chat tools', text: 'Automations your chats can use as tools' },
     runs: { title: 'Runs', text: 'Every run, step by step' },
-    approvals: { title: 'Approvals', text: 'Runs waiting for your yes' },
+    approvals: { title: 'Approvals', text: 'Requests and runs waiting for your yes' },
     connections: { title: 'Connections', text: 'Saved keys for HTTPS APIs, by name' },
 };
 
@@ -67,7 +68,8 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const { flows, runs, error, busy, refresh, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation } = data;
     const { folders, reading } = useFlowFolders(flows);
     const agents = useMemo(() => (flows ?? []).filter(isAgent), [flows]);
-    const waiting = (runs ?? []).filter(item => item.status === 'waiting').length;
+    const asks = useAutomationApprovals(true).items.length;
+    const waiting = (runs ?? []).filter(item => item.status === 'waiting').length + asks;
     // The home is Personal, or the project the address names; every list and call works in it
     const { home, setHome } = useAgentsHome();
     /** The address names the home once, when the section opens */

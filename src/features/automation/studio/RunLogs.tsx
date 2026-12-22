@@ -8,6 +8,7 @@ import type { StepStatus } from '../canvas/canvasContext';
 import { when } from '../RunStatusBadge';
 import { startOrder } from './runPlayback';
 import { RunData, type DataMode } from './RunData';
+import { ApprovalRow, ofRun, useAutomationApprovals } from '../approvals/RunApprovals';
 
 const HEIGHT = { closed: 36, start: 300, least: 160 };
 const ms = (record?: RunStep) => record?.attempts?.reduce((sum, attempt) => sum + (attempt.ms ?? 0), 0);
@@ -65,6 +66,9 @@ export const RunLogs = memo(({ detail, runs, shownRun, statuses, titles, picked,
     const started = run?.started_at ? Date.parse(run.started_at) : null;
     const total = run?.running_ms ?? (started !== null && run?.finished_at ? Date.parse(run.finished_at) - started : undefined);
     const moving = Object.values(statuses).some(status => status === 'running' || status === 'waiting');
+    // A request this run waits on (an HTTP request that writes or uses a connection or a file, a database write, an approval step): answered here, in the bar
+    const approvals = useAutomationApprovals(Boolean(run) && (moving || run?.status === 'running' || run?.status === 'waiting'));
+    const asked = run ? approvals.items.find(item => ofRun(item, run.run_id)) : undefined;
     const summary = !run ? '' : moving ? 'Running' : `${run.status === 'succeeded' ? 'Success' : run.status === 'failed' ? 'Failed' : run.status}${total !== undefined ? ` in ${duration(total)}` : ''}`;
     const walk = (event: KeyboardEvent) => {
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -83,7 +87,8 @@ export const RunLogs = memo(({ detail, runs, shownRun, statuses, titles, picked,
         <div className="flex h-9 shrink-0 cursor-pointer items-center gap-2 px-3" onClick={() => onOpen(!open)}>
             <span className="text-sm font-semibold text-[var(--text-primary)]">Logs</span>
             {run && <span className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]" data-run-summary><StatusIcon status={moving ? 'running' : run.status} />{summary}</span>}
-            <span className="flex-1" />
+            {asked ? <div className="min-w-0 flex-1" onClick={event => event.stopPropagation()}><ApprovalRow inline item={asked} onDecide={approved => void approvals.decide(asked, approved)} /></div>
+                : <span className="flex-1" />}
             {open && <div className="flex items-center gap-1.5" onClick={event => event.stopPropagation()}>
                 {runs.length > 0 && <div className="shrink-0"><Dropdown size="sm" value={shownRun ?? ''} placeholder="Pick a run"
                     options={[{ value: '', label: 'No run shown' }, ...runs.map(item => ({ value: item.run_id, label: `${item.status} · ${when(item.created_at)}` }))]}
