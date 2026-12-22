@@ -1,4 +1,5 @@
 export * from './AppFrame';
+export * from './PageBar';
 export * from './ResizableDivider';
 export * from './ResizableSidebar';
 export * from './Sidebar';

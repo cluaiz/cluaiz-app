@@ -295,6 +295,20 @@ A ChatWindow part is drawn when its show prop is not false and its data or callb
 parts are separated by `--bg-secondary` / `--bg-tertiary`, and in-flow parts carry no shadow (floating menus keep
 `--shadow-overlay`). Details and the reason are in the README's Decisions.
 
+## 15. Page bar and back button
+
+Every bar at the top of a page, a detail page or a pane is `PageBar` (`/layout`): 40px high (`--control-h-md`),
+`--space-md` (12px) padding left and right, `--space-md` between its parts, `--space-sm` (8px) from an icon to its
+title, a bottom border. In a 40px bar a 16px arrow has 12px above and below, so the arrow's gap to the left edge,
+the top, the bottom and the next part is the same 12px. A bar that cannot use `PageBar` (a toolbar with its own
+controls) keeps `h-10 px-md gap-md`. Every back action is `BackButton` (`/button`): a bare arrow, no box and no
+tooltip, `--text-muted` turning `--text-primary` on hover, and the arrow pulses on hover. Controls inside a bar
+take one height (`--control-h-sm`, 32px), and a count goes inside the search box's placeholder, not beside it.
+A view switch in a bar (Preview / Code) is the bar's own `IconButton` `xs` toggles with `active`, no track
+behind them; the last icon's drawn edge is as far from the bar's right edge as the back arrow from the left.
+A popup that shows one thing (the code block's full view) uses a `PageBar` as its only header, with Copy,
+Maximize / Restore and Close as `xs` icon buttons, in place of the Dialog's 16px-padded title header.
+
 ## Pending
 
 | Item | Why it is open |
