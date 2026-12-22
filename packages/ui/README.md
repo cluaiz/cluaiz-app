@@ -204,6 +204,8 @@ From the root of the repository that holds this package:
   a type error fails the build.
 - `npm run test:sdk-consumer` packs this package with the extension SDK and connect, installs them in a new
   project outside the repository and runs `tsc --noEmit --skipLibCheck false`, check, build and pack there.
+  Run `npm run build:extensions` first: the packages are packed with `--ignore-scripts`, so they hold
+  only the `dist/` that is already built, and their exports point into it.
 - `npm run check:ui` (`scripts/check-boundaries.mjs` in this package; rule 11 lists imports that leave this
   package). It reports findings and exits 0.
 - `npm run build:showcase` builds the component showcase from these components.
