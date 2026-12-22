@@ -2,6 +2,7 @@ import { chatApi, type ChatCompletionRequest } from '../../../api/engine/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
 import { buildChatHistory } from './chatRequest';
+import { toast } from '@cluaiz/ui/feedback';
 
 /** A chat whose context is this full after an answer is compacted before it grows further. */
 export const AUTO_COMPACT_PERCENT = 80;
@@ -37,13 +38,19 @@ const COMPACT_TIMEOUT_MS = 5 * 60 * 1000;
 
 export async function compactSession(sessionId: string, auto: boolean): Promise<void> {
     if (running.has(sessionId)) return;
+    running.add(sessionId);
     const store = useChatStore.getState();
-    const messages = store.sessions[sessionId]?.messages || [];
+    // The whole chat, as a request sends it: a reopened long chat has only its newest page loaded
+    let messages: ChatMessage[];
+    try { messages = await store.historyMessages(sessionId); } catch (error) {
+        running.delete(sessionId);
+        toast.error(`The chat could not be compacted: ${error instanceof Error ? error.message : String(error)}`);
+        return;
+    }
     const replaced = messagesSinceCompaction(messages).length;
     const history = buildChatHistory(messages);
-    if (replaced < MIN_MANUAL_COMPACT || history.length < 2) return;
+    if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { running.delete(sessionId); return; }
 
-    running.add(sessionId);
     const now = new Date();
     store.addMessage(sessionId, {
         sender: 'system',

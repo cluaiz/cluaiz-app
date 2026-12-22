@@ -79,6 +79,9 @@ flowchart LR
 - **hooks/useChatPanels.ts:** which dialog is open, and the data of all three from the hooks below; returns the
   `panels` prop of `ChatWindow`. Context Diagnostics' Run Preview builds its request here (`contextPreviewRequest`
   in `utils/chatRequest.ts`), so the SDK dialog only passes the optional next message (2026-12-14).
+  Its message count and preview use the whole chat as a request sends it (`wholeChatFor`, the store's
+  `historyMessages`), so a reopened long chat with only its newest 50 messages loaded counts and previews all of
+  them; a failed read of the saved chat shows as the preview error. Covered by `test/chat_compact.test.ts`.
 - **`ChatMemoryDialog` (`@cluaiz/ui/chat`, was components/AiMemoryPanel.tsx):** theme-aware existing Dialog, Button, Input,
   Badge, toasts (useToastWhen) and dropdown primitives; no notebook state or parallel store.
   Add in chat/workspace/global scope; list/search/filter; proposed confirmation;
@@ -183,6 +186,10 @@ the messages after it; the earlier messages stay visible but are no longer sent.
 "Compact now" in the context popover, or on its own when an answer leaves the context
 `AUTO_COMPACT_PERCENT` (80%) full and at least 4 messages came after the last compaction
 (`ChatWorkspace`). A failed compaction leaves the full conversation in use.
+The summary covers the whole chat (`historyMessages`), also the saved messages older than the loaded page of a
+reopened chat; before, only the loaded page was summarized and the older messages were silently left out. When the
+saved chat cannot be read, no card is added, nothing is sent and the error shows as a toast
+(`test/chat_compact.test.ts`).
 The summary request may take up to 5 minutes (`COMPACT_TIMEOUT_MS`): the HTTP client's 10-second default
 cut every longer summary ("Request timed out after 10000ms", owner report 2026-11-29).
 
