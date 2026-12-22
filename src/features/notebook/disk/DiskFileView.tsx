@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import * as NotebookIcons from '../icons';
 import { WorkItemIcon } from '../components/WorkItemIcon';
-import { Button } from '@cluaiz/ui/button';
+import { Button, IconButton } from '@cluaiz/ui/button';
+import { Code2, Eye } from '@cluaiz/ui/icon/lucide';
 import { PageBar } from '@cluaiz/ui/layout';
 import { CodeEditor, type CodeEditorLanguage } from '@cluaiz/ui/code';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
@@ -9,7 +10,6 @@ import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer
 import { type DiskEntry, errorText, extOf, isPreviewable, readBlob, readText, writeText } from './diskApi';
 import { FilePreviewDispatcher, isMarkdownFile } from '../../../components/preview/FilePreviewDispatcher';
 import { MarkdownPreview } from '../../../components/preview/MarkdownPreview';
-import { Tabs } from '@cluaiz/ui/navigation';
 import { isMediaOrBinaryFile } from '../../../utils/mediaResolver';
 
 const MarkdownFileEditor = lazy(() => import('../editor/MarkdownFileEditor').then(file => ({ default: file.MarkdownFileEditor })));
@@ -92,11 +92,14 @@ export function DiskFileView({ entry, onBack, study = false, onAddToChat, revisi
         {/* The page's own 12px edge (-mx-md): the bar draws its 12px itself, edge to edge */}
         <PageBar className="-mx-md" onBack={onBack} icon={<WorkItemIcon name={entry.name} size={16} />} title={<span title={entry.path}>{entry.name}</span>}
             actions={(text !== null || onAddToChat) && <>
-                {markdown && text !== null && <Tabs<'preview' | 'code'> variant="segment" size="sm" aria-label="View" value={view} onChange={setView} overflow={false}
-                    items={[{ id: 'preview', label: 'Preview' }, { id: 'code', label: 'Code' }]} />}
                 {onAddToChat && <Button size="sm" variant="secondary" onClick={onAddToChat}
                     aria-label="Add file to chat" title="Add file to chat"><NotebookIcons.MessageSquare size={15} aria-hidden="true" /></Button>}
                 {readingNote && <Button size="sm" variant="secondary" onClick={() => setEditing(!editing)}>{editing ? 'Preview' : 'Edit note'}</Button>}
+                {/* The header's own icon toggles (as in the video header): no track; the last icon's edge sits at the bar's 12px, like the back arrow */}
+                {markdown && text !== null && <div role="group" aria-label="View" className="-mr-2 flex items-center gap-xs">
+                    <IconButton size="xs" active={view === 'preview'} onClick={() => setView('preview')} aria-label="Preview" title="Preview"><Eye aria-hidden="true" /></IconButton>
+                    <IconButton size="xs" active={view === 'code'} onClick={() => setView('code')} aria-label="Code" title="Code"><Code2 aria-hidden="true" /></IconButton>
+                </div>}
             </>} />
         {error && <p className="mt-md rounded-[var(--radius-md)] border border-[var(--status-error)]/30 bg-[var(--status-error)]/10 px-md py-sm text-sm text-[var(--status-error)]">{error}</p>}
         {/* Edge to edge under the header: no gap, border or rounding around what is shown */}

@@ -19,7 +19,10 @@ The text editor keeps unsaved edits when the file still exists after a refresh.
 A Work file opens under one header: Back, the type icon from the icon manager
 and the name. Text files of any type open in the IDE code editor and save by
 themselves 800 ms after the last change (Ctrl+S saves at once); there is no Save
-button. Markdown has Preview and Code tabs in that header. Images, video, audio
+button. Markdown has Preview (eye) and Code icon toggles at the header's right, the
+header's own icon buttons with no track behind them; the last icon is as far from
+the right edge as the back arrow from the left (11.6 and 11.8 px, measured by
+`.agent/folder-bar-browser.cjs`). Images, video, audio
 and PDF use the IDE previews in `src/components/preview/` and fill the pane edge
 to edge. The video player draws its own thin seek and volume bars because the
 SDK ElasticSlider is a settings control with tick dots.
