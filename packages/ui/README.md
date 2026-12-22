@@ -97,7 +97,7 @@ with shared chunks) are built by `npm run build:extensions`.
 
 The split packages `@cluaiz/icon`, `@cluaiz/emoji`, `@cluaiz/picker`, `@cluaiz/editor`, `@cluaiz/content`,
 `@cluaiz/file` and `@cluaiz/chat` re-export the matching subpath of this package (`/icon`, `/emoji`,
-`/picker`, `/code`, `/markdown` with `ContextChip`, `/file`, `/chat`). Either import path gives the same
+`/picker`, `/code`, `/markdown` with `ContextChip`, `RichHoverCard` and `stripMarkdown`, `/file`, `/chat`). Either import path gives the same
 component.
 
 ## Decisions

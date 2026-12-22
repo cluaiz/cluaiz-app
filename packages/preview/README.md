@@ -11,7 +11,7 @@ Unified file preview components for images, video, audio, PDF, markdown, syntax-
 ## Why use it
 
 - **One component for every file type:** pass `fileName` and `content` to `<FilePreview />` instead of wiring 7 separate viewer libraries.
-- **Clean, distraction-free image viewer:** centered layout; the wheel (with or without Ctrl, and a trackpad pinch) zooms from 10% to 2000% at the pointer while the pointer is over the picture, without scrolling the page; a drag moves the picture; a double-click resets it; compact bottom-right zoom controls.
+- **Clean, distraction-free image viewer:** centered layout; the wheel (with or without Ctrl, and a trackpad pinch) zooms from 10% to 2000% at the pointer anywhere in the viewer, without scrolling the page; a drag moves the picture; a double-click resets it; compact bottom-right zoom controls.
 - **Consistent 40px toolbar:** every viewer shares static 28px controls, safe fullscreen anchored below `--overlay-top`, and Escape-to-exit.
 - **Language-aware code fallback:** automatically detects languages from file extensions using Monaco highlighting.
 
