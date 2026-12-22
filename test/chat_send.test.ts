@@ -191,7 +191,11 @@ test('storage write failures surface in saveErrors and clear on retrySaveMessage
     });
     t.mock.method(chatStorageManager, 'saveAllMessages', async () => { throw new Error('the retry must not replace the chat'); });
     // The retry saves through appendLatest (the content when its queued step runs); here it goes to the mock above
-    t.mock.method(chatStorageManager, 'appendLatest', async (id: string, pick: () => any) => { const m = pick(); if (m) await chatStorageManager.appendMessage(id, m); return Boolean(m); });
+    t.mock.method(chatStorageManager, 'appendLatest', async (id: string, picks: (() => any)[]) => {
+        const saved: boolean[] = [], errors: unknown[] = [];
+        for (const pick of picks) { const m = pick(); try { if (m) await chatStorageManager.appendMessage(id, m); saved.push(Boolean(m)); } catch (error) { saved.push(false); errors.push(error); } }
+        return { saved, errors };
+    });
     useChatStore.setState({ sessions: {}, activeSessionId: 's-save-test', saveErrors: {} });
     useChatStore.setState({
         sessions: {
@@ -324,7 +328,11 @@ test('retrying a failed save in a reopened 120-message chat deletes no older sav
     });
     t.mock.method(chatStorageManager, 'saveAllMessages', async () => { throw new Error('the retry must not replace the chat'); });
     // The retry saves through appendLatest (the content when its queued step runs); here it goes to the mock above
-    t.mock.method(chatStorageManager, 'appendLatest', async (id: string, pick: () => any) => { const m = pick(); if (m) await chatStorageManager.appendMessage(id, m); return Boolean(m); });
+    t.mock.method(chatStorageManager, 'appendLatest', async (id: string, picks: (() => any)[]) => {
+        const saved: boolean[] = [], errors: unknown[] = [];
+        for (const pick of picks) { const m = pick(); try { if (m) await chatStorageManager.appendMessage(id, m); saved.push(Boolean(m)); } catch (error) { saved.push(false); errors.push(error); } }
+        return { saved, errors };
+    });
     const id = 'long-save';
     useChatStore.setState({ activeSessionId: id, saveErrors: {}, sessions: { [id]: {
         id, title: 'Long save', createdAt: 1, updatedAt: 1, unread: 0, pinned: false, archived: false,

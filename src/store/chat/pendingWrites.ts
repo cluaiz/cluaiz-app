@@ -118,9 +118,12 @@ async function redo(sessionId: string, loaded: () => ChatMessage[]): Promise<voi
     // The order the writes are sent in: messages no longer loaded first, then the loaded ones in chat order
     const ids = [...[...found.unsaved.keys()].filter(id => !current.some(m => m.id === id)),
         ...current.map(m => m.id).filter(id => found.unsaved.has(id))];
-    for (const id of ids) await attempt(async () => {
-        const latest = () => found.unsaved.has(id) ? loaded().find(m => m.id === id) ?? found.unsaved.get(id) : undefined;
-        if (await chatStorageManager.appendLatest(sessionId, latest)) markSaved(sessionId, id);
+    // One queued step: a message sent during the retry is saved after all of them, never between them
+    if (ids.length) await attempt(async () => {
+        const latest = (id: string) => () => found.unsaved.has(id) ? loaded().find(m => m.id === id) ?? found.unsaved.get(id) : undefined;
+        const result = await chatStorageManager.appendLatest(sessionId, ids.map(latest));
+        ids.forEach((id, at) => { if (result.saved[at]) markSaved(sessionId, id); });
+        errors.push(...result.errors);
     });
     const failed = [...found.deleting].filter(([, state]) => state === 'failed').map(([id]) => id);
     if (failed.length) await attempt(async () => {

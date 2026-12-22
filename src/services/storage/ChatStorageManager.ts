@@ -144,13 +144,25 @@ export class ChatStorageManager implements IChatStorageDriver {
         return this.ordered(() => { this.writable(sessionId); return this.driver.appendMessage(sessionId, message); });
     }
 
-    /** Saves the message `pick` gives when this queued step runs (its content at that moment); none: nothing is written. */
-    async appendLatest(sessionId: string, pick: () => ChatMessage | undefined): Promise<boolean> {
+    /**
+     * Saves several messages in one queued step, so no other write lands between them. Each is taken from its
+     * `pick` when its turn comes (its content at that moment; none: skipped). Every one is tried: a failure is
+     * kept in `errors` and the next one goes on. A connection change during the step stops it with an error.
+     */
+    async appendLatest(sessionId: string, picks: (() => ChatMessage | undefined)[]): Promise<{ saved: boolean[]; errors: unknown[] }> {
+        const started = this.generation;
         return this.ordered(async () => {
             this.writable(sessionId);
-            const message = pick();
-            if (message) await this.driver.appendMessage(sessionId, message);
-            return Boolean(message);
+            const saved: boolean[] = [], errors: unknown[] = [];
+            for (const pick of picks) {
+                if (started !== this.generation) throw new Error('The Engine connection changed during the retry; retry again.');
+                const message = pick();
+                try {
+                    if (message) await this.driver.appendMessage(sessionId, message);
+                    saved.push(Boolean(message));
+                } catch (error) { saved.push(false); errors.push(error); }
+            }
+            return { saved, errors };
         });
     }
 

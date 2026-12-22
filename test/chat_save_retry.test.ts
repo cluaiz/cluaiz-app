@@ -385,3 +385,32 @@ test('L6: a chat deleted while its retry runs leaves no save error behind', asyn
     await retry;
     assert.equal(store().saveErrors.L6b, undefined);
 });
+
+test('R2: a message sent during a retry of several unsaved messages is saved after all of them', async t => {
+    const { state } = engine(t, 'R2');
+    await store().loadMessages('R2');
+    state.failAppend = true;
+    for (const text of ['f0', 'f1', 'f2']) store().addMessage('R2', { sender: 'user', text, time: '', date: 1 });
+    await tick();
+    state.failAppend = false;
+    appends(t, state, { delay: 15 });
+    const retry = store().retrySaveMessages('R2');
+    await tick(5);
+    store().addMessage('R2', { sender: 'user', text: 'live', time: '', date: 2 });
+    assert.equal(await retry, true);
+    await tick(60);
+    assert.deepEqual(texts(state).slice(-4), ['f0', 'f1', 'f2', 'live']);
+});
+
+test('R2: in one retry step a message that keeps failing does not stop the others', async t => {
+    const { state } = engine(t, 'R2b');
+    await store().loadMessages('R2b');
+    state.failAppend = true;
+    for (const text of ['f0', 'BIG', 'f2']) store().addMessage('R2b', { sender: 'user', text, time: '', date: 1 });
+    await tick();
+    state.failAppend = false;
+    appends(t, state, { fails: message => message.text === 'BIG' });
+    assert.equal(await store().retrySaveMessages('R2b'), false);
+    assert.deepEqual(texts(state).slice(-2), ['f0', 'f2']);
+    assert.match(store().saveErrors.R2b ?? '', /append failed/);
+});

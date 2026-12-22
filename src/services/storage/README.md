@@ -18,10 +18,12 @@ session writes to the stores configured in Settings → Storage.
   delete. This is the only replacing write; the save retry does not use one.
 - `settled()` resolves when the writes queued so far have finished; the save
   retry waits for it before it looks at what failed.
-- `appendLatest(id, pick)` is a queued save whose message is taken when its
-  step runs, so a newer copy queued before it is not overwritten by an older
-  one; `connection()` changes value on every connection change, so the save
-  retry can stop when the Engine changed under it.
+- `appendLatest(id, picks)` saves several messages in one queued step, so no
+  other write lands between them; each message is taken when its turn comes,
+  so a newer copy queued before it is not overwritten by an older one. Every
+  one is tried and the failures are returned; a connection change during the
+  step stops it. `connection()` changes value on every connection change, so
+  the save retry can stop when the Engine changed under it.
 - `olderMessages(id, anchor, loaded)` gives a request the saved messages before
   a chat's loaded page. `sessions.messages` counts its offset from the newest
   message, so it skips the loaded messages (minus 3: the join point and the
