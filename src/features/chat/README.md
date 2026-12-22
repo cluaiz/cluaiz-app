@@ -328,3 +328,9 @@ committed.
   the search filter has "Bookmarked". It replaced Star (owner, 2026-12-14). The minimap used to keep its own
   bookmarks in localStorage; those were dropped so there is one bookmark list. Old `isStarred` values in
   saved chats are not read.
+
+## Pending
+
+| Item | Why it is open |
+|---|---|
+| A failed turn with media and no text still moves later messages | When the request arrives, the Engine logs that turn at its position with empty text and its attachments. The next request leaves the turn out (`withoutMedia` in `utils/chatRequest.ts` returns nothing, because a provider can refuse an empty user message), so every later message moves up one place and the Engine logs them as `message.edited`. Keeping the position needs a user message the providers accept that still matches the logged empty text. |
