@@ -80,11 +80,18 @@ export interface CanvasControls { selectAll: () => void; clear: () => void; note
     /** The steps and triggers selected now (a drag box or Ctrl+click picks several) */
     picked: () => string[] }
 export interface CanvasMenu { ids: string[]; x: number; y: number; at?: InsertAt; pin?: XY }
-/** How long nodes take to slide to their new places after a change */
+/** The shortest and longest time nodes take to slide to their new places after a change */
 const SETTLE_MS = 220;
+const SETTLE_MAX_MS = 600;
 /** The most one frame moves a slide on: two frames at 60 Hz */
 const FRAME_MS = 34;
-const ease = (t: number) => 1 - (1 - t) ** 3;
+/** The farthest a node goes in one frame of a slide, so a long move is a slide and not a jump */
+const STEP_PX = 60;
+/** Slow start and slow end; the fastest point (the middle) is 1.5 times the average speed. The cubic ease-out used
+ * before moved 40% of the way in the first 34 ms frame, so a 288 px move leapt 114 px in one frame. */
+const ease = (t: number) => t * t * (3 - 2 * t);
+/** Long enough that the fastest frame of the longest move stays near STEP_PX */
+const settleFor = (distance: number) => Math.min(SETTLE_MAX_MS, Math.max(SETTLE_MS, distance * 1.5 * FRAME_MS / STEP_PX));
 const snap = (value: number) => Math.round(value / GRID) * GRID;
 const stillMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -194,6 +201,7 @@ function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConn
         dropped.current = {};
         const moves = Object.entries(targets).some(([id, to]) => from[id] && (from[id].x !== to.x || from[id].y !== to.y));
         if (!fitted.current || !moves || stillMotion()) { setDrawn(targets); return; }
+        const settle = settleFor(Math.max(...Object.entries(targets).map(([id, to]) => from[id] ? Math.hypot(to.x - from[id].x, to.y - from[id].y) : 0)));
         // The clock starts at the first frame: a frame's time can be earlier than this effect, which made t negative and
         // drew a node far behind its start for one frame (measured after a drop: 181 -> 166 -> 184)
         // and a slow frame (the add itself is drawn then) counts as a short one, so no card leaps half its way in one frame
@@ -204,7 +212,7 @@ function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConn
             if (sentAt === draws.current) { last = time; frame = requestAnimationFrame(tick); return; }
             gone += Math.min(FRAME_MS, time - (last ?? time));
             last = time;
-            const t = ease(Math.min(1, gone / SETTLE_MS));
+            const t = ease(Math.min(1, gone / settle));
             sentAt = draws.current;
             setDrawn(Object.fromEntries(Object.entries(targets).map(([id, to]) => {
                 const at = from[id] ?? to;
@@ -542,7 +550,7 @@ function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConn
                 onPaneClick={() => { setPickedEdge(null); onSelect(null); }}
                 onEdgeClick={(_, edge) => { setPickedEdge(edge.id); onSelect(null); }}
                 onEdgeMouseEnter={(_, edge) => setHoverEdge(edge.id)} onEdgeMouseLeave={() => setHoverEdge(null)}
-                // A dragged node follows the pointer exactly and goes onto the grid when let go (it slides there, see SETTLE_MS):
+                // A dragged node follows the pointer exactly and goes onto the grid when let go (it slides there, see settleFor):
                 // React Flow's snapToGrid snaps the pointer and then the node, so a node trailed the pointer by up to 1.5 grid cells
                 // The dropped places are drawn in the same render as the file change, and the slide starts from them:
                 // else the nodes were drawn back where they were before the drag for a frame or two

@@ -64,10 +64,14 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   `document.elementsFromPoint` (the edge's wide hit path or its "+"), not by measuring paths.
 - **No jump after a change.** ELK lays the graph out asynchronously. Before, a new node was drawn at 0,0 until the
   answer came and every node then jumped. Now a new node starts where it was dropped, else under the node before it,
-  and when the layout answers every node slides there over 220 ms (eased; none with reduced motion). The browser check
-  records node places every frame after a click-add: on 2026-12-21 the largest move in one frame was 72 px (limit 100),
-  and no node was drawn at 0,0. The slide sends the next places only when the last ones are drawn (`draws`), and counts
-  a slow frame as 34 ms, so it never leaps; before, it ran on unseen and moved 99 to 123 px in some runs. The slide's clock starts
+  and when the layout answers every node slides there (none with reduced motion). The slide eases in and out
+  (smoothstep) and lasts 220 ms, longer for a long move (`settleFor`: up to 600 ms), so its fastest frame moves about
+  60 px (`STEP_PX`). The cubic ease-out it used before covered 40% of the way in the first 34 ms frame: a 288 px move
+  leapt 114 px in one frame, and the browser check failed on some runs (99, 114 px; limit 100). Worst case with every
+  frame at 34 ms, old and new: 200 px move 79 / 46 px, 400 px 158 / 59 px, 1000 px 396 / 85 px. The browser check
+  records node places every frame after a click-add: on 2026-12-22 the largest move in one frame was 39 px over 8
+  frames, and no node was drawn at 0,0. The slide sends the next places only when the last ones are drawn (`draws`),
+  and counts a slow frame as 34 ms, so it never runs on unseen. The slide's clock starts
   at its first frame: a frame's time can be older than the change, which gave a negative step and drew a node far
   behind its start for one frame (seen after a drop: 181 -> 166 -> 184).
 - **Moving nodes.** A dragged node follows the pointer exactly and goes onto the 8 px grid (`GRID` in
