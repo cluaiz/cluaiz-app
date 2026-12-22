@@ -48,4 +48,10 @@ test('the shown create line scaffolds a project that declares the three packed p
     assert.deepEqual(Object.keys(pkg.dependencies).filter(name => name.startsWith('@cluaiz/')).sort(),
         ['@cluaiz/connect', '@cluaiz/extension-sdk', '@cluaiz/ui']);
     assert.equal(steps[steps.indexOf(create) + 1], 'cd ../notes');
+    // The folder step succeeds again when ../packs already exists
+    const folderStep = steps.find(line => line.includes('mkdirSync'))!;
+    assert.ok(folderStep && !steps.some(line => line.startsWith('mkdir ')));
+    const script = folderStep.slice(folderStep.indexOf('"') + 1, folderStep.lastIndexOf('"'));
+    for (let run = 0; run < 2; run++) execFileSync(process.execPath, ['-e', script], { cwd: checkout });
+    assert.ok((await fs.stat(path.join(temporary, 'packs'))).isDirectory());
 });

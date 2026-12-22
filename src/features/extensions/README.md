@@ -48,7 +48,8 @@ extensions and SDK sections open the corresponding Apps pages.
 
 The Create tab's terminal steps, the developer guide (`src/components/showcase/DeveloperGuide.tsx`) and the
 showcase quick start all come from `extensionCreateSteps` in `packages/extension-devkit/src/createSteps.ts`:
-build the packages, `npm pack` the SDK, connect and UI workspaces into `../packs`, run
+build the packages, create `../packs` with a `node -e` mkdir (it works when the folder exists, in cmd,
+PowerShell and POSIX shells; plain `mkdir` fails there), `npm pack` the SDK, connect and UI workspaces into it, run
 `packages/extension-devkit/src/cli.mjs create` with those three tarballs, then `npm install` and `npm run dev`.
 The tarball names come from the three package.json versions. Before, these screens showed
 `npx cluaiz-extension create ./my-app --id ...`, which fails: the `cluaiz-extension` command is not on the npm

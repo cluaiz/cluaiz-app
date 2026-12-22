@@ -20,7 +20,8 @@ export function extensionCreateSteps(folder = 'my-app', id = 'author.my-app'): s
         'cd cluaiz-app',
         'npm install',
         'npm run build:extensions',
-        'mkdir ../packs',
+        // Works when the folder already exists, in cmd, PowerShell and POSIX shells
+        `node -e "require('fs').mkdirSync('../packs',{recursive:true})"`,
         'npm pack --workspace @cluaiz/extension-sdk --workspace @cluaiz/connect --workspace @cluaiz/ui --ignore-scripts --pack-destination ../packs',
         `node packages/extension-devkit/src/cli.mjs create ../${folder} --id ${id} --sdk ../packs/${EXTENSION_PACKS.sdk} --connect ../packs/${EXTENSION_PACKS.connect} --ui ../packs/${EXTENSION_PACKS.ui}`,
         `cd ../${folder}`,
