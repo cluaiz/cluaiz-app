@@ -1,7 +1,6 @@
 {
   "name": "@cluaiz/content",
-  "version": "0.1.0-alpha.1",
-  "private": true,
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "files": [
     "dist",
@@ -42,7 +41,28 @@
     }
   },
   "peerDependencies": {
-    "@cluaiz/ui": "0.1.0-alpha.1"
+    "@cluaiz/ui": "0.1.0-alpha.3"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Markdown rendering, code blocks, Mermaid diagrams, hover cards, and context chips for Cluaiz.",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk/code-block",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/content"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "markdown",
+    "code-block",
+    "mermaid",
+    "highlight",
+    "hover-card",
+    "chips",
+    "components"
+  ]
 }

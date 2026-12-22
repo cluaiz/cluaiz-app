@@ -1,7 +1,6 @@
 {
   "name": "@cluaiz/chat",
-  "version": "0.1.0-alpha.1",
-  "private": true,
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "files": [
     "dist",
@@ -17,7 +16,29 @@
     }
   },
   "peerDependencies": {
-    "@cluaiz/ui": "0.1.0-alpha.1"
+    "@cluaiz/ui": "0.1.0-alpha.3"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Chat window, message bubbles, composer, and voice UI components for Cluaiz.",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk/chat-window",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/chat"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "chat",
+    "chat-ui",
+    "ai-chat",
+    "composer",
+    "streaming",
+    "voice",
+    "messages",
+    "components"
+  ]
 }

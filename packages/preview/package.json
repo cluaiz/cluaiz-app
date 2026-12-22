@@ -1,7 +1,6 @@
 {
   "name": "@cluaiz/preview",
-  "version": "0.1.0-alpha.1",
-  "private": true,
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "files": [
     "dist",
@@ -17,8 +16,31 @@
     }
   },
   "peerDependencies": {
-    "@cluaiz/ui": "0.1.0-alpha.1",
-    "react": "^19.0.0"
+    "@cluaiz/ui": "0.1.0-alpha.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Unified file preview components for images, video, audio, PDF, markdown, code, and binary files.",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk/file-preview",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/preview"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "preview",
+    "file-preview",
+    "image",
+    "video",
+    "audio",
+    "pdf",
+    "markdown",
+    "code-viewer"
+  ]
 }

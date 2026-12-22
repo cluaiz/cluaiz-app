@@ -1,7 +1,6 @@
 {
   "name": "@cluaiz/emoji",
-  "version": "0.1.0-alpha.1",
-  "private": true,
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "files": [
     "dist",
@@ -17,7 +16,26 @@
     }
   },
   "peerDependencies": {
-    "@cluaiz/ui": "0.1.0-alpha.1"
+    "@cluaiz/ui": "0.1.0-alpha.3"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Animated Lottie emoji and emoji picker components for Cluaiz.",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk/lottie-emoji",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/emoji"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "emoji",
+    "lottie",
+    "animated-emoji",
+    "emoji-picker",
+    "components"
+  ]
 }

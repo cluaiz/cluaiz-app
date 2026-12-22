@@ -1,7 +1,6 @@
 {
   "name": "@cluaiz/cep",
-  "version": "0.1.0-alpha.1",
-  "private": true,
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "files": [
     "dist",
@@ -14,5 +13,28 @@
       "import": "./dist/index.js"
     }
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Typed zero-dependency client for the Cluaiz Engine CEP JSON-RPC API.",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/cep"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "cep",
+    "json-rpc",
+    "client",
+    "ai",
+    "engine",
+    "models",
+    "automations",
+    "tools",
+    "typescript"
+  ]
 }

@@ -1,7 +1,6 @@
 {
   "name": "@cluaiz/icon",
-  "version": "0.1.0-alpha.1",
-  "private": true,
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "files": [
     "dist",
@@ -22,7 +21,27 @@
     }
   },
   "peerDependencies": {
-    "@cluaiz/ui": "0.1.0-alpha.1"
+    "@cluaiz/ui": "0.1.0-alpha.3"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "description": "Static Lucide icons and animated icons for Cluaiz apps and extensions.",
+  "homepage": "https://cluaiz.com/docs/cluaiz-app/sdk/icon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/icon"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "icons",
+    "lucide",
+    "animated-icons",
+    "tool-icon",
+    "logo",
+    "components"
+  ]
 }
