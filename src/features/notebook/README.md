@@ -117,8 +117,11 @@ in the browser. The View button uses the icon for the selected layout.
 - `components/BookWorkspace.tsx` renders the cover and opens Agent.
 - In a project with a folder on disk, `.agents` is a fixed first tile in the same colour way; one click opens the
   Agent page.
-- `components/BackButton.tsx` is the one Back of Work and Automation: the arrow only, no box behind it, brighter on
-  hover with the arrow fading in place (it never moves). The file header shows the file's own type icon.
+- Back is the SDK's `BackButton` (`@cluaiz/ui/button`), the one Back of the whole App: the arrow only, no box
+  behind it, no tooltip, brighter on hover with the arrow fading in place (it never moves). Its hit area overhangs
+  4px on every side, so a bar's padding sets the space around the arrow. The file bars (`FilePreview`,
+  `disk/DiskFileView`) are 40px high with 12px padding: the arrow has 12px on every side, to the file's icon too
+  (8px gap + `mr-1`). The file header shows the file's own type icon.
 - Tiles sit in fixed-width cells (10rem large, 7.5rem medium), so a hover is only as wide as the tile.
 - `agents/AgentsPage.tsx` is the Agent page of a project and the fixed Personal view in the sidebar. Its header
   has the guide (ⓘ) and the settings (⚙: the project record and the `agent_files.json` choices as fields; Personal

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import * as NotebookIcons from '../icons';
-import { BackButton } from './BackButton';
 import { WorkItemIcon } from './WorkItemIcon';
 import { Button } from '@cluaiz/ui/button';
-import { PageSkeleton, Tooltip } from '@cluaiz/ui/feedback';
+import { PageBar } from '@cluaiz/ui/layout';
+import { PageSkeleton } from '@cluaiz/ui/feedback';
 import type { Notebook } from '../../../store/notebook/useNotebookStore';
 import { readWorkFile } from '../../../store/notebook/workFiles';
 
@@ -36,16 +36,8 @@ export const FilePreview: React.FC<{ page: Notebook; onBack: () => void }> = ({ 
     const isImage = file.type.startsWith('image/');
 
     return <div className="flex h-full flex-col bg-[var(--bg-primary)]">
-        <div className="flex items-center justify-between gap-md border-b border-[var(--border-color)]/60 px-xl py-sm">
-            <div className="flex min-w-0 items-center gap-sm">
-                <Tooltip title="Back" position="bottom">
-                    <BackButton onClick={onBack} />
-                </Tooltip>
-                <span className="flex shrink-0"><WorkItemIcon name={file.name} size={16} /></span>
-                <span className="truncate text-base font-semibold text-[var(--text-primary)]">{file.name}</span>
-            </div>
-            {url && <a href={url} download={file.name}><Button variant="outline"><NotebookIcons.Download size="sm" className="mr-1.5" />Download</Button></a>}
-        </div>
+        <PageBar onBack={onBack} icon={<WorkItemIcon name={file.name} size={16} />} title={file.name}
+            actions={url && <a href={url} download={file.name}><Button variant="outline" size="sm"><NotebookIcons.Download size="sm" className="mr-1.5" />Download</Button></a>} />
         <div className="min-h-0 flex-1 overflow-auto">
             {missing ? <p className="p-10 text-center text-base text-[var(--text-muted)]">This file is not stored on this device.</p>
                 : !url ? <PageSkeleton variant="media" label="Opening file preview" />

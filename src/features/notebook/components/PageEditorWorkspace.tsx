@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import * as NotebookIcons from '../icons';
-import { BackButton } from './BackButton';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { TextArea } from '@cluaiz/ui/input';
 import { Input } from '@cluaiz/ui/input';
 import { Tooltip } from '@cluaiz/ui/feedback';
@@ -145,12 +144,11 @@ export const PageEditorWorkspace: React.FC<PageEditorWorkspaceProps> = ({ page, 
             {/* Center Rich Text Editor */}
             <main className="flex-1 bg-[var(--bg-primary)] transition-all duration-slow ease-standard relative overflow-y-auto">
                 {/* Editor Secondary Action Bar */}
-                <div className="sticky top-0 z-30 bg-[var(--bg-primary)]/80 backdrop-blur-md px-xl py-sm border-b border-[var(--border-color)]/60 flex items-center justify-between">
+                {/* The page bar rule (PageBar): 40px high, 12px padding, 12px between parts */}
+                <div className="sticky top-0 z-30 bg-[var(--bg-primary)]/80 backdrop-blur-md h-10 px-md border-b border-[var(--border-color)] flex items-center justify-between">
                     <div className="flex items-center gap-md">
                         {/* Back to the notebook this page is in (the Work bar is hidden inside a project) */}
-                        <Tooltip title="Back" position="bottom">
-                            <BackButton onClick={onBack} />
-                        </Tooltip>
+                        <BackButton onClick={onBack} />
                         {/* Page Icon Picker Trigger */}
                         <div className="relative">
                             <Button variant="bare"

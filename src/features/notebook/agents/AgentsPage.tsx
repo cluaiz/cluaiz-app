@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Info, Settings } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
+import { BackButton, Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Tabs } from '@cluaiz/ui/navigation';
 import * as NotebookIcons from '../icons';
-import { BackButton } from '../components/BackButton';
 import { joinPath } from '../disk/diskApi';
 import type { WorkRoute } from '../workNavigation';
 import { AgentsFolder } from './AgentsFolder';
