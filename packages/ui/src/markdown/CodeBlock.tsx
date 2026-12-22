@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow } from '../icon/lucide';
+import { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow, X } from '../icon/lucide';
 import { FileIcon } from 'react-material-icon-theme';
 import { cn } from '../utils';
 import { Button, IconButton } from '../button';
 import { Dialog } from '../overlay';
+import { PageBar } from '../layout';
 import hljs from 'highlight.js';
 // @ts-ignore
 // Highlight colours are set by ThemeProvider (Settings > Theme > Code blocks)
@@ -49,6 +50,8 @@ const getLanguageExtension = (lang: string): string => {
 export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInWorkspace, flowAction }) => {
     const [copied, setCopied] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
+    /** The full view fills the window (under the App's title bar) instead of the xl width */
+    const [isMaximized, setIsMaximized] = useState(false);
     const [isOpeningWorkspace, setIsOpeningWorkspace] = useState(false);
 
     const handleCopy = () => {
@@ -88,28 +91,29 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
     // 2. Real Code Editor Block (Line Numbers + Dynamic Theme Matching + Full View Expansion)
     return (
         <>
-            <Dialog open={isExpanded} onClose={() => setIsExpanded(false)} size="xl" className="font-mono"
-                title={<span className="flex items-center gap-sm">
-                        <FileIcon fileName={`code.${ext}`} fileExtension={ext} languageId={language} size={15} />
-                        <span className="font-mono font-bold tracking-wider text-sm uppercase text-[var(--accent-color)]">
-                            {displayLang}
-                        </span>
-                        <span className="text-2xs text-[var(--text-muted)] font-mono">
-                            {lines.length} lines
-                        </span>
-                    </span>}
-                headerExtra={<div className="flex items-center gap-[var(--space-xs)]">
-                        <IconButton
-                            size="sm"
-                            aria-label={copied ? "Copied code!" : "Copy code"}
-                            title={copied ? "Copied code!" : "Copy code"}
-                            onClick={handleCopy}
-                            className={copied ? "text-[var(--status-success)] hover:text-[var(--status-success)]" : undefined}
-                        >
-                            {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                        </IconButton>
-                    </div>}
+            {/* The full view: one 40px bar (PageBar) in place of the Dialog's own taller header */}
+            <Dialog open={isExpanded} onClose={() => { setIsExpanded(false); setIsMaximized(false); }} size={isMaximized ? 'full' : 'xl'}
+                aria-label={`${displayLang} code`} showClose={false} className="font-mono"
                 scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+                    <PageBar
+                        icon={<FileIcon fileName={`code.${ext}`} fileExtension={ext} languageId={language} size={15} />}
+                        title={<span className="flex items-baseline gap-sm">
+                            <span className="font-mono font-bold tracking-wider text-sm uppercase text-[var(--accent-color)]">{displayLang}</span>
+                            <span className="text-2xs font-normal text-[var(--text-muted)] font-mono">{lines.length} lines</span>
+                        </span>}
+                        actions={<div className="-mr-2.5 flex items-center gap-xs">
+                            <IconButton size="xs" aria-label={copied ? 'Copied code!' : 'Copy code'} title={copied ? 'Copied code!' : 'Copy code'} onClick={handleCopy}
+                                className={copied ? 'text-[var(--status-success)] hover:text-[var(--status-success)]' : undefined}>
+                                {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                            </IconButton>
+                            <IconButton size="xs" aria-label={isMaximized ? 'Restore size' : 'Maximize'} title={isMaximized ? 'Restore size' : 'Maximize'}
+                                onClick={() => setIsMaximized(!isMaximized)}>
+                                {isMaximized ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+                            </IconButton>
+                            <IconButton size="xs" aria-label="Close" title="Close" onClick={() => { setIsExpanded(false); setIsMaximized(false); }}>
+                                <X aria-hidden="true" />
+                            </IconButton>
+                        </div>} />
                     <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-sm leading-relaxed bg-[var(--code-bg,var(--bg-primary))]">
                         <div className="flex flex-col text-right px-md py-md select-none border-r border-[var(--code-fg,var(--text-muted))]/15 text-[var(--code-fg,var(--text-muted))]/45 font-mono text-xs leading-5 shrink-0">
                             {lines.map((_, i) => (
