@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildSections, filterDocs } from '../../../packages/sdk-showcase/src/Showcase';
 import { COMPONENT_DOCS } from '../../../packages/sdk-showcase/src/registry';
-import type { ComponentDoc } from '../../../packages/sdk-showcase/src/types';
+import { docCategories, SDK_DOC_CATEGORIES, type SdkCategoryId as SdkDocCategoryId } from '../../../packages/sdk-showcase/src/categories';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { AccordionGroup, AccordionItem } from '@cluaiz/ui/display';
@@ -16,19 +16,12 @@ import { getCepExtensionAccess } from './cepExtensionAccess';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
 
-type SdkCategoryId = 'all' | 'theme' | 'ui' | 'icon' | 'emoji' | 'picker' | 'code' | 'preview' | 'chat' | 'app' | 'cep' | 'build';
+type SdkCategoryId = 'all' | SdkDocCategoryId | 'app' | 'cep' | 'build';
 type CepAccessFilter = 'all' | 'allowed' | 'blocked';
 
 const SDK_CATEGORIES: { id: SdkCategoryId; label: string }[] = [
     { id: 'all', label: 'All' },
-    { id: 'theme', label: 'Theme' },
-    { id: 'ui', label: 'UI' },
-    { id: 'icon', label: 'Icon' },
-    { id: 'emoji', label: 'Emoji' },
-    { id: 'picker', label: 'Picker' },
-    { id: 'code', label: 'Code' },
-    { id: 'preview', label: 'Preview' },
-    { id: 'chat', label: 'Chat' },
+    ...SDK_DOC_CATEGORIES,
     { id: 'app', label: 'App' },
     { id: 'cep', label: 'CEP' },
     { id: 'build', label: 'Build' },
@@ -38,52 +31,6 @@ const BUILD_ITEMS: { id: string; label: string }[] = [
     { id: 'build', label: 'Build & Import' },
     ...(import.meta.env.DEV ? [{ id: 'preview', label: 'Preview' }] : []),
 ];
-
-const IMPORT_CATEGORY: Record<string, Exclude<SdkCategoryId, 'all' | 'app' | 'cep' | 'build'>> = {
-    theme: 'theme',
-    button: 'ui',
-    input: 'ui',
-    choice: 'ui',
-    select: 'ui',
-    form: 'ui',
-    display: 'ui',
-    feedback: 'ui',
-    overlay: 'ui',
-    menu: 'ui',
-    hooks: 'ui',
-    layout: 'ui',
-    navigation: 'ui',
-    icon: 'icon',
-    emoji: 'emoji',
-    picker: 'picker',
-    code: 'code',
-    markdown: 'code',
-    chat: 'chat',
-};
-
-const PACKAGE_CATEGORY: Record<string, Exclude<SdkCategoryId, 'all' | 'app' | 'cep' | 'build'>> = {
-    icon: 'icon',
-    emoji: 'emoji',
-    picker: 'picker',
-    editor: 'code',
-    content: 'code',
-    preview: 'preview',
-    chat: 'chat',
-};
-
-function docCategories(doc: ComponentDoc): Set<SdkCategoryId> {
-    const out = new Set<SdkCategoryId>();
-    for (const match of doc.importLine.matchAll(/@cluaiz\/ui\/([a-z-]+)/g)) {
-        const mapped = IMPORT_CATEGORY[match[1]];
-        if (mapped) out.add(mapped);
-    }
-    for (const match of doc.importLine.matchAll(/@cluaiz\/([a-z-]+)(?:[/'"]|$)/g)) {
-        const mapped = PACKAGE_CATEGORY[match[1]];
-        if (mapped) out.add(mapped);
-    }
-    if (out.size === 0) out.add('ui');
-    return out;
-}
 
 /** The open UI SDK page: the `component` URL parameter, or empty when on the Overview landing page. */
 export function useSdkComponentId(): string {

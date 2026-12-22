@@ -1,7 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { SHADOW_VALUES, THEMES, contrastColor } from '@cluaiz/ui/theme';
+import { THEMES, contrastColor, deriveThemeVars } from '@cluaiz/ui/theme';
 import { Showcase } from './Showcase';
+import { buildCategoryTree, docCategories, primaryCategory, SDK_DOC_CATEGORIES } from './categories';
+import { COMPONENT_DOCS } from './registry';
 import './showcase.css';
 
 export interface MountShowcaseOptions {
@@ -9,6 +11,12 @@ export interface MountShowcaseOptions {
     theme?: string;
     /** Id of the page to open first. */
     initialId?: string;
+    /** Controlled active component id (optional, when the host drives navigation). */
+    activeId?: string;
+    /** Hide the built-in sidebar so the host can render its own DocsNavigation tree. */
+    hideSidebar?: boolean;
+    /** Called when a user selects a page from the built-in sidebar. */
+    onSelect?: (id: string) => void;
 }
 
 /**
@@ -21,19 +29,38 @@ export function mountShowcase(element: HTMLElement, options: MountShowcaseOption
     const theme = options.theme ? THEMES[options.theme] : hostHasTheme ? undefined : THEMES.dark;
     // Dropdown panels and other popups are portals at document.body, outside `element`, so the theme the
     // showcase sets itself goes on <body> too (and comes off again on unmount); without it a panel has no
-    // background or shadow. The shadows are set here too: tokens.css defines them on :root from
-    // --text-primary, which the showcase does not set on :root, so there they resolve to nothing. A host with
-    // its own theme variables keeps them.
+    // background or shadow. deriveThemeVars sets every derived token the App sets, including --accent-contrast
+    // (without it active white track pills inherit white text and turn invisible) and the radius/shadow scales.
     const targets = theme ? [element, document.body] : [];
     const dark = theme ? contrastColor(theme.properties['--bg-primary']) === '#ffffff' : false;
-    const properties = theme ? { ...theme.properties, ...SHADOW_VALUES[dark ? 'dark' : 'light'] } : {};
+    const properties = theme
+        ? deriveThemeVars(theme, {
+            dark,
+            accent: theme.properties['--accent-color'],
+            bgGlowOpacity: 0,
+            borderStrength: 50,
+            fontSize: 14,
+            textScale: 1,
+            fontFamily: theme.properties['--font-family'],
+            compactMode: false,
+        }).vars
+        : {};
     for (const target of targets) {
         target.classList.add(theme!.class);
         for (const [name, value] of Object.entries(properties)) target.style.setProperty(name, value);
     }
     element.classList.add('cluaiz-showcase');
     const root = createRoot(element);
-    root.render(<React.StrictMode><Showcase initialId={options.initialId} /></React.StrictMode>);
+    root.render(
+        <React.StrictMode>
+            <Showcase
+                initialId={options.initialId}
+                activeId={options.activeId}
+                hideSidebar={options.hideSidebar}
+                onSelect={options.onSelect}
+            />
+        </React.StrictMode>
+    );
     return () => {
         root.unmount();
         if (!theme) return;
@@ -42,7 +69,14 @@ export function mountShowcase(element: HTMLElement, options: MountShowcaseOption
     };
 }
 
+/** Category folder tree matching DocsNavigation's DocSection shape. */
+export function buildSdkNavTree() {
+    return buildCategoryTree(COMPONENT_DOCS);
+}
+
 export { Showcase, buildSections, filterDocs } from './Showcase';
 export { COMPONENT_DOCS, GROUP_ORDER } from './registry';
+export { buildCategoryTree, docCategories, primaryCategory, SDK_DOC_CATEGORIES };
 export type { ShowcaseProps } from './Showcase';
 export type { ComponentDoc, ExampleDoc, PropDoc } from './types';
+export type { SdkCategoryId, SdkCategoryMeta, SdkNavGroup, SdkNavPage, SdkNavSection } from './categories';
