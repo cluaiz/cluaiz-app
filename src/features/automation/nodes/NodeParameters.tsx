@@ -58,7 +58,8 @@ export function NodeParameters({ ctx, schema }: { ctx: NodeContext; schema: Json
         {!trigger && kind !== 'set' && <Section title={ai ? 'Data for the model' : kind === 'emit' ? 'Event data' : 'Input'}
             hint={ai ? 'Named values the model gets with the instruction. Type ${{ or drag fields from the Input pane.' : 'What the step gets. Type ${{ for a step\'s result, or drag a field from the Input pane.'}>
             {kind === 'run'
-                ? <RunInputs name={typeof value.run === 'string' && !value.run.includes('${{') ? value.run : ''} value={value.with} onChange={(name, next) => ctx.set(['with', name], next)} />
+                ? <RunInputs name={typeof value.run === 'string' && !value.run.includes('${{') ? value.run : ''} project={typeof value.project === 'string' ? value.project : undefined}
+                    value={value.with} onChange={(name, next) => ctx.set(['with', name], next)} />
                 : withSchema
                 ? <SchemaForm schema={withSchema} value={value.with} onChange={(name, next) => ctx.set(['with', name], next)} custom={withCustom} />
                 : <SchemaForm schema={{ properties: { with: properties.with ?? {} } }} value={value} onChange={(name, next) => ctx.set([name], next)} />}

@@ -20,8 +20,8 @@ export function automationProject(): string | undefined {
 }
 
 /** The params of a call, with the chosen home's project */
-const inProject = <T extends object>(params: T): T & { project?: string } => {
-    const project = automationProject();
+const inProject = <T extends object>(params: T, other?: string): T & { project?: string } => {
+    const project = other ?? automationProject();
     return project ? { ...params, project } : params;
 };
 
@@ -63,8 +63,9 @@ export function missingPermissions(error: unknown): MissingPermissions | null {
 
 /** Automation's `automations.*` methods; served at /v1/cep beside the Engine's own methods. */
 export const flowsApi = {
-    list: async (signal?: AbortSignal): Promise<FlowSummary[]> => {
-        const result = await callCep<unknown>('automations.list', inProject({}), { signal });
+    /** `project`: another registered project's automations (a run step's picker); else the chosen home's */
+    list: async (signal?: AbortSignal, project?: string): Promise<FlowSummary[]> => {
+        const result = await callCep<unknown>('automations.list', inProject({}, project), { signal });
         if (!object(result) || !Array.isArray(result.automations)) throw invalid('automations.list');
         return result.automations.map(value => flow(value, 'automations.list'));
     },
@@ -73,8 +74,8 @@ export const flowsApi = {
             ref, 'automations.enable'),
     disable: async (ref: FlowRef, signal?: AbortSignal): Promise<FlowSummary> =>
         changed(await callCep('automations.disable', inProject({ name: ref.name }), { signal }), ref, 'automations.disable'),
-    get: async (ref: FlowRef, signal?: AbortSignal): Promise<FlowFile> => {
-        const result = await callCep<unknown>('automations.get', inProject({ name: ref.name, as: 'text' }), { signal });
+    get: async (ref: FlowRef, signal?: AbortSignal, project?: string): Promise<FlowFile> => {
+        const result = await callCep<unknown>('automations.get', inProject({ name: ref.name, as: 'text' }, project), { signal });
         if (!object(result) || typeof result.text !== 'string' || !formats.has(result.format as string)) throw invalid('automations.get');
         return { flow: changed(result, ref, 'automations.get'), format: result.format as FlowFile['format'], text: result.text };
     },

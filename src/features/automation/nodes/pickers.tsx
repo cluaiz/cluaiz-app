@@ -14,18 +14,18 @@ import { eventsOf, flowFace, type FlowFace } from '../studio/useProjectFlows';
 
 /** A `run` step's automation: one of the project's others (an automation running itself would never end), or a typed name */
 export function AutomationPicker({ value, flows, current, onChange }: { value: unknown; flows: FlowSummary[] | null; current?: string; onChange: (name: string) => void }) {
-    return <Dropdown allowCustomInput searchable value={typeof value === 'string' ? value : ''} placeholder={flows === null ? 'Reading the automations…' : 'Pick an automation'}
+    return <Dropdown allowCustomInput searchable aria-label="Automation" value={typeof value === 'string' ? value : ''} placeholder={flows === null ? 'Reading the automations…' : 'Pick an automation'}
         options={(flows ?? []).filter(flow => flow.name !== current).map(flow => ({ value: flow.name, label: flow.name, description: flow.description || (flow.enabled ? 'On' : 'Off') }))}
         onChange={onChange} />;
 }
 
 /** A `run` step's `with`, as a form made from the other automation's `inputs`, and what it gives back */
-export function RunInputs({ name, value, onChange }: { name: string; value: unknown; onChange: (field: string, next: unknown) => void }) {
+export function RunInputs({ name, project, value, onChange }: { name: string; project?: string; value: unknown; onChange: (field: string, next: unknown) => void }) {
     const [face, setFace] = useState<FlowFace | null | undefined>(undefined);
-    useEffect(() => { let alive = true; setFace(undefined); if (name) void flowFace(name).then(found => { if (alive) setFace(found); }); return () => { alive = false; }; }, [name]);
+    useEffect(() => { let alive = true; setFace(undefined); if (name) void flowFace(name, project).then(found => { if (alive) setFace(found); }); return () => { alive = false; }; }, [name, project]);
     if (!name) return <p className="text-xs text-[var(--text-muted)]">Pick the automation to run first.</p>;
     if (face === undefined) return <p className="text-xs text-[var(--text-muted)]">Reading {name}…</p>;
-    if (face === null) return <p className="text-xs text-[var(--status-warning)]">{name} was not found in this project. Its name may be typed wrong.</p>;
+    if (face === null) return <p className="text-xs text-[var(--status-warning)]">{name} was not found in {project ? 'that' : 'this'} project. Its name may be typed wrong.</p>;
     const fields = Object.keys(face.inputs);
     return <div className="space-y-sm">
         {face.description && <p className="text-xs text-[var(--text-secondary)]">{face.description}</p>}

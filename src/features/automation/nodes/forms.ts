@@ -25,7 +25,7 @@ export const STEP_FORMS: Record<string, NodeForm> = {
     wait: { Form: WaitForm, owns: ['wait'] },
     tool: { Form: ToolForm, owns: ['tool'] },
     call: { Form: ToolForm, owns: ['call'] },
-    run: { Form: RunForm, owns: ['run'] },
+    run: { Form: RunForm, owns: ['run', 'project', 'wait'] },
     emit: { Form: EmitForm, owns: ['emit'] },
     approve: { Form: ApproveForm, owns: ['approve', 'notify'] },
 };

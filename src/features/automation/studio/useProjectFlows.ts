@@ -35,9 +35,9 @@ export function eventsOf(value: unknown): { emits: string[]; listens: string[] }
     return { emits: [...emits], listens: [...listens] };
 }
 const faces = new Map<string, Promise<FlowFace | null>>();
-export function flowFace(name: string): Promise<FlowFace | null> {
-    const key = `${automationProject() ?? ''}/${name}`;
-    if (!faces.has(key)) faces.set(key, flowsApi.get({ name }).then(file => {
+export function flowFace(name: string, project?: string): Promise<FlowFace | null> {
+    const key = `${project ?? automationProject() ?? ''}/${name}`;
+    if (!faces.has(key)) faces.set(key, flowsApi.get({ name }, undefined, project).then(file => {
         const value = file.format === 'json' ? JSON.parse(file.text) : parse(file.text);
         const object = (part: unknown): part is Record<string, unknown> => part !== null && typeof part === 'object' && !Array.isArray(part);
         const inputs = object(value?.inputs) ? value.inputs as Record<string, JsonSchema> : {};
