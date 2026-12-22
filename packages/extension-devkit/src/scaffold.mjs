@@ -4,13 +4,14 @@ import { EXTENSION_HOST_API, EXTENSION_SCHEMA_VERSION, validateExtensionContract
 import { jsonBytes } from './project.mjs';
 
 export async function scaffold(target, options) {
-    if (!options.id || !options.sdk || (!options.ui && !options.devkit) || (options.ui && options.devkit)) {
-        throw new Error('create needs --id, --sdk <local.tgz> and either --ui or legacy --devkit <local.tgz>.');
+    if (!options.id || !options.sdk || !options.connect || (!options.ui && !options.devkit) || (options.ui && options.devkit)) {
+        throw new Error('create needs --id, --sdk <local.tgz>, --connect <local.tgz> and either --ui or legacy --devkit <local.tgz>.');
     }
     const short = !!options.ui;
-    // Imports must resolve from the dependencies written below: a short project declares only
-    // @cluaiz/extension-sdk and @cluaiz/ui, a legacy project only @cluaiz/extension-sdk and the devkit.
-    const clientImport = '@cluaiz/extension-sdk/guest';
+    // Imports must resolve from the dependencies written below: every project declares
+    // @cluaiz/extension-sdk and @cluaiz/connect (the guest client, as in App Studio starters);
+    // a short project adds @cluaiz/ui, a legacy project adds the devkit.
+    const clientImport = '@cluaiz/connect';
     const uiImport = short ? '@cluaiz/ui' : '@cluaiz/extension-sdk/ui';
     const app = validateExtensionContract({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension',
         id: options.id, name: options.name || options.id, version: '0.1.0',
@@ -24,11 +25,12 @@ export async function scaffold(target, options) {
         return 'file:' + file.replaceAll(path.sep, '/');
     };
     const sdk = await localPackage('sdk');
+    const connect = await localPackage('connect');
     const companion = await localPackage(short ? 'ui' : 'devkit');
     const [publisher, name] = app.id.split('.');
     const pkg = { name: `@${publisher}/${name}`, version: app.version, private: true, type: 'module', hub_type: 'extension', app,
         scripts: { dev: 'cluaiz-extension dev', check: 'cluaiz-extension check', build: 'cluaiz-extension build', pack: 'cluaiz-extension pack' },
-        dependencies: { '@cluaiz/extension-sdk': sdk, ...(short && { '@cluaiz/ui': companion }), react: '^19.0.0', 'react-dom': '^19.0.0' },
+        dependencies: { '@cluaiz/extension-sdk': sdk, '@cluaiz/connect': connect, ...(short && { '@cluaiz/ui': companion }), react: '^19.0.0', 'react-dom': '^19.0.0' },
         devDependencies: { ...(!short && { '@cluaiz/extension-devkit': companion }), '@types/react': '^19.0.0', '@types/react-dom': '^19.0.0' } };
     // Fail before any file writes if the author's target already exists.
     await fs.mkdir(target);

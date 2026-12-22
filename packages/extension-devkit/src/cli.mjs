@@ -8,12 +8,12 @@ import { buildProject, packProject } from './build.mjs';
 
 try {
     const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-        id: { type: 'string' }, name: { type: 'string' }, sdk: { type: 'string' }, ui: { type: 'string' }, devkit: { type: 'string' },
+        id: { type: 'string' }, name: { type: 'string' }, sdk: { type: 'string' }, connect: { type: 'string' }, ui: { type: 'string' }, devkit: { type: 'string' },
         project: { type: 'string' }, port: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     } });
     const [command, target, ...extra] = positionals;
     if (values.help || !command) {
-        console.log('cluaiz-extension create <new-folder> --id publisher.app --sdk <local.tgz> --ui <local.tgz>');
+        console.log('cluaiz-extension create <new-folder> --id publisher.app --sdk <local.tgz> --connect <local.tgz> --ui <local.tgz>');
         console.log('cluaiz-extension check|dev|build|pack [--project <folder>] [--port <loopback-port>]');
         console.log('Build and pack App extensions. Standalone preview uses local UI only.');
     } else {

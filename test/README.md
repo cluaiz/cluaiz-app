@@ -3,7 +3,7 @@
 ## SDK consumer and platform checks
 
 Run `npm run build:extensions`, then `npm run test:sdk-consumer`. The consumer is
-created outside the checkout, installs SDK/UI tarballs without changing generated
+created outside the checkout, installs SDK, connect and UI tarballs without changing generated
 dependencies, and runs the installed CLI, strict declarations, check/build/pack
 and standalone-endpoint refusal. No private Cluaiz package dependency is installed.
 Add `-- --browser` after installing Python Playwright 1.58.0 and its Chromium.

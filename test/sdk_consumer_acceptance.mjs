@@ -28,7 +28,7 @@ const npmRun = (args, cwd, label) => command(process.execPath, [npm, ...args], c
 const title = 'SDK package acceptance';
 try {
     const packs = {};
-    for (const name of ['extension-sdk', 'ui']) {
+    for (const name of ['extension-sdk', 'connect', 'ui']) {
         const packed = JSON.parse(await npmRun(['pack', path.join(root, 'packages', name), '--ignore-scripts', '--json', '--pack-destination', work], root, `pack-${name}`));
         assert.equal(packed.length, 1);
         assert.equal(packed[0].filename, path.basename(packed[0].filename));
@@ -44,14 +44,18 @@ try {
     await npmRun(['install', '--prefer-offline', '--no-audit', '--no-fund'], bootstrap, 'install-tools');
     const project = path.join(work, 'project');
     await npmRun(['exec', '--offline', '--', 'cluaiz-extension', 'create', project, '--id', 'fixture.sdk-consumer',
-        '--name', title, '--sdk', packs['extension-sdk'], '--ui', packs.ui], bootstrap, 'create');
+        '--name', title, '--sdk', packs['extension-sdk'], '--connect', packs.connect, '--ui', packs.ui], bootstrap, 'create');
     const original = await fs.readFile(path.join(project, 'package.json'));
     await npmRun(['install', '--prefer-offline', '--no-audit', '--no-fund'], project, 'install-consumer');
     assert.deepEqual(await fs.readFile(path.join(project, 'package.json')), original);
-    for (const name of ['extension-sdk', 'ui']) {
+    for (const name of ['extension-sdk', 'connect', 'ui']) {
         const installed = await fs.realpath(path.join(project, 'node_modules/@cluaiz', name));
         assert.ok(installed.startsWith((await fs.realpath(project)) + path.sep));
+        // The generated project installs the same version that this repository builds.
+        const source = JSON.parse(await fs.readFile(path.join(root, 'packages', name, 'package.json'), 'utf8')).version;
+        assert.equal(JSON.parse(await fs.readFile(path.join(installed, 'package.json'), 'utf8')).version, source);
     }
+    assert.match(await fs.readFile(path.join(project, 'src/main.tsx'), 'utf8'), /from '@cluaiz\/connect'/);
     for (const name of ['extension-devkit']) {
         await assert.rejects(fs.stat(path.join(project, 'node_modules/@cluaiz', name)), { code: 'ENOENT' });
     }
@@ -64,7 +68,7 @@ try {
     assert.match(document, /src="data:text\/javascript;base64,/);
     assert.doesNotMatch(document, /src="\.\/assets\//);
     await command(process.execPath, ['--input-type=module', '-e',
-        "import {cluaiz} from '@cluaiz/extension-sdk/guest'; let denied=false; try { await cluaiz.connect(); } catch { denied=true; } if (!denied) throw Error('Standalone connection unexpectedly succeeded');"], project, 'no-endpoint');
+        "import {cluaiz} from '@cluaiz/connect'; let denied=false; try { await cluaiz.connect(); } catch { denied=true; } if (!denied) throw Error('Standalone connection unexpectedly succeeded');"], project, 'no-endpoint');
     await fs.copyFile(artifact, path.join(output, artifacts[0]));
     const receipt = { project, artifact, title, output };
     const receiptPath = path.join(output, 'receipt.json');

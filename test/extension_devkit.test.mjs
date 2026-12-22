@@ -60,15 +60,17 @@ test('scaffold validates before writing and refuses to overwrite an existing fol
     const archive = path.join(root, 'fixture.tgz');
     await fs.writeFile(archive, 'path fixture; scaffold does not install this file');
     const target = path.join(root, 'new-project');
-    await assert.rejects(scaffold(target, { id: 'invalid', sdk: archive, devkit: archive }), /publisher/);
+    await assert.rejects(scaffold(target, { id: 'invalid', sdk: archive, connect: archive, devkit: archive }), /publisher/);
     await assert.rejects(fs.stat(target), { code: 'ENOENT' });
-    await scaffold(target, { id: 'test.notes', name: 'Notes <&>', sdk: archive, devkit: archive });
+    await scaffold(target, { id: 'test.notes', name: 'Notes <&>', sdk: archive, connect: archive, devkit: archive });
     const pkg = await readJson(path.join(target, 'package.json'));
     assert.equal(pkg.app.id, 'test.notes');
     assert.equal(pkg.app.name, 'Notes <&>');
     assert.match(pkg.dependencies['@cluaiz/extension-sdk'], /^file:/);
+    assert.match(pkg.dependencies['@cluaiz/connect'], /^file:/);
+    assert.match(await fs.readFile(path.join(target, 'src/main.tsx'), 'utf8'), /from '@cluaiz\/connect'/);
     const before = await fs.readFile(path.join(target, 'package.json'));
-    await assert.rejects(scaffold(target, { id: 'test.other', sdk: archive, devkit: archive }), { code: 'EEXIST' });
+    await assert.rejects(scaffold(target, { id: 'test.other', sdk: archive, connect: archive, devkit: archive }), { code: 'EEXIST' });
     assert.deepEqual(await fs.readFile(path.join(target, 'package.json')), before);
 });
 
@@ -83,29 +85,36 @@ test('generated paths reject traversal, absolute paths and output junctions', as
     assert.deepEqual(await fs.readdir(outside), []);
 });
 
-test('short-package scaffold needs only extension-sdk and UI packs and validates companions before writing', async t => {
+test('short-package scaffold needs only extension-sdk, connect and UI packs and validates companions before writing', async t => {
     const root = await temporary(t);
     const archive = path.join(root, 'fixture.tgz');
     await fs.writeFile(archive, 'local archive path fixture');
     const target = path.join(root, 'short-project');
-    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: archive, devkit: archive }), /either/);
-    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: path.join(root, 'missing.tgz') }), { code: 'ENOENT' });
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, connect: archive, ui: archive, devkit: archive }), /either/);
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: archive }), /--connect/);
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, connect: archive, ui: path.join(root, 'missing.tgz') }), { code: 'ENOENT' });
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, connect: path.join(root, 'missing.tgz'), ui: archive }), { code: 'ENOENT' });
     await assert.rejects(fs.stat(target), { code: 'ENOENT' });
-    await scaffold(target, { id: 'test.short', sdk: archive, ui: archive });
+    await scaffold(target, { id: 'test.short', sdk: archive, connect: archive, ui: archive });
     const pkg = await readJson(path.join(target, 'package.json'));
     assert.match(pkg.dependencies['@cluaiz/extension-sdk'], /^file:/);
     assert.match(pkg.dependencies['@cluaiz/ui'], /^file:/);
+    assert.match(pkg.dependencies['@cluaiz/connect'], /^file:/);
+    assert.deepEqual(Object.keys(pkg.dependencies).filter(name => name.startsWith('@cluaiz/')).sort(),
+        ['@cluaiz/connect', '@cluaiz/extension-sdk', '@cluaiz/ui']);
     assert.equal(pkg.devDependencies['@cluaiz/extension-devkit'], undefined);
     assert.equal(pkg.scripts.pack, 'cluaiz-extension pack');
     const main = await fs.readFile(path.join(target, 'src/main.tsx'), 'utf8');
     const workspace = await fs.readFile(path.join(target, 'src/Workspace.tsx'), 'utf8');
-    assert.match(main, /from '@cluaiz\/extension-sdk\/guest'/);
+    assert.match(main, /from '@cluaiz\/connect'/);
+    assert.match(workspace, /import type \{ GuestExtensionSDK \} from '@cluaiz\/connect'/);
+    assert.doesNotMatch(main + workspace, /@cluaiz\/extension-sdk\/guest/);
     assert.match(main, /import\('@cluaiz\/extension-sdk\/preview'\)/);
     assert.match(main, /@cluaiz\/ui\/styles.css/);
     assert.match(workspace, /from '@cluaiz\/ui'/);
     assert.doesNotMatch(main + workspace, /@cluaiz\/extension-devkit/);
     const before = await fs.readFile(path.join(target, 'package.json'));
-    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, ui: archive }), { code: 'EEXIST' });
+    await assert.rejects(scaffold(target, { id: 'test.short', sdk: archive, connect: archive, ui: archive }), { code: 'EEXIST' });
     assert.deepEqual(await fs.readFile(path.join(target, 'package.json')), before);
 });
 

@@ -201,7 +201,7 @@ export function AppStudioCreateTab({ onGoToLaunch }: { onGoToLaunch: () => void 
         <div className="mx-auto w-full max-w-5xl space-y-xl p-xl">
             <div>
                 <h2 className="text-lg font-semibold">1. Choose a Template</h2>
-                <p className="text-sm text-[var(--text-secondary)]">Pick a starting layout. Each template wires @cluaiz/ui and @cluaiz/extension-sdk for you.</p>
+                <p className="text-sm text-[var(--text-secondary)]">Pick a starting layout. Each template wires @cluaiz/ui and @cluaiz/connect for you.</p>
                 <div className="mt-md grid gap-md sm:grid-cols-2 lg:grid-cols-4">
                     {TEMPLATES.map(item => {
                         const active = item.id === templateId;
