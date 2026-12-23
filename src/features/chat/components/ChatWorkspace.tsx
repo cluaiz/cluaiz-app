@@ -447,7 +447,7 @@ main().catch(console.error);`);
         openAudioDeck({ messageId: last.id, text: last.text, isStreaming: true });
     }, [windowMessages, voiceMode, isBoundChat, openAudioDeck]);
 
-    const composerProps = useChatComposerProps({ textOnly: isBoundChat, streaming: streamingHere, onStop: () => void handleStopStreaming(),
+    const composerProps = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
         send: handleSendMessage, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
     const headerProps = useChatHeaderProps();
     const { panels, openPanel } = useChatPanels({ enabled: !isBoundChat, chatId: activeSessionId, privateChat: privateNow,

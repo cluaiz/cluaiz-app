@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
 import { formatBytes, type ChatSendExtra, type ChatWindowComposerHandle, type ChatWindowComposerProps, type ChatModelInputs } from '@cluaiz/ui/chat';
-import { chatRequestModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
+import { chatRequestModel, isProviderModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
@@ -25,12 +25,15 @@ import { attachmentByteLimit, cloudInputs } from '../utils/cloudAttachments';
 import { checkModelVisionSupport, openToolkitSection } from '../components/chatInputHelpers';
 import { useEngineReconnect } from './useEngineReconnect';
 import { useVoiceInput } from './useVoiceInput';
+import { useVoiceCall } from './useVoiceCall';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from './useChatPreviewOptions';
 
 
 interface Options {
     /** Extension chat: text only, no tools, files, settings or voice */
     textOnly: boolean;
+    /** The open or new chat is private: no voice calls */
+    privateChat: boolean;
     streaming: boolean;
     onStop(): void;
     send(text: string, options: SendChatOptions, onAccepted?: () => void): void | boolean | Promise<void>;
@@ -48,7 +51,7 @@ type ToolList = { id: string; name: string; icon_svg?: string | null }[];
  * offline state, waiting approvals, and the send pipeline (attachments serialised into the request).
  * It draws nothing itself.
  */
-export function useChatComposerProps({ textOnly, streaming, onStop, send, previewOptionsRef, composerRef }: Options) {
+export function useChatComposerProps({ textOnly, privateChat, streaming, onStop, send, previewOptionsRef, composerRef }: Options) {
     const permissions = useEngineStore(s => s.permissions);
     const isEngineOnline = Boolean(permissions);
     const offline = useEngineReconnect();
@@ -180,6 +183,12 @@ export function useChatComposerProps({ textOnly, streaming, onStop, send, previe
         composerRef.current?.send(text);
     }, [streaming]);
 
+    const call = useVoiceCall({ chatId, setup: {
+        privateChat, chatModel: localModel, cloudChatModel: cloudModel ? modelName : null,
+        sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
+        isCloud: id => isProviderModel(id, providers),
+    } });
+
     // "Add to chat" from the workspace and file views: text becomes a card, a path a chip
     useEffect(() => {
         if (textOnly) return;
@@ -234,6 +243,7 @@ export function useChatComposerProps({ textOnly, streaming, onStop, send, previe
         onEffortChange: chooseEffort,
         showVoice: !textOnly,
         ...voice,
+        call: textOnly ? undefined : call,
         pendingApprovals: pendingApprovals.map(a => ({ id: a.requestId, toolName: a.toolName, parameters: a.parameters })),
         onDecideApproval: async (card, approved, reason, remember) => {
             const approval = pendingApprovals.find(a => a.requestId === card.id);

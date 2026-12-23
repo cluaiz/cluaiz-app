@@ -242,6 +242,18 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
   the shortcut), waiting approvals, "Add to chat" from other screens, and `onSend`, which serialises the staged
   files into the request. The SDK composer stages files, filters them by the model, keeps the queue while an
   answer streams, puts an edited message back in the field and draws the approval cards.
+- `hooks/useVoiceCall.ts`: the composer's `call`. The round button is Call while the field is empty (text, or an
+  attachment, makes it Send; an answer being written makes it Stop). A click checks what a call needs and the strip says
+  the first thing that is missing (`utils/callRefusal.ts`), in this order: private chat, an Engine with `voice.*`
+  (`api/engine/voice`), an installed chat model, installed speech-to-text and text-to-speech models, the microphone.
+  What no setting can change comes first, and the microphone opens last, so nobody is asked for it in vain. A running
+  call is shown only on the Engine's answer; the states are in `utils/callState.ts`, where an event that comes too late changes nothing.
+  Another chat or a private switch closes the strip. Offline, Call is off and the field shows the offline line. An
+  extension chat has no Call. Dictation (the plain microphone) is unchanged and separate.
+  Tests: `composer_slot.test.tsx`, `call_state.test.ts`, `call_refusal.test.ts` (17 cases; bundle as `chat_send.test.ts`, with
+  `--jsx=automatic`). Browser, isolated Engine on port 8011 without `voice.*`: the strip says "Calls need a newer
+  Engine", the box does not move, in Black and White. Pending: opening a call on an Engine that has `voice.*`; the
+  strip says "This App cannot open calls yet" there.
 - `hooks/useChatHeaderProps.tsx`: local and cloud models with their logos, picking one, the loaded model and
   Unload (`system.ps` every 4 s). The SDK header draws the picker, Unload, search, the "..." rows and the
   private toggle.
