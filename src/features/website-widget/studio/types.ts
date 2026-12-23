@@ -7,7 +7,9 @@ export type LauncherClickEffect = 'none' | 'ripple' | 'pop' | 'shake' | 'flip';
 export type LauncherBadgeTone = 'danger' | 'success' | 'warning' | 'info' | 'accent';
 export type LauncherIconAnimationMode = 'off' | 'hover' | 'loop' | 'click';
 export type LauncherTriggerMode = 'ai' | 'fixed';
-export type LauncherTriggerSituation = 'smart' | 'time' | 'scroll' | 'exit' | 'idle';
+export type LauncherTriggerSituation = 'time' | 'scroll' | 'idle' | 'exit';
+export type LauncherAiEagerness = 'quiet' | 'balanced' | 'proactive';
+export type LauncherExitSensitivity = 'strict' | 'normal' | 'gentle';
 export type LauncherIconId =
     | 'message-square'
     | 'message-circle'
@@ -58,8 +60,13 @@ export interface WidgetStudioConfig {
         showTeaser: boolean;
         triggerMode: LauncherTriggerMode;
         triggerSituation: LauncherTriggerSituation;
+        aiEagerness: LauncherAiEagerness;
+        aiSignals: string[];
         teaserMessage: string;
         teaserDelaySecs: number;
+        scrollDepthPct: number;
+        idleTriggerSecs: number;
+        exitSensitivity: LauncherExitSensitivity;
         teaserDurationSecs: number;
         teaserCooldownSecs: number;
         notificationBudget: number;
@@ -124,10 +131,15 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         label: 'Chat with us',
         showTeaser: false,
         triggerMode: 'ai',
-        triggerSituation: 'smart',
+        triggerSituation: 'time',
+        aiEagerness: 'balanced',
+        aiSignals: ['scroll', 'idle', 'exit'],
         teaserMessage: 'Hi! Need help choosing the right plan?',
-        teaserDelaySecs: 4,
-        teaserDurationSecs: 10,
+        teaserDelaySecs: 6,
+        scrollDepthPct: 50,
+        idleTriggerSecs: 20,
+        exitSensitivity: 'normal',
+        teaserDurationSecs: 8,
         teaserCooldownSecs: 20,
         notificationBudget: 2,
         showUnreadBadge: true,

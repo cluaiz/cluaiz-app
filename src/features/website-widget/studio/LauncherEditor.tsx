@@ -1,28 +1,22 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import {
     Activity,
-    ArrowDownRight,
     ArrowLeftRight,
     ArrowUpRight,
-    Bell,
     Circle,
-    Clock,
     Cloud,
     Flame,
-    LogOut,
     Maximize2,
     MessageSquare,
     Minus,
     MousePointer,
     Pause,
-    Play,
     RefreshCw,
     Repeat,
     RotateCcw,
     RotateCw,
     Sparkles,
     Sun,
-    Timer,
     Zap,
     ZoomIn,
     type LucideIcon,
@@ -35,6 +29,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
 import { contrastColor } from '@cluaiz/ui/theme';
+import { NotificationsCard } from './NotificationsCard';
 import { LAUNCHER_ICON_OPTIONS, LauncherIcon } from './WidgetIcons';
 import type {
     LauncherClickEffect,
@@ -43,8 +38,6 @@ import type {
     LauncherIconAnimationMode,
     LauncherIdleAnimation,
     LauncherShape,
-    LauncherTriggerMode,
-    LauncherTriggerSituation,
     WidgetStudioConfig,
 } from './types';
 import './launcherMotion.css';
@@ -61,14 +54,6 @@ const ICON_ANIM_OPTS: Array<{ value: LauncherIconAnimationMode; label: string; i
     { value: 'hover', label: 'On hover only', icon: MousePointer },
     { value: 'loop', label: 'Always (infinite loop)', icon: Repeat },
     { value: 'click', label: 'On click only', icon: Zap },
-];
-
-const SITUATION_OPTS: Array<{ value: LauncherTriggerSituation; label: string; icon: LucideIcon }> = [
-    { value: 'smart', label: 'Smart (AI decides)', icon: Sparkles },
-    { value: 'time', label: 'Time on page', icon: Clock },
-    { value: 'scroll', label: 'Scroll depth', icon: ArrowDownRight },
-    { value: 'exit', label: 'Exit intent', icon: LogOut },
-    { value: 'idle', label: 'Idle visitor', icon: Timer },
 ];
 
 const IDLE_OPTS: Array<{ value: LauncherIdleAnimation; label: string; icon: LucideIcon }> = [
@@ -135,8 +120,6 @@ export function LauncherEditor({
     const iconAnimMode: LauncherIconAnimationMode = l.iconAnimationMode ?? (l.animatedIcon ? 'loop' : 'off');
     const isCustomBrand = w.accentMode === 'custom' && Boolean(w.customAccent);
     const budget = Math.max(1, l.notificationBudget || 2);
-    const triggerMode: LauncherTriggerMode = l.triggerMode ?? 'ai';
-    const triggerSituation: LauncherTriggerSituation = l.triggerSituation ?? 'smart';
 
     const stageRef = useRef<HTMLDivElement>(null);
     const [mag, setMag] = useState({ x: 0, y: 0 });
@@ -502,148 +485,8 @@ export function LauncherEditor({
                 </div>
             </Card>
 
-            {/* 2. Unified Proactive Notifications & Auto-trigger */}
-            <Card variant="plain" padding="lg" className="gap-lg">
-                <div className="flex flex-wrap items-center justify-between gap-md">
-                    <div className="flex items-start gap-sm">
-                        <span className="mt-xs flex h-[var(--control-h-sm)] w-[var(--control-h-sm)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
-                            <Bell style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
-                        </span>
-                        <div>
-                            <h3 className="text-lg font-semibold text-[var(--text-primary)]">Notifications & auto-trigger</h3>
-                            <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                                When AI sends a proactive popup and it hides, it folds into the launcher unread count automatically.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-sm">
-                        {l.showTeaser && (
-                            <>
-                                <Button variant="outline" size="default" onClick={() => fireNotification(true)}>
-                                    <Play style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
-                                    Trigger now
-                                </Button>
-                                {(notifOpen || unreadCount > 0 || simState === 'waiting') && (
-                                    <Button variant="ghost" size="default" onClick={resetSim}>
-                                        Reset
-                                    </Button>
-                                )}
-                            </>
-                        )}
-                        <ToggleSwitch
-                            size="sm"
-                            active={l.showTeaser}
-                            disabled={!canEdit}
-                            aria-label="Toggle proactive notifications and auto-trigger"
-                            onToggle={() => onPatch(c => { c.launcher.showTeaser = !c.launcher.showTeaser; return c; })}
-                        />
-                    </div>
-                </div>
-
-                {l.showTeaser && (
-                    <>
-                        <div className="grid gap-lg md:grid-cols-2">
-                            <div className="flex flex-col gap-xs">
-                                <span className="text-xs font-medium text-[var(--text-secondary)]">Timing mode</span>
-                                <Tabs
-                                    variant="segment"
-                                    size="md"
-                                    fullWidth
-                                    value={triggerMode}
-                                    onChange={val => onPatch(c => { c.launcher.triggerMode = val as LauncherTriggerMode; return c; })}
-                                    items={[
-                                        { id: 'ai', label: 'AI decides timing' },
-                                        { id: 'fixed', label: 'Fixed schedule' },
-                                    ]}
-                                />
-                            </div>
-                            <div className="flex flex-col gap-xs">
-                                <span className="text-xs font-medium text-[var(--text-secondary)]">Trigger situation</span>
-                                <Dropdown
-                                    trigger="button"
-                                    size="md"
-                                    select="single"
-                                    aria-label="Trigger situation"
-                                    icon={SITUATION_OPTS.find(o => o.value === triggerSituation)?.icon}
-                                    disabled={!canEdit}
-                                    value={triggerSituation}
-                                    options={SITUATION_OPTS}
-                                    onChange={val => onPatch(c => { c.launcher.triggerSituation = val as LauncherTriggerSituation; return c; })}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid gap-lg md:grid-cols-2">
-                            <div className="flex flex-col gap-xs">
-                                <span className="text-xs font-medium text-[var(--text-secondary)]">
-                                    {triggerMode === 'ai' ? 'Max wait before first nudge' : 'Initial delay'}
-                                </span>
-                                <ElasticSlider
-                                    min={1}
-                                    max={30}
-                                    value={l.teaserDelaySecs}
-                                    formatValue={v => `${v}s`}
-                                    disabled={!canEdit}
-                                    ariaLabel="Initial delay"
-                                    onChange={v => onPatch(c => { c.launcher.teaserDelaySecs = v; return c; })}
-                                />
-                            </div>
-                            <div className="flex flex-col gap-xs">
-                                <span className="text-xs font-medium text-[var(--text-secondary)]">Stay visible before folding</span>
-                                <ElasticSlider
-                                    min={0}
-                                    max={60}
-                                    step={2}
-                                    value={l.teaserDurationSecs}
-                                    formatValue={v => (v === 0 ? 'Always' : `${v}s`)}
-                                    disabled={!canEdit}
-                                    ariaLabel="Stay visible"
-                                    onChange={v => onPatch(c => { c.launcher.teaserDurationSecs = v; return c; })}
-                                />
-                            </div>
-                            <div className="flex flex-col gap-xs">
-                                <span className="text-xs font-medium text-[var(--text-secondary)]">Notification budget (per visit)</span>
-                                <ElasticSlider
-                                    min={1}
-                                    max={5}
-                                    step={1}
-                                    value={budget}
-                                    formatValue={v => `${v} max`}
-                                    disabled={!canEdit}
-                                    ariaLabel="Notification budget"
-                                    onChange={v => onPatch(c => { c.launcher.notificationBudget = v; return c; })}
-                                />
-                            </div>
-                            <div className="flex flex-col gap-xs">
-                                <span className="text-xs font-medium text-[var(--text-secondary)]">Cooldown between nudges</span>
-                                <ElasticSlider
-                                    min={10}
-                                    max={120}
-                                    step={5}
-                                    value={l.teaserCooldownSecs || 20}
-                                    formatValue={v => `${v}s`}
-                                    disabled={!canEdit}
-                                    ariaLabel="Cooldown between nudges"
-                                    onChange={v => onPatch(c => { c.launcher.teaserCooldownSecs = v; return c; })}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="flex h-[var(--control-h-md)] items-center justify-between gap-md rounded-md bg-[var(--bg-tertiary)] px-md">
-                            <span className="text-sm font-medium text-[var(--text-primary)]">
-                                Show unread count badge when popup hides
-                            </span>
-                            <ToggleSwitch
-                                size="sm"
-                                active={l.showUnreadBadge !== false}
-                                disabled={!canEdit}
-                                aria-label="Show unread count badge"
-                                onToggle={() => onPatch(c => { c.launcher.showUnreadBadge = c.launcher.showUnreadBadge === false; return c; })}
-                            />
-                        </div>
-                    </>
-                )}
-            </Card>
+            {/* 2. Unified Proactive Notifications & Auto-trigger (real dynamic modes + inline simulator) */}
+            <NotificationsCard config={config} canEdit={canEdit} onPatch={onPatch} />
 
             {/* 3. Motion & interactions */}
             <Card variant="plain" padding="lg" className="gap-lg">
