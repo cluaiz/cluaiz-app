@@ -30,6 +30,10 @@ export interface MarkdownRendererProps {
     renderReference?: (reference: MarkdownReference) => React.ReactNode;
     /** Treats a relative link without a file extension as a file when this returns true. */
     isKnownFile?: (path: string) => boolean;
+    /** Renders a picture in place of loading it, for text whose pictures must not be fetched. Default: the picture. */
+    renderImage?: (image: { src?: string; alt?: string }) => React.ReactNode;
+    /** The address the text comes from: its relative links lead there, and a link that is no web or mail address is plain text. */
+    baseUrl?: string;
 }
 
 const baseName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() || path;
@@ -281,6 +285,8 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
     renderMermaid,
     renderReference,
     isKnownFile,
+    renderImage,
+    baseUrl,
 }) => {
     const { metadata, cleanBody } = parseMarkdownWithFrontmatter(content);
 
@@ -479,6 +485,12 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
                                 return <>{children}</>;
                             }
                         }
+                        if (baseUrl) {
+                            let target: URL | null = null;
+                            try { target = href ? new URL(href, baseUrl) : null; } catch { /* not an address */ }
+                            if (!target || !/^(https?|mailto):$/.test(target.protocol)) return <>{children}</>;
+                            href = target.href;
+                        }
                         let isFilePath = false;
                         let cleanPath = href || '';
                         let lineRange: string | undefined = undefined;
@@ -548,6 +560,7 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
                         return <hr className="my-3.5 border-0 h-px bg-gradient-to-r from-transparent via-[var(--border-color)] to-transparent" />;
                     },
                     img({ src, alt }: any) {
+                        if (renderImage) return <>{renderImage({ src, alt })}</>;
                         return (
                             <figure className="my-2xl">
                                 <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)]" />
