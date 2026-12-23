@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ToggleSwitch } from '@cluaiz/ui/choice';
 import { Dropdown } from '@cluaiz/ui/select';
-import { automationProject, flowsApi, type FlowSummary } from '../../../../api/engine/automation';
+import { flowsApi, type FlowSummary } from '../../../../api/engine/automation';
+import { useEditorHome } from '../../studio/editorHome';
 import { projectsApi, type EngineProject } from '../../../../api/engine/projects/projects.api';
 import type { NodeContext } from '../types';
 import { Row } from '../fields';
@@ -18,7 +19,7 @@ export function RunForm({ ctx }: { ctx: NodeContext }) {
     const project = typeof ctx.value.project === 'string' ? ctx.value.project : '';
     const [projects, setProjects] = useState<EngineProject[] | null>(null);
     const [flows, setFlows] = useState<FlowSummary[] | null>(null);
-    const home = automationProject();
+    const home = useEditorHome();
     const here = home ? 'This project' : 'Personal';
     useEffect(() => { let alive = true; projectsApi.list().then(answer => { if (alive) setProjects(answer.projects); }).catch(() => { if (alive) setProjects([]); }); return () => { alive = false; }; }, []);
     useEffect(() => {

@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { parse } from 'yaml';
-import { automationProject, flowsApi, type FlowSummary, type JsonSchema } from '../../../api/engine/automation';
+import { flowsApi, type FlowSummary, type JsonSchema } from '../../../api/engine/automation';
 
-/** The project's automations, read each time an editor opens; a run step picks from them */
-export function useProjectFlows(): FlowSummary[] | null {
-    const project = automationProject() ?? '';
+/** The automations of the editor's home (a project id, null: Personal), read each time an editor opens; a run step picks from them */
+export function useProjectFlows(project: string | null): FlowSummary[] | null {
     const [flows, setFlows] = useState<FlowSummary[] | null>(null);
     useEffect(() => {
         let alive = true;
-        flowsApi.list().then(list => { if (alive) setFlows(list); }).catch(() => { if (alive) setFlows([]); });
+        flowsApi.list(undefined, project).then(list => { if (alive) setFlows(list); }).catch(() => { if (alive) setFlows([]); });
         return () => { alive = false; };
     }, [project]);
     return flows;
@@ -35,8 +34,9 @@ export function eventsOf(value: unknown): { emits: string[]; listens: string[] }
     return { emits: [...emits], listens: [...listens] };
 }
 const faces = new Map<string, Promise<FlowFace | null>>();
-export function flowFace(name: string, project?: string): Promise<FlowFace | null> {
-    const key = `${project ?? automationProject() ?? ''}/${name}`;
+/** `project`: the editor's home or the run step's project (a project id, null: Personal) */
+export function flowFace(name: string, project: string | null): Promise<FlowFace | null> {
+    const key = `${project ?? ''}/${name}`;
     if (!faces.has(key)) faces.set(key, flowsApi.get({ name }, undefined, project).then(file => {
         const value = file.format === 'json' ? JSON.parse(file.text) : parse(file.text);
         const object = (part: unknown): part is Record<string, unknown> => part !== null && typeof part === 'object' && !Array.isArray(part);
@@ -49,4 +49,4 @@ export function flowFace(name: string, project?: string): Promise<FlowFace | nul
 }
 
 /** Forget what was read of an automation, after it was saved */
-export const forgetFace = (name: string) => faces.delete(`${automationProject() ?? ''}/${name}`);
+export const forgetFace = (name: string, project: string | null) => faces.delete(`${project ?? ''}/${name}`);

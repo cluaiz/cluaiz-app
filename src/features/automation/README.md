@@ -30,7 +30,12 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   `flowsIn(home)`. The editor's `key` holds the home and the automation, so Back or Forward to another home opens that
   home's editor (after the question about unsaved changes) and a save goes to the home in the address. Checked in
   Chrome with a stand-in for the Engine: a new and a saved automation, each with the address and the last chosen home
-  different, Back between homes, and a refresh. The steps' own pickers (run step, web input) read the home chosen now.
+  different, Back between homes, and a refresh. The step panels read the same home (`studio/editorHome.ts`,
+  `useEditorHome`, set by `FlowStudio`): the run step's project list and its automation's inputs, the events other
+  automations send, the HTTP connections, the file body's `project_id` and the Chat tab. Before, they read the home
+  chosen at that moment, so they could read another project's automations or write its id into the file. Checked in
+  headless Chrome with a stand-in Engine on port 8023 (port 8000 refused): with Personal chosen and the editor's home
+  P, a run step's inputs and the event list read automation files of P (before: Personal).
   Personal and each project are
   one row that opens its whole `.agents/` folder. Separate rows for AGENTS.md, Rules, Skills and Memory were dropped:
   they showed the same files the folder page shows. A project is added by the mark `app.agents = true`, saved with

@@ -29,6 +29,7 @@ import { StudioToolbar } from './StudioToolbar';
 import { RunLogs } from './RunLogs';
 import { useFlowCatalog } from './useFlowCatalog';
 import { useProjectFlows } from './useProjectFlows';
+import { EditorHome } from './editorHome';
 import { useFlowDocument } from './useFlowDocument';
 import { useFlowRuns } from './useFlowRuns';
 import { FlowChats, type ChatContext } from './FlowChats';
@@ -50,9 +51,10 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     dirtyRef: RefObject<boolean>; sidebar?: HTMLDivElement | null; flyout?: HTMLDivElement | null }) {
     // Every call of this editor goes to the home it was opened in; another home opens another editor (the `key` in
     // `AutomationWorkspace.tsx`)
-    const [api] = useState(() => flowsIn(useAgentsHome.getState().home));
+    const [home] = useState(() => useAgentsHome.getState().home);
+    const [api] = useState(() => flowsIn(home));
     const doc = useFlowDocument(target, api);
-    const projectFlows = useProjectFlows();
+    const projectFlows = useProjectFlows(home);
     /** The sidebar shows the nodes or the home's chats (its heading's tabs switch them); a card asked about opens the
      * chats with that card */
     const pane = useStudioPane(state => state.pane);
@@ -65,7 +67,6 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const [askCard, setAskCard] = useState<ChatContext | null>(null);
     const takeCard = useCallback(() => setAskCard(null), []);
     const collapsed = useLayoutStore(state => state.sidebarCollapsed);
-    const home = useAgentsHome(state => state.home);
     useEffect(() => { if (pane === 'chat') setChatSeen(true); }, [pane]);
     const { catalog, error: catalogError } = useFlowCatalog();
     const runs = useFlowRuns(doc.summary?.name, api);
@@ -433,7 +434,8 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const pinFromLogs = useCallback((id: string, output: unknown) => pinLatest.current(id, output), []);
     const records = inspected && inspected !== 'flow' && inspected.type === 'step' ? runs.detail?.steps.filter(step => step.id === inspected.id) ?? [] : [];
 
-    return <div className="flex flex-col h-full min-h-0 bg-[var(--bg-primary)]">
+    // The pickers in the step panels read this home (`useEditorHome`), never the one chosen later
+    return <EditorHome.Provider value={home}><div className="flex flex-col h-full min-h-0 bg-[var(--bg-primary)]">
         <StudioToolbar doc={doc} runs={runs} problems={doc.problems} yamlView={yamlView}
             paletteOpen={paletteOpen} onBack={() => { if (!doc.dirty || window.confirm('Leave this automation and discard unsaved changes?')) onClose(); }} onPalette={docked ? undefined : () => { setPaletteOpen(open => !open); setInsertTarget(null); }}
             onTidy={() => doc.value && doc.change(tidy(doc.value))} onYaml={() => setYamlView(on => !on)}
@@ -577,5 +579,5 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
                 { label: 'Cancel', onClick: doc.cancelConfirm },
                 { label: doc.confirmLabel, onClick: doc.confirm },
             ]} />
-    </div>;
+    </div></EditorHome.Provider>;
 }

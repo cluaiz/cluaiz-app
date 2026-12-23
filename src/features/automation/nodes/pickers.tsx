@@ -11,6 +11,7 @@ import { fsApi } from '../../../api/engine/fs';
 import { projectsApi, type EngineProject } from '../../../api/engine/projects/projects.api';
 import { errorMessage } from '../../../api/client/errors';
 import { eventsOf, flowFace, type FlowFace } from '../studio/useProjectFlows';
+import { useEditorHome } from '../studio/editorHome';
 
 /** A `run` step's automation: one of the project's others (an automation running itself would never end), or a typed name */
 export function AutomationPicker({ value, flows, current, onChange }: { value: unknown; flows: FlowSummary[] | null; current?: string; onChange: (name: string) => void }) {
@@ -22,7 +23,9 @@ export function AutomationPicker({ value, flows, current, onChange }: { value: u
 /** A `run` step's `with`, as a form made from the other automation's `inputs`, and what it gives back */
 export function RunInputs({ name, project, value, onChange }: { name: string; project?: string; value: unknown; onChange: (field: string, next: unknown) => void }) {
     const [face, setFace] = useState<FlowFace | null | undefined>(undefined);
-    useEffect(() => { let alive = true; setFace(undefined); if (name) void flowFace(name, project).then(found => { if (alive) setFace(found); }); return () => { alive = false; }; }, [name, project]);
+    const home = useEditorHome();
+    const from = project || home;
+    useEffect(() => { let alive = true; setFace(undefined); if (name) void flowFace(name, from).then(found => { if (alive) setFace(found); }); return () => { alive = false; }; }, [name, from]);
     if (!name) return <p className="text-xs text-[var(--text-muted)]">Pick the automation to run first.</p>;
     if (face === undefined) return <p className="text-xs text-[var(--text-muted)]">Reading {name}…</p>;
     if (face === null) return <p className="text-xs text-[var(--status-warning)]">{name} was not found in {project ? 'that' : 'this'} project. Its name may be typed wrong.</p>;
@@ -41,10 +44,11 @@ export function EventPicker({ value, flows, current, own, sends, onChange }: { v
     /** This file as it is now: its own names count too */
     own: unknown; sends: boolean; onChange: (name: string) => void }) {
     const [names, setNames] = useState<Map<string, string[]> | null>(null);
+    const home = useEditorHome();
     const others = (flows ?? []).filter(flow => flow.name !== current).map(flow => flow.name).join('|');
     useEffect(() => {
         let alive = true;
-        void Promise.all(others ? others.split('|').map(name => flowFace(name).then(face => [name, face] as const)) : []).then(found => {
+        void Promise.all(others ? others.split('|').map(name => flowFace(name, home).then(face => [name, face] as const)) : []).then(found => {
             if (!alive) return;
             const out = new Map<string, string[]>();
             const add = (event: string, by: string) => out.set(event, [...(out.get(event) ?? []), by]);
@@ -54,7 +58,7 @@ export function EventPicker({ value, flows, current, own, sends, onChange }: { v
             setNames(out);
         });
         return () => { alive = false; };
-    }, [others, sends, own]);
+    }, [others, sends, own, home]);
     return <Dropdown allowCustomInput searchable value={typeof value === 'string' ? value : ''}
         placeholder={names === null ? 'Reading the events…' : names.size ? 'Pick or type an event name' : 'Type an event name'}
         options={[...(names ?? new Map<string, string[]>()).entries()].map(([event, by]) => ({ value: event, label: event,

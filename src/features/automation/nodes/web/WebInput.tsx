@@ -10,7 +10,7 @@ import { Row, Section, YamlPart } from '../fields';
 import { ConnectionField } from '../http/Connections';
 import { Rows } from './Rows';
 import type { NodeContext } from '../types';
-import { automationProject } from '../../../../api/engine/automation/flows.api';
+import { useEditorHome } from '../../studio/editorHome';
 import { asksApproval, BODIES, bodyChanges, bodyOf, fieldKept, fieldRowsOf, fieldsAllowed, fieldsValue, FORMATS, isWrite, keepFields, MAX_FIELD_NAME,
     MAX_FIELDS, methodChanges, METHODS, pairsOf, pairsValue, type Body, type FieldRow, type Pair } from './webFields';
 
@@ -39,6 +39,7 @@ const SQL_MODES = [{ id: 'mcp:sql-database/execute_sql', label: 'Read' }, { id: 
 export function WebInput({ ctx, node, schema, step }: { ctx: NodeContext; node: WebNode; schema: Schema | null;
     /** The step's own fields besides its kind (a tool step's per-call `settings`), shown in the same Options */
     step: { names: string[]; properties: Record<string, unknown>; resolve: (part: Schema) => Schema } }) {
+    const home = useEditorHome();
     const input: Input = object(ctx.value.with) ? ctx.value.with : {};
     const put = (name: string, next: unknown) => ctx.set(['with', name], next);
     /** Several fields as one change (one undo step) */
@@ -76,7 +77,7 @@ export function WebInput({ ctx, node, schema, step }: { ctx: NodeContext; node: 
         <Section key="query" title="Query"><Rows<Pair> rows={pairsOf(input.query)} empty={{ name: '', value: '' }} max={64}
             columns={[{ key: 'name', label: 'Name' }, { key: 'value', label: 'Value' }]} onChange={rows => put('query', pairsValue(rows))} /></Section>);
         if (isWrite(input)) sections.push(<Section key="body" title="Body">
-            <Dropdown size="sm" aria-label="Body type" value={body} options={BODIES} onChange={next => putMany(bodyChanges(input, next as Body, automationProject()))} />
+            <Dropdown size="sm" aria-label="Body type" value={body} options={BODIES} onChange={next => putMany(bodyChanges(input, next as Body, home ?? undefined))} />
             {body === 'json' && <YamlPart value={input.json} height={140} onChange={next => put('json', next)} />}
             {body === 'text' && <TextArea sizeVariant="sm" aria-label="Body text" rows={4} value={str(input.text)} onChange={event => put('text', event.target.value)} />}
             {body === 'form' && <Rows<Pair> rows={pairsOf(input.form)} empty={{ name: '', value: '' }} max={64}

@@ -7,7 +7,7 @@ import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../../../api/client/errors';
 import { fsApi } from '../../../../api/engine/fs';
-import { useAgentsHome } from '../../../../store/workspace/useAgentsHome';
+import { useEditorHome } from '../../studio/editorHome';
 import { projectsApi, type EngineProject } from '../../../../api/engine/projects/projects.api';
 import { connectionNameOk, connectionProblem, connectionRef, listConnections, removeConnection, saveConnection,
     type ConnectionKind, type HttpConnection } from '../../../../api/engine/tools/connections';
@@ -28,7 +28,7 @@ const same = (a: string, b: string) => a.replace(/[\\/]+$/, '').replace(/\\/g, '
  * project (`automation/host/src/http.rs`), so connections are offered only when both are the same project.
  */
 export function useConnections() {
-    const home = useAgentsHome(store => store.home);
+    const home = useEditorHome();
     const [state, setState] = useState<{ project: EngineProject | null; open: boolean; list: HttpConnection[]; error: string } | null>(null);
     const reload = useCallback(async () => {
         if (!home) { setState({ project: null, open: false, list: [], error: '' }); return; }
@@ -94,11 +94,12 @@ export function ConnectionDialog({ project, onSaved, onClose }: { project: Engin
  * them; without it (the Connections page) as a list with Remove */
 export function ConnectionField({ value, onChange }: { value?: unknown; onChange?: (ref: string | undefined) => void }) {
     const { state, reload, setList } = useConnections();
+    const home = useEditorHome();
     const [adding, setAdding] = useState(false);
     const current = typeof value === 'string' ? value : '';
     if (!state) return <p className="text-xs text-[var(--text-muted)]">Reading the connections…</p>;
     if (state.error) return <p className="text-xs text-[var(--status-warning)]">{state.error.includes('not found') || state.error.includes('No installed') ? 'Install HTTP Request in Toolkit to save connections.' : state.error}</p>;
-    if (!state.project) return <p className="text-xs text-[var(--text-muted)]">{useAgentsHome.getState().home
+    if (!state.project) return <p className="text-xs text-[var(--text-muted)]">{home
         ? 'This project is not registered in the Engine.' : 'Personal automations cannot use a connection: the Engine keeps connections per project.'}</p>;
     const remove = async (item: HttpConnection) => {
         if (!window.confirm(`Remove the connection ${item.name}? Steps that name it stop working.`)) return;

@@ -104,7 +104,7 @@ export function missingPermissions(error: unknown): MissingPermissions | null {
 /** Automation's `automations.*` methods; served at /v1/cep beside the Engine's own methods. */
 export const flowsApi = {
     /** `project`: another registered project's automations (a run step's picker); else the chosen home's */
-    list: async (signal?: AbortSignal, project?: string): Promise<FlowSummary[]> => {
+    list: async (signal?: AbortSignal, project?: Home): Promise<FlowSummary[]> => {
         const result = await callCep<unknown>('automations.list', inProject({}, project), { signal });
         if (!object(result) || !Array.isArray(result.automations)) throw invalid('automations.list');
         return result.automations.map(value => flow(value, 'automations.list'));
