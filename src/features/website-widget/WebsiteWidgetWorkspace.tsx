@@ -82,21 +82,18 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
             items: [{ id: 'dashboard', label: 'Dashboard', icon: Icons.LayoutDashboard }],
         },
         {
-            id: 'widget',
-            title: 'Widget',
-            items: [
-                {
-                    id: 'customize',
-                    label: 'Customize',
-                    icon: Icons.Palette,
-                    children: DESIGNER_SECTIONS.map(item => ({
-                        id: `customize:${item.id}`,
-                        label: item.label,
-                        icon: item.icon,
-                    })),
-                },
-                { id: 'install', label: 'Install', icon: Icons.Code },
-            ],
+            id: 'customize',
+            title: 'Customize',
+            items: DESIGNER_SECTIONS.map(item => ({
+                id: `customize:${item.id}`,
+                label: item.label,
+                icon: item.icon,
+            })),
+        },
+        {
+            id: 'setup',
+            title: 'Install',
+            items: [{ id: 'install', label: 'Embed & JSON', icon: Icons.Code }],
         },
         {
             id: 'operations',
