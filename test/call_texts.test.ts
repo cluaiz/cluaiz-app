@@ -9,7 +9,7 @@ let engine: FakeVoiceEngine;
 beforeEach(() => { engine = new FakeVoiceEngine(); sessionStorage.removeItem('cluaiz_open_call'); Object.assign(speaker, { played: 0, stopped: 0, speed: 20 }); });
 const nap = (ms: number) => new Promise(done => setTimeout(done, ms));
 const open = async () => { const a = app(engine, 'chat-a'); a.call.onStart(); await a.phase('ready'); return a; };
-const say = async (a: ReturnType<typeof app>) => { a.call.onTalk!('start'); mic.say(2048); a.call.onTalk!('send'); await a.phase('transcribing'); };
+const say = async (a: ReturnType<typeof app>) => { const before = engine.received.length; a.call.onTalk!('start'); mic.say(2048); a.call.onTalk!('send'); await until(() => engine.received.length > before); };
 const typed = () => { engine.logs.set('chat-a', []); engine.log('chat-a', 'app.message', { msg_id: 'm1', message: { id: 'm1', sender: 'user', text: 'Typed before', date: 1, time: '' } }); };
 const messages = () => useChatStore.getState().sessions['chat-a'].messages;
 const shown = () => messages().map(message => [message.sender, message.text]);

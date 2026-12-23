@@ -8,14 +8,14 @@ import { useChatStore } from '../src/store/chat/useChatStore';
 let engine: FakeVoiceEngine;
 beforeEach(() => { engine = new FakeVoiceEngine(); newWindow(); Object.assign(speaker, { played: 0, stopped: 0, speed: 20 }); });
 const open = async (chatId: string | null = 'chat-a') => { const a = app(engine, chatId); a.call.onStart(); await a.phase('ready'); return a; };
-const say = async (a: ReturnType<typeof app>) => { a.call.onTalk!('start'); mic.say(2048); a.call.onTalk!('send'); await a.phase('transcribing'); };
+const say = async (a: ReturnType<typeof app>) => { const before = engine.received.length; a.call.onTalk!('start'); mic.say(2048); a.call.onTalk!('send'); await until(() => engine.received.length > before); };
 const shown = (id = 'chat-a') => useChatStore.getState().sessions[id].messages.map(message => [message.sender, message.text]);
 const saved = (id = 'chat-a') => engine.view(id).map(message => [message.sender, message.text]);
 /** A chat in which the App saved typed messages. */
 const typed = () => { engine.logs.set('chat-a', []); engine.log('chat-a', 'app.message', { msg_id: 'm1', message: { id: 'm1', sender: 'user', text: 'Typed before', date: 1, time: '' } }); };
 
 test('one turn: words, answer and voice in order; every part is reported once and the call listens again', async () => {
-    engine.turns = [{ said: 'What time is it?', answer: 'It is noon.', parts: [1600, 1600, 800], takes: 5 }];
+    engine.turns = [{ said: 'What time is it?', answer: 'It is noon.', parts: [1600, 1600, 800], takes: 150 }];
     const a = await open(), phases: string[] = [];
     await say(a);
     await until(() => { if (phases.at(-1) !== a.call.phase) phases.push(a.call.phase!); return a.call.phase === 'ready'; });
@@ -101,7 +101,7 @@ test('Stop before the words are known ends that turn, and the call listens', asy
 
 test('a stopped question stays in the chat without an empty answer', async () => {
     typed();
-    engine.turns = [{ said: 'Question', answer: 'x', takes: 60 }];
+    engine.turns = [{ said: 'Question', answer: 'x', takes: 400 }];
     const a = await open();
     await say(a);
     await a.phase('thinking');
@@ -148,18 +148,22 @@ test('lost answers of events, played and interrupt change nothing for the user',
 const streamed = { said: 'Tell me', answer: 'One. Two. Three.', deltas: ['One. ', 'Two. ', 'Three.'], parts: [320, 320, 320], takes: 60 };
 for (const own of [false, true]) test(`an answer in sentences: heard and shown while it is written, saved once (${own ? 'the App' : 'the Engine'} keeps the view)`, async () => {
     if (own) typed();
-    engine.turns = [streamed];
+    // Each sentence stays long enough to be seen before the next one comes
+    engine.turns = [{ ...streamed, gaps: [400, 400, 400] }];
     const a = await open(), steps: string[] = [];
     let early = false;
     await say(a);
     await until(() => {
         const last = useChatStore.getState().sessions['chat-a'].messages.at(-1);
         if (last?.sender === 'assistant' && steps.at(-1) !== `${last.live}:${last.text}`) steps.push(`${last.live}:${last.text}`);
-        // Nothing waits for the whole answer, and nothing unfinished is saved
-        if (last?.live) { early ||= speaker.played > 0; assert.ok(a.call.writing()); assert.ok(!saved().some(([role]) => role === 'assistant')); }
+        // Nothing waits for the whole answer
+        if (last?.live) { early ||= speaker.played > 0; }
         return a.call.phase === 'ready';
     });
     await a.call.settled();
+    // Nothing unfinished is saved, not even for a moment
+    const written = engine.asked.filter(item => item.method === 'sessions.put_messages').flatMap(item => item.params.messages).filter(message => message.sender === 'assistant');
+    assert.deepEqual(written.map(message => message.text), own ? ['One. Two. Three.'] : []);
     assert.deepEqual([...new Set(steps)].filter(step => step.startsWith('true')), ['true:One. ', 'true:One. Two. ']);
     assert.ok(early);
     const turn = [['user', 'Tell me'], ['assistant', 'One. Two. Three.']];

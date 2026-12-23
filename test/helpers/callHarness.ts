@@ -1,3 +1,4 @@
+import { afterEach } from 'node:test';
 import { mount } from './hookReact';
 import { FakeVoiceEngine } from './fakeVoiceEngine';
 import { useVoiceCall } from '../../src/features/chat/hooks/useVoiceCall';
@@ -50,6 +51,10 @@ export const until = async (what: () => unknown, ms = 3000) => {
 
 export const setup: CallSetup = { privateChat: false, chatModel: 'chat', cloudChatModel: null, sttModel: 'stt', ttsModel: 'tts', isCloud: () => false };
 
+/** A call that a failed test left open would keep the process running. */
+const mounted = new Set<{ unmount(): void }>();
+afterEach(() => { for (const hook of mounted) hook.unmount(); mounted.clear(); });
+
 /** The App's own hook and API client over a fake Engine. */
 export function app(engine: FakeVoiceEngine, chatId: string | null = 'chat-a', over: Partial<CallSetup> = {}) {
     useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
@@ -58,6 +63,7 @@ export function app(engine: FakeVoiceEngine, chatId: string | null = 'chat-a', o
     const props = { chatId, setup: { ...setup, ...over } };
     useChatStore.setState({ activeSessionId: chatId, sessions: chatId ? { [chatId]: { id: chatId, title: '', messages: [], hasOlderMessages: false } as any } : {} });
     const hook = mount(() => useVoiceCall(props));
+    mounted.add(hook);
     return { get call() { return hook.out as ReturnType<typeof useVoiceCall>; }, props, unmount: () => hook.unmount(), render: () => hook.render(),
         phase: (phase: string | null) => until(() => hook.out.phase === phase) };
 }

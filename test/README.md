@@ -518,6 +518,16 @@ node node_modules/esbuild/bin/esbuild test/call_turn.test.ts --bundle --platform
 node node_modules/.cache/cluaiz-tests/call_turn.test.mjs
 ```
 
+`chat_waiting_send.test.ts` runs the real `ChatWorkspace` on that runtime and reads Send and Retry from the elements it would draw, while the words of a stopped spoken turn are on the way. It bundles all packages:
+
+```bash
+node node_modules/esbuild/bin/esbuild test/chat_waiting_send.test.ts --bundle --platform=node --format=esm --jsx=automatic \
+  --alias:@cluaiz/ui=./packages/ui/src --alias:@cluaiz/ui/code=./test/helpers/hookReact --alias:react=./test/helpers/hookReact \
+  --alias:react-dom=./test/helpers/hookReact --external:yaml --loader:.css=empty --loader:.svg=text --loader:.png=empty \
+  --outfile=node_modules/.cache/cluaiz-tests/chat_waiting_send.test.mjs
+node node_modules/.cache/cluaiz-tests/chat_waiting_send.test.mjs
+```
+
 ### A voice call with real models
 
 The tests above use no models. This run needs an Engine that has `voice.start` in `rpc.discover`, an installed chat model,
