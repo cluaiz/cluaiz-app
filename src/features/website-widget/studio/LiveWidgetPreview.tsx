@@ -656,14 +656,14 @@ export function LiveWidgetPreview({
                                 key={id}
                                 type="button"
                                 onClick={() => navigateTo(id)}
-                                className={`flex flex-col items-center gap-0.5 py-2 text-2xs transition-colors ${
+                                className={`flex min-w-0 flex-col items-center gap-0.5 overflow-hidden px-1 py-2 text-2xs transition-colors ${
                                     active
                                         ? 'font-semibold text-[var(--accent-color)]'
                                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
                                 <Icon size={15} aria-hidden="true" />
-                                <span className="truncate">{label}</span>
+                                <span className="max-w-full truncate">{label}</span>
                             </button>
                         );
                     })}

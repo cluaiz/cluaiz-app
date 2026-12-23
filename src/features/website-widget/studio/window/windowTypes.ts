@@ -267,6 +267,12 @@ export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
   { id: 'blk-rating', kind: 'rating', enabled: false, title: 'Rate your experience' },
 ];
 
+export const MAX_WIDGET_PAGES = 7;
+
+export function isFixedWidgetPage(page: Pick<WindowPageItem, 'kind'>): boolean {
+  return page.kind === 'home' || page.kind === 'chat';
+}
+
 export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   skin: 'bottom-bar',
   headerStyle: 'brand',
@@ -609,7 +615,33 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
     showHeaderBack: typeof raw.showHeaderBack === 'boolean' ? raw.showHeaderBack : base.showHeaderBack,
     navMode: raw.navMode === 'chat-only' ? 'chat-only' : 'multi-page',
     typography: { ...base.typography, ...(raw.typography ?? {}) },
-    pages: Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages,
+    pages: (() => {
+      const incoming = Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages;
+      const rawHome = incoming.find((p) => p.kind === 'home');
+      const rawChat = incoming.find((p) => p.kind === 'chat');
+      const fixedHome: WindowPageItem = {
+        ...base.pages[0],
+        ...(rawHome ?? {}),
+        id: rawHome?.id || 'home',
+        kind: 'home',
+        label: 'Home',
+        icon: 'home',
+        enabled: true,
+      };
+      const fixedChat: WindowPageItem = {
+        ...base.pages[1],
+        ...(rawChat ?? {}),
+        id: rawChat?.id || 'chat',
+        kind: 'chat',
+        label: 'Chat',
+        icon: 'message',
+        enabled: true,
+      };
+      const rest = incoming
+        .filter((p) => p.kind !== 'home' && p.kind !== 'chat')
+        .slice(0, MAX_WIDGET_PAGES - 2);
+      return [fixedHome, fixedChat, ...rest];
+    })(),
     home: {
       shortcuts: Array.isArray(raw.home?.shortcuts) ? raw.home.shortcuts : base.home.shortcuts,
       banners: Array.isArray(raw.home?.banners) ? raw.home.banners.filter((u): u is string => typeof u === 'string' && u.length > 0) : base.home.banners,

@@ -9,6 +9,7 @@ import {
     Home,
     Info,
     Layers,
+    Lock,
     MessageSquare,
     Newspaper,
     Plus,
@@ -25,13 +26,15 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
 import type { WidgetStudioConfig, WindowStartView } from '../types';
 import { AboutTab, FaqTab, FormTab } from './FaqFormAboutTabs';
-import type {
-    WindowBlock,
-    WindowBlockKind,
-    WindowNavMode,
-    WindowPageIcon,
-    WindowPageItem,
-    WindowShortcutAction,
+import {
+    MAX_WIDGET_PAGES,
+    isFixedWidgetPage,
+    type WindowBlock,
+    type WindowBlockKind,
+    type WindowNavMode,
+    type WindowPageIcon,
+    type WindowPageItem,
+    type WindowShortcutAction,
 } from './windowTypes';
 
 export const PAGE_ICON_MAP: Record<WindowPageIcon, typeof Home> = {
@@ -96,28 +99,40 @@ export function PagesBuilderTab({
     const [newBlockKind, setNewBlockKind] = useState<WindowBlockKind>('banner');
 
     const selected = pages.find(p => p.id === selectedId) ?? pages[0];
+    const selectedIdx = selected ? pages.findIndex(p => p.id === selected.id) : -1;
+    const selectedFixed = selected ? isFixedWidgetPage(selected) : false;
+    const atPageLimit = pages.length >= MAX_WIDGET_PAGES;
     const isChatOnly = rich.navMode === 'chat-only';
-    const enabledPages = pages.filter(p => p.kind === 'chat' || p.enabled);
+    const enabledPages = pages.filter(p => isFixedWidgetPage(p) || p.enabled);
 
     const updatePage = (id: string, patch: Partial<WindowPageItem>) =>
         onPatch(c => {
-            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === id ? { ...p, ...patch } : p));
+            c.window.rich.pages = c.window.rich.pages.map(p => {
+                if (p.id !== id) return p;
+                if (isFixedWidgetPage(p)) {
+                    return { ...p, blocks: patch.blocks ?? p.blocks };
+                }
+                return { ...p, ...patch };
+            });
             return c;
         });
 
     const movePage = (idx: number, delta: -1 | 1) => {
+        const item = pages[idx];
+        if (!item || isFixedWidgetPage(item)) return;
         const nextIdx = idx + delta;
-        if (nextIdx < 0 || nextIdx >= pages.length) return;
+        if (nextIdx < 2 || nextIdx >= pages.length) return;
         onPatch(c => {
             const list = [...c.window.rich.pages];
-            const [item] = list.splice(idx, 1);
-            list.splice(nextIdx, 0, item);
+            const [moved] = list.splice(idx, 1);
+            list.splice(nextIdx, 0, moved);
             c.window.rich.pages = list;
             return c;
         });
     };
 
     const addCustomPage = () => {
+        if (pages.length >= MAX_WIDGET_PAGES) return;
         const id = `page-${Date.now()}`;
         const nextPage: WindowPageItem = {
             id,
@@ -178,13 +193,13 @@ export function PagesBuilderTab({
                     <div>
                         <h3 className="text-lg font-semibold text-[var(--text-primary)]">Pages & navigation builder</h3>
                         <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                            Create unlimited custom pages, reorder tabs, choose icons, and design each page with blocks.
+                            Up to {MAX_WIDGET_PAGES} pages total. Home and Chat stay fixed; rename, change icons, or customize the rest.
                         </p>
                     </div>
                     {!isChatOnly && (
-                        <Button variant="outline" size="sm" disabled={!canEdit} onClick={addCustomPage}>
+                        <Button variant="outline" size="sm" disabled={!canEdit || atPageLimit} onClick={addCustomPage}>
                             <Plus style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
-                            Add page
+                            {atPageLimit ? `Max ${MAX_WIDGET_PAGES} reached` : 'Add page'}
                         </Button>
                     )}
                 </div>
@@ -227,13 +242,13 @@ export function PagesBuilderTab({
                 <div className="flex flex-col gap-lg">
                     <Card variant="plain" padding="md" className="gap-sm">
                         <div className="flex items-center justify-between gap-sm">
-                            <span className="text-xs font-medium text-[var(--text-secondary)]">Pages ({pages.length}) — click to inspect, reorder, or toggle</span>
-                            {selected && (
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Pages ({pages.length} / {MAX_WIDGET_PAGES}) — click to inspect, reorder, or toggle</span>
+                            {selected && !selectedFixed && (
                                 <div className="flex items-center gap-0.5">
-                                    <IconButton size="xs" disabled={!canEdit || pages.findIndex(p => p.id === selected.id) <= 0} aria-label={`Move ${selected.label} earlier`} onClick={() => movePage(pages.findIndex(p => p.id === selected.id), -1)}>
+                                    <IconButton size="xs" disabled={!canEdit || selectedIdx <= 2} aria-label={`Move ${selected.label} earlier`} onClick={() => movePage(selectedIdx, -1)}>
                                         <ArrowUp style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
                                     </IconButton>
-                                    <IconButton size="xs" disabled={!canEdit || pages.findIndex(p => p.id === selected.id) >= pages.length - 1} aria-label={`Move ${selected.label} later`} onClick={() => movePage(pages.findIndex(p => p.id === selected.id), 1)}>
+                                    <IconButton size="xs" disabled={!canEdit || selectedIdx >= pages.length - 1} aria-label={`Move ${selected.label} later`} onClick={() => movePage(selectedIdx, 1)}>
                                         <ArrowDown style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
                                     </IconButton>
                                 </div>
@@ -243,18 +258,21 @@ export function PagesBuilderTab({
                             {pages.map(p => {
                                 const Icon = PAGE_ICON_MAP[p.icon] ?? Layers;
                                 const active = selected?.id === p.id;
+                                const fixed = isFixedWidgetPage(p);
                                 return (
                                     <div
                                         key={p.id}
                                         onClick={() => { setSelectedId(p.id); onFocusPage?.(p.id); }}
                                         className={`inline-flex cursor-pointer items-center gap-sm rounded-full border bg-[var(--bg-primary)] px-md py-1.5 text-xs font-medium transition-colors ${
                                             active ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)] text-[var(--text-primary)]' : 'border-[var(--border-color)] text-[var(--text-secondary)]'
-                                        } ${p.kind !== 'chat' && !p.enabled ? 'opacity-60' : ''}`}
+                                        } ${!fixed && !p.enabled ? 'opacity-60' : ''}`}
                                     >
                                         <Icon size={14} aria-hidden="true" />
                                         <span>{p.label}</span>
-                                        {p.kind === 'chat' ? (
-                                            <Badge tone="accent" size="sm">Req</Badge>
+                                        {fixed ? (
+                                            <Badge tone="accent" size="sm">
+                                                <Lock size={10} aria-hidden="true" /> Fixed
+                                            </Badge>
                                         ) : (
                                             <span onClick={e => e.stopPropagation()} className="inline-flex">
                                                 <ToggleSwitch size="sm" active={p.enabled} disabled={!canEdit} aria-label={`Toggle ${p.label}`} onToggle={() => updatePage(p.id, { enabled: !p.enabled })} />
@@ -270,8 +288,17 @@ export function PagesBuilderTab({
                         {selected && (
                             <Card variant="plain" padding="lg" className="gap-lg">
                                 <div className="flex items-center justify-between gap-md">
-                                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">{selected.label} settings</h3>
-                                    {selected.kind === 'custom' && (
+                                    <div>
+                                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">{selected.label} settings</h3>
+                                        {selectedFixed && (
+                                            <p className="mt-xs text-xs text-[var(--text-secondary)]">Fixed default page — rename, icon, and removal are locked.</p>
+                                        )}
+                                    </div>
+                                    {selectedFixed ? (
+                                        <Badge tone="accent" size="sm">
+                                            <Lock size={11} aria-hidden="true" /> Fixed
+                                        </Badge>
+                                    ) : selected.kind === 'custom' ? (
                                         <Button
                                             variant="outline"
                                             size="sm"
@@ -285,13 +312,13 @@ export function PagesBuilderTab({
                                             <Trash2 style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
                                             Delete page
                                         </Button>
-                                    )}
+                                    ) : null}
                                 </div>
                                 <div className="grid gap-lg md:grid-cols-2">
-                                    <Input label="Page label" labelPosition="stacked" value={selected.label} disabled={!canEdit} onChange={e => updatePage(selected.id, { label: e.target.value })} />
+                                    <Input label="Page label" labelPosition="stacked" value={selected.label} disabled={!canEdit || selectedFixed} onChange={e => updatePage(selected.id, { label: e.target.value })} />
                                     <div className="flex flex-col gap-xs">
                                         <span className="text-xs font-medium text-[var(--text-secondary)]">Icon</span>
-                                        <Dropdown trigger="button" size="md" select="single" aria-label="Page icon" disabled={!canEdit} value={selected.icon} options={ICON_OPTIONS} onChange={val => updatePage(selected.id, { icon: val as WindowPageIcon })} />
+                                        <Dropdown trigger="button" size="md" select="single" aria-label="Page icon" disabled={!canEdit || selectedFixed} value={selected.icon} options={ICON_OPTIONS} onChange={val => updatePage(selected.id, { icon: val as WindowPageIcon })} />
                                     </div>
                                 </div>
                             </Card>
