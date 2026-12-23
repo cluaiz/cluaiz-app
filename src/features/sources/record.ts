@@ -56,6 +56,9 @@ export function httpsUrl(text: string): URL | null {
     } catch { return null; }
 }
 
+/** A first name from an address: its host, or nothing while it is not an address yet */
+export const siteName = (address: string) => (httpsUrl(address)?.hostname ?? '').replace(/^www\./, '').slice(0, 60);
+
 /** Why a name cannot be used, or null. The Engine finds a source by its name */
 export function nameProblem(name: string, taken: string[]): string | null {
     const value = name.trim();

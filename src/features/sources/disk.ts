@@ -29,6 +29,18 @@ export async function listSources(base: string): Promise<{ sources: Source[]; br
     return { sources: read.flatMap(item => item.source ?? []).sort((a, b) => a.name.localeCompare(b.name)), broken: read.filter(item => !item.source).map(item => item.place) };
 }
 
+const many = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+/** What `sources`, or one kind's folder in it, says it holds: the folders that show when it is opened */
+export async function countSources(base: string, only?: 'website' | 'api'): Promise<string[]> {
+    const { sources, broken } = await listSources(base), all: Place[] = [...sources, ...broken];
+    const count = (kind: Source['kind']) => all.filter(item => item.kind === kind).length;
+    const lines = { website: many(count('website'), 'website'), api: many(count('api'), 'API') };
+    return only ? [lines[only]] : [lines.website, lines.api];
+}
+/** What one source's folder says it holds */
+export const countInside = (source: Source): string[] => source.kind === 'website' ? [many(source.website.pages.filter(page => page.file).length, 'page')]
+    : source.kind === 'api' ? [many(source.api.endpoints.length, 'endpoint')] : [];
+
 export async function writeSource(base: string, source: Source): Promise<Source> {
     const { id: _folder, ...record } = source;
     await writeText(joinPath(sourceFolder(base, source), 'source.json'), `${JSON.stringify(record, null, 2)}\n`);

@@ -1,9 +1,10 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nameProblem, parseSource, slug, FORMAT, type Source } from '../src/features/sources/record';
+import { nameProblem, parseSource, siteName, slug, FORMAT, type Source } from '../src/features/sources/record';
 import { KINDS, type Kind } from '../src/features/sources/kinds';
 import { pageBody, pageText } from '../src/features/sources/pageText';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
+import { addSource, editSource } from '../src/features/sources/add';
 import { endpointProblem } from '../src/features/sources/apiKey';
 import { fakeEngine } from './helpers/fakeSourcesEngine';
 
@@ -54,6 +55,7 @@ test('names and folder names', () => {
     assert.equal(slug('Refund Policy', ['refund-policy'], 'page'), 'refund-policy-2');
     assert.equal(slug('दुकान', [], 'source'), 'source');
     assert.equal(slug('CON', [], 'page'), 'con-page');
+    assert.deepEqual(['https://www.acme.com/help', 'https://api.acme.com', 'https:/', 'acme'].map(siteName), ['acme.com', 'api.acme.com', '', '']);
     assert.match(nameProblem('docs', ['Docs']) ?? '', /already used/);
     assert.match(nameProblem('a/b', []) ?? '', /without/);
     assert.equal(nameProblem('Help docs', ['Docs']), null);
@@ -103,4 +105,21 @@ test('an endpoint stays under its API', () => {
     assert.match(wrong('/a b') ?? '', /path of this API/);
     assert.match(wrong('/x', { method: 'POST' }) ?? '', /allows GET/);
     assert.match(wrong('/x', { name: 'items' }) ?? '', /this name/);
+});
+
+test('adding says what is wrong, gives each source its own folder and name, and takes a key back when nothing was written', async () => {
+    const open = { ...draft, sign_in: 'none' as const, secret: '' };
+    assert.match(String(await addSource(SHOP, kind('api'), { ...open, base: 'x' }, { name: '', note: '' })), /https/);
+    assert.match(String(await addSource(SHOP, kind('api'), open, { name: ' ', note: '' })), /name/);
+    const first = await addSource(SHOP, kind('api'), open, { name: ' Acme API ', note: '' }) as Source;
+    assert.deepEqual([first.id, first.name], ['acme-api', 'Acme API']);
+    assert.match(String(await addSource(SHOP, kind('api'), open, { name: 'acme api', note: '' })), /already used/);
+    const second = await addSource(SHOP, kind('api'), open, { name: 'Acme, API', note: '' }) as Source;
+    assert.equal(second.id, 'acme-api-2');
+    assert.match(String(await editSource(SHOP, second, { name: 'Acme API', note: '' })), /already used/);
+    const renamed = await editSource(SHOP, second, { name: 'Orders', note: 'for orders' }) as Source;
+    assert.deepEqual([renamed.id, renamed.name, renamed.note], ['acme-api-2', 'Orders', 'for orders']);
+    engine.fail('fs.write', -32002, 'forbidden');
+    await assert.rejects(addSource(SHOP, kind('api'), draft, { name: 'Keyed', note: '' }), /forbidden/);
+    assert.deepEqual([...engine.settings.keys()], []);
 });
