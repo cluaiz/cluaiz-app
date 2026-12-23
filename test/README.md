@@ -484,7 +484,8 @@ behavior proof. Test fixtures never write the user's notes or chat history.
 
 `node --test test/conversation_memory_lifecycle.test.cjs test/chat_preview_options.test.cjs test/catalogue_view.test.cjs`
 covers search/source cancellation state, stale chat/private results, score origin,
-the actual Preview button's current composer/history payload, private refusal,
+the actual Preview button's current composer/history payload (the whole saved chat,
+not only the loaded page; a failed read shows the error and sends nothing), private refusal,
 combined catalogue filters/sorting and logo URL refusal. Controlled hook/component
 boundaries are used; this does not certify packaged native rendering or real model
 inference/downloads.

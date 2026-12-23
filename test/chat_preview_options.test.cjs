@@ -33,8 +33,13 @@ test('explicit preview reads live composer tools/settings and releases its reade
   assert.equal(target.current, null);
 });
 
-function previewPanel(privateChat = false) {
-  const sent = [];
+// The open chat has only its newest message loaded; the saved chat holds two older ones, as a reopened chat does
+const LOADED = [{ sender: 'user', text: 'newest loaded message' }];
+const SAVED = [{ sender: 'user', text: 'existing conversation' }, { sender: 'assistant', text: 'an older reply' }, ...LOADED];
+const settle = () => new Promise(resolve => setImmediate(resolve));
+
+function previewPanel(privateChat = false, readError = null) {
+  const sent = [], reads = [];
   const jsx = (type, props) => ({ type, props });
   const react = {
     useState: value => [value === 'reports' ? 'preview' : value, () => {}],
@@ -56,17 +61,25 @@ function previewPanel(privateChat = false) {
     '../select': { Dropdown: 'Dropdown', FLOATING_MENU_ATTR: 'data-floating' },
   };
   // The App's data hook builds the preview request; the SDK dialog only draws and calls runPreview
+  // A small state store, so a value set by the hook is read again on the next call (a re-render)
+  const state = [];
+  let slot = 0;
+  const useState = value => { const at = slot++; if (!(at in state)) state[at] = value; return [state[at], next => { state[at] = next; }]; };
+  const store = { historyMessages: async chatId => { reads.push(chatId); if (readError) throw new Error(readError); return SAVED; } };
   const { useChatPanels } = load('src/features/chat/hooks/useChatPanels.ts', {
-    react: { useState: value => [value, () => {}] },
+    react: { useState, useEffect: () => {} },
+    '../../../store/chat/useChatStore': { useChatStore: { getState: () => store } },
+    '../../../api/client/errors': { errorMessage: reason => reason.message },
     '../utils/chatRequest': request,
     './useAiMemory': { useAiMemory: () => ({}) },
     './useConversationMemory': { useConversationMemory: () => ({}) },
     './useContextDetails': { useContextDetails: () => ({ connection: 'controlled', reportIds: [], runPreview: r => sent.push(r) }) },
   });
-  const { panels } = useChatPanels({ enabled: true, chatId: 'chat-a', privateChat, draftText: '',
-    messages: [{ sender: 'user', text: 'existing conversation' }],
+  const render = () => { slot = 0; return useChatPanels({ enabled: true, chatId: 'chat-a', privateChat, draftText: '',
+    messages: LOADED,
     getRequestOptions: () => request.chatComposerOptions('selected-model', 'off', 512, ['actual-tool']),
-  });
+  }); };
+  const { panels } = render();
   const { ChatContextDiagnosticsDialog } = load('packages/ui/src/chat/ChatContextDiagnosticsDialog.tsx', imports);
   const tree = ChatContextDiagnosticsDialog({ open: true, onClose: () => {}, chatId: 'chat-a', privateChat,
     diagnostics: panels.contextDiagnostics,
@@ -77,13 +90,16 @@ function previewPanel(privateChat = false) {
     if (node.props?.['data-testid'] === 'ctx-run-preview-btn') return node;
     return find(node.props?.children);
   }
-  return { sent, button: find(tree) };
+  return { sent, reads, button: find(tree), rerender: () => render().panels };
 }
 
 test('actual Preview button uses saved-chat adaptive policy and current composer settings', () => {
-  const { sent, button } = previewPanel();
+  const { sent, reads, button } = previewPanel();
   assert.ok(button);
   button.props.onClick();
+  // The preview reads the saved chat first, so the request is sent a moment later
+  return settle().then(() => {
+  assert.deepEqual(reads, ['chat-a']);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].history_mode, 'adaptive');
   assert.equal(sent[0].model, 'selected-model');
@@ -91,6 +107,18 @@ test('actual Preview button uses saved-chat adaptive policy and current composer
   assert.equal(sent[0].reasoning_effort, 512);
   assert.equal(sent[0].tools[0].id, 'actual-tool');
   assert.equal(sent[0].messages[0].content, 'existing conversation');
+  // The request carries the whole saved chat, not only the loaded page
+  assert.deepEqual([...sent[0].messages.slice(0, 3).map(message => message.content)], SAVED.map(message => message.text));
+});
+});
+
+test('a failed read of the saved chat shows the error and sends no preview', async () => {
+  const { sent, reads, button, rerender } = previewPanel(false, 'disk unavailable');
+  button.props.onClick();
+  await settle();
+  assert.deepEqual(reads, ['chat-a']);
+  assert.equal(sent.length, 0);
+  assert.equal(rerender().contextDiagnostics.previewError, 'The saved chat could not be read: disk unavailable');
 });
 
 test('private chats offer no Preview button and retain the temporary send policy', () => {
