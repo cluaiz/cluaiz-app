@@ -36,7 +36,7 @@ const PHASES: Record<string, CallEvent> = { 'transcript.final': { type: 'transcr
  */
 export class CallClient {
     closed = false;
-    private readonly lease: VoiceLease;
+    readonly lease: VoiceLease;
     private readonly polling = new AbortController();
     /** `next` of the last reply. */
     private after = 0;

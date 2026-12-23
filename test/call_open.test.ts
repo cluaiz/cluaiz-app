@@ -89,8 +89,8 @@ test('after a reload the same window takes its call over; another window is aske
     const reloaded = app(engine);
     reloaded.call.onStart();
     await reloaded.phase('ready');
-    assert.equal(engine.last('voice.start').take_over, true);
     assert.ok(!engine.calls.has(old));
+    assert.equal(engine.asked.filter(item => item.method === 'voice.end' && item.params.call_id === old).length, 1);
 
     // A duplicated window has a copy of the storage
     const second = app(engine);
@@ -103,6 +103,25 @@ test('after a reload the same window takes its call over; another window is aske
     await reloaded.phase('ended');
     assert.match(reloaded.call.note!.hint!, /another window/);
     second.unmount();
+});
+
+test('a page that was closed cleanly and opened again asks before it takes the call of another window', async () => {
+    const first = app(engine);
+    first.call.onStart();
+    await first.phase('ready');
+    leavePage();
+    await until(() => engine.calls.size === 0);
+    const kept = sessionStorage;
+    newWindow();
+    const other = app(engine);
+    other.call.onStart();
+    await other.phase('ready');
+    Object.assign(globalThis, { sessionStorage: kept });
+    const again = app(engine);
+    again.call.onStart();
+    await again.phase('blocked');
+    assert.deepEqual([again.call.note?.title, other.call.phase], ['This chat has a call in another window', 'ready']);
+    for (const window of [first, other, again]) window.unmount();
 });
 
 test('another chat, leaving the screen and closing the page end the call in the Engine', async () => {

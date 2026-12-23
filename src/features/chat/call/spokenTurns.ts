@@ -2,6 +2,7 @@ import { chatHistoryApi } from '../../../api/engine/chat/history';
 import { chatRecordsApi } from '../../../api/engine/chat/chatHistory.api';
 import { errorMessage } from '../../../api/client/errors';
 import { chatStorageManager } from '../../../services/storage/ChatStorageManager';
+import { isTransient } from './openCall';
 import { markSaved, markUnsaved, track } from '../../../store/chat/pendingWrites';
 import { temporaryRowId } from '../../../store/chat/temporaryRow';
 import { syncIndexToStorage, withSaveError } from '../../../store/chat/sessionStorageSync';
@@ -43,6 +44,8 @@ export class SpokenTurns {
     private read = 0;
     private running: Promise<void> | null = null;
     private poked = false;
+    /** Looks in a row that the Engine did not answer. */
+    private away = 0;
 
     constructor(readonly chatId: string) {
         this.from = chatRecordsApi.header(chatId).then(header => (header.last_seq || 0) + 1, () => 1);
@@ -72,8 +75,8 @@ export class SpokenTurns {
     /** An answer is being written: a typed message would come between the question and its answer. */
     get writing(): boolean { return this.turns.some(turn => turn.answer === undefined && !turn.over); }
 
-    /** Resolves when nothing that the Engine has logged is missing in the chat view. */
-    async settled(): Promise<void> { while (this.running) await this.running; }
+    /** Resolves when nothing that the Engine has logged is missing in the chat view, or the Engine does not answer. */
+    async settled(): Promise<void> { while (this.running && this.away < 2) await Promise.race([this.running, wait(200)]); }
 
     private poke(): void {
         this.poked = true;
@@ -83,22 +86,25 @@ export class SpokenTurns {
     /**
      * The log is written beside the events, sometimes a moment after them: looked at again until the rows are there.
      * The question is logged when the chat model has loaded, which can take minutes, so the tries count from the end of
-     * the turn.
+     * the turn. Looks that the Engine does not answer do not count: what was written stays while it is away.
      */
     private async follow(): Promise<void> {
         for (let tries = 0, looks = 0; this.turns.length; looks++) {
             if (this.poked) { this.poked = false; tries = looks = 0; }
-            await this.sync().catch(error => { if (tries === TRIES) console.warn('[Call] The spoken texts could not be read:', errorMessage(error)); });
+            await this.sync().then(() => { this.away = 0; }, error => {
+                this.away = isTransient(error) ? this.away + 1 : 0;
+                if (tries === TRIES) console.warn('[Call] The spoken texts could not be read:', errorMessage(error));
+            });
             // The question is there and its answer is still being made
             const making = this.turns.every(turn => turn.pos !== undefined && turn.answer === undefined && !turn.over);
             if (this.poked) continue;
             if (making) return;
-            if (this.turns.every(turn => turn.over) && ++tries > TRIES) {
+            if (!this.away && this.turns.every(turn => turn.over) && ++tries > TRIES) {
                 for (const turn of this.turns) this.put([], turn.live);
                 this.turns = [];
                 return;
             }
-            await wait(Math.min(1500, 150 * (looks + 1)));
+            await wait(Math.min(this.away ? 5000 : 1500, 150 * (looks + 1)));
         }
     }
 

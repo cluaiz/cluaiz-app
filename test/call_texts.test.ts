@@ -63,3 +63,23 @@ for (const lost of [false, true]) test(`a stopped answer over 8 KB stays${lost ?
     assert.deepEqual([shown(), saved().slice(1)], [[['user', 'Q'], ['assistant', long]], [['user', 'Q'], ['assistant', long]]]);
     a.unmount();
 });
+
+test('the Engine goes away in the middle of an answer: what was written stays while it is away, and is saved when the Engine has logged it', async () => {
+    typed();
+    engine.turns = [{ said: 'Q', answer: 'One. Two.', deltas: ['One. ', 'Two.'], parts: [1600, 1600], gaps: [10, 1500] }];
+    const a = await open();
+    await say(a);
+    await until(() => shown().length === 2);
+    engine.down = true;
+    await a.phase('lost');
+    a.call.onEnd();
+    await nap(11_000);
+    assert.deepEqual(shown(), [['user', 'Q'], ['assistant', 'One. ']]);
+    const from = Date.now();
+    await a.call.settled();
+    assert.ok(Date.now() - from < 1000, 'a message does not wait for an Engine that is away');
+    engine.down = false;
+    await until(() => saved().length === 3, 8000);
+    assert.deepEqual(shown(), saved().slice(1));
+    a.unmount();
+});

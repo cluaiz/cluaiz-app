@@ -1,7 +1,7 @@
 import type { ChatCallNote } from '@cluaiz/ui/chat';
 import { ApiError } from '../../../api/client/errors';
 import { CepError } from '../../../api/client/cep';
-import { voiceApi, type VoiceOpened, type VoiceSettings } from '../../../api/engine/voice/voice.api';
+import { voiceApi, type VoiceLease, type VoiceOpened, type VoiceSettings } from '../../../api/engine/voice/voice.api';
 import { getSpeakerLanguages } from '../../../services/audio/speakerLanguages';
 import { getStoredTtsSettings, settingsForTtsModel } from '../../../services/audio/ttsSettings';
 
@@ -48,19 +48,22 @@ export function openRefusal(error: unknown, settings: VoiceSettings): OpenRefusa
 }
 
 /**
- * The page was closed in a call of this chat. Kept over a reload; a duplicated window gets a copy, so it is not there
- * while a call runs. It holds no lease.
+ * The page was closed in this call. Kept over a reload; a duplicated window gets a copy, so it is not there while a call
+ * runs. With the call's own lease the reloaded page can end exactly this call, and no other one.
  */
 const MARK = 'cluaiz_open_call';
 export const openMark = {
-    set: (chatId: string) => { try { sessionStorage.setItem(MARK, chatId); } catch { /* blocked storage: the reloaded page asks before it takes the call over */ } },
+    set: (chatId: string, lease: VoiceLease) => { try { sessionStorage.setItem(MARK, JSON.stringify({ chatId, lease })); } catch { /* blocked storage: the reloaded page asks before it takes the call over */ } },
     clear: () => { try { sessionStorage.removeItem(MARK); } catch { /* as above */ } },
-    has: (chatId: string) => { try { return sessionStorage.getItem(MARK) === chatId; } catch { return false; } },
+    lease: (chatId: string): VoiceLease | null => {
+        try { const mark = JSON.parse(sessionStorage.getItem(MARK) ?? 'null'); return mark?.chatId === chatId ? mark.lease : null; } catch { return null; }
+    },
 };
 
 /**
  * Opens a call. A lost answer is asked for again with the same `request_id`, which returns the same call. An open call
- * of this user on the chat is taken over only when this window had it before a reload, or when the user says so.
+ * of this user on the chat is taken over only when the user says so. The call this window had before a reload is ended
+ * first, in case the closing page could not do it.
  */
 export async function openCall(chat: { id: string; projectId?: string }, settings: VoiceSettings, takeOver = false): Promise<VoiceOpened> {
     const start = async (take_over: boolean) => {
@@ -71,7 +74,9 @@ export async function openCall(chat: { id: string; projectId?: string }, setting
     try { return await start(takeOver); }
     catch (error) {
         const data = refusalOf(error);
-        if (takeOver || data.type !== 'chat_has_call' || !data.own || !openMark.has(chat.id)) throw error;
-        return start(true);
+        const before = openMark.lease(chat.id);
+        if (takeOver || data.type !== 'chat_has_call' || !data.own || !before) throw error;
+        await voiceApi.end(before).catch(() => { /* it is over already: the open call is another window's, and the user is asked */ });
+        return start(false);
     }
 }

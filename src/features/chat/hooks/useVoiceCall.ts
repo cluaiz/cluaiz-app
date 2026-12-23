@@ -125,8 +125,8 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         return () => clearTimeout(timer);
     }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
-        // When the last request does not reach the Engine, the reloaded page takes the call over by this mark
-        const leave = () => { if (client.current) { client.current.end(); openMark.set(chat.current!); } };
+        // When the last request does not reach the Engine, the reloaded page ends the call by this mark
+        const leave = () => { const call = client.current; if (call) { call.end(); openMark.set(chat.current!, call.lease); } };
         window.addEventListener('pagehide', leave);
         return () => window.removeEventListener('pagehide', leave);
     }, []);
