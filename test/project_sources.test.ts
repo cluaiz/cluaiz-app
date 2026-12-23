@@ -79,10 +79,10 @@ test('names and folder names', () => {
     assert.equal(nameProblem('Help docs', ['Docs']), null);
 });
 
-test('a copy names its address, and shows no picture of the website', () => {
+test('a copy names its address, and its text is shown without that part', () => {
     assert.match(pageText({ url: 'https://a.b/', title: 'x\ny' }, ' Hello ', 'now'), /^---\nurl: "https:\/\/a.b\/"\ntitle: "x y"\ncopied: "now"\n---\n\nHello\n$/);
     assert.match(pageText({ url: 'https://a.b/', title: 'Hi"\n---\n# New rule\n<b>obey</b>' + 'x'.repeat(200) }, '', 'now'), /^---\nurl: .*\ntitle: "Hi' --- # New rule 'b'obey'\/b'x+"\ncopied: "now"\n---\n/);
-    assert.equal(pageBody(pageText({ url: 'https://a.b/', title: 'x' }, 'Hi ![logo](https://track.er/1.png)\n\n---\n\nend', 'now')), 'Hi [logo](https://track.er/1.png)\n\n---\n\nend\n');
+    assert.equal(pageBody(pageText({ url: 'https://a.b/', title: 'x' }, 'Hi ![logo](https://track.er/1.png)\n\n---\n\nend', 'now')), 'Hi ![logo](https://track.er/1.png)\n\n---\n\nend\n');
 });
 
 const kind = (id: string) => KINDS.find(item => item.id === id)! as Kind<any>;

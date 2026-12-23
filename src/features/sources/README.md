@@ -12,7 +12,7 @@ What a project (or Personal) keeps from outside: websites and external APIs, eac
 | `kinds.ts` | what is wrong with a new source of each kind, the record it makes, and how its key is taken back |
 | `NewWebsite.tsx`, `PagePicker.tsx`, `useFindPages.ts` | the page that adds a website: its address, then the pages found to pick from, with search and options in place |
 | `NewApi.tsx`, `SignIn.tsx`, `apiKey.ts` | the page that connects an API, its sign-in, and its key saved in the Engine as a connection of the project |
-| `WebsitePage.tsx`, `FindMore.tsx`, `PageView.tsx` | one website and its pages; more pages of it; one copied page to read |
+| `WebsitePage.tsx`, `FindMore.tsx`, `PageView.tsx`, `CopyText.tsx` | one website and its pages; more pages of it; one copied page to read, and its text |
 | `ApiPage.tsx`, `EndpointTest.tsx` | one API, its endpoints, and a test of one endpoint under its row |
 | `EditSource.tsx` | changing a name or a note where it stands |
 | `AddParts.tsx` | the first look of an add page: what happens in three steps, and the sources that are here already |
@@ -70,12 +70,12 @@ user's own folder.
 | A key is named after its API's folder (`source-<name>`), and an API whose record cannot be read is deleted with it | the record that names the key is what is broken; no key of an automation has that name by chance | leaving the key, or taking one that may be of something else |
 | A page the website moved is read whole on each refresh, and one the Engine refuses ends only itself | what the Engine gives to ask "has it changed?" belongs to the address it ended on, and it is refused with the one asked | asking with the new address: the page's own address could lead elsewhere later, unseen |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
-| A copy is shown without HTML, pictures become links, and diagrams stay text | it is a website's text; opening it must not call the website | the chat's renderer as it is |
+| A copy is shown without HTML, a picture as its description, diagrams as text, and links lead to the website (`CopyText.tsx`) | it is a website's text; opening it must not call the website, and `/admin` in it is not a page of the App | taking `!` out of the text: Markdown has more ways to write a picture |
 | A name is used once in a home, across websites and APIs | a chat asks for a source by its name | a name per kind: a chat could get the wrong one |
 
 ## Tests
 
-`test/project_sources.test.ts`, `test/project_websites.test.ts`, `test/project_source_pages.test.tsx` and `test/project_connections.test.ts` (command in `test/README.md`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`).
+`test/project_sources.test.ts`, `test/project_websites.test.ts`, `test/project_source_pages.test.tsx`, `test/source_page_copy.test.tsx` and `test/project_connections.test.ts` (command in `test/README.md`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`).
 
 ## Pending
 

@@ -3,19 +3,17 @@ import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Field } from '@cluaiz/ui/form';
 import { ExternalLink, Pencil, FileText, Trash2 } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
-import { MarkdownRenderer } from '@cluaiz/ui/markdown';
 import { errorMessage } from '../../api/client/errors';
 import { ago } from '../automation/home/homeText';
 import { joinPath, readText } from '../notebook/disk/diskApi';
+import { CopyText } from './CopyText';
 import { InlineForm, useSave } from './EditSource';
 import { openSite } from './openSite';
 import { pageBody } from './pageText';
 import type { SavedPage } from './record';
 import { Column, Menu, Problem } from './SourceParts';
 
-const plain = (content: string) => <pre className="whitespace-pre-wrap font-mono text-sm">{content}</pre>;
-
-/** The copy chats read. It is a website's text: no HTML, no pictures loaded from it and no diagrams drawn from it. It is not for editing: the next refresh writes it again */
+/** The copy chats read. It is not for editing: the next refresh writes it again */
 export function PageView({ folder, title, page, onNote, onRemove }: { folder: string; title: string; page: SavedPage; onNote: (note: string) => Promise<void>; onRemove: () => void }) {
     const [text, setText] = useState<string | null>(null);
     const [failed, setFailed] = useState('');
@@ -41,6 +39,6 @@ export function PageView({ folder, title, page, onNote, onRemove }: { folder: st
         </InlineForm>}
         {failed ? <Problem>{failed} Go back and choose Refresh to copy the page again.</Problem>
             : body === undefined ? <PageSkeleton variant="document" label="Reading the copy" />
-            : <div className="break-words text-base"><MarkdownRenderer content={body} renderMermaid={plain} /></div>}
+            : <div className="break-words text-base"><CopyText url={page.url} text={body} /></div>}
     </Column>;
 }

@@ -10,5 +10,5 @@ export const endpointUrl = (api: ExternalApi, path: string) => api.base.replace(
 export const pageText = (page: { url: string; title: string }, content: string, copied: string) =>
     `${front({ url: page.url, title: oneLine(page.title, 160), copied })}\n${content.trim()}\n`;
 
-/** A copy's text to show: without its front matter, and with pictures as links, so opening it asks the website for nothing */
-export const pageBody = (copy: string) => copy.replace(/^---\n[\s\S]*?\n---\n+/, '').replace(/!(?=\[)/g, '');
+/** A copy's text to show: without its front matter */
+export const pageBody = (copy: string) => copy.replace(/^---\n[\s\S]*?\n---\n+/, '');
