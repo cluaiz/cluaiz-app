@@ -59,7 +59,7 @@ user's own folder.
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |
 | A key goes only to the Engine (`web.connect`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
 | Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
-| Saving or using a key opens the project in the Engine for that call (`api/engine/projects/inProject.ts`) | `web.connect` and a call with a key use the open workspace | asking the user to open the project first |
+| Every `web.*` call names the project's own folder (`path`) | the Engine checks that project and uses its keys, whichever project is open | opening the project in the Engine for each call: a chat running meanwhile would work in the wrong folder |
 | A test uses `web.request` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |

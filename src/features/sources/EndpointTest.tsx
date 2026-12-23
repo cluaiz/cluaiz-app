@@ -3,7 +3,6 @@ import { Button } from '@cluaiz/ui/button';
 import { Field } from '@cluaiz/ui/form';
 import { Braces } from '@cluaiz/ui/icon';
 import { TextArea } from '@cluaiz/ui/input';
-import { inProject } from '../../api/engine/projects/inProject';
 import { decideApproval } from '../../api/engine/permission/approvals';
 import type { HttpAnswer, HttpQuestion } from '../../api/engine/tools/httpRequest';
 import { WRITES } from '../automation/nodes/web/webFields';
@@ -28,9 +27,8 @@ export function EndpointTest({ home, api, endpoint, onClose }: { home: Home; api
             let json: unknown;
             if (writes && body.trim()) try { json = JSON.parse(body); } catch { throw new Error('The body is not valid JSON'); }
             const input = { method: endpoint.method, url: endpointUrl(api, endpoint.path), ...(json !== undefined && { json }), ...(api.connection && { connection: api.connection }) };
-            const call = () => request(input, approved?.approval);
             if (approved) await decideApproval(true, approved.approval);
-            const next = api.connection && home.projectId ? await inProject(home.projectId, call) : await call();
+            const next = await request(home.work, input, approved?.approval);
             if ('approval' in next) setAsk(next); else { setAsk(null); setAnswer(next); }
         } catch (reason) { setAsk(null); setError(callProblem(reason)); }
         finally { setBusy(false); }

@@ -9,6 +9,8 @@ export function fakeEngine() {
     const under = (path: string) => [...files.keys()].filter(file => file.startsWith(`${path}/`));
     const settings = new Map<string, string>();
     const open = { path: '/home/workspace' };
+    /** Like the Engine: a key belongs to the project whose own folder is `path`, whichever workspace is open */
+    const keysOf = (p: any) => { if (p.path !== '/code/shop') throw new EngineError(-32010, 'Select a registered project'); };
     const listed = () => ({ user_settings: [...settings.keys()].map(name => ({ name, set: true })) });
     const base: Record<string, Answer> = {
         'projects.list': () => ({ root: '/home/workspace', projects: [{ id: 'shop', name: 'Shop', folder: '/home/workspace/shop', work_dir: '/code/shop' }] }),
@@ -23,12 +25,12 @@ export function fakeEngine() {
             }
             return listed();
         },
-        'web.connections': () => ({ project_id: 'shop', connections: [...settings.keys()].filter(name => name.startsWith('connection:shop:')) }),
-        'web.connect': ({ name, ...key }) => {
-            if (open.path !== '/code/shop') throw new EngineError(-32602, 'Select a registered project');
+        'web.connections': p => { keysOf(p); return { project_id: 'shop', connections: [...settings.keys()].filter(name => name.startsWith('connection:shop:')) }; },
+        'web.connect': ({ name, path, ...key }) => {
+            keysOf({ path });
             settings.set(`connection:shop:${name}`, JSON.stringify(key)); return { connection: `connection:shop:${name}` };
         },
-        'web.disconnect': p => { settings.delete(`connection:shop:${p.name}`); return { connection: `connection:shop:${p.name}` }; },
+        'web.disconnect': p => { keysOf(p); settings.delete(`connection:shop:${p.name}`); return { connection: `connection:shop:${p.name}` }; },
         'fs.write': p => { files.set(p.path, p.text); return { path: p.path, bytes: p.text.length }; },
         'fs.read': p => { if (!files.has(p.path)) throw gone(p.path); return { path: p.path, size: 1, binary: false, text: files.get(p.path) }; },
         'fs.delete': p => { const all = files.has(p.path) ? [p.path] : under(p.path); if (!all.length) throw gone(p.path); all.forEach(file => files.delete(file)); return { path: p.path }; },

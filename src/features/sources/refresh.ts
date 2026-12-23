@@ -3,6 +3,7 @@ import { joinPath, removePath, writeText } from '../notebook/disk/diskApi';
 import { readPage } from './crawl';
 import { callProblem } from './engine';
 import { changeSource, readSource, sourceFolder } from './disk';
+import type { Home } from './kinds';
 import { slug, type SavedPage, type Source } from './record';
 import { pageText } from './pageText';
 
@@ -18,7 +19,7 @@ export const stopRefresh = (key: string) => put(key, { stopping: true });
 export const unread = (source: Site) => source.website.pages.filter(page => !page.file && !page.error);
 
 /** Reads the pages one after another. A page that fails keeps its old copy and says why; a page removed meanwhile stays removed */
-export async function refreshSite(base: string, source: Site, pages: SavedPage[] = source.website.pages): Promise<void> {
+export async function refreshSite({ base, work }: Pick<Home, 'base' | 'work'>, source: Site, pages: SavedPage[] = source.website.pages): Promise<void> {
     const key = sourceFolder(base, source);
     if (useRefresh.getState().byFolder[key]?.running) return;
     put(key, { running: true, stopping: false, done: 0, total: pages.length, problem: undefined });
@@ -26,7 +27,7 @@ export async function refreshSite(base: string, source: Site, pages: SavedPage[]
     let problem: string | undefined;
     try {
         for (const [at, page] of pages.entries()) {
-            const copy = await readPage(page), checked = new Date().toISOString();
+            const copy = await readPage(work, page), checked = new Date().toISOString();
             await readSource(base, source); // Removed meanwhile: fails here, before a copy makes its folder again
             let part: Partial<SavedPage>;
             if ('error' in copy) part = { error: copy.error };

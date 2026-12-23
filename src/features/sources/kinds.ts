@@ -2,8 +2,9 @@ import { apiProblem, forgetKey, keepKey, type ApiDraft } from './apiKey';
 import { pagesOf, siteOf, siteProblem, type SiteDraft } from './crawl';
 import { typedUrl, type Common, type Source } from './record';
 
-/** Where a source is added or used: the home's own folder, and its project (Personal has none) */
-export interface Home { base: string; projectId?: string; name: string }
+/** Where a source is added or used: the home's own folder in the workspace, the folder its chats work in (a project's own one, which for a linked project
+ * is not `base`; for Personal it is `base`), and its project (Personal has none) */
+export interface Home { base: string; work: string; projectId?: string; name: string }
 /** One kind of source: its words, what is wrong with a filled form, and the record it makes */
 export interface Kind<T> {
     id: Source['kind']; label: string; add: string;

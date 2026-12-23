@@ -70,7 +70,7 @@ export function AgentsPage({ base, title, text, route, projectId, onBack, sizesF
 export function PersonalPage({ route }: { route: WorkRoute }) {
     const paths = useAgentsPaths();
     const base = paths?.personal;
-    const home = base ? { base, name: 'Personal' } : undefined;
+    const home = base ? { base, work: base, name: 'Personal' } : undefined;
     const top = () => openWorkRoute({ viewId: route.viewId });
     if (home && route.area === 'sources') return <SourcesPage home={home} route={route} onBack={top} />;
     if (!home || route.area === 'agent') return <AgentsPage base={base} title="Personal" route={route} text={paths?.error} onBack={top} />;

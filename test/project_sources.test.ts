@@ -7,7 +7,8 @@ import { changeSource, listSources, removeSource, writeSource } from '../src/fea
 import { afterRemoving, NEW, placeOf } from '../src/features/sources/place';
 import { addSource, editSource } from '../src/features/sources/add';
 import { endpointProblem } from '../src/features/sources/apiKey';
-import { fakeEngine } from './helpers/fakeSourcesEngine';
+import { request } from '../src/features/sources/engine';
+import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
 const engine = fakeEngine();
 beforeEach(() => engine.reset());
@@ -75,7 +76,7 @@ const kind = (id: string) => KINDS.find(item => item.id === id)! as Kind<any>;
 const common = { format: FORMAT, id: 'x', name: 'X', note: '', created: '' } as const;
 test('a source is a website or an API, each offered by a +', () => assert.deepEqual(KINDS.map(item => [item.id, item.add]), [['website', 'Add website'], ['api', 'Connect API']]));
 
-const SHOP = { base: '/home/workspace/shop', projectId: 'shop', name: 'Shop' };
+const SHOP = { base: '/home/workspace/shop', work: '/code/shop', projectId: 'shop', name: 'Shop' };
 const draft = { base: 'https://api.acme.com/v1/', sign_in: 'bearer', methods: ['GET'], secret: 'test-secret', parameter: '' } as const;
 test('an API keeps its key in the Engine under a free name, never in a file, and removing it takes the key back', async () => {
     engine.settings.set('connection:shop:x', 'of another step');
@@ -92,7 +93,7 @@ test('an API form says what is wrong; Personal keeps no key', async () => {
     assert.match(kind('api').problem({ ...draft, base: 'http://api.acme.com' }) ?? '', /https/);
     assert.match(kind('api').problem({ ...draft, base: 'https://api.acme.com/?a=1' }) ?? '', /endpoint/);
     assert.match(kind('api').problem({ ...draft, secret: 'short' }) ?? '', /8 to 2048/);
-    await assert.rejects(async () => kind('api').make(common, draft, { base: BASE, name: 'Personal' }), /in a project/);
+    await assert.rejects(async () => kind('api').make(common, draft, { base: BASE, work: BASE, name: 'Personal' }), /in a project/);
 });
 
 test('an endpoint stays under its API', () => {
@@ -153,4 +154,19 @@ test('after the last one is deleted `sources` opens, else the list', () => {
     assert.deepEqual(afterRemoving({ sources: [a, api], broken: [] }, a), []);
     assert.deepEqual(afterRemoving({ sources: [a, b], broken: [] }, a), ['websites']);
     assert.deepEqual(afterRemoving({ sources: [a], broken: [{ kind: 'website', id: 'x' }] }, a), ['websites']);
+});
+
+test('a call to an API names its project, gives the Engine\'s question, and the yes goes with the same input', async () => {
+    engine.on('web.request', p => {
+        if (p.path !== '/code/shop' || !p.url) throw new EngineError(-32602, 'Expected the project and the address');
+        if (p._meta?.approval !== 'ap_1') throw new EngineError(-32003, 'Approval required', { type: 'approval_required', approval_id: 'ap_1', target: 'POST https://a.b/x' });
+        return { status: 'response', http_status: 404, json: { missing: true } };
+    });
+    const input = { method: 'POST', url: 'https://a.b/x' };
+    assert.deepEqual(await request('/code/shop', input), { approval: 'ap_1', target: 'POST https://a.b/x' });
+    assert.deepEqual(await request('/code/shop', input, 'ap_1'), { status: 'response', http_status: 404, json: { missing: true } });
+    await assert.rejects(request('/code/shop', input, 'used'), /Approval required/);
+    engine.on('web.request', () => ({ status: 'error', code: 'timeout', message: 'The API did not answer' }));
+    await assert.rejects(request('/code/shop', input), /did not answer/);
+    assert.ok(!engine.calls.some(([method]) => method === 'workspace.set'), 'the open workspace stays as it is');
 });

@@ -92,7 +92,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
 
     // The project's own folder in the Cluaiz workspace holds its `.agents/` and `sources/` (for a linked project it is not the linked folder)
     const base = book.agentFolder ?? book.path;
-    const home = base ? { base, projectId: book.id, name: book.title } : undefined;
+    const home = base ? { base, work: book.path ?? base, projectId: book.id, name: book.title } : undefined;
 
     const open = (item: Notebook) => (item.itemType === 'book' ? setCurrentFolderId(item.id) : setActivePageId(item.id));
     const save = (title: string, icon: string) => {

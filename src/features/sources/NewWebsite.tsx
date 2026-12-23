@@ -20,7 +20,7 @@ interface Draft extends SiteDraft { name?: string }
 /** One address, then the pages found under it. Its pages are copied while its own page is open */
 export function NewWebsite({ home, existing, onOpen, onAdded }: { home: Home; existing: Source[]; onOpen: (source: Source) => void; onAdded: (source: Source) => void }) {
     const { draft, set, drop } = useDraft<Draft>(`website ${home.base}`, NEW_SITE);
-    const finder = useFindPages(set);
+    const finder = useFindPages(home.work, set);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const name = draft.name ?? siteTitle(draft.found ?? [], draft.start);
@@ -32,7 +32,7 @@ export function NewWebsite({ home, existing, onOpen, onAdded }: { home: Home; ex
             const made = await addSource(home, KIND, draft, { name, note: '', suggested: draft.name === undefined });
             if (typeof made === 'string') { setError(made); return; }
             drop();
-            void refreshSite(home.base, made as Site);
+            void refreshSite(home, made as Site);
             onAdded(made);
         } catch (reason) { setError(errorMessage(reason)); } finally { setSaving(false); }
     };

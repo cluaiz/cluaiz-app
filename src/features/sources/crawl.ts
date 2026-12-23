@@ -66,11 +66,11 @@ export function siteProblem(draft: SiteDraft): string | null {
 }
 
 /** Follows the website's own links up to the chosen number of pages, in the batches the Engine allows. `onFound` gets the list so far */
-export async function findPages(draft: SiteDraft, onFound: (pages: FoundPage[]) => void, signal: AbortSignal): Promise<{ pages: FoundPage[]; more: boolean }> {
+export async function findPages(work: string, draft: SiteDraft, onFound: (pages: FoundPage[]) => void, signal: AbortSignal): Promise<{ pages: FoundPage[]; more: boolean }> {
     const site = siteOf(draft), pages: FoundPage[] = [];
     let url = site.start, continuation: unknown;
     for (;;) {
-        const answer = await crawl({ url, depth: site.depth, max_pages: Math.min(15, site.max_pages - pages.length), max_chars: 1,
+        const answer = await crawl(work, { url, depth: site.depth, max_pages: Math.min(15, site.max_pages - pages.length), max_chars: 1,
             ...(site.include.length && { include_paths: site.include }), ...(site.exclude.length && { exclude_paths: site.exclude }),
             ...(site.sitemap && { sitemap_url: site.sitemap }), ...(continuation !== undefined && { continuation }) }, signal);
         if (!Array.isArray(answer?.pages)) throw new Error(reason(answer, 'The website gave no pages. Check the address and try again.'));
@@ -91,8 +91,8 @@ export async function findPages(draft: SiteDraft, onFound: (pages: FoundPage[]) 
 export type Copy = { same: true } | { content: string; refresh?: Record<string, unknown> } | { error: string; wait?: true };
 
 /** Reads one page again: unchanged, its new text, or why not */
-export async function readPage(page: SavedPage): Promise<Copy> {
-    const answer = await read({ url: page.url, format: 'markdown', max_chars: 200_000, refresh: page.file && page.refresh || {} });
+export async function readPage(work: string, page: SavedPage): Promise<Copy> {
+    const answer = await read(work, { url: page.url, format: 'markdown', max_chars: 200_000, refresh: page.file && page.refresh || {} });
     if (answer?.status === 'not_modified') return { same: true };
     if (answer?.status === 'success' && typeof answer.content === 'string') return answer.content.trim() ? { content: answer.content, refresh: answer.refresh } : { error: 'The page has no text to copy' };
     if (answer?.http_status === 429 || answer?.http_status === 503) return { wait: true, error: `The website asks to wait${/^\d+$/.test(answer.retry_after ?? '') ? ` ${answer.retry_after} seconds` : ''}. Refresh again later.` };

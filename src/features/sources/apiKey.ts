@@ -1,4 +1,3 @@
-import { inProject } from '../../api/engine/projects/inProject';
 import { connectionProblem, type ConnectionKey, type ConnectionKind } from '../../api/engine/tools/connections';
 import { METHODS } from '../automation/nodes/web/webFields';
 import { callProblem, dropKey, savedKeys, saveKey } from './engine';
@@ -32,18 +31,18 @@ export function endpointProblem(api: ExternalApi, endpoint: Endpoint, others: En
     return !url || /\s/.test(endpoint.path.trim()) || url.origin !== base.origin || !`${url.pathname}/`.startsWith(folder) ? 'Type a path of this API, such as /orders?limit=10' : null;
 }
 
-const inHome = async <T,>(home: Home, work: () => Promise<T>): Promise<T> => {
+const withKeys = async <T,>(home: Home, work: () => Promise<T>): Promise<T> => {
     if (!home.projectId) throw new Error('A key is kept for a project. Add this API in a project.');
-    try { return await inProject(home.projectId, work); } catch (error) { throw new Error(callProblem(error)); }
+    try { return await work(); } catch (error) { throw new Error(callProblem(error)); }
 };
 
 const nameOf = (ref: string) => ref.slice(ref.lastIndexOf(':') + 1);
 /** Saves the key in the Engine as a connection of the project and gives its reference: `now`, or a name no other step uses */
 export async function keepKey(home: Home, id: string, draft: ApiDraft, now?: string): Promise<string | undefined> {
     if (draft.sign_in === 'none') return undefined;
-    return inHome(home, async () => saveKey(now ? nameOf(now) : slug(id, (await savedKeys()).map(nameOf), 'api'), keyOf(draft)));
+    return withKeys(home, async () => saveKey(home.work, now ? nameOf(now) : slug(id, (await savedKeys(home.work)).map(nameOf), 'api'), keyOf(draft)));
 }
 
 export async function forgetKey(home: Home, ref?: string): Promise<void> {
-    if (ref) await inHome(home, async () => { if ((await savedKeys()).includes(ref)) await dropKey(nameOf(ref)); });
+    if (ref) await withKeys(home, async () => { if ((await savedKeys(home.work)).includes(ref)) await dropKey(home.work, nameOf(ref)); });
 }

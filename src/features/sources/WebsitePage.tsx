@@ -33,7 +33,7 @@ export function WebsitePage({ home, source, onChange, onOpen, onFind, onRemove, 
             : <div className="space-y-md">
                 <SourceHeader name={source.name} line={<>{new URL(start).host} · <span role="status">{state}</span></>}>
                     {running ? <Button variant="secondary" disabled={work.stopping} onClick={() => stopRefresh(key)}>{work.stopping ? 'Stopping' : 'Stop'}</Button>
-                        : pages.length > 0 && <Button variant="secondary" onClick={() => void refreshSite(home.base, source)}><RefreshCw className="h-4 w-4" />Refresh</Button>}
+                        : pages.length > 0 && <Button variant="secondary" onClick={() => void refreshSite(home, source)}><RefreshCw className="h-4 w-4" />Refresh</Button>}
                     <Menu label={`More for ${source.name}`} options={[
                         { value: 'find', label: 'Find more pages', icon: Search, onSelect: onFind },
                         { value: 'site', label: 'Open the website', icon: ExternalLink, onSelect: () => openSite(start) },

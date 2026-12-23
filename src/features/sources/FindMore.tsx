@@ -15,7 +15,7 @@ export function FindMore({ home, source, onAdded }: { home: Home; source: Site; 
     const [draft, setDraft] = useState<SiteDraft>({ start: website.start, sitemap: website.sitemap ?? '', include: website.include.join(', '), exclude: website.exclude.join(', '),
         depth: website.depth, max_pages: website.max_pages, found: null, chosen: [] });
     const set = (part: Partial<SiteDraft> | ((now: SiteDraft) => Partial<SiteDraft>)) => setDraft(now => ({ ...now, ...(typeof part === 'function' ? part(now) : part) }));
-    const finder = useFindPages(set, held);
+    const finder = useFindPages(home.work, set, held);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     useEffect(() => { void finder.find(draft); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -24,7 +24,7 @@ export function FindMore({ home, source, onAdded }: { home: Home; source: Site; 
         try {
             const saved = await changeSource(home.base, source, now => ({ ...now, website: { ...now.website, ...siteOf(draft),
                 pages: [...now.website.pages, ...pagesOf(draft).filter(page => !now.website.pages.some(item => item.url === page.url))] } }));
-            void refreshSite(home.base, saved, unread(saved));
+            void refreshSite(home, saved, unread(saved));
             onAdded(saved);
         } catch (reason) { setError(errorMessage(reason)); } finally { setSaving(false); }
     };
