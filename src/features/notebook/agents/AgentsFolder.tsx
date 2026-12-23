@@ -1,7 +1,8 @@
-import { Brain, FileText, ScrollText, Sparkles, Workflow } from '@cluaiz/ui/icon';
+import { Brain, FileText, Globe, ScrollText, Sparkles, Workflow } from '@cluaiz/ui/icon';
 import { DiskFolder, type DiskCreator, type DiskFixed } from '../disk/DiskFolder';
 import { joinPath, listFolder, makeFolder, writeText, type DiskEntry } from '../disk/diskApi';
-import type { WorkRoute } from '../workNavigation';
+import { openWorkRoute, type WorkRoute } from '../workNavigation';
+import { SourcesPage } from '../../sources/SourcesPage';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -18,6 +19,9 @@ async function taken(folder: string, name: string) {
     const entries = await listFolder(folder).catch(() => [] as DiskEntry[]);
     return entries.some(entry => entry.name.replace(/\.md$/i, '').toLowerCase() === name.replace(/\.md$/i, '').toLowerCase());
 }
+
+/** The part of the address that shows "Websites & APIs"; their files are in `skills/sources` */
+const SOURCES = 'sources';
 
 /** Opens the Automation section on this home's automations: they are kept and run there, not edited as files here */
 function openAutomations(projectId?: string) {
@@ -47,6 +51,7 @@ export function AgentsFolder({ base, homeName, route, projectId, header, sizesFr
         { name: 'skills', icon: Sparkles, folder: true, text: 'Skills: ways to do a task; the AI picks the one that fits', color: 'color-mix(in srgb, var(--status-info) 70%, var(--bg-tertiary))', iconColor: 'white' },
         { name: 'memory', icon: Brain, folder: true, text: 'Memory: facts the AI saved after your yes', color: 'color-mix(in srgb, var(--status-success) 70%, var(--bg-tertiary))', iconColor: 'white' },
         { name: 'automations', icon: Workflow, folder: true, text: 'Automations: open them in the Automation section', color: 'color-mix(in srgb, var(--status-error) 70%, var(--bg-tertiary))', iconColor: 'white', open: () => openAutomations(projectId) },
+        { name: 'Websites & APIs', icon: Globe, folder: true, text: 'Websites, external APIs and links that chats here can use', color: 'color-mix(in srgb, color-mix(in srgb, var(--status-info) 50%, var(--status-error)) 70%, var(--bg-tertiary))', iconColor: 'white', open: () => openWorkRoute({ ...route, trail: [SOURCES], file: undefined }) },
     ];
     const under = (folder: string) => folder.slice(agents.length).split(/[\\/]/).filter(Boolean);
     const file = (kind: 'rule' | 'memory'): DiskCreator => ({ label: kind === 'rule' ? 'New rule' : 'New fact', icon: kind === 'rule' ? ScrollText : Brain,
@@ -66,6 +71,7 @@ export function AgentsFolder({ base, homeName, route, projectId, header, sizesFr
     const own = ['rules', 'skills', 'memory'].includes(part ?? '');
     // Inside one skill's folder its own files sit beside SKILL.md, so a plain page fits there
     const newPage = !own || (part === 'skills' && route.trail.length > 1);
+    if (part === SOURCES) return <SourcesPage key={base} home={{ base, projectId, name: homeName }} onBack={() => openWorkRoute({ ...route, trail: [], file: undefined })} />;
     return <DiskFolder key={agents} header={header} root={agents} rootName={homeName} route={route} rich emptyWhenMissing
         fixed={fixed} hide={['project.json']} tools={route.trail.length > 0} showPath={false}
         creators={creators} newPage={newPage} newFolder={part !== 'memory'} preferences={`disk:${sizesFrom}`} />;

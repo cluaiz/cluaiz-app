@@ -11,6 +11,7 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `disk.ts` | lists, reads, writes and removes sources with `fs.*` |
 | `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
 | `SourceDialogs.tsx` | Add, and Edit of name, note and folder |
+| `SourcesPage.tsx` | the list, opened from the "Websites & APIs" card of `notebook/agents/AgentsFolder.tsx` |
 
 ## On disk
 
