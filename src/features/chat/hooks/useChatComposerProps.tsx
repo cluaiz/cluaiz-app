@@ -145,6 +145,8 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         // The message box keeps the message. It is told only after React has replaced the view, when the open chat has
         // one of its own: a box that is gone then hands the message to the next one (onUnsent)
         const keep = async () => { await new Promise(done => setTimeout(done)); return false; };
+        // A queued prompt goes only into the chat it was written for
+        if (extra.queuedFor !== undefined && extra.queuedFor !== chat) { toast.info(CHAT_CHANGED); return keep(); }
         if (!await free()) return keep();
         let parts: ChatMessagePart[] | undefined;
         let attachments: SendChatOptions['attachments'];

@@ -67,7 +67,7 @@ export interface ChatWindowComposerProps {
      * what was sent; what was added while a promise was open stays.
      */
     onSend?(text: string, extra: ChatSendExtra): void | boolean | Promise<unknown>;
-    /** A message that was not sent, when this composer is gone and cannot keep it. */
+    /** A message that was not sent, when this composer is gone and cannot keep it; also each prompt of its own queue when it goes away. */
     onUnsent?(text: string, extra: ChatSendExtra): void;
     /** The open chat. When it changes, the prompts of the composer's own queue come back into the box: they were written for the other chat. */
     queueFor?: string | null;
@@ -254,6 +254,9 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     const [budget, setBudget] = React.useState(budgetMessage ?? '');
     React.useEffect(() => { setBudget(budgetMessage ?? ''); }, [budgetMessage]);
     const [ownQueue, setOwnQueue] = React.useState<Queued[]>([]);
+    /** The queue as it is now; the state draws it. */
+    const queueRef = React.useRef(ownQueue);
+    const changeQueue = (change: (now: Queued[]) => Queued[]) => { queueRef.current = change(queueRef.current); setOwnQueue(queueRef.current); };
     const isSettingsOpen = settingsOpen ?? ownSettingsOpen;
     const setSettingsOpen = (open: boolean) => { setOwnSettingsOpen(open); onSettingsOpenChange?.(open); };
     const openSettings = onOpenSettings ?? (() => setSettingsOpen(true));
@@ -360,7 +363,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             const item = { id: `queue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text: value, extra: { ...extra, queuedFor: queueFor ?? null } };
             if (queue) {
                 if (!onEnqueue || onEnqueue(item) === false) return;
-            } else setOwnQueue(q => [...q, item]);
+            } else changeQueue(own => [...own, item]);
             // It waits as a message of its own, so the edit is over
             if (editing) onCancelEdit?.();
             clearAll();
@@ -368,42 +371,51 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
         }
         dispatch(value, extra, true);
     };
-    // A queued prompt goes out when the answer ends; the timer survives re-renders
-    const wasStreaming = React.useRef(streaming), queueRef = React.useRef(ownQueue), sendRef = React.useRef(dispatch);
-    queueRef.current = ownQueue; sendRef.current = dispatch;
-    const queuedFor = React.useRef(queueFor);
+    const wasStreaming = React.useRef(streaming), queuedFor = React.useRef(queueFor);
+    const latest = React.useRef({ dispatch, streaming, queueFor, onUnsent });
+    latest.current = { dispatch, streaming, queueFor, onUnsent };
+    /** A prompt leaves the queue here, when it goes out, and nowhere earlier: until then it can wait on or come back. */
+    const sendQueued = (id: string | undefined) => {
+        const item = queueRef.current.find(waiting => waiting.id === id);
+        if (!item || latest.current.queueFor !== queuedFor.current) return;
+        changeQueue(own => own.filter(waiting => waiting !== item));
+        latest.current.dispatch(item.text, item.extra, false);
+    };
     // Before the effect below, which would send the next one into the chat that is open now
     React.useEffect(() => {
         if (queuedFor.current === queueFor) return;
         queuedFor.current = queueFor;
-        for (const item of queueRef.current) restore(item.text, item.extra);
-        queueRef.current = [];
-        setOwnQueue([]);
+        const waiting = queueRef.current;
+        changeQueue(() => []);
+        for (const item of waiting) restore(item.text, item.extra);
     }, [queueFor]); // eslint-disable-line react-hooks/exhaustive-deps
+    // The first one goes out when the answer ends. When a new answer starts before that, it waits for that one too
     React.useEffect(() => {
         let timer: ReturnType<typeof setTimeout> | undefined;
-        if (wasStreaming.current && !streaming && !queue && queueRef.current.length) {
-            const next = queueRef.current[0];
-            setOwnQueue(q => q.filter(item => item.id !== next.id));
-            timer = setTimeout(() => sendRef.current(next.text, next.extra, false), 120);
-        }
+        if (wasStreaming.current && !streaming && !queue && queueRef.current.length) timer = setTimeout(() => sendQueued(queueRef.current[0]?.id), 120);
         wasStreaming.current = streaming;
         return () => { if (timer) clearTimeout(timer); };
     }, [streaming]); // eslint-disable-line react-hooks/exhaustive-deps
+    // The box goes away: its queue is handed to the host
+    React.useEffect(() => () => {
+        const left = queueRef.current;
+        queueRef.current = [];
+        for (const item of left) latest.current.onUnsent?.(item.text, item.extra);
+    }, []);
     const steer = (item: ChatQueuedPrompt) => {
         if (queue) { onSteer?.(item); return; }
-        const own = ownQueue.find(q => q.id === item.id);
+        changeQueue(own => [...own.filter(waiting => waiting.id === item.id), ...own.filter(waiting => waiting.id !== item.id)]);
         onStop?.();
-        setOwnQueue(q => q.filter(x => x.id !== item.id));
-        if (own) setTimeout(() => sendRef.current(own.text, own.extra, false), 150);
+        // While the answer is still stopping it stays first in the queue, and goes out when that is done
+        setTimeout(() => { if (!latest.current.streaming || !onStop) sendQueued(item.id); }, 150);
     };
     const editQueued = (item: ChatQueuedPrompt) => {
         if (queue) { onEditQueued?.(item); return; }
-        setOwnQueue(q => q.filter(x => x.id !== item.id));
+        changeQueue(own => own.filter(x => x.id !== item.id));
         setText(item.text);
         input.current?.focus();
     };
-    const removeQueued = (id: string) => { if (queue) onRemoveQueued?.(id); else setOwnQueue(q => q.filter(x => x.id !== id)); };
+    const removeQueued = (id: string) => { if (queue) onRemoveQueued?.(id); else changeQueue(own => own.filter(x => x.id !== id)); };
 
     const currentSend = React.useRef(send);
     currentSend.current = send;

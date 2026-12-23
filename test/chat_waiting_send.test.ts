@@ -424,3 +424,80 @@ test('a refused message came back and its skill was deleted: the skill is not se
     await nap(10);
     assert.deepEqual([out, checked()], [[['something else', []]], []]);
 });
+
+const B_ROWS = ['B question', 'B good answer'];
+const steer = (at = 0) => cards().onSteer(cards().pendingQueue[at]);
+const times = (id: string, text: string) => texts(id).filter(item => item === text).length;
+
+test('the answer ends and chat B opens at once: the queued prompt comes back and is not sent to B', async () => {
+    await queued('Queued');
+    stream(null);
+    await nap(50);
+    inB();
+    await nap(500);
+    assert.deepEqual([written(), waiting(), texts('chat-b'), times('chat-a', 'Queued')], ['Queued', [], B_ROWS, 0]);
+});
+
+test('chat B opens in the moment the queued prompt goes out, before the box is drawn for it: B does not get it', async () => {
+    await queued('Queued');
+    stream(null);
+    await nap(20);
+    const { onSend } = chat();
+    inB();
+    assert.equal(await onSend('Queued', { attachments: [], files: [], skills: [], queuedFor: 'chat-a' }), false);
+    await nap(300);
+    assert.deepEqual(texts('chat-b'), B_ROWS);
+});
+
+test('a new answer starts right after the last one: the queued prompt waits for it, and then goes out once', async () => {
+    await queued('Queued');
+    stream(null);
+    await nap(50);
+    stream('chat-a');
+    await nap(300);
+    assert.deepEqual([waiting(), times('chat-a', 'Queued')], [['Queued'], 0]);
+    stream(null);
+    await nap(400);
+    assert.deepEqual([waiting(), times('chat-a', 'Queued')], [[], 1]);
+});
+
+for (const last of ['the box goes with its chat', 'the box goes after the answer has ended']) test(`the whole view is replaced while prompts are queued, ${last}: they are in the next box`, async () => {
+    stream('chat-a');
+    await nap(20);
+    fill();
+    await nap(20);
+    press();
+    await nap(20);
+    type('two');
+    press();
+    await nap(20);
+    if (last.includes('ended')) { stream(null); await nap(50); }
+    hide();
+    inB();
+    await nap(20);
+    show();
+    view.render();
+    await nap(400);
+    assert.deepEqual([written(), chips(), staged().sort()], [`${FILLED}\ntwo`, CHIPS, FILES]);
+    assert.deepEqual([texts('chat-b'), times('chat-a', 'two')], [B_ROWS, 0]);
+});
+
+test('Steer, and chat B opens before the prompt goes out: it comes back and is not sent to B', async () => {
+    await queued('Queued');
+    steer();
+    stream(null);
+    await nap(40);
+    inB();
+    await nap(500);
+    assert.deepEqual([written(), waiting(), texts('chat-b'), times('chat-a', 'Queued')], ['Queued', [], B_ROWS, 0]);
+});
+
+test('Steer sends that prompt first, and each one goes out once', async () => {
+    await queued('one', 'two');
+    steer(1);
+    await nap(20);
+    assert.deepEqual(waiting(), ['two', 'one']);
+    stream(null);
+    await nap(1000);
+    assert.deepEqual([waiting(), texts('chat-a').filter(text => text === 'one' || text === 'two')], [[], ['two', 'one']]);
+});
