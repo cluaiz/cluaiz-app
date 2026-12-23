@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SlidersHorizontal } from '@cluaiz/ui/icon';
-import { Dropdown, filterEntries, type DropdownEntry, type DropdownFilterCategory } from '@cluaiz/ui/select';
+import { Dropdown, filterEntries, type DropdownEntry, type DropdownFilterCategory, type DropdownOption } from '@cluaiz/ui/select';
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
 import { BackButton, Button } from '@cluaiz/ui/button';
@@ -32,17 +32,23 @@ export type DiskCreator = { label: string; icon: typeof NotebookIcons.FilePlus }
     | { run: (name: string, folder: string) => Promise<{ trail: string[]; file: string }> }
     | { onSelect: () => void }
     | { items: DropdownEntry[] });
-/** How one entry shows and what its menu offers. `contents`: the folder whose files its artwork shows (default: its own);
- * `menu`: in place of Rename and Delete. */
-export type DiskLook = { icon?: typeof NotebookIcons.FilePlus; text?: string; iconColor?: string; color?: string; label?: string; contents?: string; menu?: DropdownEntry[] };
+/** How one entry shows and what its menu offers. `inside`: says what is in it when that is not its files, asked again each time it is pointed at; `menu`: in place of
+ * Rename and Delete. */
+export type DiskLook = { icon?: typeof NotebookIcons.FilePlus; text?: string; iconColor?: string; color?: string; label?: string; inside?: () => Promise<string[]>; menu?: DropdownEntry[] };
 /** A fixed entry at the root: always shown, with its icon on the tile, and never renamed or deleted here. `make` writes
  * it the first time it is opened; `open` opens it some other way; `path`: where it is when that is not in this root (an
  * entry of the root with the same name is then shown too). */
 export type DiskFixed = { name: string; icon: typeof NotebookIcons.FilePlus; folder: boolean; text?: string; iconColor?: string; color?: string;
-    make?: () => Promise<void>; open?: () => void; path?: string };
+    make?: () => Promise<void>; open?: () => void; path?: string; inside?: () => Promise<string[]> };
 const plainPath = (path: string) => path.replace(/[\\/]+/g, '/').toLowerCase();
 const isPinned = (own: DiskFixed, entry: DiskEntry) => own.name === entry.name && (!own.path || plainPath(own.path) === plainPath(entry.path));
 
+
+/** The one thing a + can do: it does it at once, with no menu of a single row */
+export function soleAction(adds: DropdownEntry[]): DropdownOption | undefined {
+    const [first] = adds;
+    return adds.length === 1 && typeof first === 'object' && 'value' in first && !first.items ? first : undefined;
+}
 
 async function loadDiskTotals(path: string) {
     const result = await fsApi.listDir({ dir_path: path, root_path: path, recursive: true });
@@ -50,30 +56,33 @@ async function loadDiskTotals(path: string) {
 }
 
 function DiskFolderArtwork({ entry, preview, look }: { entry: DiskEntry; preview: boolean; look?: DiskLook }) {
-    const contents = look?.contents ?? entry.path;
     const [entries, setEntries] = useState<DiskEntry[] | null>(null);
+    const [lines, setLines] = useState<string[] | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
+    const inside = useRef(look?.inside);
+    inside.current = look?.inside;
     useEffect(() => {
         if (!preview) return;
         let cancelled = false;
         setFailure(null);
-        listFolder(contents).then((items) => {
-            if (!cancelled) setEntries(items);
-        }).catch((error) => {
+        const read = inside.current ? inside.current().then((text) => { if (!cancelled) { setLines(text); setEntries([]); } })
+            : listFolder(entry.path).then((items) => { if (!cancelled) { setLines(null); setEntries(items); } });
+        read.catch((error) => {
             // A standing folder that is not made yet is empty
             if (!cancelled && error instanceof CepError && error.code === -32004) setEntries([]);
             else if (!cancelled) setFailure(errorText(error));
         });
         return () => { cancelled = true; };
-    }, [contents, entry.modified, preview]);
+    }, [entry.path, entry.modified, preview]);
     const files = (entries ?? []).filter((item) => !item.isFolder);
     const recent = files
         .sort((a, b) => b.modified.localeCompare(a.modified) || a.name.localeCompare(b.name)).slice(0, 3);
     const folderCount = entries ? entries.length - files.length : 0;
+    // A folder with its own look keeps it while its count is read: swapping the drawing under the pointer loses the click
     return <FolderArtwork files={recent.map((file) => ({
         name: file.name,
         preview: preview ? <DiskFilePreview entry={file} compact /> : undefined,
-    }))} folderFallback={preview && !entries ? entry.name : undefined} summary={entries ? { files: files.length, folders: folderCount } : undefined}
+    }))} folderFallback={preview && !entries && !look ? entry.name : undefined} summary={lines ?? (entries ? { files: files.length, folders: folderCount } : undefined)}
         status={failure ? 'Could not read folder' : 'Loading…'} statusDetail={failure ?? undefined}
         icon={look?.icon} iconColor={look?.iconColor} color={look?.color} />;
 }
@@ -154,7 +163,7 @@ function NameDialog({ value, onClose, onSave }: { value: { title: string; initia
  * the Toolkit filter menu and one "+" (new page as a .md file, new folder, upload). Folders open in place with a
  * path bar; files open in DiskFileView. What is added or changed here is changed on disk.
  */
-export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, canUpload = true, look, pathOf, openFile, revision, emptyText, onBack }: {
+export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, canUpload = true, onlyFixed = false, look, pathOf, openFile, revision, emptyText, onBack }: {
     root: string; rootName: string; description?: React.ReactNode; header?: React.ReactNode; route: WorkRoute; study?: boolean;
     onAddToChat?: (entry: ChatReference) => void;
     /** Where opening a folder or file goes. Default: the Work address. */
@@ -179,6 +188,8 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     newFolder?: boolean;
     /** "Upload" in the + */
     canUpload?: boolean;
+    /** The root shows its fixed entries only, whatever else is on disk there */
+    onlyFixed?: boolean;
     /** How an entry of the open folder shows, when not as a plain file or folder */
     look?: (entry: DiskEntry) => DiskLook | undefined;
     /** Where the folder at this trail really is, when not at the same place under the root; it need not exist yet */
@@ -351,7 +362,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         </div>;
     }
 
-    const listed = trail.length ? entries : entries.filter((entry) => !hide.includes(entry.name));
+    const listed = trail.length ? entries : entries.filter((entry) => !hide.includes(entry.name) && (!onlyFixed || fixed.some((own) => isPinned(own, entry))));
     const onDisk = study ? listed.filter((entry) => entry.isFolder || ['md', 'txt'].includes(extOf(entry.name)) || isPreviewable(entry.name)) : listed;
     const materials = trail.length || loading ? onDisk : [...onDisk, ...fixed.filter((own) => !onDisk.some((entry) => isPinned(own, entry)))
         .map((own): DiskEntry => ({ name: own.name, path: own.path ?? joinPath(here, own.name), isFolder: own.folder, length: 0, modified: '' }))];
@@ -384,6 +395,9 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             onSelect: () => setNaming({ title: 'New folder', initial: '', action: 'Create', run: (n: string) => makeFolder(joinPath(here, n)) }) }] : []),
         ...(canUpload ? [{ value: 'upload', label: 'Upload', icon: NotebookIcons.Upload, onSelect: () => fileInput.current?.click() }] : []),
     ];
+    const only = soleAction(adds);
+    /** Fixed entries never move, so there is nothing to search or filter */
+    const bare = onlyFixed && !trail.length;
     const categories: DropdownFilterCategory[] = [
         { id: 'kind', label: 'Kind', icon: NotebookIcons.Layers, isMultiSelect: true, selectedValue: kinds, options: present.map((k) => ({ value: k, label: k })), onSelect: (v) => toggleFilter('kinds', v) },
         { id: 'size', label: 'File size', icon: NotebookIcons.HardDrive, isMultiSelect: true, selectedValue: sizes, options: SIZES.map((s) => ({ value: s.id, label: s.label })), onSelect: (v) => toggleFilter('sizes', v) },
@@ -411,17 +425,17 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 onClick={() => onAddToChat({ path: here, name: trail.at(-1) ?? rootName, isFolder: true })}>
                 <NotebookIcons.MessageSquare size={15} aria-hidden="true" />
             </Button>}
-            <div className="min-w-0 flex-1 max-w-md">
+            {!bare && <div className="min-w-0 flex-1 max-w-md">
                 <Input sizeVariant="sm" placeholder={study ? 'Search study materials…' : 'Search in this folder...'} value={query} onChange={(e) => setQuery(e.target.value)} leftIcon={<NotebookIcons.Search size="sm" />} wrapperClassName="w-full" />
-            </div>
+            </div>}
             <DiskViewMenu view={view} details={showDetails} onView={setView} onDetails={detailsAvailable ? () => {
                 toggleDetails();
                 setSelection(null);
             } : undefined} />
             <div className="ml-auto flex items-center gap-sm">
                 {study && <Button size="sm" onClick={newNote} disabled={busy > 0}>New note</Button>}
-                <Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={kinds.length + sizes.length} align="end" options={filterEntries(categories, { activeCount: kinds.length + sizes.length, onClearAll: clearFilters })} />
-                {adds.length > 0 && <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label="Add" aria-expanded={addOpen} disabled={busy > 0} onClick={() => setAddOpen(!addOpen)}>
+                {!bare && <Dropdown trigger="icon" aria-label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={kinds.length + sizes.length} align="end" options={filterEntries(categories, { activeCount: kinds.length + sizes.length, onClearAll: clearFilters })} />}
+                {adds.length > 0 && <Button ref={addRef} size="sm" className="h-8 w-8 !px-0 justify-center" aria-label={only?.label ?? 'Add'} title={only?.label} aria-expanded={only ? undefined : addOpen} disabled={busy > 0} onClick={() => (only ? only.onSelect?.() : setAddOpen(!addOpen))}>
                     {busy > 0 ? <NotebookIcons.Loader2 size="sm" className="animate-spin" /> : <NotebookIcons.Plus size="sm" />}
                 </Button>}
                 <Dropdown open={addOpen} onOpenChange={setAddOpen} anchorRef={addRef} align="end" panelClassName="w-44" options={adds} />

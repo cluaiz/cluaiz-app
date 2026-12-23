@@ -11,7 +11,8 @@ export function FolderArtwork({ files, status, statusDetail, summary, folderFall
     files: { name: string; preview?: ReactNode }[];
     status: string;
     statusDetail?: string;
-    summary?: { files: number; folders: number };
+    /** What is inside: counted files and folders, or lines in the folder's own words */
+    summary?: { files: number; folders: number } | string[];
     folderFallback?: string;
     /** An icon in the centre of the folder's front, in any colour (default: the text colour) */
     icon?: ComponentType<{ className?: string }>;
@@ -20,7 +21,8 @@ export function FolderArtwork({ files, status, statusDetail, summary, folderFall
     color?: string;
 }) {
     const label = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
-    const note = summary ? `${label(summary.files, 'file')} · ${label(summary.folders, 'folder')}` : status;
+    const lines = Array.isArray(summary) ? summary : summary && [label(summary.files, 'file'), label(summary.folders, 'folder')];
+    const note = lines ? lines.join(' · ') : status;
     return (
         <div className="work-folder-preview flex h-32 items-end justify-center" data-folder-preview
             style={color ? { '--folder-color': color } as CSSProperties : undefined}>
@@ -37,10 +39,9 @@ export function FolderArtwork({ files, status, statusDetail, summary, folderFall
                             {preview}
                         </div>
                     ))}
-                    {!files.length && summary && (
+                    {!files.length && lines && (
                         <div className="work-folder-paper work-folder-summary flex flex-col items-center justify-center">
-                            <span>{label(summary.files, 'file')}</span>
-                            <span>{label(summary.folders, 'folder')}</span>
+                            {lines.map(line => <span key={line}>{line}</span>)}
                         </div>
                     )}
                 </div>
@@ -48,7 +49,7 @@ export function FolderArtwork({ files, status, statusDetail, summary, folderFall
                     {Icon && <span className="work-folder-icon" data-folder-icon style={iconColor ? { color: iconColor } : undefined}><Icon className="h-7 w-7" /></span>}
                 </div>
             </div>
-            {(files.length > 0 || !summary) && <span className="work-folder-count text-2xs text-[var(--text-muted)]" title={statusDetail}>{note}</span>}
+            {(files.length > 0 || !lines) && <span className="work-folder-count text-2xs text-[var(--text-muted)]" title={statusDetail}>{note}</span>}
             </>}
         </div>
     );
