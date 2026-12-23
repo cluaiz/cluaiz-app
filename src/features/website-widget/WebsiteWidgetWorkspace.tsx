@@ -22,6 +22,8 @@ import {
 import { playNotificationSound } from './studio/notifSound';
 import { FIXED_POPUP_STAY_SECS, INITIAL_NOTIF_SIM, type NotifSimState } from './studio/NotifBubble';
 import { StudioEditor } from './studio/StudioEditor';
+import { WINDOW_BUILDER_TABS } from './studio/WindowStudioEditor';
+import type { WindowSubTabId } from './studio/window/windowTypes';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/OverviewPage';
 import { InboxPage } from './pages/InboxPage';
@@ -108,6 +110,8 @@ function WidgetWorkspace({
     const { page, studioTab, crmTab, setStudioTab, setCrmTab, openStudioTab, openCrmTab, setPage } = useWidgetNavStore();
     const [studioDraft, setStudioDraft] = useState<WidgetStudioConfig | null>(null);
     const [studioSaving] = useState(false);
+    const [windowSubTab, setWindowSubTab] = useState<WindowSubTabId>('theme');
+    const [focusPageId, setFocusPageId] = useState<string | null>(null);
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
     const [notifSim, setNotifSim] = useState<NotifSimState>(INITIAL_NOTIF_SIM);
@@ -283,6 +287,20 @@ function WidgetWorkspace({
                 )}
             </PageBar>
 
+            {page === 'studio' && studioTab === 'window' && (
+                <div className="flex shrink-0 items-center overflow-x-auto border-b border-[var(--border-color)] bg-[var(--bg-primary)] px-lg">
+                    <Tabs
+                        variant="underline"
+                        size="md"
+                        value={windowSubTab}
+                        onChange={val => setWindowSubTab(val as WindowSubTabId)}
+                        aria-label="Chat window builder"
+                        className="border-b-0"
+                        items={WINDOW_BUILDER_TABS}
+                    />
+                </div>
+            )}
+
             <div className={`cw-workspace-split relative flex min-h-0 flex-1 overflow-hidden ${
                 page === 'studio' && previewOpen && activeStudioConfig.window.layout === 'sidepanel' && activeStudioConfig.window.dockSide === 'left'
                     ? 'flex-row-reverse'
@@ -346,6 +364,7 @@ function WidgetWorkspace({
                             ) : (
                                 <StudioEditor
                                     tab={studioTab}
+                                    windowSubTab={windowSubTab}
                                     config={activeStudioConfig}
                                     readOnly={readOnly}
                                     saving={studioSaving}
@@ -358,6 +377,11 @@ function WidgetWorkspace({
                                     onClearNotif={clearNotifSim}
                                     onPreviewOpenChange={setPreviewOpen}
                                     onPreviewVisibleChange={setPreviewVisible}
+                                    onFocusPage={pageId => {
+                                        setFocusPageId(pageId);
+                                        setPreviewVisible(true);
+                                        setPreviewOpen(true);
+                                    }}
                                     onPatch={patchStudio}
                                 />
                             )
@@ -426,6 +450,7 @@ function WidgetWorkspace({
                                 return c;
                             })
                         }
+                        focusPageId={focusPageId}
                     />
                 )}
             </div>

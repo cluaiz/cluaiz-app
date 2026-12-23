@@ -7,6 +7,7 @@ import { Input, TextArea } from '@cluaiz/ui/input';
 import { INITIAL_NOTIF_SIM, type NotifSimState } from './NotifBubble';
 import { LauncherEditor } from './LauncherEditor';
 import { WindowStudioEditor } from './WindowStudioEditor';
+import type { WindowSubTabId } from './window/windowTypes';
 import {
     LEAD_FIELD_OPTIONS,
     type LeadFieldKey,
@@ -17,6 +18,7 @@ export type StudioTab = 'install' | 'content' | 'launcher' | 'window' | 'behavio
 
 export function StudioEditor({
     tab,
+    windowSubTab = 'theme',
     config,
     readOnly,
     saving,
@@ -29,9 +31,11 @@ export function StudioEditor({
     onClearNotif = () => {},
     onPreviewOpenChange,
     onPreviewVisibleChange,
+    onFocusPage,
     onPatch,
 }: {
     tab: StudioTab;
+    windowSubTab?: WindowSubTabId;
     config: WidgetStudioConfig;
     readOnly: boolean;
     saving: boolean;
@@ -44,6 +48,7 @@ export function StudioEditor({
     onClearNotif?: () => void;
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
+    onFocusPage?: (pageId: string) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     const [newReply, setNewReply] = useState('');
@@ -273,11 +278,13 @@ export function StudioEditor({
 
                     {tab === 'window' && (
                         <WindowStudioEditor
+                            subTab={windowSubTab}
                             config={config}
                             canEdit={canEdit}
                             previewOpen={previewOpen}
                             onPreviewOpenChange={onPreviewOpenChange}
                             onPreviewVisibleChange={onPreviewVisibleChange}
+                            onFocusPage={onFocusPage}
                             onPatch={patch}
                         />
                     )}

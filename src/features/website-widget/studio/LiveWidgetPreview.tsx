@@ -3,14 +3,13 @@ import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
 import { ChatWindow, type ChatWindowMessage } from '@cluaiz/ui/chat';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
-import { AboutView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
+import { AboutView, BlocksView, FaqView, FormView, UpdatesView, type PreviewMessage } from './PreviewViews';
 import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig, WindowDockSide, WindowLayout } from './types';
-import type { WindowMenuPageId } from './window/windowTypes';
+import { PAGE_ICON_MAP } from './window/PagesBuilderTab';
+import { DEFAULT_HOME_BLOCKS, buildWindowDesignVars, resolveGoogleFontUrl } from './window/windowTypes';
 import './launcherMotion.css';
-
-type WindowTab = WindowMenuPageId;
 
 interface PositionPatch {
     horizontal: 'left' | 'right';
@@ -68,6 +67,7 @@ export function LiveWidgetPreview({
     onLayoutChange,
     onDockSideChange,
     onResize,
+    focusPageId = null,
 }: {
     config: WidgetStudioConfig;
     open: boolean;
@@ -81,6 +81,7 @@ export function LiveWidgetPreview({
     onLayoutChange: (layout: WindowLayout) => void;
     onDockSideChange: (side: WindowDockSide) => void;
     onResize: (size: { widthPx?: number; heightPx?: number }) => void;
+    focusPageId?: string | null;
 }) {
     const overlayRef = useRef<HTMLDivElement>(null);
     const widgetRef = useRef<HTMLDivElement>(null);
@@ -88,7 +89,7 @@ export function LiveWidgetPreview({
     const [resize, setResize] = useState<ResizeState | null>(null);
     const [mag, setMag] = useState({ x: 0, y: 0 });
     const [burst, setBurst] = useState(0);
-    const [winTab, setWinTab] = useState<WindowTab>(config.window.showHomePage ? config.window.startView : 'chat');
+    const [winTab, setWinTab] = useState<string>(config.window.showHomePage ? config.window.startView : 'chat');
     const [messages, setMessages] = useState<PreviewMessage[]>(() => [
         { id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
     ]);
@@ -104,41 +105,56 @@ export function LiveWidgetPreview({
     const isChatOnly = rich.navMode === 'chat-only';
     const isSidePanel = w.layout === 'sidepanel';
     const dockSide: WindowDockSide = w.dockSide || 'right';
-    const widthPx = clamp(w.widthPx || 380, 320, 480);
-    const heightPx = clamp(w.heightPx || 520, 400, 680);
-    const radiusPx = clamp(w.radiusPx ?? 16, 8, 24);
+    const widthPx = rich.previewViewport === 'mobile' ? 340 : clamp(w.widthPx || 380, 320, 520);
+    const heightPx = clamp(w.heightPx || 540, 400, 720);
+    const radiusPx = clamp(rich.geometry?.windowRadiusPx ?? w.radiusPx ?? 16, 0, 28);
     const elevationCls = w.elevation === 'flat' ? '' : w.elevation === 'subtle' ? 'shadow-[var(--shadow-sm)]' : 'shadow-[var(--shadow-lg)]';
 
-    const pageIconMap: Record<WindowMenuPageId, typeof Icons.Home> = {
-        home: Icons.Home,
-        chat: Icons.MessageSquare,
-        faq: Icons.HelpCircle,
-        form: Icons.FileText,
-        about: Icons.Info,
-    };
-
     const navItems = useMemo(() => {
-        if (isChatOnly) return [{ id: 'chat' as WindowTab, label: 'Chat', Icon: Icons.MessageSquare }];
-        return rich.menuItems
-            .filter(item => item.id === 'chat' || item.enabled)
-            .map(item => ({
-                id: item.id,
-                label: item.label || item.id,
-                Icon: pageIconMap[item.id] ?? Icons.Home,
+        const pages = rich.pages ?? [];
+        if (isChatOnly) {
+            const chatPage = pages.find(p => p.kind === 'chat');
+            return [{ id: chatPage?.id ?? 'chat', kind: 'chat' as const, label: chatPage?.label ?? 'Chat', Icon: PAGE_ICON_MAP.message }];
+        }
+        return pages
+            .filter(p => p.kind === 'chat' || p.enabled)
+            .map(p => ({
+                id: p.id,
+                kind: p.kind,
+                label: p.label || p.kind,
+                Icon: PAGE_ICON_MAP[p.icon] ?? PAGE_ICON_MAP.layers,
             }));
-    }, [isChatOnly, rich.menuItems]);
+    }, [isChatOnly, rich.pages]);
 
-    const homeAllowed = !isChatOnly && navItems.some(item => item.id === 'home');
+    const activePage = useMemo(
+        () => (rich.pages ?? []).find(p => p.id === winTab) ?? (rich.pages ?? []).find(p => p.kind === 'chat'),
+        [rich.pages, winTab],
+    );
+    const homePage = (rich.pages ?? []).find(p => p.kind === 'home' && p.enabled);
+
+    useEffect(() => {
+        if (focusPageId && navItems.some(item => item.id === focusPageId)) setWinTab(focusPageId);
+    }, [focusPageId, navItems]);
 
     useEffect(() => {
         if (!navItems.some(item => item.id === winTab)) {
-            setWinTab(homeAllowed ? w.startView : 'chat');
+            setWinTab(!isChatOnly && homePage && w.startView === 'home' ? homePage.id : (navItems.find(i => i.kind === 'chat')?.id ?? 'chat'));
         }
-    }, [navItems, winTab, homeAllowed, w.startView]);
+    }, [navItems, winTab, isChatOnly, homePage, w.startView]);
 
     useEffect(() => {
-        setWinTab(homeAllowed ? w.startView : 'chat');
-    }, [w.startView, homeAllowed]);
+        const url = resolveGoogleFontUrl(rich.typography);
+        if (!url) return;
+        const id = 'cw-builder-google-font';
+        let link = document.getElementById(id) as HTMLLinkElement | null;
+        if (!link) {
+            link = document.createElement('link');
+            link.id = id;
+            link.rel = 'stylesheet';
+            document.head.appendChild(link);
+        }
+        if (link.href !== url) link.href = url;
+    }, [rich.typography]);
 
     useEffect(() => {
         setMessages(prev =>
@@ -178,7 +194,17 @@ export function LiveWidgetPreview({
         };
     }, [resize, dockSide, config.launcher.horizontal, config.launcher.vertical, onResize]);
 
-    const themeVars = useMemo(() => previewThemeVars(config), [config]);
+    const themeVars = useMemo(
+        () => ({
+            ...previewThemeVars(config),
+            ...buildWindowDesignVars(
+                rich,
+                config.window.theme,
+                config.window.accentMode === 'custom' && config.window.customAccent ? config.window.customAccent : undefined,
+            ),
+        }),
+        [config, rich],
+    );
 
     if (!visible) return null;
 
@@ -218,7 +244,7 @@ export function LiveWidgetPreview({
         setHandoffActive(false);
         setFormSubmitted(false);
         setMessages([{ id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?', time: 'Just now' }]);
-        setWinTab(homeAllowed ? w.startView : 'chat');
+        setWinTab(!isChatOnly && homePage && w.startView === 'home' ? homePage.id : (navItems.find(i => i.kind === 'chat')?.id ?? 'chat'));
     };
 
     const startDrag = (kind: 'launcher' | 'window', event: ReactPointerEvent<HTMLElement>) => {
@@ -348,8 +374,42 @@ export function LiveWidgetPreview({
         setMag({ x: clamp(dx * strength, -14, 14), y: clamp(dy * strength, -14, 14) });
     };
 
+    const openKind = (kind: string) => {
+        const match = (rich.pages ?? []).find(p => p.kind === kind && p.enabled);
+        if (match) setWinTab(match.id);
+    };
+
+    const navBarEl = navItems.length > 1 && (
+        <nav
+            className={`grid shrink-0 bg-[var(--bg-secondary)] ${
+                rich.navPosition === 'top' ? 'border-b border-[var(--border-color)]' : 'border-t border-[var(--border-color)]'
+            }`}
+            style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+            aria-label="Widget views"
+        >
+            {navItems.map(({ id, label, Icon }) => {
+                const active = winTab === id;
+                return (
+                    <button
+                        key={id}
+                        type="button"
+                        onClick={() => setWinTab(id)}
+                        className={`state-layer flex flex-col items-center gap-xs py-xs text-xs ${
+                            active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'
+                        }`}
+                    >
+                        <Icon size={14} aria-hidden="true" />
+                        <span className="truncate">{label}</span>
+                    </button>
+                );
+            })}
+        </nav>
+    );
+
+    const isGlassHeader = w.headerStyle === 'glass';
     const windowBody = (
         <>
+            {rich.advanced?.customCss?.trim() && <style>{rich.advanced.customCss}</style>}
             <div
                 onPointerDown={e => {
                     if ((e.target as HTMLElement).closest('button')) return;
@@ -358,10 +418,18 @@ export function LiveWidgetPreview({
                 onPointerMove={moveDrag}
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
+                style={{
+                    background: isSolidHeader
+                        ? 'var(--cw-hdr-bg, var(--accent-color))'
+                        : isGlassHeader
+                            ? 'color-mix(in srgb, var(--cw-hdr-bg, var(--bg-secondary)) 72%, transparent)'
+                            : undefined,
+                    color: isSolidHeader ? 'var(--cw-hdr-fg, var(--accent-contrast))' : isGlassHeader ? 'var(--cw-hdr-fg, var(--text-primary))' : undefined,
+                    borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)',
+                    backdropFilter: isGlassHeader ? 'blur(14px)' : undefined,
+                }}
                 className={`flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm ${
-                    isSolidHeader
-                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
-                        : 'border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                    !isSolidHeader && !isGlassHeader ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : ''
                 } ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
                 title={isSidePanel ? 'Drag outward to pop out into a floating window' : 'Drag to left/right edge to dock full-height'}
             >
@@ -413,22 +481,26 @@ export function LiveWidgetPreview({
                 </div>
             </div>
 
-            {winTab === 'home' && homeAllowed && (
-                <HomeView
+            {rich.navPosition === 'top' && navBarEl}
+
+            {(activePage?.kind === 'home' || activePage?.kind === 'custom') && (
+                <BlocksView
                     config={config}
-                    onStartChat={() => setWinTab('chat')}
+                    blocks={activePage.blocks ?? DEFAULT_HOME_BLOCKS}
+                    onStartChat={() => openKind('chat')}
                     onQuickReply={sendPreviewText}
                     onOpenFaq={id => {
                         setExpandedFaq(id || config.content.faqs[0]?.id || null);
-                        setWinTab('faq');
+                        openKind('faq');
                     }}
-                    onOpenForm={() => setWinTab('form')}
-                    onOpenAbout={() => setWinTab('about')}
+                    onOpenForm={() => openKind('form')}
+                    onOpenAbout={() => openKind('about')}
                 />
             )}
-            {winTab === 'chat' && (
+            {activePage?.kind === 'chat' && (
                 <ChatWindow
                     className="min-h-0 flex-1"
+                    background="var(--bg-primary)"
                     showHeader={rich.chat.showSearch || rich.chat.showExport}
                     showMinimap={false}
                     showSearch={rich.chat.showSearch}
@@ -473,17 +545,17 @@ export function LiveWidgetPreview({
                     onSend={text => sendPreviewText(text)}
                 />
             )}
-            {winTab === 'faq' && !isChatOnly && (
+            {activePage?.kind === 'faq' && (
                 <FaqView
                     config={config}
                     expandedId={expandedFaq}
                     search={faqSearch}
                     onSearchChange={setFaqSearch}
                     onToggle={id => setExpandedFaq(prev => (prev === id ? null : id))}
-                    onStartChat={() => setWinTab('chat')}
+                    onStartChat={() => openKind('chat')}
                 />
             )}
-            {winTab === 'form' && !isChatOnly && (
+            {activePage?.kind === 'form' && (
                 <FormView
                     config={config}
                     submitted={formSubmitted}
@@ -491,32 +563,10 @@ export function LiveWidgetPreview({
                     onReset={() => setFormSubmitted(false)}
                 />
             )}
-            {winTab === 'about' && !isChatOnly && <AboutView config={config} />}
+            {activePage?.kind === 'about' && <AboutView config={config} />}
+            {activePage?.kind === 'updates' && <UpdatesView config={config} />}
 
-            {navItems.length > 1 && (
-                <nav
-                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]"
-                    style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
-                    aria-label="Widget views"
-                >
-                    {navItems.map(({ id, label, Icon }) => {
-                        const active = winTab === id;
-                        return (
-                            <button
-                                key={id}
-                                type="button"
-                                onClick={() => setWinTab(id)}
-                                className={`state-layer flex flex-col items-center gap-xs py-xs text-xs ${
-                                    active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'
-                                }`}
-                            >
-                                <Icon size={14} aria-hidden="true" />
-                                <span className="truncate">{label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
-            )}
+            {rich.navPosition !== 'top' && navBarEl}
             {rich.showPoweredBy && (
                 <div className="shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] py-xs text-center text-2xs text-[var(--text-muted)]">
                     Powered by Cluaiz
