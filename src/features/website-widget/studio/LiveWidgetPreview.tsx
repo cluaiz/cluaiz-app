@@ -343,19 +343,6 @@ export function LiveWidgetPreview({
                         config.launcher.horizontal === 'left' ? 'items-start' : 'items-end'
                     } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-200'}`}
                 >
-                    {config.launcher.showTeaser && config.launcher.vertical === 'bottom' && !drag?.moved && (
-                        <div
-                            style={{
-                                ...widgetVars,
-                                backgroundColor: 'var(--w-surface)',
-                                borderColor: 'var(--w-border)',
-                                color: 'var(--w-text)',
-                            }}
-                            className="max-w-56 rounded-lg border px-md py-sm text-xs shadow-[var(--shadow-md)]"
-                        >
-                            {config.identity.greeting || 'Hi! How can we help?'}
-                        </div>
-                    )}
                     <button
                         type="button"
                         onPointerDown={e => startDrag('launcher', e)}
@@ -367,8 +354,10 @@ export function LiveWidgetPreview({
                             backgroundColor: 'var(--w-accent)',
                             color: 'var(--w-accent-fg)',
                         }}
-                        className={`relative flex cursor-grab touch-none items-center justify-center gap-xs shadow-[var(--shadow-lg)] active:cursor-grabbing ${LAUNCHER_DIM[config.launcher.size]} ${shapeClass}`}
-                        title="Click to open chat · Drag to move corner"
+                        className={`relative flex touch-none items-center justify-center gap-xs shadow-[var(--shadow-lg)] ${
+                            drag ? 'cursor-grabbing' : 'cursor-pointer'
+                        } ${LAUNCHER_DIM[config.launcher.size]} ${shapeClass}`}
+                        title="Click to open chat · Hold and drag to move"
                         aria-label="Open or drag widget launcher"
                     >
                         <LauncherIcon
@@ -389,19 +378,6 @@ export function LiveWidgetPreview({
                             </span>
                         )}
                     </button>
-                    {config.launcher.showTeaser && config.launcher.vertical === 'top' && !drag?.moved && (
-                        <div
-                            style={{
-                                ...widgetVars,
-                                backgroundColor: 'var(--w-surface)',
-                                borderColor: 'var(--w-border)',
-                                color: 'var(--w-text)',
-                            }}
-                            className="max-w-56 rounded-lg border px-md py-sm text-xs shadow-[var(--shadow-md)]"
-                        >
-                            {config.identity.greeting || 'Hi! How can we help?'}
-                        </div>
-                    )}
                 </div>
             ) : (
                 <div
@@ -430,9 +406,9 @@ export function LiveWidgetPreview({
                             onPointerMove={moveDrag}
                             onPointerUp={endDrag}
                             onPointerCancel={endDrag}
-                            className="flex cursor-grab touch-none justify-center py-xs active:cursor-grabbing"
+                            className={`flex touch-none justify-center py-xs ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
                             style={{ backgroundColor: isSolidHeader ? 'var(--w-accent)' : 'var(--w-surface)' }}
-                            title="Drag to snap left or right"
+                            title="Hold and drag to snap left or right"
                         >
                             <span
                                 className="h-1 w-10 rounded-full opacity-40"
@@ -450,7 +426,7 @@ export function LiveWidgetPreview({
                         onPointerMove={moveDrag}
                         onPointerUp={endDrag}
                         onPointerCancel={endDrag}
-                        className="flex cursor-grab touch-none items-center justify-between gap-sm px-md py-sm active:cursor-grabbing"
+                        className={`flex touch-none items-center justify-between gap-sm px-md py-sm ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
                         style={
                             isSolidHeader
                                 ? { backgroundColor: 'var(--w-accent)', color: 'var(--w-accent-fg)' }
@@ -569,7 +545,7 @@ export function LiveWidgetPreview({
                                     key={id}
                                     type="button"
                                     onClick={() => setWinTab(id)}
-                                    className={`flex flex-col items-center gap-0.5 text-2xs transition-colors ${
+                                    className={`flex flex-col items-center gap-xs text-xs transition-colors ${
                                         isFooterLayout ? 'py-sm' : 'py-xs'
                                     }`}
                                     style={{
@@ -577,7 +553,7 @@ export function LiveWidgetPreview({
                                         fontWeight: active ? 600 : 400,
                                     }}
                                 >
-                                    <Icon size={isFooterLayout ? 16 : 14} aria-hidden="true" />
+                                    <Icon size={14} aria-hidden="true" />
                                     <span>{label}</span>
                                 </button>
                             );

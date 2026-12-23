@@ -6,8 +6,9 @@ description: Shows how the App's bundled Website Chat Widget controls appearance
 Open Apps → App Store → Website Chat Widget. The workspace was redesigned
 from scratch on `@cluaiz/ui` (`FOUNDATION.md` tokens and `usePanelStyle()`
 rounded card frame) with a flat `@cluaiz/ui/layout` `Sidebar`
-(`resizable={false}` to prevent a detached drag handle inside the floating
-layout) and `PageBar`:
+(`resizable={true}`, handle centered in the 8px floating gap via
+`[&>.ui-sidebar-resize]:!-right-[4px]`, and no header icon when collapsed)
+and `PageBar`:
 
 - `Widget`: `Overview` (`pages/OverviewPage.tsx`) and `Widget Studio`
   (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx`)

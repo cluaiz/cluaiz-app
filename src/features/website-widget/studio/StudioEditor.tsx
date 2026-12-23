@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { ElasticSlider, SelectableCard, ToggleSwitch } from '@cluaiz/ui/choice';
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Tag } from '@cluaiz/ui/display';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Tag } from '@cluaiz/ui/display';
 import * as Icons from '@cluaiz/ui/icon';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -23,8 +23,6 @@ export function StudioEditor({
     readOnly,
     saving,
     initialTab = 'content',
-    previewOpen,
-    previewVisible,
     onPreviewOpenChange,
     onPreviewVisibleChange,
     onPatch,
@@ -36,8 +34,6 @@ export function StudioEditor({
     readOnly: boolean;
     saving: boolean;
     initialTab?: StudioTab;
-    previewOpen: boolean;
-    previewVisible: boolean;
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
@@ -107,55 +103,32 @@ export function StudioEditor({
         await onSave();
     };
 
-    const cornerText = `${config.launcher.vertical === 'top' ? 'Top' : 'Bottom'} ${config.launcher.horizontal} · ${config.launcher.offsetX}px, ${config.launcher.offsetY}px`;
-
     return (
         <div className="flex flex-col gap-lg pb-24">
-            <div className="flex flex-wrap items-center justify-between gap-md">
+            <div className="flex items-center justify-between gap-md">
                 <Tabs
-                    variant="underline"
+                    variant="segment"
+                    size="md"
                     value={tab}
                     onChange={val => setTab(val as StudioTab)}
                     aria-label="Widget studio sections"
                     items={[
-                        { id: 'content', label: 'Identity & content', icon: Icons.MessageSquare },
-                        { id: 'launcher', label: 'Launcher', icon: Icons.Zap },
-                        { id: 'window', label: 'Chat window', icon: Icons.Palette },
-                        { id: 'behavior', label: 'Behavior & domains', icon: Icons.ShieldCheck },
+                        { id: 'content', label: 'Content' },
+                        { id: 'launcher', label: 'Launcher' },
+                        { id: 'window', label: 'Chat window' },
+                        { id: 'behavior', label: 'Behavior' },
                     ]}
                 />
-                <div className="flex flex-wrap items-center gap-sm">
-                    <Badge tone="neutral" size="sm">{cornerText}</Badge>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onPreviewVisibleChange(!previewVisible)}
-                    >
-                        {previewVisible ? 'Hide preview' : 'Show preview'}
-                    </Button>
-                    {previewVisible && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onPreviewOpenChange(!previewOpen)}
-                        >
-                            {previewOpen ? 'Minimize widget' : 'Open chat window'}
+                {dirty && (
+                    <div className="flex items-center gap-sm">
+                        <Button variant="ghost" size="sm" disabled={saving} onClick={onDiscard}>
+                            Discard
                         </Button>
-                    )}
-                    {dirty ? (
-                        <>
-                            <Badge tone="warning" size="sm">Unsaved</Badge>
-                            <Button variant="ghost" size="sm" disabled={saving} onClick={onDiscard}>
-                                Discard
-                            </Button>
-                            <Button size="sm" disabled={saving} onClick={() => void saveChanges()}>
-                                Save changes
-                            </Button>
-                        </>
-                    ) : readOnly ? (
-                        <Badge tone="neutral" size="sm">Read-only</Badge>
-                    ) : null}
-                </div>
+                        <Button size="sm" disabled={saving} onClick={() => void saveChanges()}>
+                            Save changes
+                        </Button>
+                    </div>
+                )}
             </div>
 
             <div className="flex min-w-0 max-w-4xl flex-col gap-lg">
@@ -388,27 +361,15 @@ export function StudioEditor({
                                             onChange={e => patch(c => { c.launcher.label = e.target.value; return c; })}
                                         />
                                     )}
-                                    <div className="grid gap-sm sm:grid-cols-2">
-                                        <div className="flex items-center justify-between rounded-lg bg-[var(--bg-primary)] px-md py-sm">
-                                            <span className="text-sm text-[var(--text-primary)]">Greeting teaser bubble</span>
-                                            <ToggleSwitch
-                                                size="sm"
-                                                active={config.launcher.showTeaser}
-                                                disabled={!canEdit}
-                                                aria-label="Toggle teaser bubble"
-                                                onToggle={() => patch(c => { c.launcher.showTeaser = !c.launcher.showTeaser; return c; })}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between rounded-lg bg-[var(--bg-primary)] px-md py-sm">
-                                            <span className="text-sm text-[var(--text-primary)]">Unread count badge</span>
-                                            <ToggleSwitch
-                                                size="sm"
-                                                active={config.launcher.showUnreadBadge}
-                                                disabled={!canEdit}
-                                                aria-label="Toggle unread badge"
-                                                onToggle={() => patch(c => { c.launcher.showUnreadBadge = !c.launcher.showUnreadBadge; return c; })}
-                                            />
-                                        </div>
+                                    <div className="flex items-center justify-between rounded-lg bg-[var(--bg-primary)] px-md py-sm">
+                                        <span className="text-sm text-[var(--text-primary)]">Unread count badge</span>
+                                        <ToggleSwitch
+                                            size="sm"
+                                            active={config.launcher.showUnreadBadge}
+                                            disabled={!canEdit}
+                                            aria-label="Toggle unread badge"
+                                            onToggle={() => patch(c => { c.launcher.showUnreadBadge = !c.launcher.showUnreadBadge; return c; })}
+                                        />
                                     </div>
                                 </CardContent>
                             </Card>

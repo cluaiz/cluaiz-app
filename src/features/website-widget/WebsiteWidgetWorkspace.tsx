@@ -5,6 +5,7 @@ import { navigateTo } from '../../core/router';
 import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { PageBar, Sidebar, type SidebarSection } from '@cluaiz/ui/layout';
+import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import * as Icons from '@cluaiz/ui/icon';
 import type { ExtensionViewProps } from '../../extensions/registry';
@@ -202,7 +203,7 @@ function WidgetWorkspace({
     ];
 
     const sidebarClass = floating
-        ? `${islands ? sidebarCardClass : 'rounded-lg'} !border-0`
+        ? `${islands ? sidebarCardClass : 'rounded-lg'} !border-0 overflow-visible [&>.ui-sidebar-resize]:!-right-[4px]`
         : '';
 
     return (
@@ -218,17 +219,15 @@ function WidgetWorkspace({
                 onSelect={id => setPage(id as WorkspacePage)}
                 collapsed={collapsed}
                 onCollapsedChange={setCollapsed}
-                resizable={false}
+                resizable={true}
                 defaultWidth={248}
-                minWidth={248}
+                minWidth={220}
                 aria-label="Website widget"
                 className={sidebarClass}
                 header={
-                    collapsed ? (
-                        <Icons.MessageSquare size={18} aria-hidden="true" />
-                    ) : (
+                    collapsed ? undefined : (
                         <div className="flex min-w-0 items-center gap-sm">
-                            <Icons.MessageSquare size={18} aria-hidden="true" />
+                            <Icons.MessageSquare size={16} aria-hidden="true" />
                             <div className="min-w-0">
                                 <div className="truncate text-sm font-semibold">Website Widget</div>
                                 <div className="truncate text-xs text-[var(--text-secondary)]">{orgName}</div>
@@ -247,9 +246,20 @@ function WidgetWorkspace({
                 <PageBar
                     title={PAGE_TITLES[page]}
                     actions={
-                        <Badge tone={activeStudioConfig.status === 'active' ? 'success' : 'warning'} size="sm">
-                            {activeStudioConfig.status === 'active' ? 'Active' : 'Paused'}
-                        </Badge>
+                        <div className="flex items-center gap-sm">
+                            {page === 'studio' && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setPreviewVisible(v => !v)}
+                                >
+                                    {previewVisible ? 'Hide widget' : 'Show widget'}
+                                </Button>
+                            )}
+                            <Badge tone={activeStudioConfig.status === 'active' ? 'success' : 'warning'} size="sm">
+                                {activeStudioConfig.status === 'active' ? 'Active' : 'Paused'}
+                            </Badge>
+                        </div>
                     }
                 />
 
@@ -303,8 +313,6 @@ function WidgetWorkspace({
                                 readOnly={readOnly}
                                 saving={studioSaving}
                                 initialTab={studioTab}
-                                previewOpen={previewOpen}
-                                previewVisible={previewVisible}
                                 onPreviewOpenChange={setPreviewOpen}
                                 onPreviewVisibleChange={setPreviewVisible}
                                 onPatch={patchStudio}

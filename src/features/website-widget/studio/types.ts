@@ -88,7 +88,7 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         size: 'md',
         icon: 'message-square',
         label: 'Chat with us',
-        showTeaser: true,
+        showTeaser: false,
         showUnreadBadge: false,
         horizontal: 'right',
         vertical: 'bottom',
