@@ -5,6 +5,9 @@ export type LauncherEntranceAnimation = 'none' | 'popup' | 'slide' | 'fade' | 'z
 export type LauncherHoverEffect = 'none' | 'magnetic' | 'scale' | 'bounce' | 'tilt' | 'glow';
 export type LauncherClickEffect = 'none' | 'ripple' | 'pop' | 'shake' | 'flip';
 export type LauncherBadgeTone = 'danger' | 'success' | 'warning' | 'info' | 'accent';
+export type LauncherIconAnimationMode = 'off' | 'hover' | 'loop' | 'click';
+export type LauncherTriggerMode = 'ai' | 'fixed';
+export type LauncherTriggerSituation = 'smart' | 'time' | 'scroll' | 'exit' | 'idle';
 export type LauncherIconId =
     | 'message-square'
     | 'message-circle'
@@ -48,12 +51,18 @@ export interface WidgetStudioConfig {
         size: LauncherSize;
         sizePx: number;
         icon: LauncherIconId;
+        iconScale: number;
         animatedIcon: boolean;
+        iconAnimationMode: LauncherIconAnimationMode;
         label: string;
         showTeaser: boolean;
+        triggerMode: LauncherTriggerMode;
+        triggerSituation: LauncherTriggerSituation;
         teaserMessage: string;
         teaserDelaySecs: number;
         teaserDurationSecs: number;
+        teaserCooldownSecs: number;
+        notificationBudget: number;
         showUnreadBadge: boolean;
         badgeColor: LauncherBadgeTone;
         badgeCount: number;
@@ -109,13 +118,19 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         size: 'md',
         sizePx: 48,
         icon: 'message-square',
+        iconScale: 1,
         animatedIcon: true,
+        iconAnimationMode: 'loop',
         label: 'Chat with us',
         showTeaser: false,
+        triggerMode: 'ai',
+        triggerSituation: 'smart',
         teaserMessage: 'Hi! Need help choosing the right plan?',
         teaserDelaySecs: 4,
-        teaserDurationSecs: 12,
-        showUnreadBadge: false,
+        teaserDurationSecs: 10,
+        teaserCooldownSecs: 20,
+        notificationBudget: 2,
+        showUnreadBadge: true,
         badgeColor: 'danger',
         badgeCount: 1,
         idleAnimation: 'ripple',

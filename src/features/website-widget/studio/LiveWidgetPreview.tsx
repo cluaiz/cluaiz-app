@@ -262,15 +262,7 @@ export function LiveWidgetPreview({
         ? `cw-l-hover-${config.launcher.hoverEffect}`
         : '';
 
-    const BADGE_VAR: Record<WidgetStudioConfig['launcher']['badgeColor'], string> = {
-        danger: 'var(--status-error)',
-        success: 'var(--status-success)',
-        warning: 'var(--status-warning)',
-        info: 'var(--status-info)',
-        accent: 'var(--accent-color)',
-    };
     const launcherPx = Math.max(36, Math.min(72, config.launcher.sizePx || (config.launcher.size === 'sm' ? 40 : config.launcher.size === 'lg' ? 56 : 48)));
-    const badgeBg = BADGE_VAR[config.launcher.badgeColor] ?? 'var(--status-error)';
 
     const handleLauncherMagnet = (event: ReactPointerEvent<HTMLDivElement>) => {
         if (drag || config.launcher.hoverEffect !== 'magnetic') return;
@@ -361,20 +353,18 @@ export function LiveWidgetPreview({
                         >
                             <LauncherIcon
                                 id={config.launcher.icon}
-                                animated={config.launcher.animatedIcon}
-                                size={Math.round(launcherPx * 0.42)}
+                                mode={config.launcher.iconAnimationMode ?? (config.launcher.animatedIcon ? 'loop' : 'off')}
+                                activeClick={burst > 0}
+                                sizeToken={`calc(${launcherPx <= 42 ? 'var(--icon-md)' : launcherPx >= 60 ? 'calc(var(--icon-lg) + var(--space-xs))' : 'var(--icon-lg)'} * ${Math.max(0.7, Math.min(1.3, config.launcher.iconScale || 1))})`}
                             />
                             {config.launcher.shape === 'pill' && (
                                 <span className="whitespace-nowrap text-xs font-semibold">
                                     {config.launcher.label || 'Chat with us'}
                                 </span>
                             )}
-                            {config.launcher.showUnreadBadge && (
-                                <span
-                                    className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full px-xs text-2xs font-semibold text-[var(--bg-primary)]"
-                                    style={{ backgroundColor: badgeBg }}
-                                >
-                                    {config.launcher.badgeCount > 0 ? config.launcher.badgeCount : ''}
+                            {config.launcher.showTeaser && config.launcher.showUnreadBadge !== false && (
+                                <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-color)] px-xs text-2xs font-semibold text-[var(--accent-contrast)] ring-2 ring-[var(--bg-primary)]">
+                                    1
                                 </span>
                             )}
                             {burst > 0 && config.launcher.clickEffect === 'ripple' && (
@@ -443,7 +433,7 @@ export function LiveWidgetPreview({
                                         : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
                                 }`}
                             >
-                                <LauncherIcon id={config.launcher.icon} size={16} />
+                                <LauncherIcon id={config.launcher.icon} sizeToken="var(--icon-md)" />
                             </div>
                             <div className="min-w-0">
                                 <div className="truncate text-sm font-semibold">

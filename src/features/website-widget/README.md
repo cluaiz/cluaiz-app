@@ -22,12 +22,16 @@ via `widgetNavStore.ts`:
   3-step `Setup checklist` with progress bar and copyable DevTools console
   probe — zero nested borders or JSON dump), followed by `Content`,
   **`Launcher`** (`studio/LauncherEditor.tsx` + `studio/launcherMotion.css`:
-  dot-grid real-time interactive stage with live cursor `Magnetic` pull,
-  entrance replay, click bursts, 6 icon tiles with `Animated SVG icon` ON/OFF
-  toggle, `Circle` / `Rounded` / `Square` / `Pill` shapes, `Small` / `Medium` /
-  `Large` sizes, idle/entrance/hover/click presets, `Speed` and `Intensity`
-  sliders, and interactive 4-corner viewport position picker mirrored live onto
-  `studio/LiveWidgetPreview.tsx`), `Chat window`, and `Behavior`
+  strict `var(--control-h-md)` `40px` alignment across every row, dot-grid live
+  stage, uniform `lucide-react` 6-icon strip sized via `--icon-md`/`--icon-lg`,
+  `Bubble size` `36–72px` slider, `Circle`/`Rounded`/`Square`/`Pill` shapes,
+  `Brand color` `Theme`/`Custom` `ColorField`, 4-mode `Icon animation` Dropdown
+  [`Off`, `On hover only`, `Always (infinite loop)`, `On click only`], live
+  `Icon scale` slider `70–130%`, unified `Notifications & auto-trigger` with
+  AI vs Fixed timing, Trigger situation Dropdown, budget/cooldown sliders, and
+  live `Trigger now` fold-to-unread-count simulation, `Motion & interactions`
+  icon-equipped Dropdowns, and interactive 4-corner viewport picker mirrored
+  live onto `studio/LiveWidgetPreview.tsx`), `Chat window`, and `Behavior`
   (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx` +
   `pages/InstallPage.tsx`). Header `Discard` /
   `Save changes` buttons were removed from `PageBar` while their placement is

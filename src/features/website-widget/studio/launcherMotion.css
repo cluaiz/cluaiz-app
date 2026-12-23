@@ -150,6 +150,39 @@
   pointer-events: none;
 }
 
+.cw-l-icon-hover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+button:hover .cw-l-icon-hover {
+  animation: cw-icon-breathe calc(1.1s / var(--cw-spd, 1)) ease-in-out infinite;
+}
+
+button:hover .cw-l-icon-hover[data-icon='sparkles'] {
+  animation: cw-icon-twinkle calc(1s / var(--cw-spd, 1)) ease-in-out infinite;
+}
+
+button:hover .cw-l-icon-hover[data-icon='bot'] {
+  animation: cw-icon-nod calc(1.1s / var(--cw-spd, 1)) ease-in-out infinite;
+}
+
+button:hover .cw-l-icon-hover[data-icon='headphones'] {
+  animation: cw-icon-sway calc(1s / var(--cw-spd, 1)) ease-in-out infinite;
+}
+
+.cw-l-icon-click {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  pointer-events: none;
+  animation: cw-icon-twinkle 480ms ease-out 1;
+}
+
 @keyframes cw-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(calc(1 + 0.08 * var(--cw-amp))); }
