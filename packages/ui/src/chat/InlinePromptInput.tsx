@@ -90,6 +90,8 @@ export interface InlinePromptInputHandle {
         text: string;
         files: { path: string; lineRange?: string; name: string }[];
         skills: string[];
+        /** Quote chips in the order of the text; there they are written as "quote" */
+        quotes?: { quote: string; messageIndex?: number }[];
     };
     isEmpty: () => boolean;
 }
@@ -150,7 +152,10 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     maxHeight = '160px'
 }, ref) => {
     const editorRef = useRef<HTMLDivElement>(null);
-    const [activeChips, setActiveChips] = useState<ActiveMountedChip[]>([]);
+    const [activeChips, drawChips] = useState<ActiveMountedChip[]>([]);
+    /** The chips as they are now: the content can be read right after a change, before the next render. */
+    const chipsRef = useRef(activeChips);
+    const setActiveChips = useCallback((change: (now: ActiveMountedChip[]) => ActiveMountedChip[]) => { chipsRef.current = change(chipsRef.current); drawChips(chipsRef.current); }, []);
     const [isEmpty, setIsEmpty] = useState(true);
     const [isFocused, setIsFocused] = useState(false);
     const lastSavedRangeRef = useRef<Range | null>(null);
@@ -266,14 +271,15 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     // Extract text and context chips on demand, converting rich DOM nodes into clean Markdown for AI
     const serializeEditor = useCallback(() => {
         if (!editorRef.current) {
-            return { text: '', files: [], skills: [] };
+            return { text: '', files: [], skills: [], quotes: [] };
         }
 
         const files: { path: string; lineRange?: string; name: string }[] = [];
         const skills: string[] = [];
+        const quotes: { quote: string; messageIndex?: number }[] = [];
 
         const chipLookup = new Map<string, InlineChipData>();
-        activeChips.forEach(c => chipLookup.set(c.id, c.data));
+        chipsRef.current.forEach(c => chipLookup.set(c.id, c.data));
 
         const serializeNode = (node: Node): string => {
             if (node.nodeType === Node.TEXT_NODE) {
@@ -305,6 +311,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                         skills.push(skillName);
                         return ` @[${skillName}] `;
                     } else if (chip.type === 'quote') {
+                        quotes.push({ quote: chip.quote ?? '', messageIndex: chip.messageIndex });
                         return ` ${chipTag(chip)} `;
                     }
                 }
@@ -339,8 +346,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         });
 
         const cleanText = result.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
-        return { text: cleanText, files, skills };
-    }, [activeChips]);
+        return { text: cleanText, files, skills, quotes };
+    }, []);
 
     // Remove a chip deterministically without infinite loops
     const handleRemoveChip = useCallback((id: string) => {
@@ -462,7 +469,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
         if (editorRef.current) {
             editorRef.current.innerHTML = '';
         }
-        setActiveChips([]);
+        setActiveChips(() => []);
         setIsEmpty(true);
         lastSavedRangeRef.current = null;
         if (onTextChange) onTextChange('');

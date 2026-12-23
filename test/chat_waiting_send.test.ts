@@ -32,16 +32,18 @@ const B = () => [message('b1', 'user', 'B question'), message('b2', 'assistant',
 const texts = (id: string) => useChatStore.getState().sessions[id].messages.map(item => item.text);
 const saved = (id: string) => engine.view(id).map(item => item.text);
 
-const chipText = (chip: any) => chip.type === 'folder' ? `@[${chip.rawPath}/]` : `@[${chip.rawPath ?? chip.name}]`;
+const chipText = (chip: any) => chip.type === 'quote' ? `"${chip.quote}"` : chip.type === 'folder' ? `@[${chip.rawPath}/]` : `@[${chip.rawPath ?? chip.name}]`;
 class Field {
     parts: any[] = [];
     clear() { this.parts = []; }
+    focus() {}
     insertText(text: string) { this.parts.push(text); }
     insertChip(chip: any) { this.parts.push(chip, ' '); }
     getSerializedContent() {
         const chips = this.parts.filter(part => typeof part !== 'string');
         return { text: this.parts.map(part => typeof part === 'string' ? part : ` ${chipText(part)} `).join('').replace(/[ \t]+/g, ' ').trim(),
-            files: chips.filter(chip => chip.type !== 'skill').map(chip => ({ path: chip.rawPath, name: chip.name, lineRange: chip.lineRange })), skills: chips.filter(chip => chip.type === 'skill').map(chip => chip.name) };
+            quotes: chips.filter(chip => chip.type === 'quote').map(({ quote, messageIndex }) => ({ quote, messageIndex })),
+            files: chips.filter(chip => chip.type !== 'skill' && chip.type !== 'quote').map(chip => ({ path: chip.rawPath, name: chip.name, lineRange: chip.lineRange })), skills: chips.filter(chip => chip.type === 'skill').map(chip => chip.name) };
     }
 }
 
@@ -500,4 +502,60 @@ test('Steer sends that prompt first, and each one goes out once', async () => {
     stream(null);
     await nap(1000);
     assert.deepEqual([waiting(), texts('chat-a').filter(text => text === 'one' || text === 'two')], [[], ['two', 'one']]);
+});
+
+const mixed = () => {
+    pick('A');
+    chat().composerRef.current.insertPath('src', true);
+    chat().composerRef.current.insertQuote('a  quoted line', 1);
+};
+const MIXED = '@[A] @[src/] "a quoted line"', MIXED_CHIPS = [['skill', 'A'], ['folder', 'src'], ['quote', 1]];
+const kinds = () => field.parts.filter(part => typeof part !== 'string').map(part => [part.type, part.rawPath ?? part.name ?? part.messageIndex]);
+
+test('a voice turn is sent with the skill, folder and quote chips that were in the box', async () => {
+    const out = noted();
+    mixed();
+    await nap(10);
+    const { composerRef } = chat();
+    composerRef.current.send(`${composerRef.current.getText().trim()} check it`);
+    assert.deepEqual([written(), kinds()], [`${MIXED} check it`, MIXED_CHIPS]);
+    await nap(20);
+    assert.deepEqual([out, written(), checked()], [[[`${MIXED} check it`, ['A']]], '', []]);
+});
+
+test('dictation keeps the chips while it corrects its words', async () => {
+    const out = noted();
+    let voice: any = { voiceActive: false, voiceText: '' };
+    box.unmount();
+    box = (runtime as any).mount(() => (ChatWindowComposer as any)({ ...chat(), ...voice, onSend: (text: string, extra: any) => { out.push([text, extra.skills]); return true; } }));
+    find(box.out, item => 'onDropSnippet' in item).ref.current = field = new Field();
+    mixed();
+    for (const next of [{ voiceActive: true, voiceText: '' }, { voiceActive: true, voiceText: 'chick' }, { voiceActive: true, voiceText: 'check it' }, { voiceActive: false, voiceText: 'check it' }]) { voice = next; box.render(); await nap(5); }
+    assert.deepEqual([written(), kinds()], [`${MIXED} check it`, MIXED_CHIPS]);
+    press();
+    await nap(20);
+    assert.deepEqual(out, [[`${MIXED} check it`, ['A']]]);
+});
+
+test('a text without the old chips marks no skill', async () => {
+    noted();
+    pick('A');
+    await nap(10);
+    chat().composerRef.current.setText('something else');
+    await nap(10);
+    assert.deepEqual([written(), kinds(), checked()], ['something else', [], []]);
+});
+
+test('the pencil on a queued card brings back its text, chips and files, below what is in the box', async () => {
+    stream('chat-a');
+    await nap(20);
+    fill();
+    chat().composerRef.current.insertQuote('a quoted line', 1);
+    await nap(20);
+    press();
+    await nap(20);
+    type('My draft');
+    cards().onEditQueued(cards().pendingQueue[0]);
+    await nap(20);
+    assert.deepEqual([written(), kinds(), staged().sort(), waiting()], [`My draft\n${FILLED} "a quoted line"`, [...CHIPS, ['quote', 1]], FILES, []]);
 });

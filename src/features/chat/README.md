@@ -244,6 +244,8 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
   composer's `restore`); when its box is gone, `store/chat/useUnsentMessages.ts` hands it to the next one.
   `ChatWindow` keeps the box in one place from the empty chat to the first message, so words written meanwhile stay.
   `queueFor` names the open chat: when it changes, queued messages come back into the box and are not sent to the other chat.
+  Only chips in the field send a skill or a file. Dictation, a voice turn and the pencil on a queued card keep the chips
+  (quotes too): `fieldParts` turns their tags in the text into chips again.
   A prompt leaves the queue only when it goes out; when the box goes away, its queue goes the way of an unsent message.
   The SDK composer stages files, filters them by the model, keeps the queue while an
   answer streams, puts an edited message back in the field and draws the approval cards.

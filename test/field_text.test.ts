@@ -18,4 +18,7 @@ test('sent text becomes the same texts and chips again', () => {
         ', ', { type: 'file', name: 'c.ts', rawPath: 'c.ts', lineRange: undefined }, { type: 'skill', name: 'review' }, 'not ', '@[typed]',
     ]);
     assert.deepEqual(fieldParts({ text: '', files: [], skills: [] }), []);
+    assert.deepEqual(fieldParts({ text: 'as "one @[review]" and "two" @[review]', files: [], skills: ['review'], quotes: [{ quote: 'one @[review]', messageIndex: 3 }, { quote: 'gone' }, { quote: 'two' }] }), [
+        'as ', { type: 'quote', quote: 'one @[review]', messageIndex: 3 }, 'and ', { type: 'quote', quote: 'two', messageIndex: undefined }, { type: 'skill', name: 'review' },
+    ]);
 });

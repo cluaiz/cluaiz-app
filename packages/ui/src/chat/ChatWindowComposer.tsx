@@ -32,6 +32,8 @@ export interface ChatSendExtra {
     attachments: StagedAttachment[];
     skills: string[];
     files: { path: string; lineRange?: string; name: string }[];
+    /** The quote chips; the text has them as "quote". */
+    quotes?: { quote: string; messageIndex?: number }[];
     /** Set on a prompt that waited in the queue: the chat it was written for (`queueFor`, or null). It is never the answer to `editing`. */
     queuedFor?: string | null;
 }
@@ -276,11 +278,13 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     const replaced = React.useRef(0);
     const setText = (value: string, dictated = false) => {
         // Dictation writes behind what is there, and corrects its own words
-        if (!dictated && !value.startsWith((input.current?.getSerializedContent().text ?? '').trim())) replaced.current++;
+        const now = input.current?.getSerializedContent();
+        if (!dictated && !value.startsWith((now?.text ?? '').trim())) replaced.current++;
         input.current?.clear();
-        if (value) input.current?.insertText(value);
-        setTextState(value);
-        onTextChange?.(value);
+        setSkills([]);
+        // A chip whose tag is still in the text stays a chip
+        if (now) write({ ...now, text: value });
+        else { setTextState(value); onTextChange?.(value); }
     };
     const clearAll = () => { replaced.current++; input.current?.clear(); setTextState(''); onTextChange?.(''); files.clear(); setSkills([]); };
     const report = () => { const now = input.current?.getSerializedContent().text ?? ''; setTextState(now); onTextChange?.(now); };
@@ -289,18 +293,16 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             if (typeof part === 'string') { input.current?.insertText(part, true); continue; }
             const known = part.type === 'skill' ? tool(part.name!) : undefined;
             input.current?.insertChip({ ...part, icon: known ? toolLogo(known) : undefined });
+            if (part.type === 'skill') setSkills(own => [...new Set([...own, part.name!])]);
         }
-        setSkills(own => [...new Set([...own, ...content.skills])]);
-        setTextState(content.text);
-        onTextChange?.(content.text);
+        report();
     };
     const restore = (message: string, extra: ChatSendExtra) => {
         if (!input.current) { onUnsent?.(message, extra); return; }
         const now = input.current.getSerializedContent();
         if (message) {
             if (now.text) input.current.insertText('\n', true);
-            write({ text: message, files: extra.files, skills: extra.skills });
-            if (now.text) { const all = `${now.text}\n${message}`; setTextState(all); onTextChange?.(all); }
+            write({ text: message, files: extra.files, skills: extra.skills, quotes: extra.quotes });
         }
         files.restage(extra.attachments);
     };
@@ -355,8 +357,8 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     const send = (override?: string) => {
         if (disabled || isOffline || !onSend) return;
         const content = input.current?.getSerializedContent() ?? { text: override ?? text, files: [], skills };
-        const value = (override ?? content.text).trim();
-        const extra: ChatSendExtra = { attachments: files.staged, skills: content.skills, files: content.files };
+        const value = content.text.trim();
+        const extra: ChatSendExtra = { attachments: files.staged, skills: content.skills, files: content.files, ...(content.quotes?.length ? { quotes: content.quotes } : {}) };
         if (!value && !extra.attachments.length && !extra.files.length && !extra.skills.length) return;
         if (streaming) {
             if (!queueWhileStreaming) return;
@@ -411,8 +413,10 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     };
     const editQueued = (item: ChatQueuedPrompt) => {
         if (queue) { onEditQueued?.(item); return; }
-        changeQueue(own => own.filter(x => x.id !== item.id));
-        setText(item.text);
+        const own = queueRef.current.find(waiting => waiting.id === item.id);
+        if (!own) return;
+        changeQueue(all => all.filter(waiting => waiting !== own));
+        restore(own.text, own.extra);
         input.current?.focus();
     };
     const removeQueued = (id: string) => { if (queue) onRemoveQueued?.(id); else changeQueue(own => own.filter(x => x.id !== id)); };
