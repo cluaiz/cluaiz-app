@@ -3,10 +3,14 @@ description: Shows how the App's bundled Website Chat Widget controls appearance
 
 # Website Chat Widget
 
-Open Apps → App Store → Website Chat Widget. Select a Work project in
-Dashboard. Customize uses the original widget controls for Identity, Colors,
-Position, Motion, Behavior and Window. Chats opens the linked project's existing
-App chat workspace. Team access opens the organization's existing Profile tools.
+Open Apps → App Store → Website Chat Widget. The workspace uses `@cluaiz/ui/layout`
+`Sidebar` (Dashboard, Customize with nested Identity/Colors/Position/Motion/Behavior/Window,
+Install, Chats) and `PageBar` with zero top tabs. Dashboard selects a Work project.
+All designer panels (`Identity`, `Colors`, `Position`, `Motion`, `Behavior`, `Window`)
+and `WidgetInstall` use `@cluaiz/ui` components (`Card`, `Button`, `Tabs`, `ToggleSwitch`,
+`ElasticSlider`, `Input`) and theme tokens from `packages/ui/FOUNDATION.md`. Chats opens
+the linked project's existing App chat workspace. Team access opens the organization's
+existing Profile tools.
 
 The original designer lived in `CustomizeTab.tsx` and `WindowDesigner.tsx`.
 Each visible designer section keeps those controls with the same configuration

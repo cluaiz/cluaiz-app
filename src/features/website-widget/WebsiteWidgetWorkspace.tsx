@@ -6,7 +6,7 @@ import { showPage } from '../../store/ui/useLayoutStore';
 import { PageBar, Sidebar, type SidebarSection } from '@cluaiz/ui/layout';
 import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
-import { Card } from '@cluaiz/ui/display';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Dropdown } from '@cluaiz/ui/select';
 import type { ExtensionViewProps } from '../../extensions/registry';
@@ -35,7 +35,7 @@ export function WebsiteWidgetWorkspace({ sdk }: ExtensionViewProps) {
     const endpoint = useConnectionStore(state => state.getBaseUrl());
     const org = identity?.orgs.find(item => item.id === identity.working_org);
     if (!identity || !org) return <section className="p-xl">
-        <h1 className="text-2xl font-bold">Website Chat Widget</h1>
+        <h1 className="text-xl font-semibold text-[var(--text-primary)]">Website Chat Widget</h1>
         <p role="status" className="mt-sm text-base text-[var(--text-secondary)]">Connect to the Engine to open your widget workspace.</p>
     </section>;
     const scope = JSON.stringify([endpoint, identity.user.id, org.id]);
@@ -140,27 +140,35 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <PageBar title={pageTitle} />
             <main className="min-h-0 flex-1 overflow-y-auto">
-                <div className="mx-auto max-w-6xl space-y-5 p-lg sm:p-xl">
-                    {error && <p role="alert" className="text-base">{error}</p>}
+                <div className="mx-auto max-w-6xl space-y-lg p-lg">
+                    {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
                     {tab === 'dashboard' && <div className="grid gap-lg md:grid-cols-2">
-                        <Card className="space-y-md p-5">
-                            <h2 className="text-lg font-semibold">Work project</h2>
-                            <p className="text-base text-[var(--text-secondary)]">Choose where to manage the files and chats for this widget.</p>
-                            {projects.error ? <Button variant="outline" onClick={() => setRevision(current => current + 1)}>Retry loading projects</Button>
-                                : !projects.data ? <PageSkeleton variant="cards" count={4} label="Loading projects" />
-                                : <Dropdown disabled={readOnly} value={settings.projectId}
-                                    options={[{ value: '', label: 'No project' }, ...projects.data.projects.map(item => ({ value: item.id, label: item.name }))]}
-                                    onChange={projectId => { try { save({ projectId }); } catch { /* Error shown above. */ } }} />}
-                            {project && <Button variant="outline" onClick={() => openWork()}>Open in Work</Button>}
+                        <Card padding="md">
+                            <CardHeader>
+                                <CardTitle>Work project</CardTitle>
+                                <CardDescription>Choose where to manage the files and chats for this widget.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-md">
+                                {projects.error ? <Button variant="outline" size="sm" onClick={() => setRevision(current => current + 1)}>Retry loading projects</Button>
+                                    : !projects.data ? <PageSkeleton variant="cards" count={4} label="Loading projects" />
+                                    : <Dropdown disabled={readOnly} size="sm" value={settings.projectId}
+                                        options={[{ value: '', label: 'No project' }, ...projects.data.projects.map(item => ({ value: item.id, label: item.name }))]}
+                                        onChange={projectId => { try { save({ projectId }); } catch { /* Error shown above. */ } }} />}
+                                {project && <Button variant="outline" size="sm" onClick={() => openWork()}>Open in Work</Button>}
+                            </CardContent>
                         </Card>
-                        <Card className="space-y-md p-5">
-                            <h2 className="text-lg font-semibold">Team access</h2>
-                            <p className="text-base text-[var(--text-secondary)]">Use the active organization to manage users and their permissions.</p>
-                            <Button variant="outline" onClick={() => {
-                                useProfileSection.getState().select('organizations');
-                                navigateTo({ view: 'profile' });
-                                showPage();
-                            }}>Manage organization</Button>
+                        <Card padding="md">
+                            <CardHeader>
+                                <CardTitle>Team access</CardTitle>
+                                <CardDescription>Use the active organization to manage users and their permissions.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <Button variant="outline" size="sm" onClick={() => {
+                                    useProfileSection.getState().select('organizations');
+                                    navigateTo({ view: 'profile' });
+                                    showPage();
+                                }}>Manage organization</Button>
+                            </CardContent>
                         </Card>
                     </div>}
                     {tab === 'customize' && <WidgetDesigner saved={settings.widgetConfig} readOnly={readOnly}
@@ -168,15 +176,21 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
                         onSave={widgetConfig => save({ widgetConfig })} />}
                     {tab === 'install' && <WidgetInstall orgId={orgId} scriptUrl={settings.scriptUrl}
                         design={settings.widgetConfig} readOnly={readOnly} onSave={scriptUrl => save({ scriptUrl })} />}
-                    {tab === 'chats' && <Card className="space-y-md p-5">
-                        <h2 className="text-lg font-semibold">Project chats</h2>
-                        {project ? <>
-                            <p className="text-base text-[var(--text-secondary)]">Open the shared Chat workspace for {project.name}.</p>
-                            <div className="flex flex-wrap gap-sm">
-                                <Button variant="outline" onClick={() => openWork('chats')}>Open project chats</Button>
-                                {!readOnly && <Button onClick={() => openWork('chats', true)}>New project chat</Button>}
-                            </div>
-                        </> : <Button variant="outline" onClick={() => setTab('dashboard')}>Choose a Work project</Button>}
+                    {tab === 'chats' && <Card padding="md">
+                        <CardHeader>
+                            <CardTitle>Project chats</CardTitle>
+                            <CardDescription>
+                                {project ? `Open the shared Chat workspace for ${project.name}.` : 'Link a Work project in Dashboard to manage chats.'}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {project ? (
+                                <div className="flex flex-wrap gap-sm">
+                                    <Button variant="outline" size="sm" onClick={() => openWork('chats')}>Open project chats</Button>
+                                    {!readOnly && <Button size="sm" onClick={() => openWork('chats', true)}>New project chat</Button>}
+                                </div>
+                            ) : <Button variant="outline" size="sm" onClick={() => setTab('dashboard')}>Choose a Work project</Button>}
+                        </CardContent>
                     </Card>}
                 </div>
             </main>

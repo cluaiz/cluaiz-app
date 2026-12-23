@@ -1,434 +1,362 @@
-import { ElasticSlider } from '@cluaiz/ui/choice';
+import { ElasticSlider, ToggleSwitch } from '@cluaiz/ui/choice';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
-import { useWidgetDesign } from './designContext';
+import { Tabs } from '@cluaiz/ui/navigation';
 import type { WidgetConfig } from './design';
+import { useWidgetDesign, type ColorPart, type IconPart } from './designContext';
+
+const SOLID_SWATCHES = [
+    '#FFFFFF', '#94A3B8', '#475569', '#0F172A', '#000000',
+    '#FECACA', '#EF4444', '#B91C1C', '#7F1D1D',
+    '#FED7AA', '#F97316', '#C2410C', '#7C2D12',
+    '#FEF08A', '#FACC15', '#A16207', '#713F12',
+    '#BBF7D0', '#4ADE80', '#16A34A', '#14532D',
+    '#BFDBFE', '#60A5FA', '#2563EB', '#1E3A8A',
+    '#DDD6FE', '#8B5CF6', '#6D28D9', '#4C1D95',
+    '#FBCFE8', '#EC4899', '#DB2777', '#831843',
+] as const;
+
+const GRADIENT_SWATCHES = [
+    { c1: '#3B82F6', c2: '#1E40AF' }, { c1: '#8B5CF6', c2: '#EC4899' },
+    { c1: '#EC4899', c2: '#BE185D' }, { c1: '#14B8A6', c2: '#0D9488' },
+    { c1: '#F59E0B', c2: '#DC2626' }, { c1: '#06B6D4', c2: '#0369A1' },
+    { c1: '#A855F7', c2: '#7C3AED' }, { c1: '#10B981', c2: '#059669' },
+    { c1: '#34D399', c2: '#10B981' }, { c1: '#FB7185', c2: '#F43F5E' },
+    { c1: '#C084FC', c2: '#9333EA' }, { c1: '#FBBF24', c2: '#F59E0B' },
+    { c1: '#F472B6', c2: '#DB2777' }, { c1: '#60A5FA', c2: '#3B82F6' },
+    { c1: '#4ADE80', c2: '#22C55E' }, { c1: '#FB923C', c2: '#F97316' },
+] as const;
+
+const ROBOT_KEY_MAP: Record<ColorPart, keyof WidgetConfig['robot']> = {
+    body: 'bodyColor',
+    eyes: 'eyeColor',
+    cheeks: 'cheekColor',
+    lips: 'lipColor',
+    ears: 'earColor',
+    eyebrows: 'eyebrowColor',
+};
+
+function SwatchGrid({
+    colors,
+    selected,
+    onPick,
+}: {
+    colors: readonly string[];
+    selected: string;
+    onPick: (color: string) => void;
+}) {
+    return (
+        <div className="grid grid-cols-8 gap-sm">
+            {colors.map(color => (
+                <button
+                    key={color}
+                    type="button"
+                    aria-label={color}
+                    aria-pressed={selected === color}
+                    onClick={() => onPick(color)}
+                    className={`aspect-square rounded-md border transition-colors ${
+                        selected === color ? 'border-2 border-[var(--text-primary)]' : 'border-[var(--border-color)]'
+                    }`}
+                    style={{ backgroundColor: color }}
+                />
+            ))}
+        </div>
+    );
+}
+
+function GradientGrid({
+    selectedStart,
+    selectedEnd,
+    onPick,
+}: {
+    selectedStart: string;
+    selectedEnd: string;
+    onPick: (c1: string, c2: string) => void;
+}) {
+    return (
+        <div className="grid grid-cols-8 gap-sm">
+            {GRADIENT_SWATCHES.map(g => {
+                const active = selectedStart === g.c1 && selectedEnd === g.c2;
+                return (
+                    <button
+                        key={`${g.c1}-${g.c2}`}
+                        type="button"
+                        aria-label={`${g.c1} to ${g.c2}`}
+                        aria-pressed={active}
+                        onClick={() => onPick(g.c1, g.c2)}
+                        className={`aspect-square rounded-md border transition-colors ${
+                            active ? 'border-2 border-[var(--text-primary)]' : 'border-[var(--border-color)]'
+                        }`}
+                        style={{ background: `linear-gradient(135deg, ${g.c1}, ${g.c2})` }}
+                    />
+                );
+            })}
+        </div>
+    );
+}
 
 export function ColorsDesigner() {
-    const { widgetConfig, activeColorPart, setActiveColorPart, activeIconPart, setActiveIconPart, updateTheme, updateRobot } = useWidgetDesign();
+    const {
+        widgetConfig,
+        activeColorPart,
+        setActiveColorPart,
+        activeIconPart,
+        setActiveIconPart,
+        updateTheme,
+        updateRobot,
+    } = useWidgetDesign();
+
+    if (widgetConfig.icon.type === 'robot') {
+        const targetKey = ROBOT_KEY_MAP[activeColorPart];
+        const value = String(widgetConfig.robot[targetKey] ?? '');
+        const useGradient = activeColorPart === 'body' && widgetConfig.robot.useGradient;
+
+        return (
+            <div className="website-widget-designer space-y-lg">
+                <Tabs<ColorPart>
+                    variant="segment"
+                    size="sm"
+                    aria-label="Robot color part"
+                    value={activeColorPart}
+                    onChange={setActiveColorPart}
+                    items={[
+                        { id: 'body', label: 'Body' },
+                        { id: 'eyes', label: 'Eyes' },
+                        { id: 'cheeks', label: 'Cheeks' },
+                        { id: 'lips', label: 'Lips' },
+                        { id: 'ears', label: 'Ears' },
+                        { id: 'eyebrows', label: 'Eyebrows' },
+                    ]}
+                />
+
+                <Card padding="md">
+                    <CardHeader
+                        actions={
+                            activeColorPart === 'body' && (
+                                <div className="flex items-center gap-sm">
+                                    <span className="text-sm text-[var(--text-secondary)]">Gradient</span>
+                                    <ToggleSwitch
+                                        size="sm"
+                                        aria-label="Use robot body gradient"
+                                        active={widgetConfig.robot.useGradient}
+                                        onToggle={() => updateRobot('useGradient', !widgetConfig.robot.useGradient)}
+                                    />
+                                </div>
+                            )
+                        }
+                    >
+                        <CardTitle className="capitalize">{activeColorPart} color</CardTitle>
+                        <CardDescription>
+                            {useGradient ? 'Pick a gradient for the robot body.' : `Pick a solid color for ${activeColorPart}.`}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-lg">
+                        {useGradient ? (
+                            <>
+                                <GradientGrid
+                                    selectedStart={widgetConfig.robot.gradientColor1}
+                                    selectedEnd={widgetConfig.robot.gradientColor2}
+                                    onPick={(c1, c2) => {
+                                        updateRobot('gradientColor1', c1);
+                                        updateRobot('gradientColor2', c2);
+                                        updateRobot('gradientAngle', 135);
+                                    }}
+                                />
+                                <div className="grid gap-md md:grid-cols-2">
+                                    <Input
+                                        label="Start hex"
+                                        labelPosition="stacked"
+                                        value={widgetConfig.robot.gradientColor1}
+                                        onChange={e => updateRobot('gradientColor1', e.target.value)}
+                                        maxLength={7}
+                                    />
+                                    <Input
+                                        label="End hex"
+                                        labelPosition="stacked"
+                                        value={widgetConfig.robot.gradientColor2}
+                                        onChange={e => updateRobot('gradientColor2', e.target.value)}
+                                        maxLength={7}
+                                    />
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <SwatchGrid
+                                    colors={SOLID_SWATCHES}
+                                    selected={value}
+                                    onPick={color => updateRobot(targetKey, color as never)}
+                                />
+                                <Input
+                                    label="Custom hex"
+                                    labelPosition="stacked"
+                                    value={value}
+                                    onChange={e => updateRobot(targetKey, e.target.value as never)}
+                                    maxLength={7}
+                                />
+                            </>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
+
     return (
-        <div className="space-y-2xl animate-in fade-in slide-in-from-bottom-4 duration-slow">
-            {widgetConfig.icon.type === 'robot' ? (
-                <>
+        <div className="website-widget-designer space-y-lg">
+            <Tabs<IconPart>
+                variant="segment"
+                size="sm"
+                aria-label="Icon color part"
+                value={activeIconPart}
+                onChange={setActiveIconPart}
+                items={[
+                    { id: 'box', label: 'Box' },
+                    { id: 'icon', label: 'Icon' },
+                ]}
+            />
 
-
-                    <div>
-                        <div className="space-y-xl">
-                            {/* Part Selector Tabs */}
-                            <div className="flex flex-wrap gap-sm p-xs bg-black/20 rounded-[var(--radius-lg)] border border-white/10">
-                                {['body', 'eyes', 'cheeks', 'lips', 'ears', 'eyebrows'].map((part) => (
-                                    <button
-                                        key={part}
-                                        onClick={() => setActiveColorPart(part as any)}
-                                        className={`flex-1 px-md py-sm rounded-[var(--radius-md)] text-sm font-semibold uppercase tracking-wider transition-all duration-normal ${activeColorPart === part
-                                            ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border border-[var(--accent-color)]/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]'
-                                            : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
-                                            }`}
-                                    >
-                                        {part}
-                                    </button>
-                                ))}
+            {activeIconPart === 'box' ? (
+                <Card padding="md">
+                    <CardHeader
+                        actions={
+                            <div className="flex items-center gap-sm">
+                                <span className="text-sm text-[var(--text-secondary)]">Show box</span>
+                                <ToggleSwitch
+                                    size="sm"
+                                    aria-label="Show background box"
+                                    active={widgetConfig.theme.showBox}
+                                    onToggle={() => updateTheme('showBox', !widgetConfig.theme.showBox)}
+                                />
                             </div>
-
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <h3 className="text-xl font-semibold text-[var(--text-primary)] capitalize">{activeColorPart} Color</h3>
-                                    <p className="text-[var(--text-secondary)] text-base">
-                                        {activeColorPart === 'body' && widgetConfig.robot.useGradient
-                                            ? 'Select a gradient for the body'
-                                            : `Choose a solid color for ${activeColorPart}`}
-                                    </p>
+                        }
+                    >
+                        <CardTitle>Background box</CardTitle>
+                        <CardDescription>Toggle the launcher background and pick solid or gradient fill.</CardDescription>
+                    </CardHeader>
+                    <CardContent className={`space-y-lg ${!widgetConfig.theme.showBox ? 'opacity-disabled pointer-events-none' : ''}`}>
+                        <Tabs<'solid' | 'gradient'>
+                            variant="segment"
+                            size="sm"
+                            aria-label="Background fill style"
+                            value={widgetConfig.theme.useGradient ? 'gradient' : 'solid'}
+                            onChange={mode => updateTheme('useGradient', mode === 'gradient')}
+                            items={[
+                                { id: 'solid', label: 'Solid' },
+                                { id: 'gradient', label: 'Gradient' },
+                            ]}
+                        />
+                        {widgetConfig.theme.useGradient ? (
+                            <>
+                                <GradientGrid
+                                    selectedStart={widgetConfig.theme.primaryColor}
+                                    selectedEnd={widgetConfig.theme.secondaryColor}
+                                    onPick={(c1, c2) => {
+                                        updateTheme('primaryColor', c1);
+                                        updateTheme('secondaryColor', c2);
+                                    }}
+                                />
+                                <div className="grid gap-md md:grid-cols-2">
+                                    <Input
+                                        label="Start hex"
+                                        labelPosition="stacked"
+                                        value={widgetConfig.theme.primaryColor}
+                                        onChange={e => updateTheme('primaryColor', e.target.value)}
+                                        maxLength={7}
+                                    />
+                                    <Input
+                                        label="End hex"
+                                        labelPosition="stacked"
+                                        value={widgetConfig.theme.secondaryColor}
+                                        onChange={e => updateTheme('secondaryColor', e.target.value)}
+                                        maxLength={7}
+                                    />
                                 </div>
-
-                                {/* Gradient Toggle - Only for Body */}
-                                {activeColorPart === 'body' && (
-                                    <button
-                                        onClick={() => updateRobot('useGradient', !widgetConfig.robot.useGradient)}
-                                        className={`px-lg py-sm rounded-[var(--radius-md)] text-sm font-semibold tracking-wider transition-all border ${widgetConfig.robot.useGradient
-                                            ? 'bg-[var(--accent-color)]/20 text-[var(--accent-color)] border-[var(--accent-color)]/50 shadow-[0_0_15px_rgba(59,130,246,0.2)]'
-                                            : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10'
-                                            }`}
-                                    >
-                                        {widgetConfig.robot.useGradient ? 'GRADIENT MODE' : 'SOLID MODE'}
-                                    </button>
-                                )}
-                            </div>
-
-                            {/* Color Grid */}
-                            {activeColorPart === 'body' && widgetConfig.robot.useGradient ? (
-                                /* Gradient Grid (16) */
-                                <div className="grid grid-cols-8 gap-md max-w-4xl">
-                                    {[
-                                        { c1: '#3B82F6', c2: '#1E40AF' }, { c1: '#8B5CF6', c2: '#EC4899' },
-                                        { c1: '#EC4899', c2: '#BE185D' }, { c1: '#14B8A6', c2: '#0D9488' },
-                                        { c1: '#F59E0B', c2: '#DC2626' }, { c1: '#06B6D4', c2: '#0369A1' },
-                                        { c1: '#A855F7', c2: '#7C3AED' }, { c1: '#10B981', c2: '#059669' },
-                                        { c1: '#34D399', c2: '#10B981' }, { c1: '#FB7185', c2: '#F43F5E' },
-                                        { c1: '#C084FC', c2: '#9333EA' }, { c1: '#FBBF24', c2: '#F59E0B' },
-                                        { c1: '#F472B6', c2: '#DB2777' }, { c1: '#60A5FA', c2: '#3B82F6' },
-                                        { c1: '#4ADE80', c2: '#22C55E' }, { c1: '#FB923C', c2: '#F97316' }
-                                    ].map((g, idx) => (
-                                        <button
-                                            key={idx}
-                                            onClick={() => {
-                                                updateRobot('gradientColor1', g.c1);
-                                                updateRobot('gradientColor2', g.c2);
-                                                updateRobot('gradientAngle', 135);
-                                            }}
-                                            className={`aspect-square rounded-[var(--radius-lg)] transition-all duration-slow ${widgetConfig.robot.gradientColor1 === g.c1 && widgetConfig.robot.gradientColor2 === g.c2
-                                                ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
-                                                : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
-                                                }`}
-                                            style={{ background: `linear-gradient(135deg, ${g.c1}, ${g.c2})` }}
-                                        />
-                                    ))}
-                                </div>
-                            ) : (
-                                /* Solid Grid (32) */
-                                <div className="grid grid-cols-8 gap-md max-w-4xl">
-                                    {[
-                                        '#FFFFFF', '#94A3B8', '#475569', '#0F172A', '#000000', // Grays
-                                        '#FECACA', '#EF4444', '#B91C1C', '#7F1D1D', // Reds
-                                        '#FED7AA', '#F97316', '#C2410C', '#7C2D12', // Oranges
-                                        '#FEF08A', '#FACC15', '#A16207', '#713F12', // Yellows
-                                        '#BBF7D0', '#4ADE80', '#16A34A', '#14532D', // Greens
-                                        '#BFDBFE', '#60A5FA', '#2563EB', '#1E3A8A', // Blues
-                                        '#DDD6FE', '#8B5CF6', '#6D28D9', '#4C1D95', // Violets
-                                        '#FBCFE8', '#EC4899', '#DB2777', '#831843'  // Pinks
-                                    ].map(color => {
-                                        const keyMap: Record<string, keyof WidgetConfig['robot']> = { body: 'bodyColor', eyes: 'eyeColor', cheeks: 'cheekColor', lips: 'lipColor', ears: 'earColor', eyebrows: 'eyebrowColor' };
-                                        const targetKey = keyMap[activeColorPart];
-                                        const isActive = widgetConfig.robot[targetKey] === color;
-
-                                        return (
-                                            <button
-                                                key={color}
-                                                onClick={() => updateRobot(targetKey as any, color)}
-                                                className={`aspect-square rounded-[var(--radius-md)] transition-all duration-slow ${isActive
-                                                    ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
-                                                    : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
-                                                    }`}
-                                                style={{ backgroundColor: color }}
-                                            />
-                                        );
-                                    })}
-                                </div>
-                            )}
-
-                            {/* Custom Input */}
-                            {!widgetConfig.robot.useGradient &&
-                                <div className="mt-lg flex w-fit items-center gap-lg bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
-                                    <label className="text-base font-semibold text-white whitespace-nowrap">Custom Hex:</label>
-                                    <div className=" flex gap-sm  items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
-                                        {(() => {
-                                            const keyMap: Record<string, keyof WidgetConfig['robot']> = { body: 'bodyColor', eyes: 'eyeColor', cheeks: 'cheekColor', lips: 'lipColor', ears: 'earColor', eyebrows: 'eyebrowColor' };
-                                            const targetKey = keyMap[activeColorPart];
-                                            const value = widgetConfig.robot[targetKey] as string;
-
-                                            return (
-                                                <>
-                                                    <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: value }} />
-                                                    <span className="text-[var(--text-secondary)] font-mono">#</span>
-                                                    <Input
-                                                        variant="bare"
-                                                        type="text"
-                                                        value={value?.replace('#', '') || ''}
-                                                        onChange={(e) => updateRobot(targetKey as any, '#' + e.target.value.replace('#', ''))}
-                                                        className="flex-1 bg-transparent border-none text-white font-mono text-base focus:ring-0 px-xs"
-                                                        placeholder="000000"
-                                                        maxLength={6}
-                                                    />
-                                                </>
-                                            );
-                                        })()}
-                                    </div>
-                                </div>
-                            }
-
-                            {/* Gradient Inputs if Body + UseGradient */}
-                            {activeColorPart === 'body' && widgetConfig.robot.useGradient && (
-                                <div className="mt-lg flex gap-xl">
-                                    <div className="flex items-center w-fit gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
-                                        <label className="text-sm font-semibold text-slate-400">Start:</label>
-                                        <div className=" flex gap-sm  items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
-                                            <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.robot.gradientColor1 }} />
-                                            <span className="text-slate-500 font-mono text-sm">#</span>
-                                            <Input
-                                                variant="bare"
-                                                type="text"
-                                                value={widgetConfig.robot.gradientColor1.replace('#', '')}
-                                                onChange={(e) => updateRobot('gradientColor1', '#' + e.target.value.replace('#', ''))}
-                                                className="flex-1 min-w-0 bg-transparent border-none text-white font-mono text-sm focus:ring-0 p-xs"
-                                                placeholder="Start"
-                                                maxLength={6}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center w-fit gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
-                                        <label className="text-sm font-semibold text-slate-400">End:</label>
-                                        <div className=" flex gap-sm  items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
-                                            <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.robot.gradientColor2 }} />
-                                            <span className="text-slate-500 font-mono text-sm">#</span>
-                                            <Input
-                                                variant="bare"
-                                                type="text"
-                                                value={widgetConfig.robot.gradientColor2.replace('#', '')}
-                                                onChange={(e) => updateRobot('gradientColor2', '#' + e.target.value.replace('#', ''))}
-                                                className="flex-1 min-w-0 bg-transparent border-none text-white font-mono text-sm focus:ring-0 p-xs"
-                                                placeholder="End"
-                                                maxLength={6}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </>
+                            </>
+                        ) : (
+                            <>
+                                <SwatchGrid
+                                    colors={SOLID_SWATCHES}
+                                    selected={widgetConfig.theme.primaryColor}
+                                    onPick={color => {
+                                        updateTheme('primaryColor', color);
+                                        updateTheme('secondaryColor', color);
+                                    }}
+                                />
+                                <Input
+                                    label="Custom hex"
+                                    labelPosition="stacked"
+                                    value={widgetConfig.theme.primaryColor}
+                                    onChange={e => {
+                                        updateTheme('primaryColor', e.target.value);
+                                        updateTheme('secondaryColor', e.target.value);
+                                    }}
+                                    maxLength={7}
+                                />
+                            </>
+                        )}
+                    </CardContent>
+                </Card>
             ) : (
-                <div>
-                    <div className="space-y-xl">
-                        {/* Icon Part Selector */}
-                        <div className="flex p-xs bg-black/20 rounded-[var(--radius-lg)] border border-white/10">
-                            {['box', 'icon'].map((part) => (
-                                <button
-                                    key={part}
-                                    onClick={() => setActiveIconPart(part as any)}
-                                    className={`flex-1 px-md py-sm rounded-[var(--radius-md)] text-base font-semibold uppercase tracking-wider transition-all duration-normal ${activeIconPart === part
-                                        ? 'bg-purple-600/20 text-purple-400 border border-purple-500/30 shadow-[0_0_15px_rgba(168,85,247,0.2)]'
-                                        : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
-                                        }`}
-                                >
-                                    {part}
-                                </button>
-                            ))}
-                        </div>
-
-                        <h3 className="text-xl font-semibold text-[var(--text-primary)] capitalize">{activeIconPart} Design</h3>
-
-                        {/* Box Color Logic */}
-                        {activeIconPart === 'box' && (
-                            <div className="space-y-lg">
-                                <div className="flex items-center justify-between mb-sm bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
-                                    <div>
-                                        <h3 className="text-base font-semibold text-white">Show Background</h3>
-                                        <p className="text-sm text-slate-500">Enable container box</p>
-                                    </div>
-                                    <div className="flex bg-black/40 p-xs rounded-[var(--radius-lg)] border border-white/10">
-                                        <button onClick={() => updateTheme('showBox', true)} className={`px-md py-xs rounded-[var(--radius-md)] text-sm font-medium transition-all ${widgetConfig.theme.showBox ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]' : 'text-slate-500 hover:text-white'}`}>On</button>
-                                        <button onClick={() => updateTheme('showBox', false)} className={`px-md py-xs rounded-[var(--radius-md)] text-sm font-medium transition-all ${!widgetConfig.theme.showBox ? 'bg-[var(--status-error)] text-white shadow-[var(--shadow-sm)]' : 'text-slate-500 hover:text-white'}`}>Off</button>
-                                    </div>
+                <div className="space-y-lg">
+                    <Card padding="md">
+                        <CardHeader>
+                            <CardTitle>Shape and scale</CardTitle>
+                            <CardDescription>Control box corner radius and icon scale.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-lg">
+                            <div className="space-y-sm">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-base font-medium text-[var(--text-primary)]">Box softness</span>
+                                    <span className="text-sm text-[var(--text-secondary)]">{widgetConfig.theme.boxRadius}%</span>
                                 </div>
-                                <div className={`space-y-lg transition-all duration-slow ${!widgetConfig.theme.showBox ? 'opacity-30 pointer-events-none grayscale blur-sm' : ''}`}>
-                                    <div className="flex items-center justify-between mb-sm">
-                                        <h3 className="text-base font-semibold text-white">Background Style</h3>
-                                        <button
-                                            onClick={() => updateTheme('useGradient', !widgetConfig.theme.useGradient)}
-                                            className={`px-lg py-sm rounded-[var(--radius-md)] font-semibold text-sm transition-all duration-slow ${widgetConfig.theme.useGradient
-                                                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-[var(--shadow-lg)]'
-                                                : 'bg-white/10 text-slate-400 hover:bg-white/20'
-                                                }`}
-                                        >
-                                            {widgetConfig.theme.useGradient ? '🎨 Gradient' : 'Solid'}
-                                        </button>
-                                    </div>
-
-                                    {!widgetConfig.theme.useGradient ? (
-                                        /* Solid Mode */
-                                        <div className="space-y-lg">
-                                            <div className="grid grid-cols-8 gap-md max-w-4xl">
-                                                {[
-                                                    '#FFFFFF', '#94A3B8', '#475569', '#0F172A', '#000000',
-                                                    '#FECACA', '#EF4444', '#B91C1C', '#7F1D1D',
-                                                    '#FED7AA', '#F97316', '#C2410C', '#7C2D12',
-                                                    '#FEF08A', '#FACC15', '#A16207', '#713F12',
-                                                    '#BBF7D0', '#4ADE80', '#16A34A', '#14532D',
-                                                    '#BFDBFE', '#60A5FA', '#2563EB', '#1E3A8A',
-                                                    '#DDD6FE', '#8B5CF6', '#6D28D9', '#4C1D95',
-                                                    '#FBCFE8', '#EC4899', '#DB2777', '#831843'
-                                                ].map(color => (
-                                                    <button
-                                                        key={color}
-                                                        onClick={() => {
-                                                            updateTheme('primaryColor', color);
-                                                            updateTheme('secondaryColor', color);
-                                                        }}
-                                                        className={`aspect-square rounded-[var(--radius-lg)] transition-all duration-slow ${widgetConfig.theme.primaryColor === color && widgetConfig.theme.secondaryColor === color
-                                                            ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
-                                                            : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
-                                                            }`}
-                                                        style={{ backgroundColor: color }}
-                                                    />
-                                                ))}
-                                            </div>
-                                            {/* Custom Solid Input */}
-                                            <div className="mt-lg flex w-fit items-center gap-lg bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10">
-                                                <label className="text-base font-semibold text-white whitespace-nowrap">Custom Hex:</label>
-                                                <div className="flex gap-sm items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
-                                                    <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.primaryColor }} />
-                                                    <span className="text-[var(--text-secondary)] font-mono">#</span>
-                                                    <Input
-                                                        variant="bare"
-                                                        type="text"
-                                                        value={widgetConfig.theme.primaryColor.replace('#', '')}
-                                                        onChange={(e) => {
-                                                            const val = '#' + e.target.value.replace('#', '');
-                                                            updateTheme('primaryColor', val);
-                                                            updateTheme('secondaryColor', val);
-                                                        }}
-                                                        className="flex-1 bg-transparent border-none text-white font-mono text-base focus:ring-0 px-xs"
-                                                        placeholder="000000"
-                                                        maxLength={6}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        /* Gradient Mode */
-
-                                        <div className="space-y-lg">
-                                            <div className="grid grid-cols-8 gap-md max-w-4xl">
-                                                {[
-                                                    { c1: '#3B82F6', c2: '#1E40AF' }, { c1: '#8B5CF6', c2: '#EC4899' },
-                                                    { c1: '#EC4899', c2: '#BE185D' }, { c1: '#14B8A6', c2: '#0D9488' },
-                                                    { c1: '#F59E0B', c2: '#DC2626' }, { c1: '#06B6D4', c2: '#0369A1' },
-                                                    { c1: '#A855F7', c2: '#7C3AED' }, { c1: '#10B981', c2: '#059669' },
-                                                    { c1: '#34D399', c2: '#10B981' }, { c1: '#FB7185', c2: '#F43F5E' },
-                                                    { c1: '#C084FC', c2: '#9333EA' }, { c1: '#FBBF24', c2: '#F59E0B' },
-                                                    { c1: '#F472B6', c2: '#DB2777' }, { c1: '#60A5FA', c2: '#3B82F6' },
-                                                    { c1: '#4ADE80', c2: '#22C55E' }, { c1: '#FB923C', c2: '#F97316' }
-                                                ].map((g, idx) => (
-                                                    <button
-                                                        key={idx}
-                                                        onClick={() => {
-                                                            updateTheme('primaryColor', g.c1);
-                                                            updateTheme('secondaryColor', g.c2);
-                                                        }}
-                                                        className={`aspect-square rounded-[var(--radius-lg)] transition-all duration-slow ${widgetConfig.theme.primaryColor === g.c1
-                                                            ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
-                                                            : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
-                                                            }`}
-                                                        style={{ background: `linear-gradient(135deg, ${g.c1}, ${g.c2})` }}
-                                                    />
-                                                ))}
-                                            </div>
-
-                                            {/* Manual Gradient Inputs */}
-                                            <div className="mt-lg flex gap-xl">
-                                                <div className="flex items-center gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10 w-fit">
-                                                    <label className="text-sm font-semibold text-slate-400">Start:</label>
-                                                    <div className="flex-1 flex gap-sm items-center bg-black/20 rounded-sm border border-white/10 p-sm">
-                                                        <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.primaryColor }} />
-                                                        <Input
-                                                            variant="bare"
-                                                            type="text"
-                                                            value={widgetConfig.theme.primaryColor.replace('#', '')}
-                                                            onChange={(e) => updateTheme('primaryColor', '#' + e.target.value.replace('#', ''))}
-                                                            className="flex-1 min-w-0 bg-transparent border-none text-white font-mono text-sm focus:ring-0 p-xs"
-                                                            maxLength={6}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-md bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10 w-fit">
-                                                    <label className="text-sm font-semibold text-slate-400">End:</label>
-                                                    <div className="flex-1 flex gap-sm items-center bg-black/20 rounded-sm border border-white/10 p-sm">
-                                                        <div className="w-4 h-4 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.secondaryColor }} />
-                                                        <Input
-                                                            variant="bare"
-                                                            type="text"
-                                                            value={widgetConfig.theme.secondaryColor.replace('#', '')}
-                                                            onChange={(e) => updateTheme('secondaryColor', '#' + e.target.value.replace('#', ''))}
-                                                            className="flex-1 min-w-0 bg-transparent border-none text-white font-mono text-sm focus:ring-0 p-xs"
-                                                            maxLength={6}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    )}
-                                </div>
+                                <ElasticSlider
+                                    min={0}
+                                    max={50}
+                                    step={1}
+                                    value={widgetConfig.theme.boxRadius}
+                                    onChange={val => updateTheme('boxRadius', val)}
+                                    ariaLabel="Box Softness"
+                                    formatValue={v => `${v}%`}
+                                />
                             </div>
-                        )}
-
-                        {/* Icon Foreground Color */}
-                        {activeIconPart === 'icon' && (
-                            <div className="space-y-xl">
-                                {/* Shape & Size Controls */}
-                                <div className="bg-white/5 p-lg rounded-[var(--radius-lg)] border border-white/10 space-y-5">
-                                    {/* Radius Control */}
-                                    <div>
-                                        <div className="flex justify-between mb-sm">
-                                            <h4 className="text-base font-semibold text-white">Box Softness</h4>
-                                            <span className="text-[var(--accent-color)] font-mono text-sm">{widgetConfig.theme.boxRadius}%</span>
-                                        </div>
-                                        <ElasticSlider
-                                            min={0}
-                                            max={50}
-                                            step={1}
-                                            value={widgetConfig.theme.boxRadius}
-                                            onChange={(val) => updateTheme('boxRadius', val)}
-                                            ariaLabel="Box Softness"
-                                            formatValue={(v) => `${v}%`}
-                                        />
-                                    </div>
-
-                                    {/* Scale Control */}
-                                    <div>
-                                        <div className="flex justify-between mb-sm">
-                                            <h4 className="text-base font-semibold text-white">Icon Size</h4>
-                                            <span className="text-[var(--accent-color)] font-mono text-sm">{Math.round((widgetConfig.theme.iconScale || 1) * 100)}%</span>
-                                        </div>
-                                        <ElasticSlider
-                                            min={0.5}
-                                            max={1.5}
-                                            step={0.05}
-                                            value={widgetConfig.theme.iconScale || 1}
-                                            onChange={(val) => updateTheme('iconScale', val)}
-                                            ariaLabel="Icon Size"
-                                            formatValue={(v) => `${Math.round(v * 100)}%`}
-                                        />
-                                    </div>
+                            <div className="space-y-sm">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-base font-medium text-[var(--text-primary)]">Icon scale</span>
+                                    <span className="text-sm text-[var(--text-secondary)]">{Math.round((widgetConfig.theme.iconScale || 1) * 100)}%</span>
                                 </div>
-
-
-
-                                <div className="grid grid-cols-8 gap-md max-w-4xl">
-                                    {[
-                                        '#FFFFFF', '#000000', '#F8FAFC', '#94A3B8',
-                                        '#EF4444', '#F97316', '#FACC15', '#22C55E',
-                                        '#3B82F6', '#8B5CF6', '#EC4899', '#F43F5E',
-                                        '#1E293B', '#14B8A6', '#6366F1', '#A855F7'
-                                    ].map(color => (
-                                        <button
-                                            key={color}
-                                            onClick={() => updateTheme('iconColor', color)}
-                                            className={`aspect-square rounded-[var(--radius-md)] transition-all duration-slow ${widgetConfig.theme.iconColor === color
-                                                ? 'ring-4 ring-white shadow-[var(--shadow-overlay)] z-sticky'
-                                                : 'hover:ring-2 hover:ring-white/50 shadow-[var(--shadow-md)]'
-                                                }`}
-                                            style={{ backgroundColor: color }}
-                                        />
-                                    ))}
-                                </div>
-                                {/* Custom Icon Color Input */}
-                                <div className="mt-lg flex items-center gap-lg bg-white/5 p-md rounded-[var(--radius-lg)] border border-white/10 w-fit">
-                                    <label className="text-base font-semibold text-white whitespace-nowrap">Custom Hex:</label>
-                                    <div className="flex-1 flex gap-sm items-center bg-white/5 rounded-[var(--radius-lg)] border border-white/20 p-sm">
-                                        <div className="w-6 h-6 rounded-sm border border-white/20" style={{ backgroundColor: widgetConfig.theme.iconColor || '#FFF' }} />
-                                        <span className="text-[var(--text-secondary)] font-mono">#</span>
-                                        <Input
-                                            variant="bare"
-                                            type="text"
-                                            value={widgetConfig.theme.iconColor?.replace('#', '') || ''}
-                                            onChange={(e) => updateTheme('iconColor', '#' + e.target.value.replace('#', ''))}
-                                            className="flex-1 bg-transparent border-none text-white font-mono text-base focus:ring-0 px-xs"
-                                            maxLength={6}
-                                        />
-                                    </div>
-                                </div>
+                                <ElasticSlider
+                                    min={0.5}
+                                    max={1.5}
+                                    step={0.05}
+                                    value={widgetConfig.theme.iconScale || 1}
+                                    onChange={val => updateTheme('iconScale', val)}
+                                    ariaLabel="Icon Size"
+                                    formatValue={v => `${Math.round(v * 100)}%`}
+                                />
                             </div>
-                        )}
-                    </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card padding="md">
+                        <CardHeader>
+                            <CardTitle>Icon color</CardTitle>
+                            <CardDescription>Pick the foreground color for the launcher icon.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-lg">
+                            <SwatchGrid
+                                colors={SOLID_SWATCHES.slice(0, 16)}
+                                selected={widgetConfig.theme.iconColor}
+                                onPick={color => updateTheme('iconColor', color)}
+                            />
+                            <Input
+                                label="Custom hex"
+                                labelPosition="stacked"
+                                value={widgetConfig.theme.iconColor}
+                                onChange={e => updateTheme('iconColor', e.target.value)}
+                                maxLength={7}
+                            />
+                        </CardContent>
+                    </Card>
                 </div>
             )}
         </div>

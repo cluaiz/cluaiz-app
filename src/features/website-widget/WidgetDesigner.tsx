@@ -60,24 +60,24 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
     const View = views[section];
     return <section className="website-widget-designer space-y-lg" aria-label="Widget customization">
         <div className="flex flex-wrap items-center justify-between gap-md">
-            <h2 className="text-xl font-semibold">Customize widget</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Customize widget</h2>
             {draft ? <div className="flex items-center gap-sm">
-                <Button variant="ghost" disabled={saving} onClick={() => setDraft(undefined)}>Cancel</Button>
-                <Button disabled={saving} onClick={async () => {
+                <Button variant="ghost" size="sm" disabled={saving} onClick={() => setDraft(undefined)}>Cancel</Button>
+                <Button size="sm" disabled={saving} onClick={async () => {
                     setSaving(true);
                     try { await onSave(draft); setDraft(undefined); }
                     catch { /* Workspace shows the save error. */ }
                     finally { setSaving(false); }
                 }}>Save changes</Button>
-            </div> : !readOnly && <Button variant="outline" onClick={() => setDraft(structuredClone(saved))}>Edit configuration</Button>}
+            </div> : !readOnly && <Button variant="outline" size="sm" onClick={() => setDraft(structuredClone(saved))}>Edit configuration</Button>}
         </div>
         {!hideTabs && <Tabs items={[...DESIGNER_SECTIONS]} value={section} onChange={setSection} variant="underline" aria-label="Widget sections" />}
         <div className={showLauncherPreview ? 'grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
             <WidgetDesignContext.Provider value={design}>
-                <fieldset disabled={!draft || saving} className="min-w-0"><View /></fieldset>
+                <fieldset disabled={!draft || saving} className="min-w-0">{<View />}</fieldset>
             </WidgetDesignContext.Provider>
             {showLauncherPreview && <div className="space-y-sm">
-                <h3 className="text-base font-medium">Launcher preview</h3>
+                <h3 className="text-sm font-medium text-[var(--text-secondary)]">Launcher preview</h3>
                 <WidgetLauncherPreview config={widgetConfig} />
             </div>}
         </div>

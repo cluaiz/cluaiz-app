@@ -1,169 +1,86 @@
 import { ElasticSlider } from '@cluaiz/ui/choice';
-import { useWidgetDesign } from './designContext';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import * as Icons from '@cluaiz/ui/icon';
+import { useWidgetDesign } from './designContext';
+
+const IDENTITY_OPTIONS = [
+    { type: 'robot', icon: Icons.Bot, label: 'Animated Robot', desc: 'Interactive bot with personality' },
+    { type: 'cluaiz3bairobot', icon: Icons.Sparkles, label: 'Cluaiz Emo (3D)', desc: 'Real-time 3D assistant' },
+    { type: 'chat', icon: Icons.MessageSquare, label: 'Chat', desc: 'Classic chat style' },
+    { type: 'message', icon: Icons.MessageSquare, label: 'Speech Bubble', desc: 'Direct messaging style' },
+    { type: 'sparkles', icon: Icons.Sparkles, label: 'AI Bot', desc: 'Smart assistant avatar' },
+    { type: 'comment', icon: Icons.MessageSquare, label: 'Comment Bubble', desc: 'Modern chat style' },
+    { type: 'icon6', icon: Icons.Star, label: 'Crown', desc: 'Featured identity' },
+    { type: 'icon7', icon: Icons.Wand2, label: 'Magic Badge', desc: 'Smart editor style' },
+    { type: 'icon8', icon: Icons.Activity, label: 'Analytics', desc: 'Data insight style' },
+] as const;
+
+const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 
 export function IdentityDesigner() {
     const { widgetConfig, updateIcon } = useWidgetDesign();
+    const sizeIndex = Math.max(0, SIZES.indexOf(widgetConfig.icon.size));
+
     return (
-        <div className="space-y-2xl animate-in fade-in slide-in-from-bottom-4 duration-slow">
-            <div>
-                <h3 className="text-xl font-semibold text-[var(--text-primary)] mb-sm">Choose Your Bot Identity</h3>
-                <p className="text-[var(--text-secondary)] text-base mb-xl">Select the icon that best represents your brand</p>
-
-                <div className="grid grid-cols-2 gap-md lg:grid-cols-4 lg:gap-xl">
-                    {([
-                        { type: 'robot', icon: Icons.Bot, label: 'Animated Robot', desc: 'Interactive bot with personality' },
-                        {
-                            type: 'cluaiz3bairobot',
-                            icon: Icons.Sparkles,
-                            label: 'Cluaiz Emo (3D)',
-                            desc: 'Advanced Real-time 3D AI'
-                        },
-                        {
-                            type: 'chat',
-                            customIcon: (
-                                <svg viewBox="0 0 116 123" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <path d="M17.2,0h59.47c4.73,0,9.03,1.93,12.15,5.05c3.12,3.12,5.05,7.42,5.05,12.15v38.36c0,4.73-1.93,9.03-5.05,12.15 c-3.12,3.12-7.42,5.05-12.15,5.05H46.93L20.81,95.21c-1.21,1.04-3.04,0.9-4.08-0.32c-0.51-0.6-0.74-1.34-0.69-2.07l1.39-20.07H17.2 c-4.73,0-9.03-1.93-12.15-5.05C1.93,64.59,0,60.29,0,55.56V17.2c0-4.73,1.93-9.03,5.05-12.15C8.16,1.93,12.46,0,17.2,0L17.2,0z M102.31,27.98c3.37,0.65,6.39,2.31,8.73,4.65c3.05,3.05,4.95,7.26,4.95,11.9v38.36c0,4.64-1.89,8.85-4.95,11.9 c-3.05,3.05-7.26,4.95-11.9,4.95h-0.61l1.42,20.44l0,0c0.04,0.64-0.15,1.3-0.6,1.82c-0.91,1.07-2.52,1.19-3.58,0.28l-26.22-23.2 H35.01l17.01-17.3h36.04c7.86,0,14.3-6.43,14.3-14.3V29.11C102.35,28.73,102.34,28.35,102.31,27.98L102.31,27.98z M25.68,43.68 c-1.6,0-2.9-1.3-2.9-2.9c0-1.6,1.3-2.9,2.9-2.9h30.35c1.6,0,2.9,1.3,2.9,2.9c0,1.6-1.3,2.9-2.9,2.9H25.68L25.68,43.68z M25.68,29.32c-1.6,0-2.9-1.3-2.9-2.9c0-1.6,1.3-2.9,2.9-2.9H68.7c1.6,0,2.9,1.3,2.9,2.9c0,1.6-1.3,2.9-2.9,2.9H25.68L25.68,29.32z M76.66,5.8H17.2c-3.13,0-5.98,1.28-8.05,3.35C7.08,11.22,5.8,14.06,5.8,17.2v38.36c0,3.13,1.28,5.98,3.35,8.05 c2.07,2.07,4.92,3.35,8.05,3.35h3.34v0.01l0.19,0.01c1.59,0.11,2.8,1.49,2.69,3.08l-1.13,16.26L43.83,67.8 c0.52-0.52,1.24-0.84,2.04-0.84h30.79c3.13,0,5.98-1.28,8.05-3.35c2.07-2.07,3.35-4.92,3.35-8.05V17.2c0-3.13-1.28-5.98-3.35-8.05 C82.65,7.08,79.8,5.8,76.66,5.8L76.66,5.8z" />
-                                </svg>
-                            ),
-                            label: 'Chat',
-                            desc: 'Classic chat style'
-                        },
-                        {
-                            type: 'message',
-                            customIcon: (
-                                <svg viewBox="0 0 123 107" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <path d="M56,92.15a38.3,38.3,0,0,0,11.23,5.78c8.41,2.66,17.75,2.25,27.12-1.74a2.72,2.72,0,0,1,2-.08l12,4L107,90.36a2.78,2.78,0,0,1,1-2.53,28.41,28.41,0,0,0,6.31-6.8,17.53,17.53,0,0,0,2.73-12.47,27,27,0,0,0-6-12.5c-.6-.76-1.25-1.5-1.92-2.23h0a42.62,42.62,0,0,0,1.27-6.59,50,50,0,0,1,5,5.34,32.71,32.71,0,0,1,7.14,15.14A23,23,0,0,1,119.05,84a32.7,32.7,0,0,1-6.29,7.12l1.61,12.4a2.79,2.79,0,0,1-3.6,3.21l-15.24-5a43.85,43.85,0,0,1-30,1.53A45,45,0,0,1,47.47,92.16c.65,0,1.33.06,2.06.09,2.18.06,4.34,0,6.46-.1ZM72.11,35.22a6.39,6.39,0,1,1-6.38,6.39,6.39,6.39,0,0,1,6.38-6.39Zm-42.18,0a6.39,6.39,0,1,1-6.38,6.39,6.39,6.39,0,0,1,6.38-6.39Zm21.09,0a6.39,6.39,0,1,1-6.38,6.39A6.38,6.38,0,0,1,51,35.22ZM52.3,0h.05C66.29.46,78.79,5.42,87.74,13.09,96.89,20.93,102.37,31.6,102,43.26v0c-.36,11.66-6.48,22-16.1,29.3-9.41,7.14-22.22,11.36-36.16,11A62.05,62.05,0,0,1,38.5,82.2a58.64,58.64,0,0,1-9.43-2.87l-22.83,9,7.65-18.19a42.35,42.35,0,0,1-10-12.73A35.22,35.22,0,0,1,0,40.3C.37,28.63,6.49,18.28,16.11,11,25.53,3.83,38.33-.38,52.28,0Zm-.17,6.35h-.05C39.62,6,28.25,9.74,19.94,16,11.83,22.2,6.66,30.83,6.37,40.47A29.15,29.15,0,0,0,9.56,54.53,36.92,36.92,0,0,0,19.7,66.69l1.89,1.51-3.65,8.67,11.21-4.41,1.2.51a52.07,52.07,0,0,0,9.47,3A57,57,0,0,0,49.94,77.2c12.47.36,23.85-3.36,32.16-9.66,8.11-6.16,13.28-14.79,13.57-24.43v0C96,33.44,91.32,24.54,83.6,17.92c-7.91-6.78-19-11.16-31.45-11.54Z" />
-                                </svg>
-                            ),
-                            label: 'Speech Bubble',
-                            desc: 'Direct messaging style'
-                        },
-                        {
-                            type: 'sparkles',
-                            customIcon: (
-                                <svg viewBox="0 0 123 119" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <path d="M57.49,29.2V23.53a14.41,14.41,0,0,1-2-.93A12.18,12.18,0,0,1,50.44,7.5a12.39,12.39,0,0,1,2.64-3.95A12.21,12.21,0,0,1,57,.92,12,12,0,0,1,61.66,0,12.14,12.14,0,0,1,72.88,7.5a12.14,12.14,0,0,1,0,9.27,12.08,12.08,0,0,1-2.64,3.94l-.06.06a12.74,12.74,0,0,1-2.36,1.83,11.26,11.26,0,0,1-2,.93V29.2H94.3a15.47,15.47,0,0,1,15.42,15.43v2.29H115a7.93,7.93,0,0,1,7.9,7.91V73.2A7.93,7.93,0,0,1,115,81.11h-5.25v2.07A15.48,15.48,0,0,1,94.3,98.61H55.23L31.81,118.72a2.58,2.58,0,0,1-3.65-.29,2.63,2.63,0,0,1-.63-1.85l1.25-18h-.21A15.45,15.45,0,0,1,13.16,83.18V81.11H7.91A7.93,7.93,0,0,1,0,73.2V54.83a7.93,7.93,0,0,1,7.9-7.91h5.26v-2.3A15.45,15.45,0,0,1,28.57,29.2H57.49ZM82.74,47.32a9.36,9.36,0,1,1-9.36,9.36,9.36,9.36,0,0,1,9.36-9.36Zm-42.58,0a9.36,9.36,0,1,1-9.36,9.36,9.36,9.36,0,0,1,9.36-9.36Zm6.38,31.36a2.28,2.28,0,0,1-.38-.38,2.18,2.18,0,0,1-.52-1.36,2.21,2.21,0,0,1,.46-1.39,2.4,2.4,0,0,1,.39-.39,3.22,3.22,0,0,1,3.88-.08A22.36,22.36,0,0,0,56,78.32a14.86,14.86,0,0,0,5.47,1A16.18,16.18,0,0,0,67,78.22,25.39,25.39,0,0,0,72.75,75a3.24,3.24,0,0,1,3.89.18,3,3,0,0,1,.37.41,2.22,2.22,0,0,1,.42,1.4,2.33,2.33,0,0,1-.58,1.35,2.29,2.29,0,0,1-.43.38,30.59,30.59,0,0,1-7.33,4,22.28,22.28,0,0,1-7.53,1.43A21.22,21.22,0,0,1,54,82.87a27.78,27.78,0,0,1-7.41-4.16l0,0ZM94.29,34.4H28.57A10.26,10.26,0,0,0,18.35,44.63V83.18A10.26,10.26,0,0,0,28.57,93.41h3.17a2.61,2.61,0,0,1,2.41,2.77l-1,14.58L52.45,94.15a2.56,2.56,0,0,1,1.83-.75h40a10.26,10.26,0,0,0,10.22-10.23V44.62A10.24,10.24,0,0,0,94.29,34.4Z" />
-                                </svg>
-                            ),
-                            label: 'AI Bot',
-                            desc: 'Smart assistant avatar'
-                        },
-                        {
-                            type: 'comment',
-                            customIcon: (
-                                <svg viewBox="0 0 122.88 122.09" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <path d="M31.23,113.89,30,115.11a5.2,5.2,0,0,1-9-3.48V99.45H19.39A9,9,0,0,1,13,96.79a9.28,9.28,0,0,1-1.82-2.61h-.44A10.75,10.75,0,0,1,0,83.45V10.73A10.68,10.68,0,0,1,2.8,3.56l.36-.4A10.72,10.72,0,0,1,10.73,0h94.41A10.81,10.81,0,0,1,115.7,8.79a9.2,9.2,0,0,1,4.51,2.47,9.05,9.05,0,0,1,2.67,6.4V90.38a9.08,9.08,0,0,1-9.07,9.07h-54L37.39,120.93a3.54,3.54,0,0,1-6.16-2.37v-4.67ZM27.94,60.37a3.54,3.54,0,0,1,0-7.07H76.87a3.54,3.54,0,1,1,0,7.07Zm0-23a3.54,3.54,0,0,1,0-7.07h60a3.54,3.54,0,0,1,0,7.07ZM26.1,111.63,49.71,89h55.43a5.55,5.55,0,0,0,5.54-5.53V10.73a5.58,5.58,0,0,0-5.54-5.53H10.73A5.59,5.59,0,0,0,5.2,10.73V83.45A5.57,5.57,0,0,0,10.73,89H26.1v22.65Z" />
-                                </svg>
-                            ),
-                            label: 'Comment Bubble',
-                            desc: 'Modern chat style'
-                        },
-                        {
-                            type: 'icon6',
-                            customIcon: (
-                                <svg viewBox="0 0 122.88 86.411" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <g><path d="M57.055,28.881c-3.2,0-5.796,2.596-5.796,5.796s2.596,5.796,5.796,5.796c3.201,0,5.796-2.596,5.796-5.796 S60.255,28.881,57.055,28.881L57.055,28.881z M21.489,28.881c-3.201,0-5.796,2.596-5.796,5.796s2.596,5.796,5.796,5.796 s5.796-2.596,5.796-5.796S24.689,28.881,21.489,28.881L21.489,28.881z M39.271,28.881c-3.201,0-5.796,2.596-5.796,5.796 s2.595,5.796,5.796,5.796s5.796-2.596,5.796-5.796S42.472,28.881,39.271,28.881L39.271,28.881z M83.299,8.182h25.468 c7.763,0,14.113,6.351,14.113,14.113v24.907c0,7.761-6.352,14.113-14.113,14.113H97.803c1.568,6.206,3.468,11.781,9.272,16.929 c-11.098-2.838-19.665-8.576-25.952-16.929h-1.896c-0.736,0-1.509-0.059-2.302-0.168c4.193-3.396,7.105-7.659,7.105-12.275V38.493 c0.926,0.643,2.052,1.021,3.264,1.021c3.164,0,5.73-2.566,5.73-5.729s-2.566-5.729-5.73-5.729c-1.212,0-2.338,0.377-3.264,1.02 V13.535C84.031,11.683,83.774,9.888,83.299,8.182L83.299,8.182z M105.571,28.056c-3.164,0-5.729,2.566-5.729,5.729 s2.565,5.729,5.729,5.729s5.729-2.566,5.729-5.729S108.735,28.056,105.571,28.056L105.571,28.056z M19.542,0H59h0.004v0.014 c5.386,0.002,10.27,2.193,13.8,5.724l-0.007,0.007c3.536,3.539,5.73,8.422,5.731,13.796h0.014v0.002h-0.014v28.184h0.014v0.003 h-0.014c-0.002,5.746-3.994,10.752-9.312,14.248c-4.951,3.256-11.204,5.277-16.247,5.277v0.015h-0.002v-0.015h-0.404 c-3.562,4.436-7.696,8.225-12.429,11.333c-5.235,3.438-11.157,6.028-17.799,7.727l-0.003-0.012c-1.25,0.315-2.628-0.06-3.541-1.091 c-1.302-1.472-1.165-3.721,0.307-5.023c2.896-2.567,4.816-5.239,6.207-8.041c0.774-1.559,1.398-3.188,1.939-4.878h-7.702h-0.004 v-0.015c-5.385-0.001-10.27-2.193-13.799-5.723c-3.532-3.531-5.724-8.417-5.725-13.804H0v-0.002h0.014V19.542H0v-0.005h0.014 C0.016,14.263,2.126,9.466,5.541,5.952c0.062-0.073,0.127-0.145,0.196-0.214c3.531-3.531,8.417-5.724,13.803-5.725V0H19.542 L19.542,0z" /></g>
-                                </svg>
-                            ),
-                            label: 'Crown',
-                            desc: 'Premium identity'
-                        },
-                        {
-                            type: 'icon7',
-                            customIcon: (
-                                <svg viewBox="0 0 24 24" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <g fill="none">
-                                        <path d="m12.594 23.258l-.012.002l-.071.035l-.02.004l-.014-.004l-.071-.036q-.016-.004-.024.006l-.004.01l-.017.428l.005.02l.01.013l.104.074l.015.004l.012-.004l.104-.074l.012-.016l.004-.017l-.017-.427q-.004-.016-.016-.018m.264-.113l-.014.002l-.184.093l-.01.01l-.003.011l.018.43l.005.012l.008.008l.201.092q.019.005.029-.008l.004-.014l-.034-.614q-.005-.019-.02-.022m-.715.002a.02.02 0 0 0-.027.006l-.006.014l-.034.614q.001.018.017.024l.015-.002l.201-.093l.01-.008l.003-.011l.018-.43l-.003-.012l-.01-.01z" />
-                                        <path fill="currentColor" d="M13 3a1 1 0 1 1 0 2H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3.697a2 2 0 0 1 1.11.336L12 18.798l2.193-1.462a2 2 0 0 1 1.11-.336H19a1 1 0 0 0 1-1v-4a1 1 0 1 1 2 0v4a3 3 0 0 1-3 3h-3.697l-2.61 1.74c-.42.28-.966.28-1.386 0L8.697 19H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-4.5 7a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3m7 0a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0-3M20 1a1 1 0 0 1 .946.677l.13.378c.3.879.99 1.57 1.87 1.87l.377.129a1 1 0 0 1 0 1.892l-.378.13c-.879.3-1.57.99-1.87 1.87l-.129.377a1 1 0 0 1-1.892 0l-.13-.378a3 3 0 0 0-1.87-1.87l-.377-.129a1 1 0 0 1 0-1.892l.378-.13c.879-.3 1.57-.99 1.87-1.87l.129-.377l.062-.146A1 1 0 0 1 20 1m0 3.196a5 5 0 0 1-.804.804q.449.355.804.803q.356-.447.803-.803A5 5 0 0 1 20 4.196" />
-                                    </g>
-                                </svg>
-                            ),
-                            label: 'Magic Badge',
-                            desc: 'Smart editor style'
-                        },
-                        {
-                            type: 'icon8',
-                            customIcon: (
-                                <svg viewBox="0 0 24 24" className="w-12 h-12 mx-auto mb-lg" style={{ fill: 'currentColor' }}>
-                                    <path d="M7.76497 19.225C8.35411 18.9652 9.01479 18.9164 9.63316 19.0861C10.4032 19.2963 11.198 19.4019 12.001 19.4C16.5861 19.4 20.001 16.1135 20.001 11.7C20.001 7.28651 16.5861 4 12.001 4C7.41585 4 4.00098 7.28651 4.00098 11.7C4.00098 13.9699 4.89652 15.9722 6.46655 17.3764C7.0418 17.8853 7.38251 18.6082 7.409 19.3822L7.76497 19.225ZM12.001 2C17.6345 2 22.001 6.1265 22.001 11.7C22.001 17.2735 17.6345 21.4 12.001 21.4C11.0233 21.4023 10.0497 21.273 9.10648 21.0155C8.92907 20.9668 8.7403 20.9808 8.57198 21.055L6.58748 21.931C6.34398 22.0386 6.06291 22.018 5.83768 21.8761C5.61244 21.7342 5.47254 21.4896 5.46448 21.2235L5.40998 19.4445C5.40257 19.2257 5.30547 19.0196 5.14148 18.8745C3.19598 17.1345 2.00098 14.6155 2.00098 11.7C2.00098 6.1265 6.36748 2 12.001 2ZM5.99598 14.5365L8.93348 9.8765C9.15689 9.5221 9.51834 9.27728 9.93034 9.2013C10.3423 9.12532 10.7673 9.22511 11.1025 9.4765L13.439 11.2265C13.6528 11.3878 13.9476 11.3878 14.1615 11.2265L17.317 8.8315C17.738 8.512 18.288 9.016 18.006 9.4635L15.0685 14.1235C14.8451 14.4779 14.4836 14.7227 14.0716 14.7987C13.6596 14.8747 13.2346 14.7749 12.8995 14.5235L10.563 12.7735C10.3491 12.6122 10.0543 12.6122 9.84048 12.7735L6.68498 15.1685C6.26398 15.488 5.71398 14.984 5.99598 14.5365Z"></path>
-                                </svg>
-                            ),
-                            label: 'Analytics',
-                            desc: 'Data insight style'
-                        }
-                    ] as const).map(entry => {
-                        const { type, label, desc } = entry;
-                        const Icon = 'icon' in entry ? entry.icon : undefined;
-                        const customIcon = 'customIcon' in entry ? entry.customIcon : undefined;
-                        const isSelected = widgetConfig.icon.type === type;
-                        const dynColor = widgetConfig.theme.primaryColor || '#3B82F6';
-                        return (
-                            <button
-                                key={type}
-                                onClick={() => updateIcon('type', type)}
-                                className={`group p-xl rounded-[var(--radius-md)] border-2 transition-all duration-slow ${isSelected
-                                    ? 'scale-105'
-                                    : 'border-white/10 hover:border-white/20 hover:bg-white/5'
-                                    }`}
-                                style={isSelected ? {
-                                    borderColor: dynColor,
-                                    backgroundColor: `${dynColor}18`,
-                                    boxShadow: `0 8px 20px ${dynColor}30`
-                                } : {}}
-                            >
-                                {customIcon ? (
-                                    <div
-                                        className={`transition-all duration-slow ${isSelected ? 'scale-110' : 'text-slate-500 group-hover:text-slate-300 group-hover:scale-105'}`}
-                                        style={isSelected ? { color: dynColor } : {}}
-                                    >
-                                        {customIcon}
+        <div className="website-widget-designer space-y-lg">
+            <Card padding="md">
+                <CardHeader>
+                    <CardTitle>Bot identity</CardTitle>
+                    <CardDescription>Select the icon shown inside your website launcher.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-2 gap-md lg:grid-cols-3">
+                        {IDENTITY_OPTIONS.map(({ type, icon: Icon, label, desc }) => {
+                            const selected = widgetConfig.icon.type === type;
+                            return (
+                                <Card
+                                    key={type}
+                                    padding="md"
+                                    interactive
+                                    selected={selected}
+                                    onClick={() => updateIcon('type', type)}
+                                >
+                                    <div className="flex flex-col items-center gap-sm text-center">
+                                        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-primary)]">
+                                            <Icon size={20} aria-hidden="true" />
+                                        </div>
+                                        <div className="space-y-xs">
+                                            <div className="text-base font-semibold text-[var(--text-primary)]">{label}</div>
+                                            <div className="text-xs text-[var(--text-secondary)]">{desc}</div>
+                                        </div>
                                     </div>
-                                ) : Icon ? (
-                                    <Icon
-                                        className={`w-12 h-12 mx-auto mb-lg transition-all duration-slow ${isSelected ? 'scale-110' : 'text-slate-500 group-hover:text-slate-300 group-hover:scale-105'}`}
-                                        style={isSelected ? { color: dynColor } : {}}
-                                    />
-                                ) : null}
-                                <h4
-                                    className={`font-semibold mb-xs transition-colors ${isSelected ? '' : 'text-white'}`}
-                                    style={isSelected ? { color: dynColor } : {}}
-                                >{label}</h4>
-                                <p className="text-sm text-slate-500">{desc}</p>
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
+                                </Card>
+                            );
+                        })}
+                    </div>
+                </CardContent>
+            </Card>
 
-            <div>
-                <h3 className="text-xl font-semibold text-[var(--text-primary)] mb-sm">Icon Size</h3>
-                <p className="text-[var(--text-secondary)] text-base mb-xl">Adjust the size to fit your design</p>
-
-                <div className="flex items-center gap-xl max-w-2xl">
-                    <span className="text-base text-slate-500">XS</span>
-                    <ElasticSlider
-                        min={0}
-                        max={4}
-                        step={1}
-                        value={
-                            widgetConfig.icon.size === 'xs' ? 0 :
-                                widgetConfig.icon.size === 'sm' ? 1 :
-                                    widgetConfig.icon.size === 'md' ? 2 :
-                                        widgetConfig.icon.size === 'lg' ? 3 : 4
-                        }
-                        onChange={(val) => {
-                            const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
-                            updateIcon('size', sizes[val]);
-                        }}
-                        ariaLabel="Icon Size"
-                        formatValue={(v) => ['XS', 'SM', 'MD', 'LG', 'XL'][v] ?? 'MD'}
-                        className="flex-1"
-                    />
-                    <span className="text-base text-slate-500">XL</span>
-                    <span className="text-[var(--accent-color)] font-semibold min-w-[80px] text-right uppercase">{widgetConfig.icon.size}</span>
-                </div>
-            </div>
+            <Card padding="md">
+                <CardHeader>
+                    <CardTitle>Icon size</CardTitle>
+                    <CardDescription>Adjust the launcher size to fit your website.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex items-center gap-md">
+                        <span className="text-xs text-[var(--text-muted)]">XS</span>
+                        <ElasticSlider
+                            min={0}
+                            max={4}
+                            step={1}
+                            value={sizeIndex}
+                            onChange={val => updateIcon('size', SIZES[val] ?? 'md')}
+                            ariaLabel="Icon Size"
+                            formatValue={v => (SIZES[v] ?? 'md').toUpperCase()}
+                            className="flex-1"
+                        />
+                        <span className="text-xs text-[var(--text-muted)]">XL</span>
+                        <span className="min-w-8 text-right text-sm font-semibold uppercase text-[var(--text-primary)]">
+                            {widgetConfig.icon.size}
+                        </span>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     );
 }

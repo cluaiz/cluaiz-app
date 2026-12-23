@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
-import { Card } from '@cluaiz/ui/display';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import * as Icons from '@cluaiz/ui/icon';
 import type { WidgetConfig } from './design';
@@ -41,31 +41,46 @@ export function WidgetInstall({ orgId, scriptUrl, design, readOnly, onSave, copy
         finally { setSaving(false); }
     };
     return <div className="space-y-lg">
-        <Card className="space-y-lg p-5">
-            <h2 className="text-lg font-semibold">Website installation</h2>
-            <div className="flex flex-wrap items-end gap-sm">
-                <label className="min-w-44 flex-1 space-y-xs text-base">
-                    <span>Hosted widget script URL</span>
-                    <Input type="url" value={draft} placeholder="https://your-domain.com/widget.js"
-                        onChange={event => { setDraft(event.target.value); setNotice(''); }} disabled={readOnly || saving}
-                        onKeyDown={event => { if (event.key === 'Enter') void save(); }} />
-                </label>
-                <Button type="button" disabled={!canSave} onClick={() => void save()}>Save URL</Button>
-            </div>
-            {embed && <>
-                <pre className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--border-color)] p-md text-base"><code>{embed}</code></pre>
-                {copyEnabled && <Button variant="outline" onClick={() => void copy(embed, 'Embed script copied.')}><Icons.Copy size={16} /> Copy embed script</Button>}
-            </>}
+        <Card padding="md">
+            <CardHeader>
+                <CardTitle>Website installation</CardTitle>
+                <CardDescription>Paste your hosted script URL to generate the embed snippet.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-md">
+                <div className="flex flex-wrap items-end gap-sm">
+                    <div className="min-w-44 flex-1">
+                        <Input
+                            label="Hosted widget script URL"
+                            labelPosition="stacked"
+                            type="url"
+                            value={draft}
+                            placeholder="https://your-domain.com/widget.js"
+                            onChange={event => { setDraft(event.target.value); setNotice(''); }}
+                            disabled={readOnly || saving}
+                            onKeyDown={event => { if (event.key === 'Enter') void save(); }}
+                        />
+                    </div>
+                    <Button type="button" disabled={!canSave} onClick={() => void save()}>Save URL</Button>
+                </div>
+                {embed && <>
+                    <pre className="overflow-x-auto rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-sm"><code>{embed}</code></pre>
+                    {copyEnabled && <Button variant="outline" size="sm" onClick={() => void copy(embed, 'Embed script copied.')}><Icons.Copy size={14} /> Copy embed script</Button>}
+                </>}
+            </CardContent>
         </Card>
-        <Card className="space-y-sm p-5">
-            <h2 className="text-lg font-semibold">Widget configuration</h2>
-            <p className="text-base text-[var(--text-secondary)]">Export the saved appearance for your widget deployment.</p>
-            {copyEnabled ? <Button variant="outline" onClick={() => void copy(json, 'Widget configuration copied.')}>
-                <Icons.Copy size={16} /> Copy configuration JSON
-            </Button> : <details><summary>Show configuration JSON</summary>
-                <pre className="overflow-x-auto p-md text-base"><code>{json}</code></pre>
-            </details>}
+        <Card padding="md">
+            <CardHeader>
+                <CardTitle>Widget configuration</CardTitle>
+                <CardDescription>Export the saved appearance for your widget deployment.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {copyEnabled ? <Button variant="outline" size="sm" onClick={() => void copy(json, 'Widget configuration copied.')}>
+                    <Icons.Copy size={14} /> Copy configuration JSON
+                </Button> : <details><summary className="text-sm text-[var(--text-secondary)]">Show configuration JSON</summary>
+                    <pre className="mt-sm overflow-x-auto rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-sm"><code>{json}</code></pre>
+                </details>}
+            </CardContent>
         </Card>
-        {notice && <p role="status" className="text-base">{notice}</p>}
+        {notice && <p role="status" className="text-sm text-[var(--text-secondary)]">{notice}</p>}
     </div>;
 }
