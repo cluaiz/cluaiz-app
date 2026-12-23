@@ -115,6 +115,7 @@ other control is a CEP method at `POST /v1/cep` ([client/cep.ts](client/cep.ts);
 | [`storage/`](engine/storage/) | | `storage.status`, `storage.clean` |
 | [`fs/`](engine/fs/) | | `fs.*`, `workspace.get/set` (`get` also gives the Cluaiz home and the default workspace when the caller's roots hold them); the project's agent files `workspace.index/item/memory/remember/forget` ([projectAgent.ts](engine/fs/projectAgent.ts)); `index` and `item` take a project folder (`path`) for a project other than the workspace |
 | [`audio/`](engine/audio/) | `/v1/audio/speech`, `/v1/audio/transcriptions` | `audio.voices`, `audio.languages` |
+| [`voice/`](engine/voice/) | | `rpc.discover` (group `voice`): whether this Engine offers voice calls |
 | [`memory/`](engine/memory/) | `/v1/embeddings`, `/v1/ingest` | |
 | [`notes/`](engine/notes/) | | `notes.list/create/confirm/pin/invalidate/move` |
 | [`tools/`](engine/tools/) | | `tools.*`, `chat.tools`, `chat.set_tools` (section 5) |
