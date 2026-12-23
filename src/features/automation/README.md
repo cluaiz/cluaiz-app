@@ -501,9 +501,9 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   them (`agents/src/plugins/connection.rs`), and saves one key with `tools.set_settings` on `http-request`. The step
   names it as `connection:PROJECT_ID:NAME`. The Engine saves and lists connections for the project open in the Engine
   (`Scope::owner`, the workspace `workspace.set` chose) and a run reads them for the run's own project
-  (`automation/host/src/http.rs`), so the App offers connections only for the automation's own project (its home), and
-  only while that project is the one open in the Engine. Otherwise the node says "Connections belong to <project>.
-  Open it in Work to add one." with New connection off; a Personal automation says it cannot use one. Lists show only
+  (`automation/host/src/http.rs`), so the App offers connections only for the automation's own project (its home) and
+  opens that project in the Engine just for the call that lists, saves or removes one (`api/engine/projects/inProject.ts`);
+  a Personal automation says it cannot use one. Lists show only
   the name and "set": `tools.get_settings` never returns the secret. Remove asks first.
 - **Approvals of HTTP requests and database writes** (`approvals/RunApprovals.tsx`): the Approvals page lists the open
   requests of automations (`approvals.list`) with the method, address, connection and body size the Engine wrote

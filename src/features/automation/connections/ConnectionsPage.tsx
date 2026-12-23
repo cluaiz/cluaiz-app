@@ -1,6 +1,6 @@
 import { ConnectionField } from '../nodes/http/Connections';
 
-/** n8n's Credentials list: the HTTPS connections saved for the project open in the Engine, by name with "set"; never a secret */
+/** n8n's Credentials list: the HTTPS connections saved for the chosen project, by name with "set"; never a secret */
 export function ConnectionsPage() {
     return <div className="max-w-2xl space-y-lg">
         <p className="text-base text-[var(--text-secondary)]">Keys for HTTPS APIs. An HTTP request step picks one by name; the Engine adds the key
