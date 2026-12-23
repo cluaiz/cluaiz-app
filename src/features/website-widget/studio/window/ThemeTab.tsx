@@ -1,7 +1,11 @@
+import { useId, useRef, useState } from 'react';
 import {
     AppWindow,
     ArrowLeft,
+    ArrowRight,
+    Camera,
     Check,
+    ImagePlus,
     LayoutGrid,
     Monitor,
     Palette,
@@ -10,6 +14,8 @@ import {
     SlidersHorizontal,
     Smartphone,
     Sparkles,
+    Trash2,
+    X,
 } from 'lucide-react';
 import { Button } from '@cluaiz/ui/button';
 import { ElasticSlider, ToggleSwitch } from '@cluaiz/ui/choice';
@@ -26,12 +32,34 @@ import {
     FONT_OPTIONS,
     LIGHT_BG_PRESETS,
     buildThemeSurfaceVars,
+    computeCoverClipPath,
+    getCoverApexRatio,
     type WindowDensity,
     type WindowDesignSkin,
     type WindowHeaderStyle,
 } from './windowTypes';
 
 const borderLabel = (v: number) => (v === 0 ? 'None' : v < 50 ? 'Soft' : v === 50 ? 'Default' : v < 100 ? 'Strong' : 'High');
+const curveLabel = (v: number) => (v === 0 ? 'Flat' : v < 0 ? `Reverse ${Math.abs(v)}%` : `Round ${v}%`);
+
+function readImageFiles(files: FileList | null, maxCount: number, cb: (urls: string[]) => void) {
+    if (!files || files.length === 0) return;
+    const picked = Array.from(files).slice(0, maxCount);
+    Promise.all(
+        picked.map(
+            file =>
+                new Promise<string>(resolve => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+                    reader.onerror = () => resolve('');
+                    reader.readAsDataURL(file);
+                }),
+        ),
+    ).then(urls => {
+        const valid = urls.filter(Boolean);
+        if (valid.length > 0) cb(valid);
+    });
+}
 
 export function ThemeTab({
     config,
@@ -53,6 +81,15 @@ export function ThemeTab({
     const isSidePanel = w.layout === 'sidepanel';
     const widthPx = Math.max(320, Math.min(520, w.widthPx || 380));
     const heightPx = Math.max(400, Math.min(720, w.heightPx || 540));
+    const logoInputRef = useRef<HTMLInputElement>(null);
+    const bannerInputRef = useRef<HTMLInputElement>(null);
+    const [activeMockBanner, setActiveMockBanner] = useState(0);
+    const mockClipId = `cw-mk-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const banners = rich.home.banners ?? [];
+    const safeMockIdx = banners.length > 0 ? activeMockBanner % banners.length : 0;
+    const mockBannerUrl = banners.length > 0 ? banners[safeMockIdx] : '';
+    const mockCurvePath = computeCoverClipPath(rich.coverCurvePct ?? -50);
+    const mockApexRatio = getCoverApexRatio(rich.coverCurvePct ?? -50);
     const startOptions = rich.pages
         .filter(p => p.kind === 'home' || p.kind === 'chat')
         .filter(p => p.kind === 'chat' || p.enabled)
@@ -357,7 +394,204 @@ export function ThemeTab({
                 </div>
             </Card>
 
-            {/* 2. Surface, borders, glow, fonts & chrome */}
+            {/* 2.5 Interactive WYSIWYG Cover banner & logo mockup card (zero URL clutter!) */}
+            <Card variant="plain" padding="lg" className="gap-lg">
+                <div className="flex items-start gap-sm">
+                    <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                        <ImagePlus style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                    </span>
+                    <div>
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Cover banner & logo</h3>
+                        <p className="mt-xs text-xs text-[var(--text-secondary)]">
+                            Click directly on the banner or avatar below to upload images, then tune the curve and style right underneath.
+                        </p>
+                    </div>
+                </div>
+
+                <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={e => {
+                        readImageFiles(e.target.files, 1, urls => onPatch(c => { c.window.rich.about.logoUrl = urls[0]; return c; }));
+                        e.target.value = '';
+                    }}
+                />
+                <input
+                    ref={bannerInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={e => {
+                        readImageFiles(e.target.files, 6, urls => {
+                            onPatch(c => {
+                                const next = [...(c.window.rich.home.banners ?? []), ...urls].slice(0, 6);
+                                c.window.rich.home.banners = next;
+                                setActiveMockBanner(next.length - 1);
+                                return c;
+                            });
+                        });
+                        e.target.value = '';
+                    }}
+                />
+
+                <div
+                    className="relative overflow-hidden rounded-xl border border-[var(--border-color)] pb-md"
+                    style={buildThemeSurfaceVars(rich.themeMode, rich.themeMode === 'dark' ? rich.darkBgColor : rich.lightBgColor, accentHex, rich.bgGlowPct, rich.borderStrength) as React.CSSProperties}
+                >
+                    <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
+                        <defs>
+                            <clipPath id={mockClipId} clipPathUnits="objectBoundingBox">
+                                <path d={mockCurvePath} />
+                            </clipPath>
+                        </defs>
+                    </svg>
+
+                    <div className="relative h-[9.5rem] w-full">
+                        <div
+                            role="button"
+                            tabIndex={0}
+                            aria-label="Upload cover banner"
+                            onClick={() => canEdit && bannerInputRef.current?.click()}
+                            onKeyDown={e => { if (canEdit && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bannerInputRef.current?.click(); } }}
+                            className="group relative flex h-full w-full cursor-pointer items-start justify-center overflow-hidden pt-3.5"
+                            style={{
+                                clipPath: `url(#${mockClipId})`,
+                                WebkitClipPath: `url(#${mockClipId})`,
+                                background: mockBannerUrl
+                                    ? undefined
+                                    : (rich.headerStyle || 'brand') === 'flat'
+                                        ? 'var(--bg-secondary)'
+                                        : rich.headerStyle === 'glass'
+                                            ? 'linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 42%, transparent), color-mix(in srgb, var(--bg-secondary) 55%, transparent))'
+                                            : 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))',
+                                ...(mockBannerUrl
+                                    ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.34)), url(${mockBannerUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                                    : {}),
+                            }}
+                        >
+                            {banners.length === 0 && (
+                                <span className="inline-flex items-center gap-xs rounded-full border border-white/25 bg-black/50 px-md py-1.5 text-xs font-semibold text-white backdrop-blur-md transition group-hover:bg-black/70">
+                                    <ImagePlus size={14} aria-hidden="true" />
+                                    <span>Click to upload banner · 760 × 280 px</span>
+                                </span>
+                            )}
+                        </div>
+
+                        {banners.length > 1 && (
+                            <div className="absolute left-3 top-3.5 z-20 flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
+                                {banners.map((_, idx) => (
+                                    <button
+                                        key={idx}
+                                        type="button"
+                                        aria-label={`Preview banner ${idx + 1}`}
+                                        onClick={() => setActiveMockBanner(idx)}
+                                        className={`h-1.5 rounded-full transition-all ${idx === safeMockIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/55'}`}
+                                    />
+                                ))}
+                            </div>
+                        )}
+
+                        {banners.length >= 1 && banners.length < 6 && canEdit && (
+                            <button
+                                type="button"
+                                title="Add banner image (760 × 280 px)"
+                                aria-label="Add another banner"
+                                onClick={e => { e.stopPropagation(); bannerInputRef.current?.click(); }}
+                                className="absolute right-2.5 top-2.5 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md transition hover:scale-105 hover:bg-black/80"
+                            >
+                                <ImagePlus size={15} aria-hidden="true" />
+                            </button>
+                        )}
+
+                        <div
+                            className="absolute left-1/2 z-10 flex justify-center transition-[top] duration-150"
+                            style={{
+                                top: `${Math.round(mockApexRatio * 1000) / 10}%`,
+                                transform: 'translate(-50%, -50%)',
+                            }}
+                        >
+                            <button
+                                type="button"
+                                disabled={!canEdit}
+                                aria-label="Upload avatar logo"
+                                onClick={() => logoInputRef.current?.click()}
+                                className="group relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-4 border-[var(--bg-primary)] bg-[var(--bg-secondary)] text-3xl font-extrabold text-[var(--accent-color)] shadow-lg"
+                            >
+                                {rich.about.logoUrl ? (
+                                    <img src={rich.about.logoUrl} alt="Widget logo" className="h-full w-full rounded-full object-cover" />
+                                ) : (
+                                    <span>{(config.identity.name || 'S').slice(0, 1).toUpperCase()}</span>
+                                )}
+                                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition group-hover:opacity-100">
+                                    <Camera size={16} aria-hidden="true" />
+                                </span>
+                                <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--bg-primary)] bg-emerald-500" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-center gap-sm px-md pt-11 text-2xs text-[var(--text-muted)]">
+                        <span>Logo: 256 × 256 px (1:1) · Banner: 760 × 280 px (2.7:1)</span>
+                        {rich.about.logoUrl && (
+                            <button
+                                type="button"
+                                disabled={!canEdit}
+                                onClick={() => onPatch(c => { c.window.rich.about.logoUrl = ''; return c; })}
+                                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] px-2 py-0.5 text-2xs text-[var(--text-secondary)]"
+                            >
+                                <Trash2 size={11} aria-hidden="true" />
+                                <span>Remove logo</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {banners.length > 0 && (
+                    <div className="grid grid-cols-2 gap-sm md:grid-cols-3">
+                        {banners.map((url, idx) => (
+                            <div
+                                key={`${idx}-${url.slice(0, 24)}`}
+                                onClick={() => setActiveMockBanner(idx)}
+                                className={`relative cursor-pointer overflow-hidden rounded-md border bg-[var(--bg-primary)] ${idx === safeMockIdx ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]' : 'border-[var(--border-color)]'}`}
+                                style={{ aspectRatio: '2.7 / 1' }}
+                            >
+                                <img src={url} alt={`Banner ${idx + 1}`} className="h-full w-full object-cover" />
+                                <span className="absolute left-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-2xs font-bold text-white">#{idx + 1}</span>
+                                <div className="absolute bottom-1 right-1 flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                                    <button type="button" aria-label="Move banner left" disabled={!canEdit || idx === 0} onClick={() => onPatch(c => { const l = [...(c.window.rich.home.banners ?? [])]; [l[idx - 1], l[idx]] = [l[idx], l[idx - 1]]; c.window.rich.home.banners = l; return c; })} className="flex h-6 w-6 items-center justify-center rounded bg-black/70 text-white disabled:opacity-35"><ArrowLeft size={12} aria-hidden="true" /></button>
+                                    <button type="button" aria-label="Move banner right" disabled={!canEdit || idx === banners.length - 1} onClick={() => onPatch(c => { const l = [...(c.window.rich.home.banners ?? [])]; [l[idx], l[idx + 1]] = [l[idx + 1], l[idx]]; c.window.rich.home.banners = l; return c; })} className="flex h-6 w-6 items-center justify-center rounded bg-black/70 text-white disabled:opacity-35"><ArrowRight size={12} aria-hidden="true" /></button>
+                                    <button type="button" aria-label={`Remove banner ${idx + 1}`} disabled={!canEdit} onClick={() => onPatch(c => { c.window.rich.home.banners = (c.window.rich.home.banners ?? []).filter((_, i) => i !== idx); return c; })} className="flex h-6 w-6 items-center justify-center rounded bg-black/70 text-white"><X size={12} aria-hidden="true" /></button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                <div className="flex flex-col gap-md border-t border-[var(--border-color)] pt-md">
+                    <div className="grid gap-lg md:grid-cols-2">
+                        <div className="flex flex-col gap-xs">
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Cover curve (Y-axis)</span>
+                            <ElasticSlider min={-100} max={100} step={5} value={rich.coverCurvePct ?? -50} formatValue={v => curveLabel(v)} disabled={!canEdit} ariaLabel="Cover curve" onChange={v => onPatch(c => { c.window.rich.coverCurvePct = v; return c; })} />
+                        </div>
+                        <div className="flex flex-col gap-xs">
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Header style</span>
+                            <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as WindowHeaderStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
+                        </div>
+                    </div>
+
+                    {banners.length > 1 && (
+                        <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
+                            <span className="text-xs font-medium text-[var(--text-primary)]">Auto-rotate banners every 4 seconds</span>
+                            <ToggleSwitch size="sm" active={rich.home.bannerAutoSlide} disabled={!canEdit} aria-label="Toggle banner auto rotate" onToggle={() => onPatch(c => { c.window.rich.home.bannerAutoSlide = !c.window.rich.home.bannerAutoSlide; return c; })} />
+                        </div>
+                    )}
+                </div>
+            </Card>
+
+            {/* 3. Surface, borders, glow, fonts & chrome */}
             <Card variant="plain" padding="lg" className="gap-lg">
                 <div className="flex items-start justify-between gap-md">
                     <div className="flex min-w-0 items-start gap-sm">
@@ -380,6 +614,7 @@ export function ThemeTab({
                                 c.window.rich.borderStrength = 45;
                                 c.window.rich.bgGlowPct = 12;
                                 c.window.rich.radiusPx = 16;
+                                c.window.rich.coverCurvePct = -50;
                                 c.window.rich.density = 'balanced';
                                 c.window.rich.headerStyle = 'brand';
                                 c.window.rich.typography.fontFamily = 'Inter';
@@ -422,10 +657,6 @@ export function ThemeTab({
                             <ElasticSlider min={12} max={16} step={1} value={rich.typography.fontSizePx} formatValue={v => `${v}px`} disabled={!canEdit} ariaLabel="Text size" onChange={v => onPatch(c => { c.window.rich.typography.fontSizePx = v; return c; })} />
                         </div>
                     )}
-                    <div className="flex flex-col gap-xs">
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">Header style</span>
-                        <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as WindowHeaderStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
-                    </div>
                     <div className="flex flex-col gap-xs">
                         <span className="text-xs font-medium text-[var(--text-secondary)]">Start page</span>
                         <Dropdown

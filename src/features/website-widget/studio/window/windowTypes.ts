@@ -96,6 +96,7 @@ export interface WindowRichConfig {
   bgGlowPct: number;
   borderStrength: number;
   radiusPx: number;
+  coverCurvePct: number;
   density: WindowDensity;
   showHeaderBack: boolean;
   navMode: WindowNavMode;
@@ -105,6 +106,8 @@ export interface WindowRichConfig {
   pages: WindowPageItem[];
   home: {
     shortcuts: WindowShortcutItem[];
+    banners: string[];
+    bannerAutoSlide: boolean;
   };
   chat: {
     showTimestamps: boolean;
@@ -262,6 +265,7 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   bgGlowPct: 12,
   borderStrength: 45,
   radiusPx: 16,
+  coverCurvePct: -50,
   density: 'balanced',
   showHeaderBack: true,
   navMode: 'multi-page',
@@ -289,6 +293,8 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
       { id: 'sc-help', label: 'Browse FAQs', subtitle: 'Instant answers', action: 'faq', value: '' },
       { id: 'sc-contact', label: 'Contact team', subtitle: 'Leave a message', action: 'form', value: '' },
     ],
+    banners: [],
+    bannerAutoSlide: true,
   },
   chat: {
     showTimestamps: true,
@@ -383,6 +389,25 @@ function mixHexColor(a: string, b: string, amount: number): string {
   const ca = [1, 3, 5].map((i) => parseInt(ha.slice(i, i + 2), 16));
   const cb = [1, 3, 5].map((i) => parseInt(hb.slice(i, i + 2), 16));
   return `#${ca.map((c, i) => Math.round(c + (cb[i] - c) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
+export function getCoverApexRatio(curvePct: number): number {
+  const c = Math.max(-100, Math.min(100, curvePct || 0));
+  if (c >= 0) return 1;
+  return 1 - (Math.abs(c) / 100) * 0.42;
+}
+
+export function computeCoverClipPath(curvePct: number): string {
+  const c = Math.max(-100, Math.min(100, curvePct || 0));
+  if (Math.abs(c) < 1) return 'M0,0 L1,0 L1,1 L0,1 Z';
+  const d = (Math.abs(c) / 100) * 0.42;
+  if (c > 0) {
+    const edgeY = (1 - d).toFixed(4);
+    const ctrlY = (1 + d).toFixed(4);
+    return `M0,0 L1,0 L1,${edgeY} Q0.5,${ctrlY} 0,${edgeY} Z`;
+  }
+  const ctrlY = (1 - 2 * d).toFixed(4);
+  return `M0,0 L1,0 L1,1 Q0.5,${ctrlY} 0,1 Z`;
 }
 
 export function buildThemeSurfaceVars(
@@ -524,12 +549,15 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
     bgGlowPct: typeof raw.bgGlowPct === 'number' ? raw.bgGlowPct : base.bgGlowPct,
     borderStrength: typeof raw.borderStrength === 'number' ? raw.borderStrength : base.borderStrength,
     radiusPx: typeof raw.radiusPx === 'number' ? raw.radiusPx : base.radiusPx,
+    coverCurvePct: typeof raw.coverCurvePct === 'number' ? Math.max(-100, Math.min(100, raw.coverCurvePct)) : base.coverCurvePct,
     showHeaderBack: typeof raw.showHeaderBack === 'boolean' ? raw.showHeaderBack : base.showHeaderBack,
     navMode: raw.navMode === 'chat-only' ? 'chat-only' : 'multi-page',
     typography: { ...base.typography, ...(raw.typography ?? {}) },
     pages: Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages,
     home: {
       shortcuts: Array.isArray(raw.home?.shortcuts) ? raw.home.shortcuts : base.home.shortcuts,
+      banners: Array.isArray(raw.home?.banners) ? raw.home.banners.filter((u): u is string => typeof u === 'string' && u.length > 0) : base.home.banners,
+      bannerAutoSlide: typeof raw.home?.bannerAutoSlide === 'boolean' ? raw.home.bannerAutoSlide : base.home.bannerAutoSlide,
     },
     chat: {
       ...base.chat,

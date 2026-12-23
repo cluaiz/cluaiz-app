@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { LEAD_FIELD_OPTIONS, type LeadFieldKey, type WidgetStudioConfig } from './types';
+import { computeCoverClipPath, getCoverApexRatio } from './window/windowTypes';
 
 export interface PreviewMessage {
     id: string;
@@ -365,22 +366,46 @@ export function BlocksView({
     const [hoverRating, setHoverRating] = useState(0);
     const [feedback, setFeedback] = useState('');
     const [feedbackSent, setFeedbackSent] = useState(false);
+    const [bannerIdx, setBannerIdx] = useState(0);
+    const clipId = `cw-cv-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const banners = home.banners ?? [];
+
+    useEffect(() => {
+        if (bannerIdx >= banners.length && banners.length > 0) setBannerIdx(0);
+    }, [banners.length, bannerIdx]);
+
+    useEffect(() => {
+        if (!home.bannerAutoSlide || banners.length < 2) return;
+        const t = window.setInterval(() => setBannerIdx(i => (i + 1) % banners.length), 4000);
+        return () => window.clearInterval(t);
+    }, [home.bannerAutoSlide, banners.length]);
 
     const botName = config.identity.name || 'Cluaiz Assistant';
     const botTagline = config.identity.subtitle || 'Online • Typically replies in seconds';
     const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
+    const curvePath = computeCoverClipPath(config.window.rich.coverCurvePct ?? -50);
+    const apexRatio = getCoverApexRatio(config.window.rich.coverCurvePct ?? -50);
 
     return (
         <div
             className="flex flex-1 flex-col overflow-y-auto text-[var(--text-primary)]"
             style={{ background: 'var(--cw-glow-bg, var(--bg-primary))', paddingBottom: 'var(--cw-pad, 0.85rem)' }}
         >
+            <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
+                <defs>
+                    <clipPath id={clipId} clipPathUnits="objectBoundingBox">
+                        <path d={curvePath} />
+                    </clipPath>
+                </defs>
+            </svg>
             {blocks.filter(b => b.enabled).map(blk => {
                 if (blk.kind === 'hero') {
                     const hdrStyle = config.window.rich.headerStyle || 'brand';
+                    const fallbackBg = blk.bgMode === 'image' && blk.imageUrl ? blk.imageUrl : '';
+                    const activeBanner = banners.length > 0 ? banners[bannerIdx % banners.length] : fallbackBg;
                     const coverStyle =
-                        blk.bgMode === 'image' && blk.imageUrl
-                            ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.45)), url(${blk.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                        activeBanner
+                            ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.42)), url(${activeBanner})`, backgroundSize: 'cover', backgroundPosition: 'center' }
                             : hdrStyle === 'flat'
                                 ? { background: 'var(--bg-secondary)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
                                 : hdrStyle === 'glass'
@@ -388,34 +413,52 @@ export function BlocksView({
                                     : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
                     return (
                         <div key={blk.id} className="relative">
-                            <div
-                                className="relative w-full overflow-hidden"
-                                style={{
-                                    ...coverStyle,
-                                    height: 'var(--cw-cover-h, 7.25rem)',
-                                    borderRadius: '0 0 var(--cw-cover-r, 2rem) var(--cw-cover-r, 2rem)',
-                                    boxShadow: 'var(--cw-shadow-hero, none)',
-                                }}
-                            >
-                                {hdrStyle !== 'flat' && (
-                                    <>
-                                        <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
-                                        <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
-                                    </>
-                                )}
-                            </div>
-                            <div className="relative z-10 -mt-11 flex justify-center">
-                                <div className="relative rounded-full bg-[var(--bg-primary)] p-1" style={{ boxShadow: 'var(--cw-shadow-card, none)' }}>
-                                    <div
-                                        className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] font-extrabold text-[var(--accent-color)]"
-                                        style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)', fontSize: '2.3em' }}
-                                    >
-                                        {about.logoUrl ? <img src={about.logoUrl} alt={botName} className="h-full w-full object-cover" /> : initial}
+                            <div className="relative" style={{ height: 'var(--cw-cover-h, 7.25rem)' }}>
+                                <div
+                                    className="relative h-full w-full overflow-hidden"
+                                    style={{
+                                        ...coverStyle,
+                                        clipPath: `url(#${clipId})`,
+                                        WebkitClipPath: `url(#${clipId})`,
+                                        boxShadow: 'var(--cw-shadow-hero, none)',
+                                    }}
+                                >
+                                    {!activeBanner && hdrStyle !== 'flat' && (
+                                        <>
+                                            <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
+                                            <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
+                                        </>
+                                    )}
+                                    {banners.length > 1 && (
+                                        <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5">
+                                            {banners.map((_, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    aria-label={`Banner ${idx + 1}`}
+                                                    onClick={() => setBannerIdx(idx)}
+                                                    className={`h-1.5 rounded-full transition-all ${idx === bannerIdx % banners.length ? 'w-4 bg-white' : 'w-1.5 bg-white/55'}`}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <div
+                                    className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transition-[top] duration-150"
+                                    style={{ top: `${Math.round(apexRatio * 1000) / 10}%` }}
+                                >
+                                    <div className="relative rounded-full bg-[var(--bg-primary)] p-1" style={{ boxShadow: 'var(--cw-shadow-card, none)' }}>
+                                        <div
+                                            className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] font-extrabold text-[var(--accent-color)]"
+                                            style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)', fontSize: '2.3em' }}
+                                        >
+                                            {about.logoUrl ? <img src={about.logoUrl} alt={botName} className="h-full w-full object-cover" /> : initial}
+                                        </div>
+                                        <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[var(--bg-primary)] bg-emerald-500" />
                                     </div>
-                                    <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[var(--bg-primary)] bg-emerald-500" />
                                 </div>
                             </div>
-                            <div className="text-center" style={{ padding: 'var(--cw-pad, 0.75rem) var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)' }}>
+                            <div className="text-center" style={{ padding: '2.8rem var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)' }}>
                                 <h1 className="font-bold leading-tight text-[var(--text-primary)]" style={{ fontSize: '1.55em' }}>{blk.title || botName}</h1>
                                 <p className="mt-0.5 font-medium text-[var(--text-secondary)]" style={{ fontSize: '0.92em' }}>{blk.subtitle || botTagline}</p>
                                 {blk.showDynamicGreeting !== false && (
