@@ -66,6 +66,12 @@ export function siteProblem(draft: SiteDraft): string | null {
     return null;
 }
 
+/** The choices of how many pages to look for */
+export const MOST_PAGES = [20, 50, 100];
+/** What "Find more pages" starts with: the last search, one step further in links and in pages */
+export const furtherSite = ({ start, sitemap, include, exclude, depth, max_pages }: Website): SiteDraft => ({ start, sitemap: sitemap ?? '', include: include.join(', '), exclude: exclude.join(', '),
+    depth: depth < 1 ? 1 : 10, max_pages: MOST_PAGES.find(most => most > max_pages) ?? MOST_PAGES[MOST_PAGES.length - 1], found: null, chosen: [] });
+
 /** Follows the website's own links up to the chosen number of pages, in the batches the Engine allows. `onFound` gets the list so far */
 export async function findPages(work: string, draft: SiteDraft, onFound: (pages: FoundPage[]) => void, signal: AbortSignal): Promise<{ pages: FoundPage[]; more: boolean }> {
     const site = siteOf(draft), pages: FoundPage[] = [];

@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMAT, type SavedPage } from '../src/features/sources/record';
-import { findPages, pathsOf, readPage, siteProblem, shortTitle, siteTitle, type SiteDraft } from '../src/features/sources/crawl';
+import { findPages, furtherSite, pathsOf, readPage, siteProblem, shortTitle, siteTitle, type SiteDraft } from '../src/features/sources/crawl';
 import { changeSource, listSources, readSource, removeSource, writeSource } from '../src/features/sources/disk';
 import { refreshSite, removePage, stopRefresh, unread, useRefresh, type Site } from '../src/features/sources/refresh';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
@@ -224,4 +224,12 @@ test('a removed page takes its copy along, also when the copy is gone already', 
     engine.files.set(`${KEY}/pages/a.md`, 'x');
     await removePage(BASE, source, page('a')); await removePage(BASE, source, page('b'));
     assert.deepEqual([onDisk(), (await saved()).length], [['source.json'], 0]);
+});
+
+test('Find more pages looks further than the last time, within what the Engine allows', () => {
+    const further = (depth: number, max_pages: number, have: number) => { const next = furtherSite({ ...site(Array.from({ length: have }, (_, at) => page(String(at)))).website, depth, max_pages, exclude: ['/blog'] }); return [next.depth, next.max_pages, next.exclude]; };
+    assert.deepEqual(further(1, 20, 5), [10, 50, '/blog']);
+    assert.deepEqual(further(0, 20, 1), [1, 50, '/blog']);
+    assert.deepEqual(further(10, 50, 50), [10, 100, '/blog']);
+    assert.deepEqual(further(10, 100, 100), [10, 100, '/blog']);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../../api/client/errors';
-import { pagesOf, siteOf, type SiteDraft } from './crawl';
+import { furtherSite, pagesOf, siteOf, type SiteDraft } from './crawl';
 import { changeSource } from './disk';
 import type { Home } from './kinds';
 import { PagePicker, Reach } from './PagePicker';
@@ -12,8 +12,7 @@ import { useFindPages } from './useFindPages';
 /** Looks at a website again, one step further than it was, for pages it does not have */
 export function FindMore({ home, source, onAdded }: { home: Home; source: Site; onAdded: (source: Source) => void }) {
     const { website } = source, held = website.pages.map(page => page.url);
-    const [draft, setDraft] = useState<SiteDraft>({ start: website.start, sitemap: website.sitemap ?? '', include: website.include.join(', '), exclude: website.exclude.join(', '),
-        depth: website.depth, max_pages: website.max_pages, found: null, chosen: [] });
+    const [draft, setDraft] = useState<SiteDraft>(() => furtherSite(website));
     const set = (part: Partial<SiteDraft> | ((now: SiteDraft) => Partial<SiteDraft>)) => setDraft(now => ({ ...now, ...(typeof part === 'function' ? part(now) : part) }));
     const finder = useFindPages(home.work, set, held);
     const [saving, setSaving] = useState(false);

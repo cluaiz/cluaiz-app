@@ -5,7 +5,7 @@ import { Field } from '@cluaiz/ui/form';
 import { EyeOff, Layers, ListOrdered, Network, Search, SlidersHorizontal } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
-import { shortTitle, siteTitle, type FoundPage, type SiteDraft } from './crawl';
+import { MOST_PAGES, shortTitle, siteTitle, type FoundPage, type SiteDraft } from './crawl';
 import { Bar, Problem, Rows, SourceHeader } from './SourceParts';
 import type { FindPages } from './useFindPages';
 
@@ -59,7 +59,7 @@ export function PagePicker({ draft, set, finder, name, onName, host, busy, error
 }
 
 const FAR = [{ value: '0', label: 'This page' }, { value: '1', label: 'Pages it links to' }, { value: '10', label: 'Whole site' }];
-const MOST = ['20', '50', '100'].map(value => ({ value, label: `Up to ${value}` }));
+const MOST = MOST_PAGES.map(most => ({ value: String(most), label: `Up to ${most}` }));
 
 /** Which pages, and how many. With a list on the screen a change looks again at once */
 export function Reach({ draft, set, finder }: Pick<PickerProps, 'draft' | 'set' | 'finder'>) {
