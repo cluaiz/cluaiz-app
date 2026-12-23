@@ -36,14 +36,16 @@ export type DiskCreator = { label: string; icon: typeof NotebookIcons.FilePlus }
 /** How one entry shows and what its menu offers. `inside`: says what is in it when that is not its files, asked again each time it is pointed at; `menu`: in place of
  * Rename and Delete. */
 export type DiskLook = { icon?: typeof NotebookIcons.FilePlus; text?: string; iconColor?: string; color?: string; label?: string; inside?: () => Promise<string[]>; menu?: DropdownEntry[] };
-/** A fixed entry at the root: always shown, with its icon on the tile, and never renamed or deleted here. `make` writes
+/** A fixed entry at the root: `hint` stands under its name when the folder has another entry of that name; always shown, with its icon on the tile, and never renamed or deleted here. `make` writes
  * it the first time it is opened; `open` opens it some other way; `path`: where it is when that is not in this root (an
  * entry of the root with the same name is then shown too). */
 export type DiskFixed = { name: string; icon: typeof NotebookIcons.FilePlus; folder: boolean; text?: string; iconColor?: string; color?: string;
-    make?: () => Promise<void>; open?: () => void; path?: string; inside?: () => Promise<string[]> };
+    make?: () => Promise<void>; open?: () => void; path?: string; hint?: string; inside?: () => Promise<string[]> };
 const plainPath = (path: string) => path.replace(/[\\/]+/g, '/').toLowerCase();
 const isPinned = (own: DiskFixed, entry: DiskEntry) => own.name === entry.name && (!own.path || plainPath(own.path) === plainPath(entry.path));
-
+/** What tells a fixed entry from another one with its name, or nothing while there is none */
+export const hintOf = (own: DiskFixed | undefined, entry: DiskEntry, all: DiskEntry[]) =>
+    all.some((other) => other.path !== entry.path && other.name.toLowerCase() === entry.name.toLowerCase()) ? own?.hint : undefined;
 
 /** The one thing a + can do: it does it at once, with no menu of a single row */
 export function soleAction(adds: DropdownEntry[]): DropdownOption | undefined {
@@ -89,8 +91,8 @@ function DiskFolderArtwork({ entry, preview, look }: { entry: DiskEntry; preview
 }
 
 /** One file or folder as a tile, with a menu on "⋯" or right-click (opened where the click was) */
-function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onAddToChat, fixed = false, look }: {
-    entry: DiskEntry; view: DiskView; selected: boolean; onSelect?: () => void; fixed?: boolean; look?: DiskLook;
+function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onAddToChat, fixed = false, look, hint }: {
+    entry: DiskEntry; view: DiskView; selected: boolean; onSelect?: () => void; fixed?: boolean; look?: DiskLook; hint?: string;
     onOpen: () => void; onRename: () => void; onDelete: () => void;
     onAddToChat?: (entry: ChatReference) => void;
 }) {
@@ -105,7 +107,7 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
         { value: 'delete', label: 'Delete', icon: NotebookIcons.Trash2, danger: true, onSelect: onDelete },
     ]);
     return <>
-        <div data-work-item data-work-fixed={fixed ? '' : undefined} role="button" tabIndex={0} aria-label={name} title={look?.text} aria-pressed={onSelect ? selected : undefined}
+        <div data-work-item data-work-fixed={fixed ? '' : undefined} role="button" tabIndex={0} aria-label={hint ? `${name}, ${hint}` : name} title={look?.text} aria-pressed={onSelect ? selected : undefined}
             draggable={Boolean(onAddToChat)}
             onDragStart={onAddToChat ? (event) => {
                 const { path, name, isFolder } = entry;
@@ -130,9 +132,9 @@ function Tile({ entry, view, selected, onSelect, onOpen, onRename, onDelete, onA
                     : <DiskFilePreview entry={entry} iconSize={view === 'large' ? 64 : 40} />}
             </div>}
             {view === 'list'
-                ? <FolderListCells name={name} folder={entry.isFolder} modified={entry.modified}
+                ? <FolderListCells name={name} hint={hint} folder={entry.isFolder} modified={entry.modified}
                     kind={kindOf(entry)} bytes={entry.isFolder ? undefined : entry.length} />
-                : <FolderItemName name={name} folder={entry.isFolder} />}
+                : <FolderItemName name={name} folder={entry.isFolder} hint={hint} />}
         </div>
         {at && createPortal(<span ref={point} aria-hidden style={{ position: 'fixed', left: toCssPx(at.x), top: toCssPx(at.y), width: 0, height: 0 }} />, document.body)}
         <Dropdown open={menu} onOpenChange={setMenu} anchorRef={point} align="start" panelClassName="w-44" options={[
@@ -440,7 +442,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             : <div className={`min-w-0 ${folderLayout[view]}`}>
                 {view === 'list' && <FolderListHeader />}
                 {shown.map((entry) => <Tile key={entry.path} entry={entry} view={view} selected={selection === entry.path}
-                    onAddToChat={onAddToChat} fixed={Boolean(fixedAt(entry))} look={fixedAt(entry) ?? look?.(entry)}
+                    onAddToChat={onAddToChat} fixed={Boolean(fixedAt(entry))} look={fixedAt(entry) ?? look?.(entry)} hint={hintOf(fixedAt(entry), entry, materials)}
                     onSelect={showDetails ? () => setSelection(entry.path) : undefined} onOpen={() => open(entry)}
                     onRename={() => setNaming({ title: `Rename ${entry.isFolder ? 'folder' : 'file'}`, initial: entry.name, action: 'Rename', run: (n) => renamePath(entry.path, joinPath(here, n)) })}
                     onDelete={() => setDeleting(entry)} />)}

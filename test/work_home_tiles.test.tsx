@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as runtime from 'react';
-import { soleAction } from '../src/features/notebook/disk/DiskFolder';
+import { hintOf, soleAction } from '../src/features/notebook/disk/DiskFolder';
 import { AgentsFolder } from '../src/features/notebook/agents/AgentsFolder';
 import { inAgentsFolder, routeIn } from '../src/features/notebook/agentsFolder';
 import { addSourceMenu } from '../src/features/sources/addSourceMenu';
@@ -85,4 +85,14 @@ test('a + with one action has no menu; with a choice inside, or more actions, it
     assert.equal(soleAction([{ ...add, items: [add, add] }]), undefined);
     assert.equal(soleAction([add, add]), undefined);
     assert.equal(soleAction([]), undefined);
+});
+
+test('our sources tile says what it is only when the project has a folder of that name too', () => {
+    const [agents, sources] = homeTiles(BASE, 'Shop', { viewId: 'all', projectId: 'shop', trail: [] }, '/code/shop');
+    const entry = (name: string, path: string) => ({ name, path, isFolder: true, length: 0, modified: '' });
+    const ours = entry('sources', sources.path!), theirs = entry('Sources', '/code/shop/Sources'), docs = entry('docs', '/code/shop/docs');
+    assert.equal(hintOf(sources, ours, [ours, docs, theirs]), 'Websites and APIs');
+    assert.equal(hintOf(sources, ours, [ours, docs]), undefined);
+    assert.equal(hintOf(undefined, theirs, [ours, theirs]), undefined);
+    assert.equal(hintOf(agents, entry('.agents', '/a'), [ours, theirs]), undefined);
 });

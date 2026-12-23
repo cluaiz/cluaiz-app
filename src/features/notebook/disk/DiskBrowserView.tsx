@@ -60,13 +60,15 @@ export function useFolderDetailsLayout() {
     return { containerRef, detailsAvailable: viewport === 'desktop' && wide, selection, setSelection };
 }
 
-export function FolderItemName({ name, folder, label = name }: { name: string; folder: boolean; label?: string }) {
-    return (
+/** `hint`: a quiet line under the name, for an entry whose name alone does not say which one it is */
+export function FolderItemName({ name, folder, label = name, hint }: { name: string; folder: boolean; label?: string; hint?: string }) {
+    return <>
         <span className="flex min-w-0 items-center justify-center gap-0.5 px-xs pt-xs text-sm text-[var(--text-primary)]" title={label}>
             <span className="flex shrink-0"><WorkItemIcon name={name} folder={folder} size={12} /></span>
             <span className="truncate">{label}</span>
         </span>
-    );
+        {hint && <span className="block truncate px-xs text-center text-xs text-[var(--text-secondary)]" title={hint}>{hint}</span>}
+    </>;
 }
 const listColumns = 'grid min-w-[26rem] grid-cols-[minmax(0,1fr)_8rem_5.5rem_4.5rem] items-center gap-sm px-sm text-sm';
 export function FolderListHeader() {
@@ -75,14 +77,15 @@ export function FolderListHeader() {
     </div>;
 }
 
-export function FolderListCells({ name, modified, kind, bytes, folder }: {
-    name: string; modified: number | string; kind: string; bytes?: number; folder: boolean;
+export function FolderListCells({ name, hint, modified, kind, bytes, folder }: {
+    name: string; hint?: string; modified: number | string; kind: string; bytes?: number; folder: boolean;
 }) {
     const date = new Date(modified);
     return <>
         <span className="flex min-w-0 items-center gap-xs" title={name}>
             <span className="shrink-0"><WorkItemIcon name={name} folder={folder} size={15} /></span>
             <span className="truncate">{name}</span>
+            {hint && <span className="truncate text-xs text-[var(--text-secondary)]">{hint}</span>}
         </span>
         <time className="truncate text-[var(--text-muted)]" dateTime={Number.isNaN(date.getTime()) ? undefined : date.toISOString()}>
             {Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString()}
