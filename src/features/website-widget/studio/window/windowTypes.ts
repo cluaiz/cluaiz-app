@@ -80,6 +80,7 @@ export interface WindowBlock {
   imageUrl?: string;
   showVerified?: boolean;
   showDynamicGreeting?: boolean;
+  ctaLabel?: string;
 }
 
 export interface WindowPageItem {
@@ -422,6 +423,28 @@ export function resolveBannerIndicatorPlacement(
   if (setting === 'top-left') return 'top-left';
   if (setting === 'auto' && Math.abs(coverCurvePct || 0) >= 50) return 'top-left';
   return logoAlign === 'left' ? 'bottom-right' : 'bottom-left';
+}
+
+export function getHomeHeroBlock(rich: WindowRichConfig): WindowBlock {
+  const homePage = rich.pages.find((p) => p.kind === 'home');
+  const hero = homePage?.blocks?.find((b) => b.kind === 'hero');
+  if (hero) return hero;
+  return DEFAULT_HOME_BLOCKS[0];
+}
+
+export function patchHomeHeroBlock(rich: WindowRichConfig, patch: Partial<WindowBlock>): WindowRichConfig {
+  return {
+    ...rich,
+    pages: rich.pages.map((p) => {
+      if (p.kind !== 'home') return p;
+      const list = p.blocks ?? structuredClone(DEFAULT_HOME_BLOCKS);
+      const hasHero = list.some((b) => b.kind === 'hero');
+      const nextBlocks = hasHero
+        ? list.map((b) => (b.kind === 'hero' ? { ...b, ...patch } : b))
+        : [{ ...DEFAULT_HOME_BLOCKS[0], ...patch }, ...list];
+      return { ...p, blocks: nextBlocks };
+    }),
+  };
 }
 
 export function computeCoverClipPath(curvePct: number): string {

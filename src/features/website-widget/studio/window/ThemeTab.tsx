@@ -34,6 +34,8 @@ import {
     buildThemeSurfaceVars,
     computeCoverClipPath,
     getCoverApexRatio,
+    getHomeHeroBlock,
+    patchHomeHeroBlock,
     resolveBannerIndicatorPlacement,
     type BannerIndicatorPos,
     type BannerIndicatorStyle,
@@ -102,6 +104,10 @@ export function ThemeTab({
     const logoAlign: WindowLogoAlign = rich.logoAlign || 'center';
     const resolvedIndPos = resolveBannerIndicatorPlacement(rich.home.bannerIndicatorPos || 'auto', curveVal, logoAlign);
     const intervalSec = Math.max(2, Math.min(15, rich.home.bannerIntervalSec || 6));
+    const heroBlock = getHomeHeroBlock(rich);
+    const heroTitle = heroBlock.title ?? 'Hi there';
+    const heroSubtitle = heroBlock.subtitle ?? 'Ask us anything or browse quick help below.';
+    const heroCta = heroBlock.ctaLabel ?? 'Start chat';
 
     useEffect(() => {
         if (!rich.home.bannerAutoSlide || banners.length < 2) return;
@@ -563,7 +569,21 @@ export function ThemeTab({
                         </div>
                     </div>
 
-                    <div className={`flex flex-wrap items-center gap-sm px-6 pt-11 text-2xs text-[var(--text-muted)] ${mockCaptionJustify}`}>
+                    {logoAlign !== 'center' && (
+                        <div className={`flex min-h-[2.1rem] items-center px-6 pt-1.5 ${logoAlign === 'right' ? 'justify-start' : 'justify-end'}`}>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-color)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-contrast)]">
+                                <span>{heroCta.trim() || 'Start chat'}</span>
+                                <ArrowRight size={13} aria-hidden="true" />
+                            </span>
+                        </div>
+                    )}
+
+                    <div className={`flex flex-col gap-0.5 px-6 ${logoAlign === 'center' ? 'pt-11 text-center' : logoAlign === 'right' ? 'pt-2 text-right' : 'pt-2 text-left'}`}>
+                        <strong className="text-base font-bold text-[var(--text-primary)]">{heroTitle || config.identity.name || 'Hi there'}</strong>
+                        <p className="text-xs text-[var(--text-secondary)]">{heroSubtitle || config.identity.subtitle || 'Ask us anything or browse quick help below.'}</p>
+                    </div>
+
+                    <div className={`flex flex-wrap items-center gap-sm px-6 pt-2 text-2xs text-[var(--text-muted)] ${mockCaptionJustify}`}>
                         <span>Logo: 256 × 256 px (1:1) · Banner: 760 × 280 px (2.7:1)</span>
                         {rich.about.logoUrl && (
                             <button
@@ -613,22 +633,38 @@ export function ThemeTab({
                     </div>
 
                     <div className="grid gap-lg md:grid-cols-2">
-                        <div className="flex flex-col gap-xs">
-                            <span className="text-xs font-medium text-[var(--text-secondary)]">Header style</span>
-                            <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as WindowHeaderStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
-                        </div>
-                        {banners.length > 1 && (
-                            <div className="flex flex-col justify-end">
-                                <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
-                                    <span className="text-xs font-medium text-[var(--text-primary)]">Auto-rotate banners ({intervalSec}s)</span>
-                                    <ToggleSwitch size="sm" active={rich.home.bannerAutoSlide} disabled={!canEdit} aria-label="Toggle banner auto rotate" onToggle={() => onPatch(c => { c.window.rich.home.bannerAutoSlide = !c.window.rich.home.bannerAutoSlide; return c; })} />
-                                </div>
-                            </div>
+                        <Input label="Greeting title" labelPosition="stacked" placeholder="Hi there" value={heroTitle} disabled={!canEdit} onChange={e => onPatch(c => { c.window.rich = patchHomeHeroBlock(c.window.rich, { title: e.target.value }); return c; })} />
+                        <Input label="Subtitle" labelPosition="stacked" placeholder="Ask us anything or browse quick help below." value={heroSubtitle} disabled={!canEdit} onChange={e => onPatch(c => { c.window.rich = patchHomeHeroBlock(c.window.rich, { subtitle: e.target.value }); return c; })} />
+                    </div>
+
+                    <div className="grid gap-lg md:grid-cols-2">
+                        {logoAlign !== 'center' && (
+                            <Input label="Action button (opposite logo)" labelPosition="stacked" placeholder="Start chat" value={heroCta} disabled={!canEdit} onChange={e => onPatch(c => { c.window.rich = patchHomeHeroBlock(c.window.rich, { ctaLabel: e.target.value }); return c; })} />
                         )}
+                        <div className="flex flex-col gap-xs">
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Time greeting</span>
+                            <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
+                                <span className="text-xs font-medium text-[var(--text-primary)]">Show Good morning / evening</span>
+                                <ToggleSwitch size="sm" active={heroBlock.showDynamicGreeting !== false} disabled={!canEdit} aria-label="Toggle time greeting" onToggle={() => onPatch(c => { c.window.rich = patchHomeHeroBlock(c.window.rich, { showDynamicGreeting: heroBlock.showDynamicGreeting === false }); return c; })} />
+                            </div>
+                        </div>
                     </div>
 
                     {banners.length > 1 && (
-                        <>
+                        <div className="flex flex-col gap-md rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] p-md">
+                            <div className="flex items-center justify-between gap-sm">
+                                <div>
+                                    <div className="text-xs font-semibold text-[var(--text-primary)]">Banner slideshow</div>
+                                    <div className="text-2xs text-[var(--text-muted)]">
+                                        {rich.home.bannerAutoSlide ? `Switches automatically every ${intervalSec}s` : 'Manual only — visitors click dots or lines'}
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-sm">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Auto-play</span>
+                                    <ToggleSwitch size="sm" active={rich.home.bannerAutoSlide} disabled={!canEdit} aria-label="Toggle banner auto play" onToggle={() => onPatch(c => { c.window.rich.home.bannerAutoSlide = !c.window.rich.home.bannerAutoSlide; return c; })} />
+                                </div>
+                            </div>
+
                             <div className="grid gap-lg md:grid-cols-2">
                                 <div className="flex flex-col gap-xs">
                                     <span className="text-xs font-medium text-[var(--text-secondary)]">Transition effect</span>
@@ -649,16 +685,18 @@ export function ThemeTab({
                             </div>
 
                             <div className="grid gap-lg md:grid-cols-2">
-                                <div className="flex flex-col gap-xs">
-                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Change every</span>
-                                    <ElasticSlider min={2} max={15} step={1} value={intervalSec} formatValue={v => `${v}s`} disabled={!canEdit} ariaLabel="Banner change interval" onChange={v => onPatch(c => { c.window.rich.home.bannerIntervalSec = v; return c; })} />
-                                </div>
+                                {rich.home.bannerAutoSlide && (
+                                    <div className="flex flex-col gap-xs">
+                                        <span className="text-xs font-medium text-[var(--text-secondary)]">Change every</span>
+                                        <ElasticSlider min={2} max={15} step={1} value={intervalSec} formatValue={v => `${v}s`} disabled={!canEdit} ariaLabel="Banner change interval" onChange={v => onPatch(c => { c.window.rich.home.bannerIntervalSec = v; return c; })} />
+                                    </div>
+                                )}
                                 <div className="flex flex-col gap-xs">
                                     <span className="text-xs font-medium text-[var(--text-secondary)]">Animation speed</span>
                                     <ElasticSlider min={500} max={2500} step={100} value={rich.home.bannerTransitionMs || 1200} formatValue={v => `${(v / 1000).toFixed(1)}s`} disabled={!canEdit} ariaLabel="Banner animation speed" onChange={v => onPatch(c => { c.window.rich.home.bannerTransitionMs = v; return c; })} />
                                 </div>
                             </div>
-                        </>
+                        </div>
                     )}
                 </div>
             </Card>
@@ -747,6 +785,10 @@ export function ThemeTab({
                                 return c;
                             })}
                         />
+                    </div>
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Page header style (Chat, FAQ & Form)</span>
+                        <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as WindowHeaderStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
                     </div>
                     <div className="flex flex-col gap-xs">
                         <span className="text-xs font-medium text-[var(--text-secondary)]">Shadow & depth</span>

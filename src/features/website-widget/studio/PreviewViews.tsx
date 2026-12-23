@@ -482,7 +482,27 @@ export function BlocksView({
                                     </div>
                                 </div>
                             </div>
-                            <div className={brandTextAlign} style={{ padding: '2.8rem var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)' }}>
+                            {logoAlign !== 'center' && (
+                                <div
+                                    className={`flex min-h-[2.65rem] items-center gap-sm pt-2 ${logoAlign === 'right' ? 'justify-start' : 'justify-end'}`}
+                                    style={{ paddingLeft: 'var(--cw-sec-x, 1.15rem)', paddingRight: 'var(--cw-sec-x, 1.15rem)' }}
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={onStartChat}
+                                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[var(--accent-color)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-contrast)]"
+                                        style={{ boxShadow: 'var(--cw-shadow-card, none)' }}
+                                    >
+                                        <Icons.MessageCircle size={13} aria-hidden="true" />
+                                        <span>{blk.ctaLabel?.trim() || 'Start chat'}</span>
+                                        <Icons.ArrowRight size={13} aria-hidden="true" />
+                                    </button>
+                                </div>
+                            )}
+                            <div
+                                className={brandTextAlign}
+                                style={{ padding: `${logoAlign === 'center' ? '2.8rem' : '0.55rem'} var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)` }}
+                            >
                                 <h1 className="font-bold leading-tight text-[var(--text-primary)]" style={{ fontSize: '1.55em' }}>{blk.title || botName}</h1>
                                 <p className="mt-0.5 font-medium text-[var(--text-secondary)]" style={{ fontSize: '0.92em' }}>{blk.subtitle || botTagline}</p>
                                 {blk.showDynamicGreeting !== false && (
