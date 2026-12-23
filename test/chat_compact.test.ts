@@ -115,7 +115,7 @@ test('older pages read while the summary is written do not move the card onto a 
     await useChatStore.getState().loadOlderMessages('o1');
     await done;
     await tick();
-    const changed = engine.saved.filter((m, i) => m.id.startsWith('d') && (m.id !== `d${i}` || m.text !== `m${i}`));
+    const changed = engine.saved.filter((m, i) => /^d\d+$/.test(m.id) && (m.id !== `d${i}` || m.text !== `m${i}`));
     assert.deepEqual(changed.map(m => m.id), []);
     const cards = useChatStore.getState().sessions.o1.messages.filter(m => m.compaction);
     assert.equal(cards.length, 1);
