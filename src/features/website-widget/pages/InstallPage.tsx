@@ -423,6 +423,7 @@ export function InstallPage({
                                     labelPosition="stacked"
                                     sizeVariant="sm"
                                     type="url"
+                                    leftIcon={<Lucide.Globe size={14} aria-hidden="true" />}
                                     value={draftUrl}
                                     disabled={readOnly || savingUrl}
                                     placeholder={defaultEndpoint}
@@ -481,6 +482,7 @@ export function InstallPage({
                                 <Input
                                     ref={domainInputRef}
                                     sizeVariant="sm"
+                                    leftIcon={<Lucide.Globe size={14} aria-hidden="true" />}
                                     value={newOrigin}
                                     error={originError || undefined}
                                     placeholder="https://your-website.com"
