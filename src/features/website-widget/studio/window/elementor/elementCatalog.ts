@@ -30,7 +30,6 @@ export const ELEMENT_CATALOG: ElementCatalogItem[] = [
     { kind: 'image', category: 'content', label: 'Image', desc: 'Upload or link image' },
     { kind: 'video', category: 'content', label: 'Video / Demo', desc: 'YouTube or demo card' },
 
-    { kind: 'hero', category: 'interactive', label: 'Hero cover', desc: 'Cover banner & logo' },
     { kind: 'ask', category: 'interactive', label: 'Chat Input', desc: 'Quick ask search bar' },
     { kind: 'sdk_form', category: 'interactive', label: 'Form', desc: 'Inputs, dropdown & date' },
     { kind: 'calendar', category: 'interactive', label: 'Calendar', desc: 'SDK date picker booking' },
@@ -182,9 +181,8 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     {
         id: 'support-home',
         label: 'Support Home',
-        desc: 'Hero, chat input, Bento cards, highlights & FAQs',
+        desc: 'Chat input, Bento cards, highlights & FAQs',
         build: () => [
-            createElementBlock('hero'),
             createElementBlock('ask'),
             createElementBlock('shortcuts'),
             createElementBlock('highlights'),

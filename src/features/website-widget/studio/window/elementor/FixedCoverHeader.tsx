@@ -1,0 +1,192 @@
+import { useEffect, useId, useState } from 'react';
+import { ArrowRight, EyeOff, MessageCircle } from 'lucide-react';
+import type { WidgetStudioConfig } from '../../types';
+import { BannerIndicators, BannerSlideLayers } from '../BannerSlides';
+import {
+    computeCoverClipPath,
+    getCoverApexRatio,
+    getHomeHeroBlock,
+    type WindowPageItem,
+} from '../windowTypes';
+
+function dynamicGreetingText(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
+}
+
+export function FixedCoverHeader({
+    config,
+    page,
+    onHide,
+}: {
+    config: WidgetStudioConfig;
+    page: WindowPageItem;
+    onHide?: () => void;
+}) {
+    const rich = config.window.rich;
+    const { home, about } = rich;
+    const heroBlock = getHomeHeroBlock(rich);
+    const [bannerState, setBannerState] = useState({ idx: 0, prev: -1 });
+    const [paused, setPaused] = useState(false);
+    const clipId = `cw-fc-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const banners = home.banners ?? [];
+    const intervalMs = Math.max(2, Math.min(15, home.bannerIntervalSec || 6)) * 1000;
+
+    useEffect(() => {
+        if (bannerState.idx >= banners.length && banners.length > 0) setBannerState({ idx: 0, prev: -1 });
+    }, [banners.length, bannerState.idx]);
+
+    useEffect(() => {
+        if (!home.bannerAutoSlide || banners.length < 2 || paused) return;
+        const t = window.setInterval(
+            () => setBannerState(s => ({ prev: s.idx % banners.length, idx: (s.idx + 1) % banners.length })),
+            intervalMs,
+        );
+        return () => window.clearInterval(t);
+    }, [home.bannerAutoSlide, banners.length, intervalMs, paused]);
+
+    const botName = config.identity.name || 'Cluaiz Assistant';
+    const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
+    const curveVal = rich.coverCurvePct ?? -40;
+    const curvePath = computeCoverClipPath(curveVal);
+    const apexRatio = getCoverApexRatio(curveVal);
+    const logoAlign = rich.logoAlign || 'center';
+    const hdrStyle = rich.headerStyle || 'brand';
+
+    const avPosStyle =
+        logoAlign === 'left'
+            ? { left: 'var(--cw-sec-x, 1.15rem)', right: 'auto', transform: 'translate(0, -50%)' }
+            : logoAlign === 'right'
+                ? { left: 'auto', right: 'var(--cw-sec-x, 1.15rem)', transform: 'translate(0, -50%)' }
+                : { left: '50%', right: 'auto', transform: 'translate(-50%, -50%)' };
+    const brandTextAlign = logoAlign === 'left' ? 'text-left' : logoAlign === 'right' ? 'text-right' : 'text-center';
+
+    const coverBg =
+        banners.length > 0
+            ? {}
+            : hdrStyle === 'flat'
+                ? { background: 'var(--bg-secondary)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
+                : hdrStyle === 'glass'
+                    ? { background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 42%, transparent), color-mix(in srgb, var(--bg-secondary) 55%, transparent))', backdropFilter: 'blur(20px)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
+                    : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
+
+    const headingText = page.kind === 'home' ? (heroBlock.title || botName) : page.label;
+    const subtitleText = page.kind === 'home' ? (heroBlock.subtitle || config.identity.subtitle) : (heroBlock.subtitle || '');
+
+    return (
+        <div
+            className="group/cov relative shrink-0"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+        >
+            <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
+                <defs>
+                    <clipPath id={clipId} clipPathUnits="objectBoundingBox">
+                        <path d={curvePath} />
+                    </clipPath>
+                </defs>
+            </svg>
+
+            {onHide && (
+                <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); onHide(); }}
+                    className="absolute right-2 top-2 z-30 inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white opacity-0 backdrop-blur transition-opacity group-hover/cov:opacity-100"
+                    title="Hide cover header on this page"
+                >
+                    <EyeOff size={11} aria-hidden="true" />
+                    <span>Hide cover</span>
+                </button>
+            )}
+
+            <div className="relative" style={{ height: 'var(--cw-cover-h, 7.25rem)' }}>
+                <div
+                    className="relative h-full w-full overflow-hidden"
+                    style={{
+                        ...coverBg,
+                        clipPath: `url(#${clipId})`,
+                        WebkitClipPath: `url(#${clipId})`,
+                        boxShadow: 'var(--cw-shadow-hero, none)',
+                    }}
+                >
+                    {banners.length > 0 ? (
+                        <BannerSlideLayers
+                            banners={banners}
+                            activeIdx={bannerState.idx}
+                            prevIdx={bannerState.prev}
+                            effect={home.bannerEffect || 'fade'}
+                            transitionMs={home.bannerTransitionMs || 1200}
+                        />
+                    ) : hdrStyle !== 'flat' && (
+                        <>
+                            <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
+                            <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
+                        </>
+                    )}
+                </div>
+
+                <BannerIndicators
+                    count={banners.length}
+                    activeIdx={bannerState.idx}
+                    indicatorPos={home.bannerIndicatorPos || 'auto'}
+                    indicatorStyle={home.bannerIndicatorStyle || 'dots'}
+                    coverCurvePct={curveVal}
+                    logoAlign={logoAlign}
+                    onSelect={next => setBannerState(s => ({ prev: s.idx, idx: next }))}
+                />
+
+                <div
+                    className="absolute z-10 transition-[top,left,right,transform] duration-150"
+                    style={{ top: `${Math.round(apexRatio * 1000) / 10}%`, ...avPosStyle }}
+                >
+                    <div className="relative rounded-full bg-[var(--bg-primary)] p-1" style={{ boxShadow: 'var(--cw-shadow-card, none)' }}>
+                        <div
+                            className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] font-extrabold text-[var(--accent-color)]"
+                            style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)', fontSize: '1.8em' }}
+                        >
+                            {about.logoUrl ? <img src={about.logoUrl} alt={botName} className="h-full w-full object-cover" /> : initial}
+                        </div>
+                        <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-[2.5px] border-[var(--bg-primary)] bg-emerald-500" />
+                    </div>
+                </div>
+            </div>
+
+            {logoAlign !== 'center' && (
+                <div
+                    className={`flex min-h-[2.3rem] items-center gap-sm pt-2 ${logoAlign === 'right' ? 'justify-start' : 'justify-end'}`}
+                    style={{ paddingLeft: 'var(--cw-sec-x, 1.15rem)', paddingRight: 'var(--cw-sec-x, 1.15rem)' }}
+                >
+                    <span
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-color)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]"
+                        style={{ boxShadow: 'var(--cw-shadow-card, none)' }}
+                    >
+                        <MessageCircle size={11} aria-hidden="true" />
+                        <span>{heroBlock.ctaLabel?.trim() || 'Start chat'}</span>
+                        <ArrowRight size={11} aria-hidden="true" />
+                    </span>
+                </div>
+            )}
+
+            <div
+                className={brandTextAlign}
+                style={{ padding: `${logoAlign === 'center' ? '2.25rem' : '0.35rem'} var(--cw-sec-x, 1.15rem) 0.6rem` }}
+            >
+                <h2 className="font-bold leading-tight text-[var(--text-primary)]" style={{ fontSize: '1.25em' }}>
+                    {headingText}
+                </h2>
+                {subtitleText && (
+                    <p className="mt-0.5 font-medium text-[var(--text-secondary)]" style={{ fontSize: '0.82em' }}>
+                        {subtitleText}
+                    </p>
+                )}
+                {page.kind === 'home' && heroBlock.showDynamicGreeting !== false && (
+                    <p className="mt-1 font-bold uppercase tracking-wider text-[var(--accent-color)]" style={{ fontSize: '0.72em' }}>
+                        {dynamicGreetingText()} 👋
+                    </p>
+                )}
+            </div>
+        </div>
+    );
+}

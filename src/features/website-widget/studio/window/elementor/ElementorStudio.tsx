@@ -3,6 +3,8 @@ import {
     CalendarDays,
     ChevronRight,
     Columns2,
+    Eye,
+    EyeOff,
     FormInput,
     GripHorizontal,
     Heading,
@@ -59,6 +61,7 @@ import {
 import { ELEMENT_CATALOG, ELEMENT_CATEGORIES, PAGE_TEMPLATES, createElementBlock } from './elementCatalog';
 import { ElementInspector } from './ElementInspector';
 import { DRAG_ADD_PREFIX, ElementorCanvasNodeList, type CanvasDropHandlers } from './ElementorCanvasNode';
+import { FixedCoverHeader } from './FixedCoverHeader';
 import { NavigatorTree } from './NavigatorTree';
 
 const ELEMENT_ICONS: Record<WindowBlockKind, typeof Home> = {
@@ -229,6 +232,16 @@ export function ElementorStudio({
     const widgetWidthPx = Math.max(320, Math.min(520, config.window.widthPx || 380));
     const widgetHeightPx = Math.max(460, Math.min(720, config.window.heightPx || 540));
     const showInnerNav = rich.navMode !== 'chat-only' && rich.skin === 'bottom-bar';
+    const showCover = Boolean(activePage && !isChatPage && activePage.showCover !== false);
+    const canvasBlocks = showCover ? blocks.filter(b => b.kind !== 'hero') : blocks;
+    const togglePageCover = () => {
+        if (!activePage || isChatPage || !canEdit) return;
+        const nextVal = activePage.showCover === false ? true : false;
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, showCover: nextVal } : p));
+            return c;
+        });
+    };
     const switchPage = (id: string, isChat: boolean) => {
         setActivePageId(id);
         setSelectedBlockId(null);
@@ -427,7 +440,19 @@ export function ElementorStudio({
                     </div>
 
                     <div className="flex items-center gap-xs">
-                        <Badge tone="neutral" size="sm">Chat widget · {widgetWidthPx} × {widgetHeightPx} px</Badge>
+                        {!isChatPage && activePage && (
+                            <Button
+                                variant={showCover ? 'outline' : 'ghost'}
+                                size="sm"
+                                disabled={!canEdit}
+                                onClick={togglePageCover}
+                                title={showCover ? 'Hide fixed cover header on this page' : 'Show fixed cover header on this page'}
+                            >
+                                {showCover ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />}
+                                <span>{showCover ? 'Cover on' : 'Cover off'}</span>
+                            </Button>
+                        )}
+                        <Badge tone="neutral" size="sm">{widgetWidthPx} × {widgetHeightPx}</Badge>
                         <div className="mx-1 h-4 w-px bg-[var(--border-color)]" />
                         <IconButton size="xs" disabled={undoStack.length === 0 || isChatPage} aria-label="Undo" onClick={handleUndo}><Undo2 size={13} aria-hidden="true" /></IconButton>
                         <IconButton size="xs" disabled={redoStack.length === 0 || isChatPage} aria-label="Redo" onClick={handleRedo}><Redo2 size={13} aria-hidden="true" /></IconButton>
@@ -484,26 +509,35 @@ export function ElementorStudio({
                                 />
                             </div>
                         ) : (
-                            <div className="flex min-h-0 flex-1 flex-col gap-xs overflow-y-auto p-sm">
-                                <ElementorCanvasNodeList
-                                    blocks={blocks}
-                                    parentId={null}
-                                    config={config}
-                                    selectedId={selectedBlockId}
-                                    onSelect={selectBlock}
-                                    onMoveDelta={(id, delta) => commitBlocks(moveBlockByDelta(blocks, id, delta))}
-                                    onDuplicate={id => {
-                                        const res = duplicateBlockInTree(blocks, id);
-                                        commitBlocks(res.next);
-                                        if (res.newId) setSelectedBlockId(res.newId);
-                                    }}
-                                    onDelete={id => {
-                                        commitBlocks(deleteBlockFromTree(blocks, id));
-                                        if (selectedBlockId === id) setSelectedBlockId(null);
-                                    }}
-                                    onRunAction={() => {}}
-                                    dropHandlers={dropHandlers}
-                                />
+                            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                                {showCover && activePage && (
+                                    <FixedCoverHeader
+                                        config={config}
+                                        page={activePage}
+                                        onHide={canEdit ? togglePageCover : undefined}
+                                    />
+                                )}
+                                <div className="flex flex-1 flex-col gap-xs p-sm">
+                                    <ElementorCanvasNodeList
+                                        blocks={canvasBlocks}
+                                        parentId={null}
+                                        config={config}
+                                        selectedId={selectedBlockId}
+                                        onSelect={selectBlock}
+                                        onMoveDelta={(id, delta) => commitBlocks(moveBlockByDelta(blocks, id, delta))}
+                                        onDuplicate={id => {
+                                            const res = duplicateBlockInTree(blocks, id);
+                                            commitBlocks(res.next);
+                                            if (res.newId) setSelectedBlockId(res.newId);
+                                        }}
+                                        onDelete={id => {
+                                            commitBlocks(deleteBlockFromTree(blocks, id));
+                                            if (selectedBlockId === id) setSelectedBlockId(null);
+                                        }}
+                                        onRunAction={() => {}}
+                                        dropHandlers={dropHandlers}
+                                    />
+                                </div>
                             </div>
                         )}
 
