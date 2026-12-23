@@ -74,8 +74,12 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
             toast.error(`The chat could not be compacted: ${error instanceof Error ? error.message : String(error)}`);
             return;
         }
+        // The cut is the card's place in the open chat: a read of the whole saved chat lists messages saved during the
+        // read (a prompt, a half-written answer) before the unsaved card, and they must stay out of this summary
+        const open = useChatStore.getState().sessions[sessionId]?.messages ?? [];
+        const newer = new Set(open.slice(open.findIndex(m => m.id === cardId) + 1).map(m => m.id));
         const at = whole.findIndex(m => m.id === cardId);
-        const messages = at < 0 ? whole.filter(m => m.id !== cardId) : whole.slice(0, at);
+        const messages = (at < 0 ? whole : whole.slice(0, at)).filter(m => m.id !== cardId && !newer.has(m.id));
         const replaced = messagesSinceCompaction(messages).length;
         const history = buildChatHistory(messages);
         if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { drop(); return; }

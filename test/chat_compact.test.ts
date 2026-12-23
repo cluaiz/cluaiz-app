@@ -203,3 +203,30 @@ test('a failed prompt left out of the summary is not named in covers, so it is s
     const live = texts(buildChatHistory(useChatStore.getState().sessions.m2.messages, { preservePlainUserErrors: true }));
     assert.equal(live.includes('the prompt that failed'), true);
 });
+
+test('a prompt and a half-written answer saved while a never-loaded chat is read stay out of the summary', async t => {
+    savingChat(t, 'm3', 120);
+    // The saved chat is read after a wait, so what is saved meanwhile is in that read
+    const driver = chatStorageManager.getDriver() as any;
+    const read = driver.loadSessionMessages;
+    t.mock.method(driver, 'loadSessionMessages', async (...args: any[]) => { await tick(20); return read(...args); });
+    const sent: any[] = [];
+    t.mock.method(chatApi, 'createCompletion', async (request: any) => { sent.push(request); return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
+    // The chat's page never loaded (hasOlderMessages unset), so the compaction reads the whole saved chat
+    const done = compactSession('m3', false);
+    await tick(5);
+    const store = useChatStore.getState();
+    store.addMessage('m3', { sender: 'user', text: 'SENT-DURING', time: '', date: 1 });
+    store.addMessage('m3', { sender: 'assistant', text: 'par', time: '', date: 1 });
+    // A change to the answer saves it while it is still being written
+    useChatStore.getState().updateMessage('m3', useChatStore.getState().sessions.m3.messages.length - 1, m => ({ ...m, thinkingDuration: '1' }));
+    await done;
+    useChatStore.getState().appendTokenToLastMessage('m3', 'tial-FULL');
+    await useChatStore.getState().finalizeAssistantMessage('m3');
+    await tick();
+    const input = texts(sent[0].messages);
+    assert.equal(input.includes('SENT-DURING'), false);
+    assert.equal(input.includes('par'), false);
+    const live = texts(buildChatHistory(useChatStore.getState().sessions.m3.messages));
+    assert.deepEqual(live.slice(-2), ['SENT-DURING', 'partial-FULL']);
+});
