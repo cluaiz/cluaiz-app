@@ -4,6 +4,7 @@ import { Button, IconButton } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { LEAD_FIELD_OPTIONS, type LeadFieldKey, type WidgetStudioConfig } from './types';
 import { computeCoverClipPath, getCoverApexRatio } from './window/windowTypes';
+import { BannerIndicators, BannerSlideLayers } from './window/BannerSlides';
 
 export interface PreviewMessage {
     id: string;
@@ -366,25 +367,31 @@ export function BlocksView({
     const [hoverRating, setHoverRating] = useState(0);
     const [feedback, setFeedback] = useState('');
     const [feedbackSent, setFeedbackSent] = useState(false);
-    const [bannerIdx, setBannerIdx] = useState(0);
+    const [bannerState, setBannerState] = useState({ idx: 0, prev: -1 });
+    const [bannerPaused, setBannerPaused] = useState(false);
     const clipId = `cw-cv-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
     const banners = home.banners ?? [];
+    const intervalMs = Math.max(2, Math.min(15, home.bannerIntervalSec || 6)) * 1000;
 
     useEffect(() => {
-        if (bannerIdx >= banners.length && banners.length > 0) setBannerIdx(0);
-    }, [banners.length, bannerIdx]);
+        if (bannerState.idx >= banners.length && banners.length > 0) setBannerState({ idx: 0, prev: -1 });
+    }, [banners.length, bannerState.idx]);
 
     useEffect(() => {
-        if (!home.bannerAutoSlide || banners.length < 2) return;
-        const t = window.setInterval(() => setBannerIdx(i => (i + 1) % banners.length), 4000);
+        if (!home.bannerAutoSlide || banners.length < 2 || bannerPaused) return;
+        const t = window.setInterval(
+            () => setBannerState(s => ({ prev: s.idx % banners.length, idx: (s.idx + 1) % banners.length })),
+            intervalMs,
+        );
         return () => window.clearInterval(t);
-    }, [home.bannerAutoSlide, banners.length]);
+    }, [home.bannerAutoSlide, banners.length, intervalMs, bannerPaused]);
 
     const botName = config.identity.name || 'Cluaiz Assistant';
     const botTagline = config.identity.subtitle || 'Online • Typically replies in seconds';
     const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
-    const curvePath = computeCoverClipPath(config.window.rich.coverCurvePct ?? -40);
-    const apexRatio = getCoverApexRatio(config.window.rich.coverCurvePct ?? -40);
+    const curveVal = config.window.rich.coverCurvePct ?? -40;
+    const curvePath = computeCoverClipPath(curveVal);
+    const apexRatio = getCoverApexRatio(curveVal);
     const logoAlign = config.window.rich.logoAlign || 'center';
     const avPosStyle =
         logoAlign === 'left'
@@ -410,10 +417,10 @@ export function BlocksView({
                 if (blk.kind === 'hero') {
                     const hdrStyle = config.window.rich.headerStyle || 'brand';
                     const fallbackBg = blk.bgMode === 'image' && blk.imageUrl ? blk.imageUrl : '';
-                    const activeBanner = banners.length > 0 ? banners[bannerIdx % banners.length] : fallbackBg;
+                    const slideList = banners.length > 0 ? banners : fallbackBg ? [fallbackBg] : [];
                     const coverStyle =
-                        activeBanner
-                            ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.42)), url(${activeBanner})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                        slideList.length > 0
+                            ? {}
                             : hdrStyle === 'flat'
                                 ? { background: 'var(--bg-secondary)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
                                 : hdrStyle === 'glass'
@@ -421,7 +428,12 @@ export function BlocksView({
                                     : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
                     return (
                         <div key={blk.id} className="relative">
-                            <div className="relative" style={{ height: 'var(--cw-cover-h, 7.25rem)' }}>
+                            <div
+                                className="relative"
+                                style={{ height: 'var(--cw-cover-h, 7.25rem)' }}
+                                onMouseEnter={() => setBannerPaused(true)}
+                                onMouseLeave={() => setBannerPaused(false)}
+                            >
                                 <div
                                     className="relative h-full w-full overflow-hidden"
                                     style={{
@@ -431,26 +443,30 @@ export function BlocksView({
                                         boxShadow: 'var(--cw-shadow-hero, none)',
                                     }}
                                 >
-                                    {!activeBanner && hdrStyle !== 'flat' && (
+                                    {slideList.length > 0 ? (
+                                        <BannerSlideLayers
+                                            banners={slideList}
+                                            activeIdx={bannerState.idx}
+                                            prevIdx={bannerState.prev}
+                                            effect={home.bannerEffect || 'fade'}
+                                            transitionMs={home.bannerTransitionMs || 1200}
+                                        />
+                                    ) : hdrStyle !== 'flat' && (
                                         <>
                                             <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
                                             <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
                                         </>
                                     )}
-                                    {banners.length > 1 && (
-                                        <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1.5">
-                                            {banners.map((_, idx) => (
-                                                <button
-                                                    key={idx}
-                                                    type="button"
-                                                    aria-label={`Banner ${idx + 1}`}
-                                                    onClick={() => setBannerIdx(idx)}
-                                                    className={`h-1.5 rounded-full transition-all ${idx === bannerIdx % banners.length ? 'w-4 bg-white' : 'w-1.5 bg-white/55'}`}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
                                 </div>
+                                <BannerIndicators
+                                    count={banners.length}
+                                    activeIdx={bannerState.idx}
+                                    indicatorPos={home.bannerIndicatorPos || 'auto'}
+                                    indicatorStyle={home.bannerIndicatorStyle || 'dots'}
+                                    coverCurvePct={curveVal}
+                                    logoAlign={logoAlign}
+                                    onSelect={next => setBannerState(s => ({ prev: s.idx, idx: next }))}
+                                />
                                 <div
                                     className="absolute z-10 transition-[top,left,right,transform] duration-150"
                                     style={{ top: `${Math.round(apexRatio * 1000) / 10}%`, ...avPosStyle }}

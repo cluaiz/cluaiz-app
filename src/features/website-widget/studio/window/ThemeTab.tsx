@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
     AppWindow,
     ArrowLeft,
@@ -34,11 +34,19 @@ import {
     buildThemeSurfaceVars,
     computeCoverClipPath,
     getCoverApexRatio,
+    resolveBannerIndicatorPlacement,
+    type BannerIndicatorPos,
+    type BannerIndicatorStyle,
+    type BannerTransitionEffect,
     type WindowDensity,
     type WindowDesignSkin,
     type WindowHeaderStyle,
     type WindowLogoAlign,
 } from './windowTypes';
+import { BannerIndicators, BannerSlideLayers } from './BannerSlides';
+
+const indPosLabel = (pos: 'top-left' | 'bottom-left' | 'bottom-right') =>
+    pos === 'top-left' ? 'Top left' : pos === 'bottom-right' ? 'Bottom right' : 'Bottom left';
 
 const borderLabel = (v: number) => (v === 0 ? 'None' : v < 50 ? 'Soft' : v === 50 ? 'Default' : v < 100 ? 'Strong' : 'High');
 const curveLabel = (v: number) => (v === 0 ? 'Flat' : v < 0 ? `Reverse ${Math.abs(v)}%` : `Round ${v}%`);
@@ -84,14 +92,25 @@ export function ThemeTab({
     const heightPx = Math.max(400, Math.min(720, w.heightPx || 540));
     const logoInputRef = useRef<HTMLInputElement>(null);
     const bannerInputRef = useRef<HTMLInputElement>(null);
-    const [activeMockBanner, setActiveMockBanner] = useState(0);
+    const [mockBannerState, setMockBannerState] = useState({ idx: 0, prev: -1 });
     const mockClipId = `cw-mk-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
     const banners = rich.home.banners ?? [];
-    const safeMockIdx = banners.length > 0 ? activeMockBanner % banners.length : 0;
-    const mockBannerUrl = banners.length > 0 ? banners[safeMockIdx] : '';
-    const mockCurvePath = computeCoverClipPath(rich.coverCurvePct ?? -40);
-    const mockApexRatio = getCoverApexRatio(rich.coverCurvePct ?? -40);
+    const safeMockIdx = banners.length > 0 ? mockBannerState.idx % banners.length : 0;
+    const curveVal = rich.coverCurvePct ?? -40;
+    const mockCurvePath = computeCoverClipPath(curveVal);
+    const mockApexRatio = getCoverApexRatio(curveVal);
     const logoAlign: WindowLogoAlign = rich.logoAlign || 'center';
+    const resolvedIndPos = resolveBannerIndicatorPlacement(rich.home.bannerIndicatorPos || 'auto', curveVal, logoAlign);
+    const intervalSec = Math.max(2, Math.min(15, rich.home.bannerIntervalSec || 6));
+
+    useEffect(() => {
+        if (!rich.home.bannerAutoSlide || banners.length < 2) return;
+        const t = window.setInterval(
+            () => setMockBannerState(s => ({ prev: s.idx % banners.length, idx: (s.idx + 1) % banners.length })),
+            intervalSec * 1000,
+        );
+        return () => window.clearInterval(t);
+    }, [rich.home.bannerAutoSlide, banners.length, intervalSec]);
     const mockAvPosStyle =
         logoAlign === 'left'
             ? { left: '1.5rem', right: 'auto', transform: 'translate(0, -50%)' }
@@ -438,7 +457,7 @@ export function ThemeTab({
                             onPatch(c => {
                                 const next = [...(c.window.rich.home.banners ?? []), ...urls].slice(0, 6);
                                 c.window.rich.home.banners = next;
-                                setActiveMockBanner(next.length - 1);
+                                setMockBannerState(s => ({ prev: s.idx, idx: next.length - 1 }));
                                 return c;
                             });
                         });
@@ -469,18 +488,24 @@ export function ThemeTab({
                             style={{
                                 clipPath: `url(#${mockClipId})`,
                                 WebkitClipPath: `url(#${mockClipId})`,
-                                background: mockBannerUrl
+                                background: banners.length > 0
                                     ? undefined
                                     : (rich.headerStyle || 'brand') === 'flat'
                                         ? 'var(--bg-secondary)'
                                         : rich.headerStyle === 'glass'
                                             ? 'linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 42%, transparent), color-mix(in srgb, var(--bg-secondary) 55%, transparent))'
                                             : 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))',
-                                ...(mockBannerUrl
-                                    ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.18), rgba(0,0,0,0.34)), url(${mockBannerUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-                                    : {}),
                             }}
                         >
+                            {banners.length > 0 && (
+                                <BannerSlideLayers
+                                    banners={banners}
+                                    activeIdx={safeMockIdx}
+                                    prevIdx={mockBannerState.prev}
+                                    effect={rich.home.bannerEffect || 'fade'}
+                                    transitionMs={rich.home.bannerTransitionMs || 1200}
+                                />
+                            )}
                             {banners.length === 0 && (
                                 <span className="inline-flex items-center gap-xs rounded-full border border-white/25 bg-black/50 px-md py-1.5 text-xs font-semibold text-white backdrop-blur-md transition group-hover:bg-black/70">
                                     <ImagePlus size={14} aria-hidden="true" />
@@ -489,19 +514,15 @@ export function ThemeTab({
                             )}
                         </div>
 
-                        {banners.length > 1 && (
-                            <div className="absolute left-3 top-3.5 z-20 flex items-center gap-1.5" onClick={e => e.stopPropagation()}>
-                                {banners.map((_, idx) => (
-                                    <button
-                                        key={idx}
-                                        type="button"
-                                        aria-label={`Preview banner ${idx + 1}`}
-                                        onClick={() => setActiveMockBanner(idx)}
-                                        className={`h-1.5 rounded-full transition-all ${idx === safeMockIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/55'}`}
-                                    />
-                                ))}
-                            </div>
-                        )}
+                        <BannerIndicators
+                            count={banners.length}
+                            activeIdx={safeMockIdx}
+                            indicatorPos={rich.home.bannerIndicatorPos || 'auto'}
+                            indicatorStyle={rich.home.bannerIndicatorStyle || 'dots'}
+                            coverCurvePct={curveVal}
+                            logoAlign={logoAlign}
+                            onSelect={next => setMockBannerState(s => ({ prev: s.idx, idx: next }))}
+                        />
 
                         {banners.length >= 1 && banners.length < 6 && canEdit && (
                             <button
@@ -563,7 +584,7 @@ export function ThemeTab({
                         {banners.map((url, idx) => (
                             <div
                                 key={`${idx}-${url.slice(0, 24)}`}
-                                onClick={() => setActiveMockBanner(idx)}
+                                onClick={() => setMockBannerState(s => ({ prev: s.idx, idx }))}
                                 className={`relative cursor-pointer overflow-hidden rounded-md border bg-[var(--bg-primary)] ${idx === safeMockIdx ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]' : 'border-[var(--border-color)]'}`}
                                 style={{ aspectRatio: '2.7 / 1' }}
                             >
@@ -599,12 +620,46 @@ export function ThemeTab({
                         {banners.length > 1 && (
                             <div className="flex flex-col justify-end">
                                 <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
-                                    <span className="text-xs font-medium text-[var(--text-primary)]">Auto-rotate banners (4s)</span>
+                                    <span className="text-xs font-medium text-[var(--text-primary)]">Auto-rotate banners ({intervalSec}s)</span>
                                     <ToggleSwitch size="sm" active={rich.home.bannerAutoSlide} disabled={!canEdit} aria-label="Toggle banner auto rotate" onToggle={() => onPatch(c => { c.window.rich.home.bannerAutoSlide = !c.window.rich.home.bannerAutoSlide; return c; })} />
                                 </div>
                             </div>
                         )}
                     </div>
+
+                    {banners.length > 1 && (
+                        <>
+                            <div className="grid gap-lg md:grid-cols-2">
+                                <div className="flex flex-col gap-xs">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Transition effect</span>
+                                    <Tabs variant="segment" size="md" fullWidth value={rich.home.bannerEffect || 'fade'} onChange={val => onPatch(c => { c.window.rich.home.bannerEffect = val as BannerTransitionEffect; return c; })} items={[{ id: 'fade', label: 'Fade' }, { id: 'slide', label: 'Slide' }, { id: 'zoom', label: 'Zoom' }]} />
+                                </div>
+                                <div className="flex flex-col gap-xs">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Indicator style</span>
+                                    <Tabs variant="segment" size="md" fullWidth value={rich.home.bannerIndicatorStyle || 'dots'} onChange={val => onPatch(c => { c.window.rich.home.bannerIndicatorStyle = val as BannerIndicatorStyle; return c; })} items={[{ id: 'dots', label: 'Dots' }, { id: 'line', label: 'Line' }]} />
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col gap-xs">
+                                <div className="flex items-center justify-between gap-sm">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Indicator position</span>
+                                    <Badge tone="neutral" size="sm">Now: {indPosLabel(resolvedIndPos)}</Badge>
+                                </div>
+                                <Tabs variant="segment" size="md" fullWidth value={rich.home.bannerIndicatorPos || 'auto'} onChange={val => onPatch(c => { c.window.rich.home.bannerIndicatorPos = val as BannerIndicatorPos; return c; })} items={[{ id: 'auto', label: 'Auto' }, { id: 'top-left', label: 'Top left' }, { id: 'bottom', label: 'Bottom' }]} />
+                            </div>
+
+                            <div className="grid gap-lg md:grid-cols-2">
+                                <div className="flex flex-col gap-xs">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Change every</span>
+                                    <ElasticSlider min={2} max={15} step={1} value={intervalSec} formatValue={v => `${v}s`} disabled={!canEdit} ariaLabel="Banner change interval" onChange={v => onPatch(c => { c.window.rich.home.bannerIntervalSec = v; return c; })} />
+                                </div>
+                                <div className="flex flex-col gap-xs">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Animation speed</span>
+                                    <ElasticSlider min={500} max={2500} step={100} value={rich.home.bannerTransitionMs || 1200} formatValue={v => `${(v / 1000).toFixed(1)}s`} disabled={!canEdit} ariaLabel="Banner animation speed" onChange={v => onPatch(c => { c.window.rich.home.bannerTransitionMs = v; return c; })} />
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </Card>
 

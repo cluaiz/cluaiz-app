@@ -6,6 +6,10 @@ export type WindowSubTabId = 'theme' | 'pages' | 'chat' | 'advanced';
 export type WindowDesignSkin = 'bottom-bar' | 'side-drawer' | 'back-stack' | 'bottom-sheet';
 export type WindowHeaderStyle = 'brand' | 'flat' | 'glass';
 export type WindowLogoAlign = 'left' | 'center' | 'right';
+export type BannerIndicatorPos = 'auto' | 'top-left' | 'bottom';
+export type BannerIndicatorStyle = 'dots' | 'line';
+export type BannerTransitionEffect = 'fade' | 'slide' | 'zoom';
+export type ResolvedIndicatorPos = 'top-left' | 'bottom-left' | 'bottom-right';
 export type WindowPageKind = 'home' | 'chat' | 'faq' | 'form' | 'about' | 'updates' | 'custom';
 export type WindowPageIcon =
   | 'home'
@@ -110,6 +114,11 @@ export interface WindowRichConfig {
     shortcuts: WindowShortcutItem[];
     banners: string[];
     bannerAutoSlide: boolean;
+    bannerIntervalSec: number;
+    bannerTransitionMs: number;
+    bannerEffect: BannerTransitionEffect;
+    bannerIndicatorPos: BannerIndicatorPos;
+    bannerIndicatorStyle: BannerIndicatorStyle;
   };
   chat: {
     showTimestamps: boolean;
@@ -298,6 +307,11 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
     ],
     banners: [],
     bannerAutoSlide: true,
+    bannerIntervalSec: 6,
+    bannerTransitionMs: 1200,
+    bannerEffect: 'fade',
+    bannerIndicatorPos: 'auto',
+    bannerIndicatorStyle: 'dots',
   },
   chat: {
     showTimestamps: true,
@@ -398,6 +412,16 @@ export function getCoverApexRatio(curvePct: number): number {
   const c = Math.max(-100, Math.min(100, curvePct || 0));
   if (c >= 0) return 1;
   return 1 - (Math.abs(c) / 100) * 0.24;
+}
+
+export function resolveBannerIndicatorPlacement(
+  setting: BannerIndicatorPos,
+  coverCurvePct: number,
+  logoAlign: WindowLogoAlign,
+): ResolvedIndicatorPos {
+  if (setting === 'top-left') return 'top-left';
+  if (setting === 'auto' && Math.abs(coverCurvePct || 0) >= 50) return 'top-left';
+  return logoAlign === 'left' ? 'bottom-right' : 'bottom-left';
 }
 
 export function computeCoverClipPath(curvePct: number): string {
@@ -567,6 +591,11 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
       shortcuts: Array.isArray(raw.home?.shortcuts) ? raw.home.shortcuts : base.home.shortcuts,
       banners: Array.isArray(raw.home?.banners) ? raw.home.banners.filter((u): u is string => typeof u === 'string' && u.length > 0) : base.home.banners,
       bannerAutoSlide: typeof raw.home?.bannerAutoSlide === 'boolean' ? raw.home.bannerAutoSlide : base.home.bannerAutoSlide,
+      bannerIntervalSec: typeof raw.home?.bannerIntervalSec === 'number' ? Math.max(2, Math.min(15, raw.home.bannerIntervalSec)) : base.home.bannerIntervalSec,
+      bannerTransitionMs: typeof raw.home?.bannerTransitionMs === 'number' ? Math.max(500, Math.min(2500, raw.home.bannerTransitionMs)) : base.home.bannerTransitionMs,
+      bannerEffect: raw.home?.bannerEffect === 'slide' || raw.home?.bannerEffect === 'zoom' ? raw.home.bannerEffect : 'fade',
+      bannerIndicatorPos: raw.home?.bannerIndicatorPos === 'top-left' || raw.home?.bannerIndicatorPos === 'bottom' ? raw.home.bannerIndicatorPos : 'auto',
+      bannerIndicatorStyle: raw.home?.bannerIndicatorStyle === 'line' ? 'line' : 'dots',
     },
     chat: {
       ...base.chat,
