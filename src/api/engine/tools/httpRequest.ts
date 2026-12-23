@@ -2,7 +2,7 @@ import { callCep, CepError } from '../../client/cep';
 import { ApiError, errorMessage } from '../../client/errors';
 
 /** What the HTTP Request tool answers (cluaiz-tools `plugins/http-request`); an error status is an answer too */
-export interface HttpAnswer { http_status: number; content_type?: string; json?: unknown; text?: string; truncated?: boolean }
+export interface HttpAnswer { http_status: number; content_type?: string; json?: unknown; text?: string; truncated?: boolean; /** Why the body is left out: `invalid_json` or `unsupported_content_type` */ body_error?: string }
 /** The Engine asks before a write and before any call with a connection. The yes is for this exact call, once */
 export interface HttpQuestion { approval: string; target: string }
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);

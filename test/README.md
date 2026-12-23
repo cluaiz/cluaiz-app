@@ -555,4 +555,6 @@ a speech-to-text and a text-to-speech model.
 
 `project_sources`, `project_websites` and `project_connections` (`.test.ts`) run websites and APIs (`src/features/sources`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`: files, open workspace, tool answers). Bundle with the `call_turn` command above.
 
+`project_source_pages.test.tsx` (same command as `work_home_tiles` below) checks the pages of websites and APIs on the hook runtime: what a test of an endpoint shows, and that leaving it leaves no question open.
+
 `work_home_tiles.test.tsx` checks the top level of a project and of Personal (`.agents` and `sources` beside it, never `sources` inside `.agents`), what the `sources` folder says it holds, and a + with one action. Bundle with the `chat_waiting_send` command above and `--external:*/MarkdownFileEditor`.

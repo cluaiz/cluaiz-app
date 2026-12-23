@@ -63,6 +63,7 @@ user's own folder.
 | Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
 | Every `web.*` call names the project's own folder (`path`) | the Engine checks that project and uses its keys, whichever project is open | opening the project in the Engine for each call: a chat running meanwhile would work in the wrong folder |
 | A test uses `web.request` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
+| A test asks for the most the Engine gives (64 KB) and says why an answer is not shown; leaving it answers an open question with no | the Engine leaves out a cut body, and a question nobody sees would wait there | "No content", which reads as an empty answer |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
 | A page the website moved is read whole on each refresh, and one the Engine refuses ends only itself | what the Engine gives to ask "has it changed?" belongs to the address it ended on, and it is refused with the one asked | asking with the new address: the page's own address could lead elsewhere later, unseen |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
@@ -71,7 +72,7 @@ user's own folder.
 
 ## Tests
 
-`test/project_sources.test.ts`, `test/project_websites.test.ts` and `test/project_connections.test.ts` (command in `test/README.md`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`).
+`test/project_sources.test.ts`, `test/project_websites.test.ts`, `test/project_source_pages.test.tsx` and `test/project_connections.test.ts` (command in `test/README.md`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`).
 
 ## Pending
 
