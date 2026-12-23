@@ -11,6 +11,7 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `disk.ts` | lists, reads, writes and removes sources with `fs.*` |
 | `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
 | `apiKey.ts`, `ApiFields.tsx` | an external API's form and its checks; saves its key in the Engine as a connection of the project |
+| `ApiPage.tsx`, `EndpointTest.tsx` | one API: change its sign-in, its endpoints, and a test of one endpoint |
 | `SourceDialogs.tsx` | Add, and Edit of name, note and folder |
 | `SourcesPage.tsx` | the list, opened from the "Websites & APIs" card of `notebook/agents/AgentsFolder.tsx` |
 
@@ -37,6 +38,7 @@ user's own folder.
 | A key goes only to the Engine (`tools.set_settings`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
 | Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
 | Saving or using a key opens the project in the Engine for that call (`api/engine/projects/inProject.ts`) | `tools.set_settings` and `tools.call` use the open workspace and take no project | asking the user to open the project first |
+| A test uses `tools.call` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
 | A name is checked against every skill of the home when it is saved | the Engine keeps one skill per name; a second one would be hidden without a word | checking only the other sources |
 

@@ -71,7 +71,8 @@ export function AgentsFolder({ base, homeName, route, projectId, header, sizesFr
     const own = ['rules', 'skills', 'memory'].includes(part ?? '');
     // Inside one skill's folder its own files sit beside SKILL.md, so a plain page fits there
     const newPage = !own || (part === 'skills' && route.trail.length > 1);
-    if (part === SOURCES) return <SourcesPage key={base} home={{ base, projectId, name: homeName }} onBack={() => openWorkRoute({ ...route, trail: [], file: undefined })} />;
+    if (part === SOURCES) return <SourcesPage key={base} home={{ base, projectId, name: homeName }} openId={route.trail[1]}
+        onOpen={id => openWorkRoute({ ...route, trail: id ? [SOURCES, id] : [SOURCES], file: undefined })} onBack={() => openWorkRoute({ ...route, trail: [], file: undefined })} />;
     return <DiskFolder key={agents} header={header} root={agents} rootName={homeName} route={route} rich emptyWhenMissing
         fixed={fixed} hide={['project.json']} tools={route.trail.length > 0} showPath={false}
         creators={creators} newPage={newPage} newFolder={part !== 'memory'} preferences={`disk:${sizesFrom}`} />;
