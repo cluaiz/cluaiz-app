@@ -3,7 +3,8 @@ import { THEMES, contrastColor, deriveRadii, deriveThemeVars } from '@cluaiz/ui/
 
 export type WindowNavMode = 'chat-only' | 'multi-page';
 export type WindowSubTabId = 'theme' | 'pages' | 'chat' | 'advanced';
-export type WindowDesignSkin = 'classic' | 'minimal' | 'glass' | 'bold';
+export type WindowDesignSkin = 'bottom-bar' | 'side-drawer' | 'back-stack' | 'bottom-sheet';
+export type WindowHeaderStyle = 'brand' | 'flat' | 'glass';
 export type WindowPageKind = 'home' | 'chat' | 'faq' | 'form' | 'about' | 'updates' | 'custom';
 export type WindowPageIcon =
   | 'home'
@@ -87,6 +88,7 @@ export interface WindowPageItem {
 
 export interface WindowRichConfig {
   skin: WindowDesignSkin;
+  headerStyle: WindowHeaderStyle;
   themeMode: 'auto' | 'light' | 'dark';
   brandColor: string;
   bgGlowPct: number;
@@ -94,7 +96,6 @@ export interface WindowRichConfig {
   radiusPx: number;
   density: WindowDensity;
   showHeaderBack: boolean;
-  showHeaderMenu: boolean;
   navMode: WindowNavMode;
   showPoweredBy: boolean;
   previewViewport: 'desktop' | 'mobile';
@@ -170,31 +171,31 @@ export const DESIGN_SKINS: Array<{
   id: WindowDesignSkin;
   label: string;
   desc: string;
-  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity };
+  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity; headerStyle: WindowHeaderStyle };
 }> = [
   {
-    id: 'classic',
-    label: 'Classic',
-    desc: 'Curved brand hero, overlapping search & clean cards',
-    defaults: { borderStrength: 45, radiusPx: 16, density: 'balanced' },
+    id: 'bottom-bar',
+    label: 'Bottom Bar',
+    desc: 'Full-width bottom bar for 1-tap page switching',
+    defaults: { borderStrength: 45, radiusPx: 16, density: 'balanced', headerStyle: 'brand' },
   },
   {
-    id: 'minimal',
-    label: 'Minimal',
-    desc: 'Monochrome flat canvas, hairline rows & quiet type',
-    defaults: { borderStrength: 20, radiusPx: 12, density: 'balanced' },
+    id: 'side-drawer',
+    label: 'Side Drawer',
+    desc: 'Slide-out right sidebar menu opened from header',
+    defaults: { borderStrength: 40, radiusPx: 16, density: 'balanced', headerStyle: 'brand' },
   },
   {
-    id: 'glass',
-    label: 'Glass',
-    desc: 'Atmospheric glow, frosted blur & floating pill cards',
-    defaults: { borderStrength: 35, radiusPx: 22, density: 'spacious' },
+    id: 'back-stack',
+    label: 'Back-Stack',
+    desc: 'No bar or menu — clean cards with header Back button',
+    defaults: { borderStrength: 30, radiusPx: 14, density: 'balanced', headerStyle: 'flat' },
   },
   {
-    id: 'bold',
-    label: 'Bold',
-    desc: 'Sharp 2px frame, offset shadows & compact tile grid',
-    defaults: { borderStrength: 95, radiusPx: 4, density: 'compact' },
+    id: 'bottom-sheet',
+    label: 'Command Sheet',
+    desc: 'Floating pill opens slide-up tile hub with search',
+    defaults: { borderStrength: 35, radiusPx: 20, density: 'spacious', headerStyle: 'glass' },
   },
 ];
 
@@ -232,15 +233,15 @@ export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
 ];
 
 export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
-  skin: 'classic',
+  skin: 'side-drawer',
+  headerStyle: 'brand',
   themeMode: 'dark',
   brandColor: '#7c6ff7',
   bgGlowPct: 12,
-  borderStrength: 50,
-  radiusPx: 14,
+  borderStrength: 45,
+  radiusPx: 16,
   density: 'balanced',
   showHeaderBack: true,
-  showHeaderMenu: true,
   navMode: 'multi-page',
   showPoweredBy: true,
   previewViewport: 'desktop',
@@ -377,11 +378,11 @@ export function buildWindowDesignVars(
     compactMode: rich.density === 'compact',
   });
   const radii = deriveRadii(`${rich.radiusPx ?? 14}px`);
-  const bw = rich.borderStrength === 0 ? 0 : rich.borderStrength >= 85 || rich.skin === 'bold' ? 2 : 1;
+  const bw = rich.borderStrength === 0 ? 0 : rich.borderStrength >= 85 ? 2 : 1;
   const pad = rich.density === 'compact' ? '0.5rem' : rich.density === 'spacious' ? '1rem' : '0.75rem';
-  const isClassicOrBold = rich.skin === 'classic' || rich.skin === 'bold';
-  const hdrBg = isClassicOrBold ? accent : 'var(--bg-secondary)';
-  const hdrFg = isClassicOrBold ? contrastColor(accent) : 'var(--text-primary)';
+  const isBrandHdr = rich.headerStyle === 'brand';
+  const hdrBg = isBrandHdr ? accent : 'var(--bg-secondary)';
+  const hdrFg = isBrandHdr ? contrastColor(accent) : 'var(--text-primary)';
 
   return {
     ...derived.vars,
@@ -406,18 +407,22 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
   const base = structuredClone(DEFAULT_WINDOW_RICH);
   if (!raw || typeof raw !== 'object') return base;
   const validSkin: WindowDesignSkin =
-    raw.skin === 'minimal' || raw.skin === 'glass' || raw.skin === 'bold' ? raw.skin : 'classic';
+    raw.skin === 'bottom-bar' || raw.skin === 'side-drawer' || raw.skin === 'back-stack' || raw.skin === 'bottom-sheet'
+      ? raw.skin
+      : 'side-drawer';
+  const validHeaderStyle: WindowHeaderStyle =
+    raw.headerStyle === 'flat' || raw.headerStyle === 'glass' ? raw.headerStyle : 'brand';
   return {
     ...base,
     ...raw,
     skin: validSkin,
+    headerStyle: validHeaderStyle,
     themeMode: raw.themeMode === 'light' || raw.themeMode === 'auto' ? raw.themeMode : 'dark',
     brandColor: typeof raw.brandColor === 'string' && raw.brandColor.startsWith('#') ? raw.brandColor : base.brandColor,
     bgGlowPct: typeof raw.bgGlowPct === 'number' ? raw.bgGlowPct : base.bgGlowPct,
     borderStrength: typeof raw.borderStrength === 'number' ? raw.borderStrength : base.borderStrength,
     radiusPx: typeof raw.radiusPx === 'number' ? raw.radiusPx : base.radiusPx,
     showHeaderBack: typeof raw.showHeaderBack === 'boolean' ? raw.showHeaderBack : base.showHeaderBack,
-    showHeaderMenu: typeof raw.showHeaderMenu === 'boolean' ? raw.showHeaderMenu : base.showHeaderMenu,
     navMode: raw.navMode === 'chat-only' ? 'chat-only' : 'multi-page',
     typography: { ...base.typography, ...(raw.typography ?? {}) },
     pages: Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages,

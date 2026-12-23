@@ -359,119 +359,56 @@ export function BlocksView({
     onOpenForm: () => void;
     onOpenAbout: () => void;
 }) {
-    const { home, about, skin } = config.window.rich;
+    const { home, about } = config.window.rich;
     const [magic, setMagic] = useState('');
     const [rating, setRating] = useState(0);
-    const isClassic = skin === 'classic';
-    const isMinimal = skin === 'minimal';
-    const isGlass = skin === 'glass';
-    const isBold = skin === 'bold';
-    const padX = isClassic || isBold ? 'px-md' : '';
+    const [hoverRating, setHoverRating] = useState(0);
+    const [feedback, setFeedback] = useState('');
+    const [feedbackSent, setFeedbackSent] = useState(false);
+
+    const botName = config.identity.name || 'Cluaiz Assistant';
+    const botTagline = config.identity.subtitle || 'Online • Typically replies in seconds';
+    const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
 
     return (
-        <div
-            className={`flex flex-1 flex-col overflow-y-auto pb-md ${
-                isClassic || isBold ? 'gap-md' : 'gap-md p-md'
-            }`}
-        >
+        <div className="flex flex-1 flex-col overflow-y-auto bg-[var(--bg-primary)] pb-md text-[var(--text-primary)]">
             {blocks.filter(b => b.enabled).map(blk => {
                 if (blk.kind === 'hero') {
-                    if (isMinimal) {
-                        return (
-                            <div key={blk.id} className="flex flex-col items-start gap-sm pb-xs pt-sm">
-                                {blk.showDynamicGreeting !== false && (
-                                    <span className="text-2xs font-medium uppercase tracking-widest text-[var(--text-muted)]">
-                                        {dynamicGreetingText()}
-                                    </span>
-                                )}
-                                <p className="text-2xl font-semibold leading-tight tracking-tight text-[var(--text-primary)]">
-                                    {blk.title || config.identity.name || 'How can we help?'}
-                                </p>
-                                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                                    {blk.subtitle || config.identity.greeting}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={onStartChat}
-                                    className="mt-xs inline-flex items-center gap-sm rounded-full bg-[var(--accent-color)] px-md py-2 text-xs font-semibold text-[var(--accent-contrast)]"
-                                >
-                                    <Icons.MessageSquare size={14} aria-hidden="true" />
-                                    <span>Start a conversation</span>
-                                    <Icons.ArrowRight size={13} aria-hidden="true" />
-                                </button>
-                            </div>
-                        );
-                    }
-                    if (isGlass) {
-                        return (
-                            <div
-                                key={blk.id}
-                                className="flex flex-col gap-xs rounded-2xl p-lg backdrop-blur-xl"
-                                style={{
-                                    background: 'color-mix(in srgb, var(--bg-secondary) 55%, transparent)',
-                                    border: '1px solid color-mix(in srgb, var(--text-primary) 14%, transparent)',
-                                }}
-                            >
-                                {blk.showDynamicGreeting !== false && (
-                                    <span className="text-2xs font-medium uppercase tracking-wider text-[var(--accent-color)]">
-                                        {dynamicGreetingText()}
-                                    </span>
-                                )}
-                                <p className="text-xl font-semibold leading-tight text-[var(--text-primary)]">
-                                    {blk.title || config.identity.name || 'How can we help?'}
-                                </p>
-                                <p className="text-xs text-[var(--text-secondary)]">
-                                    {blk.subtitle || config.identity.greeting}
-                                </p>
-                            </div>
-                        );
-                    }
-                    if (isBold) {
-                        return (
-                            <div
-                                key={blk.id}
-                                className="flex flex-col gap-xs border-b-2 border-[var(--text-primary)] px-md pb-lg pt-sm"
-                                style={{ background: 'var(--cw-hdr-bg, var(--accent-color))', color: 'var(--cw-hdr-fg, var(--accent-contrast))' }}
-                            >
-                                {blk.showDynamicGreeting !== false && (
-                                    <span className="text-2xs font-bold uppercase tracking-widest opacity-85">
-                                        {dynamicGreetingText()}
-                                    </span>
-                                )}
-                                <p className="text-xl font-bold uppercase leading-tight tracking-wide">
-                                    {blk.title || config.identity.name || 'How can we help?'}
-                                </p>
-                                <p className="text-xs opacity-90">{blk.subtitle || config.identity.greeting}</p>
-                            </div>
-                        );
-                    }
-                    const heroStyle =
+                    const coverStyle =
                         blk.bgMode === 'image' && blk.imageUrl
-                            ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.58)), url(${blk.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center', color: '#ffffff' }
-                            : { background: 'var(--cw-hdr-bg, var(--accent-color))', color: 'var(--cw-hdr-fg, var(--accent-contrast))' };
+                            ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.45)), url(${blk.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
+                            : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
                     return (
-                        <div key={blk.id} className="flex flex-col gap-xs rounded-b-[24px] px-md pb-9 pt-xs" style={heroStyle}>
-                            {blk.showDynamicGreeting !== false && (
-                                <span className="text-2xs font-medium opacity-85">{dynamicGreetingText()}</span>
-                            )}
-                            <p className="text-xl font-semibold leading-tight">{blk.title || config.identity.name || 'How can we help?'}</p>
-                            <p className="text-xs opacity-90">{blk.subtitle || config.identity.greeting}</p>
+                        <div key={blk.id} className="relative">
+                            <div className="relative h-28 w-full overflow-hidden rounded-b-[2rem] shadow-md" style={coverStyle}>
+                                <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
+                                <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
+                            </div>
+                            <div className="relative z-10 -mt-11 flex justify-center">
+                                <div className="relative rounded-full bg-[var(--bg-primary)] p-1 shadow-lg">
+                                    <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-4xl font-extrabold text-[var(--accent-color)]">
+                                        {about.logoUrl ? <img src={about.logoUrl} alt={botName} className="h-full w-full object-cover" /> : initial}
+                                    </div>
+                                    <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[var(--bg-primary)] bg-emerald-500" />
+                                </div>
+                            </div>
+                            <div className="px-lg pb-xs pt-sm text-center">
+                                <h1 className="text-xl font-bold leading-tight text-[var(--text-primary)]">{blk.title || botName}</h1>
+                                <p className="mt-0.5 text-xs font-medium text-[var(--text-secondary)]">{blk.subtitle || botTagline}</p>
+                                {blk.showDynamicGreeting !== false && (
+                                    <p className="mt-sm text-xs font-bold uppercase tracking-wider text-[var(--accent-color)]">
+                                        {dynamicGreetingText()} 👋
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     );
                 }
                 if (blk.kind === 'ask') {
                     return (
-                        <div key={blk.id} className={isClassic ? '-mt-9 px-md' : padX}>
+                        <div key={blk.id} className="px-lg py-sm">
                             <form
-                                className={`flex items-center gap-xs px-sm py-1.5 ${
-                                    isBold
-                                        ? 'rounded-sm border-2 border-[var(--text-primary)] bg-[var(--bg-primary)] shadow-[3px_3px_0_var(--text-primary)]'
-                                        : isGlass
-                                            ? 'rounded-full border border-[var(--text-primary)]/15 bg-[var(--bg-secondary)]/65 backdrop-blur-xl'
-                                            : isMinimal
-                                                ? 'rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)]'
-                                                : 'rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-md)]'
-                                }`}
+                                className="flex items-center gap-xs rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] py-1.5 pl-md pr-1.5 shadow-md"
                                 onSubmit={e => {
                                     e.preventDefault();
                                     if (!magic.trim()) { onStartChat(); return; }
@@ -479,144 +416,150 @@ export function BlocksView({
                                     setMagic('');
                                 }}
                             >
+                                <Icons.Search size={16} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
                                 <input
                                     type="text"
                                     value={magic}
                                     onChange={e => setMagic(e.target.value)}
-                                    placeholder={blk.subtitle || config.identity.placeholder || 'Ask a question…'}
-                                    className="min-w-0 flex-1 bg-transparent px-xs text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                                    placeholder={blk.subtitle || config.identity.placeholder || 'Ask anything…'}
+                                    className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                                 />
-                                <IconButton size="xs" type="submit" aria-label="Send quick question"><Icons.Send size={13} aria-hidden="true" /></IconButton>
+                                <button
+                                    type="submit"
+                                    aria-label="Send question"
+                                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)]"
+                                >
+                                    <Icons.ArrowRight size={16} aria-hidden="true" />
+                                </button>
                             </form>
+                            {home.shortcuts.length > 0 && (
+                                <div className="mt-sm flex flex-wrap justify-center gap-xs">
+                                    {home.shortcuts.map(sc => (
+                                        <button
+                                            key={sc.id}
+                                            type="button"
+                                            onClick={() => {
+                                                if (sc.action === 'faq') onOpenFaq(config.content.faqs[0]?.id ?? '');
+                                                else if (sc.action === 'form') onOpenForm();
+                                                else if (sc.action === 'url' && sc.value) window.open(sc.value, '_blank', 'noopener,noreferrer');
+                                                else onQuickReply(sc.value || sc.label);
+                                            }}
+                                            className="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1 text-2xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
+                                        >
+                                            {sc.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     );
                 }
-                if (blk.kind === 'shortcuts' && home.shortcuts.length > 0) {
+                if (blk.kind === 'shortcuts') {
                     return (
-                        <div key={blk.id} className={`flex flex-col gap-xs ${padX}`}>
-                            {blk.title && <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{blk.title}</span>}
-                            <div
-                                className={
-                                    isBold
-                                        ? 'grid grid-cols-2 gap-sm'
-                                        : isMinimal
-                                            ? 'flex flex-col divide-y divide-[var(--border-color)] border-t border-b border-[var(--border-color)]'
-                                            : 'flex flex-col gap-xs'
-                                }
-                            >
-                                {home.shortcuts.map(sc => (
-                                    <button
-                                        key={sc.id}
-                                        type="button"
-                                        onClick={() => {
-                                            if (sc.action === 'faq') onOpenFaq(config.content.faqs[0]?.id ?? '');
-                                            else if (sc.action === 'form') onOpenForm();
-                                            else if (sc.action === 'url' && sc.value) window.open(sc.value, '_blank', 'noopener,noreferrer');
-                                            else onQuickReply(sc.value || sc.label);
-                                        }}
-                                        className={`state-layer flex items-center justify-between gap-sm text-left text-xs text-[var(--text-primary)] ${
-                                            isBold
-                                                ? 'rounded-sm border-2 border-[var(--text-primary)] bg-[var(--bg-secondary)] p-sm font-bold shadow-[3px_3px_0_var(--text-primary)] last:odd:col-span-2'
-                                                : isMinimal
-                                                    ? 'py-sm font-medium'
-                                                    : isGlass
-                                                        ? 'rounded-2xl border border-[var(--text-primary)]/12 bg-[var(--bg-secondary)]/55 px-md py-sm backdrop-blur-lg'
-                                                        : 'rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm'
-                                        }`}
-                                    >
-                                        <span className="flex min-w-0 flex-col">
-                                            <span className="truncate font-semibold">{sc.label}</span>
-                                            {sc.subtitle && !isBold && <span className="truncate text-2xs text-[var(--text-muted)]">{sc.subtitle}</span>}
-                                        </span>
-                                        <Icons.ChevronRight size={14} className="shrink-0 opacity-70" aria-hidden="true" />
-                                    </button>
-                                ))}
+                        <div key={blk.id} className="px-lg py-sm">
+                            <div className="grid grid-cols-2 grid-rows-2 gap-sm">
+                                <button
+                                    type="button"
+                                    onClick={onOpenAbout}
+                                    className="relative row-span-2 flex flex-col items-start justify-between overflow-hidden rounded-2xl p-md text-left shadow-md"
+                                    style={{
+                                        background: 'linear-gradient(145deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 65%, #4f46e5))',
+                                        color: 'var(--accent-contrast)',
+                                    }}
+                                >
+                                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
+                                        <Icons.User size={22} aria-hidden="true" />
+                                    </span>
+                                    <div className="mt-lg">
+                                        <div className="text-base font-bold">About Us</div>
+                                        <div className="mt-0.5 text-2xs opacity-90">{about.tagline || 'Discover our story & mission.'}</div>
+                                    </div>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onOpenFaq(config.content.faqs[0]?.id ?? '')}
+                                    className="flex flex-col items-start justify-center gap-0.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-left hover:border-[var(--accent-color)]"
+                                >
+                                    <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400">
+                                        <Icons.HelpCircle size={18} aria-hidden="true" />
+                                    </span>
+                                    <span className="text-xs font-bold text-[var(--text-primary)]">Help Center</span>
+                                    <span className="text-2xs text-[var(--text-muted)]">Browse FAQs</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={onOpenForm}
+                                    className="flex flex-col items-start justify-center gap-0.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-left hover:border-[var(--accent-color)]"
+                                >
+                                    <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
+                                        <Icons.FileText size={18} aria-hidden="true" />
+                                    </span>
+                                    <span className="text-xs font-bold text-[var(--text-primary)]">Contact Us</span>
+                                    <span className="text-2xs text-[var(--text-muted)]">Drop a line</span>
+                                </button>
                             </div>
                         </div>
                     );
                 }
                 if (blk.kind === 'highlights' && about.highlights.length > 0) {
                     return (
-                        <div key={blk.id} className={`grid grid-cols-2 gap-sm ${padX}`}>
-                            {about.highlights.slice(0, 2).map(hl => (
-                                <div
-                                    key={hl.id}
-                                    className={`flex flex-col gap-0.5 p-sm ${
-                                        isMinimal
-                                            ? 'border-l-2 border-[var(--accent-color)] bg-transparent pl-sm'
-                                            : isBold
-                                                ? 'rounded-sm border-2 border-[var(--text-primary)] bg-[var(--bg-primary)]'
-                                                : isGlass
-                                                    ? 'rounded-2xl border border-[var(--text-primary)]/12 bg-[var(--bg-secondary)]/50 backdrop-blur-lg'
-                                                    : 'rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]'
-                                    }`}
-                                >
-                                    <div className="truncate text-xs font-semibold text-[var(--text-primary)]">{hl.title}</div>
-                                    {hl.desc && <div className="line-clamp-2 text-2xs text-[var(--text-secondary)]">{hl.desc}</div>}
-                                </div>
-                            ))}
+                        <div key={blk.id} className="px-lg py-xs">
+                            <div className="mb-xs text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)]">{blk.title || 'Highlights'}</div>
+                            <div className="flex flex-col gap-xs">
+                                {about.highlights.map(hl => (
+                                    <div key={hl.id} className="flex items-center gap-sm rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm">
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-tertiary)] text-[var(--accent-color)]">
+                                            <Icons.Sparkles size={16} aria-hidden="true" />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <div className="truncate text-xs font-bold text-[var(--text-primary)]">{hl.title}</div>
+                                            {hl.desc && <div className="truncate text-2xs text-[var(--text-secondary)]">{hl.desc}</div>}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     );
                 }
                 if (blk.kind === 'faqs' && config.content.faqs.length > 0) {
                     return (
-                        <div key={blk.id} className={`flex flex-col gap-xs ${padX}`}>
-                            {blk.title && <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">{blk.title}</span>}
-                            <div className={isMinimal ? 'flex flex-col divide-y divide-[var(--border-color)] border-t border-b border-[var(--border-color)]' : 'flex flex-col gap-xs'}>
-                                {config.content.faqs.slice(0, 3).map(faq => (
-                                    <button
-                                        key={faq.id}
-                                        type="button"
-                                        onClick={() => onOpenFaq(faq.id)}
-                                        className={`state-layer flex items-center justify-between gap-sm text-left text-xs text-[var(--text-primary)] ${
-                                            isMinimal
-                                                ? 'py-sm'
-                                                : isBold
-                                                    ? 'rounded-sm border-2 border-[var(--text-primary)] bg-[var(--bg-secondary)] px-sm py-2 font-semibold'
-                                                    : isGlass
-                                                        ? 'rounded-2xl border border-[var(--text-primary)]/12 bg-[var(--bg-secondary)]/55 px-md py-sm backdrop-blur-lg'
-                                                        : 'rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm'
-                                        }`}
-                                    >
+                        <div key={blk.id} className="px-lg py-xs">
+                            <div className="mb-xs flex items-center justify-between">
+                                <span className="text-xs font-bold text-[var(--text-primary)]">{blk.title || 'Popular Questions'}</span>
+                                <button type="button" onClick={() => onOpenFaq(config.content.faqs[0]?.id ?? '')} className="text-2xs font-semibold text-[var(--accent-color)]">View all</button>
+                            </div>
+                            <div className="flex flex-col gap-xs">
+                                {config.content.faqs.slice(0, 4).map(faq => (
+                                    <button key={faq.id} type="button" onClick={() => onOpenFaq(faq.id)} className="flex items-center justify-between gap-sm rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-left text-xs text-[var(--text-primary)] hover:border-[var(--accent-color)]">
                                         <span className="truncate">{faq.question}</span>
-                                        <Icons.ChevronRight size={14} className="shrink-0 opacity-70" aria-hidden="true" />
+                                        <Icons.ArrowRight size={13} className="shrink-0 opacity-60" aria-hidden="true" />
                                     </button>
                                 ))}
                             </div>
                         </div>
                     );
                 }
-                if (blk.kind === 'banner' || blk.kind === 'text') {
-                    return (
-                        <div key={blk.id} className={padX}>
-                            <div className="flex flex-col gap-xs rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm">
-                                {blk.title && <div className="text-xs font-semibold text-[var(--text-primary)]">{blk.title}</div>}
-                                {blk.subtitle && <div className="text-2xs text-[var(--text-secondary)]">{blk.subtitle}</div>}
-                                {blk.body && <div className="text-xs text-[var(--text-primary)]">{blk.body}</div>}
-                            </div>
-                        </div>
-                    );
-                }
-                if (blk.kind === 'contact' && (about.email || about.phone || about.website)) {
-                    return (
-                        <div key={blk.id} className={padX}>
-                            <button type="button" onClick={onOpenAbout} className="state-layer flex w-full items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-left text-xs text-[var(--text-primary)]">
-                                <span className="truncate">Contact: {about.email || about.phone || about.website}</span>
-                                <Icons.ChevronRight size={14} aria-hidden="true" />
-                            </button>
-                        </div>
-                    );
-                }
                 if (blk.kind === 'rating') {
                     return (
-                        <div key={blk.id} className={padX}>
-                            <div className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm text-xs text-[var(--text-secondary)]">
-                                <span>{rating > 0 ? `Thanks! Rated ${rating}/5` : blk.title || 'Rate your experience'}</span>
-                                <div className="flex gap-xs">
+                        <div key={blk.id} className="px-lg py-xs">
+                            <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-center">
+                                <h3 className="text-sm font-bold text-[var(--text-primary)]">{blk.title || 'Rate Your Experience'}</h3>
+                                <p className="mb-sm text-2xs text-[var(--text-secondary)]">We value your feedback!</p>
+                                <div className="mb-sm flex justify-center gap-xs">
                                     {[1, 2, 3, 4, 5].map(star => (
-                                        <button key={star} type="button" onClick={() => setRating(star)} className={star <= rating ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)]'}>★</button>
+                                        <button key={star} type="button" onMouseEnter={() => setHoverRating(star)} onMouseLeave={() => setHoverRating(0)} onClick={() => setRating(star)} className={star <= (hoverRating || rating) ? 'text-amber-400' : 'text-[var(--text-muted)]'}>★</button>
                                     ))}
                                 </div>
+                                {feedbackSent ? (
+                                    <p className="text-xs font-semibold text-emerald-500">Thanks for your feedback!</p>
+                                ) : (
+                                    <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-xs">
+                                        <textarea rows={2} value={feedback} onChange={e => setFeedback(e.target.value)} placeholder="How can we improve?" className="w-full resize-none bg-transparent text-xs text-[var(--text-primary)] focus:outline-none" />
+                                        <div className="flex justify-end">
+                                            <button type="button" onClick={() => setFeedbackSent(true)} className="rounded-lg bg-[var(--accent-color)] px-sm py-1 text-2xs font-bold text-[var(--accent-contrast)]">Send</button>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     );

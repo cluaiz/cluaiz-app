@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import { Menu } from 'lucide-react';
+import { Compass, Menu, Search, X } from 'lucide-react';
 import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
 import { ChatWindow, type ChatWindowMessage } from '@cluaiz/ui/chat';
@@ -93,7 +93,7 @@ export function LiveWidgetPreview({
     const [winTab, setWinTab] = useState<string>(config.window.showHomePage ? config.window.startView : 'chat');
     const [viewHistory, setViewHistory] = useState<string[]>([]);
     const [menuOpen, setMenuOpen] = useState(false);
-    const menuWrapRef = useRef<HTMLDivElement>(null);
+    const [sheetQuery, setSheetQuery] = useState('');
     const [messages, setMessages] = useState<PreviewMessage[]>(() => [
         { id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
     ]);
@@ -142,6 +142,7 @@ export function LiveWidgetPreview({
 
     const navigateTo = (pageId: string) => {
         setMenuOpen(false);
+        setSheetQuery('');
         if (!pageId || pageId === winTab) return;
         setViewHistory(prev => [...prev.slice(-10), winTab]);
         setWinTab(pageId);
@@ -149,6 +150,7 @@ export function LiveWidgetPreview({
 
     const goBack = () => {
         setMenuOpen(false);
+        setSheetQuery('');
         setViewHistory(prev => {
             if (prev.length > 0) {
                 const next = prev[prev.length - 1];
@@ -161,15 +163,9 @@ export function LiveWidgetPreview({
     };
 
     useEffect(() => {
-        if (!menuOpen) return;
-        const onDocDown = (e: MouseEvent) => {
-            if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) {
-                setMenuOpen(false);
-            }
-        };
-        window.addEventListener('mousedown', onDocDown);
-        return () => window.removeEventListener('mousedown', onDocDown);
-    }, [menuOpen]);
+        setMenuOpen(false);
+        setSheetQuery('');
+    }, [rich.skin]);
 
     useEffect(() => {
         if (focusPageId && navItems.some(item => item.id === focusPageId)) navigateTo(focusPageId);
@@ -177,11 +173,11 @@ export function LiveWidgetPreview({
     }, [focusPageId, navItems]);
 
     useEffect(() => {
-        if (!navItems.some(item => item.id === winTab)) {
+        if (!(rich.pages ?? []).some(item => item.id === winTab)) {
             setWinTab(startPageId);
             setViewHistory([]);
         }
-    }, [navItems, winTab, startPageId]);
+    }, [rich.pages, winTab, startPageId]);
 
     useEffect(() => {
         const url = resolveGoogleFontUrl(rich.typography);
@@ -419,69 +415,102 @@ export function LiveWidgetPreview({
     };
 
     const openKind = (kind: string) => {
-        const match = (rich.pages ?? []).find(p => p.kind === kind && p.enabled);
+        const match =
+            (rich.pages ?? []).find(p => p.kind === kind && p.enabled) ??
+            (rich.pages ?? []).find(p => p.kind === kind);
         if (match) navigateTo(match.id);
     };
 
-    const isGlassSkin = rich.skin === 'glass';
-    const isMinimalSkin = rich.skin === 'minimal';
-    const isBoldSkin = rich.skin === 'bold';
-    const isSolidSkin = rich.skin === 'classic' || rich.skin === 'bold';
-    const mergeHomeHero = isHomeActive && isSolidSkin;
-    const showBackBtn = Boolean(rich.showHeaderBack && (viewHistory.length > 0 || activePage?.id !== startPageId));
-    const showMenuBtn = Boolean(rich.showHeaderMenu && navItems.length > 1);
+    const navLayout = rich.skin;
+    const isBottomBar = navLayout === 'bottom-bar' && !isChatOnly && navItems.length > 1;
+    const isSideDrawer = navLayout === 'side-drawer' && !isChatOnly && navItems.length > 1;
+    const isBackStack = navLayout === 'back-stack';
+    const isBottomSheet = navLayout === 'bottom-sheet' && !isChatOnly && navItems.length > 1;
+    const isGlassHeader = rich.headerStyle === 'glass';
+    const isBrandHdr = (rich.headerStyle || 'brand') === 'brand';
+    const showBackBtn = Boolean((isBackStack || rich.showHeaderBack) && (viewHistory.length > 0 || activePage?.id !== startPageId));
+    const hideHeaderOnHome = isHomeActive;
+    const sheetQ = sheetQuery.trim().toLowerCase();
+    const filteredSheetPages = navItems.filter(p => !sheetQ || p.label.toLowerCase().includes(sheetQ));
+    const filteredSheetFaqs = sheetQ
+        ? config.content.faqs.filter(f => f.question.toLowerCase().includes(sheetQ)).slice(0, 3)
+        : [];
     const windowBody = (
-        <>
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             {rich.advanced?.customCss?.trim() && <style>{rich.advanced.customCss}</style>}
+            {hideHeaderOnHome ? (
+                <div className="absolute right-2.5 top-2.5 z-30 flex items-center gap-1 rounded-full bg-black/25 p-1 text-white backdrop-blur-md">
+                    <IconButton
+                        size="xs"
+                        style={{ color: '#fff' }}
+                        onClick={() => onLayoutChange(isSidePanel ? 'floating' : 'sidepanel')}
+                        aria-label={isSidePanel ? 'Pop out to floating popup' : 'Dock as side panel'}
+                    >
+                        {isSidePanel ? <Icons.Minimize2 size={14} aria-hidden="true" /> : <Icons.PanelRight size={14} aria-hidden="true" />}
+                    </IconButton>
+                    {isSideDrawer && (
+                        <IconButton
+                            size="xs"
+                            style={{ color: '#fff' }}
+                            onClick={() => setMenuOpen(true)}
+                            aria-label="Open side menu"
+                            aria-expanded={menuOpen}
+                        >
+                            <Menu size={14} aria-hidden="true" />
+                        </IconButton>
+                    )}
+                    <IconButton size="xs" style={{ color: '#fff' }} onClick={() => onOpenChange(false)} aria-label="Minimize chat window">
+                        <Icons.Minus size={14} aria-hidden="true" />
+                    </IconButton>
+                </div>
+            ) : (
             <div
                 onPointerDown={e => {
-                    if ((e.target as HTMLElement).closest('button, [data-hdr-menu]')) return;
+                    if ((e.target as HTMLElement).closest('button')) return;
                     startDrag('window', e);
                 }}
                 onPointerMove={moveDrag}
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
                 style={{
-                    background: isSolidSkin
+                    background: isBrandHdr
                         ? 'var(--cw-hdr-bg, var(--accent-color))'
-                        : isGlassSkin
-                            ? 'color-mix(in srgb, var(--bg-secondary) 58%, transparent)'
+                        : isGlassHeader
+                            ? 'color-mix(in srgb, var(--bg-secondary) 62%, transparent)'
                             : 'var(--bg-primary)',
-                    color: isSolidSkin ? 'var(--cw-hdr-fg, var(--accent-contrast))' : 'var(--text-primary)',
-                    borderBottom: mergeHomeHero
-                        ? '0'
-                        : isBoldSkin
-                            ? '2px solid var(--text-primary)'
-                            : 'var(--cw-bw, 1px) solid var(--border-color)',
-                    backdropFilter: isGlassSkin ? 'blur(20px)' : undefined,
+                    color: isBrandHdr ? 'var(--cw-hdr-fg, var(--accent-contrast))' : 'var(--text-primary)',
+                    borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)',
+                    backdropFilter: isGlassHeader ? 'blur(18px)' : undefined,
                 }}
-                className={`relative z-20 flex shrink-0 touch-none items-center justify-between gap-sm px-md ${
-                    isBoldSkin ? 'py-md' : 'py-sm'
-                } ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
+                className={`relative z-20 flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
                 title={isSidePanel ? 'Drag outward to pop out into a floating window' : 'Drag to left/right edge to dock full-height'}
             >
                 <div className="flex min-w-0 items-center gap-sm">
                     {showBackBtn && (
-                        <IconButton size="xs" style={{ color: 'inherit' }} onClick={goBack} aria-label="Go back" title="Go back">
+                        <button
+                            type="button"
+                            onClick={goBack}
+                            aria-label="Go back"
+                            title="Go back"
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold hover:opacity-80"
+                            style={{ color: 'inherit', background: 'color-mix(in srgb, currentColor 12%, transparent)' }}
+                        >
                             <Icons.ArrowLeft size={14} aria-hidden="true" />
-                        </IconButton>
+                            {isBackStack && <span>Back</span>}
+                        </button>
                     )}
                     <div
-                        className={`relative flex h-8 w-8 shrink-0 items-center justify-center ${
-                            isBoldSkin ? 'rounded-none border-2 border-[var(--text-primary)]' : 'rounded-full'
-                        } ${
-                            isSolidSkin
+                        className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                            isBrandHdr
                                 ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
-                                : isMinimalSkin
-                                    ? 'border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                                    : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
                         }`}
                     >
                         <LauncherIcon id={config.launcher.icon} sizeToken="var(--icon-md)" />
                         <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--bg-primary)]" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                        <div className={`truncate text-sm font-semibold ${isBoldSkin ? 'uppercase tracking-wide' : ''}`}>
+                        <div className="truncate text-sm font-semibold">
                             {config.identity.name || 'Support Assistant'}
                         </div>
                         <div className="truncate text-xs opacity-80">
@@ -510,63 +539,24 @@ export function LiveWidgetPreview({
                     >
                         {isSidePanel ? <Icons.Minimize2 size={14} aria-hidden="true" /> : <Icons.PanelRight size={14} aria-hidden="true" />}
                     </IconButton>
-                    {showMenuBtn && (
-                        <div ref={menuWrapRef} data-hdr-menu="true" className="relative">
-                            <IconButton
-                                size="xs"
-                                style={{ color: 'inherit' }}
-                                onClick={() => setMenuOpen(o => !o)}
-                                aria-label="Open navigation menu"
-                                aria-expanded={menuOpen}
-                                title="Pages & menu"
-                            >
-                                <Menu size={14} aria-hidden="true" />
-                            </IconButton>
-                            {menuOpen && (
-                                <div
-                                    role="menu"
-                                    aria-label="Widget pages"
-                                    className="absolute right-0 top-full z-50 mt-1 flex min-w-44 flex-col gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1 text-[var(--text-primary)] shadow-[var(--shadow-lg)]"
-                                >
-                                    {navItems.map(({ id, label, Icon }) => {
-                                        const active = winTab === id;
-                                        return (
-                                            <button
-                                                key={id}
-                                                type="button"
-                                                role="menuitem"
-                                                onClick={() => navigateTo(id)}
-                                                className={`flex w-full items-center gap-sm rounded-md px-sm py-1.5 text-left text-xs font-medium ${
-                                                    active
-                                                        ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)]'
-                                                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
-                                                }`}
-                                            >
-                                                <Icon size={14} aria-hidden="true" />
-                                                <span className="flex-1 truncate">{label}</span>
-                                                {active && <Icons.Check size={13} aria-hidden="true" />}
-                                            </button>
-                                        );
-                                    })}
-                                    <div className="my-0.5 border-t border-[var(--border-color)]" />
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        onClick={resetPreview}
-                                        className="flex w-full items-center gap-sm rounded-md px-sm py-1.5 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
-                                    >
-                                        <Icons.RotateCcw size={14} aria-hidden="true" />
-                                        <span>Reset chat</span>
-                                    </button>
-                                </div>
-                            )}
-                        </div>
+                    {isSideDrawer && (
+                        <IconButton
+                            size="xs"
+                            style={{ color: 'inherit' }}
+                            onClick={() => setMenuOpen(true)}
+                            aria-label="Open side menu"
+                            aria-expanded={menuOpen}
+                            title="Open sidebar menu"
+                        >
+                            <Menu size={14} aria-hidden="true" />
+                        </IconButton>
                     )}
                     <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => onOpenChange(false)} aria-label="Minimize chat window" title="Minimize to launcher">
                         <Icons.Minus size={14} aria-hidden="true" />
                     </IconButton>
                 </div>
             </div>
+            )}
 
             {(activePage?.kind === 'home' || activePage?.kind === 'custom') && (
                 <BlocksView
@@ -651,18 +641,173 @@ export function LiveWidgetPreview({
             {activePage?.kind === 'about' && <AboutView config={config} />}
             {activePage?.kind === 'updates' && <UpdatesView config={config} />}
 
+            {/* 1. Bottom Dock — Flat full-width bottom bar (NEVER floats or overlaps composer!) */}
+            {isBottomBar && (
+                <nav
+                    aria-label="Bottom navigation"
+                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]"
+                    style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+                >
+                    {navItems.map(({ id, label, Icon }) => {
+                        const active = winTab === id;
+                        return (
+                            <button
+                                key={id}
+                                type="button"
+                                onClick={() => navigateTo(id)}
+                                className={`flex flex-col items-center gap-0.5 py-2 text-2xs transition-colors ${
+                                    active
+                                        ? 'font-semibold text-[var(--accent-color)]'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                }`}
+                            >
+                                <Icon size={15} aria-hidden="true" />
+                                <span className="truncate">{label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+            )}
+
+            {isBottomSheet && !menuOpen && (
+                <div className="flex shrink-0 justify-center bg-[var(--bg-primary)] px-md py-sm">
+                    <button
+                        type="button"
+                        aria-label="Open command hub"
+                        onClick={() => setMenuOpen(true)}
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)]/95 px-4 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-md)] backdrop-blur-lg"
+                    >
+                        <Compass size={14} className="text-[var(--accent-color)]" aria-hidden="true" />
+                        <span>Explore · {activePage?.label || 'Home'}</span>
+                    </button>
+                </div>
+            )}
+
+            {isSideDrawer && menuOpen && (
+                <div className="absolute inset-0 z-40 flex justify-end bg-black/45 backdrop-blur-[2px]" onClick={() => setMenuOpen(false)}>
+                    <aside
+                        role="dialog"
+                        aria-label="Navigation sidebar"
+                        onClick={e => e.stopPropagation()}
+                        className="flex h-full w-64 max-w-[82%] flex-col border-l border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[var(--shadow-lg)]"
+                    >
+                        <div className="flex items-center justify-between border-b border-[var(--border-color)] px-md py-sm">
+                            <span className="truncate text-sm font-semibold">{config.identity.name || 'Support'}</span>
+                            <IconButton size="xs" aria-label="Close sidebar" onClick={() => setMenuOpen(false)}>
+                                <X size={14} aria-hidden="true" />
+                            </IconButton>
+                        </div>
+                        <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-sm">
+                            <span className="px-sm pb-1 text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Pages</span>
+                            {navItems.map(({ id, label, Icon }) => {
+                                const active = winTab === id;
+                                return (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        onClick={() => navigateTo(id)}
+                                        className={`flex items-center gap-sm rounded-lg px-sm py-2 text-left text-xs font-medium ${
+                                            active
+                                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                                : 'text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
+                                        }`}
+                                    >
+                                        <Icon size={15} aria-hidden="true" />
+                                        <span className="flex-1 truncate">{label}</span>
+                                        {active && <Icons.Check size={14} aria-hidden="true" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {w.allowHumanHandoff && (
+                            <div className="border-t border-[var(--border-color)] p-sm">
+                                <button
+                                    type="button"
+                                    onClick={() => { setHandoffActive(true); openKind('chat'); }}
+                                    className="flex w-full items-center justify-center gap-sm rounded-lg bg-[var(--bg-secondary)] py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]"
+                                >
+                                    <Icons.UserCheck size={14} aria-hidden="true" />
+                                    <span>Talk to a human</span>
+                                </button>
+                            </div>
+                        )}
+                    </aside>
+                </div>
+            )}
+
+            {isBottomSheet && menuOpen && (
+                <div className="absolute inset-0 z-40 flex items-end bg-black/45 backdrop-blur-[2px]" onClick={() => setMenuOpen(false)}>
+                    <div
+                        role="dialog"
+                        aria-label="Command hub"
+                        onClick={e => e.stopPropagation()}
+                        className="flex w-full flex-col gap-sm rounded-t-2xl border-t border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-[var(--text-primary)] shadow-[var(--shadow-lg)]"
+                    >
+                        <div className="flex justify-center"><span className="h-1 w-9 rounded-full bg-[var(--text-muted)]/40" /></div>
+                        <div className="flex items-center gap-xs rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] px-sm py-1.5">
+                            <Search size={14} className="text-[var(--text-muted)]" aria-hidden="true" />
+                            <input
+                                type="text"
+                                value={sheetQuery}
+                                onChange={e => setSheetQuery(e.target.value)}
+                                placeholder="Jump to a page or search FAQs…"
+                                className="min-w-0 flex-1 bg-transparent text-xs text-[var(--text-primary)] focus:outline-none"
+                            />
+                            <IconButton size="xs" aria-label="Close command hub" onClick={() => setMenuOpen(false)}>
+                                <X size={13} aria-hidden="true" />
+                            </IconButton>
+                        </div>
+                        <div className="grid grid-cols-2 gap-xs">
+                            {filteredSheetPages.map(({ id, label, Icon }) => {
+                                const active = winTab === id;
+                                return (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        onClick={() => navigateTo(id)}
+                                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border p-md text-xs font-semibold ${
+                                            active
+                                                ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/12 text-[var(--accent-color)]'
+                                                : 'border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                        }`}
+                                    >
+                                        <Icon size={18} aria-hidden="true" />
+                                        <span>{label}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {filteredSheetFaqs.length > 0 && (
+                            <div className="flex flex-col gap-1">
+                                <span className="text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Matching FAQs</span>
+                                {filteredSheetFaqs.map(faq => (
+                                    <button
+                                        key={faq.id}
+                                        type="button"
+                                        onClick={() => { setExpandedFaq(faq.id); openKind('faq'); }}
+                                        className="truncate rounded-lg bg-[var(--bg-secondary)] px-sm py-1.5 text-left text-xs text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]"
+                                    >
+                                        {faq.question}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
             {rich.showPoweredBy && (
                 <div className="shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] py-xs text-center text-2xs text-[var(--text-muted)]">
                     Powered by Cluaiz
                 </div>
             )}
-        </>
+        </div>
     );
 
-    const skinBgStyle: CSSProperties = isGlassSkin
+    const skinBgStyle: CSSProperties = isGlassHeader
         ? {
             background:
-                'radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent-color) 24%, transparent), transparent 52%), radial-gradient(circle at 92% 88%, color-mix(in srgb, var(--accent-color) 16%, transparent), transparent 48%), var(--bg-primary)',
+                'radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent-color) 18%, transparent), transparent 52%), var(--bg-primary)',
         }
         : {};
 
@@ -674,9 +819,7 @@ export function LiveWidgetPreview({
                 data-skin={rich.skin}
                 style={{ ...themeVars, ...skinBgStyle, width: widthPx }}
                 className={`relative flex h-full shrink-0 flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] ${elevationCls} ${
-                    dockSide === 'left'
-                        ? isBoldSkin ? 'border-r-2 border-[var(--text-primary)]' : 'border-r border-[var(--border-color)]'
-                        : isBoldSkin ? 'border-l-2 border-[var(--text-primary)]' : 'border-l border-[var(--border-color)]'
+                    dockSide === 'left' ? 'border-r border-[var(--border-color)]' : 'border-l border-[var(--border-color)]'
                 }`}
                 role="region"
                 aria-label="Docked side panel chat window preview"
@@ -808,9 +951,7 @@ export function LiveWidgetPreview({
                         height: `min(${heightPx}px, calc(100% - 3rem))`,
                         borderRadius: radiusPx,
                     }}
-                    className={`pointer-events-auto absolute flex flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
-                        isBoldSkin ? 'border-2 border-[var(--text-primary)]' : 'border border-[var(--border-color)]'
-                    } ${elevationCls} ${
+                    className={`pointer-events-auto absolute flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] ${elevationCls} ${
                         drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'
                     }`}
                     role="region"
