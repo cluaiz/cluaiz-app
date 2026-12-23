@@ -107,7 +107,7 @@ export function LiveWidgetPreview({
     const dockSide: WindowDockSide = w.dockSide || 'right';
     const widthPx = rich.previewViewport === 'mobile' ? 340 : clamp(w.widthPx || 380, 320, 520);
     const heightPx = clamp(w.heightPx || 540, 400, 720);
-    const radiusPx = clamp(rich.geometry?.windowRadiusPx ?? w.radiusPx ?? 16, 0, 28);
+    const radiusPx = clamp(rich.radiusPx ?? w.radiusPx ?? 14, 0, 24);
     const elevationCls = w.elevation === 'flat' ? '' : w.elevation === 'subtle' ? 'shadow-[var(--shadow-sm)]' : 'shadow-[var(--shadow-lg)]';
 
     const navItems = useMemo(() => {
@@ -379,7 +379,7 @@ export function LiveWidgetPreview({
         if (match) setWinTab(match.id);
     };
 
-    const navBarEl = navItems.length > 1 && (
+    const navBarEl = rich.navPosition !== 'hidden' && navItems.length > 1 && (
         <nav
             className={`grid shrink-0 bg-[var(--bg-secondary)] ${
                 rich.navPosition === 'top' ? 'border-b border-[var(--border-color)]' : 'border-t border-[var(--border-color)]'
@@ -406,7 +406,9 @@ export function LiveWidgetPreview({
         </nav>
     );
 
-    const isGlassHeader = w.headerStyle === 'glass';
+    const isGlassHeader = rich.skin === 'glass';
+    const isSolidSkin = rich.skin === 'classic' || rich.skin === 'bold';
+    const showBackBtn = Boolean(rich.showHeaderBack && homePage && activePage?.id !== homePage.id);
     const windowBody = (
         <>
             {rich.advanced?.customCss?.trim() && <style>{rich.advanced.customCss}</style>}
@@ -419,24 +421,29 @@ export function LiveWidgetPreview({
                 onPointerUp={endDrag}
                 onPointerCancel={endDrag}
                 style={{
-                    background: isSolidHeader
+                    background: isSolidSkin
                         ? 'var(--cw-hdr-bg, var(--accent-color))'
                         : isGlassHeader
-                            ? 'color-mix(in srgb, var(--cw-hdr-bg, var(--bg-secondary)) 72%, transparent)'
+                            ? 'color-mix(in srgb, var(--bg-secondary) 70%, transparent)'
                             : undefined,
-                    color: isSolidHeader ? 'var(--cw-hdr-fg, var(--accent-contrast))' : isGlassHeader ? 'var(--cw-hdr-fg, var(--text-primary))' : undefined,
+                    color: isSolidSkin ? 'var(--cw-hdr-fg, var(--accent-contrast))' : 'var(--text-primary)',
                     borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)',
                     backdropFilter: isGlassHeader ? 'blur(14px)' : undefined,
                 }}
                 className={`flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm ${
-                    !isSolidHeader && !isGlassHeader ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : ''
+                    !isSolidSkin && !isGlassHeader ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : ''
                 } ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
                 title={isSidePanel ? 'Drag outward to pop out into a floating window' : 'Drag to left/right edge to dock full-height'}
             >
                 <div className="flex min-w-0 items-center gap-sm">
+                    {showBackBtn && homePage && (
+                        <IconButton size="xs" onClick={() => setWinTab(homePage.id)} aria-label="Back to home" title="Back to home">
+                            <Icons.ArrowLeft size={14} aria-hidden="true" />
+                        </IconButton>
+                    )}
                     <div
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                            isSolidHeader
+                            isSolidSkin
                                 ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
                                 : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
                         }`}

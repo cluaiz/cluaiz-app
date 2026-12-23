@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
-import { contrastColor } from '@cluaiz/ui/theme';
+import { THEMES, contrastColor, deriveRadii, deriveThemeVars } from '@cluaiz/ui/theme';
 
 export type WindowNavMode = 'chat-only' | 'multi-page';
-export type WindowNavPosition = 'bottom' | 'top';
-export type WindowSubTabId = 'theme' | 'layout' | 'pages' | 'chat' | 'advanced';
+export type WindowNavPosition = 'bottom' | 'top' | 'hidden';
+export type WindowSubTabId = 'theme' | 'pages' | 'chat' | 'advanced';
+export type WindowDesignSkin = 'classic' | 'minimal' | 'glass' | 'bold';
 export type WindowPageKind = 'home' | 'chat' | 'faq' | 'form' | 'about' | 'updates' | 'custom';
 export type WindowPageIcon =
   | 'home'
@@ -16,14 +17,6 @@ export type WindowPageIcon =
   | 'layers'
   | 'star'
   | 'rocket';
-export type WindowThemePresetId =
-  | 'cluaiz-dark'
-  | 'clean-light'
-  | 'midnight'
-  | 'ocean'
-  | 'emerald'
-  | 'minimal'
-  | 'custom';
 export type WindowDensity = 'compact' | 'balanced' | 'spacious';
 export type WindowHandoffPlacement = 'header' | 'composer' | 'on-request';
 export type WindowOfflineAction = 'form' | 'message';
@@ -41,21 +34,6 @@ export type WindowBlockKind =
   | 'rating'
   | 'text';
 
-export interface WindowPalette {
-  accent: string;
-  bg: string;
-  surface: string;
-  border: string;
-  headerBg: string;
-  headerText: string;
-  text: string;
-  muted: string;
-  userBg: string;
-  userText: string;
-  botBg: string;
-  botText: string;
-}
-
 export interface WindowTypography {
   fontFamily: string;
   customGoogleFont: string;
@@ -63,16 +41,6 @@ export interface WindowTypography {
   lineHeight: number;
   headingWeight: 500 | 600 | 700;
   letterSpacingEm: number;
-}
-
-export interface WindowGeometry {
-  windowRadiusPx: number;
-  cardRadiusPx: number;
-  bubbleRadiusPx: number;
-  controlRadiusPx: number;
-  borderWidthPx: number;
-  glassBlur: boolean;
-  density: WindowDensity;
 }
 
 export interface WindowShortcutItem {
@@ -118,37 +86,22 @@ export interface WindowPageItem {
   blocks?: WindowBlock[];
 }
 
-export interface WindowMenuItem {
-  id: 'home' | 'chat' | 'faq' | 'form' | 'about';
-  label: string;
-  enabled: boolean;
-}
-
 export interface WindowRichConfig {
+  skin: WindowDesignSkin;
+  themeMode: 'auto' | 'light' | 'dark';
+  brandColor: string;
+  bgGlowPct: number;
+  borderStrength: number;
+  radiusPx: number;
+  density: WindowDensity;
+  showHeaderBack: boolean;
   navMode: WindowNavMode;
   navPosition: WindowNavPosition;
   showPoweredBy: boolean;
   previewViewport: 'desktop' | 'mobile';
-  editPaletteMode: 'dark' | 'light';
-  themePreset: WindowThemePresetId;
-  palettes: {
-    dark: WindowPalette;
-    light: WindowPalette;
-  };
   typography: WindowTypography;
-  geometry: WindowGeometry;
   pages: WindowPageItem[];
-  menuItems: WindowMenuItem[];
   home: {
-    heroTitle: string;
-    heroSubtitle: string;
-    heroBg: 'solid' | 'gradient';
-    showDynamicGreeting: boolean;
-    showMagicInput: boolean;
-    showLatestFaqs: boolean;
-    showHighlights: boolean;
-    showContact: boolean;
-    showRating: boolean;
     shortcuts: WindowShortcutItem[];
   };
   chat: {
@@ -214,6 +167,40 @@ export interface WindowRichConfig {
   };
 }
 
+export const DESIGN_SKINS: Array<{
+  id: WindowDesignSkin;
+  label: string;
+  desc: string;
+  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity; navPosition: WindowNavPosition };
+}> = [
+  {
+    id: 'classic',
+    label: 'Classic',
+    desc: 'Solid brand header, cards & footer bar',
+    defaults: { borderStrength: 50, radiusPx: 14, density: 'balanced', navPosition: 'bottom' },
+  },
+  {
+    id: 'minimal',
+    label: 'Minimal',
+    desc: 'Clean flat surface, hairline top tabs',
+    defaults: { borderStrength: 20, radiusPx: 10, density: 'balanced', navPosition: 'top' },
+  },
+  {
+    id: 'glass',
+    label: 'Glass',
+    desc: 'Translucent blur, floating soft cards',
+    defaults: { borderStrength: 35, radiusPx: 20, density: 'spacious', navPosition: 'bottom' },
+  },
+  {
+    id: 'bold',
+    label: 'Bold',
+    desc: 'High-contrast sharp frame, crisp borders',
+    defaults: { borderStrength: 90, radiusPx: 4, density: 'compact', navPosition: 'bottom' },
+  },
+];
+
+export const BRAND_SWATCHES = ['#7c6ff7', '#2563eb', '#10b981', '#0ea5e9', '#f59e0b', '#e11d48', '#18181b'];
+
 export const FONT_OPTIONS: Array<{ value: string; label: string; stack: string }> = [
   { value: 'system', label: 'System UI', stack: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
   { value: 'Inter', label: 'Inter', stack: '"Inter", system-ui, sans-serif' },
@@ -224,215 +211,6 @@ export const FONT_OPTIONS: Array<{ value: string; label: string; stack: string }
   { value: 'Rubik', label: 'Rubik', stack: '"Rubik", system-ui, sans-serif' },
   { value: 'JetBrains Mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, monospace' },
   { value: 'custom', label: 'Custom Google Font', stack: 'system-ui, sans-serif' },
-];
-
-export const THEME_PRESETS: Array<{
-  id: Exclude<WindowThemePresetId, 'custom'>;
-  label: string;
-  mode: 'dark' | 'light';
-  dark: WindowPalette;
-  light: WindowPalette;
-  geometry?: Partial<WindowGeometry>;
-}> = [
-  {
-    id: 'cluaiz-dark',
-    label: 'Cluaiz Dark',
-    mode: 'dark',
-    dark: {
-      accent: '#7c6ff7',
-      bg: '#0d0d11',
-      surface: '#16161d',
-      border: '#262632',
-      headerBg: '#16161d',
-      headerText: '#f5f5f7',
-      text: '#f5f5f7',
-      muted: '#9898a8',
-      userBg: '#7c6ff7',
-      userText: '#ffffff',
-      botBg: '#1b1b24',
-      botText: '#f0f0f5',
-    },
-    light: {
-      accent: '#5b4ce6',
-      bg: '#ffffff',
-      surface: '#f5f5f8',
-      border: '#e5e5ec',
-      headerBg: '#5b4ce6',
-      headerText: '#ffffff',
-      text: '#141418',
-      muted: '#666675',
-      userBg: '#5b4ce6',
-      userText: '#ffffff',
-      botBg: '#f2f2f6',
-      botText: '#141418',
-    },
-  },
-  {
-    id: 'clean-light',
-    label: 'Clean Light',
-    mode: 'light',
-    light: {
-      accent: '#18181b',
-      bg: '#ffffff',
-      surface: '#f4f4f5',
-      border: '#e4e4e7',
-      headerBg: '#ffffff',
-      headerText: '#09090b',
-      text: '#09090b',
-      muted: '#71717a',
-      userBg: '#18181b',
-      userText: '#fafafa',
-      botBg: '#f4f4f5',
-      botText: '#18181b',
-    },
-    dark: {
-      accent: '#f4f4f5',
-      bg: '#09090b',
-      surface: '#18181b',
-      border: '#27272a',
-      headerBg: '#18181b',
-      headerText: '#fafafa',
-      text: '#fafafa',
-      muted: '#a1a1aa',
-      userBg: '#f4f4f5',
-      userText: '#09090b',
-      botBg: '#18181b',
-      botText: '#fafafa',
-    },
-  },
-  {
-    id: 'midnight',
-    label: 'Midnight',
-    mode: 'dark',
-    dark: {
-      accent: '#38bdf8',
-      bg: '#0b1120',
-      surface: '#111a2e',
-      border: '#1e293b',
-      headerBg: '#0f172a',
-      headerText: '#f8fafc',
-      text: '#f8fafc',
-      muted: '#94a3b8',
-      userBg: '#0284c7',
-      userText: '#ffffff',
-      botBg: '#162036',
-      botText: '#e2e8f0',
-    },
-    light: {
-      accent: '#0284c7',
-      bg: '#f8fafc',
-      surface: '#eef2f6',
-      border: '#cbd5e1',
-      headerBg: '#0284c7',
-      headerText: '#ffffff',
-      text: '#0f172a',
-      muted: '#475569',
-      userBg: '#0284c7',
-      userText: '#ffffff',
-      botBg: '#e2e8f0',
-      botText: '#0f172a',
-    },
-  },
-  {
-    id: 'ocean',
-    label: 'Ocean',
-    mode: 'light',
-    light: {
-      accent: '#2563eb',
-      bg: '#ffffff',
-      surface: '#eff6ff',
-      border: '#dbeafe',
-      headerBg: '#2563eb',
-      headerText: '#ffffff',
-      text: '#0f172a',
-      muted: '#64748b',
-      userBg: '#2563eb',
-      userText: '#ffffff',
-      botBg: '#f1f5f9',
-      botText: '#0f172a',
-    },
-    dark: {
-      accent: '#60a5fa',
-      bg: '#0a0f1c',
-      surface: '#111b33',
-      border: '#1e3a5f',
-      headerBg: '#1d4ed8',
-      headerText: '#ffffff',
-      text: '#f8fafc',
-      muted: '#93c5fd',
-      userBg: '#2563eb',
-      userText: '#ffffff',
-      botBg: '#162238',
-      botText: '#f1f5f9',
-    },
-  },
-  {
-    id: 'emerald',
-    label: 'Emerald',
-    mode: 'dark',
-    dark: {
-      accent: '#10b981',
-      bg: '#071410',
-      surface: '#0e221b',
-      border: '#17382c',
-      headerBg: '#065f46',
-      headerText: '#ecfdf5',
-      text: '#ecfdf5',
-      muted: '#6ee7b7',
-      userBg: '#059669',
-      userText: '#ffffff',
-      botBg: '#112a21',
-      botText: '#d1fae5',
-    },
-    light: {
-      accent: '#059669',
-      bg: '#ffffff',
-      surface: '#ecfdf5',
-      border: '#d1fae5',
-      headerBg: '#059669',
-      headerText: '#ffffff',
-      text: '#064e3b',
-      muted: '#047857',
-      userBg: '#059669',
-      userText: '#ffffff',
-      botBg: '#f0fdf4',
-      botText: '#064e3b',
-    },
-  },
-  {
-    id: 'minimal',
-    label: 'Minimal',
-    mode: 'dark',
-    geometry: { windowRadiusPx: 8, cardRadiusPx: 6, bubbleRadiusPx: 6, controlRadiusPx: 6, borderWidthPx: 1 },
-    dark: {
-      accent: '#e5e5e5',
-      bg: '#111111',
-      surface: '#191919',
-      border: '#2c2c2c',
-      headerBg: '#111111',
-      headerText: '#ffffff',
-      text: '#f5f5f5',
-      muted: '#9e9e9e',
-      userBg: '#e5e5e5',
-      userText: '#111111',
-      botBg: '#1e1e1e',
-      botText: '#f5f5f5',
-    },
-    light: {
-      accent: '#111111',
-      bg: '#ffffff',
-      surface: '#f7f7f7',
-      border: '#e5e5e5',
-      headerBg: '#ffffff',
-      headerText: '#111111',
-      text: '#111111',
-      muted: '#6b6b6b',
-      userBg: '#111111',
-      userText: '#ffffff',
-      botBg: '#f2f2f2',
-      botText: '#111111',
-    },
-  },
 ];
 
 export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
@@ -455,16 +233,18 @@ export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
 ];
 
 export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
+  skin: 'classic',
+  themeMode: 'dark',
+  brandColor: '#7c6ff7',
+  bgGlowPct: 12,
+  borderStrength: 50,
+  radiusPx: 14,
+  density: 'balanced',
+  showHeaderBack: true,
   navMode: 'multi-page',
   navPosition: 'bottom',
   showPoweredBy: true,
   previewViewport: 'desktop',
-  editPaletteMode: 'dark',
-  themePreset: 'cluaiz-dark',
-  palettes: {
-    dark: { ...THEME_PRESETS[0].dark },
-    light: { ...THEME_PRESETS[0].light },
-  },
   typography: {
     fontFamily: 'Inter',
     customGoogleFont: '',
@@ -472,15 +252,6 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
     lineHeight: 1.5,
     headingWeight: 600,
     letterSpacingEm: 0,
-  },
-  geometry: {
-    windowRadiusPx: 16,
-    cardRadiusPx: 12,
-    bubbleRadiusPx: 14,
-    controlRadiusPx: 10,
-    borderWidthPx: 1,
-    glassBlur: false,
-    density: 'balanced',
   },
   pages: [
     { id: 'home', kind: 'home', label: 'Home', icon: 'home', enabled: true, blocks: structuredClone(DEFAULT_HOME_BLOCKS) },
@@ -490,23 +261,7 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
     { id: 'about', kind: 'about', label: 'About', icon: 'info', enabled: false },
     { id: 'updates', kind: 'updates', label: 'Updates', icon: 'news', enabled: false },
   ],
-  menuItems: [
-    { id: 'home', label: 'Home', enabled: true },
-    { id: 'chat', label: 'Chat', enabled: true },
-    { id: 'faq', label: 'FAQ', enabled: true },
-    { id: 'form', label: 'Form', enabled: true },
-    { id: 'about', label: 'About', enabled: false },
-  ],
   home: {
-    heroTitle: 'Hi there',
-    heroSubtitle: 'Ask us anything or browse quick help below.',
-    heroBg: 'gradient',
-    showDynamicGreeting: true,
-    showMagicInput: true,
-    showLatestFaqs: true,
-    showHighlights: true,
-    showContact: false,
-    showRating: false,
     shortcuts: [
       { id: 'sc-pricing', label: 'Pricing & plans', subtitle: 'Compare tiers', action: 'chat', value: 'Tell me about pricing' },
       { id: 'sc-help', label: 'Browse FAQs', subtitle: 'Instant answers', action: 'faq', value: '' },
@@ -604,69 +359,72 @@ export function buildWindowDesignVars(
   windowTheme: 'auto' | 'light' | 'dark',
   accentOverride?: string,
 ): CSSProperties {
-  const activeMode = windowTheme === 'auto' ? rich.editPaletteMode : windowTheme;
-  const p = rich.palettes[activeMode];
-  const accent = accentOverride || p.accent;
-  const accentContrast = contrastColor(accent);
-  const g = rich.geometry;
-  const t = rich.typography;
-  const pad = g.density === 'compact' ? '0.5rem' : g.density === 'spacious' ? '1rem' : '0.75rem';
+  const effectiveTheme: 'light' | 'dark' =
+    rich.themeMode === 'light' || rich.themeMode === 'dark'
+      ? rich.themeMode
+      : windowTheme === 'light'
+        ? 'light'
+        : 'dark';
+  const accent = accentOverride || rich.brandColor || '#7c6ff7';
+  const baseTheme = THEMES[effectiveTheme];
+  const derived = deriveThemeVars(baseTheme, {
+    dark: effectiveTheme === 'dark',
+    accent,
+    bgGlowOpacity: rich.bgGlowPct ?? 12,
+    borderStrength: rich.borderStrength ?? 50,
+    fontSize: rich.typography.fontSizePx,
+    textScale: 1,
+    fontFamily: resolveFontFamily(rich.typography),
+    compactMode: rich.density === 'compact',
+  });
+  const radii = deriveRadii(`${rich.radiusPx ?? 14}px`);
+  const bw = rich.borderStrength === 0 ? 0 : rich.borderStrength >= 85 || rich.skin === 'bold' ? 2 : 1;
+  const pad = rich.density === 'compact' ? '0.5rem' : rich.density === 'spacious' ? '1rem' : '0.75rem';
+  const isClassicOrBold = rich.skin === 'classic' || rich.skin === 'bold';
+  const hdrBg = isClassicOrBold ? accent : 'var(--bg-secondary)';
+  const hdrFg = isClassicOrBold ? contrastColor(accent) : 'var(--text-primary)';
+
   return {
-    '--accent-color': accent,
-    '--accent-contrast': accentContrast,
-    '--bg-primary': p.bg,
-    '--bg-secondary': p.surface,
-    '--bg-tertiary': p.surface,
-    '--border-color': p.border,
-    '--text-primary': p.text,
-    '--text-secondary': p.muted,
-    '--text-muted': p.muted,
-    '--font-family': resolveFontFamily(t),
-    fontFamily: resolveFontFamily(t),
-    fontSize: `${t.fontSizePx}px`,
-    lineHeight: String(t.lineHeight),
-    letterSpacing: `${t.letterSpacingEm}em`,
-    '--cw-hdr-bg': p.headerBg,
-    '--cw-hdr-fg': p.headerText,
-    '--cw-user-bg': p.userBg,
-    '--cw-user-fg': p.userText,
-    '--cw-bot-bg': p.botBg,
-    '--cw-bot-fg': p.botText,
-    '--cw-hw': String(t.headingWeight),
-    '--cw-win-r': `${g.windowRadiusPx}px`,
-    '--cw-card-r': `${g.cardRadiusPx}px`,
-    '--cw-bubble-r': `${g.bubbleRadiusPx}px`,
-    '--cw-ctrl-r': `${g.controlRadiusPx}px`,
-    '--cw-bw': `${g.borderWidthPx}px`,
+    ...derived.vars,
+    ...radii,
+    '--bg-glow-opacity': String((rich.bgGlowPct ?? 12) / 100),
+    fontFamily: resolveFontFamily(rich.typography),
+    fontSize: `${rich.typography.fontSizePx}px`,
+    lineHeight: String(rich.typography.lineHeight),
+    letterSpacing: `${rich.typography.letterSpacingEm}em`,
+    '--cw-hdr-bg': hdrBg,
+    '--cw-hdr-fg': hdrFg,
+    '--cw-hw': String(rich.typography.headingWeight),
+    '--cw-win-r': `${rich.radiusPx ?? 14}px`,
+    '--cw-card-r': `${Math.max(0, (rich.radiusPx ?? 14) - 2)}px`,
+    '--cw-ctrl-r': `${Math.max(0, (rich.radiusPx ?? 14) - 4)}px`,
+    '--cw-bw': `${bw}px`,
     '--cw-pad': pad,
-    '--chat-bubble-bg-my': p.userBg,
-    '--chat-bubble-fg-my': p.userText,
-    '--chat-bubble-bg-ai': p.botBg,
-    '--chat-bubble-fg-ai': p.botText,
-    '--radius-md': `${g.controlRadiusPx}px`,
-    '--radius-lg': `${g.cardRadiusPx}px`,
   } as CSSProperties;
 }
 
 export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConfig {
   const base = structuredClone(DEFAULT_WINDOW_RICH);
   if (!raw || typeof raw !== 'object') return base;
+  const validSkin: WindowDesignSkin =
+    raw.skin === 'minimal' || raw.skin === 'glass' || raw.skin === 'bold' ? raw.skin : 'classic';
+  const validNavPos: WindowNavPosition =
+    raw.navPosition === 'top' || raw.navPosition === 'hidden' ? raw.navPosition : 'bottom';
   return {
     ...base,
     ...raw,
+    skin: validSkin,
+    themeMode: raw.themeMode === 'light' || raw.themeMode === 'auto' ? raw.themeMode : 'dark',
+    brandColor: typeof raw.brandColor === 'string' && raw.brandColor.startsWith('#') ? raw.brandColor : base.brandColor,
+    bgGlowPct: typeof raw.bgGlowPct === 'number' ? raw.bgGlowPct : base.bgGlowPct,
+    borderStrength: typeof raw.borderStrength === 'number' ? raw.borderStrength : base.borderStrength,
+    radiusPx: typeof raw.radiusPx === 'number' ? raw.radiusPx : base.radiusPx,
+    showHeaderBack: typeof raw.showHeaderBack === 'boolean' ? raw.showHeaderBack : base.showHeaderBack,
     navMode: raw.navMode === 'chat-only' ? 'chat-only' : 'multi-page',
-    navPosition: raw.navPosition === 'top' ? 'top' : 'bottom',
-    palettes: {
-      dark: { ...base.palettes.dark, ...(raw.palettes?.dark ?? {}) },
-      light: { ...base.palettes.light, ...(raw.palettes?.light ?? {}) },
-    },
+    navPosition: validNavPos,
     typography: { ...base.typography, ...(raw.typography ?? {}) },
-    geometry: { ...base.geometry, ...(raw.geometry ?? {}) },
     pages: Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages,
-    menuItems: Array.isArray(raw.menuItems) && raw.menuItems.length > 0 ? raw.menuItems : base.menuItems,
     home: {
-      ...base.home,
-      ...(raw.home ?? {}),
       shortcuts: Array.isArray(raw.home?.shortcuts) ? raw.home.shortcuts : base.home.shortcuts,
     },
     chat: {
