@@ -81,7 +81,11 @@ flowchart LR
   in `utils/chatRequest.ts`), so the SDK dialog only passes the optional next message (2026-12-14).
   Its message count and preview use the whole chat as a request sends it (`wholeChatFor`, the store's
   `historyMessages`), so a reopened long chat with only its newest 50 messages loaded counts and previews all of
-  them; a failed read of the saved chat shows as the preview error. Covered by `test/chat_compact.test.ts`.
+  them; a failed read of the saved chat shows as the preview error. The saved chat is read once when the dialog opens
+  and again for another chat; while it is open, the messages in memory are put after the saved ones older than them
+  (`withOlderSaved`), so a streamed answer no longer reads the whole chat on every token. The read is kept with its
+  chat id, so after a switch the dialog never shows the earlier chat's count or read error. Covered by
+  `test/chat_compact.test.ts` and `test/chat_panels_whole.test.ts`.
 - **`ChatMemoryDialog` (`@cluaiz/ui/chat`, was components/AiMemoryPanel.tsx):** theme-aware existing Dialog, Button, Input,
   Badge, toasts (useToastWhen) and dropdown primitives; no notebook state or parallel store.
   Add in chat/workspace/global scope; list/search/filter; proposed confirmation;
