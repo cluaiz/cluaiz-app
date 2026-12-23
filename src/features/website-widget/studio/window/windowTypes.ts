@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import { THEMES, contrastColor, deriveRadii, deriveThemeVars } from '@cluaiz/ui/theme';
 
 export type WindowNavMode = 'chat-only' | 'multi-page';
-export type WindowNavPosition = 'bottom' | 'top' | 'hidden';
 export type WindowSubTabId = 'theme' | 'pages' | 'chat' | 'advanced';
 export type WindowDesignSkin = 'classic' | 'minimal' | 'glass' | 'bold';
 export type WindowPageKind = 'home' | 'chat' | 'faq' | 'form' | 'about' | 'updates' | 'custom';
@@ -95,8 +94,8 @@ export interface WindowRichConfig {
   radiusPx: number;
   density: WindowDensity;
   showHeaderBack: boolean;
+  showHeaderMenu: boolean;
   navMode: WindowNavMode;
-  navPosition: WindowNavPosition;
   showPoweredBy: boolean;
   previewViewport: 'desktop' | 'mobile';
   typography: WindowTypography;
@@ -171,31 +170,31 @@ export const DESIGN_SKINS: Array<{
   id: WindowDesignSkin;
   label: string;
   desc: string;
-  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity; navPosition: WindowNavPosition };
+  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity };
 }> = [
   {
     id: 'classic',
     label: 'Classic',
-    desc: 'Solid brand header, cards & footer bar',
-    defaults: { borderStrength: 50, radiusPx: 14, density: 'balanced', navPosition: 'bottom' },
+    desc: 'Curved brand hero, overlapping search & clean cards',
+    defaults: { borderStrength: 45, radiusPx: 16, density: 'balanced' },
   },
   {
     id: 'minimal',
     label: 'Minimal',
-    desc: 'Clean flat surface, hairline top tabs',
-    defaults: { borderStrength: 20, radiusPx: 10, density: 'balanced', navPosition: 'top' },
+    desc: 'Monochrome flat canvas, hairline rows & quiet type',
+    defaults: { borderStrength: 20, radiusPx: 12, density: 'balanced' },
   },
   {
     id: 'glass',
     label: 'Glass',
-    desc: 'Translucent blur, floating soft cards',
-    defaults: { borderStrength: 35, radiusPx: 20, density: 'spacious', navPosition: 'bottom' },
+    desc: 'Atmospheric glow, frosted blur & floating pill cards',
+    defaults: { borderStrength: 35, radiusPx: 22, density: 'spacious' },
   },
   {
     id: 'bold',
     label: 'Bold',
-    desc: 'High-contrast sharp frame, crisp borders',
-    defaults: { borderStrength: 90, radiusPx: 4, density: 'compact', navPosition: 'bottom' },
+    desc: 'Sharp 2px frame, offset shadows & compact tile grid',
+    defaults: { borderStrength: 95, radiusPx: 4, density: 'compact' },
   },
 ];
 
@@ -241,8 +240,8 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   radiusPx: 14,
   density: 'balanced',
   showHeaderBack: true,
+  showHeaderMenu: true,
   navMode: 'multi-page',
-  navPosition: 'bottom',
   showPoweredBy: true,
   previewViewport: 'desktop',
   typography: {
@@ -408,8 +407,6 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
   if (!raw || typeof raw !== 'object') return base;
   const validSkin: WindowDesignSkin =
     raw.skin === 'minimal' || raw.skin === 'glass' || raw.skin === 'bold' ? raw.skin : 'classic';
-  const validNavPos: WindowNavPosition =
-    raw.navPosition === 'top' || raw.navPosition === 'hidden' ? raw.navPosition : 'bottom';
   return {
     ...base,
     ...raw,
@@ -420,8 +417,8 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
     borderStrength: typeof raw.borderStrength === 'number' ? raw.borderStrength : base.borderStrength,
     radiusPx: typeof raw.radiusPx === 'number' ? raw.radiusPx : base.radiusPx,
     showHeaderBack: typeof raw.showHeaderBack === 'boolean' ? raw.showHeaderBack : base.showHeaderBack,
+    showHeaderMenu: typeof raw.showHeaderMenu === 'boolean' ? raw.showHeaderMenu : base.showHeaderMenu,
     navMode: raw.navMode === 'chat-only' ? 'chat-only' : 'multi-page',
-    navPosition: validNavPos,
     typography: { ...base.typography, ...(raw.typography ?? {}) },
     pages: Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages,
     home: {

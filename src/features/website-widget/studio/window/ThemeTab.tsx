@@ -1,6 +1,7 @@
 import {
     AppWindow,
     ArrowLeft,
+    Menu,
     Monitor,
     Palette,
     PanelLeft,
@@ -23,7 +24,6 @@ import {
     FONT_OPTIONS,
     type WindowDensity,
     type WindowDesignSkin,
-    type WindowNavPosition,
 } from './windowTypes';
 
 const borderLabel = (v: number) => (v === 0 ? 'None' : v < 50 ? 'Soft' : v === 50 ? 'Default' : v < 100 ? 'Strong' : 'High');
@@ -48,6 +48,10 @@ export function ThemeTab({
     const isSidePanel = w.layout === 'sidepanel';
     const widthPx = Math.max(320, Math.min(520, w.widthPx || 380));
     const heightPx = Math.max(400, Math.min(720, w.heightPx || 540));
+    const startOptions = rich.pages
+        .filter(p => p.kind === 'home' || p.kind === 'chat')
+        .filter(p => p.kind === 'chat' || p.enabled)
+        .map(p => ({ value: p.kind === 'home' ? 'home' : 'chat', label: p.label || (p.kind === 'home' ? 'Home' : 'Chat') }));
 
     const showWindow = () => {
         onPreviewVisibleChange(true);
@@ -73,7 +77,6 @@ export function ThemeTab({
             c.window.rich.borderStrength = meta.defaults.borderStrength;
             c.window.rich.radiusPx = meta.defaults.radiusPx;
             c.window.rich.density = meta.defaults.density;
-            c.window.rich.navPosition = meta.defaults.navPosition;
             return c;
         });
         showWindow();
@@ -112,29 +115,71 @@ export function ThemeTab({
                                 }`}
                             >
                                 <span
-                                    className={`flex h-16 flex-col overflow-hidden bg-[var(--bg-secondary)] ${
+                                    className={`flex h-20 flex-col overflow-hidden p-1.5 ${
                                         skin.id === 'bold'
-                                            ? 'rounded-sm border-2 border-[var(--text-primary)]'
+                                            ? 'gap-1 rounded-sm border-2 border-[var(--text-primary)] bg-[var(--bg-secondary)] p-0'
                                             : skin.id === 'glass'
-                                                ? 'rounded-xl border border-[var(--border-color)]'
+                                                ? 'gap-1.5 rounded-xl border border-[var(--border-color)]'
                                                 : skin.id === 'minimal'
-                                                    ? 'rounded-md border border-[var(--border-color)]/50'
-                                                    : 'rounded-sm border border-[var(--border-color)]'
+                                                    ? 'gap-1.5 rounded-md border border-[var(--border-color)]/60 bg-[var(--bg-primary)]'
+                                                    : 'gap-1 rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] p-0'
                                     }`}
+                                    style={
+                                        skin.id === 'glass'
+                                            ? {
+                                                background: `radial-gradient(circle at top left, color-mix(in srgb, ${rich.brandColor} 32%, transparent), transparent 65%), var(--bg-secondary)`,
+                                            }
+                                            : undefined
+                                    }
                                 >
-                                    <span
-                                        className="h-3.5 w-full"
-                                        style={{
-                                            background: skin.id === 'minimal' ? 'transparent' : rich.brandColor,
-                                            opacity: skin.id === 'glass' ? 0.55 : 1,
-                                            borderBottom: skin.id === 'minimal' ? '1px solid var(--border-color)' : undefined,
-                                        }}
-                                    />
-                                    <span className="flex flex-1 flex-col justify-center gap-1 p-1.5">
-                                        <span className="h-1.5 w-2/3 rounded-full bg-[var(--bg-tertiary)]" />
-                                        <span className="h-1.5 w-1/2 self-end rounded-full" style={{ background: rich.brandColor }} />
-                                    </span>
-                                    {skin.id !== 'minimal' && <span className="h-2.5 border-t border-[var(--border-color)] bg-[var(--bg-primary)]" />}
+                                    {skin.id === 'classic' && (
+                                        <>
+                                            <span className="flex h-7 items-center gap-1.5 rounded-b-lg px-2" style={{ background: rich.brandColor }}>
+                                                <span className="h-2.5 w-2.5 rounded-full bg-white/90" />
+                                                <span className="h-1.5 w-10 rounded-full bg-white/80" />
+                                            </span>
+                                            <span className="mx-2 -mt-2.5 h-3.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-sm" />
+                                            <span className="mx-2 flex flex-1 flex-col justify-center gap-1">
+                                                <span className="h-2.5 rounded-md bg-[var(--bg-tertiary)]" />
+                                                <span className="h-2.5 rounded-md bg-[var(--bg-tertiary)]" />
+                                            </span>
+                                        </>
+                                    )}
+                                    {skin.id === 'minimal' && (
+                                        <>
+                                            <span className="flex items-center justify-between border-b border-[var(--border-color)] pb-1">
+                                                <span className="h-2 w-2 rounded-full" style={{ background: rich.brandColor }} />
+                                                <span className="h-0.5 w-2.5 rounded bg-[var(--text-muted)]" />
+                                            </span>
+                                            <span className="h-2 w-12 rounded bg-[var(--text-primary)]/80" />
+                                            <span className="h-1.5 w-full border-b border-[var(--border-color)]/60" />
+                                            <span className="h-1.5 w-full border-b border-[var(--border-color)]/60" />
+                                            <span className="mt-auto h-3 w-12 rounded-full" style={{ background: rich.brandColor }} />
+                                        </>
+                                    )}
+                                    {skin.id === 'glass' && (
+                                        <>
+                                            <span className="flex items-center justify-between rounded-full border border-white/15 bg-white/10 px-2 py-1 backdrop-blur">
+                                                <span className="h-2 w-2 rounded-full" style={{ background: rich.brandColor }} />
+                                                <span className="h-0.5 w-2.5 rounded bg-[var(--text-primary)]/60" />
+                                            </span>
+                                            <span className="h-6 rounded-xl border border-white/15 bg-white/10 backdrop-blur" />
+                                            <span className="h-4 w-3/4 rounded-xl border border-white/15 bg-white/10 backdrop-blur" />
+                                        </>
+                                    )}
+                                    {skin.id === 'bold' && (
+                                        <>
+                                            <span className="flex h-6 items-center gap-1.5 border-b-2 border-[var(--text-primary)] px-2" style={{ background: rich.brandColor }}>
+                                                <span className="h-2.5 w-2.5 rounded-none bg-[var(--bg-primary)]" />
+                                                <span className="h-1.5 w-11 bg-[var(--bg-primary)]" />
+                                            </span>
+                                            <span className="grid flex-1 grid-cols-2 gap-1 p-1.5">
+                                                <span className="rounded-none border border-[var(--text-primary)] bg-[var(--bg-primary)]" />
+                                                <span className="rounded-none border border-[var(--text-primary)] bg-[var(--bg-primary)]" />
+                                            </span>
+                                            <span className="mx-1.5 mb-1.5 h-2.5 border border-[var(--text-primary)] bg-[var(--text-primary)]" />
+                                        </>
+                                    )}
                                 </span>
                                 <span className="text-xs font-semibold text-[var(--text-primary)]">{skin.label}</span>
                                 <span className="text-2xs leading-snug text-[var(--text-muted)]">{skin.desc}</span>
@@ -185,9 +230,9 @@ export function ThemeTab({
                         <SlidersHorizontal style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
                     </span>
                     <div>
-                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Surface, typography & navigation</h3>
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Surface, typography & header</h3>
                         <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                            Fine-tune borders, background glow, font, corner radius, header back button, and footer navbar.
+                            Fine-tune borders, glow, font, and corner radius. Navigation stays cleanly inside the single header (Back + Menu).
                         </p>
                     </div>
                 </div>
@@ -222,8 +267,22 @@ export function ThemeTab({
                         </div>
                     )}
                     <div className="flex flex-col gap-xs">
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">Navbar position</span>
-                        <Tabs variant="segment" size="md" fullWidth value={rich.navPosition} onChange={val => onPatch(c => { c.window.rich.navPosition = val as WindowNavPosition; return c; })} items={[{ id: 'bottom', label: 'Footer' }, { id: 'top', label: 'Header' }, { id: 'hidden', label: 'Hidden' }]} />
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Start page</span>
+                        <Dropdown
+                            trigger="button"
+                            size="md"
+                            select="single"
+                            aria-label="Start page"
+                            disabled={!canEdit}
+                            value={w.startView === 'home' && startOptions.some(o => o.value === 'home') ? 'home' : 'chat'}
+                            options={startOptions.length > 0 ? startOptions : [{ value: 'chat', label: 'Chat' }]}
+                            onChange={val => onPatch(c => {
+                                const next = val === 'home' ? 'home' : 'chat';
+                                c.window.startView = next;
+                                if (next === 'home') c.window.showHomePage = true;
+                                return c;
+                            })}
+                        />
                     </div>
                     <div className="flex flex-col gap-xs">
                         <span className="text-xs font-medium text-[var(--text-secondary)]">Shadow & depth</span>
@@ -234,18 +293,25 @@ export function ThemeTab({
                 <div className="grid gap-md md:grid-cols-2">
                     <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
                         <div className="flex items-center gap-sm">
+                            <Menu style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                            <span className="text-xs font-medium text-[var(--text-primary)]">Header menu button</span>
+                        </div>
+                        <ToggleSwitch size="sm" active={rich.showHeaderMenu} disabled={!canEdit} aria-label="Toggle header menu button" onToggle={() => onPatch(c => { c.window.rich.showHeaderMenu = !c.window.rich.showHeaderMenu; return c; })} />
+                    </div>
+                    <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
+                        <div className="flex items-center gap-sm">
                             <ArrowLeft style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
                             <span className="text-xs font-medium text-[var(--text-primary)]">Back button in header</span>
                         </div>
                         <ToggleSwitch size="sm" active={rich.showHeaderBack} disabled={!canEdit} aria-label="Toggle header back button" onToggle={() => onPatch(c => { c.window.rich.showHeaderBack = !c.window.rich.showHeaderBack; return c; })} />
                     </div>
-                    <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
-                        <div className="flex items-center gap-sm">
-                            <Sparkles style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
-                            <span className="text-xs font-medium text-[var(--text-primary)]">Show “Powered by Cluaiz”</span>
-                        </div>
-                        <ToggleSwitch size="sm" active={rich.showPoweredBy} disabled={!canEdit} aria-label="Toggle Powered by Cluaiz" onToggle={() => onPatch(c => { c.window.rich.showPoweredBy = !c.window.rich.showPoweredBy; return c; })} />
+                </div>
+                <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
+                    <div className="flex items-center gap-sm">
+                        <Sparkles style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                        <span className="text-xs font-medium text-[var(--text-primary)]">Show “Powered by Cluaiz”</span>
                     </div>
+                    <ToggleSwitch size="sm" active={rich.showPoweredBy} disabled={!canEdit} aria-label="Toggle Powered by Cluaiz" onToggle={() => onPatch(c => { c.window.rich.showPoweredBy = !c.window.rich.showPoweredBy; return c; })} />
                 </div>
             </Card>
 

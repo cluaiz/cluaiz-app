@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { Menu } from 'lucide-react';
 import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
 import { ChatWindow, type ChatWindowMessage } from '@cluaiz/ui/chat';
@@ -90,6 +91,9 @@ export function LiveWidgetPreview({
     const [mag, setMag] = useState({ x: 0, y: 0 });
     const [burst, setBurst] = useState(0);
     const [winTab, setWinTab] = useState<string>(config.window.showHomePage ? config.window.startView : 'chat');
+    const [viewHistory, setViewHistory] = useState<string[]>([]);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuWrapRef = useRef<HTMLDivElement>(null);
     const [messages, setMessages] = useState<PreviewMessage[]>(() => [
         { id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
     ]);
@@ -131,16 +135,53 @@ export function LiveWidgetPreview({
         [rich.pages, winTab],
     );
     const homePage = (rich.pages ?? []).find(p => p.kind === 'home' && p.enabled);
+    const startPageId = !isChatOnly && homePage && w.startView === 'home'
+        ? homePage.id
+        : (navItems.find(i => i.kind === 'chat')?.id ?? 'chat');
+    const isHomeActive = activePage?.kind === 'home';
+
+    const navigateTo = (pageId: string) => {
+        setMenuOpen(false);
+        if (!pageId || pageId === winTab) return;
+        setViewHistory(prev => [...prev.slice(-10), winTab]);
+        setWinTab(pageId);
+    };
+
+    const goBack = () => {
+        setMenuOpen(false);
+        setViewHistory(prev => {
+            if (prev.length > 0) {
+                const next = prev[prev.length - 1];
+                setWinTab(next);
+                return prev.slice(0, -1);
+            }
+            setWinTab(startPageId);
+            return prev;
+        });
+    };
 
     useEffect(() => {
-        if (focusPageId && navItems.some(item => item.id === focusPageId)) setWinTab(focusPageId);
+        if (!menuOpen) return;
+        const onDocDown = (e: MouseEvent) => {
+            if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) {
+                setMenuOpen(false);
+            }
+        };
+        window.addEventListener('mousedown', onDocDown);
+        return () => window.removeEventListener('mousedown', onDocDown);
+    }, [menuOpen]);
+
+    useEffect(() => {
+        if (focusPageId && navItems.some(item => item.id === focusPageId)) navigateTo(focusPageId);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [focusPageId, navItems]);
 
     useEffect(() => {
         if (!navItems.some(item => item.id === winTab)) {
-            setWinTab(!isChatOnly && homePage && w.startView === 'home' ? homePage.id : (navItems.find(i => i.kind === 'chat')?.id ?? 'chat'));
+            setWinTab(startPageId);
+            setViewHistory([]);
         }
-    }, [navItems, winTab, isChatOnly, homePage, w.startView]);
+    }, [navItems, winTab, startPageId]);
 
     useEffect(() => {
         const url = resolveGoogleFontUrl(rich.typography);
@@ -212,7 +253,8 @@ export function LiveWidgetPreview({
         const text = raw.trim();
         if (!text) return;
         onOpenChange(true);
-        setWinTab('chat');
+        const chatId = navItems.find(i => i.kind === 'chat')?.id ?? 'chat';
+        if (winTab !== chatId) navigateTo(chatId);
         setMessages(prev => [...prev, { id: `u-${Date.now()}`, role: 'user', text }]);
         if (handoffActive || config.behavior.mode === 'human-only') {
             setMessages(prev => [
@@ -243,8 +285,10 @@ export function LiveWidgetPreview({
     const resetPreview = () => {
         setHandoffActive(false);
         setFormSubmitted(false);
+        setMenuOpen(false);
+        setViewHistory([]);
         setMessages([{ id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?', time: 'Just now' }]);
-        setWinTab(!isChatOnly && homePage && w.startView === 'home' ? homePage.id : (navItems.find(i => i.kind === 'chat')?.id ?? 'chat'));
+        setWinTab(startPageId);
     };
 
     const startDrag = (kind: 'launcher' | 'window', event: ReactPointerEvent<HTMLElement>) => {
@@ -376,45 +420,22 @@ export function LiveWidgetPreview({
 
     const openKind = (kind: string) => {
         const match = (rich.pages ?? []).find(p => p.kind === kind && p.enabled);
-        if (match) setWinTab(match.id);
+        if (match) navigateTo(match.id);
     };
 
-    const navBarEl = rich.navPosition !== 'hidden' && navItems.length > 1 && (
-        <nav
-            className={`grid shrink-0 bg-[var(--bg-secondary)] ${
-                rich.navPosition === 'top' ? 'border-b border-[var(--border-color)]' : 'border-t border-[var(--border-color)]'
-            }`}
-            style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
-            aria-label="Widget views"
-        >
-            {navItems.map(({ id, label, Icon }) => {
-                const active = winTab === id;
-                return (
-                    <button
-                        key={id}
-                        type="button"
-                        onClick={() => setWinTab(id)}
-                        className={`state-layer flex flex-col items-center gap-xs py-xs text-xs ${
-                            active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'
-                        }`}
-                    >
-                        <Icon size={14} aria-hidden="true" />
-                        <span className="truncate">{label}</span>
-                    </button>
-                );
-            })}
-        </nav>
-    );
-
-    const isGlassHeader = rich.skin === 'glass';
+    const isGlassSkin = rich.skin === 'glass';
+    const isMinimalSkin = rich.skin === 'minimal';
+    const isBoldSkin = rich.skin === 'bold';
     const isSolidSkin = rich.skin === 'classic' || rich.skin === 'bold';
-    const showBackBtn = Boolean(rich.showHeaderBack && homePage && activePage?.id !== homePage.id);
+    const mergeHomeHero = isHomeActive && isSolidSkin;
+    const showBackBtn = Boolean(rich.showHeaderBack && (viewHistory.length > 0 || activePage?.id !== startPageId));
+    const showMenuBtn = Boolean(rich.showHeaderMenu && navItems.length > 1);
     const windowBody = (
         <>
             {rich.advanced?.customCss?.trim() && <style>{rich.advanced.customCss}</style>}
             <div
                 onPointerDown={e => {
-                    if ((e.target as HTMLElement).closest('button')) return;
+                    if ((e.target as HTMLElement).closest('button, [data-hdr-menu]')) return;
                     startDrag('window', e);
                 }}
                 onPointerMove={moveDrag}
@@ -423,38 +444,47 @@ export function LiveWidgetPreview({
                 style={{
                     background: isSolidSkin
                         ? 'var(--cw-hdr-bg, var(--accent-color))'
-                        : isGlassHeader
-                            ? 'color-mix(in srgb, var(--bg-secondary) 70%, transparent)'
-                            : undefined,
+                        : isGlassSkin
+                            ? 'color-mix(in srgb, var(--bg-secondary) 58%, transparent)'
+                            : 'var(--bg-primary)',
                     color: isSolidSkin ? 'var(--cw-hdr-fg, var(--accent-contrast))' : 'var(--text-primary)',
-                    borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)',
-                    backdropFilter: isGlassHeader ? 'blur(14px)' : undefined,
+                    borderBottom: mergeHomeHero
+                        ? '0'
+                        : isBoldSkin
+                            ? '2px solid var(--text-primary)'
+                            : 'var(--cw-bw, 1px) solid var(--border-color)',
+                    backdropFilter: isGlassSkin ? 'blur(20px)' : undefined,
                 }}
-                className={`flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm ${
-                    !isSolidSkin && !isGlassHeader ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : ''
+                className={`relative z-20 flex shrink-0 touch-none items-center justify-between gap-sm px-md ${
+                    isBoldSkin ? 'py-md' : 'py-sm'
                 } ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
                 title={isSidePanel ? 'Drag outward to pop out into a floating window' : 'Drag to left/right edge to dock full-height'}
             >
                 <div className="flex min-w-0 items-center gap-sm">
-                    {showBackBtn && homePage && (
-                        <IconButton size="xs" onClick={() => setWinTab(homePage.id)} aria-label="Back to home" title="Back to home">
+                    {showBackBtn && (
+                        <IconButton size="xs" style={{ color: 'inherit' }} onClick={goBack} aria-label="Go back" title="Go back">
                             <Icons.ArrowLeft size={14} aria-hidden="true" />
                         </IconButton>
                     )}
                     <div
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                        className={`relative flex h-8 w-8 shrink-0 items-center justify-center ${
+                            isBoldSkin ? 'rounded-none border-2 border-[var(--text-primary)]' : 'rounded-full'
+                        } ${
                             isSolidSkin
                                 ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
-                                : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                : isMinimalSkin
+                                    ? 'border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                                    : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
                         }`}
                     >
                         <LauncherIcon id={config.launcher.icon} sizeToken="var(--icon-md)" />
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--bg-primary)]" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                        <div className="truncate text-sm font-semibold">
+                        <div className={`truncate text-sm font-semibold ${isBoldSkin ? 'uppercase tracking-wide' : ''}`}>
                             {config.identity.name || 'Support Assistant'}
                         </div>
-                        <div className="truncate text-xs">
+                        <div className="truncate text-xs opacity-80">
                             {handoffActive ? 'Waiting for team member' : config.identity.subtitle || 'Online'}
                         </div>
                     </div>
@@ -462,33 +492,81 @@ export function LiveWidgetPreview({
 
                 <div className="flex shrink-0 items-center gap-xs">
                     {w.allowHumanHandoff && rich.chat.handoffPlacement === 'header' && !handoffActive && (
-                        <IconButton size="xs" onClick={() => setHandoffActive(true)} aria-label="Talk to a human" title="Talk to a human">
+                        <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => setHandoffActive(true)} aria-label="Talk to a human" title="Talk to a human">
                             <Icons.UserCheck size={14} aria-hidden="true" />
                         </IconButton>
                     )}
                     {w.allowVoiceCall && rich.chat.voicePlacement === 'header' && (
-                        <IconButton size="xs" onClick={() => sendPreviewText('Voice call preview')} aria-label="Voice call" title="Voice call">
+                        <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => sendPreviewText('Voice call preview')} aria-label="Voice call" title="Voice call">
                             <Icons.Phone size={14} aria-hidden="true" />
                         </IconButton>
                     )}
                     <IconButton
                         size="xs"
+                        style={{ color: 'inherit' }}
                         onClick={() => onLayoutChange(isSidePanel ? 'floating' : 'sidepanel')}
                         aria-label={isSidePanel ? 'Pop out to floating popup' : 'Dock as side panel'}
                         title={isSidePanel ? 'Pop out to floating popup' : 'Dock as full-height side panel'}
                     >
                         {isSidePanel ? <Icons.Minimize2 size={14} aria-hidden="true" /> : <Icons.PanelRight size={14} aria-hidden="true" />}
                     </IconButton>
-                    <IconButton size="xs" onClick={resetPreview} aria-label="Reset preview chat" title="Reset preview chat">
-                        <Icons.RotateCcw size={14} aria-hidden="true" />
-                    </IconButton>
-                    <IconButton size="xs" onClick={() => onOpenChange(false)} aria-label="Minimize chat window" title="Minimize to launcher">
+                    {showMenuBtn && (
+                        <div ref={menuWrapRef} data-hdr-menu="true" className="relative">
+                            <IconButton
+                                size="xs"
+                                style={{ color: 'inherit' }}
+                                onClick={() => setMenuOpen(o => !o)}
+                                aria-label="Open navigation menu"
+                                aria-expanded={menuOpen}
+                                title="Pages & menu"
+                            >
+                                <Menu size={14} aria-hidden="true" />
+                            </IconButton>
+                            {menuOpen && (
+                                <div
+                                    role="menu"
+                                    aria-label="Widget pages"
+                                    className="absolute right-0 top-full z-50 mt-1 flex min-w-44 flex-col gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1 text-[var(--text-primary)] shadow-[var(--shadow-lg)]"
+                                >
+                                    {navItems.map(({ id, label, Icon }) => {
+                                        const active = winTab === id;
+                                        return (
+                                            <button
+                                                key={id}
+                                                type="button"
+                                                role="menuitem"
+                                                onClick={() => navigateTo(id)}
+                                                className={`flex w-full items-center gap-sm rounded-md px-sm py-1.5 text-left text-xs font-medium ${
+                                                    active
+                                                        ? 'bg-[var(--bg-tertiary)] text-[var(--accent-color)]'
+                                                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
+                                                }`}
+                                            >
+                                                <Icon size={14} aria-hidden="true" />
+                                                <span className="flex-1 truncate">{label}</span>
+                                                {active && <Icons.Check size={13} aria-hidden="true" />}
+                                            </button>
+                                        );
+                                    })}
+                                    <div className="my-0.5 border-t border-[var(--border-color)]" />
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={resetPreview}
+                                        className="flex w-full items-center gap-sm rounded-md px-sm py-1.5 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
+                                    >
+                                        <Icons.RotateCcw size={14} aria-hidden="true" />
+                                        <span>Reset chat</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => onOpenChange(false)} aria-label="Minimize chat window" title="Minimize to launcher">
                         <Icons.Minus size={14} aria-hidden="true" />
                     </IconButton>
                 </div>
             </div>
-
-            {rich.navPosition === 'top' && navBarEl}
 
             {(activePage?.kind === 'home' || activePage?.kind === 'custom') && (
                 <BlocksView
@@ -573,7 +651,6 @@ export function LiveWidgetPreview({
             {activePage?.kind === 'about' && <AboutView config={config} />}
             {activePage?.kind === 'updates' && <UpdatesView config={config} />}
 
-            {rich.navPosition !== 'top' && navBarEl}
             {rich.showPoweredBy && (
                 <div className="shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] py-xs text-center text-2xs text-[var(--text-muted)]">
                     Powered by Cluaiz
@@ -582,14 +659,24 @@ export function LiveWidgetPreview({
         </>
     );
 
+    const skinBgStyle: CSSProperties = isGlassSkin
+        ? {
+            background:
+                'radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent-color) 24%, transparent), transparent 52%), radial-gradient(circle at 92% 88%, color-mix(in srgb, var(--accent-color) 16%, transparent), transparent 48%), var(--bg-primary)',
+        }
+        : {};
+
     // Chrome Ask-Gemini-style full-height docked side panel (pushes Studio page aside as a flex sibling!)
     if (open && isSidePanel) {
         return (
             <aside
                 ref={widgetRef}
-                style={{ ...themeVars, width: widthPx }}
-                className={`relative flex h-full shrink-0 flex-col bg-[var(--bg-primary)] ${elevationCls} ${
-                    dockSide === 'left' ? 'border-r border-[var(--border-color)]' : 'border-l border-[var(--border-color)]'
+                data-skin={rich.skin}
+                style={{ ...themeVars, ...skinBgStyle, width: widthPx }}
+                className={`relative flex h-full shrink-0 flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] ${elevationCls} ${
+                    dockSide === 'left'
+                        ? isBoldSkin ? 'border-r-2 border-[var(--text-primary)]' : 'border-r border-[var(--border-color)]'
+                        : isBoldSkin ? 'border-l-2 border-[var(--text-primary)]' : 'border-l border-[var(--border-color)]'
                 }`}
                 role="region"
                 aria-label="Docked side panel chat window preview"
@@ -712,14 +799,18 @@ export function LiveWidgetPreview({
             ) : (
                 <div
                     ref={widgetRef}
+                    data-skin={rich.skin}
                     style={{
                         ...themeVars,
+                        ...skinBgStyle,
                         ...dockedPositionStyle,
                         width: `min(${widthPx}px, calc(100% - 1.5rem))`,
                         height: `min(${heightPx}px, calc(100% - 3rem))`,
                         borderRadius: radiusPx,
                     }}
-                    className={`pointer-events-auto absolute flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] ${elevationCls} ${
+                    className={`pointer-events-auto absolute flex flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
+                        isBoldSkin ? 'border-2 border-[var(--text-primary)]' : 'border border-[var(--border-color)]'
+                    } ${elevationCls} ${
                         drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'
                     }`}
                     role="region"
