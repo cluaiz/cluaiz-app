@@ -44,6 +44,7 @@ test('a new chat: the Engine keeps the view, so the App reads the texts and writ
     const a = await open(null), id = useChatStore.getState().activeSessionId!;
     a.props.chatId = id; a.render();
     for (const size of [2, 4]) { await say(a); await a.phase('ready'); await until(() => shown(id).length === size); }
+    await a.call.settled();
     const texts = [['user', 'First'], ['assistant', 'Answer one'], ['user', 'Second'], ['assistant', 'Answer two']];
     assert.deepEqual([shown(id), saved(id), engine.count('sessions.put_messages')], [texts, texts, 0]);
     // The view holds the same ids after a reload
