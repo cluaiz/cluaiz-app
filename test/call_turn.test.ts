@@ -157,7 +157,7 @@ for (const own of [false, true]) test(`an answer in sentences: heard and shown w
         const last = useChatStore.getState().sessions['chat-a'].messages.at(-1);
         if (last?.sender === 'assistant' && steps.at(-1) !== `${last.live}:${last.text}`) steps.push(`${last.live}:${last.text}`);
         // Nothing waits for the whole answer
-        if (last?.live) { early ||= speaker.played > 0; }
+        if (last?.live) { early ||= speaker.played > 0; assert.ok(a.call.writing()); }
         return a.call.phase === 'ready';
     });
     await a.call.settled();
