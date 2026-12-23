@@ -3,47 +3,42 @@ description: Shows how the App's bundled Website Chat Widget controls appearance
 
 # Website Chat Widget
 
-Open Apps → App Store → Website Chat Widget. The workspace uses `@cluaiz/ui/layout`
-`Sidebar` (`resizable={false}` to avoid a detached inner drag bar inside the
-floating layout) and `PageBar` organized as a 4-step flat flow: `Setup`
-(`Overview & setup`), `Design` (`Launcher & icon` with horizontal `Tabs` for
-`Identity`, `Colors`, `Position`, `Motion`, `Behavior`, plus `Chat window` with
-its live `ChatWindowPreview`), `Deploy` (`Install & embed`), and `Operations`
-(`Chats`). The workspace follows `usePanelStyle()` rounded card tokens. Setup
-selects a Work project and links straight to the design and install steps.
-All designer panels (`Identity`, `Colors`, `Position`, `Motion`, `Behavior`, `Window`)
-and `WidgetInstall` use `@cluaiz/ui` components (`Card`, `Button`, `Tabs`, `ToggleSwitch`,
-`ElasticSlider`, `Input`) and theme tokens from `packages/ui/FOUNDATION.md`. Chats opens
-the linked project's existing App chat workspace. Team access opens the organization's
-existing Profile tools.
+Open Apps → App Store → Website Chat Widget. The workspace was redesigned
+from scratch on `@cluaiz/ui` (`FOUNDATION.md` tokens and `usePanelStyle()`
+rounded card frame) with a flat `@cluaiz/ui/layout` `Sidebar`
+(`resizable={false}` to prevent a detached drag handle inside the floating
+layout) and `PageBar`:
 
-The original designer lived in `CustomizeTab.tsx` and `WindowDesigner.tsx`.
-Each visible designer section keeps those controls with the same configuration
-keys. A single edit draft owns Save and Cancel, including Window settings.
-`WidgetDesigner` accepts `scope?: 'all' | 'launcher' | 'window'` (default `'all'`
-keeps `test/fixtures/website-widget-package/main.tsx` compatible). In `window`
-scope, `ChatWindowPreview` matches light, dark, or auto surface and assistant
-bubble colors to the chosen visitor theme.
-The bundled App SDK stores settings per Engine connection, user and organization.
-Saving returns any local storage error to the workspace.
+- `Widget`: `Overview` (`pages/OverviewPage.tsx`) and `Widget Studio`
+  (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx`)
+- `Operations`: `Inbox` (`pages/InboxPage.tsx`) and `Leads & replies`
+  (`pages/LeadsRepliesPage.tsx`)
+- `Deploy`: `Install` (`pages/InstallPage.tsx`)
 
-`WidgetLauncherPreview.tsx` runs the supplied `widget.js` in a sandboxed
-document. The document has temporary storage and blocks network and embedded
-pages. It keeps a transparent body over the themed `bg-[var(--bg-tertiary)]`
-frame and syncs the App's computed theme CSS variables (`--bg-primary`,
-`--bg-secondary`, `--bg-tertiary`, `--text-primary`, `--text-secondary`,
-`--border-color`, `--accent-color`, `--accent-contrast`) and `colorScheme` via
-`postMessage` and a `MutationObserver` on `document.documentElement`. Edits send
-the widget's existing configuration update event to the preview. The App shell
-and Engine credentials stay outside.
+`studio/LiveWidgetPreview.tsx` replaces the old static launcher iframe with a
+live React preview inside a mock browser viewport. Switch between **Launcher**
+(closed button in the chosen corner/offset/shape/size with optional teaser
+bubble and unread badge) and **Chat window** (interactive Home, Chat, FAQ, and
+Form views rendered by `studio/PreviewViews.tsx`). Matching `auto` inherits
+live App theme CSS variables; explicit `light` or `dark` previews simulate the
+visitor window theme with matched surfaces, bubbles, borders, and contrast.
+Chat replies inside the preview match configured FAQs or show an honest local
+preview message; no fake visitor conversations or leads are shown in Inbox or
+Leads CRM.
 
-Install reproduces the original `script` and `data-org-id` embed shape for
-an already hosted script. The configuration JSON can be copied separately.
-The deployment must supply its own public connection to chat.
+`pages/LeadsRepliesPage.tsx` provides a 6-stage CRM pipeline layout (honestly
+showing `0` until the closed `widgets.*` Engine extension is connected) and
+working local CRUD for Saved Replies stored per Engine connection, user, and
+organization in `sdk.storage`. `studio/types.ts` defines `WidgetStudioConfig`,
+`SavedReply`, defaults, safe merge, origin normalization, and embed snippet
+generation.
 
-Chrome checked the bundled App Store route, project selection, the original
-launcher moving after a Position edit, embed script generation, and opening
-Work chats against an isolated Engine.
+Legacy files (`design.ts`, `WidgetDesigner.tsx`, `WidgetInstall.tsx`, and the
+per-section designers) remain only because
+`test/fixtures/website-widget-package/main.tsx` still imports `WidgetDesigner`,
+`WidgetInstall`, `defaultConfig`, and `WidgetConfig`. The App workspace itself
+no longer renders them.
+
 The App TypeScript check uses `node node_modules/typescript/bin/tsc -p app/tsconfig.json --noEmit`.
 
 ## App Store upload and website check
