@@ -270,17 +270,15 @@ function WidgetWorkspace({
 
                         {page === 'studio' && (
                             studioTab === 'install' ? (
-                                <div className="max-w-4xl pb-2xl">
-                                    <InstallPage
-                                        orgId={orgId}
-                                        scriptUrl={settings.scriptUrl}
-                                        engineBaseUrl={engineBaseUrl}
-                                        studioConfig={activeStudioConfig}
-                                        readOnly={readOnly}
-                                        onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
-                                        onPatchConfig={patchStudio}
-                                    />
-                                </div>
+                                <InstallPage
+                                    orgId={orgId}
+                                    scriptUrl={settings.scriptUrl}
+                                    engineBaseUrl={engineBaseUrl}
+                                    studioConfig={activeStudioConfig}
+                                    readOnly={readOnly}
+                                    onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
+                                    onPatchConfig={patchStudio}
+                                />
                             ) : (
                                 <StudioEditor
                                     tab={studioTab}
