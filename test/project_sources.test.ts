@@ -53,11 +53,24 @@ test('records from another format, or with parts missing, are refused', () => {
     assert.equal(parseSource(JSON.stringify(site()), 'x')?.id, 'x');
 });
 
+test('a record with an address that is none, or a page copy outside its folder, is listed as broken and never opened', async () => {
+    const record = (over: object, page: object = {}) => JSON.stringify({ ...site(page), website: { ...(site(page) as any).website, ...over } });
+    const wrong = [record({ start: 'acme.com' }), record({ start: 'http://acme.com' }), record({}, { url: 'refund' }), record({}, { url: 'javascript:alert(1)' }),
+        ...['../../../../etc/x.md', '..\\x.md', 'C:x.md', '..', '.md', 'x.txt', 'a/b.md'].map(file => record({}, { file })),
+        JSON.stringify(api({ api: { base: 'api.acme.com', sign_in: 'none', methods: ['GET'], endpoints: [] } })), JSON.stringify(api({ api: { base: 'https://api.acme.com', sign_in: 'none', methods: ['GET'], endpoints: [], connection: 7 } }))];
+    for (const text of wrong) assert.equal(parseSource(text, 'x'), null, text);
+    for (const file of ['', 'refund.md', 'refund-policy-2.md']) assert.ok(parseSource(record({}, { file }), 'x'), file);
+    engine.files.set(`${BASE}/sources/websites/docs/source.json`, wrong[0]);
+    assert.deepEqual(await listSources(BASE), { sources: [], broken: [{ kind: 'website', id: 'docs' }] });
+});
+
 test('names and folder names', () => {
     assert.equal(slug('Refund Policy!', [], 'page'), 'refund-policy');
     assert.equal(slug('Refund Policy', ['refund-policy'], 'page'), 'refund-policy-2');
     assert.equal(slug('दुकान', [], 'source'), 'source');
     assert.equal(slug('CON', [], 'page'), 'con-page');
+    // Windows and macOS take `Shop` and `shop` as one folder
+    assert.equal(slug('Shop', ['Shop'], 'source'), 'shop-2');
     assert.deepEqual(['https://www.acme.com/help', 'https://api.acme.com', 'https:/', 'acme'].map(siteName), ['acme.com', 'api.acme.com', '', '']);
     assert.deepEqual(['myshop.com', ' MyShop.com/help ', 'https://a.b/x#y', 'http://a.b', 'my shop', 'shop', 'javascript:alert(1)', 'https://me:pw@a.b', ''].map(text => typedUrl(text)?.href),
         ['https://myshop.com/', 'https://myshop.com/help', 'https://a.b/x', undefined, undefined, undefined, undefined, undefined, undefined]);
@@ -169,4 +182,11 @@ test('a call to an API names its project, gives the Engine\'s question, and the 
     engine.on('web.request', () => ({ status: 'error', code: 'timeout', message: 'The API did not answer' }));
     await assert.rejects(request('/code/shop', input), /did not answer/);
     assert.ok(!engine.calls.some(([method]) => method === 'workspace.set'), 'the open workspace stays as it is');
+});
+
+test('a long name used twice stays short enough to be changed later', async () => {
+    const open = { ...draft, sign_in: 'none' as const, secret: '' }, long = 'L'.repeat(60), add = () => addSource(SHOP, kind('api'), open, { name: long, note: '', suggested: true }) as Promise<Source>;
+    const [, second, third] = [await add(), await add(), await add()];
+    assert.deepEqual([second.name, third.name], [`${'L'.repeat(58)} 2`, `${'L'.repeat(58)} 3`]);
+    assert.equal(nameProblem(second.name, []), null);
 });

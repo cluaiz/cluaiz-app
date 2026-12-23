@@ -1,6 +1,6 @@
 import { changeSource, listSources, writeSource } from './disk';
 import type { Home, Kind } from './kinds';
-import { FORMAT, nameProblem, slug, type Source } from './record';
+import { FORMAT, NAME_LENGTH, nameProblem, slug, type Source } from './record';
 
 /** What every kind has: a name chats find it by, and a note on when to use it */
 export interface About { name: string; note: string; /** Taken from the address or the title, not typed: a used one gets a number */ suggested?: boolean }
@@ -14,7 +14,7 @@ async function taken(base: string, but?: Source) {
 
 function freeName(name: string, names: string[]): string {
     const used = new Set(names.map(item => item.toLowerCase()));
-    for (let at = 1; ; at++) { const next = at === 1 ? name : `${name} ${at}`; if (!used.has(next.toLowerCase())) return next; }
+    for (let at = 1; ; at++) { const next = at === 1 ? name : `${name.slice(0, NAME_LENGTH - ` ${at}`.length).trim()} ${at}`; if (!used.has(next.toLowerCase())) return next; }
 }
 
 /** Adds a source from what a form holds, or says what is wrong with it. A key already saved is taken back when its record cannot be written */
