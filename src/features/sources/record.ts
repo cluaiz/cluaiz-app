@@ -9,9 +9,7 @@ export interface SavedPage {
     note?: string; chars?: number; error?: string;
     /** When the page was last read without an error (ISO) */
     checked?: string;
-    /** `text` when the page did not fit web_fetch's Markdown view */
-    format?: 'markdown' | 'text';
-    /** What `web_fetch` gave to ask "has it changed?" next time; sent back as it is */
+    /** What the Engine gave to ask "has it changed?" next time; sent back as it is */
     refresh?: Record<string, unknown>;
 }
 export interface Website { start: string; sitemap?: string; include: string[]; exclude: string[]; depth: number; max_pages: number; pages: SavedPage[]; refreshed?: string }
@@ -56,8 +54,14 @@ export function httpsUrl(text: string): URL | null {
     } catch { return null; }
 }
 
+/** What a person types as an address: `myshop.com` is taken as https. One written with http stays refused */
+export function typedUrl(text: string): URL | null {
+    const value = text.trim(), url = httpsUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`);
+    return url && /[^.]\.[^.]/.test(url.hostname) ? url : null;
+}
+
 /** A first name from an address: its host, or nothing while it is not an address yet */
-export const siteName = (address: string) => (httpsUrl(address)?.hostname ?? '').replace(/^www\./, '').slice(0, 60);
+export const siteName = (address: string) => (typedUrl(address)?.hostname ?? '').replace(/^www\./, '').slice(0, 60);
 
 /** Why a name cannot be used, or null. The Engine finds a source by its name */
 export function nameProblem(name: string, taken: string[]): string | null {
