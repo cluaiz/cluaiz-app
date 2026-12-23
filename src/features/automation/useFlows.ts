@@ -22,6 +22,8 @@ export interface PendingConfirmation { flow: FlowRef; missing: MissingPermission
 /** Flows and their runs, read from Automation; every change re-reads the Engine's answer. */
 export function useFlows() {
     const [flows, setFlows] = useState<FlowSummary[] | null>(null);
+    /** The home `flows` was read in: right after a home change the list on screen is still the earlier home's */
+    const [flowsHome, setFlowsHome] = useState<string | null | undefined>(undefined);
     const [runs, setRuns] = useState<FlowRun[] | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function useFlows() {
     // The automations are the chosen home's: read them again when the home changes
     const project = useAgentsHome(state => state.home);
     // Another project's list must not stay on screen while this one loads (or fails to)
-    useEffect(() => { setFlows(null); setRuns(null); setNext(null); pages.current = 1; }, [project]);
+    useEffect(() => { setFlows(null); setFlowsHome(undefined); setRuns(null); setNext(null); pages.current = 1; }, [project]);
     const refresh = useCallback(async () => {
         reads.current?.abort();
         const controller = new AbortController();
@@ -48,6 +50,7 @@ export function useFlows() {
                 readRunPages(after => flowsApi.runsPage(undefined, after, controller.signal, project), pages.current)]);
             if (controller.signal.aborted) return;
             setFlows(nextFlows);
+            setFlowsHome(project);
             setRuns(page.runs);
             setNext(page.next);
         } catch (reason) {
@@ -112,7 +115,7 @@ export function useFlows() {
         try { await refresh(); } finally { setLoadingRuns(false); }
     }, [next, refresh]);
 
-    return { flows, runs, error, busy, confirmation, refresh, setEnabled, run, remove, rerunFrom, confirm,
+    return { flows, flowsHome, runs, error, busy, confirmation, refresh, setEnabled, run, remove, rerunFrom, confirm,
         moreRuns: next ? loadOlderRuns : undefined, loadingRuns,
         cancelConfirmation: () => setConfirmation(null) };
 }

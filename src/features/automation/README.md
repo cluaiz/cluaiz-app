@@ -42,7 +42,11 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   committed code before this showed 20 with no button. An open editor
   (`studio/FlowStudio.tsx`) keeps the home it was opened in: its reads, checks, saves, switches and runs go through
   `flowsIn(home)`. The editor's `key` holds the home and the automation, so Back or Forward to another home opens that
-  home's editor (after the question about unsaved changes) and a save goes to the home in the address. Checked in
+  home's editor (after the question about unsaved changes) and a save goes to the home in the address. The automation
+  named in that address is looked up only in the list read for its home (`flowsHome` from `useFlows.ts`); before, Back
+  from home A's list to home B's automation looked it up in A's list, still on screen, showed "Automation onlyB was not
+  found" and dropped it from the address (Chrome, stand-in Engine, port 8024 with `*:8000` refused: before
+  `afterBack ?home=B` and that toast; after `?home=B&flow=onlyB`, no toast, `automations.get onlyB` in B). Checked in
   Chrome with a stand-in for the Engine: a new and a saved automation, each with the address and the last chosen home
   different, Back between homes, and a refresh. The step panels read the same home (`studio/editorHome.ts`,
   `useEditorHome`, set by `FlowStudio`): the run step's project list and its automation's inputs, the events other

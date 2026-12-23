@@ -64,7 +64,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const savedFlowKey = useRef<string | null>(null);
     const file = useRef<HTMLInputElement>(null);
     const data = useFlows();
-    const { flows, runs, error, busy, refresh, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
+    const { flows, flowsHome, runs, error, busy, refresh, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
     const { folders, reading } = useFlowFolders(flows);
     const agents = useMemo(() => (flows ?? []).filter(isAgent), [flows]);
     const asks = useAutomationApprovals(true).items.length;
@@ -88,11 +88,13 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     };
 
     useEffect(() => {
-        if (!pendingFlow || !flows) return;
+        // Matched only in the list of the home in the address: after Back to another home, the earlier home's list
+        // is still on screen for a moment, and the automation was reported missing there
+        if (!pendingFlow || !flows || flowsHome !== home) return;
         const found = flows.find(flow => flowKey(flow) === pendingFlow);
         setPendingFlow(null);
         if (found) setEditing(found); else { toast.error(`Automation ${pendingFlow} was not found`); writePlace({ section, home, flow: null }, true); }
-    }, [pendingFlow, flows]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [pendingFlow, flows, flowsHome, home]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (pendingFlow || !opened) return;
         if (editing === undefined) savedFlowKey.current = null;
