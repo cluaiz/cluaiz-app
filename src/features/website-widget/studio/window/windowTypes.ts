@@ -5,6 +5,7 @@ export type WindowNavMode = 'chat-only' | 'multi-page';
 export type WindowSubTabId = 'theme' | 'pages' | 'chat' | 'advanced';
 export type WindowDesignSkin = 'bottom-bar' | 'side-drawer' | 'back-stack' | 'bottom-sheet';
 export type WindowHeaderStyle = 'brand' | 'flat' | 'glass';
+export type WindowLogoAlign = 'left' | 'center' | 'right';
 export type WindowPageKind = 'home' | 'chat' | 'faq' | 'form' | 'about' | 'updates' | 'custom';
 export type WindowPageIcon =
   | 'home'
@@ -97,6 +98,7 @@ export interface WindowRichConfig {
   borderStrength: number;
   radiusPx: number;
   coverCurvePct: number;
+  logoAlign: WindowLogoAlign;
   density: WindowDensity;
   showHeaderBack: boolean;
   navMode: WindowNavMode;
@@ -265,7 +267,8 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   bgGlowPct: 12,
   borderStrength: 45,
   radiusPx: 16,
-  coverCurvePct: -50,
+  coverCurvePct: -40,
+  logoAlign: 'center',
   density: 'balanced',
   showHeaderBack: true,
   navMode: 'multi-page',
@@ -394,20 +397,25 @@ function mixHexColor(a: string, b: string, amount: number): string {
 export function getCoverApexRatio(curvePct: number): number {
   const c = Math.max(-100, Math.min(100, curvePct || 0));
   if (c >= 0) return 1;
-  return 1 - (Math.abs(c) / 100) * 0.42;
+  return 1 - (Math.abs(c) / 100) * 0.24;
 }
 
 export function computeCoverClipPath(curvePct: number): string {
   const c = Math.max(-100, Math.min(100, curvePct || 0));
   if (Math.abs(c) < 1) return 'M0,0 L1,0 L1,1 L0,1 Z';
-  const d = (Math.abs(c) / 100) * 0.42;
+  const t = Math.abs(c) / 100;
+  const dy = t * 0.24;
+  const dx = t * 0.08;
   if (c > 0) {
-    const edgeY = (1 - d).toFixed(4);
-    const ctrlY = (1 + d).toFixed(4);
-    return `M0,0 L1,0 L1,${edgeY} Q0.5,${ctrlY} 0,${edgeY} Z`;
+    const sideY = (1 - dy).toFixed(4);
+    const leftX = dx.toFixed(4);
+    const rightX = (1 - dx).toFixed(4);
+    return `M0,0 L1,0 L1,${sideY} Q1,1 ${rightX},1 L${leftX},1 Q0,1 0,${sideY} Z`;
   }
-  const ctrlY = (1 - 2 * d).toFixed(4);
-  return `M0,0 L1,0 L1,1 Q0.5,${ctrlY} 0,1 Z`;
+  const midY = (1 - dy).toFixed(4);
+  const leftX = dx.toFixed(4);
+  const rightX = (1 - dx).toFixed(4);
+  return `M0,0 L1,0 L1,1 Q1,${midY} ${rightX},${midY} L${leftX},${midY} Q0,${midY} 0,1 Z`;
 }
 
 export function buildThemeSurfaceVars(
@@ -550,6 +558,7 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
     borderStrength: typeof raw.borderStrength === 'number' ? raw.borderStrength : base.borderStrength,
     radiusPx: typeof raw.radiusPx === 'number' ? raw.radiusPx : base.radiusPx,
     coverCurvePct: typeof raw.coverCurvePct === 'number' ? Math.max(-100, Math.min(100, raw.coverCurvePct)) : base.coverCurvePct,
+    logoAlign: raw.logoAlign === 'left' || raw.logoAlign === 'right' ? raw.logoAlign : 'center',
     showHeaderBack: typeof raw.showHeaderBack === 'boolean' ? raw.showHeaderBack : base.showHeaderBack,
     navMode: raw.navMode === 'chat-only' ? 'chat-only' : 'multi-page',
     typography: { ...base.typography, ...(raw.typography ?? {}) },

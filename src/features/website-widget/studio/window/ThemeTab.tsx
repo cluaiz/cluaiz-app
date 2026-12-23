@@ -37,6 +37,7 @@ import {
     type WindowDensity,
     type WindowDesignSkin,
     type WindowHeaderStyle,
+    type WindowLogoAlign,
 } from './windowTypes';
 
 const borderLabel = (v: number) => (v === 0 ? 'None' : v < 50 ? 'Soft' : v === 50 ? 'Default' : v < 100 ? 'Strong' : 'High');
@@ -88,8 +89,16 @@ export function ThemeTab({
     const banners = rich.home.banners ?? [];
     const safeMockIdx = banners.length > 0 ? activeMockBanner % banners.length : 0;
     const mockBannerUrl = banners.length > 0 ? banners[safeMockIdx] : '';
-    const mockCurvePath = computeCoverClipPath(rich.coverCurvePct ?? -50);
-    const mockApexRatio = getCoverApexRatio(rich.coverCurvePct ?? -50);
+    const mockCurvePath = computeCoverClipPath(rich.coverCurvePct ?? -40);
+    const mockApexRatio = getCoverApexRatio(rich.coverCurvePct ?? -40);
+    const logoAlign: WindowLogoAlign = rich.logoAlign || 'center';
+    const mockAvPosStyle =
+        logoAlign === 'left'
+            ? { left: '1.5rem', right: 'auto', transform: 'translate(0, -50%)' }
+            : logoAlign === 'right'
+                ? { left: 'auto', right: '1.5rem', transform: 'translate(0, -50%)' }
+                : { left: '50%', right: 'auto', transform: 'translate(-50%, -50%)' };
+    const mockCaptionJustify = logoAlign === 'left' ? 'justify-start' : logoAlign === 'right' ? 'justify-end' : 'justify-center';
     const startOptions = rich.pages
         .filter(p => p.kind === 'home' || p.kind === 'chat')
         .filter(p => p.kind === 'chat' || p.enabled)
@@ -507,10 +516,10 @@ export function ThemeTab({
                         )}
 
                         <div
-                            className="absolute left-1/2 z-10 flex justify-center transition-[top] duration-150"
+                            className="absolute z-10 flex justify-center transition-[top,left,right,transform] duration-150"
                             style={{
                                 top: `${Math.round(mockApexRatio * 1000) / 10}%`,
-                                transform: 'translate(-50%, -50%)',
+                                ...mockAvPosStyle,
                             }}
                         >
                             <button
@@ -533,7 +542,7 @@ export function ThemeTab({
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-center gap-sm px-md pt-11 text-2xs text-[var(--text-muted)]">
+                    <div className={`flex flex-wrap items-center gap-sm px-6 pt-11 text-2xs text-[var(--text-muted)] ${mockCaptionJustify}`}>
                         <span>Logo: 256 × 256 px (1:1) · Banner: 760 × 280 px (2.7:1)</span>
                         {rich.about.logoUrl && (
                             <button
@@ -573,21 +582,29 @@ export function ThemeTab({
                 <div className="flex flex-col gap-md border-t border-[var(--border-color)] pt-md">
                     <div className="grid gap-lg md:grid-cols-2">
                         <div className="flex flex-col gap-xs">
-                            <span className="text-xs font-medium text-[var(--text-secondary)]">Cover curve (Y-axis)</span>
-                            <ElasticSlider min={-100} max={100} step={5} value={rich.coverCurvePct ?? -50} formatValue={v => curveLabel(v)} disabled={!canEdit} ariaLabel="Cover curve" onChange={v => onPatch(c => { c.window.rich.coverCurvePct = v; return c; })} />
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Cover corners (Y-axis)</span>
+                            <ElasticSlider min={-100} max={100} step={5} value={rich.coverCurvePct ?? -40} formatValue={v => curveLabel(v)} disabled={!canEdit} ariaLabel="Cover curve" onChange={v => onPatch(c => { c.window.rich.coverCurvePct = v; return c; })} />
                         </div>
+                        <div className="flex flex-col gap-xs">
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Logo position</span>
+                            <Tabs variant="segment" size="md" fullWidth value={logoAlign} onChange={val => onPatch(c => { c.window.rich.logoAlign = val as WindowLogoAlign; return c; })} items={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Center' }, { id: 'right', label: 'Right' }]} />
+                        </div>
+                    </div>
+
+                    <div className="grid gap-lg md:grid-cols-2">
                         <div className="flex flex-col gap-xs">
                             <span className="text-xs font-medium text-[var(--text-secondary)]">Header style</span>
                             <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as WindowHeaderStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
                         </div>
+                        {banners.length > 1 && (
+                            <div className="flex flex-col justify-end">
+                                <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
+                                    <span className="text-xs font-medium text-[var(--text-primary)]">Auto-rotate banners (4s)</span>
+                                    <ToggleSwitch size="sm" active={rich.home.bannerAutoSlide} disabled={!canEdit} aria-label="Toggle banner auto rotate" onToggle={() => onPatch(c => { c.window.rich.home.bannerAutoSlide = !c.window.rich.home.bannerAutoSlide; return c; })} />
+                                </div>
+                            </div>
+                        )}
                     </div>
-
-                    {banners.length > 1 && (
-                        <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
-                            <span className="text-xs font-medium text-[var(--text-primary)]">Auto-rotate banners every 4 seconds</span>
-                            <ToggleSwitch size="sm" active={rich.home.bannerAutoSlide} disabled={!canEdit} aria-label="Toggle banner auto rotate" onToggle={() => onPatch(c => { c.window.rich.home.bannerAutoSlide = !c.window.rich.home.bannerAutoSlide; return c; })} />
-                        </div>
-                    )}
                 </div>
             </Card>
 
@@ -614,7 +631,8 @@ export function ThemeTab({
                                 c.window.rich.borderStrength = 45;
                                 c.window.rich.bgGlowPct = 12;
                                 c.window.rich.radiusPx = 16;
-                                c.window.rich.coverCurvePct = -50;
+                                c.window.rich.coverCurvePct = -40;
+                                c.window.rich.logoAlign = 'center';
                                 c.window.rich.density = 'balanced';
                                 c.window.rich.headerStyle = 'brand';
                                 c.window.rich.typography.fontFamily = 'Inter';

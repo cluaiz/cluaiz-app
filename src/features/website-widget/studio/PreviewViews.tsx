@@ -383,8 +383,16 @@ export function BlocksView({
     const botName = config.identity.name || 'Cluaiz Assistant';
     const botTagline = config.identity.subtitle || 'Online • Typically replies in seconds';
     const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
-    const curvePath = computeCoverClipPath(config.window.rich.coverCurvePct ?? -50);
-    const apexRatio = getCoverApexRatio(config.window.rich.coverCurvePct ?? -50);
+    const curvePath = computeCoverClipPath(config.window.rich.coverCurvePct ?? -40);
+    const apexRatio = getCoverApexRatio(config.window.rich.coverCurvePct ?? -40);
+    const logoAlign = config.window.rich.logoAlign || 'center';
+    const avPosStyle =
+        logoAlign === 'left'
+            ? { left: 'var(--cw-sec-x, 1.15rem)', right: 'auto', transform: 'translate(0, -50%)' }
+            : logoAlign === 'right'
+                ? { left: 'auto', right: 'var(--cw-sec-x, 1.15rem)', transform: 'translate(0, -50%)' }
+                : { left: '50%', right: 'auto', transform: 'translate(-50%, -50%)' };
+    const brandTextAlign = logoAlign === 'left' ? 'text-left' : logoAlign === 'right' ? 'text-right' : 'text-center';
 
     return (
         <div
@@ -444,8 +452,8 @@ export function BlocksView({
                                     )}
                                 </div>
                                 <div
-                                    className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 transition-[top] duration-150"
-                                    style={{ top: `${Math.round(apexRatio * 1000) / 10}%` }}
+                                    className="absolute z-10 transition-[top,left,right,transform] duration-150"
+                                    style={{ top: `${Math.round(apexRatio * 1000) / 10}%`, ...avPosStyle }}
                                 >
                                     <div className="relative rounded-full bg-[var(--bg-primary)] p-1" style={{ boxShadow: 'var(--cw-shadow-card, none)' }}>
                                         <div
@@ -458,7 +466,7 @@ export function BlocksView({
                                     </div>
                                 </div>
                             </div>
-                            <div className="text-center" style={{ padding: '2.8rem var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)' }}>
+                            <div className={brandTextAlign} style={{ padding: '2.8rem var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)' }}>
                                 <h1 className="font-bold leading-tight text-[var(--text-primary)]" style={{ fontSize: '1.55em' }}>{blk.title || botName}</h1>
                                 <p className="mt-0.5 font-medium text-[var(--text-secondary)]" style={{ fontSize: '0.92em' }}>{blk.subtitle || botTagline}</p>
                                 {blk.showDynamicGreeting !== false && (
