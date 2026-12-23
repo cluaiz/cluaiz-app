@@ -87,6 +87,10 @@ theme or player is introduced for these bundled screens.
 In a development build, /extensions/developer.preview/main mounts
 DeveloperExtensionWorkspace. It reads one manually selected devkit-built HTML
 while inert, validates its embedded metadata and presents its requested grants.
+When Chromium/WebView2 exposes `showOpenFilePicker`, **Choose HTML with auto-sync**
+polls the selected file every 1.5s and reloads the preview when its `lastModified`
+changes. If the extension ID, capabilities, or Engine permissions change, auto-sync
+stops and requires fresh approval.
 It is for the author's own unsigned output; publisher identity is not verified.
 
 GuestWorkspaceHost gives that document a dedicated existing ExtensionSession,
