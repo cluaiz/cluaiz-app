@@ -88,7 +88,7 @@ export function useChatSession(respond: ChatResponder, initial: Message[] = [], 
         if (prev && messages[messages.length - 1]?.id === prev.id) run({ ...prev.turn, history: messages.slice(0, index) }, user);
         else if (!user.attachments?.length) send(user.text, { attachments: [], files: [], skills: [] }, index);
     };
-    const send = (text: string, extra: ChatSendExtra, index = editing?.messageIndex ?? messages.length) => {
+    const send = (text: string, extra: ChatSendExtra, index = (extra.queuedFor === undefined ? editing?.messageIndex : undefined) ?? messages.length) => {
         const turn = { ...extra, text, history: messages.slice(0, index), historyFiles: attached.current, reply: replyingTo, settings: chatSettings,
             approval, effort, thinkMode, budgetMessage, isPrivate };
         return run(turn, { id: 'user-' + sequence.current + '-' + Date.now(), role: 'user', text, ...stamp(),

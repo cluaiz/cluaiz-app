@@ -40,7 +40,7 @@ interface Options {
     privateChat: boolean;
     streaming: boolean;
     onStop(): void;
-    send(text: string, options: SendChatOptions, onAccepted?: () => void): void | boolean | Promise<void>;
+    send(text: string, options: SendChatOptions, onAccepted?: () => void, queued?: boolean): void | boolean | Promise<void>;
     /** The Context Details panel reads the options the next send would use */
     previewOptionsRef?: ChatPreviewOptionsRef;
     /** The composer handle (clear on a new chat, voice turns, "add to chat") */
@@ -169,7 +169,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         // (one it did not take, e.g. while another chat is answering, is not sent)
         return new Promise<boolean>(resolve => {
             let accepted = false;
-            void Promise.resolve(send(text, options, () => { accepted = true; resolve(true); })).finally(() => { if (!accepted) resolve(keep()); });
+            void Promise.resolve(send(text, options, () => { accepted = true; resolve(true); }, extra.queuedFor !== undefined)).finally(() => { if (!accepted) resolve(keep()); });
         });
     };
 

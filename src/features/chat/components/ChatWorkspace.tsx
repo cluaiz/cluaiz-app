@@ -20,6 +20,7 @@ import { readProjectPreview } from '../../../components/connected/RichHoverCard'
 import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { downloadFile } from '../../workspace/utils/zipExport';
+import { editedIndex, type MessageEdit } from '../utils/messageEdit';
 import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
 import { toWindowMessage } from '../utils/toWindowMessage';
@@ -247,7 +248,10 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     }, [switchSession, isBoundChat]);
 
     /** Your last message being edited in the input: on send it and the answer after it are replaced */
-    const [editing, setEditing] = useState<{ text: string; messageIndex: number } | null>(null);
+    const [editing, setEditing] = useState<MessageEdit | null>(null);
+    // It belongs to its chat and ends when a newer message of yours is there
+    const editingHere = editing && editedIndex(editing, activeSessionId, messages) >= 0 ? editing : null;
+    useEffect(() => setEditing(null), [activeSessionId]);
     const [replyingTo, setReplyingTo] = useState<{ text: string, messageIndex: number, type?: 'message' } | null>(null);
 
 
@@ -280,7 +284,7 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
         } else if (action === 'edit') {
             // The last message of yours goes back into the input; the chat stays as it is until the edit is sent
             setReplyingTo(null);
-            setEditing({ text: messages[index].text, messageIndex: index });
+            setEditing({ chatId: activeSessionId, messageId: messages[index].id, text: messages[index].text, messageIndex: index });
         }
     };
 
@@ -369,13 +373,16 @@ main().catch(console.error);`);
         ? chatLoadLabel(processing.label, processing.loadingModel, state.activeLoad)
         : undefined);
     const activeSaveError = activeSessionId ? saveErrors[activeSessionId] : undefined;
-    const sendEdited: typeof sendMainMessage = (...args) => {
-        if (editing && activeSessionId) {
-            const count = useChatStore.getState().sessions[activeSessionId]?.messages.length ?? 0;
-            deleteMessages(activeSessionId, Array.from({ length: Math.max(0, count - editing.messageIndex) }, (_, offset) => editing.messageIndex + offset));
+    const sendEdited = (text: string, options: Parameters<typeof sendMainMessage>[1], onAccepted?: () => void, queued?: boolean) => {
+        const { activeSessionId: chatId, streamingSessionId: answering, sessions: all } = useChatStore.getState();
+        const now = chatId ? all[chatId]?.messages ?? EMPTY_MESSAGES : EMPTY_MESSAGES;
+        const from = editing && !queued ? editedIndex(editing, chatId, now) : -1;
+        // While a chat is answering the message is not taken, so nothing may be deleted for it
+        if (chatId && from >= 0 && !answering) {
+            deleteMessages(chatId, now.slice(from).map((_, offset) => from + offset));
             setEditing(null);
         }
-        return sendMainMessage(...args);
+        return sendMainMessage(text, options, onAccepted);
     };
     const handleSendMessage = isBoundChat ? boundChat.send : sendEdited;
     const handleStopStreaming = async () => {
@@ -592,7 +599,7 @@ main().catch(console.error);`);
                 slashItems={slashItems}
                 onSlashPick={item => onSlashPick?.(item, composerRef.current)}
                 key={isBoundChat ? activeSessionId ?? 'bound' : undefined}
-                editing={isBoundChat ? null : editing}
+                editing={isBoundChat ? null : editingHere}
                 onCancelEdit={() => setEditing(null)}
                 replyingTo={replyingTo}
                 onCancelReply={() => setReplyingTo(null)}

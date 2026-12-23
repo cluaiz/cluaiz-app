@@ -32,6 +32,8 @@ export interface ChatSendExtra {
     attachments: StagedAttachment[];
     skills: string[];
     files: { path: string; lineRange?: string; name: string }[];
+    /** Set on a prompt that waited in the queue: the chat it was written for (`queueFor`, or null). It is never the answer to `editing`. */
+    queuedFor?: string | null;
 }
 
 /** The composer from outside (ChatWindow's composerRef): voice turns, "insert into chat" from other screens. */
@@ -354,10 +356,12 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
         if (!value && !extra.attachments.length && !extra.files.length && !extra.skills.length) return;
         if (streaming) {
             if (!queueWhileStreaming) return;
-            const item = { id: `queue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text: value, extra };
+            const item = { id: `queue-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text: value, extra: { ...extra, queuedFor: queueFor ?? null } };
             if (queue) {
                 if (!onEnqueue || onEnqueue(item) === false) return;
             } else setOwnQueue(q => [...q, item]);
+            // It waits as a message of its own, so the edit is over
+            if (editing) onCancelEdit?.();
             clearAll();
             return;
         }

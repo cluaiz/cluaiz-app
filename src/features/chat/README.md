@@ -246,6 +246,9 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
   `queueFor` names the open chat: when it changes, queued messages come back into the box and are not sent to the other chat.
   The SDK composer stages files, filters them by the model, keeps the queue while an
   answer streams, puts an edited message back in the field and draws the approval cards.
+- `utils/messageEdit.ts`: whether the message in the box still is an edit. Sending an edit deletes the old message and
+  what follows it, so it counts only in its own chat, by message id, and while no newer message of yours is behind it.
+  A queued prompt (`queuedFor` in `onSend`'s extra) is always a new message.
 - `hooks/useVoiceCall.ts`: the composer's `call`. The round button is Call while the field is empty (text, or an
   attachment, makes it Send; an answer being written makes it Stop). A click checks what a call needs and the strip says
   the first thing that is missing (`utils/callRefusal.ts`), in this order: private chat, an Engine with `voice.*`

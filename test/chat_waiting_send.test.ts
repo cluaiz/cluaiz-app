@@ -6,6 +6,7 @@ import { mic, newWindow, speaker, until } from './helpers/callHarness';
 import { FakeVoiceEngine } from './helpers/fakeVoiceEngine';
 import { ChatWindow } from '../packages/ui/src/chat/ChatWindow';
 import { ChatWindowComposer } from '../packages/ui/src/chat/ChatWindowComposer';
+import { useChatSession } from '../packages/ui/src/chat/useChatSession';
 import { ChatWorkspace } from '../src/features/chat/components/ChatWorkspace';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { useConnectionStore } from '../src/store/engine/useConnectionStore';
@@ -293,4 +294,87 @@ test('the first message of a chat does not make a new message box: it stays in t
     });
     assert.ok(places[0]);
     assert.deepEqual(places[0], places[1]);
+});
+
+const stream = (id: string | null) => useChatStore.setState({ streamingSessionId: id });
+const queued = async (...prompts: string[]) => { stream('chat-a'); await nap(20); for (const text of prompts) { type(text); press(); await nap(20); } };
+const cards = () => find(box.out, props => 'pendingQueue' in props);
+const waiting = () => cards().pendingQueue.map((item: any) => item.text);
+const editFirst = async () => { chat().onMessageAction('edit', chat().messages[0], 0); await nap(20); };
+const deleted = () => engine.asked.filter(item => /delete/.test(item.method)).length;
+
+test('Edit on a message of chat A, then chat B opens: a message there deletes nothing, and the edit has ended', async () => {
+    await editFirst();
+    assert.equal(chat().editing.text, 'A question');
+    inB();
+    await nap(20);
+    assert.equal(chat().editing, null);
+    type('Hello B');
+    await sent();
+    await nap(100);
+    assert.deepEqual([texts('chat-b').slice(0, 3), deleted()], [['B question', 'B good answer', 'Hello B'], 0]);
+    useChatStore.setState({ activeSessionId: 'chat-a' });
+    await nap(20);
+    assert.equal(chat().editing, null);
+});
+
+test('an edited message replaces its old text and the answer', async () => {
+    await editFirst();
+    type('A question, better');
+    await sent();
+    await nap(100);
+    assert.deepEqual([texts('chat-a')[0], texts('chat-a').includes('A question'), chat().editing], ['A question, better', false, null]);
+});
+
+test('an edit finds its message again when older messages are loaded before it', async () => {
+    await editFirst();
+    const now = useChatStore.getState().sessions['chat-a'];
+    useChatStore.setState({ sessions: { ...useChatStore.getState().sessions, 'chat-a': { ...now, messages: [message('o1', 'user', 'Older'), message('o2', 'assistant', 'Older answer'), ...now.messages] } } });
+    await nap(20);
+    type('A question, better');
+    await sent();
+    await nap(100);
+    assert.deepEqual(texts('chat-a').slice(0, 3), ['Older', 'Older answer', 'A question, better']);
+});
+
+test('an edit that cannot go out because another chat is answering deletes nothing', async () => {
+    await editFirst();
+    stream('chat-b');
+    await nap(20);
+    type('A question, better');
+    assert.equal(await sent(), false);
+    assert.deepEqual([texts('chat-a'), deleted(), written(), chat().editing?.text], [['A question', 'Request failed: x'], 0, 'A question, better', 'A question']);
+});
+
+test('a queued prompt goes out while a message is being edited: it is a new message, and the edited text stays in the box', async () => {
+    await queued('Queued');
+    await editFirst();
+    type('My edit');
+    stream(null);
+    await nap(400);
+    assert.deepEqual([texts('chat-a').slice(0, 3), deleted(), written()], [['A question', 'Request failed: x', 'Queued'], 0, 'My edit']);
+    assert.equal(chat().editing, null);
+});
+
+test('an edit that is sent while an answer is written waits as a new message, and the next message is no edit', async () => {
+    await editFirst();
+    await queued('My edit');
+    assert.deepEqual([waiting(), chat().editing], [['My edit'], null]);
+});
+
+test('useChatSession: a queued prompt is a new message, also while one is being edited', async () => {
+    const rows = [{ id: '1', role: 'user', text: 'One' }, { id: '2', role: 'assistant', text: 'Two' }] as any[];
+    const session = (runtime as any).mount(() => useChatSession(async () => {}, rows));
+    const all = () => session.out.messages.map((item: any) => item.text);
+    session.out.props.onMessageAction('edit', rows[0], 0);
+    await nap(5);
+    session.out.props.onSend('Queued', { attachments: [], files: [], skills: [], queuedFor: null });
+    await nap(20);
+    assert.deepEqual(all().slice(0, 3), ['One', 'Two', 'Queued']);
+    session.out.props.onMessageAction('edit', session.out.messages[2], 2);
+    await nap(5);
+    session.out.props.onSend('Better', { attachments: [], files: [], skills: [] });
+    await nap(20);
+    assert.deepEqual(all().slice(0, 3), ['One', 'Two', 'Better']);
+    session.unmount();
 });
