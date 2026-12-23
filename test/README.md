@@ -518,6 +518,23 @@ node node_modules/esbuild/bin/esbuild test/call_turn.test.ts --bundle --platform
 node node_modules/.cache/cluaiz-tests/call_turn.test.mjs
 ```
 
+### A voice call with real models
+
+The tests above use no models. This run needs an Engine that has `voice.start` in `rpc.discover`, an installed chat model,
+a speech-to-text and a text-to-speech model.
+
+1. Engine: start it with its own data and port, `CLUAIZ_HOME=<new folder> CLUAIZ_PORT=8011 cluaiz serve`, and choose the three
+   models in Settings.
+2. App: `npm run dev` in `app/`. On another machine, tunnel both ports (`ssh -L 1420:127.0.0.1:1420 -L 8011:127.0.0.1:8011 <host>`)
+   and open `http://localhost:1420`: a browser gives the microphone to `localhost` or HTTPS only.
+3. Connect the App to that Engine: in the browser console
+   `localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({ protocol: 'http', host: '127.0.0.1', port: 8011 }))`, then reload.
+4. Without a microphone: Chromium with `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream
+   --use-file-for-fake-audio-capture=<speech.wav>` plays a WAV file as the microphone.
+5. Check: hold the button and ask; the words, the growing answer and the voice; hold it again over the answer; Stop, Pause
+   and Resume; a typed message and a spoken one after it; a reload in the call; End. Reload at last: every message is there
+   once, in order. Measure the time from the release to the first sound, and listen for gaps between the parts.
+
 `automation_run_pages.test.ts` runs `useFlows` and `useFlowRuns` with their effects and state on a minimal hook runtime (`test/helpers/hookReact`; bundle without `--packages=external` and with `--alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact`, so zustand uses it too): a home or automation change while older runs load, a refresh after more than a page of new runs or during a load of older runs, a running run on an older page and removed runs, a cursor whose run was removed (also with a new run on top), an empty page with a `next` from an older Engine, one call per refresh for 200 runs, and a failed click.
 
 `automation_home_actions.test.ts` (same hook runtime and flags) checks that Remove, on and off, Run and Move to folder taken on home A's list reach home A after a switch to home B, where an automation has the same name.
