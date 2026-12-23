@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
+import { ChatWindow, type ChatWindowMessage } from '@cluaiz/ui/chat';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
-import { ChatView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
+import { FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
 import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig, WindowDockSide, WindowLayout } from './types';
@@ -90,7 +91,6 @@ export function LiveWidgetPreview({
     const [messages, setMessages] = useState<PreviewMessage[]>(() => [
         { id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
     ]);
-    const [draft, setDraft] = useState('');
     const [typing, setTyping] = useState(false);
     const [handoffActive, setHandoffActive] = useState(false);
     const [expandedFaq, setExpandedFaq] = useState<string | null>(config.content.faqs[0]?.id ?? null);
@@ -172,7 +172,6 @@ export function LiveWidgetPreview({
         if (!text) return;
         onOpenChange(true);
         setWinTab('chat');
-        setDraft('');
         setMessages(prev => [...prev, { id: `u-${Date.now()}`, role: 'user', text }]);
         if (handoffActive || config.behavior.mode === 'human-only') {
             setMessages(prev => [
@@ -198,18 +197,6 @@ export function LiveWidgetPreview({
             setTyping(false);
             setMessages(prev => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: replyText }]);
         }, 420);
-    };
-
-    const requestHandoff = () => {
-        setHandoffActive(true);
-        setMessages(prev => [
-            ...prev,
-            {
-                id: `h-${Date.now()}`,
-                role: 'system',
-                text: `Waiting for team (offline form after ${config.behavior.handoffTimeoutSecs}s).`,
-            },
-        ]);
     };
 
     const resetPreview = () => {
@@ -418,16 +405,27 @@ export function LiveWidgetPreview({
                 />
             )}
             {winTab === 'chat' && (
-                <ChatView
-                    config={config}
-                    messages={messages}
-                    draft={draft}
-                    typing={typing}
-                    handoffActive={handoffActive}
-                    onDraftChange={setDraft}
-                    onSend={() => sendPreviewText(draft)}
-                    onQuickReply={sendPreviewText}
-                    onRequestHandoff={requestHandoff}
+                <ChatWindow
+                    className="min-h-0 flex-1"
+                    showHeader={false}
+                    showMinimap={false}
+                    showSearch={false}
+                    showMenu={false}
+                    showAudioDeck={false}
+                    showSelectMessages={false}
+                    showEmptyState={false}
+                    modelPlacement="none"
+                    showAttach={w.allowAttachments}
+                    showUpload={w.allowAttachments}
+                    attachMode="picker"
+                    messages={messages.map((m): ChatWindowMessage => ({
+                        id: m.id,
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        text: m.text,
+                    }))}
+                    placeholder={config.identity.placeholder || 'Write a message…'}
+                    streaming={typing}
+                    onSend={text => sendPreviewText(text)}
                 />
             )}
             {winTab === 'faq' && w.showFaqPage && (
