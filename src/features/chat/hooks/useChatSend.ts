@@ -3,7 +3,6 @@ import { toast } from '@cluaiz/ui/feedback';
 import type { Dispatch, SetStateAction } from 'react';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
-import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { errorMessage } from '../../../api/client/errors';
@@ -14,6 +13,7 @@ import { receiveChatApproval } from '../approvals';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { appendChatLoadActivity } from '../utils/chatLoadActivity';
+import { createDraftChat } from '../utils/draftChat';
 import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
 
@@ -57,13 +57,9 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         }
 
         if (!sessionId) {
-            const ide = useProjectStore.getState();
-            const orgId = isIncognito ? undefined : store.draftOrgId;
-            const engineProjectId = isIncognito || orgId ? undefined : store.draftProjectId
-                ?? (ide.isWorkspaceOpen ? ide.getActiveProject()?.engineProjectId : undefined);
             creatingChat = true;
             try {
-                sessionId = await store.createNewSession(undefined, { incognito: isIncognito, engineProjectId, orgId });
+                sessionId = await createDraftChat(isIncognito);
                 if (isIncognito) store.updateSession(sessionId, s => ({ ...s, privateMode }));
             } catch (error) {
                 toast.error(`Could not start the chat. ${errorMessage(error)}`);
