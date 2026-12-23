@@ -5,7 +5,7 @@ import { Trash2 } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { errorMessage } from '../../api/client/errors';
 import { DiskFolder, type DiskLook } from '../notebook/disk/DiskFolder';
-import { joinPath, removePath, type DiskEntry } from '../notebook/disk/diskApi';
+import type { DiskEntry } from '../notebook/disk/diskApi';
 import { FolderPath } from '../notebook/disk/FolderPath';
 import type { WorkRoute } from '../notebook/workNavigation';
 import { addSourceMenu, openSources } from './addSourceMenu';
@@ -20,6 +20,7 @@ import { NewWebsite } from './NewWebsite';
 import { PageView } from './PageView';
 import { afterRemoving, FIND, placeOf } from './place';
 import type { SavedPage, Source } from './record';
+import { removePage } from './refresh';
 import { WebsitePage } from './WebsitePage';
 
 /** `sources` of a home: `websites` and `apis` as folders, and a page for each source, for adding one and for a copied page */
@@ -48,15 +49,12 @@ export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRo
             setRemoving(null); setChanges(now => now + 1); void load(); go(state ? afterRemoving(state, one) : []);
         } catch (reason) { toast.error(errorMessage(reason)); } finally { setBusy(false); }
     };
-    const changePages = async (next: (now: SavedPage[]) => SavedPage[]) => {
-        if (site) change(await changeSource(home.base, site, now => ({ ...now, website: { ...now.website, pages: next(now.website.pages) } })));
+    const noteOn = async (url: string, note: string) => {
+        if (site) change(await changeSource(home.base, site, now => ({ ...now, website: { ...now.website, pages: now.website.pages.map(item => item.url === url ? { ...item, note } : item) } })));
     };
-    const removePage = async (one: SavedPage) => {
-        try {
-            await changePages(now => now.filter(item => item.url !== one.url));
-            if (site && one.file) await removePath(joinPath(sourceFolder(home.base, site), 'pages', one.file));
-            if (route.file) go(trail);
-        } catch (reason) { toast.error(errorMessage(reason)); }
+    const dropPage = async (one: SavedPage) => {
+        try { if (site) change(await removePage(home.base, site, one)); if (route.file) go(trail); }
+        catch (reason) { toast.error(errorMessage(reason)); }
     };
     const look = (entry: DiskEntry): DiskLook | undefined => {
         if (trail.length !== 1 || !entry.isFolder) return undefined;
@@ -72,10 +70,9 @@ export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRo
         : adding === FOLDERS.website ? <NewWebsite {...others} home={home} onAdded={added} />
         : adding === FOLDERS.api ? <NewApi {...others} home={home} onAdded={added} />
         : site && step === FIND ? <FindMore home={home} source={site} onAdded={next => { change(next); go(trail.slice(0, 2)); }} />
-        : site && page ? <PageView key={page.url} folder={sourceFolder(home.base, site)} title={title} page={page} onRemove={() => void removePage(page)}
-            onNote={note => changePages(now => now.map(item => item.url === page.url ? { ...item, note } : item))} />
+        : site && page ? <PageView key={page.url} folder={sourceFolder(home.base, site)} title={title} page={page} onRemove={() => void dropPage(page)} onNote={note => noteOn(page.url, note)} />
         : site ? <WebsitePage key={site.id} home={home} source={site} onChange={change} onOpen={one => go(trail, one.file)} onFind={() => go([...trail, FIND])}
-            onRemove={() => setRemoving(site)} onRemovePage={one => void removePage(one)} />
+            onRemove={() => setRemoving(site)} onRemovePage={one => void dropPage(one)} />
         : source?.kind === 'api' ? <ApiPage key={source.id} home={home} source={source} onChange={change} onRemove={() => setRemoving(source)} />
         : undefined;
     const names: Record<string, string> = { [FIND]: 'Find more pages', ...(source && { [source.id]: source.name }) };

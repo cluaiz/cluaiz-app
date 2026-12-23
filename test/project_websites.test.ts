@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { FORMAT, type SavedPage } from '../src/features/sources/record';
 import { findPages, pathsOf, readPage, siteProblem, shortTitle, siteTitle, type SiteDraft } from '../src/features/sources/crawl';
 import { changeSource, listSources, readSource, removeSource, writeSource } from '../src/features/sources/disk';
-import { refreshSite, stopRefresh, useRefresh, type Site } from '../src/features/sources/refresh';
+import { refreshSite, removePage, stopRefresh, unread, useRefresh, type Site } from '../src/features/sources/refresh';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
 const engine = fakeEngine();
@@ -181,4 +181,47 @@ test('a page the Engine refuses says so, the others are refreshed, and the next 
     assert.deepEqual([a.error, a.file, a.refresh, b.file, useRefresh.getState().byFolder[KEY].problem], ['The page could not be read. Refresh to try again.', 'a.md', undefined, 'b.md', undefined]);
     await refreshSite(HOME, await readSource(BASE, source) as Site);
     assert.deepEqual((await saved()).map(item => item.error), [undefined, undefined]);
+});
+
+const nap = (ms: number) => new Promise(done => setTimeout(done, ms));
+const onDisk = () => [...engine.files.keys()].map(path => path.slice(KEY.length + 1)).sort();
+test('a website deleted at any moment of its refresh leaves nothing on disk', async () => {
+    for (let ms = 0; ms < 40; ms++) {
+        engine.reset(); useRefresh.setState({ byFolder: {} });
+        web(() => ({ status: 'success', content: 'x' }));
+        const source = await writeSource(BASE, site([page('a'), page('b')])) as Site, run = refreshSite(HOME, source);
+        await nap(ms); await removeSource(BASE, source); await run;
+        assert.deepEqual(onDisk(), [], `deleted after ${ms} ms`);
+    }
+});
+
+test('the same website added again while a page of the deleted one is still read copies its own pages', async () => {
+    let first = true;
+    web(async input => { if (first) { first = false; await nap(120); return { status: 'success', content: 'of the deleted one' }; } return { status: 'success', content: `of ${input.url}` }; });
+    const old = await writeSource(BASE, site([page('a'), page('b')])) as Site, run = refreshSite(HOME, old);
+    await nap(20); await removeSource(BASE, old);
+    const again = await writeSource(BASE, site([page('a'), page('b'), page('c')])) as Site;
+    await refreshSite(HOME, again);
+    assert.deepEqual([useRefresh.getState().byFolder[KEY].done, useRefresh.getState().byFolder[KEY].running], [3, false]);
+    await run;
+    assert.deepEqual(onDisk(), ['pages/a.md', 'pages/b.md', 'pages/c.md', 'source.json']);
+    assert.match(engine.files.get(`${KEY}/pages/a.md`)!, /of https:\/\/acme.com\/a\n$/);
+    assert.deepEqual([(await saved()).map(item => item.file), engine.calls.filter(([method]) => method === 'web.read').length, useRefresh.getState().byFolder[KEY].problem], [['a.md', 'b.md', 'c.md'], 4, undefined]);
+});
+
+test('pages added during a refresh are copied by it', async () => {
+    web(async () => { await nap(20); return { status: 'success', content: 'x' }; });
+    const source = await writeSource(BASE, site([page('a'), page('b')])) as Site, run = refreshSite(HOME, source);
+    await nap(10);
+    const more = await changeSource(BASE, source, now => ({ ...now, website: { ...now.website, pages: [...now.website.pages, page('c')] } }));
+    await refreshSite(HOME, more, unread(more));
+    await run;
+    assert.deepEqual([(await saved()).map(item => item.file), useRefresh.getState().byFolder[KEY].total], [['a.md', 'b.md', 'c.md'], 3]);
+});
+
+test('a removed page takes its copy along, also when the copy is gone already', async () => {
+    const source = await writeSource(BASE, site([page('a', { file: 'a.md' }), page('b', { file: 'b.md' })])) as Site;
+    engine.files.set(`${KEY}/pages/a.md`, 'x');
+    await removePage(BASE, source, page('a')); await removePage(BASE, source, page('b'));
+    assert.deepEqual([onDisk(), (await saved()).length], [['source.json'], 0]);
 });

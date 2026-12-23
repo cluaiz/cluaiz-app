@@ -12,7 +12,7 @@ export const sourceFolder = (base: string, { kind, id }: Place) => joinPath(sour
 
 const missing = (error: unknown) => error instanceof CepError && error.code === -32004;
 /** What `read` gives, or `none` when it is not on disk; any other error stays an error */
-const orNone = async <T, N>(read: Promise<T>, none: N) => { try { return await read; } catch (error) { if (missing(error)) return none; throw error; } };
+export const orNone = async <T, N>(read: Promise<T>, none: N) => { try { return await read; } catch (error) { if (missing(error)) return none; throw error; } };
 const foldersIn = async (path: string) => (await orNone(listFolder(path), [])).filter(entry => entry.isFolder).map(entry => entry.name);
 
 export async function readSource(base: string, place: Place): Promise<Source | null> {
@@ -46,16 +46,28 @@ export async function writeSource(base: string, source: Source): Promise<Source>
     return source;
 }
 
-/** Changes of one source run one after another, each on the record as it is on disk now: a note saved during a long refresh is kept */
 const queues = new Map<string, Promise<unknown>>();
-export function changeSource<S extends Source>(base: string, source: S, change: (now: S) => S): Promise<S> {
-    const key = sourceFolder(base, source), next = (queues.get(key) ?? Promise.resolve()).catch(() => undefined).then(async () => {
-        const now = await readSource(base, source);
-        if (!now) throw new Error(`The record of "${source.name}" can no longer be read. Go back and open it again.`);
-        return await writeSource(base, change(now as S)) as S;
-    });
+function inTurn<T>(key: string, work: () => Promise<T>): Promise<T> {
+    const next = (queues.get(key) ?? Promise.resolve()).catch(() => undefined).then(work);
     queues.set(key, next);
     return next;
 }
 
-export const removeSource = (base: string, place: Place) => removePath(sourceFolder(base, place));
+/** Changes of one source run one after another, each on the record as it is on disk now: a note saved during a long refresh is kept.
+ * A change that also writes or removes a page copy does it inside, so a delete never falls between the two. Giving `now` back changes nothing */
+export const changeSource = <S extends Source>(base: string, source: S, change: (now: S) => S | Promise<S>): Promise<S> => inTurn(sourceFolder(base, source), async () => {
+    const now = await readSource(base, source) as S | null;
+    if (!now) throw new Error(`The record of "${source.name}" can no longer be read. Go back and open it again.`);
+    const next = await change(now);
+    return next === now ? now : await writeSource(base, next) as S;
+});
+
+const removed = new Map<string, number>();
+/** How often a source was deleted at this folder. Another number than before means: it is gone, even when one with the same name stands there again */
+export const timesRemoved = (key: string) => removed.get(key) ?? 0;
+/** Deletes a source after the change that runs now; one that waits behind it finds nothing */
+export function removeSource(base: string, place: Place): Promise<void> {
+    const key = sourceFolder(base, place);
+    removed.set(key, timesRemoved(key) + 1);
+    return inTurn(key, async () => { await removePath(key); });
+}

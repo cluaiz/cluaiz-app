@@ -57,6 +57,7 @@ user's own folder.
 | One folder per kind, one folder per source | each opens and shows as what it is, and no list file can disagree with the disk | one flat folder: a website and an API look the same |
 | The App writes records and copies only | the Engine reads them and says what they are to a chat, in one place | a text for chats made here on every change |
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |
+| A delete waits for the change that runs now and ends the refresh of that website; a page copy is written inside a change | a copy written after the delete would bring the folder back | stopping the refresh first: the page being read can take minutes |
 | A key goes only to the Engine (`web.connect`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
 | Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
 | Every `web.*` call names the project's own folder (`path`) | the Engine checks that project and uses its keys, whichever project is open | opening the project in the Engine for each call: a chat running meanwhile would work in the wrong folder |
