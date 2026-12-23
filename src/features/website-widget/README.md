@@ -11,13 +11,12 @@ plugs directly into the App's own `AppsSidebarBody`
 via `widgetNavStore.ts`:
 
 - `Widget Studio` (default): fixed `PageBar` header holds the underline `Tabs`
-  starting with **`Installation`** (2-column layout: syntax-highlighted
-  `@cluaiz/ui/markdown` `CodeBlock` with `HTML`, `React`, `Next.js`,
-  `WordPress`, `Shopify`, and `GTM` guides, org ID copy, collapsible JSON
-  `CodeBlock` export on the left; matched-height hosted script URL override,
-  inline trusted domains editor, and non-blocking verification checklist on the
-  right), followed by `Content`, `Launcher`, `Chat window`, and `Behavior`
-  (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx` +
+  starting with **`Installation`** (clean single-column 3-step flow:
+  syntax-highlighted `@cluaiz/ui/markdown` `CodeBlock` with `HTML` / `Next.js`
+  switch + optional custom script URL and Organization ID on one full-width
+  row, inline trusted domains card, and non-blocking verification card — no
+  nested JSON dump), followed by `Content`, `Launcher`, `Chat window`, and
+  `Behavior` (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx` +
   `pages/InstallPage.tsx`).
 - `Overview` (`pages/OverviewPage.tsx`)
 - `Inbox` (`pages/InboxPage.tsx`)
