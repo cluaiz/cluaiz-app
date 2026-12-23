@@ -244,7 +244,7 @@ export function ThemeTab({
                         const bgVal = mode === 'dark' ? rich.darkBgColor : rich.lightBgColor;
                         const presets = mode === 'dark' ? DARK_BG_PRESETS : LIGHT_BG_PRESETS;
                         const isCustomBg = mode === 'dark' ? darkCustom : lightCustom;
-                        const vars = buildThemeSurfaceVars(mode, bgVal, accentHex);
+                        const vars = buildThemeSurfaceVars(mode, bgVal, accentHex, rich.bgGlowPct, rich.borderStrength);
                         const ring = '0 0 0 2px var(--bg-primary), 0 0 0 3.5px var(--text-primary)';
                         return (
                             <div
@@ -359,16 +359,38 @@ export function ThemeTab({
 
             {/* 2. Surface, borders, glow, fonts & chrome */}
             <Card variant="plain" padding="lg" className="gap-lg">
-                <div className="flex items-start gap-sm">
-                    <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
-                        <SlidersHorizontal style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
-                    </span>
-                    <div>
-                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Surface & typography</h3>
-                        <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                            Customize header look, borders, glow, font, corner radius, and start page — works with any navigation layout.
-                        </p>
+                <div className="flex items-start justify-between gap-md">
+                    <div className="flex min-w-0 items-start gap-sm">
+                        <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                            <SlidersHorizontal style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                        </span>
+                        <div>
+                            <h3 className="text-lg font-semibold text-[var(--text-primary)]">Surface & typography</h3>
+                            <p className="mt-xs text-xs text-[var(--text-secondary)]">
+                                Every slider updates cards, inputs, chips, bento grid, and headers live.
+                            </p>
+                        </div>
                     </div>
+                    <span className="shrink-0">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!canEdit}
+                            onClick={() => onPatch(c => {
+                                c.window.rich.borderStrength = 45;
+                                c.window.rich.bgGlowPct = 12;
+                                c.window.rich.radiusPx = 16;
+                                c.window.rich.density = 'balanced';
+                                c.window.rich.headerStyle = 'brand';
+                                c.window.rich.typography.fontFamily = 'Inter';
+                                c.window.rich.typography.fontSizePx = 13;
+                                c.window.elevation = 'elevated';
+                                return c;
+                            })}
+                        >
+                            Reset
+                        </Button>
+                    </span>
                 </div>
 
                 <div className="grid gap-lg md:grid-cols-2">
@@ -449,21 +471,21 @@ export function ThemeTab({
             {/* 3. Window placement & docking */}
             <Card variant="plain" padding="lg" className="gap-lg">
                 <div className="flex items-start justify-between gap-md">
-                    <div className="flex items-start gap-sm">
+                    <div className="flex min-w-0 items-start gap-sm">
                         <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                             <AppWindow style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
                         </span>
                         <div>
                             <h3 className="text-lg font-semibold text-[var(--text-primary)]">Window layout & docking</h3>
                             <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                                Drag the live window to the left or right edge to dock full-height, or pull outward to float.
+                                Drag the live window to either edge to dock full-height, or pull outward to float.
                             </p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-xs">
-                        <Badge tone="neutral" size="sm">{isSidePanel ? `Side panel · ${w.dockSide}` : `${widthPx}×${heightPx}`}</Badge>
+                    <div className="flex shrink-0 items-center gap-xs">
+                        <Badge tone="neutral" size="sm">{isSidePanel ? `Side · ${w.dockSide}` : `${widthPx}×${heightPx}`}</Badge>
                         <Button variant="outline" size="sm" onClick={() => (previewOpen ? onPreviewOpenChange(false) : showWindow())}>
-                            {previewOpen ? 'Hide preview' : 'Open window'}
+                            {previewOpen ? 'Hide' : 'Open'}
                         </Button>
                     </div>
                 </div>

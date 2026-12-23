@@ -224,36 +224,42 @@ export function PagesBuilderTab({
             </Card>
 
             {!isChatOnly && (
-                <div className="grid items-start gap-lg lg:grid-cols-[16rem_minmax(0,1fr)]">
+                <div className="flex flex-col gap-lg">
                     <Card variant="plain" padding="md" className="gap-sm">
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">Pages ({pages.length})</span>
-                        <div className="flex flex-col gap-xs">
-                            {pages.map((p, idx) => {
+                        <div className="flex items-center justify-between gap-sm">
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Pages ({pages.length}) — click to inspect, reorder, or toggle</span>
+                            {selected && (
+                                <div className="flex items-center gap-0.5">
+                                    <IconButton size="xs" disabled={!canEdit || pages.findIndex(p => p.id === selected.id) <= 0} aria-label={`Move ${selected.label} earlier`} onClick={() => movePage(pages.findIndex(p => p.id === selected.id), -1)}>
+                                        <ArrowUp style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
+                                    </IconButton>
+                                    <IconButton size="xs" disabled={!canEdit || pages.findIndex(p => p.id === selected.id) >= pages.length - 1} aria-label={`Move ${selected.label} later`} onClick={() => movePage(pages.findIndex(p => p.id === selected.id), 1)}>
+                                        <ArrowDown style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
+                                    </IconButton>
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex flex-wrap gap-xs">
+                            {pages.map(p => {
                                 const Icon = PAGE_ICON_MAP[p.icon] ?? Layers;
                                 const active = selected?.id === p.id;
                                 return (
                                     <div
                                         key={p.id}
                                         onClick={() => { setSelectedId(p.id); onFocusPage?.(p.id); }}
-                                        className={`flex min-h-[var(--control-h-md)] cursor-pointer items-center gap-xs rounded-md border px-sm ${
-                                            active ? 'border-[var(--accent-color)] bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'border-transparent bg-[var(--bg-primary)] text-[var(--text-secondary)]'
-                                        }`}
+                                        className={`inline-flex cursor-pointer items-center gap-sm rounded-full border bg-[var(--bg-primary)] px-md py-1.5 text-xs font-medium transition-colors ${
+                                            active ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)] text-[var(--text-primary)]' : 'border-[var(--border-color)] text-[var(--text-secondary)]'
+                                        } ${p.kind !== 'chat' && !p.enabled ? 'opacity-60' : ''}`}
                                     >
-                                        <Icon style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
-                                        <span className="min-w-0 flex-1 truncate text-xs font-medium">{p.label}</span>
-                                        <div className="flex shrink-0 items-center gap-0.5" onClick={e => e.stopPropagation()}>
-                                            <IconButton size="xs" disabled={!canEdit || idx === 0} aria-label={`Move ${p.label} up`} onClick={() => movePage(idx, -1)}>
-                                                <ArrowUp style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
-                                            </IconButton>
-                                            <IconButton size="xs" disabled={!canEdit || idx === pages.length - 1} aria-label={`Move ${p.label} down`} onClick={() => movePage(idx, 1)}>
-                                                <ArrowDown style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
-                                            </IconButton>
-                                            {p.kind === 'chat' ? (
-                                                <Badge tone="accent" size="sm">Req</Badge>
-                                            ) : (
+                                        <Icon size={14} aria-hidden="true" />
+                                        <span>{p.label}</span>
+                                        {p.kind === 'chat' ? (
+                                            <Badge tone="accent" size="sm">Req</Badge>
+                                        ) : (
+                                            <span onClick={e => e.stopPropagation()} className="inline-flex">
                                                 <ToggleSwitch size="sm" active={p.enabled} disabled={!canEdit} aria-label={`Toggle ${p.label}`} onToggle={() => updatePage(p.id, { enabled: !p.enabled })} />
-                                            )}
-                                        </div>
+                                            </span>
+                                        )}
                                     </div>
                                 );
                             })}
@@ -343,13 +349,22 @@ export function PagesBuilderTab({
                                             )}
 
                                             {blk.enabled && blk.kind === 'shortcuts' && (
-                                                <div className="flex flex-col gap-xs">
+                                                <div className="flex flex-col gap-sm">
                                                     {rich.home.shortcuts.map(sc => (
-                                                        <div key={sc.id} className="grid items-center gap-xs rounded-md bg-[var(--bg-tertiary)] p-xs md:grid-cols-[1fr_10rem_1fr_auto]">
-                                                            <Input aria-label="Shortcut label" value={sc.label} disabled={!canEdit} onChange={e => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.map(x => (x.id === sc.id ? { ...x, label: e.target.value } : x)); return c; })} />
-                                                            <Dropdown trigger="button" size="md" select="single" aria-label="Shortcut action" disabled={!canEdit} value={sc.action} options={ACTION_OPTS} onChange={val => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.map(x => (x.id === sc.id ? { ...x, action: val as WindowShortcutAction } : x)); return c; })} />
-                                                            <Input aria-label="Shortcut target" value={sc.value} disabled={!canEdit || sc.action === 'faq' || sc.action === 'form'} onChange={e => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.map(x => (x.id === sc.id ? { ...x, value: e.target.value } : x)); return c; })} />
-                                                            <IconButton size="md" disabled={!canEdit} aria-label="Remove shortcut" onClick={() => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.filter(x => x.id !== sc.id); return c; })}><Trash2 style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" /></IconButton>
+                                                        <div key={sc.id} className="flex flex-col gap-sm rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md">
+                                                            <div className="flex items-end gap-sm">
+                                                                <div className="min-w-0 flex-1">
+                                                                    <Input label="Chip label" labelPosition="stacked" value={sc.label} disabled={!canEdit} onChange={e => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.map(x => (x.id === sc.id ? { ...x, label: e.target.value } : x)); return c; })} />
+                                                                </div>
+                                                                <IconButton size="md" disabled={!canEdit} aria-label="Remove shortcut" onClick={() => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.filter(x => x.id !== sc.id); return c; })}><Trash2 style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" /></IconButton>
+                                                            </div>
+                                                            <div className="grid gap-md md:grid-cols-2">
+                                                                <div className="flex flex-col gap-xs">
+                                                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Action</span>
+                                                                    <Dropdown trigger="button" size="md" select="single" aria-label="Shortcut action" disabled={!canEdit} value={sc.action} options={ACTION_OPTS} onChange={val => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.map(x => (x.id === sc.id ? { ...x, action: val as WindowShortcutAction } : x)); return c; })} />
+                                                                </div>
+                                                                <Input label={sc.action === 'url' ? 'Destination URL' : sc.action === 'chat' ? 'Prompt sent to chat' : 'Opens view'} labelPosition="stacked" value={sc.value} disabled={!canEdit || sc.action === 'faq' || sc.action === 'form'} placeholder={sc.action === 'url' ? 'https://...' : sc.action === 'chat' ? 'Tell me about pricing' : 'Automatic'} onChange={e => onPatch(c => { c.window.rich.home.shortcuts = c.window.rich.home.shortcuts.map(x => (x.id === sc.id ? { ...x, value: e.target.value } : x)); return c; })} />
+                                                            </div>
                                                         </div>
                                                     ))}
                                                 </div>
