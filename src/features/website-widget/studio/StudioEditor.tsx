@@ -10,7 +10,6 @@ import { LAUNCHER_ICON_OPTIONS } from './WidgetIcons';
 import {
     ACCENT_SWATCHES,
     LEAD_FIELD_OPTIONS,
-    normalizeOrigin,
     type LeadFieldKey,
     type WidgetStudioConfig,
 } from './types';
@@ -37,8 +36,6 @@ export function StudioEditor({
     const [newReply, setNewReply] = useState('');
     const [newFaqQ, setNewFaqQ] = useState('');
     const [newFaqA, setNewFaqA] = useState('');
-    const [newOrigin, setNewOrigin] = useState('');
-    const [originError, setOriginError] = useState('');
 
     const canEdit = !readOnly && !saving;
     const patch = onPatch;
@@ -73,22 +70,6 @@ export function StudioEditor({
         });
         setNewFaqQ('');
         setNewFaqA('');
-    };
-
-    const addOrigin = () => {
-        const normalized = normalizeOrigin(newOrigin);
-        if (!normalized) {
-            setOriginError('Enter a valid URL like https://example.com');
-            return;
-        }
-        setOriginError('');
-        patch(curr => {
-            if (!curr.behavior.allowedOrigins.includes(normalized)) {
-                curr.behavior.allowedOrigins = [...curr.behavior.allowedOrigins, normalized];
-            }
-            return curr;
-        });
-        setNewOrigin('');
     };
 
     return (
@@ -603,48 +584,6 @@ export function StudioEditor({
                                         disabled={!canEdit}
                                         onChange={v => patch(c => { c.behavior.aiReturnHours = v; return c; })}
                                     />
-                                </CardContent>
-                            </Card>
-
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Allowed website domains</CardTitle>
-                                    <CardDescription>Only these origins may load this widget configuration.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-col gap-md">
-                                    <div className="flex flex-wrap gap-xs">
-                                        {config.behavior.allowedOrigins.map(origin => (
-                                            <Tag
-                                                key={origin}
-                                                onRemove={canEdit ? () => patch(c => {
-                                                    c.behavior.allowedOrigins = c.behavior.allowedOrigins.filter(item => item !== origin);
-                                                    return c;
-                                                }) : undefined}
-                                            >
-                                                {origin}
-                                            </Tag>
-                                        ))}
-                                        {config.behavior.allowedOrigins.length === 0 && (
-                                            <span className="text-xs text-[var(--text-muted)]">No domains added yet.</span>
-                                        )}
-                                    </div>
-                                    {canEdit && (
-                                        <div className="flex gap-sm">
-                                            <div className="flex-1">
-                                                <Input
-                                                    sizeVariant="sm"
-                                                    value={newOrigin}
-                                                    error={originError || undefined}
-                                                    onChange={e => { setNewOrigin(e.target.value); setOriginError(''); }}
-                                                    placeholder="https://your-site.com"
-                                                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addOrigin(); } }}
-                                                />
-                                            </div>
-                                            <Button variant="outline" size="sm" onClick={addOrigin} disabled={!newOrigin.trim()}>
-                                                Add domain
-                                            </Button>
-                                        </div>
-                                    )}
                                 </CardContent>
                             </Card>
                         </>

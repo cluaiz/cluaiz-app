@@ -85,6 +85,7 @@ export function WebsiteWidgetWorkspace({ sdk }: ExtensionViewProps) {
             sdk={sdk}
             scope={scope}
             orgId={org.id}
+            engineBaseUrl={endpoint}
             readOnly={org.role === 'viewer'}
         />
     );
@@ -94,10 +95,12 @@ function WidgetWorkspace({
     sdk,
     scope,
     orgId,
+    engineBaseUrl,
     readOnly,
 }: ExtensionViewProps & {
     scope: string;
     orgId: string;
+    engineBaseUrl: string;
     readOnly: boolean;
 }) {
     const { page, studioTab, crmTab, setStudioTab, setCrmTab, openStudioTab, openCrmTab, setPage } = useWidgetNavStore();
@@ -271,10 +274,11 @@ function WidgetWorkspace({
                                     <InstallPage
                                         orgId={orgId}
                                         scriptUrl={settings.scriptUrl}
+                                        engineBaseUrl={engineBaseUrl}
                                         studioConfig={activeStudioConfig}
                                         readOnly={readOnly}
                                         onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
-                                        onEditDomains={() => setStudioTab('behavior')}
+                                        onPatchConfig={patchStudio}
                                     />
                                 </div>
                             ) : (

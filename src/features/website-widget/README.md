@@ -11,8 +11,11 @@ plugs directly into the App's own `AppsSidebarBody`
 via `widgetNavStore.ts`:
 
 - `Widget Studio` (default): fixed `PageBar` header holds the underline `Tabs`
-  starting with **`Installation`**, followed by `Content`, `Launcher`,
-  `Chat window`, and `Behavior` (`studio/StudioEditor.tsx` +
+  starting with **`Installation`** (always-visible embed snippet with `HTML`,
+  `React`, `Next.js`, `WordPress`, `Shopify`, and `GTM` guides, org ID copy,
+  optional hosted script URL override, inline trusted domains editor,
+  non-blocking verification checklist, and JSON export), followed by `Content`,
+  `Launcher`, `Chat window`, and `Behavior` (`studio/StudioEditor.tsx` +
   `studio/LiveWidgetPreview.tsx` + `pages/InstallPage.tsx`).
 - `Overview` (`pages/OverviewPage.tsx`)
 - `Inbox` (`pages/InboxPage.tsx`)
