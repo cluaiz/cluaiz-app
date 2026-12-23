@@ -61,7 +61,7 @@ export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRo
     const look = (entry: DiskEntry): DiskLook | undefined => {
         if (trail.length !== 1 || !entry.isFolder) return undefined;
         const one = find(entry.name), broken = state?.broken.find(item => FOLDERS[item.kind] === folder && item.id === entry.name);
-        if (!one) return broken && { ...KIND_LOOK[broken.kind], text: 'Its record cannot be read. Open it to repair source.json, or delete it.', menu: deleting({ ...broken, name: broken.id }) };
+        if (!one) return broken && { ...KIND_LOOK[broken.kind], text: 'Its record cannot be read. Open it to repair source.json, or delete it.', inside: async () => ['Cannot be read'], menu: deleting({ ...broken, name: broken.id }) };
         return { ...KIND_LOOK[one.kind], label: one.name, text: [kindOf(one).where(one), one.note].filter(Boolean).join('\n'), menu: deleting(one),
             // Copying goes on while its page is closed, so what is in it now is read from disk
             inside: async () => countInside(await readSource(home.base, one) ?? one) };

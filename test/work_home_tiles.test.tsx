@@ -91,7 +91,7 @@ test('our sources tile says what it is only when the project has a folder of tha
     const [agents, sources] = homeTiles(BASE, 'Shop', { viewId: 'all', projectId: 'shop', trail: [] }, '/code/shop');
     const entry = (name: string, path: string) => ({ name, path, isFolder: true, length: 0, modified: '' });
     const ours = entry('sources', sources.path!), theirs = entry('Sources', '/code/shop/Sources'), docs = entry('docs', '/code/shop/docs');
-    assert.equal(hintOf(sources, ours, [ours, docs, theirs]), 'Websites and APIs');
+    assert.equal(hintOf(sources, ours, [ours, docs, theirs]), 'Websites, APIs');
     assert.equal(hintOf(sources, ours, [ours, docs]), undefined);
     assert.equal(hintOf(undefined, theirs, [ours, theirs]), undefined);
     assert.equal(hintOf(agents, entry('.agents', '/a'), [ours, theirs]), undefined);

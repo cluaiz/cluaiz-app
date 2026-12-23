@@ -12,4 +12,4 @@ export const KIND_LOOK: Record<Source['kind'], DiskLook> = {
 
 /** `sources` as a fixed tile beside `.agents`. It lives in the home's own folder, which for a linked project is another one than the files shown */
 export const sourcesTile = (base: string, open: () => void): DiskFixed => ({ name: 'sources', icon: Database, folder: true, path: sourcesFolder(base), open, inside: () => countSources(base),
-    text: 'Websites and APIs the chats here can use', color: tint('color-mix(in srgb, var(--status-info) 50%, var(--status-error))'), iconColor: 'white', hint: 'Websites and APIs' });
+    text: 'Websites and APIs the chats here can use', color: tint('color-mix(in srgb, var(--status-info) 50%, var(--status-error))'), iconColor: 'white', hint: 'Websites, APIs' });

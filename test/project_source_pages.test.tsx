@@ -98,5 +98,6 @@ test('a website with a wrong address stands in the list as one that cannot be re
     put('websites/docs', { ...site(), website: { ...site().website, start: 'acme.com' } });
     const page = openSourcesPage(['websites']); await nap(60);
     assert.match(look(page, 'docs').text, /cannot be read/);
+    assert.deepEqual(await look(page, 'docs').inside(), ['Cannot be read']);
     page.unmount();
 });
