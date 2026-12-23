@@ -124,7 +124,8 @@ test('60 seconds are the most: the recording is sent by itself', async () => {
     a.call.onTalk!('start');
     mic.say(961_000);
     await a.phase('transcribing');
-    await until(() => engine.received.length);
+    // 235 packets, one after the other
+    await until(() => engine.received.length, 15_000);
     assert.deepEqual(engine.received, [960_000]);
     a.unmount();
 });

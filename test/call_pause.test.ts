@@ -55,8 +55,8 @@ test('a pause in the middle of an answer: the sound stops, what was written stay
     await a.phase('speaking');
     a.call.onPause!();
     await until(() => call().state === 'paused');
+    await until(() => !a.call.writing());
     await a.call.settled();
-    assert.equal(a.call.writing(), false);
     assert.equal(speaker.played, before);
     assert.deepEqual(texts(), ['Tell me', 'One. ']);
     assert.equal(a.call.phase, 'paused');

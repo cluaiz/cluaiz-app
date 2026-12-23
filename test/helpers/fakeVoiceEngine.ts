@@ -2,6 +2,8 @@
  * An Engine that speaks the documented voice contract (docs/api/cep/ai-inference/voice) without models: what is said,
  * answered and spoken comes from `turns`. It keeps the chat's event log with the Engine's rules for `sessions.messages`
  * (agents/src/memory/app_messages.rs): once the App has written a message, only the App's records are shown.
+ * It keeps the Engine's timing too: the question is logged only when the chat model has loaded (`loads`), one question of a
+ * chat at a time; new sound is collected while the client has enough to play; an outage breaks the requests that wait.
  * Use `fetch` in place of the network, or `reply(body)` behind a server.
  */
 export interface FakeTurn {
@@ -10,6 +12,10 @@ export interface FakeTurn {
     answer?: string;
     /** Sentences sent as answer.delta, each spoken by one part, before the whole answer (an Engine from before them sends none). */
     deltas?: string[];
+    /** Text after the last spoken sentence, e.g. a table: a delta without sound. */
+    rest?: string;
+    /** Time between `transcript.final` and the logged question: the queue and the loading of the chat model (ms). */
+    loads?: number;
     /** Lengths of the spoken parts in samples at 16 kHz. The last one is marked `last`. */
     parts?: number[];
     /** Wait before each part (ms). */
@@ -34,13 +40,20 @@ const refuse = (type: string, extra: object = {}, code = -32005) => { throw { co
 
 export class FakeVoiceEngine {
     turns: FakeTurn[] = [];
-    leaseMs = 60_000;
+    leaseMs = 120_000;
+    maxCalls = 4;
+    /** Time a request needs in each direction, and `sessions.put_messages` for its work (ms). */
+    network = 2;
+    saveMs = 0;
     /** Every request in order. */
     asked: { method: string; params: any }[] = [];
     /** The next replies of a method are lost after the Engine did the work. */
     lose: Record<string, number> = {};
-    /** The Engine does not answer at all. */
-    down = false;
+    /** The Engine does not answer at all. Requests that wait for an answer break at once. */
+    get down() { return this.off; }
+    set down(off: boolean) { this.off = off; if (off) { for (const cut of this.open) cut(); this.open.clear(); } }
+    private off = false;
+    private open = new Set<() => void>();
     models = ['stt', 'chat', 'tts'];
     logs = new Map<string, any[]>();
     calls = new Map<string, Call>();
@@ -51,9 +64,13 @@ export class FakeVoiceEngine {
         if (this.down) throw new TypeError('Failed to fetch');
         if (!String(url).endsWith('/v1/cep')) return new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } });
         const body = JSON.parse(String(options?.body ?? '{}'));
-        const answer = this.reply(body);
-        const aborted = new Promise<never>((_, reject) => options?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
-        const value = await Promise.race([answer, aborted]);
+        let cut = () => {};
+        const gone = new Promise<never>((_, reject) => {
+            options?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+            this.open.add(cut = () => reject(new TypeError('Failed to fetch')));
+        });
+        const work = async () => { await pause(this.network); const value = await this.reply(body); await pause(this.network); return value; };
+        const value = await Promise.race([work(), gone]).finally(() => this.open.delete(cut));
         if (this.lose[body.method] > 0) { this.lose[body.method]--; throw new TypeError('Failed to fetch'); }
         if (this.down) throw new TypeError('Failed to fetch');
         return new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
@@ -77,11 +94,28 @@ export class FakeVoiceEngine {
         const events = this.logs.get(chat) ?? this.logs.set(chat, []).get(chat)!;
         events.push({ v: 1, id: `e_${++this.ids}`, session: chat, seq: events.length + 1, ts: new Date().toISOString(), kind, ...data });
     }
-    private spokenRow = (chat: string, role: string, text: string) => this.log(chat, 'message', { role, text, pos: this.logs.get(chat)!.filter(e => e.kind === 'message').length, ...(role === 'assistant' ? { source: 'engine', author: { type: 'agent', name: 'main', model: 'chat-model' } } : {}) });
+    private blobs = new Map<string, string>();
+    private spokenRow = (chat: string, role: string, text: string) => this.log(chat, 'message', { role, text: this.kept(text), pos: this.logs.get(chat)!.filter(e => e.kind === 'message').length, ...(role === 'assistant' ? { source: 'engine', author: { type: 'agent', name: 'main', model: 'chat-model' } } : {}) });
+    /** A text over 8 KB is kept beside the log. */
+    private kept(text: string) {
+        if (Buffer.byteLength(text) <= 8192) return text;
+        const blob = `sha256:${String(++this.ids).padStart(64, '0')}`;
+        this.blobs.set(blob, text);
+        return { blob, size: Buffer.byteLength(text) };
+    }
+    private asking = new Map<string, Promise<void>>();
+    /** One question of a chat at a time; the next waits until the reply of a stopped one is in the log. */
+    private async question(chat: string): Promise<() => void> {
+        const before = this.asking.get(chat);
+        let free = () => {};
+        this.asking.set(chat, new Promise(done => { free = done; }));
+        await before;
+        return free;
+    }
     view(chat: string): any[] {
         const events = this.logs.get(chat) ?? [];
         if (!events.some(e => e.kind.startsWith('app.message'))) return events.filter(e => e.kind === 'message' && e.text)
-            .map(e => ({ id: `engine-message:${e.pos}`, sender: e.role, text: e.text, date: Date.parse(e.ts), time: '', ...(e.author ? { model: e.author.model } : {}) }));
+            .map(e => ({ id: `engine-message:${e.pos}`, sender: e.role, text: this.blobs.get(e.text.blob) ?? e.text, date: Date.parse(e.ts), time: '', ...(e.author ? { model: e.author.model } : {}) }));
         const rows = new Map<string, any>();
         for (const e of events) { if (e.kind === 'app.message') rows.set(e.msg_id, e.message); if (e.kind === 'app.message.deleted') rows.delete(e.msg_id); }
         return [...rows.values()];
@@ -98,9 +132,14 @@ export class FakeVoiceEngine {
                 const all = this.logs.get(p.session_id) ?? [], events = all.filter(e => e.seq >= (p.from_seq ?? 1)).slice(0, p.limit ?? 500);
                 return { session_id: p.session_id, total: all.length, skipped_lines: 0, next_from_seq: null, events };
             }
+            case 'sessions.get_blob': {
+                const text = this.blobs.get(p.ref);
+                return text === undefined ? refuse('blob_not_found', {}, -32004) : { base64: Buffer.from(text).toString('base64'), size: Buffer.byteLength(text) };
+            }
             case 'sessions.put_messages': {
                 const now = this.view(p.session_id), owned = this.logs.get(p.session_id)?.some(e => e.kind.startsWith('app.message'));
                 for (const message of owned ? p.messages : [...now, ...p.messages]) this.log(p.session_id, 'app.message', { msg_id: message.id, message });
+                await pause(this.saveMs);
                 return { written: p.messages.length, total: this.view(p.session_id).length };
             }
             case 'voice.start': return this.start(p);
@@ -130,15 +169,16 @@ export class FakeVoiceEngine {
         if (!this.logs.has(p.session_id)) refuse('session_not_found', {}, -32004);
         const open = [...this.calls.values()].find(call => call.chat === p.session_id && Date.now() <= call.expires);
         if (open && open.key !== p.request_id) { if (!p.take_over) refuse('chat_has_call', { own: true }); this.close(open); }
+        else if (!open && this.calls.size >= this.maxCalls) refuse('voice_busy', { limit: this.maxCalls });
         const call: Call = open?.key === p.request_id ? open! : { chat: p.session_id, call_id: this.uuid(), lease_id: this.uuid(), key: p.request_id, state: 'listening', epoch: 1, seq: 0, previous: '', samples: 0, finalized: false,
             turn: null, turns: 0, generation: 0, events: [], latest: 0, audio: [], heard: 0, sent: 0, commands: [], expires: Date.now() + this.leaseMs, waiting: new Set() };
         this.calls.set(call.call_id, call);
-        return { call_id: call.call_id, lease_id: call.lease_id, state: 'listening', epoch: 1, next_seq: 1, settings: p.settings };
+        return { call_id: call.call_id, lease_id: call.lease_id, state: 'listening', epoch: 1, next_seq: 1, settings: p.settings, coverage: { recognition: 'Exact', synthesis: 'Exact' } };
     }
     private wake(call: Call) { for (const go of [...call.waiting]) go(); call.waiting.clear(); }
     private push(call: Call, type: string, data: object | null = null) {
         call.events.push({ id: ++call.latest, type, generation: call.turn?.generation ?? null, data });
-        if (call.events.length > 64) call.events.shift();
+        while (call.events.length > 512 && !(call.turn && call.events[0].generation === call.turn.generation && call.events.length <= 8192)) call.events.shift();
         this.wake(call);
     }
     private listen(call: Call) { if (call.turn) call.turn.stopped = true; call.turn = null; call.generation++; call.audio = []; call.sent = 0; call.heard = 0; call.state = 'listening'; this.wake(call); }
@@ -166,40 +206,59 @@ export class FakeVoiceEngine {
         await pause(takes); if (turn.stopped) return;
         if (!plan.said) { this.push(call, 'voice.repeat'); return this.listen(call); }
         this.push(call, 'transcript.final', { text: plan.said });
-        this.spokenRow(call.chat, 'user', plan.said);
-        await pause(takes);
-        if (turn.stopped) return this.spokenRow(call.chat, 'assistant', '');
-        if (plan.error) { this.push(call, 'voice.error', plan.error); return this.listen(call); }
-        const whole = () => { this.spokenRow(call.chat, 'assistant', plan.answer ?? ''); this.push(call, 'answer.final', { text: plan.answer }); };
-        if (!plan.deltas) whole();
-        if (plan.textOnly) { this.push(call, 'voice.text_only', plan.textOnly); return this.listen(call); }
-        const parts = plan.parts ?? [160];
-        for (const [at, samples] of parts.entries()) {
-            await pause(plan.gaps?.[at] ?? takes);
-            if (turn.stopped) { if (plan.deltas) this.spokenRow(call.chat, 'assistant', plan.deltas.slice(0, at).join('')); return; }
-            if (plan.deltas?.[at]) this.push(call, 'answer.delta', { sentence: at + 1, text: plan.deltas[at] });
-            if (plan.deltas && at === parts.length - 1) whole();
-            if (at === parts.length - 1) for (const note of plan.notes ?? []) this.push(call, note.type, note.data);
-            // Two seconds ahead at most
-            while (!turn.stopped && call.audio.reduce((sum, part) => sum + part.samples, 0) + samples > 32_000) await pause(5);
+        const free = await this.question(call.chat);
+        try {
+            // Stopped before the chat model was asked: the words are in no log
             if (turn.stopped) return;
-            call.audio.push({ chunk: at + 1, rate: 16000, samples, pcm_b64: Buffer.alloc(samples * 2, 9).toString('base64'), last: at === parts.length - 1, ...(plan.deltas ? { sentence: at + 1 } : {}) });
-            this.wake(call);
-        }
+            await pause(plan.loads ?? 10);
+            this.spokenRow(call.chat, 'user', plan.said);
+            await pause(takes);
+            const logged = (text: string) => this.spokenRow(call.chat, 'assistant', text);
+            if (turn.stopped) return logged('');
+            if (plan.error) { this.push(call, 'voice.error', plan.error); return this.listen(call); }
+            if (!plan.answer?.trim()) { logged(''); this.push(call, 'voice.error', { role: 'chat', reason: 'empty_answer', retryable: true }); return this.listen(call); }
+            const whole = () => { logged(plan.answer!); this.push(call, 'answer.final', { text: plan.answer }); free(); };
+            if (!plan.deltas) whole();
+            if (plan.textOnly) { this.push(call, 'voice.text_only', plan.textOnly); return this.listen(call); }
+            const parts = plan.parts ?? [160], ends = parts.length - 1;
+            for (const [at, samples] of parts.entries()) {
+                await pause(plan.gaps?.[at] ?? takes);
+                if (turn.stopped) { if (plan.deltas) logged(plan.deltas.slice(0, at).join('')); return; }
+                if (plan.deltas?.[at]) this.push(call, 'answer.delta', { sentence: at + 1, text: plan.deltas[at] });
+                if (at === ends) {
+                    if (plan.rest) this.push(call, 'answer.delta', { sentence: parts.length + 1, text: plan.rest });
+                    if (plan.deltas) whole();
+                    for (const note of plan.notes ?? []) this.push(call, note.type, note.data);
+                }
+                // Two seconds ahead at most
+                while (!turn.stopped && call.audio.reduce((sum, part) => sum + part.samples, 0) + samples > 32_000) await pause(5);
+                if (turn.stopped) return;
+                call.audio.push({ chunk: at + 1, rate: 16000, samples, pcm_b64: Buffer.alloc(samples * 2, 9).toString('base64'), last: at === ends, sentence: plan.deltas ? at + 1 : null });
+                this.wake(call);
+            }
+        } finally { free(); }
     }
     private async events(call: Call, p: any) {
-        const until = Date.now() + (p.wait_ms ?? 0);
+        const from = Date.now();
+        let until = from + (p.wait_ms ?? 0), collecting = 0;
         for (;;) {
             if (!this.calls.has(call.call_id) || Date.now() > call.expires) refuse('call_not_found', {}, -32004);
             const oldest = call.latest - call.events.length, after = p.after ?? 0;
-            if (after < oldest || after > call.latest) refuse('cursor_expired', { latest: call.latest });
+            if (after < oldest || after > call.latest) refuse('cursor_expired', { latest: call.latest, oldest });
             if ((p.after_chunk === undefined) !== (p.generation === undefined)) throw { code: -32602, message: 'invalid', data: { type: 'invalid_params' } };
-            const events = call.events.filter(event => event.id > after), generation = call.turn?.generation ?? 0;
-            const have = p.generation === generation ? p.after_chunk : 0;
-            const audio = call.audio.filter(part => part.chunk > have).map(({ samples: _, ...part }) => part);
-            if (events.length || audio.length || Date.now() >= until) {
+            const events = call.events.filter(event => event.id > after).slice(0, p.limit ?? 32), next = after + events.length;
+            const generation = call.turn?.generation ?? 0, have = p.generation === generation ? p.after_chunk : 0;
+            // Sound comes with the last events only
+            const queued = next === call.latest ? call.audio : [], known = p.after_chunk === undefined ? call.sent : have;
+            const audio = queued.filter(part => part.chunk > have), sum = (parts: any[]) => parts.reduce((total, part) => total + part.samples, 0);
+            const fresh = audio.filter(part => part.chunk > known), left = sum(queued.filter(part => part.chunk <= known));
+            // A client without a cursor may have lost a reply: the same sound again after a second
+            if (audio.length) until = Math.min(until, from + 1000);
+            const little = sum(fresh) < 8000 && !fresh.some(part => part.last) && left >= 8000;
+            if (!events.length && fresh.length && little) until = Math.min(until, (collecting ||= Date.now()) + 500);
+            if (events.length || (fresh.length && !little) || Date.now() >= until) {
                 call.sent = Math.max(call.sent, ...audio.map(part => part.chunk));
-                return { events, audio, next: call.latest, latest: call.latest, state: call.state, epoch: call.epoch, turn: call.turn?.number ?? 0, generation };
+                return { events, audio: audio.map(({ samples: _, ...part }) => part), next, latest: call.latest, state: call.state, epoch: call.epoch, turn: call.turn?.number ?? 0, generation };
             }
             await Promise.race([new Promise<void>(go => call.waiting.add(go)), pause(Math.min(until - Date.now(), 50))]);
         }

@@ -193,3 +193,26 @@ test('an answer that ended early says so, and an unknown event changes nothing',
     assert.equal(speaker.played, 960);
     a.unmount();
 });
+
+test('an empty answer: the strip says so, the question stays, and the call goes on', async () => {
+    engine.turns = [{ said: 'Hm', answer: '' }];
+    const a = await open();
+    await say(a);
+    await until(() => a.call.phase === 'ready' && a.call.note);
+    assert.deepEqual([a.call.note!.title, a.call.note!.hint], ['The chat model failed', 'It gave no answer. You can say it again.']);
+    await a.call.settled();
+    assert.deepEqual(shown(), [['user', 'Hm']]);
+    a.unmount();
+});
+
+test('text after the last spoken sentence grows the answer without sound', async () => {
+    engine.turns = [{ ...streamed, answer: 'One. Two. Three.\n\n| a |', rest: '\n\n| a |' }];
+    const a = await open();
+    await say(a);
+    await a.phase('speaking');
+    await a.phase('ready');
+    await a.call.settled();
+    assert.deepEqual(shown(), [['user', 'Tell me'], ['assistant', 'One. Two. Three.\n\n| a |']]);
+    assert.equal(speaker.played, 960);
+    a.unmount();
+});
