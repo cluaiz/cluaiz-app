@@ -1,7 +1,7 @@
 import { chatApi, type ChatCompletionRequest } from '../../../api/engine/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
-import { buildChatHistory, compactionCovers, lastCompaction } from './chatRequest';
+import { buildChatHistory, compactionCovers, historyIds, lastCompaction } from './chatRequest';
 import { toast } from '@cluaiz/ui/feedback';
 
 /** A chat whose context is this full after an answer is compacted before it grows further. */
@@ -79,9 +79,8 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
         const replaced = messagesSinceCompaction(messages).length;
         const history = buildChatHistory(messages);
         if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { drop(); return; }
-        const earlier = lastCompaction(messages);
-        const before = earlier ? compactionCovers(messages, earlier) : new Set<string>();
-        const covers = [...(earlier ? [earlier.id] : []), ...messages.filter(m => !m.compaction && !before.has(m.id)).map(m => m.id)];
+        // Exactly what the summary is written from (`history`): a message left out of it is not covered and is sent later
+        const covers = historyIds(messages);
         const finish = (update: Partial<NonNullable<ChatMessage['compaction']>>) => withCard(index =>
             useChatStore.getState().updateMessage(sessionId, index, message => ({
                 ...message,

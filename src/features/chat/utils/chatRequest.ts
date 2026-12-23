@@ -126,17 +126,30 @@ export function lastCompaction(messages: ChatMessage[], finished = true): ChatMe
     return undefined;
 }
 
-export function buildChatHistory(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
-    // After a finished compaction its summary is sent, then every message it does not cover (by id, so a message
-    // sent while the summary was written is sent too, wherever the card was saved)
+/** The newest finished card and the messages a request sends with it: every message the card does not cover (by id,
+ *  so a message sent while the summary was written is sent too, wherever the card was saved), as `selectChatContext` keeps them */
+function sentWith(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
     const card = lastCompaction(messages);
     const covered = card ? compactionCovers(messages, card) : new Set<string>();
+    return { card, sent: selectChatContext(card ? messages.filter(message => !covered.has(message.id)) : messages, contextOptions) };
+}
+
+/** The ids `buildChatHistory(messages)` is written from: the newest finished card (standing for what it covers) and
+ *  each message it sends. A compaction card names exactly these, so a message left out of a request (a failed prompt)
+ *  is not covered and is sent again where a request keeps it. */
+export function historyIds(messages: ChatMessage[]): string[] {
+    const { card, sent } = sentWith(messages);
+    return [...(card ? [card.id] : []), ...sent.map(message => message.id)];
+}
+
+export function buildChatHistory(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
+    // After a finished compaction its summary is sent, then every message it does not cover
+    const { card, sent } = sentWith(messages, contextOptions);
     const summary = card ? [
         { role: 'user' as const, content: `Summary of our conversation so far (it replaces the earlier messages):\n${card.compaction!.summary}` },
         { role: 'assistant' as const, content: 'Understood. I will continue from this summary.' },
     ] : [];
-    const rest = card ? messages.filter(message => !covered.has(message.id)) : messages;
-    return [...summary, ...selectChatContext(rest, contextOptions).map(message => {
+    return [...summary, ...sent.map(message => {
         let content = message.parts?.length ? message.parts : message.text;
         if (message.sender === 'user' && message.replyTo?.text && typeof content === 'string') {
             content = `[In reply to: "${message.replyTo.text}"]\n\n${content}`;

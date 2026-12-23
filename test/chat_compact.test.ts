@@ -188,3 +188,18 @@ test('a compaction asked for while the chat streams an answer does nothing, even
         assert.equal(useChatStore.getState().sessions.s1.messages.at(-1)?.text, 'answer');
     } finally { useChatStore.getState().setStreamingSession(null); }
 });
+
+test('a failed prompt left out of the summary is not named in covers, so it is still sent after the summary', async t => {
+    const engine = savingChat(t, 'm2', 40);
+    engine.saved.push({ id: 'failed-1', sender: 'user', text: 'the prompt that failed', time: '', date: 99, finishReason: 'error' });
+    await useChatStore.getState().loadMessages('m2');
+    const sent: any[] = [];
+    t.mock.method(chatApi, 'createCompletion', async (request: any) => { sent.push(request); return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
+    await compactSession('m2', false);
+    await tick();
+    assert.equal(texts(sent[0].messages).includes('the prompt that failed'), false);
+    const card = useChatStore.getState().sessions.m2.messages.find(m => m.compaction);
+    assert.equal(card?.compaction?.covers?.includes('failed-1'), false);
+    const live = texts(buildChatHistory(useChatStore.getState().sessions.m2.messages, { preservePlainUserErrors: true }));
+    assert.equal(live.includes('the prompt that failed'), true);
+});

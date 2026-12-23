@@ -186,7 +186,7 @@ another settings copy. An empty preview sends no synthetic user prompt.
 `utils/compactChat.ts`: the model summarizes the chat (a non-streaming completion with
 `temporary_chat: "lite"`, thinking off, no tools) and a `compaction` card holding the summary is
 added to the chat (`CompactionCard` from `@cluaiz/ui/chat`, expandable). The card names the messages the summary was
-written from by id (`compaction.covers`; an earlier card's id stands for what that card covered). `buildChatHistory`
+written from by id (`compaction.covers`; an earlier card's id stands for what that card covered). `covers` holds exactly what the summary request was built from (`historyIds` in `utils/chatRequest.ts`): a message the request left out, such as a failed prompt, is not covered and is sent after the summary where a send keeps it (before, it was named in `covers` and never reached the model again). `buildChatHistory`
 sends the summary of the newest finished card, then every message the card does not cover, in chat order, wherever
 the card sits: a message sent while the summary was written comes before the card in the Engine (the card is saved
 when it finishes) and is still sent, live and after a reload. A card saved before `covers` existed covers the messages
