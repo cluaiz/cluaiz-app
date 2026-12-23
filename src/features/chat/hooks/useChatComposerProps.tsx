@@ -186,7 +186,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
     useChatPreviewOptions(previewOptionsRef, composerRef, chatRequestModel(permissions?.chat_models?.text), thinkMode, effort);
 
     const voiceCall = useVoiceCall({ chatId, setup: {
-        privateChat, chatModel: localModel, cloudChatModel: cloudModel ? modelName : null,
+        privateChat, chatModel: cloudModel?.model || localModel,
         sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
         isCloud: id => isProviderModel(id, providers),
     } });

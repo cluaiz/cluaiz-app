@@ -4,7 +4,7 @@ import { callRefusal, type CallSetup } from '../src/features/chat/utils/callRefu
 import { VOICE_METHODS, voiceApi } from '../src/api/engine/voice/voice.api';
 import { client } from '../src/api/client/client';
 
-const good: CallSetup = { privateChat: false, chatModel: 'qwen', cloudChatModel: null, sttModel: 'whisper', ttsModel: 'kokoro', isCloud: id => id.startsWith('groq/') };
+const good: CallSetup = { privateChat: false, chatModel: 'qwen', sttModel: 'whisper', ttsModel: 'kokoro', isCloud: id => id.startsWith('groq/') };
 const checks = (over: Partial<{ calls: boolean | Error; mic: unknown }> = {}) => {
     const ran: string[] = [];
     return { ran, engineHasCalls: async () => { ran.push('engine'); if (over.calls instanceof Error) throw over.calls; return over.calls ?? true; },
@@ -21,8 +21,7 @@ test('an Engine without voice methods is named first, and the microphone is not 
 
 test('each missing part has its own words', async () => {
     assert.equal(await title({ privateChat: true }), 'No calls in a private chat');
-    assert.equal(await title({ cloudChatModel: 'Gemini 2.5' }), 'Calls need an installed chat model');
-    assert.equal(await title({ chatModel: null }), 'Calls need an installed chat model');
+    assert.equal(await title({ chatModel: null }), 'No chat model is chosen');
     assert.match((await callRefusal({ ...good, sttModel: null }, checks()))!.hint!, /speech-to-text model/i);
     assert.match((await callRefusal({ ...good, ttsModel: 'groq/voice' }, checks()))!.hint!, /text-to-speech model/i);
     assert.match((await callRefusal({ ...good, sttModel: null, ttsModel: null }, checks()))!.hint!, /speech-to-text.*text-to-speech/i);
@@ -40,8 +39,9 @@ test('microphone: blocked, missing and busy are told apart', async () => {
     assert.equal(await title({}, { mic: named('NotReadableError') }), 'The microphone cannot be opened');
 });
 
-test('with everything there nothing is refused', async () => {
+test('with everything there nothing is refused, also with a chat model in the cloud', async () => {
     assert.equal(await callRefusal(good, checks()), null);
+    assert.equal(await callRefusal({ ...good, chatModel: 'groq/llama' }, checks()), null);
 });
 
 test('the Engine has calls only when it lists every voice method', async t => {

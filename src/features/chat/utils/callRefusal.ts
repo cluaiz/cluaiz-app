@@ -1,11 +1,10 @@
 import type { ChatCallNote } from '@cluaiz/ui/chat';
 
-/** What a call needs, from the App's stores. Slots hold the Engine's chosen models; a cloud model cannot be in a call. */
+/** What a call needs, from the App's stores: the models chosen in Settings. The chat model may run in the cloud, the speech models may not. */
 export interface CallSetup {
     privateChat: boolean;
+    /** The model the chat uses, installed or in the cloud. */
     chatModel?: string | null;
-    /** Name of the chosen cloud chat model, when the chat uses one. */
-    cloudChatModel?: string | null;
     sttModel?: string | null;
     ttsModel?: string | null;
     isCloud(model: string): boolean;
@@ -38,8 +37,7 @@ export async function callRefusal(setup: CallSetup, checks: CallChecks): Promise
     } catch (error) {
         return { title: 'The Engine could not be asked about calls', hint: error instanceof Error ? error.message : undefined, failed: true, retry: true };
     }
-    if (setup.cloudChatModel) return { title: 'Calls need an installed chat model', hint: `${setup.cloudChatModel} runs in the cloud.`, models: true };
-    if (!setup.chatModel) return { title: 'Calls need an installed chat model', hint: 'No chat model is chosen.', models: true };
+    if (!setup.chatModel) return { title: 'No chat model is chosen', hint: 'Choose the model that answers in the call.', models: true };
     const installed = (model?: string | null) => Boolean(model) && !setup.isCloud(model!);
     const missing = [!installed(setup.sttModel) && 'speech-to-text', !installed(setup.ttsModel) && 'text-to-speech'].filter(Boolean);
     if (missing.length) return { title: 'Calls need speech models', hint: `Choose an installed ${missing.join(' and ')} model in Settings.`, models: true };
