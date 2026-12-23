@@ -1,3 +1,5 @@
+import { CepError } from '../../api/client/cep';
+import { joinPath, listFolder } from './disk/diskApi';
 import type { WorkRoute } from './workNavigation';
 
 /** Whether a folder is an `.agents` folder, or the open folder is inside one. Such a folder holds agent files only: it never shows `sources`, nor `.agents` a second time */
@@ -7,3 +9,13 @@ export const inAgentsFolder = (folder: string | undefined, trail: string[] = [])
 /** Where an address of a project leads: `sources` of a project that is itself an `.agents` folder is the project */
 export const routeIn = (folder: string | undefined, route: WorkRoute): WorkRoute =>
     route.area === 'sources' && inAgentsFolder(folder) ? { viewId: route.viewId, projectId: route.projectId, trail: [] } : route;
+
+/** The parts an `.agents` page always lists, on disk or not (`AgentsFolder.tsx`); the project's own record is not shown there */
+const PARTS = ['AGENTS.md', 'rules', 'skills', 'memory', 'automations'], HIDDEN = 'project.json';
+/** What the `.agents` of a home says it holds: what its page lists */
+export async function countAgents(base: string): Promise<string[]> {
+    const onDisk = await listFolder(joinPath(base, '.agents')).catch(error => { if (error instanceof CepError && error.code === -32004) return []; throw error; });
+    const more = onDisk.filter(entry => !PARTS.includes(entry.name) && entry.name !== HIDDEN), folders = PARTS.length - 1 + more.filter(entry => entry.isFolder).length;
+    const files = 1 + more.filter(entry => !entry.isFolder).length;
+    return [`${files} ${files === 1 ? 'file' : 'files'}`, `${folders} folders`];
+}

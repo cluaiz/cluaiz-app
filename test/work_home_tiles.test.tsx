@@ -31,6 +31,13 @@ test('the .agents page of a project and of Personal never lists sources; the top
     }
 });
 
+test('.agents says how many parts its page lists, also before anything is on disk', async () => {
+    const says = homeTiles(BASE, 'Shop', { viewId: 'all', projectId: 'shop', trail: [] })[0].inside!;
+    assert.deepEqual(await says(), ['1 file', '4 folders']);
+    for (const file of ['AGENTS.md', 'rules/a.md', 'project.json', 'notes.md', 'plans/x.md']) engine.files.set(`${BASE}/.agents/${file}`, 'x');
+    assert.deepEqual(await says(), ['2 files', '5 folders']);
+});
+
 test('a project whose own folder is named .agents shows only what is on disk: no tiles, no Add source, no sources page', () => {
     const route = { viewId: 'all', projectId: 'p', trail: [] as string[] }, asked = { ...route, area: 'sources' as const, trail: ['websites'] };
     for (const folder of ['C:\\Users\\me\\code\\.agents', '/home/me/.agents/', 'C:/x/.Agents']) {
