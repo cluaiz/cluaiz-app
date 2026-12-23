@@ -364,4 +364,5 @@ committed.
 
 | Item | Why it is open |
 |---|---|
+| Size of a compaction card's `covers` in very long chats | `covers` lists one id per message the summary was written from: about 78 KB for 2,000 messages and 780 KB for 20,000, and `messagesSinceCompaction` takes about 16 ms at 20,000 messages and runs while the chat draws (review measurement, 2026-12-23). A shorter form (the last covered id plus the ids left out) needs a rule for when that id is deleted, and old cards without `covers` must keep working; not built yet. |
 | A failed turn with media and no text still moves later messages | When the request arrives, the Engine logs that turn at its position with empty text and its attachments. The next request leaves the turn out (`withoutMedia` in `utils/chatRequest.ts` returns nothing, because a provider can refuse an empty user message), so every later message moves up one place and the Engine logs them as `message.edited`. Keeping the position needs a user message the providers accept that still matches the logged empty text. |
