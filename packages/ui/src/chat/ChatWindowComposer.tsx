@@ -18,6 +18,7 @@ import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNot
 import type { VoicePillStopReason } from './VoicePill';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 import { modelAcceptList, modelAccepts, type ChatModelInputs } from './modelInputs';
+import { fieldParts, withoutSent, type FieldContent } from './fieldText';
 import { useComposerFiles, type ChatFileRejectReason } from './useComposerFiles';
 import { jumpToChatMessage } from './textRange';
 import { InlinePromptInput, type InlineRefChipData, type InlinePromptInputHandle, type MentionItem } from './InlinePromptInput';
@@ -48,6 +49,8 @@ export interface ChatWindowComposerHandle {
     /** Text as a pasted-text card in the deck; false when files are off. */
     stageText(text: string, name?: string): boolean;
     stageFiles(files: File[]): void;
+    /** Puts a message that was not sent back in, below what is written now: text with its chips, files and skills. */
+    restore(text: string, extra: ChatSendExtra): void;
     /** Sends the field, or this text in place of it. */
     send(text?: string): void;
     /** The field as it would be sent: text, project paths and skills. */
@@ -56,8 +59,16 @@ export interface ChatWindowComposerHandle {
 
 export interface ChatWindowComposerProps {
     placeholder?: string;
-    /** Send: the text and its extras. Return false (or a promise of false) to keep the field; anything else clears it. */
+    /**
+     * Send: the text and its extras. Return false (or a promise of false) when it was not sent: the message stays in the
+     * field, or comes back into it when the field was cleared or the message came from the queue. Anything else clears
+     * what was sent; what was added while a promise was open stays.
+     */
     onSend?(text: string, extra: ChatSendExtra): void | boolean | Promise<unknown>;
+    /** A message that was not sent, when this composer is gone and cannot keep it. */
+    onUnsent?(text: string, extra: ChatSendExtra): void;
+    /** The open chat. When it changes, the prompts of the composer's own queue come back into the box: they were written for the other chat. */
+    queueFor?: string | null;
     onStop?(): void;
     streaming?: boolean;
     disabled?: boolean;
@@ -201,7 +212,7 @@ type Queued = ChatQueuedPrompt & { extra: ChatSendExtra };
  * model filter, project-path chips, the queue while an answer streams, edit back into the field, dictation into
  * the field, approval cards. Every value the host does not control is kept here.
  */
-export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
+export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent, queueFor, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
     mentionItems, slashItems, onSlashPick, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
     attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
     toolLogo = defaultToolLogo,
@@ -255,13 +266,48 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     useEffortSparkCanvas(sparkCanvas, burstUntil, typing, effortConfig, effortNorm);
     const burst = (ms: number) => { burstUntil.current = performance.now() + ms; };
 
-    const setText = (value: string) => {
+    /** How often the field was emptied or got another text. A message that is refused after that comes back into it. */
+    const replaced = React.useRef(0);
+    const setText = (value: string, dictated = false) => {
+        // Dictation writes behind what is there, and corrects its own words
+        if (!dictated && !value.startsWith((input.current?.getSerializedContent().text ?? '').trim())) replaced.current++;
         input.current?.clear();
         if (value) input.current?.insertText(value);
         setTextState(value);
         onTextChange?.(value);
     };
-    const clearAll = () => { input.current?.clear(); setTextState(''); onTextChange?.(''); files.clear(); setSkills([]); };
+    const clearAll = () => { replaced.current++; input.current?.clear(); setTextState(''); onTextChange?.(''); files.clear(); setSkills([]); };
+    const report = () => { const now = input.current?.getSerializedContent().text ?? ''; setTextState(now); onTextChange?.(now); };
+    const write = (content: FieldContent) => {
+        for (const part of fieldParts(content)) {
+            if (typeof part === 'string') { input.current?.insertText(part, true); continue; }
+            const known = part.type === 'skill' ? tool(part.name!) : undefined;
+            input.current?.insertChip({ ...part, icon: known ? toolLogo(known) : undefined });
+        }
+        setTextState(content.text);
+        onTextChange?.(content.text);
+    };
+    const restore = (message: string, extra: ChatSendExtra) => {
+        if (!input.current) { onUnsent?.(message, extra); return; }
+        const now = input.current.getSerializedContent();
+        if (message) {
+            if (now.text) input.current.insertText('\n', true);
+            write({ text: message, files: extra.files, skills: extra.skills });
+            if (now.text) { const all = `${now.text}\n${message}`; setTextState(all); onTextChange?.(all); }
+        }
+        setSkills(own => [...new Set([...own, ...extra.skills])]);
+        files.restage(extra.attachments);
+    };
+    /** The message has gone out. Only it leaves the box: the user may have gone on writing meanwhile. */
+    const clearSent = (message: string, extra: ChatSendExtra, before: number) => {
+        files.drain(extra.attachments);
+        setSkills(own => own.filter(name => !extra.skills.includes(name)));
+        if (!input.current || replaced.current !== before) return;
+        const now = input.current.getSerializedContent(), rest = withoutSent(now.text, message);
+        if (rest === now.text) { report(); return; }
+        input.current.clear();
+        write({ ...now, text: rest });
+    };
 
     React.useEffect(() => {
         if (!attachOpen && !effortOpen) return;
@@ -286,15 +332,19 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     React.useEffect(() => { voiceBase.current = voiceActive ? (input.current?.getSerializedContent().text ?? '') : ''; }, [voiceActive]);
     React.useEffect(() => {
         if (!voiceActive || voiceText === undefined) return;
-        setText([voiceBase.current.trim(), voiceText.trim()].filter(Boolean).join(' '));
+        setText([voiceBase.current.trim(), voiceText.trim()].filter(Boolean).join(' '), true);
     }, [voiceText]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const dispatch = (value: string, extra: ChatSendExtra, clear: boolean) => {
         burst(2200);
+        const before = replaced.current;
+        const settle = (ok: unknown) => {
+            if (ok === false) { if (!clear || !input.current || replaced.current !== before) restore(value, extra); }
+            else if (clear) clearSent(value, extra, before);
+        };
         const result = onSend?.(value, extra);
-        if (!clear) return;
-        if (result instanceof Promise) void result.then(ok => { if (ok !== false) clearAll(); });
-        else if (result !== false) clearAll();
+        if (result instanceof Promise) void result.then(settle);
+        else settle(result);
     };
     const send = (override?: string) => {
         if (disabled || isOffline || !onSend) return;
@@ -316,6 +366,15 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     // A queued prompt goes out when the answer ends; the timer survives re-renders
     const wasStreaming = React.useRef(streaming), queueRef = React.useRef(ownQueue), sendRef = React.useRef(dispatch);
     queueRef.current = ownQueue; sendRef.current = dispatch;
+    const queuedFor = React.useRef(queueFor);
+    // Before the effect below, which would send the next one into the chat that is open now
+    React.useEffect(() => {
+        if (queuedFor.current === queueFor) return;
+        queuedFor.current = queueFor;
+        for (const item of queueRef.current) restore(item.text, item.extra);
+        queueRef.current = [];
+        setOwnQueue([]);
+    }, [queueFor]); // eslint-disable-line react-hooks/exhaustive-deps
     React.useEffect(() => {
         let timer: ReturnType<typeof setTimeout> | undefined;
         if (wasStreaming.current && !streaming && !queue && queueRef.current.length) {
@@ -347,12 +406,13 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         focus: () => input.current?.focus(),
         clear: clearAll,
         getText: () => input.current?.getSerializedContent().text ?? text,
-        setText,
+        setText: value => setText(value),
         insertText: value => input.current?.insertText(value),
         insertQuote: (value, messageIndex) => input.current?.insertChip({ type: 'quote', quote: value.replace(/\s+/g, ' ').trim(), messageIndex }),
         insertPath: files.insertPath,
         stageText: files.stageText,
         stageFiles: files.stageFiles,
+        restore,
         send: value => { if (value !== undefined) setText(value); setTimeout(() => currentSend.current(value), 0); },
         getContent: () => input.current?.getSerializedContent() ?? { text, files: [], skills },
     }));

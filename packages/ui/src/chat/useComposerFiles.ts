@@ -136,5 +136,15 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
         onRejected?.(visual.flatMap(a => a.file instanceof File ? [a.file] : []), 'type');
     }, [visionOff]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    return { staged, stageFiles, stageText, updateText, remove, expand, insertPath, drop, clear: () => setOwn([]) };
+    /** Files of a message that was not sent, back into the deck. One the chosen model does not take is reported, as when it is picked. */
+    const restage = (items: StagedAttachment[]) => {
+        if (off || controlled || !items.length) return;
+        const refused = visionOff ? items.filter(a => isVisual(a.name, a.type)) : [];
+        if (refused.length) onRejected?.(refused.flatMap(a => a.file instanceof File ? [a.file] : []), 'type');
+        setOwn(prev => [...prev, ...items.filter(item => !refused.includes(item) && !prev.some(a => a.id === item.id))]);
+    };
+    /** The files that were sent leave the deck; one added since stays. */
+    const drain = (items: StagedAttachment[]) => setOwn(prev => prev.filter(a => !items.some(item => item.id === a.id)));
+
+    return { staged, stageFiles, stageText, updateText, remove, expand, insertPath, drop, restage, drain, clear: () => setOwn([]) };
 }
