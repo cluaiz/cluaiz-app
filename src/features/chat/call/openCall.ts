@@ -47,10 +47,13 @@ export function openRefusal(error: unknown, settings: VoiceSettings): OpenRefusa
     }
 }
 
-/** This window had a call in this chat. Kept over a reload, and in no other window; it holds no lease. */
+/**
+ * The page was closed in a call of this chat. Kept over a reload; a duplicated window gets a copy, so it is not there
+ * while a call runs. It holds no lease.
+ */
 const MARK = 'cluaiz_open_call';
 export const openMark = {
-    set: (chatId: string) => { try { sessionStorage.setItem(MARK, chatId); } catch { /* blocked storage: a reload asks before it takes the call over */ } },
+    set: (chatId: string) => { try { sessionStorage.setItem(MARK, chatId); } catch { /* blocked storage: the reloaded page asks before it takes the call over */ } },
     clear: () => { try { sessionStorage.removeItem(MARK); } catch { /* as above */ } },
     has: (chatId: string) => { try { return sessionStorage.getItem(MARK) === chatId; } catch { return false; } },
 };

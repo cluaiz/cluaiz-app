@@ -81,16 +81,18 @@ test('after a reload the same window takes its call over; another window is aske
     first.call.onStart();
     await first.phase('ready');
     const old = [...engine.calls.keys()][0];
-    // The reloaded page: the old one is gone without a word, the window's storage is still there
+    // The page closes while its last request does not reach the Engine; the window's storage is still there
+    engine.down = true;
+    leavePage();
+    engine.down = false;
+    assert.ok(engine.calls.has(old));
     const reloaded = app(engine);
     reloaded.call.onStart();
     await reloaded.phase('ready');
     assert.equal(engine.last('voice.start').take_over, true);
     assert.ok(!engine.calls.has(old));
-    await first.phase('ended');
-    assert.match(first.call.note!.hint!, /another window/);
 
-    newWindow();
+    // A duplicated window has a copy of the storage
     const second = app(engine);
     second.call.onStart();
     await second.phase('blocked');
@@ -99,6 +101,7 @@ test('after a reload the same window takes its call over; another window is aske
     second.call.note!.action!.onSelect();
     await second.phase('ready');
     await reloaded.phase('ended');
+    assert.match(reloaded.call.note!.hint!, /another window/);
     second.unmount();
 });
 

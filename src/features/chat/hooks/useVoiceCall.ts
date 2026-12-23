@@ -101,7 +101,7 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         // The user left while the Engine opened it: nobody would end it
         if (gone()) { call.end(); return; }
         client.current = call;
-        openMark.set(id);
+        openMark.clear();
         dispatch({ type: 'connected', at: Date.now() });
         void call.follow();
         if (!microphone.current) microphoneLost();
@@ -122,7 +122,7 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         return () => clearTimeout(timer);
     }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
-        // The mark stays: when the last request does not reach the Engine, the reloaded page takes the call over
+        // When the last request does not reach the Engine, the reloaded page takes the call over by this mark
         const leave = () => { if (client.current) { client.current.end(); openMark.set(chat.current!); } };
         window.addEventListener('pagehide', leave);
         return () => window.removeEventListener('pagehide', leave);
