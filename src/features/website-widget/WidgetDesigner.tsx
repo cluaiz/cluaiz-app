@@ -13,7 +13,8 @@ import { WindowDesigner } from './WindowDesigner';
 import { WidgetLauncherPreview } from './WidgetLauncherPreview';
 import './designer.css';
 
-const sections = [
+export type DesignerSection = 'identity' | 'colors' | 'position' | 'animation' | 'behavior' | 'window';
+export const DESIGNER_SECTIONS = [
     { id: 'identity', label: 'Identity', icon: Icons.Bot },
     { id: 'colors', label: 'Colors', icon: Icons.Palette },
     { id: 'position', label: 'Position', icon: Icons.MapPin },
@@ -21,17 +22,19 @@ const sections = [
     { id: 'behavior', label: 'Behavior', icon: Icons.Sparkles },
     { id: 'window', label: 'Window', icon: Icons.MessageSquare },
 ] as const;
-type Section = typeof sections[number]['id'];
 const views = {
     identity: IdentityDesigner, colors: ColorsDesigner, position: PositionDesigner,
     animation: AnimationDesigner, behavior: BehaviorDesigner, window: WindowDesigner,
 };
 
-export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = true }: {
+export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = true, section: controlledSection, onSectionChange, hideTabs = false }: {
     saved: WidgetConfig; onSave: (config: WidgetConfig) => void | Promise<void>;
     readOnly: boolean; showLauncherPreview?: boolean;
+    section?: DesignerSection; onSectionChange?: (section: DesignerSection) => void; hideTabs?: boolean;
 }) {
-    const [section, setSection] = useState<Section>('identity');
+    const [innerSection, setInnerSection] = useState<DesignerSection>('identity');
+    const section = controlledSection ?? innerSection;
+    const setSection = onSectionChange ?? setInnerSection;
     const [draft, setDraft] = useState<WidgetConfig>();
     const [saving, setSaving] = useState(false);
     const [activeColorPart, setActiveColorPart] = useState<ColorPart>('body');
@@ -68,7 +71,7 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
                 }}>Save changes</Button>
             </div> : !readOnly && <Button variant="outline" onClick={() => setDraft(structuredClone(saved))}>Edit configuration</Button>}
         </div>
-        <Tabs items={[...sections]} value={section} onChange={setSection} variant="underline" aria-label="Widget sections" />
+        {!hideTabs && <Tabs items={[...DESIGNER_SECTIONS]} value={section} onChange={setSection} variant="underline" aria-label="Widget sections" />}
         <div className={showLauncherPreview ? 'grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
             <WidgetDesignContext.Provider value={design}>
                 <fieldset disabled={!draft || saving} className="min-w-0"><View /></fieldset>
