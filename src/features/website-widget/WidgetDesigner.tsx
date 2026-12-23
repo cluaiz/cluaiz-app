@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@cluaiz/ui/display';
 import { Tabs } from '@cluaiz/ui/navigation';
 import * as Icons from '@cluaiz/ui/icon';
 import { WidgetDesignContext, type WidgetDesign, type ColorPart, type IconPart } from './designContext';
@@ -22,18 +23,89 @@ export const DESIGNER_SECTIONS = [
     { id: 'behavior', label: 'Behavior', icon: Icons.Sparkles },
     { id: 'window', label: 'Window', icon: Icons.MessageSquare },
 ] as const;
+
+const LAUNCHER_SECTIONS = DESIGNER_SECTIONS.filter(item => item.id !== 'window');
+
 const views = {
     identity: IdentityDesigner, colors: ColorsDesigner, position: PositionDesigner,
     animation: AnimationDesigner, behavior: BehaviorDesigner, window: WindowDesigner,
 };
 
-export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = true, section: controlledSection, onSectionChange, hideTabs = false }: {
-    saved: WidgetConfig; onSave: (config: WidgetConfig) => void | Promise<void>;
-    readOnly: boolean; showLauncherPreview?: boolean;
-    section?: DesignerSection; onSectionChange?: (section: DesignerSection) => void; hideTabs?: boolean;
+function ChatWindowPreview({ config }: { config: WidgetConfig }) {
+    const winTheme = config.window.theme;
+    const isCustom = config.window.colorMode === 'custom' && config.window.customColor;
+    const accent = isCustom ? config.window.customColor! : 'var(--accent-color)';
+    const surface = winTheme === 'light'
+        ? { backgroundColor: '#ffffff', color: '#111827', borderColor: '#e5e7eb' }
+        : winTheme === 'dark'
+            ? { backgroundColor: '#111827', color: '#f9fafb', borderColor: '#374151' }
+            : undefined;
+    const bubbleStyle = winTheme === 'light'
+        ? { backgroundColor: '#f3f4f6', color: '#111827' }
+        : winTheme === 'dark'
+            ? { backgroundColor: '#1f2937', color: '#f9fafb' }
+            : undefined;
+
+    return (
+        <Card padding="md">
+            <CardHeader>
+                <CardTitle>Window preview</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-sm">
+                <div
+                    className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)]"
+                    style={surface}
+                >
+                    <div
+                        className="flex items-center justify-between px-md py-sm text-sm font-semibold"
+                        style={{ backgroundColor: accent, color: 'var(--accent-contrast)' }}
+                    >
+                        <span>Support</span>
+                        <span>×</span>
+                    </div>
+                    <div className="flex flex-col gap-sm p-md text-xs">
+                        <div
+                            className="rounded-md bg-[var(--bg-tertiary)] px-sm py-xs text-[var(--text-primary)]"
+                            style={bubbleStyle}
+                        >
+                            Hi! How can I help you today?
+                        </div>
+                        <div className="self-end rounded-md px-sm py-xs" style={{ backgroundColor: accent, color: 'var(--accent-contrast)' }}>
+                            Tell me about pricing
+                        </div>
+                    </div>
+                </div>
+                <span className="text-xs text-[var(--text-muted)]">
+                    Mode: {winTheme} · Accent: {config.window.colorMode}
+                </span>
+            </CardContent>
+        </Card>
+    );
+}
+
+export function WidgetDesigner({
+    saved,
+    onSave,
+    readOnly,
+    showLauncherPreview = true,
+    scope = 'all',
+    section: controlledSection,
+    onSectionChange,
+    hideTabs = false,
+}: {
+    saved: WidgetConfig;
+    onSave: (config: WidgetConfig) => void | Promise<void>;
+    readOnly: boolean;
+    showLauncherPreview?: boolean;
+    scope?: 'all' | 'launcher' | 'window';
+    section?: DesignerSection;
+    onSectionChange?: (section: DesignerSection) => void;
+    hideTabs?: boolean;
 }) {
-    const [innerSection, setInnerSection] = useState<DesignerSection>('identity');
-    const section = controlledSection ?? innerSection;
+    const [innerSection, setInnerSection] = useState<DesignerSection>(scope === 'window' ? 'window' : 'identity');
+    const section: DesignerSection = scope === 'window'
+        ? 'window'
+        : (controlledSection ?? innerSection);
     const setSection = onSectionChange ?? setInnerSection;
     const [draft, setDraft] = useState<WidgetConfig>();
     const [saving, setSaving] = useState(false);
@@ -73,9 +145,13 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
         currentAnimation: isRobot ? widgetConfig.animation.robot : widgetConfig.animation.simple,
     };
     const View = views[section];
+    const tabItems = scope === 'launcher' ? LAUNCHER_SECTIONS : DESIGNER_SECTIONS;
+
     return <section className="website-widget-designer flex flex-col gap-lg" aria-label="Widget customization">
         <div className="flex flex-wrap items-center justify-between gap-md">
-            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Customize widget</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                {scope === 'window' ? 'Chat window design' : scope === 'launcher' ? 'Launcher & icon design' : 'Customize widget'}
+            </h2>
             {draft ? <div className="flex items-center gap-sm">
                 <span className="text-xs text-[var(--text-muted)]">Unsaved changes</span>
                 <Button variant="ghost" size="sm" disabled={saving} onClick={() => setDraft(undefined)}>Cancel</Button>
@@ -89,15 +165,25 @@ export function WidgetDesigner({ saved, onSave, readOnly, showLauncherPreview = 
                 ? <span className="text-xs text-[var(--text-muted)]">Read-only (viewer role)</span>
                 : <span className="text-xs text-[var(--text-muted)]">Click any option to edit</span>}
         </div>
-        {!hideTabs && <Tabs items={[...DESIGNER_SECTIONS]} value={section} onChange={setSection} variant="underline" aria-label="Widget sections" />}
-        <div className={showLauncherPreview ? 'grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_16rem]' : undefined}>
+        {!hideTabs && scope !== 'window' && (
+            <Tabs items={[...tabItems]} value={section} onChange={setSection} variant="underline" aria-label="Widget sections" />
+        )}
+        <div className={showLauncherPreview ? 'grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_17rem]' : undefined}>
             <WidgetDesignContext.Provider value={design}>
                 <div className="min-w-0 flex flex-col gap-lg">{<View />}</div>
             </WidgetDesignContext.Provider>
-            {showLauncherPreview && <div className="flex flex-col gap-sm">
-                <h3 className="text-sm font-medium text-[var(--text-secondary)]">Launcher preview</h3>
-                <WidgetLauncherPreview config={widgetConfig} />
-            </div>}
+            {showLauncherPreview && (
+                scope === 'window'
+                    ? <ChatWindowPreview config={widgetConfig} />
+                    : <Card padding="md">
+                        <CardHeader>
+                            <CardTitle>Launcher preview</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <WidgetLauncherPreview config={widgetConfig} />
+                        </CardContent>
+                    </Card>
+            )}
         </div>
     </section>;
 }
