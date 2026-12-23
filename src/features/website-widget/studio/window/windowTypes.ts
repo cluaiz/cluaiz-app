@@ -389,20 +389,30 @@ export function buildThemeSurfaceVars(
   mode: 'light' | 'dark',
   bgHex: string,
   brandHex: string,
+  bgGlowPct = 0,
+  borderStrength = 50,
 ): Record<string, string> {
   const isDark = mode === 'dark';
-  const bg = /^#[0-9a-f]{6}$/i.test(bgHex) ? bgHex : isDark ? '#0c0c0d' : '#ffffff';
+  const baseBg = /^#[0-9a-f]{6}$/i.test(bgHex) ? bgHex : isDark ? '#0c0c0d' : '#ffffff';
   const accent = /^#[0-9a-f]{6}$/i.test(brandHex) ? brandHex : '#7c6ff7';
-  const text = isDark ? mixHexColor('#fafafa', bg, 0.08) : mixHexColor('#0a0a0a', accent, 0.14);
+  const glowRatio = Math.max(0, Math.min(1, bgGlowPct / 100));
+  const bg = mixHexColor(baseBg, accent, glowRatio * (isDark ? 0.28 : 0.16));
+  const text = isDark ? mixHexColor('#fafafa', accent, 0.08 + glowRatio * 0.08) : mixHexColor('#0a0a0a', accent, 0.14);
   const step = isDark ? '#ffffff' : '#000000';
+  const bStrength = Math.max(0, Math.min(1, borderStrength / 100));
+  const borderHex =
+    borderStrength <= 0
+      ? 'transparent'
+      : mixHexColor(bg, isDark ? mixHexColor(step, accent, glowRatio * 0.5) : mixHexColor(step, accent, glowRatio * 0.35), isDark ? 0.06 + bStrength * 0.36 : 0.05 + bStrength * 0.32);
+
   return {
     '--bg-primary': bg,
-    '--bg-secondary': mixHexColor(bg, step, isDark ? 0.055 : 0.035),
-    '--bg-tertiary': mixHexColor(bg, step, isDark ? 0.11 : 0.075),
-    '--border-color': mixHexColor(bg, step, isDark ? 0.15 : 0.12),
+    '--bg-secondary': mixHexColor(bg, isDark ? mixHexColor(step, accent, glowRatio * 0.35) : step, isDark ? 0.055 + glowRatio * 0.03 : 0.035 + glowRatio * 0.025),
+    '--bg-tertiary': mixHexColor(bg, isDark ? mixHexColor(step, accent, glowRatio * 0.45) : step, isDark ? 0.11 + glowRatio * 0.04 : 0.075 + glowRatio * 0.035),
+    '--border-color': borderHex,
     '--text-primary': text,
-    '--text-secondary': mixHexColor(bg, text, 0.72),
-    '--text-muted': mixHexColor(bg, text, 0.5),
+    '--text-secondary': mixHexColor(bg, text, 0.74),
+    '--text-muted': mixHexColor(bg, text, 0.52),
     '--accent-color': accent,
     '--accent-contrast': contrastColor(accent),
   };
@@ -412,6 +422,7 @@ export function buildWindowDesignVars(
   rich: WindowRichConfig,
   windowTheme: 'auto' | 'light' | 'dark',
   accentOverride?: string,
+  elevation: 'flat' | 'subtle' | 'elevated' = 'elevated',
 ): CSSProperties {
   const effectiveTheme: 'light' | 'dark' =
     rich.themeMode === 'light' || rich.themeMode === 'dark'
@@ -424,30 +435,52 @@ export function buildWindowDesignVars(
     ? accentOverride
     : rich.brandColor || '#7c6ff7';
   const chosenBg = isDark ? rich.darkBgColor || '#0c0c0d' : rich.lightBgColor || '#ffffff';
+  const glowPct = Math.max(0, Math.min(100, rich.bgGlowPct ?? 12));
+  const bStr = Math.max(0, Math.min(100, rich.borderStrength ?? 50));
+  const r = Math.max(0, Math.min(24, rich.radiusPx ?? 14));
   const baseTheme = THEMES[effectiveTheme];
   const derived = deriveThemeVars(baseTheme, {
     dark: isDark,
     accent,
-    bgGlowOpacity: rich.bgGlowPct ?? 12,
-    borderStrength: rich.borderStrength ?? 50,
+    bgGlowOpacity: glowPct,
+    borderStrength: bStr,
     fontSize: rich.typography.fontSizePx,
     textScale: 1,
     fontFamily: resolveFontFamily(rich.typography),
     compactMode: rich.density === 'compact',
   });
-  const surface = buildThemeSurfaceVars(effectiveTheme, chosenBg, accent);
-  const radii = deriveRadii(`${rich.radiusPx ?? 14}px`);
-  const bw = rich.borderStrength === 0 ? 0 : rich.borderStrength >= 85 ? 2 : 1;
-  const pad = rich.density === 'compact' ? '0.5rem' : rich.density === 'spacious' ? '1rem' : '0.75rem';
+  const surface = buildThemeSurfaceVars(effectiveTheme, chosenBg, accent, glowPct, bStr);
+  const radii = deriveRadii(`${r}px`);
+  const bw = bStr <= 0 ? 0 : bStr >= 80 ? 2 : 1;
+  const pad = rich.density === 'compact' ? '0.55rem' : rich.density === 'spacious' ? '1.15rem' : '0.85rem';
+  const gap = rich.density === 'compact' ? '0.4rem' : rich.density === 'spacious' ? '0.95rem' : '0.65rem';
+  const secX = rich.density === 'compact' ? '0.75rem' : rich.density === 'spacious' ? '1.35rem' : '1.1rem';
+  const coverH = rich.density === 'compact' ? '5.75rem' : rich.density === 'spacious' ? '8.5rem' : '7.25rem';
   const isBrandHdr = rich.headerStyle === 'brand';
   const hdrBg = isBrandHdr ? accent : 'var(--bg-secondary)';
   const hdrFg = isBrandHdr ? contrastColor(accent) : 'var(--text-primary)';
+  const shadowCard =
+    elevation === 'flat'
+      ? 'none'
+      : elevation === 'subtle'
+        ? isDark ? '0 2px 8px rgba(0,0,0,0.28)' : '0 2px 8px rgba(15,23,42,0.06)'
+        : isDark ? '0 8px 24px rgba(0,0,0,0.45)' : '0 10px 26px rgba(15,23,42,0.10)';
+  const shadowHero =
+    elevation === 'flat'
+      ? 'none'
+      : elevation === 'subtle'
+        ? isDark ? '0 4px 14px rgba(0,0,0,0.32)' : '0 4px 14px rgba(15,23,42,0.08)'
+        : isDark ? '0 12px 32px rgba(0,0,0,0.5)' : '0 12px 30px rgba(15,23,42,0.14)';
 
   return {
     ...derived.vars,
     ...surface,
     ...radii,
-    '--bg-glow-opacity': String((rich.bgGlowPct ?? 12) / 100),
+    '--bg-glow-opacity': String(glowPct / 100),
+    '--cw-glow-bg':
+      glowPct > 0
+        ? `radial-gradient(circle at 18% 8%, color-mix(in srgb, ${accent} ${Math.round(glowPct * 0.45)}%, transparent), transparent 55%), radial-gradient(circle at 86% 90%, color-mix(in srgb, ${accent} ${Math.round(glowPct * 0.28)}%, transparent), transparent 50%), ${surface['--bg-primary']}`
+        : surface['--bg-primary'],
     fontFamily: resolveFontFamily(rich.typography),
     fontSize: `${rich.typography.fontSizePx}px`,
     lineHeight: String(rich.typography.lineHeight),
@@ -455,11 +488,18 @@ export function buildWindowDesignVars(
     '--cw-hdr-bg': hdrBg,
     '--cw-hdr-fg': hdrFg,
     '--cw-hw': String(rich.typography.headingWeight),
-    '--cw-win-r': `${rich.radiusPx ?? 14}px`,
-    '--cw-card-r': `${Math.max(0, (rich.radiusPx ?? 14) - 2)}px`,
-    '--cw-ctrl-r': `${Math.max(0, (rich.radiusPx ?? 14) - 4)}px`,
+    '--cw-win-r': `${r}px`,
+    '--cw-cover-r': `${r === 0 ? 0 : Math.min(36, Math.round(r * 1.6))}px`,
+    '--cw-card-r': `${r}px`,
+    '--cw-ctrl-r': `${Math.max(0, Math.round(r * 0.72))}px`,
+    '--cw-chip-r': `${r === 0 ? 0 : r >= 12 ? 999 : r * 2}px`,
     '--cw-bw': `${bw}px`,
     '--cw-pad': pad,
+    '--cw-gap': gap,
+    '--cw-sec-x': secX,
+    '--cw-cover-h': coverH,
+    '--cw-shadow-card': shadowCard,
+    '--cw-shadow-hero': shadowHero,
   } as CSSProperties;
 }
 

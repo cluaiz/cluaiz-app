@@ -238,9 +238,10 @@ export function LiveWidgetPreview({
                 rich,
                 config.window.theme,
                 config.window.accentMode === 'custom' && config.window.customAccent ? config.window.customAccent : undefined,
+                w.elevation || 'elevated',
             ),
         }),
-        [config, rich],
+        [config, rich, w.elevation],
     );
 
     if (!visible) return null;
@@ -804,12 +805,9 @@ export function LiveWidgetPreview({
         </div>
     );
 
-    const skinBgStyle: CSSProperties = isGlassHeader
-        ? {
-            background:
-                'radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent-color) 18%, transparent), transparent 52%), var(--bg-primary)',
-        }
-        : {};
+    const skinBgStyle: CSSProperties = {
+        background: 'var(--cw-glow-bg, var(--bg-primary))',
+    };
 
     // Chrome Ask-Gemini-style full-height docked side panel (pushes Studio page aside as a flex sibling!)
     if (open && isSidePanel) {

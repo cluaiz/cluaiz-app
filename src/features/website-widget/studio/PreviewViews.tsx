@@ -371,32 +371,55 @@ export function BlocksView({
     const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
 
     return (
-        <div className="flex flex-1 flex-col overflow-y-auto bg-[var(--bg-primary)] pb-md text-[var(--text-primary)]">
+        <div
+            className="flex flex-1 flex-col overflow-y-auto text-[var(--text-primary)]"
+            style={{ background: 'var(--cw-glow-bg, var(--bg-primary))', paddingBottom: 'var(--cw-pad, 0.85rem)' }}
+        >
             {blocks.filter(b => b.enabled).map(blk => {
                 if (blk.kind === 'hero') {
+                    const hdrStyle = config.window.rich.headerStyle || 'brand';
                     const coverStyle =
                         blk.bgMode === 'image' && blk.imageUrl
                             ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.28), rgba(0,0,0,0.45)), url(${blk.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-                            : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
+                            : hdrStyle === 'flat'
+                                ? { background: 'var(--bg-secondary)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
+                                : hdrStyle === 'glass'
+                                    ? { background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 42%, transparent), color-mix(in srgb, var(--bg-secondary) 55%, transparent))', backdropFilter: 'blur(20px)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
+                                    : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
                     return (
                         <div key={blk.id} className="relative">
-                            <div className="relative h-28 w-full overflow-hidden rounded-b-[2rem] shadow-md" style={coverStyle}>
-                                <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
-                                <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
+                            <div
+                                className="relative w-full overflow-hidden"
+                                style={{
+                                    ...coverStyle,
+                                    height: 'var(--cw-cover-h, 7.25rem)',
+                                    borderRadius: '0 0 var(--cw-cover-r, 2rem) var(--cw-cover-r, 2rem)',
+                                    boxShadow: 'var(--cw-shadow-hero, none)',
+                                }}
+                            >
+                                {hdrStyle !== 'flat' && (
+                                    <>
+                                        <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
+                                        <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
+                                    </>
+                                )}
                             </div>
                             <div className="relative z-10 -mt-11 flex justify-center">
-                                <div className="relative rounded-full bg-[var(--bg-primary)] p-1 shadow-lg">
-                                    <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-4xl font-extrabold text-[var(--accent-color)]">
+                                <div className="relative rounded-full bg-[var(--bg-primary)] p-1" style={{ boxShadow: 'var(--cw-shadow-card, none)' }}>
+                                    <div
+                                        className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] font-extrabold text-[var(--accent-color)]"
+                                        style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)', fontSize: '2.3em' }}
+                                    >
                                         {about.logoUrl ? <img src={about.logoUrl} alt={botName} className="h-full w-full object-cover" /> : initial}
                                     </div>
                                     <span className="absolute bottom-1 right-1 h-4 w-4 rounded-full border-[3px] border-[var(--bg-primary)] bg-emerald-500" />
                                 </div>
                             </div>
-                            <div className="px-lg pb-xs pt-sm text-center">
-                                <h1 className="text-xl font-bold leading-tight text-[var(--text-primary)]">{blk.title || botName}</h1>
-                                <p className="mt-0.5 text-xs font-medium text-[var(--text-secondary)]">{blk.subtitle || botTagline}</p>
+                            <div className="text-center" style={{ padding: 'var(--cw-pad, 0.75rem) var(--cw-sec-x, 1.15rem) var(--cw-gap, 0.5rem)' }}>
+                                <h1 className="font-bold leading-tight text-[var(--text-primary)]" style={{ fontSize: '1.55em' }}>{blk.title || botName}</h1>
+                                <p className="mt-0.5 font-medium text-[var(--text-secondary)]" style={{ fontSize: '0.92em' }}>{blk.subtitle || botTagline}</p>
                                 {blk.showDynamicGreeting !== false && (
-                                    <p className="mt-sm text-xs font-bold uppercase tracking-wider text-[var(--accent-color)]">
+                                    <p className="mt-sm font-bold uppercase tracking-wider text-[var(--accent-color)]" style={{ fontSize: '0.82em' }}>
                                         {dynamicGreetingText()} 👋
                                     </p>
                                 )}
@@ -406,9 +429,14 @@ export function BlocksView({
                 }
                 if (blk.kind === 'ask') {
                     return (
-                        <div key={blk.id} className="px-lg py-sm">
+                        <div key={blk.id} style={{ padding: 'var(--cw-gap, 0.65rem) var(--cw-sec-x, 1.15rem)' }}>
                             <form
-                                className="flex items-center gap-xs rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] py-1.5 pl-md pr-1.5 shadow-md"
+                                className="flex items-center gap-xs bg-[var(--bg-secondary)] py-1.5 pl-md pr-1.5"
+                                style={{
+                                    borderRadius: 'var(--cw-ctrl-r, 12px)',
+                                    border: 'var(--cw-bw, 1px) solid var(--border-color)',
+                                    boxShadow: 'var(--cw-shadow-card, none)',
+                                }}
                                 onSubmit={e => {
                                     e.preventDefault();
                                     if (!magic.trim()) { onStartChat(); return; }
@@ -422,12 +450,14 @@ export function BlocksView({
                                     value={magic}
                                     onChange={e => setMagic(e.target.value)}
                                     placeholder={blk.subtitle || config.identity.placeholder || 'Ask anything…'}
-                                    className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                                    className="min-w-0 flex-1 bg-transparent py-1.5 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                                    style={{ fontSize: '0.95em' }}
                                 />
                                 <button
                                     type="submit"
                                     aria-label="Send question"
-                                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)]"
+                                    className="flex h-8 w-8 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-primary)] hover:bg-[var(--accent-color)] hover:text-[var(--accent-contrast)]"
+                                    style={{ borderRadius: 'var(--cw-ctrl-r, 8px)' }}
                                 >
                                     <Icons.ArrowRight size={16} aria-hidden="true" />
                                 </button>
@@ -444,7 +474,12 @@ export function BlocksView({
                                                 else if (sc.action === 'url' && sc.value) window.open(sc.value, '_blank', 'noopener,noreferrer');
                                                 else onQuickReply(sc.value || sc.label);
                                             }}
-                                            className="rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-3 py-1 text-2xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
+                                            className="bg-[var(--bg-secondary)] px-3 py-1 font-medium text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
+                                            style={{
+                                                borderRadius: 'var(--cw-chip-r, 999px)',
+                                                border: 'var(--cw-bw, 1px) solid var(--border-color)',
+                                                fontSize: '0.84em',
+                                            }}
                                         >
                                             {sc.label}
                                         </button>
@@ -456,46 +491,61 @@ export function BlocksView({
                 }
                 if (blk.kind === 'shortcuts') {
                     return (
-                        <div key={blk.id} className="px-lg py-sm">
-                            <div className="grid grid-cols-2 grid-rows-2 gap-sm">
+                        <div key={blk.id} style={{ padding: 'var(--cw-gap, 0.5rem) var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.95rem)' }}>
+                            <div className="grid grid-cols-2 grid-rows-2" style={{ gap: 'var(--cw-gap, 0.7rem)' }}>
                                 <button
                                     type="button"
                                     onClick={onOpenAbout}
-                                    className="relative row-span-2 flex flex-col items-start justify-between overflow-hidden rounded-2xl p-md text-left shadow-md"
+                                    className="relative row-span-2 flex flex-col items-start justify-between overflow-hidden text-left"
                                     style={{
+                                        padding: 'var(--cw-pad, 1rem)',
+                                        borderRadius: 'var(--cw-card-r, 16px)',
+                                        boxShadow: 'var(--cw-shadow-card, none)',
                                         background: 'linear-gradient(145deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 65%, #4f46e5))',
                                         color: 'var(--accent-contrast)',
                                     }}
                                 >
-                                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
+                                    <span className="flex h-11 w-11 items-center justify-center bg-white/20 backdrop-blur" style={{ borderRadius: 'var(--cw-ctrl-r, 12px)' }}>
                                         <Icons.User size={22} aria-hidden="true" />
                                     </span>
                                     <div className="mt-lg">
-                                        <div className="text-base font-bold">About Us</div>
-                                        <div className="mt-0.5 text-2xs opacity-90">{about.tagline || 'Discover our story & mission.'}</div>
+                                        <div className="font-bold" style={{ fontSize: '1.25em' }}>About Us</div>
+                                        <div className="mt-0.5 opacity-90" style={{ fontSize: '0.86em' }}>{about.tagline || 'Discover our story & mission.'}</div>
                                     </div>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => onOpenFaq(config.content.faqs[0]?.id ?? '')}
-                                    className="flex flex-col items-start justify-center gap-0.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-left hover:border-[var(--accent-color)]"
+                                    className="flex flex-col items-start justify-center gap-0.5 bg-[var(--bg-secondary)] text-left hover:border-[var(--accent-color)]"
+                                    style={{
+                                        padding: 'var(--cw-pad, 0.85rem)',
+                                        borderRadius: 'var(--cw-card-r, 16px)',
+                                        border: 'var(--cw-bw, 1px) solid var(--border-color)',
+                                        boxShadow: 'var(--cw-shadow-card, none)',
+                                    }}
                                 >
-                                    <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 text-purple-400">
+                                    <span className="mb-1 flex h-9 w-9 items-center justify-center bg-purple-500/15 text-purple-400" style={{ borderRadius: 'var(--cw-ctrl-r, 10px)' }}>
                                         <Icons.HelpCircle size={18} aria-hidden="true" />
                                     </span>
-                                    <span className="text-xs font-bold text-[var(--text-primary)]">Help Center</span>
-                                    <span className="text-2xs text-[var(--text-muted)]">Browse FAQs</span>
+                                    <span className="font-bold text-[var(--text-primary)]" style={{ fontSize: '0.98em' }}>Help Center</span>
+                                    <span className="text-[var(--text-muted)]" style={{ fontSize: '0.82em' }}>Browse FAQs</span>
                                 </button>
                                 <button
                                     type="button"
                                     onClick={onOpenForm}
-                                    className="flex flex-col items-start justify-center gap-0.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-left hover:border-[var(--accent-color)]"
+                                    className="flex flex-col items-start justify-center gap-0.5 bg-[var(--bg-secondary)] text-left hover:border-[var(--accent-color)]"
+                                    style={{
+                                        padding: 'var(--cw-pad, 0.85rem)',
+                                        borderRadius: 'var(--cw-card-r, 16px)',
+                                        border: 'var(--cw-bw, 1px) solid var(--border-color)',
+                                        boxShadow: 'var(--cw-shadow-card, none)',
+                                    }}
                                 >
-                                    <span className="mb-1 flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
+                                    <span className="mb-1 flex h-9 w-9 items-center justify-center bg-pink-500/15 text-pink-400" style={{ borderRadius: 'var(--cw-ctrl-r, 10px)' }}>
                                         <Icons.FileText size={18} aria-hidden="true" />
                                     </span>
-                                    <span className="text-xs font-bold text-[var(--text-primary)]">Contact Us</span>
-                                    <span className="text-2xs text-[var(--text-muted)]">Drop a line</span>
+                                    <span className="font-bold text-[var(--text-primary)]" style={{ fontSize: '0.98em' }}>Contact Us</span>
+                                    <span className="text-[var(--text-muted)]" style={{ fontSize: '0.82em' }}>Drop a line</span>
                                 </button>
                             </div>
                         </div>
@@ -503,17 +553,26 @@ export function BlocksView({
                 }
                 if (blk.kind === 'highlights' && about.highlights.length > 0) {
                     return (
-                        <div key={blk.id} className="px-lg py-xs">
-                            <div className="mb-xs text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)]">{blk.title || 'Highlights'}</div>
-                            <div className="flex flex-col gap-xs">
+                        <div key={blk.id} style={{ padding: '0 var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.9rem)' }}>
+                            <div className="mb-xs font-bold uppercase tracking-wider text-[var(--text-muted)]" style={{ fontSize: '0.78em' }}>{blk.title || 'Highlights'}</div>
+                            <div className="flex flex-col" style={{ gap: 'var(--cw-gap, 0.5rem)' }}>
                                 {about.highlights.map(hl => (
-                                    <div key={hl.id} className="flex items-center gap-sm rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm">
-                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-tertiary)] text-[var(--accent-color)]">
+                                    <div
+                                        key={hl.id}
+                                        className="flex items-center gap-sm bg-[var(--bg-secondary)]"
+                                        style={{
+                                            padding: 'var(--cw-pad, 0.7rem)',
+                                            borderRadius: 'var(--cw-card-r, 14px)',
+                                            border: 'var(--cw-bw, 1px) solid var(--border-color)',
+                                            boxShadow: 'var(--cw-shadow-card, none)',
+                                        }}
+                                    >
+                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--accent-color)]" style={{ borderRadius: 'var(--cw-ctrl-r, 10px)' }}>
                                             <Icons.Sparkles size={16} aria-hidden="true" />
                                         </span>
                                         <div className="min-w-0">
-                                            <div className="truncate text-xs font-bold text-[var(--text-primary)]">{hl.title}</div>
-                                            {hl.desc && <div className="truncate text-2xs text-[var(--text-secondary)]">{hl.desc}</div>}
+                                            <div className="truncate font-bold text-[var(--text-primary)]" style={{ fontSize: '0.96em' }}>{hl.title}</div>
+                                            {hl.desc && <div className="truncate text-[var(--text-secondary)]" style={{ fontSize: '0.86em' }}>{hl.desc}</div>}
                                         </div>
                                     </div>
                                 ))}
