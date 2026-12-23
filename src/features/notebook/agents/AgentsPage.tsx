@@ -5,7 +5,11 @@ import { Dialog } from '@cluaiz/ui/overlay';
 import { Tabs } from '@cluaiz/ui/navigation';
 import * as NotebookIcons from '../icons';
 import { joinPath } from '../disk/diskApi';
-import type { WorkRoute } from '../workNavigation';
+import { openWorkRoute, type WorkRoute } from '../workNavigation';
+import { SourcesPage } from '../../sources/SourcesPage';
+import { useAddSource } from '../../sources/useAddSource';
+import { DiskFolder } from '../disk/DiskFolder';
+import { homeTiles } from '../homeTiles';
 import { AgentsFolder } from './AgentsFolder';
 import { AgentsGuide } from '../../automation/home/AgentsGuide';
 import { HomeSettings } from '../../automation/settings/HomeSettings';
@@ -44,7 +48,7 @@ export function AgentsPage({ base, title, text, route, projectId, onBack, sizesF
     const [guide, setGuide] = useState(false);
     const [settings, setSettings] = useState(false);
     const header = <header className="mb-lg flex shrink-0 items-center gap-sm">
-        {onBack && <BackButton onClick={onBack} label="Back to project" />}
+        {onBack && <BackButton onClick={onBack} label={`Back to ${title}`} />}
         <div className="min-w-0 flex-1">
             <h1 className="truncate text-2xl font-bold text-[var(--text-primary)]">{title}</h1>
             <p className="truncate text-sm text-[var(--text-muted)]" title={where}>{where}</p>
@@ -62,8 +66,22 @@ export function AgentsPage({ base, title, text, route, projectId, onBack, sizesF
     </section>;
 }
 
-/** The fixed Personal view of Work: Personal's own agent files, used when a chat has no project */
-export function PersonalAgentsPage({ route }: { route: WorkRoute }) {
+/** Personal in Work, for chats with no project: its `.agents` and `sources` side by side, as in a project */
+export function PersonalPage({ route }: { route: WorkRoute }) {
     const paths = useAgentsPaths();
-    return <AgentsPage base={paths?.personal} title="Personal" route={route} text={paths?.error} />;
+    const base = paths?.personal;
+    const home = base ? { base, name: 'Personal' } : undefined;
+    const addSource = useAddSource(home, route);
+    const top = () => openWorkRoute({ viewId: route.viewId });
+    if (home && route.area === 'sources') return <SourcesPage home={home} route={route} onBack={top} />;
+    if (!home || route.area === 'agent') return <AgentsPage base={base} title="Personal" route={route} text={paths?.error} onBack={top} />;
+    // The same folder also holds the projects and the chats' data, which have their own pages
+    return <section data-work-scroll aria-label="Personal" className="flex min-h-0 flex-1 flex-col overflow-clip pb-md">
+        <div className="mx-auto flex min-h-0 w-full flex-1 flex-col px-md pt-xl">
+            <DiskFolder root={home.base} rootName="Personal" route={{ ...route, trail: [], file: undefined }} onlyFixed fixed={homeTiles(home.base, 'Personal', route)}
+                header={<h1 className="mb-lg truncate text-2xl font-bold text-[var(--text-primary)]">Personal</h1>}
+                creators={addSource.creators()} newPage={false} newFolder={false} canUpload={false} emptyWhenMissing />
+        </div>
+        {addSource.dialog}
+    </section>;
 }

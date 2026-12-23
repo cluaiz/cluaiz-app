@@ -26,7 +26,7 @@ import { projectsApi } from '../../api/engine/projects/projects.api';
 import { loadWorkProjects, rememberWorkProject, updateWorkProject } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
 import { openWorkRoute, PERSONAL_VIEW, useWorkRoute } from './workNavigation';
-import { PersonalAgentsPage } from './agents/AgentsPage';
+import { PersonalPage } from './agents/AgentsPage';
 import { modeForWorkView, PROJECT_MODES } from './projectModes';
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -313,7 +313,7 @@ export const NotebookHub: React.FC = () => {
 
             {/* Main Body Switcher */}
             <div className="flex-1 overflow-hidden relative flex flex-col">
-                {personal && !currentFolderId ? <PersonalAgentsPage route={route} /> : activePage ? (
+                {personal && !currentFolderId ? <PersonalPage route={route} /> : activePage ? (
                     // 1. PAGE EDITOR VIEW
                     activePage.file ? <FilePreview page={activePage} onBack={handleBack} /> : <PageEditorWorkspace page={activePage} onBack={handleBack} />
                 ) : currentBook ? (

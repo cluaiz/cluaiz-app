@@ -14,6 +14,9 @@ import { updateWorkProject } from '../../../store/notebook/workProjects';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 import { AgentsPage } from '../agents/AgentsPage';
+import { SourcesPage } from '../../sources/SourcesPage';
+import { useAddSource } from '../../sources/useAddSource';
+import { homeTiles } from '../homeTiles';
 import { WorkProjectChatContent } from './WorkProjectChats';
 import { useSidebarPanel } from '../../../components/layout/useSidebarPanel';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -85,6 +88,11 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     const [uploading, setUploading] = useState(0);
     const fileInput = useRef<HTMLInputElement>(null);
 
+    // The project's own folder in the Cluaiz workspace holds its `.agents/` and `sources/` (for a linked project it is not the linked folder)
+    const base = book.agentFolder ?? book.path;
+    const home = base ? { base, projectId: book.id, name: book.title } : undefined;
+    const addSource = useAddSource(home, route);
+
     const open = (item: Notebook) => (item.itemType === 'book' ? setCurrentFolderId(item.id) : setActivePageId(item.id));
     const save = (title: string, icon: string) => {
         if (dialog?.item) { updateItem(dialog.item.id, dialog.item.file ? { title } : { title, icon }); return; }
@@ -119,11 +127,10 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
         </div>;
     }
     if (route.area === 'agent') {
-        // The project's own folder in the Cluaiz workspace holds its `.agents/` (for a linked project it is not the linked folder)
-        const base = book.agentFolder ?? book.path;
         return <AgentsPage key={base} base={base} title={book.title} projectId={book.id} route={route} onBack={goToProject}
             sizesFrom={book.path ?? base} />;
     }
+    if (route.area === 'sources' && home) return <SourcesPage key={home.base} home={home} route={route} onBack={goToProject} />;
     if (route.area === 'chats' && route.chatId !== undefined) {
         return <WorkProjectChatContent key={book.id} projectId={book.id} chatId={route.chatId}
             root={book.path} projectName={book.title} route={route} />;
@@ -187,13 +194,14 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
             )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
                 {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} onBack={goBack}
-                    fixed={[{ name: '.agents', icon: Bot, folder: true, color: 'color-mix(in srgb, var(--status-info) 70%, var(--bg-tertiary))', iconColor: 'white', text: 'Agent files of this project', open: openAgent }]} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                    fixed={home && homeTiles(home.base, book.title, route)} creators={addSource.creators()} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
             </div>
 
                     <input ref={fileInput} type="file" multiple hidden onChange={(e) => void upload(e.target.files)}
                         accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,image/*" />
+            {addSource.dialog}
             <ItemDialog value={dialog} onClose={() => setDialog(null)} onSave={save} />
             {canManageStorage && storageOpen && <Dialog open onOpenChange={setStorageOpen} size="md" title="Project storage">
                 <StorageRulePanel level="project" id={book.id} />

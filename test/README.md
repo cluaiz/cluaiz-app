@@ -553,4 +553,6 @@ a speech-to-text and a text-to-speech model.
 
 `node --test test/cep_flows.test.cjs` runs the automation adapter through the CEP harness; it includes older runs read page by page with the Engine's `next` cursor (`after`), in a project and in Personal, and the older-Engine fallback.
 
-`project_sources`, `project_websites` and `project_connections` (`.test.ts`) run "Websites & APIs" (`src/features/sources`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`: files, open workspace, tool answers). Bundle with the `call_turn` command above.
+`project_sources`, `project_websites` and `project_connections` (`.test.ts`) run websites and APIs (`src/features/sources`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`: files, open workspace, tool answers). Bundle with the `call_turn` command above.
+
+`work_home_tiles.test.tsx` checks the top level of a project and of Personal (`.agents` and `sources` beside it, never `sources` inside `.agents`), what the `sources` folder says it holds, and a + with one action. Bundle with the `chat_waiting_send` command above and `--external:*/MarkdownFileEditor`.
