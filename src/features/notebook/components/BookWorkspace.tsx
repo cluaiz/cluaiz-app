@@ -15,7 +15,7 @@ import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 import { AgentsPage } from '../agents/AgentsPage';
 import { SourcesPage } from '../../sources/SourcesPage';
-import { useAddSource } from '../../sources/useAddSource';
+import { addSourceMenu } from '../../sources/addSourceMenu';
 import { homeTiles } from '../homeTiles';
 import { WorkProjectChatContent } from './WorkProjectChats';
 import { useSidebarPanel } from '../../../components/layout/useSidebarPanel';
@@ -91,7 +91,6 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     // The project's own folder in the Cluaiz workspace holds its `.agents/` and `sources/` (for a linked project it is not the linked folder)
     const base = book.agentFolder ?? book.path;
     const home = base ? { base, projectId: book.id, name: book.title } : undefined;
-    const addSource = useAddSource(home, route);
 
     const open = (item: Notebook) => (item.itemType === 'book' ? setCurrentFolderId(item.id) : setActivePageId(item.id));
     const save = (title: string, icon: string) => {
@@ -194,14 +193,13 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
             )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
                 {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} onBack={goBack}
-                    fixed={home && homeTiles(home.base, book.title, route)} creators={addSource.creators()} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                    fixed={home && homeTiles(home.base, book.title, route)} creators={home && addSourceMenu(route)} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
             </div>
 
                     <input ref={fileInput} type="file" multiple hidden onChange={(e) => void upload(e.target.files)}
                         accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.rtf,.odt,.ppt,.pptx,.xls,.xlsx,image/*" />
-            {addSource.dialog}
             <ItemDialog value={dialog} onClose={() => setDialog(null)} onSave={save} />
             {canManageStorage && storageOpen && <Dialog open onOpenChange={setStorageOpen} size="md" title="Project storage">
                 <StorageRulePanel level="project" id={book.id} />

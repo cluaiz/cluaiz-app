@@ -1,90 +1,107 @@
 import { useState } from 'react';
-import { Button, IconButton } from '@cluaiz/ui/button';
+import { Button } from '@cluaiz/ui/button';
 import { EmptyState, toast } from '@cluaiz/ui/feedback';
 import { Field } from '@cluaiz/ui/form';
-import { Pencil, Plus, Plug, Trash2 } from '@cluaiz/ui/icon';
+import { KeyRound, Pencil, Plug, Plus, Trash2 } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
-import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../api/client/errors';
-import { CONNECTION_KINDS } from '../automation/nodes/http/Connections';
-import { ApiFields } from './ApiFields';
+import { METHODS } from '../automation/nodes/web/webFields';
 import { apiProblem, endpointProblem, forgetKey, keepKey, type ApiDraft } from './apiKey';
 import { changeSource } from './disk';
+import { EditSource, InlineForm, useSave } from './EditSource';
 import { EndpointTest } from './EndpointTest';
 import type { Home } from './kinds';
-import type { Endpoint, Source } from './record';
-import { useSave } from './SourceDialogs';
+import { typedUrl, type Endpoint, type Source } from './record';
+import { SignIn, signInText } from './SignIn';
+import { Column, Menu, Rows, SourceHeader } from './SourceParts';
 
 export type ApiSource = Extract<Source, { kind: 'api' }>;
-type Open = { edit: Endpoint | null } | { test: Endpoint } | { access: true } | null;
+type Open = { about: true } | { access: true } | { add: true } | { edit: string } | { test: string } | null;
 
-/** One external API: how chats sign in to it, and its endpoints with a test */
-export function ApiPage({ home, source, onChange }: { home: Home; source: ApiSource; onChange: (source: Source) => void }) {
+/** One API: how it lets a call in, and its endpoints, each with a test */
+export function ApiPage({ home, source, onChange, onRemove }: { home: Home; source: ApiSource; onChange: (source: Source) => void; onRemove: () => void }) {
     const [open, setOpen] = useState<Open>(null);
-    const { api } = source;
+    const { api } = source, close = () => setOpen(null);
     const keep = async (endpoints: (now: Endpoint[]) => Endpoint[]) => onChange(await changeSource(home.base, source, now => ({ ...now, api: { ...now.api, endpoints: endpoints(now.api.endpoints) } })));
     const remove = (endpoint: Endpoint) => void keep(now => now.filter(item => item.name !== endpoint.name)).catch(reason => toast.error(errorMessage(reason)));
-    const add = <Button size="sm" onClick={() => setOpen({ edit: null })}><Plus className="h-3.5 w-3.5" />Add endpoint</Button>;
-    return <>
-        <div className="flex items-center gap-md rounded-[var(--radius-md)] border border-[var(--border-color)] px-md py-sm">
-            <span className="min-w-0 flex-1 text-sm text-[var(--text-secondary)]">
-                <span className="block truncate text-base text-[var(--text-primary)]">{api.base}</span>
-                Sign-in: {CONNECTION_KINDS.find(item => item.value === api.sign_in)?.label ?? 'None'} · {api.methods.join(', ')}
-            </span>
-            <Button size="sm" variant="outline" onClick={() => setOpen({ access: true })}>Change</Button>
-        </div>
-        <div className="flex items-center gap-sm"><h3 className="flex-1 text-sm font-medium text-[var(--text-secondary)]">Endpoints</h3>{api.endpoints.length > 0 && add}</div>
-        {!api.endpoints.length && <EmptyState icon={<Plug />} title="No endpoints yet" description="Add the calls chats should know, each with a path and a note." action={add} />}
-        {api.endpoints.length > 0 && <ul aria-label="Endpoints" className="divide-y divide-[var(--border-color)] rounded-[var(--radius-md)] border border-[var(--border-color)]">
-            {api.endpoints.map(item => <li key={item.name} className="flex items-center gap-md px-md py-sm">
-                <span className="min-w-0 flex-1">
-                    <span className="block truncate text-base font-medium text-[var(--text-primary)]">{item.name}</span>
-                    <span className="block truncate text-sm text-[var(--text-muted)]"><span className="font-mono">{item.method} {item.path}</span>{item.note ? ` · ${item.note}` : ''}</span>
-                </span>
-                <Button size="sm" variant="outline" aria-label={`Test ${item.name}`} onClick={() => setOpen({ test: item })}>Test</Button>
-                <IconButton size="sm" aria-label={`Edit ${item.name}`} onClick={() => setOpen({ edit: item })}><Pencil className="h-4 w-4" /></IconButton>
-                <IconButton size="sm" aria-label={`Remove ${item.name}`} onClick={() => remove(item)}><Trash2 className="h-4 w-4" /></IconButton>
-            </li>)}
-        </ul>}
-        {open && 'test' in open && <EndpointTest home={home} api={api} endpoint={open.test} onClose={() => setOpen(null)} />}
-        {open && 'edit' in open && <EndpointDialog source={source} endpoint={open.edit} onClose={() => setOpen(null)}
-            onSave={async next => { await keep(now => open.edit ? now.map(item => item.name === open.edit!.name ? next : item) : [...now, next]); setOpen(null); }} />}
-        {open && 'access' in open && <AccessDialog home={home} source={source} onClose={() => setOpen(null)} onSaved={next => { onChange(next); setOpen(null); }} />}
-    </>;
+    const saved = (next: Source) => { onChange(next); close(); };
+    return <Column label={source.name}>
+        {open && 'about' in open ? <EditSource home={home} source={source} onClose={close} onSaved={saved} />
+            : open && 'access' in open ? <AccessForm home={home} source={source} onClose={close} onSaved={saved} />
+            : <div className="space-y-md">
+                <SourceHeader name={source.name} line={`${api.base.replace(/^https:\/\//, '')} · ${signInText(api.sign_in)}`}>
+                    {api.endpoints.length > 0 && <Button onClick={() => setOpen({ add: true })}><Plus className="h-4 w-4" />Add endpoint</Button>}
+                    <Menu label={`More for ${source.name}`} options={[
+                        { value: 'edit', label: 'Edit', icon: Pencil, onSelect: () => setOpen({ about: true }) },
+                        { value: 'access', label: 'Address and key', icon: KeyRound, onSelect: () => setOpen({ access: true }) },
+                        { type: 'separator' }, { value: 'remove', label: 'Delete', icon: Trash2, danger: true, onSelect: onRemove }]} />
+                </SourceHeader>
+                {source.note && <p className="text-base text-[var(--text-secondary)]">{source.note}</p>}
+            </div>}
+        {open && 'add' in open && <EndpointForm source={source} onClose={close} onSave={next => keep(now => [...now, next]).then(close)} />}
+        {!api.endpoints.length && !(open && 'add' in open) && <EmptyState icon={<Plug />} title="No endpoints yet" description="An endpoint is one call your chats can make, such as the list of orders."
+            action={<Button onClick={() => setOpen({ add: true })}><Plus className="h-4 w-4" />Add endpoint</Button>} />}
+        {api.endpoints.length > 0 && <Rows label="Endpoints">{api.endpoints.map(item => <li key={item.name}>
+            {open && 'edit' in open && open.edit === item.name
+                ? <div className="p-md"><EndpointForm source={source} endpoint={item} onClose={close} onSave={next => keep(now => now.map(one => one.name === item.name ? next : one)).then(close)} /></div>
+                : <div className="flex items-center gap-md py-md pl-lg pr-sm hover:bg-[var(--bg-tertiary)]">
+                    <span className="w-16 shrink-0 font-mono text-sm font-semibold text-[var(--text-secondary)]">{item.method}</span>
+                    <span className="min-w-0 flex-1 text-base">
+                        <span className="block truncate text-[var(--text-primary)]" title={item.name}>{item.name}</span>
+                        {item.note && <span className="block truncate text-sm text-[var(--text-secondary)]" title={item.note}>{item.note}</span>}
+                    </span>
+                    <span className="max-w-[35%] shrink-0 truncate font-mono text-sm text-[var(--text-secondary)]" title={item.path}>{item.path}</span>
+                    <Button size="sm" variant="secondary" aria-label={`Test ${item.name}`} onClick={() => setOpen(open && 'test' in open && open.test === item.name ? null : { test: item.name })}>Test</Button>
+                    <Menu label={`More for ${item.name}`} options={[
+                        { value: 'edit', label: 'Edit', icon: Pencil, onSelect: () => setOpen({ edit: item.name }) },
+                        { value: 'remove', label: 'Remove', icon: Trash2, danger: true, onSelect: () => remove(item) }]} />
+                </div>}
+            {open && 'test' in open && open.test === item.name && <EndpointTest home={home} api={api} endpoint={item} onClose={close} />}
+        </li>)}</Rows>}
+    </Column>;
 }
 
-function EndpointDialog({ source, endpoint, onSave, onClose }: { source: ApiSource; endpoint: Endpoint | null; onSave: (endpoint: Endpoint) => Promise<void>; onClose: () => void }) {
+function EndpointForm({ source, endpoint, onSave, onClose }: { source: ApiSource; endpoint?: Endpoint; onSave: (endpoint: Endpoint) => Promise<void>; onClose: () => void }) {
     const [draft, setDraft] = useState<Endpoint>(endpoint ?? { name: '', method: source.api.methods[0], path: '', note: '' });
-    const { busy, save, footer } = useSave();
+    const { busy, error, save } = useSave();
     const set = (part: Partial<Endpoint>) => setDraft(now => ({ ...now, ...part }));
-    const others = source.api.endpoints.filter(item => item !== endpoint);
-    return <Dialog open size="md" onClose={onClose} title={endpoint ? `Edit ${endpoint.name}` : 'Add endpoint'} footer={footer}
-        onSubmit={event => { event.preventDefault(); void save(async () => endpointProblem(source.api, draft, others), () => onSave({ ...draft, name: draft.name.trim(), path: draft.path.trim(), note: draft.note?.trim() })); }}
-        actions={[{ label: 'Cancel', onClick: onClose }, { label: 'Save', type: 'submit', loading: busy }]}>
-        <div className="space-y-md">
-            <Field label="Name" required><Input sizeVariant="sm" value={draft.name} maxLength={80} onChange={event => set({ name: event.target.value })} /></Field>
-            <Field label="Method"><Dropdown size="sm" aria-label="Method" className="w-full" triggerClassName="w-full" value={draft.method} options={source.api.methods.map(value => ({ value, label: value }))} onChange={method => set({ method })} /></Field>
-            <Field label="Path" required description={`After ${source.api.base}, such as /orders?limit=10`}><Input sizeVariant="sm" value={draft.path} onChange={event => set({ path: event.target.value })} /></Field>
-            <Field label="Note" description="What it gives, and when to call it"><Input sizeVariant="sm" value={draft.note ?? ''} maxLength={300} onChange={event => set({ note: event.target.value })} /></Field>
+    const done = () => void save(async () => {
+        const problem = endpointProblem(source.api, draft, source.api.endpoints.filter(item => item !== endpoint));
+        if (!problem) await onSave({ ...draft, name: draft.name.trim(), path: draft.path.trim(), note: draft.note?.trim() });
+        return problem;
+    });
+    return <InlineForm label={endpoint ? `Edit ${endpoint.name}` : 'New endpoint'} busy={busy} error={error} action={endpoint ? 'Save' : 'Add'} onSave={done} onCancel={onClose}>
+        <Field label="Name"><Input autoFocus value={draft.name} maxLength={80} onChange={event => set({ name: event.target.value })} /></Field>
+        <div className="grid gap-md sm:grid-cols-[8rem_1fr]">
+            <Field label="Method"><Dropdown aria-label="Method" className="w-full" triggerClassName="w-full" value={draft.method} options={source.api.methods.map(value => ({ value, label: value }))} onChange={method => set({ method })} /></Field>
+            <Field label="Path"><Input spellCheck={false} value={draft.path} onChange={event => set({ path: event.target.value })} /></Field>
         </div>
-    </Dialog>;
+        <Field label="Note for chats" description="What it gives, and when to call it"><Input value={draft.note ?? ''} maxLength={300} onChange={event => set({ note: event.target.value })} /></Field>
+    </InlineForm>;
 }
 
 /** Address, sign-in and methods. The Engine never gives a key back, so a change types it again */
-function AccessDialog({ home, source, onSaved, onClose }: { home: Home; source: ApiSource; onSaved: (source: Source) => void; onClose: () => void }) {
+function AccessForm({ home, source, onSaved, onClose }: { home: Home; source: ApiSource; onSaved: (source: Source) => void; onClose: () => void }) {
     const { base, sign_in, methods, connection } = source.api;
     const [draft, setDraft] = useState<ApiDraft>({ base, sign_in, methods, secret: '', parameter: '' });
-    const { busy, save, footer } = useSave();
+    const { busy, error, save } = useSave();
+    const set = (part: Partial<ApiDraft>) => setDraft(now => ({ ...now, ...part }));
     const work = async () => {
+        const problem = apiProblem(draft);
+        if (problem) return problem;
         const kept = await keepKey(home, source.id, draft, connection);
-        const next = await changeSource(home.base, source, now => ({ ...now, api: { ...now.api, base: draft.base.trim().replace(/\/+$/, ''), sign_in: draft.sign_in, methods: draft.methods, connection: kept } }));
+        const next = await changeSource(home.base, source, now => ({ ...now, api: { ...now.api, base: typedUrl(draft.base)!.href.replace(/\/+$/, ''), sign_in: draft.sign_in, methods: draft.methods, connection: kept } }));
         if (!kept) await forgetKey(home, connection);
         onSaved(next);
+        return null;
     };
-    return <Dialog open size="md" onClose={onClose} dismissible={!busy} title={`Change ${source.name}`} description={connection ? 'Type the key again to save a change.' : undefined} footer={footer}
-        onSubmit={event => { event.preventDefault(); void save(async () => apiProblem(draft), work); }}
-        actions={[{ label: 'Cancel', onClick: onClose, disabled: busy }, { label: 'Save', type: 'submit', loading: busy }]}>
-        <div className="space-y-md"><ApiFields draft={draft} home={home} set={part => setDraft(now => ({ ...now, ...part }))} /></div>
-    </Dialog>;
+    return <InlineForm label="Address and key" busy={busy} error={error} onCancel={onClose} onSave={() => void save(work)}>
+        <Field label="Address"><Input autoFocus spellCheck={false} value={draft.base} onChange={event => set({ base: event.target.value })} /></Field>
+        <SignIn draft={draft} set={set} home={home} />
+        {connection && draft.sign_in !== 'none' && <p className="text-sm text-[var(--text-secondary)]">Type the key again to save a change.</p>}
+        <Field label="Methods chats may use" description="You are asked before a call that changes something, and before every call that uses a key.">
+            <Dropdown select="multiple" aria-label="Methods chats may use" className="w-full" triggerClassName="w-full" values={draft.methods} options={METHODS.map(method => ({ value: method, label: method }))}
+                onValuesChange={next => set({ methods: METHODS.filter(method => next.includes(method)) })} /></Field>
+    </InlineForm>;
 }

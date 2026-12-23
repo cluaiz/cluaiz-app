@@ -15,7 +15,7 @@ import { toolProblem } from '../../../../api/engine/tools/httpRequest';
 import { Row } from '../fields';
 import { METHODS } from '../web/webFields';
 
-/** How a key is sent, in words; also used by Websites & APIs (`features/sources`) */
+/** How a key is sent, in words; also used by the sources of a project (`features/sources`) */
 export const CONNECTION_KINDS: { value: ConnectionKind; label: string; description: string }[] = [
     { value: 'bearer', label: 'Bearer token', description: 'Authorization: Bearer <secret>' },
     { value: 'api_key', label: 'API key header', description: 'x-api-key: <secret>' },

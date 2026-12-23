@@ -1,36 +1,46 @@
 import { useEffect, useState } from 'react';
-import { IconButton } from '@cluaiz/ui/button';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
-import { ExternalLink, Pencil } from '@cluaiz/ui/icon';
-import { PageBar } from '@cluaiz/ui/layout';
+import { Field } from '@cluaiz/ui/form';
+import { ExternalLink, Pencil, Trash2 } from '@cluaiz/ui/icon';
+import { Input } from '@cluaiz/ui/input';
 import { MarkdownRenderer } from '@cluaiz/ui/markdown';
-import { MarkdownPreview } from '../../../packages/preview/src/MarkdownPreview';
 import { errorMessage } from '../../api/client/errors';
 import { ago } from '../automation/home/homeText';
-import { WorkItemIcon } from '../notebook/components/WorkItemIcon';
-import { readText } from '../notebook/disk/diskApi';
+import { joinPath, readText } from '../notebook/disk/diskApi';
+import { InlineForm, useSave } from './EditSource';
 import { openSite } from './openSite';
 import { pageBody } from './pageText';
 import type { SavedPage } from './record';
+import { Column, Menu, Problem } from './SourceParts';
 
-const plain = (content: string) => <pre className="whitespace-pre-wrap font-mono text-xs">{content}</pre>;
-/** A website's text: no HTML, no pictures loaded from it and no diagrams drawn from it */
-const safely = (content: string) => <MarkdownRenderer content={content} renderMermaid={plain} />;
+const plain = (content: string) => <pre className="whitespace-pre-wrap font-mono text-sm">{content}</pre>;
 
-/** The copy chats read, shown like any other document but not to edit: the next refresh writes it again */
-export function PageView({ path, page, onBack, onNote }: { path: string; page: SavedPage; onBack: () => void; onNote: () => void }) {
+/** The copy chats read. It is a website's text: no HTML, no pictures loaded from it and no diagrams drawn from it. It is not for editing: the next refresh writes it again */
+export function PageView({ folder, title, page, onNote, onRemove }: { folder: string; title: string; page: SavedPage; onNote: (note: string) => Promise<void>; onRemove: () => void }) {
     const [text, setText] = useState<string | null>(null);
-    const [error, setError] = useState('');
-    useEffect(() => { readText(path).then(content => { setText(pageBody(content)); setError(''); }, reason => setError(errorMessage(reason))); }, [path, page.checked]);
-    return <div className="flex h-full min-h-0 flex-col">
-        <PageBar className="-mx-md" onBack={onBack} icon={<WorkItemIcon name={page.file} size={16} />} title={<span title={page.url}>{page.title}</span>}
-            actions={<>
-                <IconButton size="xs" aria-label={`Note for ${page.title}`} title="Note" onClick={onNote}><Pencil aria-hidden="true" /></IconButton>
-                <IconButton size="xs" aria-label="Open the website" title="Open the website" onClick={() => openSite(page.url)}><ExternalLink aria-hidden="true" /></IconButton>
-            </>} />
-        <p className="truncate py-xs text-xs text-[var(--text-muted)]">{[`Copy of ${page.url}`, page.checked && `read ${ago(page.checked)}`, page.note].filter(Boolean).join(' · ')}</p>
-        {error ? <p role="alert" className="py-md text-sm text-[var(--status-error)]">{error} Go back and choose Refresh now to copy the page again.</p>
-            : text === null ? <PageSkeleton variant="document" label="Reading the copy" />
-            : <div className="-mx-md min-h-0 flex-1 overflow-y-auto"><MarkdownPreview fileName={page.file} content={text} renderMarkdown={safely} hideHeader allowCode={false} readOnly /></div>}
-    </div>;
+    const [failed, setFailed] = useState('');
+    const [note, setNote] = useState<string | null>(null);
+    const { busy, error, save } = useSave();
+    useEffect(() => { readText(joinPath(folder, 'pages', page.file)).then(content => { setText(pageBody(content)); setFailed(''); }, reason => setFailed(errorMessage(reason))); }, [folder, page.file, page.checked]);
+    // The page mostly starts with its own title, which stands above it already
+    const body = text?.replace(/^# (.+)\n/, (line, first: string) => [page.title, title].includes(first.trim()) ? '' : line);
+    return <Column label={title}>
+        <header className="flex items-start gap-md">
+            <div className="min-w-0 flex-1 space-y-xs">
+                <h1 className="text-2xl font-bold text-[var(--text-primary)] [overflow-wrap:anywhere]">{title}</h1>
+                <p className="truncate text-base text-[var(--text-secondary)]" title={page.url}>{page.url.replace(/^https:\/\//, '')}{page.checked && ` · copied ${ago(page.checked)}`}</p>
+                {page.note && note === null && <p className="text-base text-[var(--text-secondary)]">Note: {page.note}</p>}
+            </div>
+            <Menu label="More for this page" options={[
+                { value: 'site', label: 'Open on the website', icon: ExternalLink, onSelect: () => openSite(page.url) },
+                { value: 'note', label: page.note ? 'Change the note' : 'Add a note', icon: Pencil, onSelect: () => setNote(page.note ?? '') },
+                { type: 'separator' }, { value: 'remove', label: 'Remove', icon: Trash2, danger: true, onSelect: onRemove }]} />
+        </header>
+        {note !== null && <InlineForm label="Note" busy={busy} error={error} onCancel={() => setNote(null)} onSave={() => void save(async () => { await onNote(note.trim()); setNote(null); return null; })}>
+            <Field label="Note" description="What chats should know about this page"><Input autoFocus value={note} maxLength={300} onChange={event => setNote(event.target.value)} /></Field>
+        </InlineForm>}
+        {failed ? <Problem>{failed} Go back and choose Refresh to copy the page again.</Problem>
+            : body === undefined ? <PageSkeleton variant="document" label="Reading the copy" />
+            : <div className="break-words text-base"><MarkdownRenderer content={body} renderMermaid={plain} /></div>}
+    </Column>;
 }

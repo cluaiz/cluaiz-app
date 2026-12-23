@@ -1,5 +1,5 @@
 import { sourcesTile } from '../sources/look';
-import { openSources } from '../sources/useAddSource';
+import { openSources } from '../sources/addSourceMenu';
 import type { DiskFixed } from './disk/DiskFolder';
 import { Bot } from './icons';
 import { openWorkRoute, type WorkRoute } from './workNavigation';

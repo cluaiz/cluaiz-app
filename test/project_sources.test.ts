@@ -1,9 +1,10 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nameProblem, parseSource, siteName, slug, FORMAT, type Source } from '../src/features/sources/record';
+import { nameProblem, parseSource, siteName, slug, typedUrl, FORMAT, type Source } from '../src/features/sources/record';
 import { KINDS, type Kind } from '../src/features/sources/kinds';
 import { pageBody, pageText } from '../src/features/sources/pageText';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
+import { afterRemoving, NEW, placeOf } from '../src/features/sources/place';
 import { addSource, editSource } from '../src/features/sources/add';
 import { endpointProblem } from '../src/features/sources/apiKey';
 import { fakeEngine } from './helpers/fakeSourcesEngine';
@@ -56,6 +57,8 @@ test('names and folder names', () => {
     assert.equal(slug('दुकान', [], 'source'), 'source');
     assert.equal(slug('CON', [], 'page'), 'con-page');
     assert.deepEqual(['https://www.acme.com/help', 'https://api.acme.com', 'https:/', 'acme'].map(siteName), ['acme.com', 'api.acme.com', '', '']);
+    assert.deepEqual(['myshop.com', ' MyShop.com/help ', 'https://a.b/x#y', 'http://a.b', 'my shop', 'shop', 'javascript:alert(1)', 'https://me:pw@a.b', ''].map(text => typedUrl(text)?.href),
+        ['https://myshop.com/', 'https://myshop.com/help', 'https://a.b/x', undefined, undefined, undefined, undefined, undefined, undefined]);
     assert.match(nameProblem('docs', ['Docs']) ?? '', /already used/);
     assert.match(nameProblem('a/b', []) ?? '', /without/);
     assert.equal(nameProblem('Help docs', ['Docs']), null);
@@ -119,7 +122,39 @@ test('adding says what is wrong, gives each source its own folder and name, and 
     assert.match(String(await editSource(SHOP, second, { name: 'Acme API', note: '' })), /already used/);
     const renamed = await editSource(SHOP, second, { name: 'Orders', note: 'for orders' }) as Source;
     assert.deepEqual([renamed.id, renamed.name, renamed.note], ['acme-api-2', 'Orders', 'for orders']);
+    const again = await addSource(SHOP, kind('api'), open, { name: 'acme api', note: '', suggested: true }) as Source;
+    assert.deepEqual([again.id, again.name], ['acme-api-2-2', 'acme api 2']);
     engine.fail('fs.write', -32002, 'forbidden');
     await assert.rejects(addSource(SHOP, kind('api'), draft, { name: 'Keyed', note: '' }), /forbidden/);
     assert.deepEqual([...engine.settings.keys()], []);
+});
+
+const held = (kind: 'website' | 'api', id: string) => ({ ...common, id, kind }) as unknown as Source;
+test('a folder of a kind with nothing in it is its add page, and Back from there is `sources`', () => {
+    const none = { sources: [], broken: [] };
+    assert.deepEqual(placeOf(['websites'], none, false), { adding: 'websites', path: ['sources', 'New website'] });
+    assert.deepEqual(placeOf(['apis'], { ...none, sources: [held('website', 'a')] }, false), { adding: 'apis', path: ['sources', 'New API'] });
+    assert.deepEqual(placeOf(['websites', NEW], none, false), { adding: 'websites', path: ['sources', 'New website'] });
+});
+
+test('a folder with an entry shows its list, and its add page goes back to the list', () => {
+    const one = { sources: [held('website', 'a')], broken: [] };
+    assert.deepEqual(placeOf(['websites'], one, false), { path: ['sources', 'websites'] });
+    assert.deepEqual(placeOf(['websites', NEW], one, false), { adding: 'websites', path: ['sources', 'websites', 'New website'] });
+    assert.deepEqual(placeOf([], one, false), { path: ['sources'] });
+    // A record that cannot be read is an entry too: it must stay in sight
+    assert.equal(placeOf(['apis'], { sources: [], broken: [{ kind: 'api', id: 'x' }] }, false).adding, undefined);
+});
+
+test('a list still loading, or one that could not be read, is not empty', () => {
+    assert.equal(placeOf(['websites'], null, false).adding, undefined);
+    assert.equal(placeOf(['websites'], null, true).adding, undefined);
+    assert.equal(placeOf(['websites'], { sources: [], broken: [] }, true).adding, undefined);
+});
+
+test('after the last one is deleted `sources` opens, else the list', () => {
+    const a = held('website', 'a'), b = held('website', 'b'), api = held('api', 'a');
+    assert.deepEqual(afterRemoving({ sources: [a, api], broken: [] }, a), []);
+    assert.deepEqual(afterRemoving({ sources: [a, b], broken: [] }, a), ['websites']);
+    assert.deepEqual(afterRemoving({ sources: [a], broken: [{ kind: 'website', id: 'x' }] }, a), ['websites']);
 });

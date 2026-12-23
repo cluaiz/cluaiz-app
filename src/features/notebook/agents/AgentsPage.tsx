@@ -7,7 +7,7 @@ import * as NotebookIcons from '../icons';
 import { joinPath } from '../disk/diskApi';
 import { openWorkRoute, type WorkRoute } from '../workNavigation';
 import { SourcesPage } from '../../sources/SourcesPage';
-import { useAddSource } from '../../sources/useAddSource';
+import { addSourceMenu } from '../../sources/addSourceMenu';
 import { DiskFolder } from '../disk/DiskFolder';
 import { homeTiles } from '../homeTiles';
 import { AgentsFolder } from './AgentsFolder';
@@ -71,7 +71,6 @@ export function PersonalPage({ route }: { route: WorkRoute }) {
     const paths = useAgentsPaths();
     const base = paths?.personal;
     const home = base ? { base, name: 'Personal' } : undefined;
-    const addSource = useAddSource(home, route);
     const top = () => openWorkRoute({ viewId: route.viewId });
     if (home && route.area === 'sources') return <SourcesPage home={home} route={route} onBack={top} />;
     if (!home || route.area === 'agent') return <AgentsPage base={base} title="Personal" route={route} text={paths?.error} onBack={top} />;
@@ -80,8 +79,7 @@ export function PersonalPage({ route }: { route: WorkRoute }) {
         <div className="mx-auto flex min-h-0 w-full flex-1 flex-col px-md pt-xl">
             <DiskFolder root={home.base} rootName="Personal" route={{ ...route, trail: [], file: undefined }} onlyFixed fixed={homeTiles(home.base, 'Personal', route)}
                 header={<h1 className="mb-lg truncate text-2xl font-bold text-[var(--text-primary)]">Personal</h1>}
-                creators={addSource.creators()} newPage={false} newFolder={false} canUpload={false} emptyWhenMissing />
+                creators={addSourceMenu(route)} newPage={false} newFolder={false} canUpload={false} emptyWhenMissing />
         </div>
-        {addSource.dialog}
     </section>;
 }

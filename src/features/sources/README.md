@@ -9,17 +9,24 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `record.ts` | the record of a source (`source.json`, format `cluaiz.source/1`), its check when read, names and folder names |
 | `pageText.ts` | the front matter of a page copy, and its text to show |
 | `disk.ts` | lists, reads, writes and removes sources with `fs.*` |
-| `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
-| `apiKey.ts`, `ApiFields.tsx` | an external API's form and its checks; saves its key in the Engine as a connection of the project |
-| `ApiPage.tsx`, `EndpointTest.tsx` | one API: change its sign-in, its endpoints, and a test of one endpoint |
-| `crawl.ts` | finds a website's pages (`web_crawl`) and reads one page again (`web_fetch` with `refresh`) |
+| `kinds.ts` | what is wrong with a new source of each kind, the record it makes, and how its key is taken back |
+| `NewWebsite.tsx`, `PagePicker.tsx`, `useFindPages.ts` | the page that adds a website: its address, then the pages found to pick from, with search and options in place |
+| `NewApi.tsx`, `SignIn.tsx`, `apiKey.ts` | the page that connects an API, its sign-in, and its key saved in the Engine as a connection of the project |
+| `WebsitePage.tsx`, `FindMore.tsx`, `PageView.tsx` | one website and its pages; more pages of it; one copied page to read |
+| `ApiPage.tsx`, `EndpointTest.tsx` | one API, its endpoints, and a test of one endpoint under its row |
+| `EditSource.tsx` | changing a name or a note where it stands |
+| `AddParts.tsx` | the first look of an add page: what happens in three steps, and the sources that are here already |
+| `engine.ts` | every call to the web or to an API, and what a failed one means in words |
+| `SourceParts.tsx` | what all these pages share: the column, the header, the list, the menu, the progress line |
+| `useDraft.ts` | keeps what was typed on an add page until the App closes |
+| `crawl.ts` | finds a website's pages (`web.crawl`) and reads one page again (`web.read` with `refresh`) |
 | `refresh.ts` | reads all pages one after another, writes their copies, and keeps the progress while the page is closed |
-| `SiteFields.tsx`, `WebsiteBar.tsx`, `PageView.tsx` | where to look and the pages to pick; the line above a website's pages; a copy to read |
 | `openSite.ts` | opens an address in the App's browser |
-| `add.ts` | adds a source or changes its name and note; no dialog in it, so any layout can use it |
-| `useAddSource.tsx`, `SourceDialogs.tsx` | "Add source" for a +, and the dialogs |
+| `add.ts` | adds a source or changes its name and note |
+| `addSourceMenu.ts` | "Add source" for a + |
+| `place.ts` | which page an address in `sources` shows, its path, and where a delete leads |
 | `look.ts` | each kind's folder icon and colour, and the `sources` tile |
-| `SourcesPage.tsx` | `sources` in the Work file browser: `websites`, `apis`, a website as the files of its pages, an API as its page |
+| `SourcesPage.tsx` | `sources` in the Work file browser: `websites`, `apis`, and which page of a source is open |
 
 ## On disk
 
@@ -37,16 +44,23 @@ user's own folder.
 
 | Decision | Why | Alternative not taken |
 |---|---|---|
+| Adding is a page with an address of its own (`+new`, `+find` in the trail; a folder name never starts with +) | Back, the path and a reload work as on every page, and the list of pages gets the whole height | a dialog: closed by one wrong click while a website is read |
+| `websites` or `apis` with nothing in it opens its add page, and Back from there is `sources` | there is only one thing to do in an empty folder; the empty folder as a step would lead straight back | an empty screen with a hint |
+| What is typed on an add page stays until it is added or the App closes; a key does not | leaving to look something up loses nothing, and a secret stays nowhere but in the Engine | asking "leave this page?" |
+| A call the Engine does not know says "This needs a newer Engine" | adding a source is built in (`web.*`), so nothing is ever to be installed for it | the `web-search` and `http-request` tools: a user without them, or with older ones, could not add anything |
+| Which pages and how many stand under the address; a change looks again when a list is shown | they decide the list, so they are seen before it | inside the options, with a button |
+| Pages found are ticked, except one with a password field or one the website keeps out of search engines | the Engine reads both from the page itself (`sign_in`, `noindex`), in any language | a list of words such as "login" |
+| A + with one possible action does it at once; `sources` itself has no + and no filter | it holds two fixed folders, and a menu with one row is one click more | the same menu everywhere |
+| Lists show a title without the website's own name; the record keeps the full title | "Returns" is read faster than "Returns, My Shop" repeated on each row | changing the saved title |
 | `sources/` stands beside `.agents` | `.agents` holds what an agent follows (rules, skills, memory, automations); a source is knowledge, like a document | a skill folder: the Engine heads a matching skill with "Follow them:", and text of a website must not stand there |
 | One folder per kind, one folder per source | each opens and shows as what it is, and no list file can disagree with the disk | one flat folder: a website and an API look the same |
 | The App writes records and copies only | the Engine reads them and says what they are to a chat, in one place | a text for chats made here on every change |
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |
-| A key goes only to the Engine (`tools.set_settings`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
+| A key goes only to the Engine (`web.connect`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
 | Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
-| Saving or using a key opens the project in the Engine for that call (`api/engine/projects/inProject.ts`) | `tools.set_settings` and `tools.call` use the open workspace and take no project | asking the user to open the project first |
-| A test uses `tools.call` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
+| Saving or using a key opens the project in the Engine for that call (`api/engine/projects/inProject.ts`) | `web.connect` and a call with a key use the open workspace | asking the user to open the project first |
+| A test uses `web.request` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
-| Markdown first; a page too long for it as plain text, remembered in `format` | `web_fetch` refuses a refresh whose Markdown has more than 100 parts, seen on doc.rust-lang.org/book and docs.python.org | text for every page: no headings |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
 | A copy is shown without HTML, pictures become links, and diagrams stay text | it is a website's text; opening it must not call the website | the chat's renderer as it is |
 | A name is used once in a home, across websites and APIs | a chat asks for a source by its name | a name per kind: a chat could get the wrong one |
@@ -59,5 +73,4 @@ user's own folder.
 
 | Item | Why open |
 |---|---|
-| Tables of a page | `web_fetch` leaves tables out of Markdown and keeps them only in text |
-| Scheduled refresh | an automation can do it with `web_fetch` and its `refresh` object; no template yet |
+| Scheduled refresh | an automation can do it with a step that reads a page; no template yet |

@@ -3,7 +3,7 @@ import { SlidersHorizontal } from '@cluaiz/ui/icon';
 import { Dropdown, filterEntries, type DropdownEntry, type DropdownFilterCategory, type DropdownOption } from '@cluaiz/ui/select';
 import { createPortal } from 'react-dom';
 import * as NotebookIcons from '../icons';
-import { BackButton, Button } from '@cluaiz/ui/button';
+import { Button } from '@cluaiz/ui/button';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
@@ -13,6 +13,7 @@ import {
     removePath, renamePath, writeText, writeUpload,
 } from './diskApi';
 import { DiskFileView } from './DiskFileView';
+import { FolderPath } from './FolderPath';
 import { openWorkRoute, type WorkRoute } from '../workNavigation';
 import { DiskFilePreview } from './DiskFilePreview';
 import { DiskDetails, DiskViewMenu, FolderItemName, FolderListCells, FolderListHeader, folderBrowserLayout, folderItemClass, folderLayout, folderPreviewSize, getFolderTotals, useFolderDetailsLayout } from './DiskBrowserView';
@@ -163,7 +164,7 @@ function NameDialog({ value, onClose, onSave }: { value: { title: string; initia
  * the Toolkit filter menu and one "+" (new page as a .md file, new folder, upload). Folders open in place with a
  * path bar; files open in DiskFileView. What is added or changed here is changed on disk.
  */
-export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, canUpload = true, onlyFixed = false, look, pathOf, openFile, revision, emptyText, onBack }: {
+export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, canUpload = true, onlyFixed = false, look, revision, emptyText, onBack }: {
     root: string; rootName: string; description?: React.ReactNode; header?: React.ReactNode; route: WorkRoute; study?: boolean;
     onAddToChat?: (entry: ChatReference) => void;
     /** Where opening a folder or file goes. Default: the Work address. */
@@ -192,10 +193,6 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     onlyFixed?: boolean;
     /** How an entry of the open folder shows, when not as a plain file or folder */
     look?: (entry: DiskEntry) => DiskLook | undefined;
-    /** Where the folder at this trail really is, when not at the same place under the root; it need not exist yet */
-    pathOf?: (trail: string[]) => string | undefined;
-    /** Shows a file some other way; undefined opens it as usual */
-    openFile?: (entry: DiskEntry, back: () => void) => React.ReactNode;
     /** Another value reads the folder again */
     revision?: string;
     emptyText?: string;
@@ -207,10 +204,9 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     onBack?: () => void;
 }) {
     const { trail, file } = route;
-    const elsewhere = pathOf?.(trail);
-    const here = elsewhere ?? joinPath(root, ...trail);
+    const here = joinPath(root, ...trail);
     /** This folder may not be on disk yet: then it is shown empty */
-    const mayBeMissing = emptyWhenMissing && (elsewhere !== undefined || !trail.length || (trail.length === 1 && fixed.some((entry) => entry.folder && entry.name === trail[0])));
+    const mayBeMissing = emptyWhenMissing && (!trail.length || (trail.length === 1 && fixed.some((entry) => entry.folder && entry.name === trail[0])));
     const [entries, setEntries] = useState<DiskEntry[]>([]);
     const [loadedPath, setLoadedPath] = useState<string | null>(null);
     const [fileRevision, setFileRevision] = useState(0);
@@ -351,8 +347,6 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         const back = () => { goToFolder(trail); void load(); };
         if (loadedPath !== here || loading) return <PageSkeleton variant="document" label="Loading file" />;
         const opened = entries.find((entry) => !entry.isFolder && entry.name === file);
-        const shownOtherwise = opened && openFile?.(opened, back);
-        if (shownOtherwise) return shownOtherwise;
         if (opened) return <DiskFileView key={opened.path} entry={opened} onBack={back} study={study} revision={fileRevision} rich={rich}
             onAddToChat={onAddToChat ? () => onAddToChat(opened) : undefined} />;
         if (missingFile && !error) return missingFile(() => void load());
@@ -409,15 +403,9 @@ export function DiskFolder({ root, rootName, description, header, route, study =
         <div className={showDetails ? "shrink-0 pr-md" : "shrink-0"}>
         {header}
         {/* Where we are inside the project folder */}
-        <nav className="mb-md flex min-w-0 flex-wrap items-center gap-xs text-sm text-[var(--text-muted)]" aria-label="Folder path">
-            {(trail.length > 0 || onBack) && <BackButton className="mr-xs" label={trail.length ? 'Up one folder' : 'Back'}
-                onClick={() => (trail.length ? goToFolder(trail.slice(0, -1)) : onBack?.())} />}
-            {[rootName, ...trail].map((name, i) => <React.Fragment key={i}>
-                {i > 0 && <NotebookIcons.ChevronRight className="h-3 w-3" />}
-                <Button variant="bare" type="button" onClick={() => goToFolder(trail.slice(0, i))} className={`truncate max-w-[180px] cursor-pointer hover:text-[var(--text-primary)] ${i === trail.length ? 'font-semibold text-[var(--text-primary)]' : ''}`}>{name}</Button>
-            </React.Fragment>)}
+        <FolderPath parts={[rootName, ...trail]} onOpen={(depth) => goToFolder(trail.slice(0, depth))} onBack={onBack}>
             {showPath && <span className="ml-sm truncate text-2xs opacity-70" title={here}>{here}</span>}
-        </nav>
+        </FolderPath>
 
         {tools && <div className="mb-lg flex items-center gap-sm">
             {onAddToChat && <Button size="sm" variant="secondary" className="shrink-0"
