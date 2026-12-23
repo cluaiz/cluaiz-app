@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react';
-import { Link2, Plug } from '@cluaiz/ui/icon';
+import { Globe, Link2, Plug } from '@cluaiz/ui/icon';
 import { Field } from '@cluaiz/ui/form';
 import { Input } from '@cluaiz/ui/input';
 import { ApiFields } from './ApiFields';
 import { apiProblem, forgetKey, keepKey, type ApiDraft } from './apiKey';
+import { pagesOf, siteOf, siteProblem, type SiteDraft } from './crawl';
+import { SiteFields } from './SiteFields';
 import { httpsUrl, type Source } from './record';
 
 /** Where a source is added or used: the home's own folder, and its project (Personal has none) */
@@ -33,6 +35,15 @@ const link: Kind<{ url: string }> = {
     where: source => source.kind === 'link' ? source.url : '',
 };
 
+export const NEW_SITE: SiteDraft = { start: '', sitemap: '', include: '', exclude: '', depth: 1, max_pages: 20, found: null, chosen: [] };
+const website: Kind<SiteDraft> = {
+    id: 'website', label: 'Website', text: 'Pages of a website, copied for chats to read', icon: Globe, empty: NEW_SITE,
+    Fields: SiteFields,
+    problem: draft => siteProblem(draft) ?? (!draft.found ? 'Find its pages first, then pick the ones to keep' : !draft.chosen.length ? 'Pick at least one page' : null),
+    make: (common, draft) => ({ ...common, kind: 'website', website: { ...siteOf(draft), pages: pagesOf(draft) } }),
+    where: source => source.kind === 'website' ? `${source.website.pages.length} ${source.website.pages.length === 1 ? 'page' : 'pages'} of ${new URL(source.website.start).host}` : '',
+};
+
 const api: Kind<ApiDraft> = {
     id: 'api', label: 'External API', text: 'A service chats can call, with its endpoints', icon: Plug,
     empty: { base: '', sign_in: 'none', methods: ['GET'], secret: '', parameter: '' },
@@ -44,5 +55,5 @@ const api: Kind<ApiDraft> = {
 };
 
 // Each kind keeps its own draft type; the dialog only passes a kind's draft back to the same kind
-export const KINDS = [api, link] as unknown as Kind<object>[];
+export const KINDS = [website, api, link] as unknown as Kind<object>[];
 export const kindOf = (source: Source) => KINDS.find(kind => kind.id === source.kind) ?? KINDS[0];

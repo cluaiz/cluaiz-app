@@ -12,6 +12,10 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
 | `apiKey.ts`, `ApiFields.tsx` | an external API's form and its checks; saves its key in the Engine as a connection of the project |
 | `ApiPage.tsx`, `EndpointTest.tsx` | one API: change its sign-in, its endpoints, and a test of one endpoint |
+| `crawl.ts` | finds a website's pages (`web_crawl`) and reads one page again (`web_fetch` with `refresh`) |
+| `refresh.ts` | reads all pages one after another, writes their copies, and keeps the progress while the page is closed |
+| `SiteFields.tsx`, `WebsitePage.tsx`, `PageView.tsx` | where to look and the pages to pick; one website with its pages; a copy to read |
+| `openSite.ts` | opens an address in the App's browser |
 | `SourceDialogs.tsx` | Add, and Edit of name, note and folder |
 | `SourcesPage.tsx` | the list, opened from the "Websites & APIs" card of `notebook/agents/AgentsFolder.tsx` |
 
@@ -40,14 +44,18 @@ user's own folder.
 | Saving or using a key opens the project in the Engine for that call (`api/engine/projects/inProject.ts`) | `tools.set_settings` and `tools.call` use the open workspace and take no project | asking the user to open the project first |
 | A test uses `tools.call` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
+| Markdown first; a page too long for it as plain text, remembered in `format` | `web_fetch` refuses a refresh whose Markdown has more than 100 parts, seen on doc.rust-lang.org/book and docs.python.org | text for every page: no headings |
+| A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
+| A copy is shown without HTML, pictures become links, and diagrams stay text | it is a website's text; opening it must not call the website | the chat's renderer as it is |
 | A name is checked against every skill of the home when it is saved | the Engine keeps one skill per name; a second one would be hidden without a word | checking only the other sources |
 
 ## Tests
 
-`test/project_sources.test.ts` (command in `test/README.md`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`).
+`test/project_sources.test.ts`, `test/project_websites.test.ts` and `test/project_connections.test.ts` (command in `test/README.md`) against an Engine in memory (`test/helpers/fakeSourcesEngine.ts`).
 
 ## Pending
 
 | Item | Why open |
 |---|---|
+| Tables of a page | `web_fetch` leaves tables out of Markdown and keeps them only in text |
 | Scheduled refresh | an automation can do it with `web_fetch` and its `refresh` object; no template yet |

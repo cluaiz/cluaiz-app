@@ -7,13 +7,12 @@ import { errorMessage } from '../../api/client/errors';
 import { ApiPage } from './ApiPage';
 import { listSources, removeSource } from './disk';
 import { kindOf, type Home } from './kinds';
+import { openSite } from './openSite';
 import type { Source } from './record';
 import { AddSource, EditSource } from './SourceDialogs';
+import { WebsitePage } from './WebsitePage';
 
 type Open = { add: true } | { edit: Source } | { remove: Source } | null;
-
-/** Opens an address the way every web link in the App opens (`features/browser/BrowserBridge.tsx` listens) */
-export const openSite = (url: string) => void document.dispatchEvent(new CustomEvent('cluaiz:open-browser', { cancelable: true, detail: { url } }));
 
 /** "Websites & APIs" of a home: one list of its websites, APIs and links, in the folders the user named */
 export function SourcesPage({ home, openId, onOpen, onBack }: { home: Home; openId?: string; onOpen: (id?: string) => void; onBack: () => void }) {
@@ -44,6 +43,7 @@ export function SourcesPage({ home, openId, onOpen, onBack }: { home: Home; open
             </div>
         </div>
         {opened.kind === 'api' && <ApiPage home={home} source={opened} onChange={change} />}
+        {opened.kind === 'website' && <WebsitePage key={opened.id} home={home} source={opened} onChange={change} />}
     </section>;
     return <section aria-label="Websites & APIs" className="min-h-0 flex-1 space-y-md overflow-y-auto pb-md">
         <div className="flex items-center gap-sm">
