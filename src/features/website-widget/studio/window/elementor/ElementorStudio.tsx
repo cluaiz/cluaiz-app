@@ -15,12 +15,10 @@ import {
     Lock,
     MessageSquare,
     Minus,
-    Monitor,
     MousePointerClick,
     Plus,
     Redo2,
     Search,
-    Smartphone,
     Sparkles,
     Square,
     Star,
@@ -115,7 +113,6 @@ export function ElementorStudio({
     const [sidebarTab, setSidebarTab] = useState<SidebarTab>('elements');
     const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [search, setSearch] = useState('');
-    const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
     const [undoStack, setUndoStack] = useState<WindowBlock[][]>([]);
     const [redoStack, setRedoStack] = useState<WindowBlock[][]>([]);
     const [showTemplates, setShowTemplates] = useState(false);
@@ -229,6 +226,16 @@ export function ElementorStudio({
         : ELEMENT_CATALOG;
 
     const designVars = buildWindowDesignVars(rich, rich.themeMode, rich.brandColor) as CSSProperties;
+    const widgetWidthPx = Math.max(320, Math.min(520, config.window.widthPx || 380));
+    const widgetHeightPx = Math.max(460, Math.min(720, config.window.heightPx || 540));
+    const showInnerNav = rich.navMode !== 'chat-only' && rich.skin === 'bottom-bar';
+    const switchPage = (id: string, isChat: boolean) => {
+        setActivePageId(id);
+        setSelectedBlockId(null);
+        setUndoStack([]);
+        setRedoStack([]);
+        if (isChat) setSidebarTab('elements');
+    };
 
     return (
         <div className="flex min-h-0 flex-1 overflow-hidden bg-[var(--bg-primary)]">
@@ -420,11 +427,10 @@ export function ElementorStudio({
                     </div>
 
                     <div className="flex items-center gap-xs">
+                        <Badge tone="neutral" size="sm">Chat widget · {widgetWidthPx} × {widgetHeightPx} px</Badge>
+                        <div className="mx-1 h-4 w-px bg-[var(--border-color)]" />
                         <IconButton size="xs" disabled={undoStack.length === 0 || isChatPage} aria-label="Undo" onClick={handleUndo}><Undo2 size={13} aria-hidden="true" /></IconButton>
                         <IconButton size="xs" disabled={redoStack.length === 0 || isChatPage} aria-label="Redo" onClick={handleRedo}><Redo2 size={13} aria-hidden="true" /></IconButton>
-                        <div className="mx-1 h-4 w-px bg-[var(--border-color)]" />
-                        <IconButton size="xs" active={viewport === 'desktop'} aria-label="Desktop width" onClick={() => setViewport('desktop')}><Monitor size={13} aria-hidden="true" /></IconButton>
-                        <IconButton size="xs" active={viewport === 'mobile'} aria-label="Mobile width" onClick={() => setViewport('mobile')}><Smartphone size={13} aria-hidden="true" /></IconButton>
                         {!isChatPage && totalCount > 0 && (
                             <Button
                                 variant="ghost"
@@ -438,7 +444,7 @@ export function ElementorStudio({
                     </div>
                 </div>
 
-                {/* Live scrollable canvas stage (100% blank when page has no elements) */}
+                {/* Live scrollable canvas stage — locked strictly to ONE Chat Widget */}
                 <div
                     className="flex min-h-0 flex-1 items-start justify-center overflow-auto p-lg"
                     style={{ background: 'radial-gradient(circle, var(--border-color) 1px, transparent 1px) 0 0 / 18px 18px, var(--bg-primary)' }}
@@ -447,16 +453,16 @@ export function ElementorStudio({
                     <div
                         style={{
                             ...designVars,
-                            width: viewport === 'mobile' ? '340px' : '100%',
-                            maxWidth: viewport === 'mobile' ? '340px' : '560px',
-                            minHeight: '580px',
+                            width: `${widgetWidthPx}px`,
+                            minHeight: `${widgetHeightPx}px`,
+                            maxHeight: `calc(100% - 8px)`,
                             borderRadius: 'var(--cw-win-r, 16px)',
                         }}
-                        className="flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-xl transition-[width,max-width] duration-200"
+                        className="flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-xl"
                     >
                         {isChatPage ? (
-                            <div className="flex h-[560px] flex-col">
-                                <div className="flex items-center justify-between bg-[var(--accent-color)] px-md py-sm text-[var(--accent-contrast)]">
+                            <div className="flex min-h-0 flex-1 flex-col" style={{ height: `${widgetHeightPx - (showInnerNav ? 48 : 0)}px` }}>
+                                <div className="flex shrink-0 items-center justify-between bg-[var(--accent-color)] px-md py-sm text-[var(--accent-contrast)]">
                                     <div>
                                         <div className="text-sm font-bold">{config.identity.name || 'Support Assistant'}</div>
                                         <div className="text-2xs opacity-85">{config.identity.subtitle || 'Typically replies in seconds'}</div>
@@ -478,7 +484,7 @@ export function ElementorStudio({
                                 />
                             </div>
                         ) : (
-                            <div className="flex flex-1 flex-col gap-xs p-sm">
+                            <div className="flex min-h-0 flex-1 flex-col gap-xs overflow-y-auto p-sm">
                                 <ElementorCanvasNodeList
                                     blocks={blocks}
                                     parentId={null}
@@ -499,6 +505,31 @@ export function ElementorStudio({
                                     dropHandlers={dropHandlers}
                                 />
                             </div>
+                        )}
+
+                        {showInnerNav && (
+                            <nav
+                                aria-label="Widget bottom navigation preview"
+                                className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]"
+                                style={{ gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))` }}
+                            >
+                                {pages.map(p => {
+                                    const active = p.id === activePage?.id;
+                                    return (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={e => { e.stopPropagation(); switchPage(p.id, p.kind === 'chat'); }}
+                                            className={`flex min-w-0 cursor-pointer flex-col items-center gap-0.5 border-0 bg-transparent px-1 py-2 text-2xs transition-colors ${
+                                                active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                            }`}
+                                        >
+                                            {p.kind === 'home' ? <Home size={14} aria-hidden="true" /> : p.kind === 'chat' ? <MessageSquare size={14} aria-hidden="true" /> : <Square size={12} aria-hidden="true" />}
+                                            <span className="max-w-full truncate">{p.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </nav>
                         )}
                     </div>
                 </div>
