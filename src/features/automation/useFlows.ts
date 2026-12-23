@@ -26,21 +26,28 @@ export function useFlows() {
     const [busy, setBusy] = useState<string | null>(null);
     const [confirmation, setConfirmation] = useState<PendingConfirmation | null>(null);
     const reads = useRef<AbortController | null>(null);
+    /** The cursor of the next older page of runs (`automations.runs` `next`); none: every run is shown */
+    const [next, setNext] = useState<string | null>(null);
+    const [loadingRuns, setLoadingRuns] = useState(false);
+    /** Older pages were added: a refresh then keeps them under the newest page instead of cutting the list back */
+    const paged = useRef(false);
 
     // The automations are the chosen home's: read them again when the home changes
     const project = useAgentsHome(state => state.home);
     // Another project's list must not stay on screen while this one loads (or fails to)
-    useEffect(() => { setFlows(null); setRuns(null); }, [project]);
+    useEffect(() => { setFlows(null); setRuns(null); setNext(null); paged.current = false; }, [project]);
     const refresh = useCallback(async () => {
         reads.current?.abort();
         const controller = new AbortController();
         reads.current = controller;
         setError('');
         try {
-            const [nextFlows, nextRuns] = await Promise.all([flowsApi.list(controller.signal), flowsApi.runs(undefined, controller.signal)]);
+            const [nextFlows, page] = await Promise.all([flowsApi.list(controller.signal), flowsApi.runsPage(undefined, undefined, controller.signal)]);
             if (controller.signal.aborted) return;
             setFlows(nextFlows);
-            setRuns(nextRuns);
+            const fresh = new Set(page.runs.map(item => item.run_id));
+            setRuns(shown => paged.current && shown ? [...page.runs, ...shown.filter(item => !fresh.has(item.run_id))] : page.runs);
+            if (!paged.current) setNext(page.next);
         } catch (reason) {
             if (!controller.signal.aborted) setError(errorMessage(reason));
         }
@@ -95,6 +102,20 @@ export function useFlows() {
         if (flow) void setEnabled(flow, true, true);
     }, [confirmation, flows, setEnabled]);
 
+    /** The next older page of runs, under the ones shown */
+    const loadOlderRuns = useCallback(async () => {
+        if (!next) return;
+        setLoadingRuns(true);
+        try {
+            const page = await flowsApi.runsPage(undefined, next);
+            paged.current = true;
+            setRuns(shown => { const known = new Set((shown ?? []).map(item => item.run_id)); return [...(shown ?? []), ...page.runs.filter(item => !known.has(item.run_id))]; });
+            setNext(page.next);
+        } catch (reason) { toast.error(errorMessage(reason)); }
+        finally { setLoadingRuns(false); }
+    }, [next]);
+
     return { flows, runs, error, busy, confirmation, refresh, setEnabled, run, remove, rerunFrom, confirm,
+        moreRuns: next ? loadOlderRuns : undefined, loadingRuns,
         cancelConfirmation: () => setConfirmation(null) };
 }

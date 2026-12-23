@@ -25,7 +25,15 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   answers -32602 unknown field once per address; then the App keeps the runs whose `project` is the `workspace.get`
   folder, and shows the whole list when the folder cannot be read or a run names no project. Overview, Activity,
   Automations, Runs, Approvals (`useFlows.ts`) and an automation's own runs in the editor (`studio/useFlowRuns.ts`)
-  use this call. Lists show the Engine's first page (20 runs); the App does not page with `next`. An open editor
+  use this call. The Engine answers 20 runs a page with a `next` cursor: the Runs page shows a "Show older runs"
+  button (`RunList.tsx`) and the editor's logs bar a History icon (`studio/RunLogs.tsx`); each click reads the next
+  page with `after` and adds it under the list, and a refresh keeps the pages already read. The button is gone when
+  `next` is empty. With an Engine from before `personal`, pages are filtered after the Engine cut them, so a page
+  can come out short or empty while older pages still hold Personal runs (click again); a run whose `project` path is
+  written differently from the `workspace.get` folder is left out; when the folder cannot be read or a run names no
+  project, other projects' runs are shown too. Checked in Chrome with a stand-in Engine of 45 runs (port 8024,
+  `*:8000` refused): Runs page 20, 40, 45 and the button gone; the editor sent `after` run_26 then run_06; the
+  committed code before this showed 20 with no button. An open editor
   (`studio/FlowStudio.tsx`) keeps the home it was opened in: its reads, checks, saves, switches and runs go through
   `flowsIn(home)`. The editor's `key` holds the home and the automation, so Back or Forward to another home opens that
   home's editor (after the question about unsaved changes) and a save goes to the home in the address. Checked in
@@ -551,7 +559,6 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 | Connections in Personal | the Engine keeps a connection only for a registered project |
 | A web or database step run for real in a browser check | the browser script uses tool fixtures without code; an HTTP write is checked up to its approval and Deny |
 | Folders inside memory | the Engine reads only facts directly in that folder; rules and skills can be grouped in folders |
-| Older runs in the run lists | `automations.runs` answers 20 runs and a `next` cursor; the App reads the first page only |
 | Old parts (`home/HomeSide.tsx`, `home/Bars.tsx`) | no longer used; remove after the owner's look |
 | One step reached from two branches that do not meet there | the format holds a step in one list; a drawn line moves the step. It needs a change of the Engine's format |
 | Live run events pushed to the App | the run is read every 400 ms; the Engine's run events are read with `tasks.get`, which is asked for again and again too |

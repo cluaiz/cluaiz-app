@@ -543,7 +543,8 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             </>}
         </div>
         {!yamlView && doc.text !== null && <RunLogs detail={runs.detail} runs={runs.runs} shownRun={runs.shown} statuses={statuses} titles={titles} picked={selected}
-            open={logsOpen} onOpen={setLogsOpen} onPick={setSelected} onShowRun={runs.setShown} onClear={clearRun} onOpenStep={openStep} onRerun={rerunFrom} pinned={pinnedOutputs} onPin={pinFromLogs} />}
+            open={logsOpen} onOpen={setLogsOpen} onPick={setSelected} onShowRun={runs.setShown} onClear={clearRun} onOpenStep={openStep} onRerun={rerunFrom} pinned={pinnedOutputs} onPin={pinFromLogs}
+            onMoreRuns={runs.more} />}
         {[sidebar, flyout].map((slot, index) => slot && createPortal(<div className="flex h-full min-h-0 w-full flex-col">
             <div className={pane === 'nodes' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
                 <NodePalette docked nodes={catalog?.nodes.nodes ?? []} flows={projectFlows} current={flowName} descriptions={descriptions} schema={catalog?.schema ?? null}

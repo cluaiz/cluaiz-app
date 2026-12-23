@@ -42,9 +42,14 @@ function RunSteps({ record, busy, onRerun }: { record: FlowRun; busy: boolean; o
     </ol>;
 }
 
-export function RunList({ runs, busy, onRerun }: { runs: FlowRun[]; busy: string | null; onRerun: (record: FlowRun, step: string) => void }) {
+export function RunList({ runs, busy, onRerun, onMore, loadingMore }: { runs: FlowRun[]; busy: string | null; onRerun: (record: FlowRun, step: string) => void;
+    /** Adds the next older page (the Engine answers 20 runs a page); left out when every run is shown */
+    onMore?: () => void; loadingMore?: boolean }) {
     const [open, setOpen] = useState<string | null>(null);
-    if (!runs.length) return <p className="text-base text-[var(--text-secondary)]">No runs yet.</p>;
+    const more = onMore && <div className="flex justify-end">
+        <Button variant="outline" disabled={loadingMore} onClick={onMore}>{loadingMore ? 'Reading older runs…' : 'Show older runs'}</Button>
+    </div>;
+    if (!runs.length) return <div className="space-y-sm"><p className="text-base text-[var(--text-secondary)]">No runs yet.</p>{more}</div>;
     return <div className="space-y-sm">
         {runs.map(run => <Card key={run.run_id}>
             <CardContent className="space-y-md py-md">
@@ -66,5 +71,6 @@ export function RunList({ runs, busy, onRerun }: { runs: FlowRun[]; busy: string
                 {open === run.run_id && <RunSteps record={run} busy={Boolean(busy)} onRerun={onRerun} />}
             </CardContent>
         </Card>)}
+        {more}
     </div>;
 }

@@ -64,7 +64,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const savedFlowKey = useRef<string | null>(null);
     const file = useRef<HTMLInputElement>(null);
     const data = useFlows();
-    const { flows, runs, error, busy, refresh, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation } = data;
+    const { flows, runs, error, busy, refresh, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
     const { folders, reading } = useFlowFolders(flows);
     const agents = useMemo(() => (flows ?? []).filter(isAgent), [flows]);
     const asks = useAutomationApprovals(true).items.length;
@@ -207,7 +207,8 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                         {ready && section === 'workflows' && <WorkflowsPage flows={flows!} runs={runs!} folders={folders} reading={reading} actions={actions}
                             onNew={() => setEditing(null)} onImport={() => file.current?.click()} onBulk={(kind, list) => void bulk(kind, list)} />}
                         {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} onNew={() => setNewAgent(true)} onOpen={setEditing} onToggle={actions.onToggle} />}
-                        {ready && section === 'runs' && <RunList runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)} />}
+                        {ready && section === 'runs' && <RunList runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)}
+                            onMore={moreRuns && (() => void moreRuns())} loadingMore={loadingRuns} />}
                         {ready && section === 'approvals' && <ApprovalsPage runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)} />}
                         {section === 'connections' && <ConnectionsPage />}
                     </div>

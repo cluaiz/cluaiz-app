@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../../api/client/errors';
 import { type EditorFlows, type FlowRun, type RunDetail } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
@@ -16,12 +16,30 @@ export function useFlowRuns(name: string | undefined, api: EditorFlows) {
     const [starting, setStarting] = useState(false);
     /** The run started from here, which the canvas plays step by step; a run picked from the list is shown at once */
     const [live, setLive] = useState<string | null>(null);
+    /** The cursor of the next older page of this automation's runs; none: every run is in the list */
+    const [next, setNext] = useState<string | null>(null);
+    const paged = useRef(false);
     const list = useCallback(async () => {
         if (!name) return;
-        try { setRuns(await api.runs({ name })); } catch { /* the list stays as it was */ }
+        try {
+            const page = await api.runsPage({ name });
+            const fresh = new Set(page.runs.map(item => item.run_id));
+            // Older pages added by hand stay under the newest page
+            setRuns(shown => paged.current ? [...page.runs, ...shown.filter(item => !fresh.has(item.run_id))] : page.runs);
+            if (!paged.current) setNext(page.next);
+        } catch { /* the list stays as it was */ }
     }, [name, api]);
+    const more = useCallback(async () => {
+        if (!name || !next) return;
+        try {
+            const page = await api.runsPage({ name }, next);
+            paged.current = true;
+            setRuns(shown => { const known = new Set(shown.map(item => item.run_id)); return [...shown, ...page.runs.filter(item => !known.has(item.run_id))]; });
+            setNext(page.next);
+        } catch (reason) { toast.error(errorMessage(reason)); }
+    }, [name, next, api]);
 
-    useEffect(() => { setRuns([]); setShown(null); setDetail(null); void list(); }, [list]);
+    useEffect(() => { setRuns([]); setNext(null); paged.current = false; setShown(null); setDetail(null); void list(); }, [list]);
 
     useEffect(() => {
         if (!shown) { setDetail(null); return; }
@@ -65,5 +83,5 @@ export function useFlowRuns(name: string | undefined, api: EditorFlows) {
     }, [detail, api]);
 
     return { runs, shown, setShown, detail, starting, start, stop, stopping, canStop: Boolean(detail?.run.task_id && moving(detail.run)),
-        refresh: list, live: Boolean(shown && shown === live) };
+        refresh: list, live: Boolean(shown && shown === live), more: next ? more : undefined };
 }

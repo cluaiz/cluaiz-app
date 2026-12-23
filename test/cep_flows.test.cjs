@@ -222,3 +222,18 @@ test('an open editor keeps the project it was opened in when another home is cho
   await api.flowsApi.save({text:'name: weekly\n',format:'yaml'});
   assert.equal(sent[0][1].project,'second-4d5e6f');
 });
+
+test('older runs are read page by page with the Engine\'s next cursor, in a project and in Personal',async()=>{
+  engineUrl='http://127.0.0.1:8019';
+  const sent=[];
+  const h=setup(body=>{sent.push(plain(body.params));return reply(body,{runs:[runRecord({run_id:plain(body.params).after?'run_old':'run_new'})],next:plain(body.params).after?null:'run_new'});},'first-1a2b3c');
+  const first=await h.flowsApi.runsPage({name:'weekly'});
+  assert.deepEqual([first.runs.map(item=>item.run_id),first.next],[['run_new'],'run_new']);
+  const older=await h.flowsApi.runsPage({name:'weekly'},first.next);
+  assert.deepEqual([older.runs.map(item=>item.run_id),older.next],[['run_old'],null]);
+  assert.deepEqual(sent,[{name:'weekly',project:'first-1a2b3c'},{name:'weekly',after:'run_new',project:'first-1a2b3c'}]);
+  const personal=[];
+  const p=setup(body=>{personal.push(plain(body.params));return reply(body,{runs:[],next:'run_9'});});
+  assert.equal((await p.flowsApi.runsPage(undefined,'run_5')).next,'run_9');
+  assert.deepEqual(personal,[{after:'run_5',personal:true}]);
+});

@@ -23,6 +23,9 @@ export interface FlowRun {
     task_id?: string | null;
 }
 
+/** One page of `automations.runs`, newest first; `next` is the cursor of the following older page (none: the last) */
+export interface RunPage { runs: FlowRun[]; next: string | null }
+
 export interface RunStep {
     id: string; kind: string; status: string; place?: string;
     attempts?: { started_at?: string; ms?: number; error?: { message?: string } | null }[];

@@ -31,9 +31,11 @@ const toggle = (label: string, on: boolean, onPress: () => void) =>
  * (`RunData`: table, JSON or schema, search, copy) with each round of a loop and the error in full. Arrow keys walk the
  * steps, a step opens its settings or runs again from it, the panel grows taller or fills the editor.
  */
-export const RunLogs = memo(({ detail, runs, shownRun, statuses, titles, picked, open, onOpen, onPick, onShowRun, onOpenStep, onRerun, onClear, pinned, onPin }: {
+export const RunLogs = memo(({ detail, runs, shownRun, statuses, titles, picked, open, onOpen, onPick, onShowRun, onOpenStep, onRerun, onClear, pinned, onPin, onMoreRuns }: {
     detail: RunDetail | null;
     runs: FlowRun[];
+    /** Adds the next older page of this automation's runs to the run list; left out when every run is listed */
+    onMoreRuns?: () => void;
     shownRun: string | null;
     statuses: Record<string, StepStatus>;
     titles: Record<string, string>;
@@ -93,6 +95,7 @@ export const RunLogs = memo(({ detail, runs, shownRun, statuses, titles, picked,
                 {runs.length > 0 && <div className="shrink-0"><Dropdown size="sm" value={shownRun ?? ''} placeholder="Pick a run"
                     options={[{ value: '', label: 'No run shown' }, ...runs.map(item => ({ value: item.run_id, label: `${item.status} · ${when(item.created_at)}` }))]}
                     onChange={value => onShowRun(value || null)} /></div>}
+                {onMoreRuns && <Tooltip title="Add older runs to the list"><IconButton size="xs" aria-label="Show older runs" onClick={() => onMoreRuns()}><Lucide.History /></IconButton></Tooltip>}
                 {toggle('Input', panes.input, () => setPanes(now => ({ ...now, input: !now.input })))}
                 {toggle('Output', panes.output, () => setPanes(now => ({ ...now, output: !now.output })))}
                 {run && <Tooltip title="Clear the run from the canvas"><IconButton size="xs" aria-label="Clear the run" onClick={onClear}><Lucide.Eraser /></IconButton></Tooltip>}

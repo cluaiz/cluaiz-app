@@ -507,3 +507,5 @@ every node kind (`automation_ports.test.cjs`: the canvas draws and refuses exact
 on 2026-12-21. Browser checks are listed in `src/features/automation/README.md`.
 
 `automation_editor_home.test.tsx` (bundle with `--jsx=automatic`): the step panels of an automation editor read the editor's home (`useEditorHome`), and a run step's automation is read from that home (Personal sends no project).
+
+`node --test test/cep_flows.test.cjs` runs the automation adapter through the CEP harness; it includes older runs read page by page with the Engine's `next` cursor (`after`), in a project and in Personal, and the older-Engine fallback.
