@@ -8,12 +8,13 @@ import { Dropdown } from '@cluaiz/ui/select';
 import { toolProblem } from '../../api/engine/tools/httpRequest';
 import { findPages, siteProblem, type SiteDraft } from './crawl';
 import type { FieldsProps } from './kinds';
+import { MoreOptions } from './MoreOptions';
 
 const DEPTHS = ['Only this page', 'This page and the pages it links to', 'Two links away', 'Three links away'].map((label, at) => ({ value: String(at), label }));
 const MOST = [10, 20, 50, 100].map(count => ({ value: String(count), label: `${count} pages` }));
 
-/** Where to look on a website, "Find pages", and the pages found to pick from. `held`: pages the source has already */
-export function SiteFields({ draft, set, held = [] }: Pick<FieldsProps<SiteDraft>, 'draft' | 'set'> & { held?: string[] }) {
+/** The address, then "Find pages", and the pages found to pick from. `held`: pages the source has already */
+export function SiteFields({ draft, set, name, note, held = [] }: Omit<FieldsProps<SiteDraft>, 'home'> & { held?: string[] }) {
     const [state, setState] = useState<{ busy: boolean; text: string; error: string }>({ busy: false, text: '', error: '' });
     const work = useRef<AbortController | null>(null);
     useEffect(() => () => work.current?.abort(), []);
@@ -46,13 +47,7 @@ export function SiteFields({ draft, set, held = [] }: Pick<FieldsProps<SiteDraft
     const all = usable.length > 0 && usable.every(page => draft.chosen.includes(page.url));
     return <>
         <Field label="Address" required description="Where to start, such as https://example.com/help"><Input sizeVariant="sm" value={draft.start} onChange={event => change({ start: event.target.value })} /></Field>
-        <div className="grid gap-md sm:grid-cols-2">
-            <Field label="Follow links"><Dropdown size="sm" aria-label="Follow links" className="w-full" triggerClassName="w-full" value={String(draft.depth)} options={DEPTHS} onChange={value => change({ depth: Number(value) })} /></Field>
-            <Field label="Most pages"><Dropdown size="sm" aria-label="Most pages" className="w-full" triggerClassName="w-full" value={String(draft.max_pages)} options={MOST} onChange={value => change({ max_pages: Number(value) })} /></Field>
-            <Field label="Only these paths" description="One per line, such as /help"><TextArea sizeVariant="sm" rows={2} value={draft.include} onChange={event => change({ include: event.target.value })} /></Field>
-            <Field label="Leave out these paths" description="One per line, such as /blog"><TextArea sizeVariant="sm" rows={2} value={draft.exclude} onChange={event => change({ exclude: event.target.value })} /></Field>
-        </div>
-        <Field label="Sitemap" description="If the website has one, such as https://example.com/sitemap.xml"><Input sizeVariant="sm" value={draft.sitemap} onChange={event => change({ sitemap: event.target.value })} /></Field>
+        {name}
         <div className="flex items-center gap-sm">
             <Button type="button" size="sm" variant="outline" disabled={state.busy} onClick={() => void find()}><Search className="h-3.5 w-3.5" />Find pages</Button>
             <span role="status" className="text-sm text-[var(--text-secondary)]">{state.text}</span>
@@ -70,5 +65,15 @@ export function SiteFields({ draft, set, held = [] }: Pick<FieldsProps<SiteDraft
                 </label>)}
             </div>
         </div>}
+        <MoreOptions count={note ? 6 : 5}>
+            {note}
+            <div className="grid gap-md sm:grid-cols-2">
+                <Field label="Follow links"><Dropdown size="sm" aria-label="Follow links" className="w-full" triggerClassName="w-full" value={String(draft.depth)} options={DEPTHS} onChange={value => change({ depth: Number(value) })} /></Field>
+                <Field label="Most pages"><Dropdown size="sm" aria-label="Most pages" className="w-full" triggerClassName="w-full" value={String(draft.max_pages)} options={MOST} onChange={value => change({ max_pages: Number(value) })} /></Field>
+                <Field label="Only these paths" description="One per line, such as /help"><TextArea sizeVariant="sm" rows={2} value={draft.include} onChange={event => change({ include: event.target.value })} /></Field>
+                <Field label="Leave out these paths" description="One per line, such as /blog"><TextArea sizeVariant="sm" rows={2} value={draft.exclude} onChange={event => change({ exclude: event.target.value })} /></Field>
+            </div>
+            <Field label="Sitemap" description="If the website has one, such as https://example.com/sitemap.xml"><Input sizeVariant="sm" value={draft.sitemap} onChange={event => change({ sitemap: event.target.value })} /></Field>
+        </MoreOptions>
     </>;
 }

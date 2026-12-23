@@ -39,7 +39,7 @@ export function AccordionGroup({ level = 'group', icon, title, count, open, onTo
     const Chevron = open ? ChevronDown : ChevronRight;
     return (
         <div className={style.box}>
-            <button type="button" onClick={onToggle} className={style.head}>
+            <button type="button" aria-expanded={open} onClick={onToggle} className={style.head}>
                 <div className={style.name}>
                     {icon}
                     <span className={style.title}>{title}</span>

@@ -8,7 +8,7 @@ export const PERSONAL_VIEW = 'personal';
 export interface WorkRoute {
     viewId: string;
     projectId?: string;
-    area?: 'agent' | 'chats' | 'study';
+    area?: 'agent' | 'chats' | 'study' | 'sources';
     trail: string[];
     file?: string;
     chatId?: string | null;
@@ -31,7 +31,7 @@ export function readWorkRoute(search: string): WorkRoute {
     return {
         viewId, projectId, trail, file,
         ...(area === 'chats' && params.has('c') ? { chatId: params.get('c') || null } : {}),
-        area: area === 'agent' || area === 'chats' || area === 'study' ? area : undefined,
+        area: area === 'agent' || area === 'chats' || area === 'study' || area === 'sources' ? area : undefined,
         invalidPath: trail.some((segment) => !validSegment(segment)) || (file !== undefined && !validSegment(file)),
     };
 }
