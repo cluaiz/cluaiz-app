@@ -22,12 +22,12 @@ type Open = { view: SavedPage } | { note: SavedPage } | { find: true } | null;
 
 /** One website: when it was read last, "Refresh now", and its pages with their copies, notes and errors */
 export function WebsitePage({ home, source, onChange }: { home: Home; source: Site; onChange: (source: Source) => void }) {
-    const key = sourceFolder(home.base, source.id);
+    const key = sourceFolder(home.base, source);
     const work = useRefresh(state => state.byFolder[key]);
     const [open, setOpen] = useState<Open>(null);
     const { website } = source;
     // The record on disk is the truth: a refresh goes on while this page is closed
-    useEffect(() => { if (work) void readSource(home.base, source.id).then(now => { if (now) onChange(now); }, () => undefined); }, [work?.done, work?.running]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (work) void readSource(home.base, source).then(now => { if (now) onChange(now); }, () => undefined); }, [work?.done, work?.running]); // eslint-disable-line react-hooks/exhaustive-deps
     const change = async (next: (now: Website) => Website) => {
         const saved = await changeSource(home.base, source, now => ({ ...now, website: next(now.website) }));
         onChange(saved);

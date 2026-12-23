@@ -1,6 +1,6 @@
 import type { ConnectionKind } from '../../api/engine/tools/connections';
 
-/** The record of one source, `source.json` in its folder. The App writes it; SKILL.md beside it is made from it (`skillText.ts`) */
+/** The record of one source, `source.json` in its folder. The App writes it and the Engine reads it for the chats of the home */
 export const FORMAT = 'cluaiz.source/1';
 export interface SavedPage {
     url: string; title: string;
@@ -21,7 +21,7 @@ export interface ExternalApi {
     /** The saved connection's reference; the key itself is only in the Engine */
     connection?: string;
 }
-interface Common { format: typeof FORMAT; id: string; name: string; note: string; group?: string; created: string }
+interface Common { format: typeof FORMAT; id: string; name: string; note: string; created: string }
 export type Source = Common & ({ kind: 'website'; website: Website } | { kind: 'api'; api: ExternalApi } | { kind: 'link'; url: string });
 
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -56,7 +56,7 @@ export function httpsUrl(text: string): URL | null {
     } catch { return null; }
 }
 
-/** Why a name cannot be used, or null. The Engine finds a source by its name, and `<name>/<file>` is a file of it */
+/** Why a name cannot be used, or null. The Engine finds a source by its name */
 export function nameProblem(name: string, taken: string[]): string | null {
     const value = name.trim();
     if (!value) return 'Give it a name';

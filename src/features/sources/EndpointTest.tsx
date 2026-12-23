@@ -8,7 +8,7 @@ import { sendHttp, toolProblem, type HttpAnswer, type HttpQuestion } from '../..
 import { WRITES } from '../automation/nodes/web/webFields';
 import type { Home } from './kinds';
 import type { Endpoint, ExternalApi } from './record';
-import { endpointUrl } from './skillText';
+import { endpointUrl } from './pageText';
 
 const shown = (answer: HttpAnswer) => answer.json !== undefined ? JSON.stringify(answer.json, null, 2) : answer.text ?? '';
 

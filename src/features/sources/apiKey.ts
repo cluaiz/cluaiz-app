@@ -3,7 +3,7 @@ import { connectionProblem, connectionRef, listConnections, removeConnection, sa
 import { toolProblem } from '../../api/engine/tools/httpRequest';
 import type { Home } from './kinds';
 import { httpsUrl, slug, type Endpoint, type ExternalApi } from './record';
-import { endpointUrl } from './skillText';
+import { endpointUrl } from './pageText';
 
 /** What the form holds. The key is only here until it is saved in the Engine; the record on disk never gets it */
 export interface ApiDraft { base: string; sign_in: 'none' | ConnectionKind; methods: string[]; secret: string; parameter: string }

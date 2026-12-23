@@ -8,7 +8,7 @@ import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
 const engine = fakeEngine();
 beforeEach(() => { engine.reset(); useRefresh.setState({ byFolder: {} }); });
-const BASE = '/home/workspace/shop', KEY = `${BASE}/.agents/skills/sources/docs`;
+const BASE = '/home/workspace/shop', KEY = `${BASE}/sources/websites/docs`;
 const draft = (over: Partial<SiteDraft> = {}): SiteDraft => ({ start: 'https://acme.com/help', sitemap: '', include: '', exclude: '', depth: 1, max_pages: 20, found: null, chosen: [], ...over });
 const page = (name: string, over: Partial<SavedPage> = {}): SavedPage => ({ url: `https://acme.com/${name}`, title: name, file: '', ...over });
 const site = (pages: SavedPage[]): Site => ({ format: FORMAT, id: 'docs', name: 'Docs', note: '', created: '', kind: 'website', website: { start: 'https://acme.com/help', include: [], exclude: [], depth: 1, max_pages: 20, pages } });
@@ -104,7 +104,7 @@ test('after Stop the refresh stays on until its page is done, so a second one ca
 
 test('a website removed during its refresh does not come back', async () => {
     const source = await writeSource(BASE, site([page('a'), page('b')])) as Site;
-    web(async () => { await removeSource(BASE, 'docs'); return { status: 'success', content: 'x' }; });
+    web(async () => { await removeSource(BASE, { kind: 'website', id: 'docs' }); return { status: 'success', content: 'x' }; });
     await refreshSite(BASE, source);
     assert.deepEqual([...engine.files.keys()], []);
 });

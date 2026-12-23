@@ -7,7 +7,7 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | File | What it does |
 |---|---|
 | `record.ts` | the record of a source (`source.json`, format `cluaiz.source/1`), its check when read, names and folder names |
-| `skillText.ts` | the SKILL.md a chat reads, and the front matter of a page copy |
+| `pageText.ts` | the front matter of a page copy, and its text to show |
 | `disk.ts` | lists, reads, writes and removes sources with `fs.*` |
 | `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
 | `apiKey.ts`, `ApiFields.tsx` | an external API's form and its checks; saves its key in the Engine as a connection of the project |
@@ -16,16 +16,16 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `refresh.ts` | reads all pages one after another, writes their copies, and keeps the progress while the page is closed |
 | `SiteFields.tsx`, `WebsitePage.tsx`, `PageView.tsx` | where to look and the pages to pick; one website with its pages; a copy to read |
 | `openSite.ts` | opens an address in the App's browser |
-| `SourceDialogs.tsx` | Add, and Edit of name, note and folder |
+| `SourceDialogs.tsx` | Add, and Edit of name and note |
 | `SourcesPage.tsx` | the list, opened from the "Websites & APIs" card of `notebook/agents/AgentsFolder.tsx` |
 
 ## On disk
 
 ```text
-<the home's own folder>/.agents/skills/sources/<id>/
-  source.json      the record
-  SKILL.md         made from the record on every change; an edit by hand is replaced
-  pages/<page>.md  a website's copies
+<the home's own folder>/sources/
+  websites/<name>/source.json      the record: address, what to look for, pages with notes
+  websites/<name>/pages/<page>.md  a copy; `url`, `title` and `copied` in its front matter
+  apis/<name>/source.json          the record: address, sign-in, methods, endpoints
 ```
 
 A linked project uses its folder in the Engine's workspace (`projects.list` `folder`), so nothing is written into the
@@ -35,9 +35,9 @@ user's own folder.
 
 | Decision | Why | Alternative not taken |
 |---|---|---|
-| A source is a skill folder | the Engine already lists skills to a chat and reads grouped folders 4 deep, so chats find a source with no Engine change | `.agents/knowledge/`: the Engine reads nothing there |
-| Website text stays in `pages/`, never in SKILL.md | the Engine heads a matching skill with "Follow them:"; text of a website must not stand there | one skill per page |
-| Page titles are cut to one line of 80 characters and marked as information | they come from the website too | no titles: a chat could not pick a page from an address such as `/p/123` |
+| `sources/` stands beside `.agents` | `.agents` holds what an agent follows (rules, skills, memory, automations); a source is knowledge, like a document | a skill folder: the Engine heads a matching skill with "Follow them:", and text of a website must not stand there |
+| One folder per kind, one folder per source | each opens and shows as what it is, and no list file can disagree with the disk | one flat folder: a website and an API look the same |
+| The App writes records and copies only | the Engine reads them and says what they are to a chat, in one place | a text for chats made here on every change |
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |
 | A key goes only to the Engine (`tools.set_settings`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
 | Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
@@ -47,7 +47,7 @@ user's own folder.
 | Markdown first; a page too long for it as plain text, remembered in `format` | `web_fetch` refuses a refresh whose Markdown has more than 100 parts, seen on doc.rust-lang.org/book and docs.python.org | text for every page: no headings |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
 | A copy is shown without HTML, pictures become links, and diagrams stay text | it is a website's text; opening it must not call the website | the chat's renderer as it is |
-| A name is checked against every skill of the home when it is saved | the Engine keeps one skill per name; a second one would be hidden without a word | checking only the other sources |
+| A name is used once in a home, across websites and APIs | a chat asks for a source by its name | a name per kind: a chat could get the wrong one |
 
 ## Tests
 

@@ -6,7 +6,7 @@ import { errorMessage } from '../../api/client/errors';
 import { joinPath, readText } from '../notebook/disk/diskApi';
 import { openSite } from './openSite';
 import type { SavedPage } from './record';
-import { pageBody } from './skillText';
+import { pageBody } from './pageText';
 
 const plain = (content: string) => <pre className="whitespace-pre-wrap font-mono text-xs">{content}</pre>;
 

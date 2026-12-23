@@ -1,6 +1,6 @@
 import { callCep } from '../../api/client/cep';
 import { httpsUrl, type SavedPage, type Website } from './record';
-import { oneLine } from './skillText';
+import { oneLine } from './pageText';
 
 /** What the form of a website holds; the paths are one per line */
 export interface SiteDraft { start: string; sitemap: string; include: string; exclude: string; depth: number; max_pages: number; found: FoundPage[] | null; chosen: string[] }
