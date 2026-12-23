@@ -53,7 +53,7 @@ user's own folder.
 | A + with one possible action does it at once; `sources` itself has no + and no filter | it holds two fixed folders, and a menu with one row is one click more | the same menu everywhere |
 | Lists show a title without the website's own name; the record keeps the full title | "Returns" is read faster than "Returns, My Shop" repeated on each row | changing the saved title |
 | `sources/` stands beside `.agents` | `.agents` holds what an agent follows (rules, skills, memory, automations); a source is knowledge, like a document | a skill folder: the Engine heads a matching skill with "Follow them:", and text of a website must not stand there |
-| Nothing of `sources` shows in a project whose own folder is named `.agents`, nor inside any `.agents` folder (`notebook/agentsFolder.ts`) | that folder holds agent files only; its name decides, not the project's title | the tiles in every project |
+| Nothing of `sources` shows in a project whose own folder is named `.agents` or lies inside one at any depth, nor inside any `.agents` folder (`notebook/agentsFolder.ts`) | that folder holds agent files only; the names in its path decide, not the project's title | the tiles in every project |
 | One folder per kind, one folder per source | each opens and shows as what it is, and no list file can disagree with the disk | one flat folder: a website and an API look the same |
 | The App writes records and copies only | the Engine reads them and says what they are to a chat, in one place | a text for chats made here on every change |
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |

@@ -38,17 +38,17 @@ test('.agents says how many parts its page lists, also before anything is on dis
     assert.deepEqual(await says(), ['2 files', '5 folders']);
 });
 
-test('a project whose own folder is named .agents shows only what is on disk: no tiles, no Add source, no sources page', () => {
+test('a project whose own folder is named .agents, or lies inside such a folder, shows only what is on disk: no tiles, no Add source, no sources page', () => {
     const route = { viewId: 'all', projectId: 'p', trail: [] as string[] }, asked = { ...route, area: 'sources' as const, trail: ['websites'] };
-    for (const folder of ['C:\\Users\\me\\code\\.agents', '/home/me/.agents/', 'C:/x/.Agents']) {
+    for (const folder of ['C:\\Users\\me\\code\\.agents', '/home/me/.agents/', 'C:/x/.Agents', '/x/.agents/skills', 'C:\\x\\.agents\\skills\\a']) {
         assert.equal(inAgentsFolder(folder), true);
         assert.deepEqual(homeTiles(BASE, 'Any title', route, folder), []);
         assert.deepEqual(addSourceMenu(route, undefined, folder), []);
         assert.deepEqual(routeIn(folder, asked), route);
         assert.equal(routeIn(folder, { ...route, area: 'chats' }).area, 'chats');
     }
-    // The folder's name decides, not the title, and only the whole name
-    for (const folder of ['C:\\code\\shop', '/home/me/my.agents', '/home/me/.agents-old', undefined]) {
+    // The names in its path decide, not the title, and only a whole name
+    for (const folder of ['C:\\code\\shop', '/home/me/my.agents', '/home/me/.agents-old', '/home/me/my.agents/shop', undefined]) {
         assert.equal(inAgentsFolder(folder), false);
         assert.deepEqual(homeTiles(BASE, '.agents', route, folder).map(tile => tile.name), ['.agents', 'sources']);
         assert.equal(addSourceMenu(route, undefined, folder)[0].label, 'Add source');
