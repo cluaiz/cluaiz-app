@@ -270,7 +270,7 @@ export function ChatWindow(props: ChatWindowProps) {
     // scroll, the scroll-to-bottom button with the unread count. A host with its own scrollButton keeps its own.
     const column = React.useRef<HTMLDivElement>(null);
 
-    // One composer element moves between the empty state and the bottom (layoutId), as in the App. The id is per
+    // The composer moves between the empty state and the bottom (layout), as in the App. The id is per
     // window: with a shared id, two ChatWindows on one page (a split, the showcase) hide all composers but the last.
     const composerLayoutId = `chat-window-composer-${React.useId()}`;
     const composerNode = showComposer && <motion.div layout layoutId={composerLayoutId} className="relative w-full">
@@ -296,16 +296,7 @@ export function ChatWindow(props: ChatWindowProps) {
             end={<>{chatPart(showPrivateToggle, onPrivateChange) && (privateToggleWhen === 'always' || messages.length === 0 || rest.isPrivate) && <>{rest.isPrivate && onPrivateModeChange && <PrivateModeSelector mode={privateMode} onChange={onPrivateModeChange} />}<PrivateModeToggleButton isIncognito={Boolean(rest.isPrivate)} onClick={() => onPrivateChange?.(!rest.isPrivate)} /></>}{headerEnd}</>}
             showClose={chatPart(showClose, onClose) && messages.length > 0} onClose={onClose} />)}
 
-        {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
-            {/* The call strip opens over the gap under the greeting: the greeting makes room, the box stays */}
-            {emptyState ?? <div className={`transition-transform duration-normal ${rest.call?.phase ? '-translate-y-4' : ''}`}>{rest.isPrivate ? <PrivateGreeting mode={privateMode} /> : <DynamicGreeting />}</div>}
-            {/* Engine offline: a faint WifiOff mark behind the greeting */}
-            {rest.offline && <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
-                <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
-            </div>}
-            {composerNode && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl`}>{composerNode}</div>}
-        </div> : <>
-            {messageList ?? <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
+        {!empty && (messageList ?? <div className="flex-1 relative overflow-hidden flex flex-col min-h-0">
                 {listTop ?? <AnimatePresence>{(deck || engineDeck) && <motion.div key="audio-deck" initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -10, scale: 0.98 }} transition={{ duration: motionDuration.normal, ease: motionEase.standard }} className={`relative z-40 ${COLUMN} px-lg @4xl/chat:px-0 pt-sm pb-xs flex-shrink-0`}>
                     {engineDeck && useSpeechEngine ? <SpeechDeck key={engineDeck.messageId} target={engineDeck} use={useSpeechEngine} /> : deck && <ChatAudioDeck {...deck} />}
@@ -330,19 +321,29 @@ export function ChatWindow(props: ChatWindowProps) {
                         const i = messages.findIndex(m => m.id === id);
                         if (i >= 0) rest.onMessageAction?.('bookmark', messages[i], i);
                     } : undefined} />}
-            </div>}
-            <div className="relative">
+            </div>)}
+        {/* The box keeps its place in the tree from the empty state to the first message: a place of its own in each made a
+            new box, without what was being written */}
+        <div className={empty ? 'flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative' : 'relative'}>
+            {empty ? <>
+                {/* The call strip opens over the gap under the greeting: the greeting makes room, the box stays */}
+                {emptyState ?? <div className={`transition-transform duration-normal ${rest.call?.phase ? '-translate-y-4' : ''}`}>{rest.isPrivate ? <PrivateGreeting mode={privateMode} /> : <DynamicGreeting />}</div>}
+                {/* Engine offline: a faint WifiOff mark behind the greeting */}
+                {rest.offline && <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
+                    <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />
+                </div>}
+            </> : <>
                 {/* Full-width fade from the list into the composer */}
                 <div className="absolute left-0 right-0 h-6 -top-6 bg-gradient-to-b from-transparent to-[var(--bg-primary)] pointer-events-none z-sticky" />
                 {showScrollToBottom && (scrollButton
                     ? <ChatScrollToBottomButton show={scrollButton.show} streamingHere={streaming} unreadCount={scrollButton.unreadCount ?? 0} onClick={scrollButton.onClick} />
                     : !messageList && <ChatScrollToBottomButton show={scroll.showScrollButton} streamingHere={streaming} unreadCount={scroll.unreadCount} onClick={() => scroll.scrollToBottom()} />)}
-                {bottomBar ?? menu.selectionBar ?? ((composerNode || contextNode) && <div className={`relative ${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl ${contextNode ? "" : "pb-sm @lg/chat:pb-md"}`}>
-                    {composerNode}
-                    {contextNode}
-                </div>)}
-            </div>
-        </>}
+            </>}
+            {(empty ? undefined : bottomBar ?? menu.selectionBar) ?? ((composerNode || contextNode) && <div className={`${COLUMN} z-sticky px-sm @lg/chat:px-lg @2xl/chat:px-2xl ${empty ? '' : contextNode ? 'relative' : 'relative pb-sm @lg/chat:pb-md'}`}>
+                {composerNode}
+                {contextNode}
+            </div>)}
+        </div>
         {marks}
         {overlay}
         {menu.menus}
