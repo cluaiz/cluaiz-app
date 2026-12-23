@@ -16,6 +16,7 @@ import { errorText } from '../disk/diskApi';
 import { AgentsPage } from '../agents/AgentsPage';
 import { SourcesPage } from '../../sources/SourcesPage';
 import { addSourceMenu } from '../../sources/addSourceMenu';
+import { routeIn } from '../agentsFolder';
 import { homeTiles } from '../homeTiles';
 import { WorkProjectChatContent } from './WorkProjectChats';
 import { useSidebarPanel } from '../../../components/layout/useSidebarPanel';
@@ -77,7 +78,8 @@ function ProjectDescription({ description, onSave }: { description: string; onSa
  * like a folder on disk. There are only folders and pages; a page is either written in the editor or an
  * uploaded document (PDF, Word, text, image), whose bytes are kept in IndexedDB (workFiles.ts).
  */
-export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ book, route }) => {
+export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ book, route: asked }) => {
+    const route = routeIn(book.path, asked);
     const { viewport, setCollapsed } = useSidebarPanel();
     const { getChildren, setCurrentFolderId, setActivePageId, updateItem, createItem } = useNotebookStore();
     const children = getChildren(book.id);
@@ -193,7 +195,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
             )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
                 {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} onBack={goBack}
-                    fixed={home && homeTiles(home.base, book.title, route)} creators={home && addSourceMenu(route)} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                    fixed={home && homeTiles(home.base, book.title, route, book.path)} creators={home && addSourceMenu(route, undefined, book.path)} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
             </div>

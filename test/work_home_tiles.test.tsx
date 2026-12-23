@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as runtime from 'react';
 import { soleAction } from '../src/features/notebook/disk/DiskFolder';
 import { AgentsFolder } from '../src/features/notebook/agents/AgentsFolder';
+import { inAgentsFolder, routeIn } from '../src/features/notebook/agentsFolder';
+import { addSourceMenu } from '../src/features/sources/addSourceMenu';
 import { homeTiles } from '../src/features/notebook/homeTiles';
 import { countInside, countSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { sourcesTile } from '../src/features/sources/look';
@@ -27,6 +29,30 @@ test('the .agents page of a project and of Personal never lists sources; the top
         assert.deepEqual(tiles.map(tile => tile.name), ['.agents', 'sources']);
         assert.equal(tiles[1].path, `${base}/sources`);
     }
+});
+
+test('a project whose own folder is named .agents shows only what is on disk: no tiles, no Add source, no sources page', () => {
+    const route = { viewId: 'all', projectId: 'p', trail: [] as string[] }, asked = { ...route, area: 'sources' as const, trail: ['websites'] };
+    for (const folder of ['C:\\Users\\me\\code\\.agents', '/home/me/.agents/', 'C:/x/.Agents']) {
+        assert.equal(inAgentsFolder(folder), true);
+        assert.deepEqual(homeTiles(BASE, 'Any title', route, folder), []);
+        assert.deepEqual(addSourceMenu(route, undefined, folder), []);
+        assert.deepEqual(routeIn(folder, asked), route);
+        assert.equal(routeIn(folder, { ...route, area: 'chats' }).area, 'chats');
+    }
+    // The folder's name decides, not the title, and only the whole name
+    for (const folder of ['C:\\code\\shop', '/home/me/my.agents', '/home/me/.agents-old', undefined]) {
+        assert.equal(inAgentsFolder(folder), false);
+        assert.deepEqual(homeTiles(BASE, '.agents', route, folder).map(tile => tile.name), ['.agents', 'sources']);
+        assert.equal(addSourceMenu(route, undefined, folder)[0].label, 'Add source');
+        assert.equal(routeIn(folder, asked), asked);
+    }
+});
+
+test('inside the .agents folder a linked project has on disk, the + offers no source', () => {
+    const route = { viewId: 'all', projectId: 'p', trail: ['.agents', 'skills'] };
+    assert.deepEqual(addSourceMenu(route, undefined, '/code/shop'), []);
+    assert.equal(addSourceMenu({ ...route, trail: ['docs'] }, undefined, '/code/shop').length, 1);
 });
 
 const site = (id: string): Source => ({ format: FORMAT, id, name: id, note: '', created: '', kind: 'website', website: { start: 'https://acme.com/', include: [], exclude: [], depth: 1, max_pages: 5,
