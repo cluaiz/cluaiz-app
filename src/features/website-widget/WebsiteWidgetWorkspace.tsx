@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
@@ -18,7 +18,8 @@ import {
     type SavedReply,
     type WidgetStudioConfig,
 } from './studio/types';
-import { INITIAL_NOTIF_SIM, type NotifSimState } from './studio/NotifBubble';
+import { playNotificationSound } from './studio/notifSound';
+import { FIXED_POPUP_STAY_SECS, INITIAL_NOTIF_SIM, type NotifSimState } from './studio/NotifBubble';
 import { StudioEditor } from './studio/StudioEditor';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/OverviewPage';
@@ -109,14 +110,7 @@ function WidgetWorkspace({
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
     const [notifSim, setNotifSim] = useState<NotifSimState>(INITIAL_NOTIF_SIM);
-    const notifTickRef = useRef<number | null>(null);
-    const stopNotifTick = () => {
-        if (notifTickRef.current !== null) {
-            window.clearInterval(notifTickRef.current);
-            notifTickRef.current = null;
-        }
-    };
-    useEffect(() => () => stopNotifTick(), []);
+    const [notifPaused, setNotifPaused] = useState(false);
     const { floating, panelClass, panelStyle } = usePanelStyle();
     const [settings, setSettings] = useState(() => {
         const all = sdk.storage.get(STORAGE_KEY) as Record<string, unknown> | null;
@@ -124,50 +118,61 @@ function WidgetWorkspace({
     });
     const activeStudioConfig = studioDraft ?? settings.studioConfig;
     const [error, setError] = useState('');
+    const isFixedMode = activeStudioConfig.launcher.triggerMode === 'fixed';
+    const notifBudget = isFixedMode
+        ? Math.max(1, activeStudioConfig.launcher.notificationBudget || 2)
+        : 3;
 
     useEffect(() => {
         if (!activeStudioConfig.launcher.showTeaser) {
-            stopNotifTick();
+            setNotifPaused(false);
             setNotifSim(INITIAL_NOTIF_SIM);
         }
     }, [activeStudioConfig.launcher.showTeaser]);
 
+    useEffect(() => {
+        if (notifSim.phase !== 'showing' || notifPaused) return;
+        const timer = window.setInterval(() => {
+            setNotifSim(curr => {
+                if (curr.phase !== 'showing') return curr;
+                if (curr.secsLeft <= 1) {
+                    const nextUnread = Math.min(notifBudget, curr.unreadCount + 1);
+                    const nextPhase = isFixedMode && curr.sentCount >= notifBudget ? 'exhausted' : 'folded';
+                    return { ...curr, phase: nextPhase, unreadCount: nextUnread, secsLeft: 0 };
+                }
+                return { ...curr, secsLeft: curr.secsLeft - 1 };
+            });
+        }, 1000);
+        return () => window.clearInterval(timer);
+    }, [notifSim.phase, notifPaused, isFixedMode, notifBudget]);
+
     const triggerNotifNow = () => {
         if (!activeStudioConfig.launcher.showTeaser) return;
-        stopNotifTick();
-        const budget = Math.max(1, activeStudioConfig.launcher.notificationBudget || 2);
-        const staySecs = activeStudioConfig.launcher.teaserDurationSecs ?? 8;
+        setNotifPaused(false);
+        playNotificationSound(activeStudioConfig.launcher.notificationSound ?? 'chime');
         setNotifSim(prev => {
-            if (prev.sentCount >= budget) return { ...prev, phase: 'exhausted' };
-            const previewSecs = staySecs === 0 ? 0 : Math.min(staySecs, 10);
-            if (previewSecs > 0) {
-                notifTickRef.current = window.setInterval(() => {
-                    setNotifSim(curr => {
-                        if (curr.secsLeft <= 1) {
-                            stopNotifTick();
-                            return { ...curr, phase: 'folded', unreadCount: Math.min(budget, curr.unreadCount + 1), secsLeft: 0 };
-                        }
-                        return { ...curr, secsLeft: curr.secsLeft - 1 };
-                    });
-                }, 1000);
-            }
-            return { ...prev, phase: 'showing', sentCount: prev.sentCount + 1, secsLeft: previewSecs };
+            const restarting = prev.sentCount >= notifBudget;
+            return {
+                phase: 'showing',
+                sentCount: restarting ? 1 : prev.sentCount + 1,
+                unreadCount: restarting ? 0 : prev.unreadCount,
+                secsLeft: FIXED_POPUP_STAY_SECS,
+            };
         });
     };
 
     const dismissNotifPopup = () => {
-        stopNotifTick();
-        const budget = Math.max(1, activeStudioConfig.launcher.notificationBudget || 2);
+        setNotifPaused(false);
         setNotifSim(curr => ({
             ...curr,
-            phase: 'folded',
-            unreadCount: Math.min(budget, curr.unreadCount + 1),
+            phase: isFixedMode && curr.sentCount >= notifBudget ? 'exhausted' : 'folded',
+            unreadCount: Math.min(notifBudget, curr.unreadCount + 1),
             secsLeft: 0,
         }));
     };
 
     const clearNotifSim = () => {
-        stopNotifTick();
+        setNotifPaused(false);
         setNotifSim(INITIAL_NOTIF_SIM);
     };
     const [revision, setRevision] = useState(0);
@@ -332,6 +337,8 @@ function WidgetWorkspace({
                                     readOnly={readOnly}
                                     saving={studioSaving}
                                     notifSim={notifSim}
+                                    notifPaused={notifPaused}
+                                    onNotifHoverChange={setNotifPaused}
                                     onTriggerNow={triggerNotifNow}
                                     onDismissPopup={dismissNotifPopup}
                                     onClearNotif={clearNotifSim}
@@ -369,6 +376,8 @@ function WidgetWorkspace({
                         open={previewOpen}
                         visible={previewVisible}
                         notifSim={notifSim}
+                        notifPaused={notifPaused}
+                        onNotifHoverChange={setNotifPaused}
                         onDismissNotif={dismissNotifPopup}
                         onOpenChange={nextOpen => {
                             if (nextOpen) clearNotifSim();

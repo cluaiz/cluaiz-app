@@ -23,6 +23,8 @@ export function StudioEditor({
     readOnly,
     saving,
     notifSim = INITIAL_NOTIF_SIM,
+    notifPaused = false,
+    onNotifHoverChange,
     onTriggerNow = () => {},
     onDismissPopup = () => {},
     onClearNotif = () => {},
@@ -35,6 +37,8 @@ export function StudioEditor({
     readOnly: boolean;
     saving: boolean;
     notifSim?: NotifSimState;
+    notifPaused?: boolean;
+    onNotifHoverChange?: (hovered: boolean) => void;
     onTriggerNow?: () => void;
     onDismissPopup?: () => void;
     onClearNotif?: () => void;
@@ -258,6 +262,8 @@ export function StudioEditor({
                             config={config}
                             canEdit={canEdit}
                             notifSim={notifSim}
+                            notifPaused={notifPaused}
+                            onNotifHoverChange={onNotifHoverChange}
                             onTriggerNow={onTriggerNow}
                             onDismissPopup={onDismissPopup}
                             onClearNotif={onClearNotif}

@@ -55,6 +55,8 @@ export function LiveWidgetPreview({
     open,
     visible,
     notifSim = INITIAL_NOTIF_SIM,
+    notifPaused = false,
+    onNotifHoverChange,
     onDismissNotif = () => {},
     onOpenChange,
     onPositionChange,
@@ -64,6 +66,8 @@ export function LiveWidgetPreview({
     open: boolean;
     visible: boolean;
     notifSim?: NotifSimState;
+    notifPaused?: boolean;
+    onNotifHoverChange?: (hovered: boolean) => void;
     onDismissNotif?: () => void;
     onOpenChange: (open: boolean) => void;
     onPositionChange: (patch: PositionPatch) => void;
@@ -334,8 +338,9 @@ export function LiveWidgetPreview({
                     {!drag && config.launcher.showTeaser && notifSim.phase === 'showing' && (
                         <NotifBubble
                             config={config}
-                            secsLeft={notifSim.secsLeft}
-                            staySecs={config.launcher.teaserDurationSecs ?? 8}
+                            paused={notifPaused}
+                            align={config.launcher.horizontal === 'left' ? 'left' : 'right'}
+                            onHoverChange={onNotifHoverChange}
                             onOpen={() => {
                                 onDismissNotif();
                                 onOpenChange(true);
@@ -379,7 +384,7 @@ export function LiveWidgetPreview({
                                     {config.launcher.label || 'Chat with us'}
                                 </span>
                             )}
-                            {config.launcher.showTeaser && notifSim.unreadCount > 0 && (
+                            {config.launcher.showTeaser && notifSim.phase !== 'showing' && notifSim.unreadCount > 0 && (
                                 <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-color)] px-xs text-2xs font-semibold text-[var(--accent-contrast)] ring-2 ring-[var(--bg-primary)]">
                                     {notifSim.unreadCount}
                                 </span>

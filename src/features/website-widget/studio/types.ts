@@ -7,9 +7,20 @@ export type LauncherClickEffect = 'none' | 'ripple' | 'pop' | 'shake' | 'flip';
 export type LauncherBadgeTone = 'danger' | 'success' | 'warning' | 'info' | 'accent';
 export type LauncherIconAnimationMode = 'off' | 'hover' | 'loop' | 'click';
 export type LauncherTriggerMode = 'ai' | 'fixed';
-export type LauncherTriggerSituation = 'time' | 'scroll' | 'idle' | 'exit';
-export type LauncherAiEagerness = 'quiet' | 'balanced' | 'proactive';
+export type LauncherTriggerSituation = 'time' | 'scroll' | 'idle' | 'exit' | 'return' | 'intent';
+export type LauncherAiEagerness = 'silent' | 'medium' | 'progressive';
 export type LauncherExitSensitivity = 'strict' | 'normal' | 'gentle';
+export type LauncherSoundPreset =
+    | 'none'
+    | 'chime'
+    | 'ripple'
+    | 'pop'
+    | 'bell'
+    | 'pulse'
+    | 'sparkle'
+    | 'note'
+    | 'whisper';
+export type LauncherMessageSource = 'ai' | 'custom';
 export type LauncherIconId =
     | 'message-square'
     | 'message-circle'
@@ -60,8 +71,13 @@ export interface WidgetStudioConfig {
         showTeaser: boolean;
         triggerMode: LauncherTriggerMode;
         triggerSituation: LauncherTriggerSituation;
+        triggerBehaviors: LauncherTriggerSituation[];
+        scrollTriggerCount: number;
+        returnVisitCount: number;
+        intentDwellSecs: number;
         aiEagerness: LauncherAiEagerness;
-        aiSignals: string[];
+        messageSource: LauncherMessageSource;
+        notificationSound: LauncherSoundPreset;
         teaserMessage: string;
         teaserDelaySecs: number;
         scrollDepthPct: number;
@@ -132,8 +148,13 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         showTeaser: false,
         triggerMode: 'ai',
         triggerSituation: 'time',
-        aiEagerness: 'balanced',
-        aiSignals: ['scroll', 'idle', 'exit'],
+        triggerBehaviors: ['time', 'scroll'],
+        scrollTriggerCount: 1,
+        returnVisitCount: 2,
+        intentDwellSecs: 12,
+        aiEagerness: 'medium',
+        messageSource: 'ai',
+        notificationSound: 'chime',
         teaserMessage: 'Hi! Need help choosing the right plan?',
         teaserDelaySecs: 6,
         scrollDepthPct: 50,
@@ -144,7 +165,7 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         notificationBudget: 2,
         showUnreadBadge: true,
         badgeColor: 'danger',
-        badgeCount: 1,
+        badgeCount: 0,
         idleAnimation: 'ripple',
         entranceAnimation: 'popup',
         entranceDelaySecs: 0,

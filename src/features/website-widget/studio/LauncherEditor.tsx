@@ -108,6 +108,8 @@ export function LauncherEditor({
     config,
     canEdit,
     notifSim = INITIAL_NOTIF_SIM,
+    notifPaused = false,
+    onNotifHoverChange,
     onTriggerNow = () => {},
     onDismissPopup = () => {},
     onClearNotif = () => {},
@@ -116,6 +118,8 @@ export function LauncherEditor({
     config: WidgetStudioConfig;
     canEdit: boolean;
     notifSim?: NotifSimState;
+    notifPaused?: boolean;
+    onNotifHoverChange?: (hovered: boolean) => void;
     onTriggerNow?: () => void;
     onDismissPopup?: () => void;
     onClearNotif?: () => void;
@@ -499,6 +503,8 @@ export function LauncherEditor({
                 config={config}
                 canEdit={canEdit}
                 notifSim={notifSim}
+                notifPaused={notifPaused}
+                onNotifHoverChange={onNotifHoverChange}
                 onTriggerNow={onTriggerNow}
                 onDismissPopup={onDismissPopup}
                 onClearAll={onClearNotif}
