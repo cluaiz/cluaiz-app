@@ -7,6 +7,7 @@ import { Input, TextArea } from '@cluaiz/ui/input';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
+import { INITIAL_NOTIF_SIM, type NotifSimState } from './NotifBubble';
 import { LauncherEditor } from './LauncherEditor';
 import {
     LEAD_FIELD_OPTIONS,
@@ -21,6 +22,10 @@ export function StudioEditor({
     config,
     readOnly,
     saving,
+    notifSim = INITIAL_NOTIF_SIM,
+    onTriggerNow = () => {},
+    onDismissPopup = () => {},
+    onClearNotif = () => {},
     onPreviewOpenChange,
     onPreviewVisibleChange,
     onPatch,
@@ -29,6 +34,10 @@ export function StudioEditor({
     config: WidgetStudioConfig;
     readOnly: boolean;
     saving: boolean;
+    notifSim?: NotifSimState;
+    onTriggerNow?: () => void;
+    onDismissPopup?: () => void;
+    onClearNotif?: () => void;
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
@@ -248,6 +257,10 @@ export function StudioEditor({
                         <LauncherEditor
                             config={config}
                             canEdit={canEdit}
+                            notifSim={notifSim}
+                            onTriggerNow={onTriggerNow}
+                            onDismissPopup={onDismissPopup}
+                            onClearNotif={onClearNotif}
                             onPatch={patch}
                         />
                     )}

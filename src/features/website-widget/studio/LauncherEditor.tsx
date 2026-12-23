@@ -29,6 +29,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
 import { contrastColor } from '@cluaiz/ui/theme';
+import { INITIAL_NOTIF_SIM, type NotifSimState } from './NotifBubble';
 import { NotificationsCard } from './NotificationsCard';
 import { LAUNCHER_ICON_OPTIONS, LauncherIcon } from './WidgetIcons';
 import type {
@@ -106,10 +107,18 @@ const launcherIconToken = (sizePx: number) =>
 export function LauncherEditor({
     config,
     canEdit,
+    notifSim = INITIAL_NOTIF_SIM,
+    onTriggerNow = () => {},
+    onDismissPopup = () => {},
+    onClearNotif = () => {},
     onPatch,
 }: {
     config: WidgetStudioConfig;
     canEdit: boolean;
+    notifSim?: NotifSimState;
+    onTriggerNow?: () => void;
+    onDismissPopup?: () => void;
+    onClearNotif?: () => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     const l = config.launcher;
@@ -485,8 +494,16 @@ export function LauncherEditor({
                 </div>
             </Card>
 
-            {/* 2. Unified Proactive Notifications & Auto-trigger (real dynamic modes + inline simulator) */}
-            <NotificationsCard config={config} canEdit={canEdit} onPatch={onPatch} />
+            {/* 2. Unified Proactive Notifications & Auto-trigger (real dynamic modes + synced simulator) */}
+            <NotificationsCard
+                config={config}
+                canEdit={canEdit}
+                notifSim={notifSim}
+                onTriggerNow={onTriggerNow}
+                onDismissPopup={onDismissPopup}
+                onClearAll={onClearNotif}
+                onPatch={onPatch}
+            />
 
             {/* 3. Motion & interactions */}
             <Card variant="plain" padding="lg" className="gap-lg">

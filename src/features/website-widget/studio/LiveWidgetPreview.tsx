@@ -3,6 +3,7 @@ import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
 import { ChatView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
+import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig } from './types';
 import './launcherMotion.css';
@@ -53,6 +54,8 @@ export function LiveWidgetPreview({
     config,
     open,
     visible,
+    notifSim = INITIAL_NOTIF_SIM,
+    onDismissNotif = () => {},
     onOpenChange,
     onPositionChange,
     onLayoutChange,
@@ -60,6 +63,8 @@ export function LiveWidgetPreview({
     config: WidgetStudioConfig;
     open: boolean;
     visible: boolean;
+    notifSim?: NotifSimState;
+    onDismissNotif?: () => void;
     onOpenChange: (open: boolean) => void;
     onPositionChange: (patch: PositionPatch) => void;
     onLayoutChange: (layout: WidgetStudioConfig['window']['layout']) => void;
@@ -322,10 +327,22 @@ export function LiveWidgetPreview({
                     style={{ ...themeVars, ...dockedPositionStyle }}
                     onPointerMove={handleLauncherMagnet}
                     onPointerLeave={() => { if (mag.x !== 0 || mag.y !== 0) setMag({ x: 0, y: 0 }); }}
-                    className={`pointer-events-auto absolute flex flex-col gap-xs ${
+                    className={`pointer-events-auto absolute flex flex-col gap-sm ${
                         config.launcher.horizontal === 'left' ? 'items-start' : 'items-end'
                     } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'}`}
                 >
+                    {!drag && config.launcher.showTeaser && notifSim.phase === 'showing' && (
+                        <NotifBubble
+                            config={config}
+                            secsLeft={notifSim.secsLeft}
+                            staySecs={config.launcher.teaserDurationSecs ?? 8}
+                            onOpen={() => {
+                                onDismissNotif();
+                                onOpenChange(true);
+                            }}
+                            onDismiss={onDismissNotif}
+                        />
+                    )}
                     <div
                         className="cw-l-mag"
                         style={{
@@ -362,9 +379,9 @@ export function LiveWidgetPreview({
                                     {config.launcher.label || 'Chat with us'}
                                 </span>
                             )}
-                            {config.launcher.showTeaser && config.launcher.showUnreadBadge !== false && (
+                            {config.launcher.showTeaser && config.launcher.showUnreadBadge !== false && notifSim.unreadCount > 0 && (
                                 <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-color)] px-xs text-2xs font-semibold text-[var(--accent-contrast)] ring-2 ring-[var(--bg-primary)]">
-                                    1
+                                    {notifSim.unreadCount}
                                 </span>
                             )}
                             {burst > 0 && config.launcher.clickEffect === 'ripple' && (

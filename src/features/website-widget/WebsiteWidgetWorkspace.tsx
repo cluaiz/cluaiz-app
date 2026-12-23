@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
@@ -18,6 +18,7 @@ import {
     type SavedReply,
     type WidgetStudioConfig,
 } from './studio/types';
+import { INITIAL_NOTIF_SIM, type NotifSimState } from './studio/NotifBubble';
 import { StudioEditor } from './studio/StudioEditor';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/OverviewPage';
@@ -107,6 +108,15 @@ function WidgetWorkspace({
     const [studioSaving] = useState(false);
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
+    const [notifSim, setNotifSim] = useState<NotifSimState>(INITIAL_NOTIF_SIM);
+    const notifTickRef = useRef<number | null>(null);
+    const stopNotifTick = () => {
+        if (notifTickRef.current !== null) {
+            window.clearInterval(notifTickRef.current);
+            notifTickRef.current = null;
+        }
+    };
+    useEffect(() => () => stopNotifTick(), []);
     const { floating, panelClass, panelStyle } = usePanelStyle();
     const [settings, setSettings] = useState(() => {
         const all = sdk.storage.get(STORAGE_KEY) as Record<string, unknown> | null;
@@ -114,6 +124,55 @@ function WidgetWorkspace({
     });
     const activeStudioConfig = studioDraft ?? settings.studioConfig;
     const [error, setError] = useState('');
+
+    useEffect(() => {
+        if (!activeStudioConfig.launcher.showTeaser) {
+            stopNotifTick();
+            setNotifSim(INITIAL_NOTIF_SIM);
+        }
+    }, [activeStudioConfig.launcher.showTeaser]);
+
+    const triggerNotifNow = () => {
+        if (!activeStudioConfig.launcher.showTeaser) return;
+        stopNotifTick();
+        const budget = Math.max(1, activeStudioConfig.launcher.notificationBudget || 2);
+        const staySecs = activeStudioConfig.launcher.teaserDurationSecs ?? 8;
+        setNotifSim(prev => {
+            if (prev.sentCount >= budget) return { ...prev, phase: 'exhausted' };
+            const previewSecs = staySecs === 0 ? 0 : Math.min(staySecs, 10);
+            if (previewSecs > 0) {
+                notifTickRef.current = window.setInterval(() => {
+                    setNotifSim(curr => {
+                        if (curr.secsLeft <= 1) {
+                            stopNotifTick();
+                            const nextUnread = activeStudioConfig.launcher.showUnreadBadge !== false
+                                ? Math.min(budget, curr.unreadCount + 1)
+                                : curr.unreadCount;
+                            return { ...curr, phase: 'folded', unreadCount: nextUnread, secsLeft: 0 };
+                        }
+                        return { ...curr, secsLeft: curr.secsLeft - 1 };
+                    });
+                }, 1000);
+            }
+            return { ...prev, phase: 'showing', sentCount: prev.sentCount + 1, secsLeft: previewSecs };
+        });
+    };
+
+    const dismissNotifPopup = () => {
+        stopNotifTick();
+        const budget = Math.max(1, activeStudioConfig.launcher.notificationBudget || 2);
+        setNotifSim(curr => ({
+            ...curr,
+            phase: 'folded',
+            unreadCount: activeStudioConfig.launcher.showUnreadBadge !== false ? Math.min(budget, curr.unreadCount + 1) : curr.unreadCount,
+            secsLeft: 0,
+        }));
+    };
+
+    const clearNotifSim = () => {
+        stopNotifTick();
+        setNotifSim(INITIAL_NOTIF_SIM);
+    };
     const [revision, setRevision] = useState(0);
     const projects = useProfileQuery(projectsApi.list, revision);
     const projectList = projects.data?.projects ?? [];
@@ -275,6 +334,10 @@ function WidgetWorkspace({
                                     config={activeStudioConfig}
                                     readOnly={readOnly}
                                     saving={studioSaving}
+                                    notifSim={notifSim}
+                                    onTriggerNow={triggerNotifNow}
+                                    onDismissPopup={dismissNotifPopup}
+                                    onClearNotif={clearNotifSim}
                                     onPreviewOpenChange={setPreviewOpen}
                                     onPreviewVisibleChange={setPreviewVisible}
                                     onPatch={patchStudio}
@@ -308,7 +371,12 @@ function WidgetWorkspace({
                         config={activeStudioConfig}
                         open={previewOpen}
                         visible={previewVisible}
-                        onOpenChange={setPreviewOpen}
+                        notifSim={notifSim}
+                        onDismissNotif={dismissNotifPopup}
+                        onOpenChange={nextOpen => {
+                            if (nextOpen) clearNotifSim();
+                            setPreviewOpen(nextOpen);
+                        }}
                         onPositionChange={pos =>
                             patchStudio(c => {
                                 c.launcher.horizontal = pos.horizontal;

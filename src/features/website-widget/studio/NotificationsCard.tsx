@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
     ArrowDownRight,
     Bell,
@@ -6,7 +6,6 @@ import {
     LogOut,
     Play,
     RotateCcw,
-    Sparkles,
     Timer,
     type LucideIcon,
 } from 'lucide-react';
@@ -15,6 +14,7 @@ import { ElasticSlider, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Badge, Card, Tag } from '@cluaiz/ui/display';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
+import { NotifBubble, widgetThemeVars, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type {
     LauncherAiEagerness,
@@ -48,10 +48,18 @@ const EAGERNESS_META: Record<LauncherAiEagerness, string> = {
 export function NotificationsCard({
     config,
     canEdit,
+    notifSim,
+    onTriggerNow,
+    onDismissPopup,
+    onClearAll,
     onPatch,
 }: {
     config: WidgetStudioConfig;
     canEdit: boolean;
+    notifSim: NotifSimState;
+    onTriggerNow: () => void;
+    onDismissPopup: () => void;
+    onClearAll: () => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     const l = config.launcher;
@@ -65,72 +73,10 @@ export function NotificationsCard({
     const budget = Math.max(1, l.notificationBudget || 2);
     const staySecs = l.teaserDurationSecs ?? 8;
     const iconAnimMode: LauncherIconAnimationMode = l.iconAnimationMode ?? (l.animatedIcon ? 'loop' : 'off');
+    const themeVars = widgetThemeVars(config);
+    const mountedRef = useRef(true);
 
-    const [phase, setPhase] = useState<'idle' | 'showing' | 'folded' | 'exhausted'>('idle');
-    const [sentCount, setSentCount] = useState(0);
-    const [unreadCount, setUnreadCount] = useState(0);
-    const [secsLeft, setSecsLeft] = useState(0);
-    const tickRef = useRef<number | null>(null);
-
-    const stopTick = () => {
-        if (tickRef.current !== null) {
-            window.clearInterval(tickRef.current);
-            tickRef.current = null;
-        }
-    };
-
-    useEffect(() => () => stopTick(), []);
-
-    useEffect(() => {
-        if (!l.showTeaser) {
-            stopTick();
-            setPhase('idle');
-            setSentCount(0);
-            setUnreadCount(0);
-            setSecsLeft(0);
-        }
-    }, [l.showTeaser]);
-
-    const triggerNow = () => {
-        if (!l.showTeaser) return;
-        stopTick();
-        if (sentCount >= budget) {
-            setPhase('exhausted');
-            return;
-        }
-        const nextSent = sentCount + 1;
-        setSentCount(nextSent);
-        setPhase('showing');
-
-        if (staySecs === 0) {
-            setSecsLeft(0);
-            return;
-        }
-        // Preview counts down in real seconds (capped at 10s in studio so owners can see it fold fast)
-        const previewSecs = Math.min(staySecs, 10);
-        setSecsLeft(previewSecs);
-        tickRef.current = window.setInterval(() => {
-            setSecsLeft(prev => {
-                if (prev <= 1) {
-                    stopTick();
-                    setPhase('folded');
-                    if (l.showUnreadBadge !== false) {
-                        setUnreadCount(u => Math.min(budget, u + 1));
-                    }
-                    return 0;
-                }
-                return prev - 1;
-            });
-        }, 1000);
-    };
-
-    const resetSim = () => {
-        stopTick();
-        setPhase('idle');
-        setSentCount(0);
-        setUnreadCount(0);
-        setSecsLeft(0);
-    };
+    useEffect(() => () => { mountedRef.current = false; }, []);
 
     const toggleSignal = (id: string) => {
         onPatch(c => {
@@ -140,10 +86,7 @@ export function NotificationsCard({
         });
     };
 
-    const progressPct =
-        phase === 'showing' && staySecs > 0
-            ? Math.max(0, Math.min(100, (secsLeft / Math.min(staySecs, 10)) * 100))
-            : 0;
+    const { phase, sentCount, unreadCount, secsLeft } = notifSim;
 
     return (
         <Card variant="plain" padding="lg" className="gap-lg">
@@ -155,7 +98,7 @@ export function NotificationsCard({
                     <div>
                         <h3 className="text-lg font-semibold text-[var(--text-primary)]">Notifications & auto-trigger</h3>
                         <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                            When a proactive popup hides, it automatically folds into the launcher unread count.
+                            Popup syncs with both this preview and the bottom-corner widget, then folds into the unread count.
                         </p>
                     </div>
                 </div>
@@ -170,8 +113,8 @@ export function NotificationsCard({
 
             {l.showTeaser && (
                 <>
-                    {/* Live inline notification simulator directly inside the card */}
-                    <div className="cw-stage-grid relative flex min-h-36 flex-col justify-between gap-md rounded-md p-md">
+                    {/* Live inline notification stage synced with the main corner launcher */}
+                    <div className="cw-stage-grid relative flex min-h-40 flex-col justify-between gap-md rounded-md p-md">
                         <div className="flex flex-wrap items-center justify-between gap-sm">
                             <div className="flex flex-wrap items-center gap-xs">
                                 <Badge
@@ -190,12 +133,12 @@ export function NotificationsCard({
                                 <Badge tone="neutral" size="sm">Sent {sentCount}/{budget}</Badge>
                             </div>
                             <div className="flex items-center gap-xs">
-                                <Button variant="outline" size="sm" onClick={triggerNow} disabled={sentCount >= budget && phase !== 'exhausted'}>
+                                <Button variant="outline" size="sm" onClick={onTriggerNow} disabled={sentCount >= budget && phase !== 'exhausted'}>
                                     <Play style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
                                     {phase === 'exhausted' ? 'Limit reached' : sentCount === 0 ? 'Trigger now' : `Send nudge #${sentCount + 1}`}
                                 </Button>
                                 {(sentCount > 0 || unreadCount > 0) && (
-                                    <Button variant="ghost" size="sm" onClick={resetSim}>
+                                    <Button variant="ghost" size="sm" onClick={onClearAll}>
                                         <RotateCcw style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
                                         Reset
                                     </Button>
@@ -203,42 +146,21 @@ export function NotificationsCard({
                             </div>
                         </div>
 
-                        <div className="flex items-end justify-end gap-sm">
+                        <div className="flex flex-col items-end gap-sm">
                             {phase === 'showing' && (
-                                <div className="animate-pop flex w-full max-w-xs flex-col gap-xs overflow-hidden rounded-lg bg-[var(--bg-secondary)] p-sm shadow-[var(--shadow-md)]">
-                                    <div className="flex items-center gap-xs text-xs text-[var(--text-primary)]">
-                                        <Sparkles style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)', color: 'var(--accent-color)' }} aria-hidden="true" />
-                                        <span className="font-medium">AI proactive nudge #{sentCount}</span>
-                                    </div>
-                                    <span className="text-xs text-[var(--text-secondary)]">
-                                        {mode === 'ai'
-                                            ? `Timed by AI (${eagerness}) using your active signals.`
-                                            : situation === 'scroll'
-                                                ? `Triggered at ${l.scrollDepthPct || 50}% page scroll.`
-                                                : situation === 'idle'
-                                                    ? `Triggered after ${l.idleTriggerSecs || 20}s idle.`
-                                                    : situation === 'exit'
-                                                        ? `Triggered on exit intent (${l.exitSensitivity || 'normal'}).`
-                                                        : `Triggered after ${l.teaserDelaySecs || 6}s on page.`}
-                                    </span>
-                                    {staySecs > 0 && (
-                                        <div className="mt-xs h-1 w-full overflow-hidden rounded-full bg-[var(--bg-tertiary)]">
-                                            <div
-                                                className="h-full rounded-full bg-[var(--accent-color)] transition-[width] duration-1000 ease-linear"
-                                                style={{ width: `${progressPct}%` }}
-                                            />
-                                        </div>
-                                    )}
-                                </div>
+                                <NotifBubble
+                                    config={config}
+                                    secsLeft={secsLeft}
+                                    staySecs={staySecs}
+                                    onOpen={onClearAll}
+                                    onDismiss={onDismissPopup}
+                                />
                             )}
 
                             <button
                                 type="button"
-                                onClick={() => {
-                                    stopTick();
-                                    setPhase('idle');
-                                    setUnreadCount(0);
-                                }}
+                                style={themeVars}
+                                onClick={onClearAll}
                                 title="Click to open and clear unread count"
                                 className="relative flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-md)]"
                             >
@@ -252,7 +174,6 @@ export function NotificationsCard({
                         </div>
                     </div>
 
-                    {/* Timing mode switch — renders GENUINELY DIFFERENT settings per mode */}
                     <div className="flex flex-col gap-xs">
                         <span className="text-xs font-medium text-[var(--text-secondary)]">Timing mode</span>
                         <Tabs
