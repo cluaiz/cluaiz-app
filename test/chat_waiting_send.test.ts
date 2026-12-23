@@ -378,3 +378,49 @@ test('useChatSession: a queued prompt is a new message, also while one is being 
     assert.deepEqual(all().slice(0, 3), ['One', 'Two', 'Better']);
     session.unmount();
 });
+
+/** The message box alone, with a send that only notes the texts and their skills. */
+const noted = () => {
+    const out: any[] = [];
+    box.unmount();
+    box = (runtime as any).mount(() => (ChatWindowComposer as any)({ ...chat(), tools: { skills: [{ id: 'A', name: 'A' }, { id: 'B', name: 'B' }] }, onSend: (text: string, extra: any) => { out.push([text, extra.skills]); return true; } }));
+    find(box.out, props => 'onDropSnippet' in props).ref.current = field = new Field();
+    return out;
+};
+const pick = (name: string) => find(box.out, props => 'onMentionPick' in props).onMentionPick({ id: name, name });
+/** The user deletes a chip: the field tells its new text. */
+const unpick = (name: string) => { field.parts = field.parts.filter(part => part.name !== name); find(box.out, props => 'onMentionPick' in props).onTextChange(written()); };
+const checked = () => find(box.out, props => 'selectedSkills' in props).selectedSkills;
+
+test('a skill whose chip was deleted is not sent, not with this message and not with the next one', async () => {
+    const out = noted();
+    pick('A');
+    pick('B');
+    await nap(10);
+    assert.deepEqual(checked(), ['A', 'B']);
+    unpick('B');
+    await nap(10);
+    assert.deepEqual(checked(), ['A']);
+    field.insertText('first');
+    press();
+    await nap(20);
+    pick('B');
+    await nap(10);
+    unpick('B');
+    type('second');
+    press();
+    await nap(20);
+    assert.deepEqual([out, checked()], [[['@[A] first', ['A']], ['second', []]], []]);
+});
+
+test('a refused message came back and its skill was deleted: the skill is not sent', async () => {
+    const out = noted();
+    chat().composerRef.current.restore('x @[review]', { attachments: [], files: [], skills: ['review'] });
+    await nap(10);
+    assert.deepEqual([chips(), checked()], [[['skill', 'review']], ['review']]);
+    unpick('review');
+    type('something else');
+    press();
+    await nap(10);
+    assert.deepEqual([out, checked()], [[['something else', []]], []]);
+});

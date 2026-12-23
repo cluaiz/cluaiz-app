@@ -246,6 +246,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     const [ownApproval, setOwnApproval] = React.useState<ChatApprovalMode>('');
     const [ownEffort, setOwnEffort] = React.useState<string | number>('medium');
     const [thinkMode, setThinkMode] = React.useState('auto');
+    /** The check marks of the + menu. What is sent is the chips in the field. */
     const [skills, setSkills] = React.useState<string[]>([]);
     const [dragging, setDragging] = React.useState(false);
     const [ownSettingsOpen, setOwnSettingsOpen] = React.useState(false);
@@ -286,6 +287,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             const known = part.type === 'skill' ? tool(part.name!) : undefined;
             input.current?.insertChip({ ...part, icon: known ? toolLogo(known) : undefined });
         }
+        setSkills(own => [...new Set([...own, ...content.skills])]);
         setTextState(content.text);
         onTextChange?.(content.text);
     };
@@ -297,7 +299,6 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             write({ text: message, files: extra.files, skills: extra.skills });
             if (now.text) { const all = `${now.text}\n${message}`; setTextState(all); onTextChange?.(all); }
         }
-        setSkills(own => [...new Set([...own, ...extra.skills])]);
         files.restage(extra.attachments);
     };
     /** The message has gone out. Only it leaves the box: the user may have gone on writing meanwhile. */
@@ -350,9 +351,9 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     };
     const send = (override?: string) => {
         if (disabled || isOffline || !onSend) return;
-        const content = input.current?.getSerializedContent() ?? { text: override ?? text, files: [], skills: [] };
+        const content = input.current?.getSerializedContent() ?? { text: override ?? text, files: [], skills };
         const value = (override ?? content.text).trim();
-        const extra: ChatSendExtra = { attachments: files.staged, skills: content.skills.length ? content.skills : skills, files: content.files };
+        const extra: ChatSendExtra = { attachments: files.staged, skills: content.skills, files: content.files };
         if (!value && !extra.attachments.length && !extra.files.length && !extra.skills.length) return;
         if (streaming) {
             if (!queueWhileStreaming) return;
@@ -423,7 +424,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
 
     const toggleSkill = (name: string) => {
         { const t = tool(name); input.current?.insertChip({ type: 'skill', name, icon: t ? toolLogo(t) : undefined }); }
-        setSkills(s => s.includes(name) ? s.filter(x => x !== name) : [...s, name]);
+        setSkills(s => s.includes(name) ? s : [...s, name]);
         setAttachOpen(false);
     };
     const chooseEffort = (level: string | number) => { setOwnEffort(level); burst(2000); onEffortChange?.(String(level)); };
@@ -482,7 +483,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             }}
             input={<InlinePromptInput ref={input} placeholder={isOffline ? '' : placeholder} mentionItems={mentions} renderChip={renderChip}
                 onMentionPick={item => toggleSkill(item.name)} slashItems={slashItems} onSlashPick={onSlashPick}
-                onTextChange={value => { setTextState(value); onTextChange?.(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }}
+                onTextChange={value => { setTextState(value); setSkills(own => own.filter(name => value.includes(`@[${name}]`))); onTextChange?.(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }}
                 onSubmit={() => send()}
                 onDropFiles={filesOff ? undefined : (dropped => onDropFiles ? onDropFiles(Array.from(dropped as FileList)) : files.stageFiles(Array.from(dropped as FileList)))}
                 onPasteLargeText={filesOff ? undefined : (pasted => files.stageText(pasted))}
