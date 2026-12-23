@@ -19,9 +19,12 @@ interface Turn {
     over?: 'ended' | 'failed';
     /** The row that shows the answer until the logged one takes its place. */
     live: string;
+    /** The logged answer has taken that place: nothing draws the row again. */
+    placed?: boolean;
 }
 interface Row { id: string; seq: number; pos: number; role: string; text: string; ts?: string; model?: string }
 
+/** Looks at the log after the end of a turn, together about 8 s. */
 const TRIES = 10;
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
@@ -77,21 +80,25 @@ export class SpokenTurns {
         this.running ??= this.follow().finally(() => { this.running = null; });
     }
 
-    /** The log is written beside the events, sometimes a moment after them: looked at again until the rows are there. */
+    /**
+     * The log is written beside the events, sometimes a moment after them: looked at again until the rows are there.
+     * The question is logged when the chat model has loaded, which can take minutes, so the tries count from the end of
+     * the turn.
+     */
     private async follow(): Promise<void> {
-        for (let tries = 0; this.turns.length; tries++) {
-            if (this.poked) { this.poked = false; tries = 0; }
+        for (let tries = 0, looks = 0; this.turns.length; looks++) {
+            if (this.poked) { this.poked = false; tries = looks = 0; }
             await this.sync().catch(error => { if (tries === TRIES) console.warn('[Call] The spoken texts could not be read:', errorMessage(error)); });
             // The question is there and its answer is still being made
             const making = this.turns.every(turn => turn.pos !== undefined && turn.answer === undefined && !turn.over);
             if (this.poked) continue;
             if (making) return;
-            if (tries >= TRIES) {
+            if (this.turns.every(turn => turn.over) && ++tries > TRIES) {
                 for (const turn of this.turns) this.put([], turn.live);
                 this.turns = [];
                 return;
             }
-            await wait(Math.min(1500, 150 * (tries + 1)));
+            await wait(Math.min(1500, 150 * (looks + 1)));
         }
     }
 
@@ -117,16 +124,26 @@ export class SpokenTurns {
             }
             const reply = rows.find(row => row.pos === turn.pos! + 1 && row.seq >= this.read);
             if (!reply && !(turn.over === 'failed' && turn.answer === undefined)) return;
-            // A long text is logged as a reference; the event of the call has it whole
-            const text = reply?.role !== 'assistant' ? '' : typeof reply.text === 'string' ? reply.text : turn.answer ?? '';
-            if (reply && text) await this.show({ ...reply, text }, turn.live); else this.put([], turn.live);
+            const text = reply?.role === 'assistant' ? await this.textOf(reply.text, turn) : '';
+            if (reply && text) await this.show({ ...reply, text }, turn); else this.put([], turn.live);
             if (reply) this.read = reply.role === 'assistant' ? reply.seq + 1 : reply.seq;
             this.turns.shift();
         }
     }
 
+    /** A text over 8 KB is logged as a reference. The event of the call has a whole answer, but not a stopped one. */
+    private async textOf(logged: unknown, { answer, sentences }: Turn): Promise<string> {
+        if (typeof logged === 'string') return logged;
+        if (answer !== undefined) return answer;
+        try {
+            const { base64 } = await chatRecordsApi.getBlob(this.chatId, (logged as { blob: string }).blob);
+            return new TextDecoder().decode(Uint8Array.from(atob(base64), char => char.charCodeAt(0)));
+        } catch { return sentences.join(''); }
+    }
+
     /** Shows the answer as far as it is written, behind its question. */
-    private draw({ pos, answer, sentences, over, live }: Turn): void {
+    private draw({ pos, answer, sentences, over, live, placed }: Turn): void {
+        if (placed) return;
         const text = answer ?? sentences.join('');
         if (pos !== undefined && text) this.put([{ id: live, sender: 'assistant', text, date: Date.now(), time: '', live: answer === undefined && !over }], live);
     }
@@ -144,14 +161,16 @@ export class SpokenTurns {
         });
     }
 
-    /** Shows a logged message, and saves it when the App keeps this chat's view. */
-    private async show(row: Row, instead?: string): Promise<void> {
+    /** Shows a logged message, an answer in the place of its turn's row, and saves it when the App keeps this chat's view. */
+    private async show(row: Row, answered?: Turn): Promise<void> {
         const { messages } = await chatRecordsApi.messages(this.chatId, 20);
         const own = messages.find(message => message.id === `engine-message:${row.pos}` && message.text === row.text);
         const at = new Date(row.ts ?? Date.now()), id = `voice-${row.id}`;
         const message: ChatMessage = own ?? { id, sender: row.role as 'user' | 'assistant', text: row.text, date: at.getTime(),
             time: [at.getHours(), at.getMinutes(), at.getSeconds()].map(part => String(part).padStart(2, '0')).join(':'), ...(row.model ? { model: row.model } : {}) };
-        this.put([message], instead);
+        // The turn can end while the message is saved
+        if (answered) answered.placed = true;
+        this.put([message], answered?.live);
         if (!own && !messages.some(item => item.id === id)) await track(this.chatId, chatStorageManager.saveMessages(this.chatId, [message])
             .then(() => markSaved(this.chatId, id), error => {
                 markUnsaved(this.chatId, message);
