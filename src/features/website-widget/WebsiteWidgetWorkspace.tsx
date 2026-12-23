@@ -270,7 +270,7 @@ function WidgetWorkspace({
 
                         {page === 'studio' && (
                             studioTab === 'install' ? (
-                                <div className="max-w-4xl pb-24">
+                                <div className="max-w-4xl pb-2xl">
                                     <InstallPage
                                         orgId={orgId}
                                         scriptUrl={settings.scriptUrl}

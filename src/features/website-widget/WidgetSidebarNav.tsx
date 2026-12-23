@@ -26,7 +26,7 @@ export function WidgetSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                     key={id}
                     type="button"
                     aria-current={page === id ? 'page' : undefined}
-                    className="flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
+                    className="state-layer flex w-full cursor-pointer items-center gap-sm rounded-md px-md py-sm text-left text-base text-[var(--text-secondary)] aria-[current=page]:bg-[var(--state-selected)] aria-[current=page]:text-[var(--text-primary)]"
                     onClick={() => select(id)}
                 >
                     <Icon size={14} aria-hidden="true" />

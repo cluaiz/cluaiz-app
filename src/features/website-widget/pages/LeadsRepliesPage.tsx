@@ -101,7 +101,7 @@ export function LeadsRepliesPage({
                                 {CRM_STAGES.map(stage => (
                                     <div
                                         key={stage.id}
-                                        className="flex min-h-36 flex-col gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-md"
+                                        className="flex min-h-36 flex-col gap-sm rounded-lg bg-[var(--bg-primary)] p-md"
                                     >
                                         <div className="flex items-center justify-between">
                                             <span className="text-xs font-semibold text-[var(--text-primary)]">{stage.label}</span>

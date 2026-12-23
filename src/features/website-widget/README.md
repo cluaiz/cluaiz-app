@@ -31,10 +31,15 @@ Two chat layouts are supported via `window.layout`:
 - `floating`: classic popup window anchored to the chosen screen corner
 - `footer`: mobile-app style bottom-docked sheet with drag handle and bottom nav bar
 Matching `auto` inherits live App theme CSS variables; explicit `light` or
-`dark` previews simulate the visitor window theme with matched surfaces,
-bubbles, borders, and contrast. Chat replies inside the preview match
-configured FAQs or show an honest local preview message; no fake visitor
-conversations or leads are shown in Inbox or Leads CRM.
+`dark` previews apply `@cluaiz/ui/theme`'s `THEMES` (`contrastColor` for custom
+brand accents) with zero hardcoded hex palettes. All controls use `@cluaiz/ui`
+components (`Button`, `IconButton`, `Input`, `TextArea`, `ColorField`,
+`AccordionGroup`, `Tabs`, `Card`, `Tag`, `Badge`, `Dropdown`, `ToggleSwitch`,
+`ElasticSlider`, `SelectableCard`) and `state-layer` / `z-overlay` tokens with
+surface separation instead of nested borders inside bordered cards. Chat
+replies inside the preview match configured FAQs or show an honest local
+preview message; no fake visitor conversations or leads are shown in Inbox or
+Leads CRM.
 
 `pages/LeadsRepliesPage.tsx` provides a 6-stage CRM pipeline layout (honestly
 showing `0` until the closed `widgets.*` Engine extension is connected) and

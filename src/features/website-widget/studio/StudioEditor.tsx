@@ -4,11 +4,11 @@ import { ElasticSlider, SelectableCard, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Tag } from '@cluaiz/ui/display';
 import * as Icons from '@cluaiz/ui/icon';
 import { Input, TextArea } from '@cluaiz/ui/input';
+import { ColorField } from '@cluaiz/ui/picker';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
 import { LAUNCHER_ICON_OPTIONS } from './WidgetIcons';
 import {
-    ACCENT_SWATCHES,
     LEAD_FIELD_OPTIONS,
     type LeadFieldKey,
     type WidgetStudioConfig,
@@ -73,7 +73,7 @@ export function StudioEditor({
     };
 
     return (
-        <div className="flex min-w-0 max-w-4xl flex-col gap-lg pb-24">
+        <div className="flex min-w-0 max-w-4xl flex-col gap-lg pb-2xl">
                     {tab === 'content' && (
                         <>
                             <Card padding="md">
@@ -197,7 +197,7 @@ export function StudioEditor({
                                         </div>
                                     ))}
                                     {canEdit && (
-                                        <div className="flex flex-col gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-md">
+                                        <div className="flex flex-col gap-sm rounded-lg bg-[var(--bg-primary)] p-md">
                                             <Input
                                                 sizeVariant="sm"
                                                 value={newFaqQ}
@@ -436,29 +436,12 @@ export function StudioEditor({
                                         </div>
                                     </div>
                                     {config.window.accentMode === 'custom' && (
-                                        <div className="flex flex-wrap items-center gap-sm">
-                                            {ACCENT_SWATCHES.map(hex => (
-                                                <button
-                                                    key={hex}
-                                                    type="button"
-                                                    disabled={!canEdit}
-                                                    onClick={() => patch(c => { c.window.customAccent = hex; return c; })}
-                                                    className={`h-8 w-8 rounded-full border-2 transition-transform hover:scale-105 ${
-                                                        config.window.customAccent.toLowerCase() === hex.toLowerCase()
-                                                            ? 'border-[var(--text-primary)]'
-                                                            : 'border-transparent'
-                                                    }`}
-                                                    style={{ backgroundColor: hex }}
-                                                    aria-label={`Select accent ${hex}`}
-                                                />
-                                            ))}
-                                            <input
-                                                type="color"
+                                        <div className="max-w-xs">
+                                            <ColorField
+                                                label="Brand accent"
                                                 value={config.window.customAccent}
                                                 disabled={!canEdit}
-                                                onChange={e => patch(c => { c.window.customAccent = e.target.value; return c; })}
-                                                aria-label="Custom accent color picker"
-                                                className="h-8 w-10 cursor-pointer rounded-md border border-[var(--border-color)] bg-transparent p-0.5"
+                                                onChange={hex => patch(c => { c.window.customAccent = hex; return c; })}
                                             />
                                         </div>
                                     )}

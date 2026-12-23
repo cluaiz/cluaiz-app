@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
+import { IconButton } from '@cluaiz/ui/button';
+import { THEMES, contrastColor } from '@cluaiz/ui/theme';
 import { ChatView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig } from './types';
@@ -26,58 +28,16 @@ interface DragState {
     moved: boolean;
 }
 
-function contrastForHex(hex: string): string {
-    const clean = hex.replace('#', '');
-    if (clean.length !== 6) return '#ffffff';
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '#ffffff';
-    return (r * 299 + g * 587 + b * 114) / 1000 >= 150 ? '#111827' : '#ffffff';
-}
-
-function buildWidgetVars(config: WidgetStudioConfig): CSSProperties {
-    const accent = config.window.accentMode === 'custom' && config.window.customAccent
-        ? config.window.customAccent
-        : 'var(--accent-color)';
-    const accentFg = config.window.accentMode === 'custom' && config.window.customAccent
-        ? contrastForHex(config.window.customAccent)
-        : 'var(--accent-contrast)';
-
-    if (config.window.theme === 'light') {
-        return {
-            '--w-bg': '#f8fafc',
-            '--w-surface': '#ffffff',
-            '--w-well': '#f1f5f9',
-            '--w-text': '#0f172a',
-            '--w-muted': '#475569',
-            '--w-border': '#e2e8f0',
-            '--w-accent': accent,
-            '--w-accent-fg': accentFg,
-        } as CSSProperties;
+function previewThemeVars(config: WidgetStudioConfig): CSSProperties | undefined {
+    const vars: Record<string, string> = {};
+    if (config.window.theme === 'light' || config.window.theme === 'dark') {
+        Object.assign(vars, THEMES[config.window.theme].properties);
     }
-    if (config.window.theme === 'dark') {
-        return {
-            '--w-bg': '#0b0d12',
-            '--w-surface': '#13161f',
-            '--w-well': '#1c202c',
-            '--w-text': '#f8fafc',
-            '--w-muted': '#94a3b8',
-            '--w-border': '#272c3a',
-            '--w-accent': accent,
-            '--w-accent-fg': accentFg,
-        } as CSSProperties;
+    if (config.window.accentMode === 'custom' && config.window.customAccent) {
+        vars['--accent-color'] = config.window.customAccent;
+        vars['--accent-contrast'] = contrastColor(config.window.customAccent);
     }
-    return {
-        '--w-bg': 'var(--bg-primary)',
-        '--w-surface': 'var(--bg-secondary)',
-        '--w-well': 'var(--bg-tertiary)',
-        '--w-text': 'var(--text-primary)',
-        '--w-muted': 'var(--text-secondary)',
-        '--w-border': 'var(--border-color)',
-        '--w-accent': accent,
-        '--w-accent-fg': accentFg,
-    } as CSSProperties;
+    return Object.keys(vars).length > 0 ? (vars as CSSProperties) : undefined;
 }
 
 const WINDOW_HEIGHT: Record<WidgetStudioConfig['window']['size'], number> = {
@@ -87,9 +47,9 @@ const WINDOW_HEIGHT: Record<WidgetStudioConfig['window']['size'], number> = {
 };
 
 const LAUNCHER_DIM: Record<WidgetStudioConfig['launcher']['size'], string> = {
-    sm: 'h-[44px] min-w-[44px]',
-    md: 'h-[52px] min-w-[52px]',
-    lg: 'h-[60px] min-w-[60px]',
+    sm: 'h-10 min-w-10',
+    md: 'h-12 min-w-12',
+    lg: 'h-14 min-w-14',
 };
 
 const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(max, val));
@@ -140,7 +100,7 @@ export function LiveWidgetPreview({
         if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     }, []);
 
-    const widgetVars = useMemo(() => buildWidgetVars(config), [config]);
+    const themeVars = useMemo(() => previewThemeVars(config), [config]);
 
     if (!visible) return null;
 
@@ -299,19 +259,18 @@ export function LiveWidgetPreview({
     ];
 
     const cornerGuides = [
-        { id: 'top-left', label: 'Top left', cls: 'left-3 top-3' },
-        { id: 'top-right', label: 'Top right', cls: 'right-3 top-3' },
-        { id: 'bottom-left', label: 'Bottom left', cls: 'left-3 bottom-3' },
-        { id: 'bottom-right', label: 'Bottom right', cls: 'right-3 bottom-3' },
+        { id: 'top-left', label: 'Top left', cls: 'left-md top-md' },
+        { id: 'top-right', label: 'Top right', cls: 'right-md top-md' },
+        { id: 'bottom-left', label: 'Bottom left', cls: 'left-md bottom-md' },
+        { id: 'bottom-right', label: 'Bottom right', cls: 'right-md bottom-md' },
     ];
 
     return (
         <div
             ref={overlayRef}
-            className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-overlay overflow-hidden"
             aria-label="Live floating widget preview"
         >
-            {/* Corner drop guides shown only while dragging */}
             {drag?.moved && (
                 <>
                     {cornerGuides.map(guide => {
@@ -329,7 +288,7 @@ export function LiveWidgetPreview({
                             </div>
                         );
                     })}
-                    <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-xs text-[var(--text-primary)] shadow-[var(--shadow-md)]">
+                    <div className="absolute left-1/2 top-md -translate-x-1/2 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-xs text-[var(--text-primary)] shadow-[var(--shadow-md)]">
                         Drop in any corner to snap
                     </div>
                 </>
@@ -338,10 +297,10 @@ export function LiveWidgetPreview({
             {!open ? (
                 <div
                     ref={widgetRef}
-                    style={dockedPositionStyle}
+                    style={{ ...themeVars, ...dockedPositionStyle }}
                     className={`pointer-events-auto absolute flex flex-col gap-xs ${
                         config.launcher.horizontal === 'left' ? 'items-start' : 'items-end'
-                    } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-200'}`}
+                    } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'}`}
                 >
                     <button
                         type="button"
@@ -349,12 +308,7 @@ export function LiveWidgetPreview({
                         onPointerMove={moveDrag}
                         onPointerUp={endDrag}
                         onPointerCancel={endDrag}
-                        style={{
-                            ...widgetVars,
-                            backgroundColor: 'var(--w-accent)',
-                            color: 'var(--w-accent-fg)',
-                        }}
-                        className={`relative flex touch-none items-center justify-center gap-xs shadow-[var(--shadow-lg)] ${
+                        className={`relative flex touch-none items-center justify-center gap-xs bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-lg)] ${
                             drag ? 'cursor-grabbing' : 'cursor-pointer'
                         } ${LAUNCHER_DIM[config.launcher.size]} ${shapeClass}`}
                         title="Click to open chat · Hold and drag to move"
@@ -370,10 +324,7 @@ export function LiveWidgetPreview({
                             </span>
                         )}
                         {config.launcher.showUnreadBadge && (
-                            <span
-                                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-error)] px-1 text-2xs font-semibold"
-                                style={{ color: '#ffffff' }}
-                            >
+                            <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-error)] px-xs text-2xs font-semibold text-[var(--bg-primary)]">
                                 1
                             </span>
                         )}
@@ -383,41 +334,39 @@ export function LiveWidgetPreview({
                 <div
                     ref={widgetRef}
                     style={{
-                        ...widgetVars,
+                        ...themeVars,
                         ...dockedPositionStyle,
                         height: isFooterLayout
                             ? Math.min(WINDOW_HEIGHT[config.window.size], 420)
                             : WINDOW_HEIGHT[config.window.size],
                         width: isFooterLayout ? 'min(26rem, calc(100% - 1.5rem))' : 'min(23rem, calc(100% - 1.5rem))',
                         maxHeight: 'calc(100% - 4rem)',
-                        backgroundColor: 'var(--w-bg)',
-                        borderColor: 'var(--w-border)',
                     }}
-                    className={`pointer-events-auto absolute flex flex-col overflow-hidden border shadow-[var(--shadow-lg)] ${
+                    className={`pointer-events-auto absolute flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] ${
                         isFooterLayout && !drag ? 'rounded-t-lg rounded-b-none border-b-0' : 'rounded-lg'
-                    } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-200'}`}
+                    } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'}`}
                     role="region"
                     aria-label="Draggable live chat window preview"
                 >
-                    {/* Footer / Mobile-app style drag grip */}
                     {isFooterLayout && (
                         <div
                             onPointerDown={e => startDrag('window', e)}
                             onPointerMove={moveDrag}
                             onPointerUp={endDrag}
                             onPointerCancel={endDrag}
-                            className={`flex touch-none justify-center py-xs ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
-                            style={{ backgroundColor: isSolidHeader ? 'var(--w-accent)' : 'var(--w-surface)' }}
+                            className={`flex touch-none justify-center py-xs ${
+                                isSolidHeader ? 'bg-[var(--accent-color)]' : 'bg-[var(--bg-secondary)]'
+                            } ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
                             title="Hold and drag to snap left or right"
                         >
                             <span
-                                className="h-1 w-10 rounded-full opacity-40"
-                                style={{ backgroundColor: isSolidHeader ? 'var(--w-accent-fg)' : 'var(--w-muted)' }}
+                                className={`h-1 w-10 rounded-full opacity-40 ${
+                                    isSolidHeader ? 'bg-[var(--accent-contrast)]' : 'bg-[var(--text-muted)]'
+                                }`}
                             />
                         </div>
                     )}
 
-                    {/* Header (draggable to snap to any corner) */}
                     <div
                         onPointerDown={e => {
                             if ((e.target as HTMLElement).closest('button')) return;
@@ -426,26 +375,20 @@ export function LiveWidgetPreview({
                         onPointerMove={moveDrag}
                         onPointerUp={endDrag}
                         onPointerCancel={endDrag}
-                        className={`flex touch-none items-center justify-between gap-sm px-md py-sm ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
-                        style={
+                        className={`flex touch-none items-center justify-between gap-sm px-md py-sm ${
                             isSolidHeader
-                                ? { backgroundColor: 'var(--w-accent)', color: 'var(--w-accent-fg)' }
-                                : {
-                                    backgroundColor: 'var(--w-surface)',
-                                    color: 'var(--w-text)',
-                                    borderBottom: '1px solid var(--w-border)',
-                                }
-                        }
-                        title="Drag header to move chat window to any corner"
+                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                : 'border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                        } ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
+                        title="Hold and drag header to move chat window"
                     >
                         <div className="flex min-w-0 items-center gap-sm">
                             <div
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                                style={
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                                     isSolidHeader
-                                        ? { backgroundColor: 'rgba(255,255,255,0.18)', color: 'var(--w-accent-fg)' }
-                                        : { backgroundColor: 'var(--w-accent)', color: 'var(--w-accent-fg)' }
-                                }
+                                        ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
+                                        : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                }`}
                             >
                                 <LauncherIcon id={config.launcher.icon} size={16} />
                             </div>
@@ -453,40 +396,37 @@ export function LiveWidgetPreview({
                                 <div className="truncate text-sm font-semibold">
                                     {config.identity.name || 'Support Assistant'}
                                 </div>
-                                <div className="truncate text-2xs opacity-85">
+                                <div className="truncate text-xs">
                                     {handoffActive ? 'Waiting for team member' : config.identity.subtitle || 'Online'}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-0.5">
-                            <button
-                                type="button"
+                        <div className="flex shrink-0 items-center gap-xs">
+                            <IconButton
+                                size="xs"
                                 onClick={() => onLayoutChange(isFooterLayout ? 'floating' : 'footer')}
-                                className="rounded-md p-xs opacity-85 hover:opacity-100"
-                                title={isFooterLayout ? 'Switch to classic floating popup' : 'Switch to bottom footer / mobile layout'}
                                 aria-label="Toggle chat layout mode"
+                                title={isFooterLayout ? 'Switch to classic popup' : 'Switch to footer / mobile layout'}
                             >
                                 {isFooterLayout ? <Icons.Maximize2 size={14} aria-hidden="true" /> : <Icons.Smartphone size={14} aria-hidden="true" />}
-                            </button>
-                            <button
-                                type="button"
+                            </IconButton>
+                            <IconButton
+                                size="xs"
                                 onClick={resetPreview}
-                                className="rounded-md p-xs opacity-85 hover:opacity-100"
-                                title="Reset preview chat"
                                 aria-label="Reset preview chat"
+                                title="Reset preview chat"
                             >
                                 <Icons.RotateCcw size={14} aria-hidden="true" />
-                            </button>
-                            <button
-                                type="button"
+                            </IconButton>
+                            <IconButton
+                                size="xs"
                                 onClick={() => onOpenChange(false)}
-                                className="rounded-md p-xs opacity-85 hover:opacity-100"
-                                title="Minimize to launcher"
                                 aria-label="Minimize chat window"
+                                title="Minimize to launcher"
                             >
-                                <Icons.Minus size={15} aria-hidden="true" />
-                            </button>
+                                <Icons.Minus size={14} aria-hidden="true" />
+                            </IconButton>
                         </div>
                     </div>
 
@@ -532,10 +472,8 @@ export function LiveWidgetPreview({
                         />
                     )}
 
-                    {/* Bottom navigation bar (classic subtle bar, or full mobile-app footer bar) */}
                     <nav
-                        className={`grid grid-cols-4 border-t ${isFooterLayout ? 'py-xs' : ''}`}
-                        style={{ backgroundColor: 'var(--w-surface)', borderColor: 'var(--w-border)' }}
+                        className={`grid grid-cols-4 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] ${isFooterLayout ? 'py-xs' : ''}`}
                         aria-label="Widget views"
                     >
                         {navItems.map(({ id, label, Icon }) => {
@@ -545,13 +483,9 @@ export function LiveWidgetPreview({
                                     key={id}
                                     type="button"
                                     onClick={() => setWinTab(id)}
-                                    className={`flex flex-col items-center gap-xs text-xs transition-colors ${
+                                    className={`state-layer flex flex-col items-center gap-xs text-xs ${
                                         isFooterLayout ? 'py-sm' : 'py-xs'
-                                    }`}
-                                    style={{
-                                        color: active ? 'var(--w-accent)' : 'var(--w-muted)',
-                                        fontWeight: active ? 600 : 400,
-                                    }}
+                                    } ${active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'}`}
                                 >
                                     <Icon size={14} aria-hidden="true" />
                                     <span>{label}</span>

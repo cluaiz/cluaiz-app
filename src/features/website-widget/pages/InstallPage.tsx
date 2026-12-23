@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Tag } from '@cluaiz/ui/display';
+import { AccordionGroup, Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Tag } from '@cluaiz/ui/display';
 import * as Icons from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -64,6 +64,7 @@ export function InstallPage({
     const [notice, setNotice] = useState('');
     const [checkStatus, setCheckStatus] = useState<'idle' | 'ok' | 'warn'>('idle');
     const [checkNote, setCheckNote] = useState('');
+    const [jsonOpen, setJsonOpen] = useState(false);
 
     const savedUrl = normalizeScriptUrl(scriptUrl);
     const parsedDraft = normalizeScriptUrl(draftUrl);
@@ -159,12 +160,12 @@ export function InstallPage({
                         items={PLATFORMS}
                     />
                     <p className="text-xs text-[var(--text-secondary)]">{PLATFORM_HINT[platform]}</p>
-                    <pre className="overflow-x-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-xs leading-relaxed text-[var(--text-primary)]">
+                    <pre className="overflow-x-auto rounded-lg bg-[var(--bg-primary)] p-md text-xs leading-relaxed text-[var(--text-primary)]">
                         <code>{snippet}</code>
                     </pre>
                     <div className="flex flex-wrap items-center gap-sm text-xs text-[var(--text-secondary)]">
                         <span>Organization ID:</span>
-                        <code className="rounded-sm bg-[var(--bg-primary)] px-xs py-0.5 text-[var(--text-primary)]">{orgId}</code>
+                        <code className="rounded-sm bg-[var(--bg-primary)] px-xs py-xs text-[var(--text-primary)]">{orgId}</code>
                         <Button variant="ghost" size="sm" onClick={() => void copy(orgId, 'Organization ID copied.')}>
                             <Icons.Copy size={12} aria-hidden="true" /> Copy ID
                         </Button>
@@ -295,12 +296,17 @@ export function InstallPage({
                     <CardDescription>Export your studio settings as JSON for self-hosted deployments.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <details>
-                        <summary className="cursor-pointer text-sm text-[var(--text-secondary)]">View configuration JSON</summary>
-                        <pre className="mt-sm max-h-72 overflow-auto rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-xs text-[var(--text-primary)]">
+                    <AccordionGroup
+                        icon={<Icons.Code size={14} aria-hidden="true" />}
+                        title="Configuration JSON"
+                        count={`${Object.keys(studioConfig).length} groups`}
+                        open={jsonOpen}
+                        onToggle={() => setJsonOpen(open => !open)}
+                    >
+                        <pre className="max-h-72 overflow-auto rounded-md bg-[var(--bg-primary)] p-md text-xs text-[var(--text-primary)]">
                             <code>{jsonExport}</code>
                         </pre>
-                    </details>
+                    </AccordionGroup>
                 </CardContent>
             </Card>
 

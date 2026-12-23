@@ -75,7 +75,7 @@ export function InboxPage({
                 </CardHeader>
 
                 <CardContent className="flex flex-1 flex-col items-center justify-center gap-md rounded-lg bg-[var(--bg-primary)] p-xl text-center">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                         <Icons.MessageSquare size={18} aria-hidden="true" />
                     </div>
                     <div className="max-w-md space-y-xs">
@@ -101,7 +101,7 @@ export function InboxPage({
                     </div>
                 </CardContent>
 
-                <div className="flex items-center gap-sm rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-sm text-xs text-[var(--text-muted)]">
+                <div className="flex items-center gap-sm rounded-lg bg-[var(--bg-primary)] px-md py-sm text-xs text-[var(--text-muted)]">
                     <Icons.Lock size={14} aria-hidden="true" />
                     <span>Select a live visitor conversation to reply or insert a saved reply.</span>
                 </div>
