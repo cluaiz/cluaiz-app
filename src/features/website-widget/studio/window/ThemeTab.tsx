@@ -1,6 +1,8 @@
 import {
     AppWindow,
     ArrowLeft,
+    Check,
+    LayoutGrid,
     Monitor,
     Palette,
     PanelLeft,
@@ -19,8 +21,11 @@ import { Dropdown } from '@cluaiz/ui/select';
 import type { WidgetStudioConfig, WindowDockSide, WindowElevation, WindowLayout } from '../types';
 import {
     BRAND_SWATCHES,
+    DARK_BG_PRESETS,
     DESIGN_SKINS,
     FONT_OPTIONS,
+    LIGHT_BG_PRESETS,
+    buildThemeSurfaceVars,
     type WindowDensity,
     type WindowDesignSkin,
     type WindowHeaderStyle,
@@ -67,6 +72,96 @@ export function ThemeTab({
         });
     };
 
+    const setModeBg = (mode: 'dark' | 'light', bgHex: string) => {
+        onPatch(c => {
+            c.window.theme = mode;
+            c.window.rich.themeMode = mode;
+            if (mode === 'dark') c.window.rich.darkBgColor = bgHex;
+            else c.window.rich.lightBgColor = bgHex;
+            return c;
+        });
+        showWindow();
+    };
+
+    const pickMode = (mode: 'dark' | 'light') => {
+        onPatch(c => {
+            c.window.theme = mode;
+            c.window.rich.themeMode = mode;
+            return c;
+        });
+        showWindow();
+    };
+
+    const renderLayoutThumb = (layoutId: WindowDesignSkin, accentHex: string, vars?: Record<string, string>) => (
+        <span
+            className="relative flex h-20 flex-col overflow-hidden rounded-lg border"
+            style={{
+                background: vars?.['--bg-secondary'] ?? 'var(--bg-secondary)',
+                borderColor: vars?.['--border-color'] ?? 'var(--border-color)',
+                color: vars?.['--text-primary'] ?? 'var(--text-primary)',
+            }}
+        >
+            {layoutId === 'bottom-bar' && (
+                <>
+                    <span className="h-4 w-full" style={{ background: accentHex }} />
+                    <span className="flex flex-1 flex-col gap-1 p-1.5">
+                        <span className="h-2 w-3/4 rounded" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                        <span className="h-2 w-1/2 rounded" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                    </span>
+                    <span className="flex items-center justify-around border-t px-1 py-1" style={{ background: vars?.['--bg-primary'] ?? 'var(--bg-primary)', borderColor: vars?.['--border-color'] ?? 'var(--border-color)' }}>
+                        <span className="h-1.5 w-3 rounded-full" style={{ background: accentHex }} />
+                        <span className="h-1.5 w-1.5 rounded-full opacity-40" style={{ background: 'currentColor' }} />
+                        <span className="h-1.5 w-1.5 rounded-full opacity-40" style={{ background: 'currentColor' }} />
+                        <span className="h-1.5 w-1.5 rounded-full opacity-40" style={{ background: 'currentColor' }} />
+                    </span>
+                </>
+            )}
+            {layoutId === 'side-drawer' && (
+                <>
+                    <span className="flex h-4 items-center justify-end px-1.5" style={{ background: accentHex }}>
+                        <span className="h-0.5 w-2.5 bg-white/90" />
+                    </span>
+                    <span className="relative flex flex-1">
+                        <span className="flex-1 p-1.5" style={{ background: 'rgba(0,0,0,0.18)' }}>
+                            <span className="block h-2 w-2/3 rounded opacity-40" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                        </span>
+                        <span className="flex w-1/2 flex-col gap-1 border-l p-1.5" style={{ background: vars?.['--bg-primary'] ?? 'var(--bg-primary)', borderColor: vars?.['--border-color'] ?? 'var(--border-color)' }}>
+                            <span className="h-1.5 rounded-full" style={{ background: accentHex }} />
+                            <span className="h-1.5 rounded-full" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                            <span className="h-1.5 rounded-full" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                        </span>
+                    </span>
+                </>
+            )}
+            {layoutId === 'back-stack' && (
+                <>
+                    <span className="flex h-5 items-center gap-1 border-b px-1.5 text-[9px]" style={{ background: vars?.['--bg-primary'] ?? 'var(--bg-primary)', borderColor: vars?.['--border-color'] ?? 'var(--border-color)' }}>
+                        <span>←</span>
+                        <span className="h-1.5 w-8 rounded" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                    </span>
+                    <span className="flex flex-1 flex-col gap-1.5 p-2">
+                        <span className="h-4 rounded-md border" style={{ background: vars?.['--bg-primary'] ?? 'var(--bg-primary)', borderColor: vars?.['--border-color'] ?? 'var(--border-color)' }} />
+                        <span className="h-3 w-2/3 rounded-md border" style={{ background: vars?.['--bg-primary'] ?? 'var(--bg-primary)', borderColor: vars?.['--border-color'] ?? 'var(--border-color)' }} />
+                    </span>
+                </>
+            )}
+            {layoutId === 'bottom-sheet' && (
+                <>
+                    <span className="h-5 w-full opacity-55" style={{ background: accentHex }} />
+                    <span className="mt-auto flex flex-col gap-1 rounded-t-xl border-t p-1.5" style={{ background: vars?.['--bg-primary'] ?? 'var(--bg-primary)', borderColor: vars?.['--border-color'] ?? 'var(--border-color)' }}>
+                        <span className="mx-auto h-0.5 w-5 rounded-full opacity-40" style={{ background: 'currentColor' }} />
+                        <span className="grid grid-cols-2 gap-1">
+                            <span className="h-4 rounded" style={{ background: accentHex }} />
+                            <span className="h-4 rounded" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                            <span className="h-4 rounded" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                            <span className="h-4 rounded" style={{ background: vars?.['--bg-tertiary'] ?? 'var(--bg-tertiary)' }} />
+                        </span>
+                    </span>
+                </>
+            )}
+        </span>
+    );
+
     const pickSkin = (skinId: WindowDesignSkin) => {
         const meta = DESIGN_SKINS.find(s => s.id === skinId);
         if (!meta) return;
@@ -83,23 +178,25 @@ export function ThemeTab({
         showWindow();
     };
 
+    const accentHex = /^#[0-9a-f]{6}$/i.test(rich.brandColor) ? rich.brandColor : '#7c6ff7';
+    const darkCustom = !DARK_BG_PRESETS.some(p => p.bg.toLowerCase() === rich.darkBgColor.toLowerCase());
+    const lightCustom = !LIGHT_BG_PRESETS.some(p => p.bg.toLowerCase() === rich.lightBgColor.toLowerCase());
+    const brandCustom = !BRAND_SWATCHES.some(c => c.toLowerCase() === accentHex.toLowerCase());
+
     return (
         <div className="flex flex-col gap-lg">
-            {/* 1. Theme design skin + Mode + ONE single Brand Color */}
+            {/* 1. Layout Card (clean, separate from Theme colors) */}
             <Card variant="plain" padding="lg" className="gap-lg">
-                <div className="flex flex-wrap items-center justify-between gap-md">
-                    <div className="flex items-start gap-sm">
-                        <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
-                            <Palette style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
-                        </span>
-                        <div>
-                            <h3 className="text-lg font-semibold text-[var(--text-primary)]">Navigation layout & brand color</h3>
-                            <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                                Pick how visitors move between pages — each layout changes the real structure and behavior. One brand color styles everything.
-                            </p>
-                        </div>
+                <div className="flex items-start gap-sm">
+                    <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                        <LayoutGrid style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                    </span>
+                    <div>
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Layout</h3>
+                        <p className="mt-xs text-xs text-[var(--text-secondary)]">
+                            Choose how visitors move between pages inside the chat window.
+                        </p>
                     </div>
-                    <Badge tone="accent" size="sm">Synced with Launcher</Badge>
                 </div>
 
                 <div className="grid grid-cols-2 gap-sm md:grid-cols-4">
@@ -115,107 +212,147 @@ export function ThemeTab({
                                     active ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]' : 'border-[var(--border-color)]'
                                 }`}
                             >
-                                <span
-                                    className="relative flex h-20 flex-col overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)]"
-                                >
-                                    {skin.id === 'bottom-bar' && (
-                                        <>
-                                            <span className="h-4 w-full" style={{ background: rich.brandColor }} />
-                                            <span className="flex flex-1 flex-col gap-1 p-1.5">
-                                                <span className="h-2 w-3/4 rounded bg-[var(--bg-tertiary)]" />
-                                                <span className="h-2 w-1/2 rounded bg-[var(--bg-tertiary)]" />
-                                            </span>
-                                            <span className="flex items-center justify-around border-t border-[var(--border-color)] bg-[var(--bg-primary)] px-1 py-1">
-                                                <span className="h-1.5 w-3 rounded-full" style={{ background: rich.brandColor }} />
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]/50" />
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]/50" />
-                                                <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-muted)]/50" />
-                                            </span>
-                                        </>
-                                    )}
-                                    {skin.id === 'side-drawer' && (
-                                        <>
-                                            <span className="flex h-4 items-center justify-end px-1.5" style={{ background: rich.brandColor }}>
-                                                <span className="h-0.5 w-2.5 bg-white/90" />
-                                            </span>
-                                            <span className="relative flex flex-1">
-                                                <span className="flex-1 bg-[var(--bg-primary)]/40 p-1.5">
-                                                    <span className="block h-2 w-2/3 rounded bg-[var(--bg-tertiary)]/60" />
-                                                </span>
-                                                <span className="flex w-1/2 flex-col gap-1 border-l border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5">
-                                                    <span className="h-1.5 rounded-full" style={{ background: rich.brandColor }} />
-                                                    <span className="h-1.5 rounded-full bg-[var(--bg-tertiary)]" />
-                                                    <span className="h-1.5 rounded-full bg-[var(--bg-tertiary)]" />
-                                                    <span className="h-1.5 rounded-full bg-[var(--bg-tertiary)]" />
-                                                </span>
-                                            </span>
-                                        </>
-                                    )}
-                                    {skin.id === 'back-stack' && (
-                                        <>
-                                            <span className="flex h-5 items-center gap-1 border-b border-[var(--border-color)] bg-[var(--bg-primary)] px-1.5 text-[9px] text-[var(--text-primary)]">
-                                                <span>←</span>
-                                                <span className="h-1.5 w-8 rounded bg-[var(--bg-tertiary)]" />
-                                            </span>
-                                            <span className="flex flex-1 flex-col gap-1.5 p-2">
-                                                <span className="h-4 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)]" />
-                                                <span className="h-3 w-2/3 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)]" />
-                                            </span>
-                                        </>
-                                    )}
-                                    {skin.id === 'bottom-sheet' && (
-                                        <>
-                                            <span className="h-5 w-full opacity-55" style={{ background: rich.brandColor }} />
-                                            <span className="mt-auto flex flex-col gap-1 rounded-t-xl border-t border-[var(--border-color)] bg-[var(--bg-primary)] p-1.5">
-                                                <span className="mx-auto h-0.5 w-5 rounded-full bg-[var(--text-muted)]/60" />
-                                                <span className="grid grid-cols-2 gap-1">
-                                                    <span className="h-4 rounded" style={{ background: rich.brandColor }} />
-                                                    <span className="h-4 rounded bg-[var(--bg-tertiary)]" />
-                                                    <span className="h-4 rounded bg-[var(--bg-tertiary)]" />
-                                                    <span className="h-4 rounded bg-[var(--bg-tertiary)]" />
-                                                </span>
-                                            </span>
-                                        </>
-                                    )}
-                                </span>
+                                {renderLayoutThumb(skin.id, accentHex)}
                                 <span className="text-xs font-semibold text-[var(--text-primary)]">{skin.label}</span>
                                 <span className="text-2xs leading-snug text-[var(--text-muted)]">{skin.desc}</span>
                             </button>
                         );
                     })}
                 </div>
+            </Card>
+
+            {/* 2. Theme Card (exact App Settings > Theme pattern: Dark + Light previews with bg dots + wheel + Brand color) */}
+            <Card variant="plain" padding="lg" className="gap-lg">
+                <div className="flex items-start justify-between gap-md">
+                    <div className="flex min-w-0 items-start gap-sm">
+                        <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                            <Palette style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                        </span>
+                        <div>
+                            <h3 className="text-lg font-semibold text-[var(--text-primary)]">Theme & colors</h3>
+                            <p className="mt-xs text-xs text-[var(--text-secondary)]">
+                                Visitors automatically get Dark or Light to match their screen. Pick each background shade and one brand color.
+                            </p>
+                        </div>
+                    </div>
+                    <span className="shrink-0"><Badge tone="accent" size="sm">Auto Dark/Light</Badge></span>
+                </div>
 
                 <div className="grid gap-lg md:grid-cols-2">
-                    <div className="flex flex-col gap-xs">
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">Default mode</span>
-                        <Tabs
-                            variant="segment"
-                            size="md"
-                            fullWidth
-                            value={rich.themeMode}
-                            onChange={val => onPatch(c => {
-                                const next = val as 'auto' | 'light' | 'dark';
-                                c.window.rich.themeMode = next;
-                                c.window.theme = next;
-                                return c;
-                            })}
-                            items={[
-                                { id: 'auto', label: 'Auto' },
-                                { id: 'light', label: 'Light' },
-                                { id: 'dark', label: 'Dark' },
-                            ]}
-                        />
-                    </div>
+                    {(['dark', 'light'] as const).map(mode => {
+                        const active = rich.themeMode === mode;
+                        const bgVal = mode === 'dark' ? rich.darkBgColor : rich.lightBgColor;
+                        const presets = mode === 'dark' ? DARK_BG_PRESETS : LIGHT_BG_PRESETS;
+                        const isCustomBg = mode === 'dark' ? darkCustom : lightCustom;
+                        const vars = buildThemeSurfaceVars(mode, bgVal, accentHex);
+                        const ring = '0 0 0 2px var(--bg-primary), 0 0 0 3.5px var(--text-primary)';
+                        return (
+                            <div
+                                key={mode}
+                                className={`flex flex-col gap-sm rounded-lg border bg-[var(--bg-primary)] p-sm ${
+                                    active ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]' : 'border-[var(--border-color)]'
+                                }`}
+                            >
+                                <button type="button" disabled={!canEdit} onClick={() => pickMode(mode)} className="text-left">
+                                    {renderLayoutThumb(rich.skin, accentHex, vars)}
+                                </button>
+                                <div className="flex items-center gap-1.5 px-0.5">
+                                    {presets.map(p => {
+                                        const sel = p.bg.toLowerCase() === bgVal.toLowerCase();
+                                        return (
+                                            <button
+                                                key={p.bg}
+                                                type="button"
+                                                disabled={!canEdit}
+                                                title={`${p.label} (${p.bg})`}
+                                                aria-label={`${mode} background ${p.label}`}
+                                                onClick={() => setModeBg(mode, p.bg)}
+                                                className="h-4 w-4 shrink-0 rounded-full cursor-pointer"
+                                                style={{
+                                                    background: `linear-gradient(135deg, ${p.bg} 55%, ${accentHex} 55%)`,
+                                                    boxShadow: sel ? ring : 'inset 0 0 0 1px var(--border-color)',
+                                                }}
+                                            />
+                                        );
+                                    })}
+                                    <span className="h-3.5 w-px bg-[var(--border-color)]" aria-hidden="true" />
+                                    <ColorField
+                                        value={bgVal}
+                                        disabled={!canEdit}
+                                        swatches={presets.map(p => p.bg)}
+                                        aria-label={`${mode} custom background color`}
+                                        onChange={hex => setModeBg(mode, hex)}
+                                        trigger={
+                                            <span
+                                                role="button"
+                                                tabIndex={0}
+                                                title={`Custom ${mode} background`}
+                                                data-custom={isCustomBg || undefined}
+                                                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}
+                                                className="ui-cp-wheel h-4 w-4 shrink-0 rounded-full cursor-pointer"
+                                                style={{ ['--ui-cp-colour' as string]: bgVal, boxShadow: isCustomBg ? ring : undefined } as React.CSSProperties}
+                                            />
+                                        }
+                                    />
+                                </div>
+                                <div className="flex items-center justify-between px-0.5">
+                                    <button type="button" onClick={() => pickMode(mode)} className="flex items-baseline gap-sm text-left">
+                                        <span className="text-sm font-semibold text-[var(--text-primary)]">{mode === 'dark' ? 'Dark' : 'Light'}</span>
+                                        <span className="font-mono text-2xs text-[var(--text-muted)]">{bgVal.toUpperCase()}</span>
+                                    </button>
+                                    {active && <Check size={14} className="text-[var(--accent-color)]" aria-hidden="true" />}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
 
-                    <div className="flex flex-col gap-xs">
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">Brand color (entire widget)</span>
-                        <ColorField
-                            label="Brand color"
-                            value={rich.brandColor}
-                            swatches={BRAND_SWATCHES}
-                            disabled={!canEdit}
-                            onChange={setBrandColor}
-                        />
+                <div className="flex flex-wrap items-center justify-between gap-md border-t border-[var(--border-color)] pt-md">
+                    <div>
+                        <div className="text-sm font-semibold text-[var(--text-primary)]">Brand color</div>
+                        <div className="text-xs text-[var(--text-muted)]">Applied to buttons, cover gradient, and active states in both Dark and Light.</div>
+                    </div>
+                    <div className="flex items-center gap-sm">
+                        <div className="flex items-center gap-1.5">
+                            {BRAND_SWATCHES.map(hex => {
+                                const sel = hex.toLowerCase() === accentHex.toLowerCase();
+                                const ring = '0 0 0 2px var(--bg-primary), 0 0 0 3.5px var(--text-primary)';
+                                return (
+                                    <button
+                                        key={hex}
+                                        type="button"
+                                        disabled={!canEdit}
+                                        title={hex}
+                                        aria-label={`Brand color ${hex}`}
+                                        onClick={() => setBrandColor(hex)}
+                                        className="h-4 w-4 shrink-0 rounded-full cursor-pointer"
+                                        style={{ background: hex, boxShadow: sel ? ring : 'inset 0 0 0 1px var(--border-color)' }}
+                                    />
+                                );
+                            })}
+                            <span className="h-3.5 w-px bg-[var(--border-color)]" aria-hidden="true" />
+                            <ColorField
+                                value={accentHex}
+                                disabled={!canEdit}
+                                swatches={BRAND_SWATCHES}
+                                aria-label="Custom brand color"
+                                onChange={setBrandColor}
+                                trigger={
+                                    <span
+                                        role="button"
+                                        tabIndex={0}
+                                        title="Custom brand color"
+                                        data-custom={brandCustom || undefined}
+                                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } }}
+                                        className="ui-cp-wheel h-4 w-4 shrink-0 rounded-full cursor-pointer"
+                                        style={{ ['--ui-cp-colour' as string]: accentHex, boxShadow: brandCustom ? '0 0 0 2px var(--bg-primary), 0 0 0 3.5px var(--text-primary)' : undefined } as React.CSSProperties}
+                                    />
+                                }
+                            />
+                        </div>
+                        <span className="rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-xs font-mono text-2xs text-[var(--text-secondary)]">
+                            {accentHex.toUpperCase()}
+                        </span>
                     </div>
                 </div>
             </Card>
@@ -311,7 +448,7 @@ export function ThemeTab({
 
             {/* 3. Window placement & docking */}
             <Card variant="plain" padding="lg" className="gap-lg">
-                <div className="flex flex-wrap items-center justify-between gap-md">
+                <div className="flex items-start justify-between gap-md">
                     <div className="flex items-start gap-sm">
                         <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                             <AppWindow style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />

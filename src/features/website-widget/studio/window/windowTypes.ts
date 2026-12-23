@@ -89,7 +89,9 @@ export interface WindowPageItem {
 export interface WindowRichConfig {
   skin: WindowDesignSkin;
   headerStyle: WindowHeaderStyle;
-  themeMode: 'auto' | 'light' | 'dark';
+  themeMode: 'light' | 'dark';
+  darkBgColor: string;
+  lightBgColor: string;
   brandColor: string;
   bgGlowPct: number;
   borderStrength: number;
@@ -201,6 +203,24 @@ export const DESIGN_SKINS: Array<{
 
 export const BRAND_SWATCHES = ['#7c6ff7', '#2563eb', '#10b981', '#0ea5e9', '#f59e0b', '#e11d48', '#18181b'];
 
+export const DARK_BG_PRESETS: Array<{ bg: string; label: string }> = [
+  { bg: '#000000', label: 'OLED Black' },
+  { bg: '#0c0c0d', label: 'Charcoal' },
+  { bg: '#080c0b', label: 'Jade Dark' },
+  { bg: '#080b0d', label: 'Ocean Dark' },
+  { bg: '#0b090d', label: 'Aubergine' },
+  { bg: '#141416', label: 'Graphite' },
+];
+
+export const LIGHT_BG_PRESETS: Array<{ bg: string; label: string }> = [
+  { bg: '#ffffff', label: 'Pure White' },
+  { bg: '#fafafa', label: 'Warm Pearl' },
+  { bg: '#fafcfb', label: 'Jade Light' },
+  { bg: '#fafbfc', label: 'Ocean Light' },
+  { bg: '#fbfafc', label: 'Aubergine Light' },
+  { bg: '#f4f4f5', label: 'Soft Gray' },
+];
+
 export const FONT_OPTIONS: Array<{ value: string; label: string; stack: string }> = [
   { value: 'system', label: 'System UI', stack: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
   { value: 'Inter', label: 'Inter', stack: '"Inter", system-ui, sans-serif' },
@@ -233,9 +253,11 @@ export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
 ];
 
 export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
-  skin: 'side-drawer',
+  skin: 'bottom-bar',
   headerStyle: 'brand',
   themeMode: 'dark',
+  darkBgColor: '#0c0c0d',
+  lightBgColor: '#ffffff',
   brandColor: '#7c6ff7',
   bgGlowPct: 12,
   borderStrength: 45,
@@ -354,6 +376,38 @@ export function resolveGoogleFontUrl(typo: WindowTypography): string | null {
   return `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:wght@400;500;600;700&display=swap`;
 }
 
+function mixHexColor(a: string, b: string, amount: number): string {
+  const safe = (h: string, fb: string) => (/^#[0-9a-f]{6}$/i.test(h) ? h : fb);
+  const ha = safe(a, '#0c0c0d');
+  const hb = safe(b, '#7c6ff7');
+  const ca = [1, 3, 5].map((i) => parseInt(ha.slice(i, i + 2), 16));
+  const cb = [1, 3, 5].map((i) => parseInt(hb.slice(i, i + 2), 16));
+  return `#${ca.map((c, i) => Math.round(c + (cb[i] - c) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
+export function buildThemeSurfaceVars(
+  mode: 'light' | 'dark',
+  bgHex: string,
+  brandHex: string,
+): Record<string, string> {
+  const isDark = mode === 'dark';
+  const bg = /^#[0-9a-f]{6}$/i.test(bgHex) ? bgHex : isDark ? '#0c0c0d' : '#ffffff';
+  const accent = /^#[0-9a-f]{6}$/i.test(brandHex) ? brandHex : '#7c6ff7';
+  const text = isDark ? mixHexColor('#fafafa', bg, 0.08) : mixHexColor('#0a0a0a', accent, 0.14);
+  const step = isDark ? '#ffffff' : '#000000';
+  return {
+    '--bg-primary': bg,
+    '--bg-secondary': mixHexColor(bg, step, isDark ? 0.055 : 0.035),
+    '--bg-tertiary': mixHexColor(bg, step, isDark ? 0.11 : 0.075),
+    '--border-color': mixHexColor(bg, step, isDark ? 0.15 : 0.12),
+    '--text-primary': text,
+    '--text-secondary': mixHexColor(bg, text, 0.72),
+    '--text-muted': mixHexColor(bg, text, 0.5),
+    '--accent-color': accent,
+    '--accent-contrast': contrastColor(accent),
+  };
+}
+
 export function buildWindowDesignVars(
   rich: WindowRichConfig,
   windowTheme: 'auto' | 'light' | 'dark',
@@ -365,10 +419,14 @@ export function buildWindowDesignVars(
       : windowTheme === 'light'
         ? 'light'
         : 'dark';
-  const accent = accentOverride || rich.brandColor || '#7c6ff7';
+  const isDark = effectiveTheme === 'dark';
+  const accent = accentOverride && /^#[0-9a-f]{6}$/i.test(accentOverride)
+    ? accentOverride
+    : rich.brandColor || '#7c6ff7';
+  const chosenBg = isDark ? rich.darkBgColor || '#0c0c0d' : rich.lightBgColor || '#ffffff';
   const baseTheme = THEMES[effectiveTheme];
   const derived = deriveThemeVars(baseTheme, {
-    dark: effectiveTheme === 'dark',
+    dark: isDark,
     accent,
     bgGlowOpacity: rich.bgGlowPct ?? 12,
     borderStrength: rich.borderStrength ?? 50,
@@ -377,6 +435,7 @@ export function buildWindowDesignVars(
     fontFamily: resolveFontFamily(rich.typography),
     compactMode: rich.density === 'compact',
   });
+  const surface = buildThemeSurfaceVars(effectiveTheme, chosenBg, accent);
   const radii = deriveRadii(`${rich.radiusPx ?? 14}px`);
   const bw = rich.borderStrength === 0 ? 0 : rich.borderStrength >= 85 ? 2 : 1;
   const pad = rich.density === 'compact' ? '0.5rem' : rich.density === 'spacious' ? '1rem' : '0.75rem';
@@ -386,6 +445,7 @@ export function buildWindowDesignVars(
 
   return {
     ...derived.vars,
+    ...surface,
     ...radii,
     '--bg-glow-opacity': String((rich.bgGlowPct ?? 12) / 100),
     fontFamily: resolveFontFamily(rich.typography),
@@ -409,7 +469,7 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
   const validSkin: WindowDesignSkin =
     raw.skin === 'bottom-bar' || raw.skin === 'side-drawer' || raw.skin === 'back-stack' || raw.skin === 'bottom-sheet'
       ? raw.skin
-      : 'side-drawer';
+      : 'bottom-bar';
   const validHeaderStyle: WindowHeaderStyle =
     raw.headerStyle === 'flat' || raw.headerStyle === 'glass' ? raw.headerStyle : 'brand';
   return {
@@ -417,8 +477,10 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
     ...raw,
     skin: validSkin,
     headerStyle: validHeaderStyle,
-    themeMode: raw.themeMode === 'light' || raw.themeMode === 'auto' ? raw.themeMode : 'dark',
-    brandColor: typeof raw.brandColor === 'string' && raw.brandColor.startsWith('#') ? raw.brandColor : base.brandColor,
+    themeMode: raw.themeMode === 'light' ? 'light' : 'dark',
+    darkBgColor: typeof raw.darkBgColor === 'string' && /^#[0-9a-f]{6}$/i.test(raw.darkBgColor) ? raw.darkBgColor : base.darkBgColor,
+    lightBgColor: typeof raw.lightBgColor === 'string' && /^#[0-9a-f]{6}$/i.test(raw.lightBgColor) ? raw.lightBgColor : base.lightBgColor,
+    brandColor: typeof raw.brandColor === 'string' && /^#[0-9a-f]{6}$/i.test(raw.brandColor) ? raw.brandColor : base.brandColor,
     bgGlowPct: typeof raw.bgGlowPct === 'number' ? raw.bgGlowPct : base.bgGlowPct,
     borderStrength: typeof raw.borderStrength === 'number' ? raw.borderStrength : base.borderStrength,
     radiusPx: typeof raw.radiusPx === 'number' ? raw.radiusPx : base.radiusPx,
