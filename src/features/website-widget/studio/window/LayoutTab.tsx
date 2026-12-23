@@ -1,0 +1,276 @@
+import {
+    AppWindow,
+    FileText,
+    HelpCircle,
+    Home,
+    Info,
+    Palette,
+    PanelLeft,
+    PanelRight,
+    Sparkles,
+} from 'lucide-react';
+import { Button } from '@cluaiz/ui/button';
+import { ElasticSlider, ToggleSwitch } from '@cluaiz/ui/choice';
+import { Badge, Card } from '@cluaiz/ui/display';
+import { Tabs } from '@cluaiz/ui/navigation';
+import type { WidgetStudioConfig, WindowDockSide, WindowElevation, WindowHeaderStyle, WindowLayout, WindowTheme } from '../types';
+
+export function LayoutTab({
+    config,
+    canEdit,
+    previewOpen,
+    onPreviewOpenChange,
+    onPreviewVisibleChange,
+    onPatch,
+}: {
+    config: WidgetStudioConfig;
+    canEdit: boolean;
+    previewOpen: boolean;
+    onPreviewOpenChange: (open: boolean) => void;
+    onPreviewVisibleChange: (visible: boolean) => void;
+    onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
+}) {
+    const w = config.window;
+    const isSidePanel = w.layout === 'sidepanel';
+    const widthPx = Math.max(320, Math.min(480, w.widthPx || 380));
+    const heightPx = Math.max(400, Math.min(680, w.heightPx || 520));
+    const radiusPx = Math.max(8, Math.min(24, w.radiusPx ?? 16));
+    const brandLabel = w.accentMode === 'custom' && w.customAccent ? w.customAccent.toUpperCase() : 'App theme';
+
+    const showWindow = () => {
+        onPreviewVisibleChange(true);
+        onPreviewOpenChange(true);
+    };
+
+    return (
+        <div className="flex flex-col gap-lg">
+            <Card variant="plain" padding="lg" className="gap-lg">
+                <div className="flex flex-wrap items-center justify-between gap-md">
+                    <div className="flex items-start gap-sm">
+                        <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                            <AppWindow style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                        </span>
+                        <div>
+                            <h3 className="text-lg font-semibold text-[var(--text-primary)]">Layout & docking</h3>
+                            <p className="mt-xs text-xs text-[var(--text-secondary)]">
+                                Drag the live window to the left or right edge to dock full-height, or pull outward to float.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-xs">
+                        <Badge tone="neutral" size="sm">
+                            {isSidePanel ? `Side panel · ${w.dockSide}` : `${widthPx}×${heightPx}`}
+                        </Badge>
+                        <Button variant="outline" size="sm" onClick={() => (previewOpen ? onPreviewOpenChange(false) : showWindow())}>
+                            {previewOpen ? 'Hide preview' : 'Open window'}
+                        </Button>
+                    </div>
+                </div>
+
+                <div className="grid gap-lg md:grid-cols-2">
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Default layout</span>
+                        <Tabs
+                            variant="segment"
+                            size="md"
+                            fullWidth
+                            value={w.layout}
+                            onChange={val => {
+                                onPatch(c => { c.window.layout = val as WindowLayout; return c; });
+                                showWindow();
+                            }}
+                            items={[
+                                { id: 'floating', label: 'Floating popup' },
+                                { id: 'sidepanel', label: 'Side panel' },
+                            ]}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Dock side</span>
+                        <Tabs
+                            variant="segment"
+                            size="md"
+                            fullWidth
+                            value={w.dockSide || 'right'}
+                            onChange={val => {
+                                onPatch(c => {
+                                    c.window.dockSide = val as WindowDockSide;
+                                    c.launcher.horizontal = val as WindowDockSide;
+                                    return c;
+                                });
+                                if (isSidePanel) showWindow();
+                            }}
+                            items={[
+                                { id: 'left', label: 'Left', icon: <PanelLeft style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" /> },
+                                { id: 'right', label: 'Right', icon: <PanelRight style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" /> },
+                            ]}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Window width</span>
+                        <ElasticSlider
+                            min={320}
+                            max={480}
+                            step={10}
+                            value={widthPx}
+                            formatValue={v => `${v}px`}
+                            disabled={!canEdit}
+                            ariaLabel="Window width"
+                            onChange={v => onPatch(c => { c.window.widthPx = v; return c; })}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">
+                            {isSidePanel ? 'Corner radius (floating)' : 'Window height'}
+                        </span>
+                        {isSidePanel ? (
+                            <ElasticSlider
+                                min={8}
+                                max={24}
+                                step={2}
+                                value={radiusPx}
+                                formatValue={v => `${v}px`}
+                                disabled={!canEdit}
+                                ariaLabel="Window corner radius"
+                                onChange={v => onPatch(c => { c.window.radiusPx = v; return c; })}
+                            />
+                        ) : (
+                            <ElasticSlider
+                                min={400}
+                                max={680}
+                                step={10}
+                                value={heightPx}
+                                formatValue={v => `${v}px`}
+                                disabled={!canEdit}
+                                ariaLabel="Window height"
+                                onChange={v => onPatch(c => { c.window.heightPx = v; return c; })}
+                            />
+                        )}
+                    </div>
+                </div>
+            </Card>
+
+            <Card variant="plain" padding="lg" className="gap-lg">
+                <div className="flex items-start gap-sm">
+                    <span className="flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 items-center justify-center rounded-md bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
+                        <Palette style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                    </span>
+                    <div>
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Theme & surface</h3>
+                        <p className="mt-xs text-xs text-[var(--text-secondary)]">
+                            Unified single brand color shared with your Launcher bubble.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid gap-lg md:grid-cols-2">
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Window theme</span>
+                        <Tabs
+                            variant="segment"
+                            size="md"
+                            fullWidth
+                            value={w.theme}
+                            onChange={val => onPatch(c => { c.window.theme = val as WindowTheme; return c; })}
+                            items={[
+                                { id: 'auto', label: 'Auto' },
+                                { id: 'light', label: 'Light' },
+                                { id: 'dark', label: 'Dark' },
+                            ]}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Header style</span>
+                        <Tabs
+                            variant="segment"
+                            size="md"
+                            fullWidth
+                            value={w.headerStyle}
+                            onChange={val => onPatch(c => { c.window.headerStyle = val as WindowHeaderStyle; return c; })}
+                            items={[
+                                { id: 'solid', label: 'Solid brand' },
+                                { id: 'minimal', label: 'Minimal' },
+                            ]}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Shadow & depth</span>
+                        <Tabs
+                            variant="segment"
+                            size="md"
+                            fullWidth
+                            value={w.elevation || 'elevated'}
+                            onChange={val => onPatch(c => { c.window.elevation = val as WindowElevation; return c; })}
+                            items={[
+                                { id: 'flat', label: 'Flat' },
+                                { id: 'subtle', label: 'Subtle' },
+                                { id: 'elevated', label: 'Elevated' },
+                            ]}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Brand color</span>
+                        <div className="flex h-[var(--control-h-md)] items-center justify-between gap-sm rounded-md bg-[var(--bg-primary)] px-md">
+                            <div className="flex items-center gap-sm">
+                                <span
+                                    className="h-4 w-4 shrink-0 rounded-full border border-[var(--border-color)]"
+                                    style={{ backgroundColor: w.accentMode === 'custom' && w.customAccent ? w.customAccent : 'var(--accent-color)' }}
+                                    aria-hidden="true"
+                                />
+                                <span className="text-xs font-medium text-[var(--text-primary)]">{brandLabel}</span>
+                            </div>
+                            <Badge tone="accent" size="sm">Synced with Launcher</Badge>
+                        </div>
+                    </div>
+
+                    {!isSidePanel && (
+                        <div className="flex flex-col gap-xs">
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">Corner radius</span>
+                            <ElasticSlider
+                                min={8}
+                                max={24}
+                                step={2}
+                                value={radiusPx}
+                                formatValue={v => `${v}px`}
+                                disabled={!canEdit}
+                                ariaLabel="Window corner radius"
+                                onChange={v => onPatch(c => { c.window.radiusPx = v; return c; })}
+                            />
+                        </div>
+                    )}
+
+                    <div className="flex flex-col gap-xs">
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">Branding</span>
+                        <div className="flex h-[var(--control-h-md)] items-center justify-between gap-md rounded-md bg-[var(--bg-primary)] px-md">
+                            <div className="flex items-center gap-sm">
+                                <Sparkles style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                                <span className="text-xs font-medium text-[var(--text-primary)]">Show “Powered by Cluaiz”</span>
+                            </div>
+                            <ToggleSwitch
+                                size="sm"
+                                active={w.rich.showPoweredBy}
+                                disabled={!canEdit}
+                                aria-label="Toggle Powered by Cluaiz"
+                                onToggle={() => onPatch(c => { c.window.rich.showPoweredBy = !c.window.rich.showPoweredBy; return c; })}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        </div>
+    );
+}
+
+export const MENU_PAGE_ICONS = {
+    home: Home,
+    chat: Sparkles,
+    faq: HelpCircle,
+    form: FileText,
+    about: Info,
+} as const;

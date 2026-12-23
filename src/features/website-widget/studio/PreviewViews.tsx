@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
@@ -7,6 +8,15 @@ export interface PreviewMessage {
     id: string;
     role: 'assistant' | 'user' | 'system';
     text: string;
+    time?: string;
+    reactions?: string[];
+}
+
+function dynamicGreetingText(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
 }
 
 export function HomeView({
@@ -14,50 +24,109 @@ export function HomeView({
     onStartChat,
     onQuickReply,
     onOpenFaq,
+    onOpenForm,
+    onOpenAbout,
 }: {
     config: WidgetStudioConfig;
     onStartChat: () => void;
     onQuickReply: (text: string) => void;
     onOpenFaq: (id: string) => void;
+    onOpenForm: () => void;
+    onOpenAbout: () => void;
 }) {
+    const home = config.window.rich.home;
+    const about = config.window.rich.about;
+    const [magic, setMagic] = useState('');
+    const [rating, setRating] = useState<number>(0);
+
+    const heroStyle =
+        home.heroBg === 'gradient'
+            ? { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, var(--bg-secondary)))', color: 'var(--accent-contrast)' }
+            : { background: 'var(--accent-color)', color: 'var(--accent-contrast)' };
+
     return (
         <div className="flex flex-1 flex-col gap-md overflow-y-auto p-md">
-            <div className="flex flex-col gap-sm rounded-lg bg-[var(--bg-secondary)] p-md">
-                <p className="text-base font-semibold text-[var(--text-primary)]">
-                    {config.identity.name || 'Support Assistant'}
+            <div className="flex flex-col gap-xs rounded-lg p-md" style={heroStyle}>
+                {home.showDynamicGreeting && (
+                    <span className="text-2xs font-medium opacity-90">{dynamicGreetingText()}</span>
+                )}
+                <p className="text-base font-semibold">
+                    {home.heroTitle || config.identity.name || 'Support Assistant'}
                 </p>
-                <p className="text-sm text-[var(--text-secondary)]">
-                    {config.identity.greeting || 'How can we help you today?'}
+                <p className="text-xs leading-relaxed opacity-90">
+                    {home.heroSubtitle || config.identity.greeting || 'How can we help you today?'}
                 </p>
-                <div className="pt-xs">
-                    <Button size="sm" className="w-full justify-center" onClick={onStartChat}>
-                        <span>Start a conversation</span>
-                        <Icons.Send size={14} aria-hidden="true" />
-                    </Button>
-                </div>
+                {home.showMagicInput ? (
+                    <form
+                        className="mt-xs flex items-center gap-xs rounded-md bg-[var(--bg-primary)] p-xs text-[var(--text-primary)]"
+                        onSubmit={e => {
+                            e.preventDefault();
+                            if (!magic.trim()) {
+                                onStartChat();
+                                return;
+                            }
+                            onQuickReply(magic);
+                            setMagic('');
+                        }}
+                    >
+                        <input
+                            type="text"
+                            value={magic}
+                            onChange={e => setMagic(e.target.value)}
+                            placeholder={config.identity.placeholder || 'Ask anything…'}
+                            aria-label="Quick ask"
+                            className="min-w-0 flex-1 bg-transparent px-xs text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                        />
+                        <IconButton size="xs" type="submit" aria-label="Send quick question">
+                            <Icons.Send size={13} aria-hidden="true" />
+                        </IconButton>
+                    </form>
+                ) : (
+                    <div className="pt-xs">
+                        <Button size="sm" variant="secondary" className="w-full justify-center" onClick={onStartChat}>
+                            <span>Start a conversation</span>
+                            <Icons.Send size={14} aria-hidden="true" />
+                        </Button>
+                    </div>
+                )}
             </div>
 
-            {config.content.quickReplies.length > 0 && (
+            {home.shortcuts.length > 0 && (
                 <div className="flex flex-col gap-xs">
-                    <span className="text-xs font-medium text-[var(--text-muted)]">
-                        Quick replies
-                    </span>
-                    <div className="flex flex-wrap gap-xs">
-                        {config.content.quickReplies.map((reply, idx) => (
-                            <Button
-                                key={`${reply}-${idx}`}
-                                variant="outline"
-                                size="sm"
-                                onClick={() => onQuickReply(reply)}
+                    <span className="text-xs font-medium text-[var(--text-muted)]">Shortcuts</span>
+                    <div className="flex flex-col divide-y divide-[var(--border-color)] overflow-hidden rounded-lg bg-[var(--bg-secondary)]">
+                        {home.shortcuts.map(sc => (
+                            <button
+                                key={sc.id}
+                                type="button"
+                                onClick={() => {
+                                    if (sc.action === 'faq') onOpenFaq(config.content.faqs[0]?.id ?? '');
+                                    else if (sc.action === 'form') onOpenForm();
+                                    else if (sc.action === 'url' && sc.value) window.open(sc.value, '_blank', 'noopener,noreferrer');
+                                    else onQuickReply(sc.value || sc.label);
+                                }}
+                                className="state-layer flex items-center justify-between gap-sm px-md py-sm text-left text-xs font-medium text-[var(--text-primary)]"
                             >
-                                {reply}
-                            </Button>
+                                <span className="truncate">{sc.label}</span>
+                                <Icons.ChevronRight size={14} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
+                            </button>
                         ))}
                     </div>
                 </div>
             )}
 
-            {config.content.faqs.length > 0 && (
+            {home.showHighlights && about.highlights.length > 0 && (
+                <div className="grid grid-cols-2 gap-xs">
+                    {about.highlights.slice(0, 2).map(hl => (
+                        <div key={hl.id} className="rounded-lg bg-[var(--bg-secondary)] p-sm">
+                            <div className="truncate text-xs font-semibold text-[var(--text-primary)]">{hl.title}</div>
+                            {hl.desc && <div className="mt-xs line-clamp-2 text-2xs text-[var(--text-secondary)]">{hl.desc}</div>}
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {home.showLatestFaqs && config.content.faqs.length > 0 && (
                 <div className="flex flex-col gap-xs">
                     <span className="text-xs font-medium text-[var(--text-muted)]">
                         Common questions
@@ -72,6 +141,43 @@ export function HomeView({
                             >
                                 <span className="truncate">{faq.question}</span>
                                 <Icons.ChevronRight size={14} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {home.showContact && (about.email || about.phone || about.website) && (
+                <button
+                    type="button"
+                    onClick={onOpenAbout}
+                    className="state-layer flex items-center justify-between gap-sm rounded-lg bg-[var(--bg-secondary)] px-md py-sm text-left"
+                >
+                    <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[var(--text-primary)]">Contact info</div>
+                        <div className="truncate text-2xs text-[var(--text-secondary)]">
+                            {about.email || about.phone || about.website}
+                        </div>
+                    </div>
+                    <Icons.ChevronRight size={14} aria-hidden="true" className="shrink-0 text-[var(--text-muted)]" />
+                </button>
+            )}
+
+            {home.showRating && (
+                <div className="flex items-center justify-between gap-sm rounded-lg bg-[var(--bg-secondary)] px-md py-sm">
+                    <span className="text-xs text-[var(--text-secondary)]">
+                        {rating > 0 ? `Thanks! Rated ${rating}/5` : 'Rate your experience'}
+                    </span>
+                    <div className="flex items-center gap-xs">
+                        {[1, 2, 3, 4, 5].map(star => (
+                            <button
+                                key={star}
+                                type="button"
+                                onClick={() => setRating(star)}
+                                aria-label={`Rate ${star} out of 5`}
+                                className={`text-sm ${star <= rating ? 'text-[var(--accent-color)]' : 'text-[var(--text-muted)]'}`}
+                            >
+                                ★
                             </button>
                         ))}
                     </div>
@@ -200,26 +306,37 @@ export function FaqView({
     search,
     onSearchChange,
     onToggle,
+    onStartChat,
 }: {
     config: WidgetStudioConfig;
     expandedId: string | null;
     search: string;
     onSearchChange: (value: string) => void;
     onToggle: (id: string) => void;
+    onStartChat?: () => void;
 }) {
-    const q = search.trim().toLowerCase();
+    const richFaq = config.window.rich.faq;
+    const q = richFaq.showSearch ? search.trim().toLowerCase() : '';
     const list = config.content.faqs.filter(
         item => !q || item.question.toLowerCase().includes(q) || item.answer.toLowerCase().includes(q),
     );
     return (
         <div className="flex flex-1 flex-col gap-sm overflow-y-auto p-md">
-            <Input
-                sizeVariant="sm"
-                value={search}
-                onChange={event => onSearchChange(event.target.value)}
-                placeholder="Search FAQs…"
-                aria-label="Search FAQs"
-            />
+            {(richFaq.title || richFaq.description) && (
+                <div className="flex flex-col gap-xs">
+                    {richFaq.title && <h4 className="text-sm font-semibold text-[var(--text-primary)]">{richFaq.title}</h4>}
+                    {richFaq.description && <p className="text-xs text-[var(--text-secondary)]">{richFaq.description}</p>}
+                </div>
+            )}
+            {richFaq.showSearch && (
+                <Input
+                    sizeVariant="sm"
+                    value={search}
+                    onChange={event => onSearchChange(event.target.value)}
+                    placeholder="Search FAQs…"
+                    aria-label="Search FAQs"
+                />
+            )}
             {list.length === 0 ? (
                 <p className="py-lg text-center text-xs text-[var(--text-muted)]">
                     {config.content.faqs.length === 0 ? 'Add FAQs in Content.' : 'No matching FAQs.'}
@@ -255,6 +372,11 @@ export function FaqView({
                     })}
                 </div>
             )}
+            {richFaq.showChatCta && onStartChat && (
+                <Button size="sm" variant="outline" className="mt-auto w-full justify-center" onClick={onStartChat}>
+                    {richFaq.ctaText || 'Still need help? Start a chat'}
+                </Button>
+            )}
         </div>
     );
 }
@@ -270,6 +392,7 @@ export function FormView({
     onSubmit: (values: Record<string, string>) => void;
     onReset: () => void;
 }) {
+    const richForm = config.window.rich.form;
     const activeFields = LEAD_FIELD_OPTIONS.filter(opt => config.content.leadFields.includes(opt.key));
     if (submitted) {
         return (
@@ -278,10 +401,10 @@ export function FormView({
                     <Icons.Check size={18} aria-hidden="true" />
                 </div>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">
-                    Preview lead captured
+                    {richForm.thankYouTitle || 'Preview lead captured'}
                 </p>
                 <p className="text-xs text-[var(--text-secondary)]">
-                    On your live website, this creates a CRM lead in the Cluaiz App.
+                    {richForm.thankYouMessage || 'On your live website, this creates a CRM lead in the Cluaiz App.'}
                 </p>
                 <Button size="sm" variant="outline" onClick={onReset}>Reset form</Button>
             </div>
@@ -298,9 +421,14 @@ export function FormView({
                 onSubmit(out);
             }}
         >
-            <p className="text-xs text-[var(--text-secondary)]">
-                {config.identity.offlineMessage || 'Leave your details and our team will reply.'}
-            </p>
+            {(richForm.title || richForm.subtitle) && (
+                <div className="flex flex-col gap-xs">
+                    {richForm.title && <h4 className="text-sm font-semibold text-[var(--text-primary)]">{richForm.title}</h4>}
+                    <p className="text-xs text-[var(--text-secondary)]">
+                        {richForm.subtitle || config.identity.offlineMessage || 'Leave your details and our team will reply.'}
+                    </p>
+                </div>
+            )}
             {activeFields.map((field: { key: LeadFieldKey; label: string; placeholder: string; required?: boolean }) => (
                 <Input
                     key={field.key}
@@ -321,8 +449,47 @@ export function FormView({
                 placeholder="How can we help?"
             />
             <Button type="submit" size="sm" className="mt-xs justify-center">
-                Send details (preview)
+                {richForm.submitLabel || 'Send details (preview)'}
             </Button>
         </form>
+    );
+}
+
+export function AboutView({ config }: { config: WidgetStudioConfig }) {
+    const about = config.window.rich.about;
+    return (
+        <div className="flex flex-1 flex-col gap-md overflow-y-auto p-md">
+            <div className="flex flex-col gap-xs rounded-lg bg-[var(--bg-secondary)] p-md">
+                <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+                    {config.identity.name || 'Support Assistant'}
+                </h4>
+                {about.tagline && <p className="text-xs font-medium text-[var(--accent-color)]">{about.tagline}</p>}
+                {about.description && <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{about.description}</p>}
+            </div>
+
+            {about.highlights.length > 0 && (
+                <div className="flex flex-col gap-xs">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">Highlights</span>
+                    <div className="grid grid-cols-1 gap-xs">
+                        {about.highlights.map(hl => (
+                            <div key={hl.id} className="rounded-lg bg-[var(--bg-secondary)] p-sm">
+                                <div className="text-xs font-semibold text-[var(--text-primary)]">{hl.title}</div>
+                                {hl.desc && <div className="mt-xs text-2xs text-[var(--text-secondary)]">{hl.desc}</div>}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {(about.email || about.phone || about.website || about.address) && (
+                <div className="flex flex-col gap-xs rounded-lg bg-[var(--bg-secondary)] p-md text-xs text-[var(--text-secondary)]">
+                    <span className="font-semibold text-[var(--text-primary)]">Contact</span>
+                    {about.email && <div>Email: {about.email}</div>}
+                    {about.phone && <div>Phone: {about.phone}</div>}
+                    {about.website && <div className="truncate">Website: {about.website}</div>}
+                    {about.address && <div>{about.address}</div>}
+                </div>
+            )}
+        </div>
     );
 }

@@ -3,13 +3,14 @@ import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
 import { ChatWindow, type ChatWindowMessage } from '@cluaiz/ui/chat';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
-import { FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
+import { AboutView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
 import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig, WindowDockSide, WindowLayout } from './types';
+import type { WindowMenuPageId } from './window/windowTypes';
 import './launcherMotion.css';
 
-type WindowTab = 'home' | 'chat' | 'faq' | 'form';
+type WindowTab = WindowMenuPageId;
 
 interface PositionPatch {
     horizontal: 'left' | 'right';
@@ -99,6 +100,8 @@ export function LiveWidgetPreview({
     const timerRef = useRef<number | null>(null);
 
     const w = config.window;
+    const rich = w.rich;
+    const isChatOnly = rich.navMode === 'chat-only';
     const isSidePanel = w.layout === 'sidepanel';
     const dockSide: WindowDockSide = w.dockSide || 'right';
     const widthPx = clamp(w.widthPx || 380, 320, 480);
@@ -106,24 +109,36 @@ export function LiveWidgetPreview({
     const radiusPx = clamp(w.radiusPx ?? 16, 8, 24);
     const elevationCls = w.elevation === 'flat' ? '' : w.elevation === 'subtle' ? 'shadow-[var(--shadow-sm)]' : 'shadow-[var(--shadow-lg)]';
 
+    const pageIconMap: Record<WindowMenuPageId, typeof Icons.Home> = {
+        home: Icons.Home,
+        chat: Icons.MessageSquare,
+        faq: Icons.HelpCircle,
+        form: Icons.FileText,
+        about: Icons.Info,
+    };
+
     const navItems = useMemo(() => {
-        const list: Array<{ id: WindowTab; label: string; Icon: typeof Icons.Home }> = [];
-        if (w.showHomePage) list.push({ id: 'home', label: 'Home', Icon: Icons.Home });
-        list.push({ id: 'chat', label: 'Chat', Icon: Icons.MessageSquare });
-        if (w.showFaqPage) list.push({ id: 'faq', label: 'FAQ', Icon: Icons.HelpCircle });
-        if (w.showFormPage) list.push({ id: 'form', label: 'Form', Icon: Icons.FileText });
-        return list;
-    }, [w.showHomePage, w.showFaqPage, w.showFormPage]);
+        if (isChatOnly) return [{ id: 'chat' as WindowTab, label: 'Chat', Icon: Icons.MessageSquare }];
+        return rich.menuItems
+            .filter(item => item.id === 'chat' || item.enabled)
+            .map(item => ({
+                id: item.id,
+                label: item.label || item.id,
+                Icon: pageIconMap[item.id] ?? Icons.Home,
+            }));
+    }, [isChatOnly, rich.menuItems]);
+
+    const homeAllowed = !isChatOnly && navItems.some(item => item.id === 'home');
 
     useEffect(() => {
         if (!navItems.some(item => item.id === winTab)) {
-            setWinTab(w.showHomePage ? w.startView : 'chat');
+            setWinTab(homeAllowed ? w.startView : 'chat');
         }
-    }, [navItems, winTab, w.showHomePage, w.startView]);
+    }, [navItems, winTab, homeAllowed, w.startView]);
 
     useEffect(() => {
-        setWinTab(w.showHomePage ? w.startView : 'chat');
-    }, [w.startView, w.showHomePage]);
+        setWinTab(homeAllowed ? w.startView : 'chat');
+    }, [w.startView, homeAllowed]);
 
     useEffect(() => {
         setMessages(prev =>
@@ -202,8 +217,8 @@ export function LiveWidgetPreview({
     const resetPreview = () => {
         setHandoffActive(false);
         setFormSubmitted(false);
-        setMessages([{ id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' }]);
-        setWinTab(w.showHomePage ? w.startView : 'chat');
+        setMessages([{ id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?', time: 'Just now' }]);
+        setWinTab(homeAllowed ? w.startView : 'chat');
     };
 
     const startDrag = (kind: 'launcher' | 'window', event: ReactPointerEvent<HTMLElement>) => {
@@ -371,7 +386,12 @@ export function LiveWidgetPreview({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-xs">
-                    {w.allowVoiceCall && (
+                    {w.allowHumanHandoff && rich.chat.handoffPlacement === 'header' && !handoffActive && (
+                        <IconButton size="xs" onClick={() => setHandoffActive(true)} aria-label="Talk to a human" title="Talk to a human">
+                            <Icons.UserCheck size={14} aria-hidden="true" />
+                        </IconButton>
+                    )}
+                    {w.allowVoiceCall && rich.chat.voicePlacement === 'header' && (
                         <IconButton size="xs" onClick={() => sendPreviewText('Voice call preview')} aria-label="Voice call" title="Voice call">
                             <Icons.Phone size={14} aria-hidden="true" />
                         </IconButton>
@@ -393,51 +413,77 @@ export function LiveWidgetPreview({
                 </div>
             </div>
 
-            {winTab === 'home' && w.showHomePage && (
+            {winTab === 'home' && homeAllowed && (
                 <HomeView
                     config={config}
                     onStartChat={() => setWinTab('chat')}
                     onQuickReply={sendPreviewText}
                     onOpenFaq={id => {
-                        setExpandedFaq(id);
+                        setExpandedFaq(id || config.content.faqs[0]?.id || null);
                         setWinTab('faq');
                     }}
+                    onOpenForm={() => setWinTab('form')}
+                    onOpenAbout={() => setWinTab('about')}
                 />
             )}
             {winTab === 'chat' && (
                 <ChatWindow
                     className="min-h-0 flex-1"
-                    showHeader={false}
+                    showHeader={rich.chat.showSearch || rich.chat.showExport}
                     showMinimap={false}
-                    showSearch={false}
-                    showMenu={false}
-                    showAudioDeck={false}
+                    showSearch={rich.chat.showSearch}
+                    showMenu={rich.chat.showExport}
+                    onExport={rich.chat.showExport ? () => {} : undefined}
+                    showAudioDeck={rich.chat.showSpeaker}
+                    showSpeaker={rich.chat.showSpeaker}
+                    showReactions={rich.chat.showReactions}
+                    showTime={rich.chat.showTimestamps}
                     showSelectMessages={false}
                     showEmptyState={false}
                     modelPlacement="none"
                     showAttach={w.allowAttachments}
                     showUpload={w.allowAttachments}
                     attachMode="picker"
+                    listTop={
+                        handoffActive || (w.allowHumanHandoff && rich.chat.handoffPlacement === 'composer') ? (
+                            <div className="flex items-center justify-between gap-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-2xs text-[var(--text-secondary)]">
+                                <span className="truncate">
+                                    {handoffActive ? (rich.chat.handoffWaitText || 'Connecting you with a teammate…') : 'Need a person?'}
+                                </span>
+                                {!handoffActive && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setHandoffActive(true)}
+                                        className="shrink-0 font-semibold text-[var(--accent-color)]"
+                                    >
+                                        Talk to human
+                                    </button>
+                                )}
+                            </div>
+                        ) : undefined
+                    }
                     messages={messages.map((m): ChatWindowMessage => ({
                         id: m.id,
                         role: m.role === 'user' ? 'user' : 'assistant',
                         text: m.text,
+                        time: m.time ?? 'Just now',
                     }))}
                     placeholder={config.identity.placeholder || 'Write a message…'}
                     streaming={typing}
                     onSend={text => sendPreviewText(text)}
                 />
             )}
-            {winTab === 'faq' && w.showFaqPage && (
+            {winTab === 'faq' && !isChatOnly && (
                 <FaqView
                     config={config}
                     expandedId={expandedFaq}
                     search={faqSearch}
                     onSearchChange={setFaqSearch}
                     onToggle={id => setExpandedFaq(prev => (prev === id ? null : id))}
+                    onStartChat={() => setWinTab('chat')}
                 />
             )}
-            {winTab === 'form' && w.showFormPage && (
+            {winTab === 'form' && !isChatOnly && (
                 <FormView
                     config={config}
                     submitted={formSubmitted}
@@ -445,6 +491,7 @@ export function LiveWidgetPreview({
                     onReset={() => setFormSubmitted(false)}
                 />
             )}
+            {winTab === 'about' && !isChatOnly && <AboutView config={config} />}
 
             {navItems.length > 1 && (
                 <nav
@@ -464,11 +511,16 @@ export function LiveWidgetPreview({
                                 }`}
                             >
                                 <Icon size={14} aria-hidden="true" />
-                                <span>{label}</span>
+                                <span className="truncate">{label}</span>
                             </button>
                         );
                     })}
                 </nav>
+            )}
+            {rich.showPoweredBy && (
+                <div className="shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] py-xs text-center text-2xs text-[var(--text-muted)]">
+                    Powered by Cluaiz
+                </div>
             )}
         </>
     );

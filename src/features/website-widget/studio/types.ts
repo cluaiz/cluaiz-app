@@ -1,3 +1,5 @@
+import { DEFAULT_WINDOW_RICH, mergeWindowRich, type WindowRichConfig } from './window/windowTypes';
+
 export type LauncherShape = 'circle' | 'rounded' | 'square' | 'pill';
 export type LauncherSize = 'sm' | 'md' | 'lg';
 export type LauncherIdleAnimation = 'none' | 'ripple' | 'pulse' | 'float' | 'glow' | 'bounce' | 'swing' | 'beat';
@@ -128,6 +130,7 @@ export interface WidgetStudioConfig {
         allowAttachments: boolean;
         allowHumanHandoff: boolean;
         allowVoiceCall: boolean;
+        rich: WindowRichConfig;
     };
     content: {
         quickReplies: string[];
@@ -223,6 +226,7 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         allowAttachments: true,
         allowHumanHandoff: true,
         allowVoiceCall: false,
+        rich: structuredClone(DEFAULT_WINDOW_RICH),
     },
     content: {
         quickReplies: ['Pricing details', 'How does setup work?', 'Talk to a human'],
@@ -293,6 +297,7 @@ export function mergeStudioConfig(raw: unknown): WidgetStudioConfig {
             ...base.window,
             ...(obj.window ?? {}),
             layout: (obj.window?.layout as string) === 'footer' ? 'sidepanel' : (obj.window?.layout ?? base.window.layout),
+            rich: mergeWindowRich(obj.window?.rich),
         },
         content: {
             quickReplies: Array.isArray(obj.content?.quickReplies)
