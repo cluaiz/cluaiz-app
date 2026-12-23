@@ -26,6 +26,7 @@ import { checkModelVisionSupport, openToolkitSection } from '../components/chatI
 import { useEngineReconnect } from './useEngineReconnect';
 import { useVoiceInput } from './useVoiceInput';
 import { speechTurns } from '../../../services/audio/speechTurns';
+import { freeToType } from '../call/freeToType';
 import { useCallKeys } from './useCallKeys';
 import { useVoiceCall } from './useVoiceCall';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from './useChatPreviewOptions';
@@ -51,7 +52,7 @@ type ToolList = { id: string; name: string; icon_svg?: string | null }[];
  * The data and callbacks the App gives the SDK ChatWindow's composer: the Engine's tools with their logos, the
  * model's inputs, effort, thinking mode, approval and chat settings from the stores, the Engine voice, the
  * offline state, waiting approvals, and the send pipeline (attachments serialised into the request).
- * It draws nothing itself.
+ * It draws nothing itself. `freeToType` is the call's check before a message, for the ones that skip the composer.
  */
 export function useChatComposerProps({ textOnly, privateChat, streaming, onStop, send, previewOptionsRef, composerRef }: Options) {
     const permissions = useEngineStore(s => s.permissions);
@@ -139,10 +140,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
             return false;
         }
         if (!isEngineOnline) { toast.error('Cluaiz Engine is offline. Start engine to chat.'); return false; }
-        // A typed message goes behind the spoken turn, in the chat and in the Engine's log
-        if (call.phase === 'listening') { toast.info('You are talking. Send your words first, or press Escape to drop them.'); return false; }
-        if (call.phase === 'transcribing' || call.writing()) { toast.info('The answer to your words is being written. Wait for it, or stop it, then send.'); return false; }
-        await call.settled();
+        if (!await free()) return false;
         let parts: ChatMessagePart[] | undefined;
         let attachments: SendChatOptions['attachments'];
         if (extra.attachments.length) {
@@ -177,6 +175,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
     const call = !streaming ? voiceCall : { ...voiceCall, onTalk: undefined,
         note: voiceCall.phase === 'ready' ? { title: 'Answering your message', hint: 'Typed messages are answered in the chat, not aloud' } : voiceCall.note };
     useCallKeys(call);
+    const free = () => freeToType(voiceCall, text => toast.info(text));
     const calling = call.phase === 'starting' || isCallRunning(call.phase);
 
     // Voice: a turn spoken while an answer is written replaces that answer once it stops
@@ -221,7 +220,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         return () => document.removeEventListener('insert-chat-context', insert);
     }, [textOnly]);
 
-    const props: ChatWindowComposerProps = {
+    const composerProps: ChatWindowComposerProps = {
         composerRef,
         placeholder: textOnly ? 'Ask AI (text only)...' : 'Ask AI...',
         onSend: handleSend,
@@ -268,5 +267,5 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
             if (approval) await decideChatApproval(approval, approved, reason, remember);
         },
     };
-    return props;
+    return { composerProps, freeToType: free };
 }

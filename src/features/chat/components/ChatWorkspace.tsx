@@ -416,7 +416,6 @@ main().catch(console.error);`);
     // ChatWindow draws every message from these (toWindowMessage keeps unchanged messages as the same object)
     const installedModels = useEngineStore(state => state.installedModelsMap);
     const retryRef = useRef(handleRetryMessage);
-    retryRef.current = handleRetryMessage;
     const windowMessages = useMemo(() => filteredMessages.map((msg, i) => {
         const last = i === messages.length - 1;
         const loadModel = msg.modelLoad?.plan?.model_id ?? msg.modelLoad?.model ?? msg.modelLoad?.steps.find(step => step.model)?.model;
@@ -450,8 +449,13 @@ main().catch(console.error);`);
         openAudioDeck({ messageId: last.id, text: last.text, isStreaming: true });
     }, [windowMessages, voiceMode, isBoundChat, openAudioDeck]);
 
-    const composerProps = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
+    const { composerProps, freeToType } = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
         send: handleSendMessage, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
+    // Not when a spoken turn came behind the failed message while the retry waited
+    retryRef.current = async index => {
+        const lastId = () => activeSessionId ? useChatStore.getState().sessions[activeSessionId]?.messages.at(-1)?.id : undefined, before = lastId();
+        if (await freeToType() && lastId() === before) await handleRetryMessage(index);
+    };
     const headerProps = useChatHeaderProps();
     const { panels, openPanel } = useChatPanels({ enabled: !isBoundChat, chatId: activeSessionId, privateChat: privateNow,
         workspacePath: memoryWorkspace, messages, draftText: inputValue, getRequestOptions: () => previewOptionsRef.current?.() });

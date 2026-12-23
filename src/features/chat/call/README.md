@@ -12,6 +12,7 @@ talk button are `@cluaiz/ui/chat`; `hooks/useVoiceCall.ts` joins them with the f
 | `callPlayer.ts` | Plays the parts of an answer back to back, and its loudness |
 | `callNotes.ts` | What the strip says after a turn that did not go to its end |
 | `spokenTurns.ts` | The spoken texts in the chat: read from the Engine's log, shown and saved once |
+| `freeToType.ts` | Whether a typed or repeated message may go into the chat now, and what the user is told |
 | `../hooks/useCallKeys.ts` | The dictation shortcut as a talk button, Escape |
 
 The states of the strip are in `utils/callState.ts`; what is checked before `voice.start` is in `utils/callRefusal.ts`.
@@ -24,8 +25,9 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | A new chat is created by the call, after all checks passed | A refused call leaves no empty chat behind | Create it first |
 | Language: the first one the user speaks (Settings), else that of the voice, else the system's | A call takes one language; the user already chose these | A language field in the strip |
 | One `voice.events` request is always open, also while paused | It brings the events and renews the lease (40 s at least; a request waits 15 s) | A timer of its own |
-| A request without an answer is sent again as it was | The Engine recognises repeats, so nothing is done twice. The first repeat is silent, then the strip says the connection is lost | End the call at the first error |
-| After a reload the same window takes its call over; another window asks "Move it here" | A mark in `sessionStorage` (the chat's ID, no lease) tells the two apart. Without the question a second window would cut off the first | Always take over |
+| A request without an answer is sent again as it was | The Engine recognises repeats, so nothing is done twice. The first repeat is silent, then the strip says the connection is lost and asks for an answer at once, so it knows within one retry (5 s at most) that the Engine is back | End the call at the first error |
+| After an outage the strip shows what the user did last here: paused, a turn that runs, or ready | The Engine's state is a moment of its own: a dropped recording pauses it for an instant, and a pause pressed in the outage is still on its way. Resume works whenever a pause is shown | Show the state of the first reply |
+| After a reload the same window takes its call over; another window asks "Move it here" | A mark in `sessionStorage` (the chat's ID, no lease) tells the two apart. It is written when the page closes and removed when the call opens, so a duplicated window has none and asks. Without the question a second window would cut off the first | Always take over |
 | Packets go out one at a time, while the user talks | They must arrive in order, and the Engine has nearly everything when the button is released | Send the whole recording at the end |
 | The microphone stays open during the call, its samples are dropped unless the user talks | Opening it takes a moment, in which the first word is lost | Open it at each press |
 | Pause closes the microphone at once and stops the turn; Resume opens it again and shows Ready on the Engine's answer. An unplugged microphone is a pause with a note | The system's microphone sign must go out with the click. A lost device can come back in the same call | Mute only; end the call |
@@ -38,6 +40,10 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | The Engine writes the spoken turn. In a chat where only the Engine wrote, its messages are read; in a chat with messages of the App, the logged message is saved as an App message with the ID `voice-<event ID>` | `sessions.messages` shows the App's messages only, once there is one. The ID from the log keeps a message from being there twice | Write the texts from the events: two writers of the same message |
 | A typed message is answered in the chat, not aloud, and the strip says so; talking waits for that answer | The Engine speaks the answers to spoken words only | Read it aloud with the message reader, outside the call |
 | A message can be typed once the answer is written, not while it is | It takes its place behind the spoken turn, in the chat and in the log | Queue it |
+| The App looks for the logged question until the turn has ended, then for about 8 s more | The Engine logs it when the chat model has loaded, which can take minutes; typing stays closed for that time | A fixed time from the recognised words |
+| A logged text over 8 KB is read with `sessions.get_blob`; when that fails, the sentences that arrived are shown | The log holds a reference for it, and a stopped answer has no `answer.final` | Show the last known text only |
+| A failed message is tried again under the same check as a typed one | It would be written into the middle of the spoken turn | Check it in the composer only |
+| When events were missed (`cursor_expired`) and the Engine listens again, the turn is over | Its end was among them | Wait for an event that does not come |
 | An event the App does not know changes nothing | A newer Engine keeps working | Fail the call |
 | "Call ended" with the length closes after 4 s; an end with a reason stays until it is closed | A normal end needs no answer from the user, a reason must be read. Neither is saved in the chat | A message in the chat |
 | The wave and the glow follow the microphone while the user talks and the player while the answer sounds | They prove that something is heard; silence and pauses are flat | An animation |
@@ -46,9 +52,11 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 ## Tests
 
 `test/call_open.test.ts` (start, lease, take-over, end), `test/call_talk.test.ts` (packets, refusals, cancel),
-`test/call_turn.test.ts` (events, sound, interrupt, the texts in the chat) and `test/call_pause.test.ts` (pause, resume, a
-lost microphone) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
-contract without models. How to run: `test/README.md`.
+`test/call_turn.test.ts` (events, sound, interrupt, the texts in the chat), `test/call_pause.test.ts` (pause, resume, a
+lost microphone), `test/call_lost.test.ts` (outages of 0.1 to 2.5 s while talking, in a pause and in silence, missed events),
+`test/call_texts.test.ts` (a chat model that loads for 10 s, End and Stop during a save, answers over 8 KB) and
+`test/call_type.test.ts` (when a message may be typed) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
+contract and timing without models. How to run: `test/README.md`.
 
 ## Pending
 
@@ -56,4 +64,6 @@ contract without models. How to run: `test/README.md`.
 |---|---|
 | Background jobs in the strip | The App starts no `work.start` job, and the Engine has no method that lists the jobs of a chat, so there is nothing to show yet |
 | Spoken turns of a chat with typed messages when the page closes before they are saved | They stay in the Engine's log, but `sessions.messages` does not show them. The place for it is the Engine |
+| The words of a turn that was stopped before the chat model was asked | They are in no log, so the chat does not show them. The place for it is the Engine |
+| Spoken words in a chat with typed messages when the call ends while the chat model still loads for more than 8 s | The Engine logs them later; the App has stopped looking then |
 | A run with real models | `test/README.md` says how |
