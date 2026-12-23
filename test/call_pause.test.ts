@@ -104,3 +104,35 @@ test('End works in a pause, also while the call resumes', async () => {
     await a.phase('ended');
     a.unmount();
 });
+
+test('the level is that of the microphone while the user talks, of the answer while it sounds, else 0', async () => {
+    engine.turns = [{ said: 'A', answer: 'B', parts: [16_000] }];
+    const a = await open();
+    assert.equal(a.call.level!(), 0);
+    a.call.onTalk!('start');
+    await a.phase('listening');
+    assert.ok(a.call.level!() > 0);
+    mic.say(2048);
+    a.call.onTalk!('send');
+    await a.phase('thinking');
+    assert.equal(a.call.level!(), 0);
+    await a.phase('speaking');
+    assert.ok(a.call.level!() > 0);
+    await a.phase('ready');
+    assert.equal(a.call.level!(), 0);
+    a.unmount();
+});
+
+test('"Call ended" closes by itself; an end with a reason stays', async () => {
+    const a = await open();
+    a.call.onEnd();
+    await a.phase('ended');
+    await until(() => a.call.phase === null, 6000);
+    a.call.onStart();
+    await a.phase('ready');
+    engine.close(call());
+    await a.phase('ended');
+    await new Promise(done => setTimeout(done, 4500));
+    assert.deepEqual([a.call.phase, a.call.note!.title], ['ended', 'The Engine closed the call']);
+    a.unmount();
+});

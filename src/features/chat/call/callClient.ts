@@ -100,6 +100,9 @@ export class CallClient {
         this.owner.emit({ type: 'stopped' });
     }
 
+    /** Loudness of the answer now, 0 to 1. */
+    level(): number { return this.player.level(); }
+
     /** Drops a recording, stops the turn, and takes no talk until `resume`. */
     pause(reason: 'mute' | 'device_lost', note?: ChatCallNote): void {
         if (this.closed || this.paused) return;

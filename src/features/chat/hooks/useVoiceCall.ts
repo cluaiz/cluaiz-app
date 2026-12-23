@@ -14,6 +14,9 @@ import { createDraftChat } from '../utils/draftChat';
 import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
 import { openToolkitSection } from '../components/chatInputHelpers';
 
+/** How long "Call ended" and the length of the call are shown. */
+const ENDED_MS = 4000;
+
 /**
  * The voice call of the open chat for the SDK composer's `call` prop. Start checks what a call needs and says plainly
  * what is missing; it shows a running call only on the Engine's answer. A new chat is created by its call. Another
@@ -112,6 +115,12 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         chat.current = chatId;
     }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => drop, [setup.privateChat]); // eslint-disable-line react-hooks/exhaustive-deps
+    // An end with a reason stays until it is read
+    useEffect(() => {
+        if (state.phase !== 'ended' || state.note) return;
+        const timer = setTimeout(drop, ENDED_MS);
+        return () => clearTimeout(timer);
+    }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         // The mark stays: when the last request does not reach the Engine, the reloaded page takes the call over
         const leave = () => { if (client.current) { client.current.end(); openMark.set(chat.current!); } };
@@ -119,6 +128,6 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         return () => window.removeEventListener('pagehide', leave);
     }, []);
 
-    return useMemo(() => ({ ...state, onStart: () => void start(), onEnd: end, onClose: drop, onPause: pause, onResume: () => void resume(), onTalk: action => client.current?.talk(action), onStopTurn: () => client.current?.stopTurn(),
+    return useMemo(() => ({ ...state, level: () => (state.phase === 'listening' ? microphone.current?.level() : client.current?.level()) ?? 0, onStart: () => void start(), onEnd: end, onClose: drop, onPause: pause, onResume: () => void resume(), onTalk: action => client.current?.talk(action), onStopTurn: () => client.current?.stopTurn(),
         writing: () => Boolean(texts.current?.writing), settled: async () => texts.current?.settled() }), [state]); // eslint-disable-line react-hooks/exhaustive-deps
 }

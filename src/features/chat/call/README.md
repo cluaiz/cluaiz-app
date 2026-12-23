@@ -39,6 +39,8 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | A typed message is answered in the chat, not aloud, and the strip says so; talking waits for that answer | The Engine speaks the answers to spoken words only | Read it aloud with the message reader, outside the call |
 | A message can be typed once the answer is written, not while it is | It takes its place behind the spoken turn, in the chat and in the log | Queue it |
 | An event the App does not know changes nothing | A newer Engine keeps working | Fail the call |
+| "Call ended" with the length closes after 4 s; an end with a reason stays until it is closed | A normal end needs no answer from the user, a reason must be read. Neither is saved in the chat | A message in the chat |
+| The wave and the glow follow the microphone while the user talks and the player while the answer sounds | They prove that something is heard; silence and pauses are flat | An animation |
 | Another chat, a private switch, leaving the screen and closing the page end the call | A call that nobody sees holds the microphone and the models | Keep it running in the background |
 
 ## Tests
