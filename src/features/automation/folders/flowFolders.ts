@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { flowsApi, type FlowSummary } from '../../../api/engine/automation';
+import { flowsApi, type FlowSummary, type Home } from '../../../api/engine/automation';
 import { editFlow, readFlow, setValue, removeAt, valueAt } from '../model/flowDoc';
 import { flowKey } from '../useFlows';
 
@@ -60,11 +60,12 @@ export function useFlowFolders(flows: FlowSummary[] | null) {
 }
 
 /** Writes `meta.folder` into the workflow's file and saves it; '' takes it out of any folder */
-export async function moveToFolder(flow: FlowSummary, folder: string) {
-    const file = await flowsApi.get({ name: flow.name });
+/** `home`: the home the automation was listed in (`homeOfFlow`); the file is read and saved there */
+export async function moveToFolder(flow: FlowSummary, folder: string, home?: Home) {
+    const file = await flowsApi.get({ name: flow.name }, undefined, home);
     const clean = cleanFolder(folder);
     const text = editFlow(file.text, file.format, clean ? setValue(PATH, clean) : removeAt(PATH));
-    const saved = await flowsApi.save({ text, format: file.format, overwrite: true });
+    const saved = await flowsApi.save({ text, format: file.format, overwrite: true }, undefined, home);
     memory[flowKey(flow)] = { hash: saved.hash ?? '', folder: clean };
     persist();
 }

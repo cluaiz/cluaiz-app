@@ -21,7 +21,7 @@ export function automationProject(): string | undefined {
 }
 
 /** A project id, or null for Personal; left out, the home chosen now */
-type Home = string | null;
+export type Home = string | null;
 
 /** The params of a call, with `other`'s project when given (null: Personal), else the chosen home's */
 const inProject = <T extends object>(params: T, other?: Home): T & { project?: string } => {
@@ -165,8 +165,8 @@ export const flowsApi = {
         if (!object(result)) throw invalid('automations.save');
         return flow(result.automation, 'automations.save');
     },
-    remove: async (ref: FlowRef, signal?: AbortSignal): Promise<void> => {
-        const result = await callCep<unknown>('automations.delete', inProject({ name: ref.name }), { signal });
+    remove: async (ref: FlowRef, signal?: AbortSignal, project?: Home): Promise<void> => {
+        const result = await callCep<unknown>('automations.delete', inProject({ name: ref.name }, project), { signal });
         if (!object(result) || result.removed !== ref.name) throw invalid('automations.delete');
     },
     /** Starts a run and returns its id; the run itself goes on as an Engine task. `mocks` (step id → output) are used

@@ -21,7 +21,7 @@ import { ConnectionsPage } from './connections/ConnectionsPage';
 import { RunList } from './RunList';
 import { MoveDialog } from './folders/MoveDialog';
 import { moveToFolder, useFlowFolders } from './folders/flowFolders';
-import { describePermissions, flowKey, useFlows } from './useFlows';
+import { describePermissions, flowKey, homeOfFlow, useFlows } from './useFlows';
 import { readPlace, writePlace } from './automationRoute';
 import { useAgentsProjects } from './projects/useAgentsProjects';
 import { useAgentsPaths } from './files/useAgentsPaths';
@@ -133,7 +133,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         if (!moving) return;
         setMovingBusy(true);
         const failed: string[] = [];
-        for (const flow of moving) { try { await moveToFolder(flow, folder); } catch (reason) { failed.push(`${flow.name}: ${errorMessage(reason)}`); } }
+        for (const flow of moving) { try { await moveToFolder(flow, folder, homeOfFlow(flow, home)); } catch (reason) { failed.push(`${flow.name}: ${errorMessage(reason)}`); } }
         setMovingBusy(false); setMoving(null);
         if (failed.length) toast.error(`Not moved: ${failed.join('; ')}`); else toast.success(folder ? `Moved to ${folder}` : 'Removed from folder');
         await refresh();

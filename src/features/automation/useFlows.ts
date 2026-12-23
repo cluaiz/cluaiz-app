@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { flowsApi, missingPermissions, type FlowRef, type FlowRun, type FlowSummary, type MissingPermissions } from '../../api/engine/automation';
+import { flowsApi, missingPermissions, type FlowRef, type Home, type FlowRun, type FlowSummary, type MissingPermissions } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
 import { useAgentsHome } from '../../store/workspace/useAgentsHome';
@@ -17,7 +17,13 @@ export const describePermissions = (missing: MissingPermissions) => {
 const active = (runs: FlowRun[] | null) => Boolean(runs?.some(run => run.status === 'queued' || run.status === 'running'));
 const WATCH_MS = 2_000;
 
-export interface PendingConfirmation { flow: FlowRef; missing: MissingPermissions }
+/** The home each listed automation was read in. An action on it (a dialog, a bulk change, a move) goes to that home,
+ *  never to the home chosen by the time it is confirmed: two homes can hold automations with the same name. */
+const listedIn = new WeakMap<FlowSummary, Home>();
+/** The home `flow` was listed in; `fallback` for an automation that did not come from a list */
+export const homeOfFlow = (flow: FlowSummary, fallback: Home): Home => listedIn.has(flow) ? listedIn.get(flow)! : fallback;
+
+export interface PendingConfirmation { flow: FlowRef; missing: MissingPermissions; summary: FlowSummary }
 
 /** Flows and their runs, read from Automation; every change re-reads the Engine's answer. */
 export function useFlows() {
@@ -49,6 +55,7 @@ export function useFlows() {
             const [nextFlows, page] = await Promise.all([flowsApi.list(controller.signal, project),
                 readRunPages(after => flowsApi.runsPage(undefined, after, controller.signal, project), pages.current)]);
             if (controller.signal.aborted) return;
+            for (const flow of nextFlows) listedIn.set(flow, project);
             setFlows(nextFlows);
             setFlowsHome(project);
             setRuns(page.runs);
@@ -86,16 +93,17 @@ export function useFlows() {
 
     const setEnabled = useCallback((flow: FlowSummary, enabled: boolean, permissionsConfirmed = false) => {
         const ref = refOf(flow);
-        const ask = enabled && !permissionsConfirmed ? (missing: MissingPermissions) => setConfirmation({ flow: ref, missing }) : undefined;
-        return act(flowKey(ref), () => enabled ? flowsApi.enable(ref, permissionsConfirmed) : flowsApi.disable(ref),
+        const home = homeOfFlow(flow, project);
+        const ask = enabled && !permissionsConfirmed ? (missing: MissingPermissions) => setConfirmation({ flow: ref, missing, summary: flow }) : undefined;
+        return act(flowKey(ref), () => enabled ? flowsApi.enable(ref, permissionsConfirmed, undefined, home) : flowsApi.disable(ref, undefined, home),
             `${flow.name} ${enabled ? 'enabled' : 'disabled'}`, ask);
-    }, [act]);
+    }, [act, project]);
 
     const run = useCallback((flow: FlowSummary) =>
-        act(flowKey(flow), () => flowsApi.run(refOf(flow)), `${flow.name} started`), [act]);
+        act(flowKey(flow), () => flowsApi.run(refOf(flow), undefined, homeOfFlow(flow, project)), `${flow.name} started`), [act, project]);
 
     const remove = useCallback((flow: FlowSummary) =>
-        act(flowKey(flow), () => flowsApi.remove(refOf(flow)), `${flow.name} removed`), [act]);
+        act(flowKey(flow), () => flowsApi.remove(refOf(flow), undefined, homeOfFlow(flow, project)), `${flow.name} removed`), [act, project]);
 
     const rerunFrom = useCallback((record: FlowRun, step: string) =>
         act(record.run_id, () => flowsApi.rerunFrom(record.run_id, step), `${record.automation} started again from ${step}`), [act]);
@@ -103,9 +111,9 @@ export function useFlows() {
     const confirm = useCallback(() => {
         const pending = confirmation;
         setConfirmation(null);
-        const flow = pending && flows?.find(item => flowKey(item) === flowKey(pending.flow));
-        if (flow) void setEnabled(flow, true, true);
-    }, [confirmation, flows, setEnabled]);
+        // The automation the question was asked for, in its own home (not a same-named one in the home chosen now)
+        if (pending) void setEnabled(pending.summary, true, true);
+    }, [confirmation, setEnabled]);
 
     /** One more page of runs: the list is read again with one page more */
     const loadOlderRuns = useCallback(async () => {

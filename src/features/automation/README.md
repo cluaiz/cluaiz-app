@@ -43,6 +43,11 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   (`studio/FlowStudio.tsx`) keeps the home it was opened in: its reads, checks, saves, switches and runs go through
   `flowsIn(home)`. The editor's `key` holds the home and the automation, so Back or Forward to another home opens that
   home's editor (after the question about unsaved changes) and a save goes to the home in the address. The automation
+  listed in a home keeps that home for every action on it (`homeOfFlow` in `useFlows.ts`): Remove (one or many), on
+  and off (one or many, and the permission question), Run and Move to folder go to the home the list was read in, even
+  when another home was chosen before the dialog was confirmed. Before, a Remove dialog opened in home A deleted the
+  same-named automation of home B (`test/automation_home_actions.test.ts`: before `automations.delete` project `B`,
+  after `A`). The automation
   named in that address is looked up only in the list read for its home (`flowsHome` from `useFlows.ts`); before, Back
   from home A's list to home B's automation looked it up in A's list, still on screen, showed "Automation onlyB was not
   found" and dropped it from the address (Chrome, stand-in Engine, port 8024 with `*:8000` refused: before
