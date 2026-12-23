@@ -15,8 +15,6 @@ const RETRY_MS = [300, 1000, 2000, 5000];
 
 export const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-const PHASE_OF: Record<VoiceState, 'ready' | 'thinking' | 'speaking' | 'paused'> = { listening: 'ready', processing: 'thinking', speaking: 'speaking', paused: 'paused' };
-
 export interface CallOwner {
     /** What the strip shows. */
     emit(event: CallEvent): void;
@@ -44,6 +42,7 @@ export class CallClient {
     private after = 0;
     private lost = false;
     private paused = false;
+    private pauseNote: ChatCallNote | undefined;
     private epoch: number;
     /** Number of the next microphone packet in this epoch. */
     private seq: number;
@@ -58,6 +57,8 @@ export class CallClient {
     private heard: Promise<unknown> = Promise.resolve();
     /** From the end of a recording to the end of its turn. */
     private busy = false;
+    /** The Engine has the whole recording of that turn. */
+    private sent = false;
     /** The highest turn seen, and the one up to which everything is over. Events and sound of an older turn come too late. */
     private seen = 0;
     private done = 0;
@@ -83,6 +84,7 @@ export class CallClient {
         if (action === 'start') {
             // Talking over the answer stops it. The recording runs meanwhile, so no word is lost
             if (this.busy) this.interrupt('speech');
+            this.sent = false;
             const recording = this.recording = new Recording();
             this.owner.emit({ type: 'talk', at: Date.now() });
             this.sending = this.send(recording);
@@ -107,6 +109,7 @@ export class CallClient {
     pause(reason: 'mute' | 'device_lost', note?: ChatCallNote): void {
         if (this.closed || this.paused) return;
         this.paused = true;
+        this.pauseNote = note;
         this.recording?.drop();
         this.recording = null;
         this.quiet();
@@ -116,10 +119,12 @@ export class CallClient {
 
     /** The call listens again once the Engine has said so. */
     async resume(): Promise<void> {
-        if (this.closed || !this.paused) return;
-        const listening = this.clear.then(() => this.command(c => voiceApi.resume(this.lease, c)));
-        this.clear = listening.catch(error => this.fail(error));
-        await this.clear;
+        if (this.closed) return;
+        if (this.paused) {
+            const listening = this.clear.then(() => this.command(c => voiceApi.resume(this.lease, c)));
+            this.clear = listening.catch(error => this.fail(error));
+            await this.clear;
+        }
         if (this.closed) return;
         this.paused = false;
         this.owner.emit({ type: 'resume' });
@@ -127,18 +132,28 @@ export class CallClient {
 
     /** Follows the call until it is over. */
     async follow(): Promise<void> {
+        /** Events of this turn were missed, its end perhaps among them. */
+        let missed = false;
         while (!this.closed) {
             try {
-                const page = await this.keepAsking(() => voiceApi.events(this.lease, { after: this.after, wait_ms: WAIT_MS, ...this.chunk }, this.polling.signal), true);
+                // Asked for an answer at once while the strip shows a state that may be over
+                const page = await this.keepAsking(() => voiceApi.events(this.lease, { after: this.after, wait_ms: this.lost || missed ? 0 : WAIT_MS, ...this.chunk }, this.polling.signal), true);
                 if (this.closed) return;
                 this.after = page.next;
-                if (this.lost) { this.lost = false; this.owner.emit({ type: 'restored', to: PHASE_OF[page.state] ?? 'ready' }); }
+                if (this.lost) { this.lost = false; this.restored(page.state); }
                 this.take(page);
+                if (missed && this.busy && page.state === 'listening') {
+                    this.owner.over?.('ended');
+                    this.owner.emit({ type: 'listen' });
+                    this.busy = false;
+                    this.done = this.seen;
+                }
+                missed = false;
             } catch (error) {
                 if (this.closed) return;
                 const data = refusalOf(error);
                 // The chat has the texts of the events that were missed
-                if (data.type === 'cursor_expired' && Number.isSafeInteger(data.latest)) { this.after = data.latest as number; continue; }
+                if (data.type === 'cursor_expired' && Number.isSafeInteger(data.latest)) { this.after = data.latest as number; missed = this.busy && this.sent; continue; }
                 this.fail(error);
             }
         }
@@ -151,8 +166,19 @@ export class CallClient {
         void voiceApi.end(this.lease).catch(() => { /* the lease runs out in the Engine */ });
     }
 
+    /**
+     * The state after an outage is what the user last did here, not the Engine's state at that moment: a pause may still
+     * be on its way to it, and a dropped recording pauses it for an instant.
+     */
+    private restored(state: VoiceState): void {
+        const to = this.paused ? 'paused' : !this.busy ? 'ready' : state === 'processing' ? 'thinking' : state === 'speaking' ? 'speaking' : 'transcribing';
+        this.owner.emit({ type: 'restored', to, note: this.paused ? this.pauseNote : undefined });
+    }
+
     private take(page: VoicePage): void {
         this.seen = Math.max(this.seen, page.generation);
+        // The Engine has not got the pause yet: what it still sends is not heard
+        if (this.paused) this.done = this.seen;
         for (const { type, generation, data } of page.events) {
             this.seen = Math.max(this.seen, generation ?? 0);
             // A stopped turn keeps its texts in the chat
@@ -169,7 +195,12 @@ export class CallClient {
             else if (LAST.includes(type)) this.owner.emit({ type: 'listen', note: turnNote(type, data) ?? this.note });
             if (LAST.includes(type)) { this.busy = false; this.done = generation; this.note = undefined; }
         }
-        if (page.generation <= this.done) return;
+        if (page.generation <= this.done) {
+            // Marked as received, else the Engine sends the sound of a stopped turn again at once until it has the stop
+            const last = page.audio.at(-1);
+            if (last) this.chunk = { generation: page.generation, after_chunk: last.chunk };
+            return;
+        }
         for (const chunk of page.audio) this.play(page.generation, chunk);
     }
 
@@ -217,7 +248,7 @@ export class CallClient {
             try {
                 this.credit = (await this.keepAsking(() => voiceApi.input(this.lease, packet))).credit_frames;
                 this.seq = packet.seq + 1;
-                if (packet.final) return;
+                if (packet.final) { this.sent = true; return; }
                 at++; refusals = 0;
             } catch (error) {
                 if (this.closed || recording.dropped) return;
