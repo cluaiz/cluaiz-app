@@ -12,7 +12,7 @@ export function BehaviorDesigner() {
     const currentClick = widgetConfig.behavior[category].click;
 
     return (
-        <div className="website-widget-designer space-y-lg">
+        <div className="website-widget-designer flex flex-col gap-lg">
             <Card padding="md">
                 <CardHeader actions={<Badge tone="neutral">{isRobot ? 'Robot mode' : 'Icon mode'}</Badge>}>
                     <CardTitle>{isRobot ? 'Robot reactions' : 'Icon reactions'}</CardTitle>
@@ -32,6 +32,7 @@ export function BehaviorDesigner() {
                                     padding="md"
                                     interactive
                                     selected={currentHover === item.id}
+                                    className="bg-[var(--bg-primary)]"
                                     onClick={() => updateBehavior(category, 'hover', item.id as never)}
                                 >
                                     <div className="space-y-xs text-center">
@@ -52,6 +53,7 @@ export function BehaviorDesigner() {
                                     padding="md"
                                     interactive
                                     selected={currentClick === item.id}
+                                    className="bg-[var(--bg-primary)]"
                                     onClick={() => updateBehavior(category, 'click', item.id as never)}
                                 >
                                     <div className="space-y-xs text-center">

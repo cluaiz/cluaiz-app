@@ -32,7 +32,7 @@ export function WindowDesigner() {
     };
 
     return (
-        <div className="website-widget-designer space-y-lg">
+        <div className="website-widget-designer flex flex-col gap-lg">
             <Card padding="md">
                 <CardHeader>
                     <CardTitle>Theme mode</CardTitle>
@@ -49,6 +49,7 @@ export function WindowDesigner() {
                                     padding="md"
                                     interactive={isEditing}
                                     selected={selected}
+                                    className="bg-[var(--bg-primary)]"
                                     onClick={() => isEditing && handleConfigChange({ theme: option.value })}
                                 >
                                     <div className="flex flex-col items-center gap-sm text-center">

@@ -13,7 +13,7 @@ export function PositionDesigner() {
     const { widgetConfig, updatePosition } = useWidgetDesign();
 
     return (
-        <div className="website-widget-designer space-y-lg">
+        <div className="website-widget-designer flex flex-col gap-lg">
             <Card padding="md">
                 <CardHeader>
                     <CardTitle>Corner position</CardTitle>
@@ -30,6 +30,7 @@ export function PositionDesigner() {
                                     padding="md"
                                     interactive
                                     selected={selected}
+                                    className="bg-[var(--bg-primary)]"
                                     onClick={() => {
                                         updatePosition('horizontal', h);
                                         updatePosition('vertical', v);

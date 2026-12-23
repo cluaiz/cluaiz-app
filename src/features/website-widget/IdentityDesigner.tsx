@@ -22,7 +22,7 @@ export function IdentityDesigner() {
     const sizeIndex = Math.max(0, SIZES.indexOf(widgetConfig.icon.size));
 
     return (
-        <div className="website-widget-designer space-y-lg">
+        <div className="website-widget-designer flex flex-col gap-lg">
             <Card padding="md">
                 <CardHeader>
                     <CardTitle>Bot identity</CardTitle>
@@ -38,6 +38,7 @@ export function IdentityDesigner() {
                                     padding="md"
                                     interactive
                                     selected={selected}
+                                    className="bg-[var(--bg-primary)]"
                                     onClick={() => updateIcon('type', type)}
                                 >
                                     <div className="flex flex-col items-center gap-sm text-center">

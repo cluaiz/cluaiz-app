@@ -21,7 +21,7 @@ export function AnimationDesigner() {
     } = useWidgetDesign();
 
     return (
-        <div className="website-widget-designer space-y-lg">
+        <div className="website-widget-designer flex flex-col gap-lg">
             {!isRobot && (
                 <Tabs<'icon' | 'box'>
                     variant="segment"
@@ -57,6 +57,7 @@ export function AnimationDesigner() {
                                             padding="md"
                                             interactive
                                             selected={selected}
+                                            className="bg-[var(--bg-primary)]"
                                             onClick={() => updateAnimation(isRobot ? 'robot' : 'simple', id)}
                                         >
                                             <div className="space-y-xs text-center">
@@ -83,6 +84,7 @@ export function AnimationDesigner() {
                                         padding="md"
                                         interactive
                                         selected={widgetConfig.animation.entrance === id}
+                                        className="bg-[var(--bg-primary)]"
                                         onClick={() => updateAnimation('entrance', id)}
                                     >
                                         <div className="space-y-xs text-center">

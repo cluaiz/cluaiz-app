@@ -112,7 +112,7 @@ export function ColorsDesigner() {
         const useGradient = activeColorPart === 'body' && widgetConfig.robot.useGradient;
 
         return (
-            <div className="website-widget-designer space-y-lg">
+            <div className="website-widget-designer flex flex-col gap-lg">
                 <Tabs<ColorPart>
                     variant="segment"
                     size="sm"
@@ -202,7 +202,7 @@ export function ColorsDesigner() {
     }
 
     return (
-        <div className="website-widget-designer space-y-lg">
+        <div className="website-widget-designer flex flex-col gap-lg">
             <Tabs<IconPart>
                 variant="segment"
                 size="sm"
