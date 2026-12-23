@@ -1,7 +1,7 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
 import type { ChatMessage, ChatSession, ChatStore } from './types';
-import { isUnsaved, withoutDeleted } from './pendingWrites';
+import { deletingIds, isUnsaved, withoutDeleted } from './pendingWrites';
 
 /** Updates `saveErrors` map with a surfaced message when Engine persistence rejects. */
 export const withSaveError = (saveErrors: Record<string, string>, sessionId: string, detail: string): Record<string, string> | null =>
@@ -167,13 +167,22 @@ export async function historyWithOlderSaved(sessionId: string, current: () => Ch
 }
 
 const loadingOlder = new Set<string>();
-/** Older pages overlap the loaded messages by this many, joined by id, so a miscount cannot skip a saved message */
+/** Each page overlaps the messages next to it by this many; the pages are joined by id, so a miscount or a message
+ *  saved between two reads never shows a message twice */
 const OVERLAP = 3;
+
+/** `older` placed before `newer`, each message once (a message in both keeps its place in `newer`) */
+const joinPages = (older: ChatMessage[], newer: ChatMessage[]) => {
+    const seen = new Set(newer.map(message => message.id));
+    return [...older.filter(message => !seen.has(message.id) && (seen.add(message.id), true)), ...newer];
+};
 
 /**
  * Loads the next older page into the chat view. Its position counts only the loaded messages that are saved
  * (counted low: an empty answer still streaming or a message whose save failed is not in the saved chat), and
  * the page starts `OVERLAP` messages earlier; messages already loaded are taken once.
+ * Positions count from the newest saved message, so a message saved or deleted while the pages are read moves
+ * them by the change of `total`: a later read moves with it and overlaps the earlier one, never skipping a message.
  */
 export async function loadOlderPage(sessionId: string, size: number, get: () => ChatStore,
     set: (change: (state: ChatStore) => Partial<ChatStore>) => void): Promise<void> {
@@ -181,29 +190,42 @@ export async function loadOlderPage(sessionId: string, size: number, get: () => 
     if (!session?.hasOlderMessages || loadingOlder.has(sessionId)) return;
     loadingOlder.add(sessionId);
     try {
+        // Deletes running or failed now stay out of this read even when a retry finishes them meanwhile
+        const gone = deletingIds(sessionId);
+        const kept = (list: ChatMessage[]) => withoutDeleted(sessionId, list).filter(message => !gone.has(message.id));
         const saved = session.messages.filter(m => persisted(m) && !isUnsaved(sessionId, m.id)).length;
         const loaded = new Set(session.messages.map(message => message.id));
-        const fresh = (list: ChatMessage[]) => withoutDeleted(sessionId, list).filter(message => !loaded.has(message.id)).length;
+        const fresh = (list: ChatMessage[]) => kept(list).filter(message => !loaded.has(message.id)).length;
         let offset = Math.max(0, saved - OVERLAP);
-        let { messages, total } = await chatStorageManager.loadSessionPage(sessionId, size + saved - offset, offset);
+        const first = await chatStorageManager.loadSessionPage(sessionId, size + saved - offset, offset);
+        let messages = joinPages(first.messages, []);
+        let total = first.total;
+        // The oldest position read so far, from the newest message
+        let reached = offset + first.messages.length;
         // Counted too low (saved messages persisted() does not count, or deletes still running or failed): the page
         // brings fewer new messages than a page. The next older pages are added until it does or the start is reached,
-        // so a scroll always brings a page; each page is the one right before the last, so nothing is skipped.
-        let read = messages.length;
-        while (messages.length && offset + read < total && fresh(messages) < size) {
-            const older = await chatStorageManager.loadSessionPage(sessionId, size, offset + read);
-            if (!older.messages.length) break;
-            messages = [...older.messages, ...messages];
-            read += older.messages.length;
+        // so a scroll always brings a page; each starts OVERLAP messages inside the last one, moved by what was saved
+        // or deleted since, and is joined by id.
+        let rereads = 0;
+        while (messages.length && reached < total && fresh(messages) < size) {
+            const from = Math.max(0, reached - OVERLAP);
+            const older = await chatStorageManager.loadSessionPage(sessionId, size + OVERLAP, from);
+            // Messages saved meanwhile move the oldest one read further from the newest; deleted ones move it closer
+            reached = Math.max(0, reached + older.total - total);
             total = older.total;
+            // Moved closer than the overlap: this read may have skipped messages; read again from the moved place
+            if (from > reached && rereads++ < 3) continue;
+            if (!older.messages.length) break;
+            messages = joinPages(older.messages, messages);
+            reached = from + older.messages.length;
         }
+        offset = reached;
         set(state => {
             const current = state.sessions[sessionId];
             if (!current || current.messages !== session.messages) return state;
-            const seen = new Set(current.messages.map(message => message.id));
-            const combined = [...withoutDeleted(sessionId, messages).filter(message => !seen.has(message.id)), ...current.messages];
+            const combined = joinPages(kept(messages), current.messages);
             return { sessions: { ...state.sessions, [sessionId]: {
-                ...current, messages: combined, hasOlderMessages: messages.length > 0 && offset + read < total,
+                ...current, messages: combined, hasOlderMessages: messages.length > 0 && offset < total,
             } } };
         });
     } finally { loadingOlder.delete(sessionId); }

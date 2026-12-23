@@ -74,6 +74,9 @@ export function hasFailedWrites(sessionId: string): boolean {
     return Boolean(found && (found.unsaved.size || [...found.deleting.values()].includes('failed')));
 }
 
+/** Ids of the messages whose delete is running or failed, as a copy (a delete that finishes later still counts) */
+export const deletingIds = (sessionId: string): Set<string> => new Set(writes.get(sessionId)?.deleting.keys() ?? []);
+
 /** `messages` without the ones the user deleted (running or failed deletes). Read at call time. */
 export function withoutDeleted(sessionId: string, messages: ChatMessage[]): ChatMessage[] {
     const deleting = writes.get(sessionId)?.deleting;
