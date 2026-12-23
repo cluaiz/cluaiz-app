@@ -65,6 +65,7 @@ user's own folder.
 | A test uses `web.request` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
 | A test asks for the most the Engine gives (64 KB) and says why an answer is not shown; leaving it answers an open question with no | the Engine leaves out a cut body, and a question nobody sees would wait there | "No content", which reads as an empty answer |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
+| A key is named after its API's folder (`source-<name>`), and an API whose record cannot be read is deleted with it | the record that names the key is what is broken; no key of an automation has that name by chance | leaving the key, or taking one that may be of something else |
 | A page the website moved is read whole on each refresh, and one the Engine refuses ends only itself | what the Engine gives to ask "has it changed?" belongs to the address it ended on, and it is refused with the one asked | asking with the new address: the page's own address could lead elsewhere later, unseen |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
 | A copy is shown without HTML, pictures become links, and diagrams stay text | it is a website's text; opening it must not call the website | the chat's renderer as it is |

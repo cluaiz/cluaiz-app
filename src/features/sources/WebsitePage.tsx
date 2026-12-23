@@ -49,7 +49,7 @@ export function WebsitePage({ home, source, onChange, onOpen, onFind, onRemove, 
             <button type="button" disabled={!page.file} onClick={() => onOpen(page)} className="flex min-w-0 flex-1 items-center gap-md px-lg py-md text-left text-base enabled:cursor-pointer focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-[var(--focus-ring-color)]">
                 <span className="min-w-0 flex-1">
                     <span className={`block truncate ${page.file ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`} title={page.title}>{shortTitle(page.title, own)}</span>
-                    {page.error && <span className="block text-sm text-[var(--status-error)]">{page.error}{page.file ? '. The older copy is kept' : ''}</span>}
+                    {page.error && <span className="block text-sm text-[var(--status-error)]">{page.error}{page.file ? `${page.error.endsWith('.') ? '' : '.'} The older copy is kept` : ''}</span>}
                     {!page.file && !page.error && !running && <span className="block text-sm text-[var(--text-secondary)]">Not copied</span>}
                 </span>
                 <span className="max-w-[40%] shrink-0 truncate text-sm text-[var(--text-secondary)]" title={page.url}>{new URL(page.url).pathname}</span>

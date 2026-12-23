@@ -1,6 +1,6 @@
-import { apiProblem, forgetKey, keepKey, type ApiDraft } from './apiKey';
+import { apiProblem, baseOf, forgetKey, keepKey, type ApiDraft } from './apiKey';
 import { pagesOf, siteOf, siteProblem, type SiteDraft } from './crawl';
-import { typedUrl, type Common, type Source } from './record';
+import type { Common, Source } from './record';
 
 /** Where a source is added or used: the home's own folder in the workspace, the folder its chats work in (a project's own one, which for a linked project
  * is not `base`; for Personal it is `base`), and its project (Personal has none) */
@@ -25,7 +25,7 @@ const website: Kind<SiteDraft> = {
 
 const api: Kind<ApiDraft> = {
     id: 'api', label: 'API', add: 'Connect API', problem: apiProblem,
-    make: async (common, draft, home) => ({ ...common, kind: 'api', api: { base: typedUrl(draft.base)!.href.replace(/\/+$/, ''), sign_in: draft.sign_in,
+    make: async (common, draft, home) => ({ ...common, kind: 'api', api: { base: baseOf(draft), sign_in: draft.sign_in,
         methods: draft.methods, endpoints: [], connection: await keepKey(home, common.id, draft) } }),
     release: async (source, home) => { if (source.kind === 'api') await forgetKey(home, source.api.connection); },
     where: source => source.kind === 'api' ? source.api.base : '',

@@ -5,8 +5,8 @@ import { KINDS, type Kind } from '../src/features/sources/kinds';
 import { pageBody, pageText } from '../src/features/sources/pageText';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { afterRemoving, NEW, placeOf } from '../src/features/sources/place';
-import { addSource, editSource } from '../src/features/sources/add';
-import { endpointProblem } from '../src/features/sources/apiKey';
+import { addSource, deleteSource, editSource } from '../src/features/sources/add';
+import { changeAccess, endpointProblem } from '../src/features/sources/apiKey';
 import { request } from '../src/features/sources/engine';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
@@ -92,14 +92,14 @@ test('a source is a website or an API, each offered by a +', () => assert.deepEq
 const SHOP = { base: '/home/workspace/shop', work: '/code/shop', projectId: 'shop', name: 'Shop' };
 const draft = { base: 'https://api.acme.com/v1/', sign_in: 'bearer', methods: ['GET'], secret: 'test-secret', parameter: '' } as const;
 test('an API keeps its key in the Engine under a free name, never in a file, and removing it takes the key back', async () => {
-    engine.settings.set('connection:shop:x', 'of another step');
+    engine.settings.set('connection:shop:source-x', 'of another step');
     assert.equal(kind('api').problem(draft), null);
     const made = await writeSource(BASE, await kind('api').make(common, draft, SHOP));
-    assert.deepEqual(made.kind === 'api' && made.api, { base: 'https://api.acme.com/v1', sign_in: 'bearer', methods: ['GET'], endpoints: [], connection: 'connection:shop:x-2' });
-    assert.equal(JSON.parse(engine.settings.get('connection:shop:x-2')!).origin, 'https://api.acme.com');
+    assert.deepEqual(made.kind === 'api' && made.api, { base: 'https://api.acme.com/v1', sign_in: 'bearer', methods: ['GET'], endpoints: [], connection: 'connection:shop:source-x-2' });
+    assert.equal(JSON.parse(engine.settings.get('connection:shop:source-x-2')!).origin, 'https://api.acme.com');
     assert.ok(![...engine.files.values()].some(text => text.includes('test-secret')));
     await kind('api').release!(made, SHOP);
-    assert.deepEqual([...engine.settings.keys()], ['connection:shop:x']);
+    assert.deepEqual([...engine.settings.keys()], ['connection:shop:source-x']);
 });
 
 test('an API form says what is wrong; Personal keeps no key', async () => {
@@ -189,4 +189,49 @@ test('a long name used twice stays short enough to be changed later', async () =
     const [, second, third] = [await add(), await add(), await add()];
     assert.deepEqual([second.name, third.name], [`${'L'.repeat(58)} 2`, `${'L'.repeat(58)} 3`]);
     assert.equal(nameProblem(second.name, []), null);
+});
+
+const keyed = (name: string) => addSource(SHOP, kind('api'), draft, { name, note: '' }) as Promise<Extract<Source, { kind: 'api' }>>;
+test('deleting an API takes its key back also when its record cannot be read, and no key of something else', async () => {
+    engine.settings.set('connection:shop:acme', 'of an automation');
+    const path = `${BASE}/sources/apis/acme/source.json`, ours = 'connection:shop:source-acme';
+    for (const broken of ['{', `{"api": {"connection": "${ours}",`, '{"name": "Acme"}', undefined]) {
+        assert.equal((await keyed('Acme')).api.connection, ours);
+        if (broken) engine.files.set(path, broken);
+        await deleteSource(SHOP, { kind: 'api', id: 'acme' });
+        assert.deepEqual([[...engine.settings.keys()], [...engine.files.keys()]], [['connection:shop:acme'], []], broken);
+    }
+    // A key that another API names stays, whatever the broken record says
+    const other = await keyed('Other');
+    engine.files.set(path, `{"connection": "${other.api.connection}"`);
+    await deleteSource(SHOP, { kind: 'api', id: 'acme' });
+    assert.ok(engine.settings.has(other.api.connection!));
+});
+
+test('a key that cannot be taken back keeps the API, so it can be tried again', async () => {
+    await keyed('Acme');
+    engine.fail('web.disconnect', -32603, 'disk full');
+    await assert.rejects(deleteSource(SHOP, { kind: 'api', id: 'acme' }), /disk full/);
+    assert.ok(engine.files.has(`${BASE}/sources/apis/acme/source.json`));
+});
+
+test('a changed sign-in whose record cannot be written leaves no key behind', async () => {
+    const made = await addSource(SHOP, kind('api'), { ...draft, sign_in: 'none', secret: '' }, { name: 'Acme', note: '' }) as Extract<Source, { kind: 'api' }>;
+    engine.fail('fs.write', -32002, 'forbidden');
+    await assert.rejects(changeAccess(SHOP, made, draft), /forbidden/);
+    assert.deepEqual([...engine.settings.keys()], []);
+});
+
+test('a changed sign-in is saved under the same key, and none takes the key back', async () => {
+    const made = await keyed('Acme'), post = await changeAccess(SHOP, made, { ...draft, methods: ['GET', 'POST'] });
+    assert.deepEqual([post.api.connection, post.api.methods, [...engine.settings.keys()]], [made.api.connection, ['GET', 'POST'], [made.api.connection]]);
+    const none = await changeAccess(SHOP, post, { ...draft, sign_in: 'none', secret: '' });
+    assert.deepEqual([none.api.connection, engine.settings.size], [undefined, 0]);
+});
+
+test('an endpoint takes no key in its path: the record is a file chats read', () => {
+    const api = { base: 'https://api.acme.com', sign_in: 'none', methods: ['GET'], endpoints: [] } as const;
+    const wrong = (path: string) => endpointProblem(api as any, { name: 'Orders', method: 'GET', path }, []);
+    for (const path of ['/a?api_key=1', '/a?limit=1&API-Key=1', '?token=1', '/a?access%5Ftoken=1', '/a?secret=1', '/a?signature=1']) assert.match(wrong(path) ?? '', /Leave the key out/, path);
+    assert.equal(wrong('/a?limit=1&keyword=shoes'), null);
 });

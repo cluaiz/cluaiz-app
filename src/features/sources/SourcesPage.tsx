@@ -9,8 +9,9 @@ import type { DiskEntry } from '../notebook/disk/diskApi';
 import { FolderPath } from '../notebook/disk/FolderPath';
 import type { WorkRoute } from '../notebook/workNavigation';
 import { addSourceMenu, openSources } from './addSourceMenu';
+import { deleteSource } from './add';
 import { ApiPage } from './ApiPage';
-import { changeSource, countInside, countSources, FOLDERS, listSources, removeSource, sourceFolder, sourcesFolder, type Place } from './disk';
+import { changeSource, countInside, countSources, FOLDERS, listSources, readSource, sourceFolder, sourcesFolder, type Place } from './disk';
 import { shortTitle, siteTitle } from './crawl';
 import { FindMore } from './FindMore';
 import { kindOf, type Home } from './kinds';
@@ -27,7 +28,7 @@ import { WebsitePage } from './WebsitePage';
 export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRoute; onBack: () => void }) {
     const [state, setState] = useState<{ sources: Source[]; broken: Place[] } | null>(null);
     const [error, setError] = useState('');
-    const [removing, setRemoving] = useState<Source | null>(null);
+    const [removing, setRemoving] = useState<(Place & { name: string }) | null>(null);
     const [busy, setBusy] = useState(false);
     /** Counts the sources removed here, so the folder is read again after each */
     const [changes, setChanges] = useState(0);
@@ -42,10 +43,10 @@ export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRo
     const change = (next: Source) => setState(now => now && { ...now, sources: now.sources.map(item => item.kind === next.kind && item.id === next.id ? next : item) });
     const added = (made: Source) => { setState(now => now && { ...now, sources: [...now.sources, made] }); go([FOLDERS[made.kind], made.id]); };
 
-    const remove = async (one: Source) => {
+    const remove = async (one: Place) => {
         setBusy(true);
         try {
-            await kindOf(one).release?.(one, home); await removeSource(home.base, one);
+            await deleteSource(home, one);
             setRemoving(null); setChanges(now => now + 1); void load(); go(state ? afterRemoving(state, one) : []);
         } catch (reason) { toast.error(errorMessage(reason)); } finally { setBusy(false); }
     };
@@ -56,12 +57,14 @@ export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRo
         try { if (site) change(await removePage(home.base, site, one)); if (route.file) go(trail); }
         catch (reason) { toast.error(errorMessage(reason)); }
     };
+    const deleting = (one: Place & { name: string }) => [{ value: 'remove', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setRemoving(one) }];
     const look = (entry: DiskEntry): DiskLook | undefined => {
         if (trail.length !== 1 || !entry.isFolder) return undefined;
         const one = find(entry.name), broken = state?.broken.find(item => FOLDERS[item.kind] === folder && item.id === entry.name);
-        if (!one) return broken && { ...KIND_LOOK[broken.kind], text: 'Its record cannot be read. Open it to repair source.json, or delete the folder.' };
-        return { ...KIND_LOOK[one.kind], label: one.name, text: [kindOf(one).where(one), one.note].filter(Boolean).join('\n'), inside: async () => countInside(one),
-            menu: [{ value: 'remove', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setRemoving(one) }] };
+        if (!one) return broken && { ...KIND_LOOK[broken.kind], text: 'Its record cannot be read. Open it to repair source.json, or delete it.', menu: deleting({ ...broken, name: broken.id }) };
+        return { ...KIND_LOOK[one.kind], label: one.name, text: [kindOf(one).where(one), one.note].filter(Boolean).join('\n'), menu: deleting(one),
+            // Copying goes on while its page is closed, so what is in it now is read from disk
+            inside: async () => countInside(await readSource(home.base, one) ?? one) };
     };
 
     const { adding, path } = placeOf(trail, state, Boolean(error));

@@ -7,16 +7,15 @@ import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../api/client/errors';
 import { METHODS } from '../automation/nodes/web/webFields';
-import { apiProblem, endpointProblem, forgetKey, keepKey, type ApiDraft } from './apiKey';
+import { apiProblem, changeAccess, endpointProblem, type ApiDraft, type ApiSource } from './apiKey';
 import { changeSource } from './disk';
 import { EditSource, InlineForm, useSave } from './EditSource';
 import { EndpointTest } from './EndpointTest';
 import type { Home } from './kinds';
-import { typedUrl, type Endpoint, type Source } from './record';
+import type { Endpoint, Source } from './record';
 import { SignIn, signInText } from './SignIn';
 import { Column, Menu, Rows, SourceHeader } from './SourceParts';
 
-export type ApiSource = Extract<Source, { kind: 'api' }>;
 type Open = { about: true } | { access: true } | { add: true } | { edit: string } | { test: string } | null;
 
 /** One API: how it lets a call in, and its endpoints, each with a test */
@@ -90,10 +89,7 @@ function AccessForm({ home, source, onSaved, onClose }: { home: Home; source: Ap
     const work = async () => {
         const problem = apiProblem(draft);
         if (problem) return problem;
-        const kept = await keepKey(home, source.id, draft, connection);
-        const next = await changeSource(home.base, source, now => ({ ...now, api: { ...now.api, base: typedUrl(draft.base)!.href.replace(/\/+$/, ''), sign_in: draft.sign_in, methods: draft.methods, connection: kept } }));
-        if (!kept) await forgetKey(home, connection);
-        onSaved(next);
+        onSaved(await changeAccess(home, source, draft));
         return null;
     };
     return <InlineForm label="Address and key" busy={busy} error={error} onCancel={onClose} onSave={() => void save(work)}>

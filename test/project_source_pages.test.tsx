@@ -2,6 +2,9 @@ import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as runtime from 'react';
 import { EndpointTest } from '../src/features/sources/EndpointTest';
+import { SourcesPage } from '../src/features/sources/SourcesPage';
+import { FORMAT } from '../src/features/sources/record';
+import { DiskFolder } from '../src/features/notebook/disk/DiskFolder';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
 const element = (type: unknown, props: object) => ({ type, props });
@@ -60,4 +63,40 @@ test('leaving after the yes says no to nothing', async () => {
     engine.on('approvals.approve', () => ({ approval: { id: 'ap', principal: 'owner', method: 'web.request', target: 'POST x', status: 'approved', created_at: '2026-12-23T00:00:00Z', expires_at: '2026-12-23T00:05:00Z' } }));
     press(page, 'Allow once and send'); await nap(5); page.unmount(); await nap(40);
     assert.deepEqual(refused(), []);
+});
+
+const put = (path: string, record: object | string) => engine.files.set(`${HOME.base}/sources/${path}/source.json`, typeof record === 'string' ? record : JSON.stringify({ format: FORMAT, note: '', created: '', ...record }));
+const site = (file = '') => ({ name: 'Docs', kind: 'website', website: { start: 'https://acme.com/', include: [], exclude: [], depth: 1, max_pages: 5, pages: [{ url: 'https://acme.com/a', title: 'a', file }] } });
+const openSourcesPage = (trail: string[]) => mount(() => SourcesPage({ home: HOME, route: { viewId: 'all', projectId: 'shop', trail, area: 'sources' }, onBack: () => undefined }));
+const look = (page: any, name: string) => find(page.out, one => one.type === DiskFolder).props.look({ name, isFolder: true, path: '', length: 0, modified: '' });
+
+test('an API whose record cannot be read is deleted with its key, and the last one leaves no empty list', async () => {
+    put('apis/bad', '{');
+    engine.settings.set('connection:shop:source-bad', 'x');
+    const page = openSourcesPage(['apis']); await nap(60);
+    const [remove, ...rest] = look(page, 'bad').menu;
+    assert.deepEqual([remove.label, rest], ['Delete', []]);
+    remove.onSelect(); await nap(5);
+    const dialog = find(page.out, one => one.props.tone === 'danger');
+    assert.equal(dialog.props.title, 'Delete bad?');
+    dialog.props.actions[1].onClick(); await nap(120);
+    assert.deepEqual([[...engine.files.keys()], [...engine.settings.keys()]], [[], []]);
+    assert.equal(find(page.out, one => one.type?.name === 'NewApi') !== undefined, true);
+    page.unmount();
+});
+
+test('the list of websites counts the copies on disk, also those made after it was opened', async () => {
+    put('websites/docs', site());
+    const page = openSourcesPage(['websites']); await nap(60);
+    assert.deepEqual(await look(page, 'docs').inside(), ['0 pages']);
+    put('websites/docs', site('a.md'));
+    assert.deepEqual(await look(page, 'docs').inside(), ['1 page']);
+    page.unmount();
+});
+
+test('a website with a wrong address stands in the list as one that cannot be read', async () => {
+    put('websites/docs', { ...site(), website: { ...site().website, start: 'acme.com' } });
+    const page = openSourcesPage(['websites']); await nap(60);
+    assert.match(look(page, 'docs').text, /cannot be read/);
+    page.unmount();
 });

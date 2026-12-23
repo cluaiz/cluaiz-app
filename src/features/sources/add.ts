@@ -1,6 +1,8 @@
-import { changeSource, listSources, writeSource } from './disk';
+import { joinPath, readText } from '../notebook/disk/diskApi';
+import { forgetKey, lostKey } from './apiKey';
+import { changeSource, listSources, orNone, removeSource, sourceFolder, writeSource, type Place } from './disk';
 import type { Home, Kind } from './kinds';
-import { FORMAT, NAME_LENGTH, nameProblem, slug, type Source } from './record';
+import { FORMAT, NAME_LENGTH, nameProblem, parseSource, slug, type Source } from './record';
 
 /** What every kind has: a name chats find it by, and a note on when to use it */
 export interface About { name: string; note: string; /** Taken from the address or the title, not typed: a used one gets a number */ suggested?: boolean }
@@ -32,4 +34,13 @@ export async function addSource<T>(home: Home, kind: Kind<T>, draft: T, about: A
 export async function editSource(home: Home, source: Source, about: About): Promise<Source | string> {
     const wrong = nameProblem(about.name, about.name.trim() === source.name ? [] : (await taken(home.base, source)).names);
     return wrong ?? await changeSource(home.base, source, now => ({ ...now, ...kept(about) }));
+}
+
+/** Deletes a source: its key first, so none stays in the Engine unseen, then its folder. Also one whose record cannot be read */
+export async function deleteSource(home: Home, place: Place): Promise<void> {
+    if (place.kind === 'api') {
+        const text = await orNone(readText(joinPath(sourceFolder(home.base, place), 'source.json')), ''), source = parseSource(text, place.id);
+        await forgetKey(home, source?.kind === 'api' ? source.api.connection : lostKey(home, place.id, text, (await listSources(home.base)).sources.map(item => item.kind === 'api' ? item.api.connection : undefined)));
+    }
+    await removeSource(home.base, place);
 }
