@@ -23,11 +23,8 @@ function mount() {
         'react-dom': { createPortal: () => { throw Error('No chip portals expected'); } },
         '../connected/ContextChip': { ContextChip: () => null },
         '../../utils/filePath': { extractBaseName: () => { throw Error('No paths expected'); } },
-        // The quote's remove icon, jump-back and hover card; no quote chip is drawn in these tests
-        '../icon': { X: () => null },
-        '../icon/lucide': { X: () => null },
-        './textRange': { jumpToChatMessage: () => { throw Error('No quote jump expected'); } },
-        '../overlay/RichHoverCard': { RichHoverCard: () => null },
+        // No chip is drawn or copied in these tests
+        './InlineChips': { PlainChip: () => null, QuoteChip: () => null, chipTag: () => { throw Error('No chip tag expected'); } },
     };
     const relative = 'packages/ui/src/chat/InlinePromptInput.tsx';
     const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
