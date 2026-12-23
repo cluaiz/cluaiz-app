@@ -127,11 +127,12 @@ export function lastCompaction(messages: ChatMessage[], finished = true): ChatMe
 }
 
 /** The newest finished card and the messages a request sends with it: every message the card does not cover (by id,
- *  so a message sent while the summary was written is sent too, wherever the card was saved), as `selectChatContext` keeps them */
+ *  so a message sent while the summary was written is sent too, wherever the card was saved), as `selectChatContext` keeps them.
+ *  It chooses from the whole chat first: without the covered turns after it, an old unanswered prompt would look like the newest one */
 function sentWith(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
     const card = lastCompaction(messages);
     const covered = card ? compactionCovers(messages, card) : new Set<string>();
-    return { card, sent: selectChatContext(card ? messages.filter(message => !covered.has(message.id)) : messages, contextOptions) };
+    return { card, sent: selectChatContext(messages, contextOptions).filter(message => !covered.has(message.id)) };
 }
 
 /** The ids `buildChatHistory(messages)` is written from: the newest finished card (standing for what it covers) and

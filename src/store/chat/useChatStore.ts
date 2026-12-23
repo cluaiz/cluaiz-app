@@ -617,7 +617,8 @@ export const useChatStore = create<ChatStore>()(
             let updatedMessage: ChatMessage | undefined;
             set((state) => {
                 const session = state.sessions[sessionId];
-                if (!session || !session.messages[messageIndex]) return state;
+                // A `live` row is never saved: a mark on it would save half a spoken answer beside the logged one
+                if (!session?.messages[messageIndex] || session.messages[messageIndex].live) return state;
                 const messages = [...session.messages];
                 messages[messageIndex] = updater(messages[messageIndex]);
                 if (!session.isIncognito) updatedMessage = messages[messageIndex];

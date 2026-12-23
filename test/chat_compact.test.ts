@@ -248,3 +248,50 @@ test('after a failed compaction, Compact now can try again at once; automatic co
     assert.equal(calls, 2);
     assert.equal(useChatStore.getState().sessions.l6.messages.filter(m => m.compaction).at(-1)?.compaction?.status, 'done');
 });
+
+// What a summary leaves out (failed turns, stopped empty answers) is not something new to compact: counting it made
+// automatic compaction start again after every card, one model request after another
+const failedTurns = (n: number, more: object = {}) => Array.from({ length: n }, (_, i) => [
+    { id: `fq${i}`, sender: 'user', text: 'again', time: '', date: 200 + i, ...more },
+    { id: `fa${i}`, sender: 'assistant', text: 'Request failed', time: '', date: 200 + i, finishReason: 'error' },
+]).flat() as any[];
+const LEFT_OUT: Record<string, any[]> = {
+    'four failed answers': failedTurns(4),
+    'two failed file prompts': failedTurns(2, { finishReason: 'error', attachments: [{ name: 'a.pdf', size: 1, type: 'x' }] }),
+    'two stopped empty answers': failedTurns(2).map(m => m.sender === 'assistant' ? { ...m, text: '', finishReason: undefined } : m),
+};
+for (const [name, rows] of Object.entries(LEFT_OUT)) for (const works of [true, false]) {
+    test(`${name}: nothing is new to compact after a ${works ? 'finished' : 'failed'} card`, async t => {
+        const engine = savingChat(t, 'n1', 40);
+        engine.saved = [...engine.saved.slice(0, 20), ...rows, ...engine.saved.slice(20)];
+        await useChatStore.getState().loadMessages('n1');
+        t.mock.method(chatApi, 'createCompletion', async () => { if (!works) throw new Error('model unavailable'); return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
+        await compactSession('n1', true);
+        await tick();
+        const after = useChatStore.getState().sessions.n1.messages;
+        assert.equal(after.find(m => m.compaction)?.compaction?.status, works ? 'done' : 'failed');
+        assert.deepEqual(messagesSinceCompaction(after).map(m => m.id), []);
+        // New turns count again, and an old unanswered prompt does not come back into the request
+        const store = useChatStore.getState();
+        for (const sender of ['user', 'assistant'] as const) store.addMessage('n1', { sender, text: `new ${sender}`, time: '', date: 300 });
+        const now = useChatStore.getState().sessions.n1.messages;
+        assert.deepEqual(messagesSinceCompaction(now).map(m => m.text), ['new user', 'new assistant']);
+        if (works) assert.deepEqual(texts(buildChatHistory(after)).slice(2), []);
+    });
+}
+
+test('no compaction while a spoken answer is still being written, and a mark on it saves no half answer', async t => {
+    const engine = savingChat(t, 'n2', 40);
+    await useChatStore.getState().loadMessages('n2');
+    let calls = 0;
+    t.mock.method(chatApi, 'createCompletion', async () => { calls++; return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
+    const chat = useChatStore.getState().sessions.n2;
+    const live = { id: 'voice-live-1', sender: 'assistant', text: 'One. ', time: '', date: 99, live: true } as any;
+    useChatStore.setState({ sessions: { n2: { ...chat, messages: [...chat.messages, live] } } } as any);
+    await compactSession('n2', true);
+    await compactSession('n2', false);
+    assert.equal(calls, 0);
+    useChatStore.getState().updateMessage('n2', useChatStore.getState().sessions.n2.messages.length - 1, m => ({ ...m, pinned: true }));
+    await tick();
+    assert.equal(engine.saved.some(m => m.id === 'voice-live-1'), false);
+});

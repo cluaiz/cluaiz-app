@@ -1,7 +1,7 @@
 import { chatApi, type ChatCompletionRequest } from '../../../api/engine/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
-import { buildChatHistory, compactionCovers, historyIds, lastCompaction } from './chatRequest';
+import { buildChatHistory, compactionCovers, historyIds, lastCompaction, selectChatContext } from './chatRequest';
 import { toast } from '@cluaiz/ui/feedback';
 
 /** A chat whose context is this full after an answer is compacted before it grows further. */
@@ -20,14 +20,16 @@ const COMPACT_REQUEST =
 const running = new Set<string>();
 
 /**
- * Messages that a new compaction would replace: those the newest card does not cover. `countFailed`: a failed card
+ * Messages that a new compaction would replace: those a summary is written from and the newest card does not cover.
+ * What a summary leaves out (failed turns, stopped empty answers) is never covered, so counting it would start one
+ * automatic compaction after another. `countFailed`: a failed card
  * counts too, so automatic compaction does not try again after every answer; "Compact now" passes false, so a failed
  * compaction can be tried again at once.
  */
 export function messagesSinceCompaction(messages: ChatMessage[], countFailed = true) {
     const card = countFailed ? lastCompaction(messages, false) : lastCompaction(messages.filter(m => m.compaction?.status !== 'failed'), false);
     const covered = card ? compactionCovers(messages, card) : new Set<string>();
-    return messages.filter(m => !m.compaction && !covered.has(m.id));
+    return selectChatContext(messages).filter(m => !covered.has(m.id));
 }
 
 /**
@@ -44,7 +46,9 @@ const COMPACT_TIMEOUT_MS = 5 * 60 * 1000;
 export async function compactSession(sessionId: string, auto: boolean): Promise<void> {
     // Never while this chat streams an answer, read from the store: the chat view's own flag is lost when another view
     // is opened. A compaction already running when an answer starts is safe: its card sits above that answer.
-    if (running.has(sessionId) || useChatStore.getState().streamingSessionId === sessionId) return;
+    // A spoken answer still being written (`live`) sets no stream flag, and its row's id is a temporary one.
+    const { streamingSessionId, sessions } = useChatStore.getState();
+    if (running.has(sessionId) || streamingSessionId === sessionId || sessions[sessionId]?.messages.some(m => m.live)) return;
     running.add(sessionId);
     // The card goes in first, before any wait: a message sent while the chat is read comes after it, so the
     // answer that streams into the newest message is never cut off by a card added later
