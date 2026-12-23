@@ -44,7 +44,7 @@ export class SpokenTurns {
     private running: Promise<void> | null = null;
     private poked = false;
 
-    constructor(private readonly chatId: string) {
+    constructor(readonly chatId: string) {
         this.from = chatRecordsApi.header(chatId).then(header => (header.last_seq || 0) + 1, () => 1);
     }
 

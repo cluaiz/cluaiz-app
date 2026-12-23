@@ -36,7 +36,7 @@ export const devices = { getUserMedia: async () => {
     const track = mic.track = { onended: null, stop() { if (live) { live = false; mic.open--; } } };
     return { getTracks: () => [track] };
 } };
-Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'en-IN', mediaDevices: devices } });
+Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'en-IN', userAgent: 'node', platform: 'node', mediaDevices: devices } });
 
 export const newWindow = () => Object.assign(globalThis, { sessionStorage: store() });
 export const leavePage = () => page.dispatchEvent(new Event('pagehide'));

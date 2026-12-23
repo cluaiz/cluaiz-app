@@ -31,6 +31,9 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
     const chat = useRef<string | null>(chatId), creating = useRef(false), resuming = useRef(false);
     latest.current = setup;
 
+    /** Words that are still on the way hold up their own chat only. */
+    const spokenHere = () => texts.current?.chatId === chat.current ? texts.current : null;
+
     const closeMicrophone = () => { microphone.current?.close(); microphone.current = null; };
     /** `wanted`: asked once it is open, which can take as long as the user needs to allow it. */
     const openMicrophone = async (wanted: () => boolean) => {
@@ -129,5 +132,5 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
     }, []);
 
     return useMemo(() => ({ ...state, level: () => (state.phase === 'listening' ? microphone.current?.level() : client.current?.level()) ?? 0, onStart: () => void start(), onEnd: end, onClose: drop, onPause: pause, onResume: () => void resume(), onTalk: action => client.current?.talk(action), onStopTurn: () => client.current?.stopTurn(),
-        writing: () => Boolean(texts.current?.writing), settled: async () => texts.current?.settled() }), [state]); // eslint-disable-line react-hooks/exhaustive-deps
+        writing: () => Boolean(spokenHere()?.writing), settled: async () => spokenHere()?.settled() }), [state]); // eslint-disable-line react-hooks/exhaustive-deps
 }

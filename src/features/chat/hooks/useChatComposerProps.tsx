@@ -26,7 +26,7 @@ import { checkModelVisionSupport, openToolkitSection } from '../components/chatI
 import { useEngineReconnect } from './useEngineReconnect';
 import { useVoiceInput } from './useVoiceInput';
 import { speechTurns } from '../../../services/audio/speechTurns';
-import { freeToType } from '../call/freeToType';
+import { CHAT_CHANGED, freeToType, openChat } from '../call/freeToType';
 import { useCallKeys } from './useCallKeys';
 import { useVoiceCall } from './useVoiceCall';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from './useChatPreviewOptions';
@@ -140,7 +140,14 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
             return false;
         }
         if (!isEngineOnline) { toast.error('Cluaiz Engine is offline. Start engine to chat.'); return false; }
-        if (!await free()) return false;
+        const chat = openChat();
+        // The field keeps the text by itself, but not a queued message, and not after New chat cleared it
+        const keep = () => {
+            const field = composerRef.current, written = field?.getText().trim() ?? '';
+            if (field && text && !written.includes(text.trim())) field.setText([written, text].filter(Boolean).join('\n'));
+            return false;
+        };
+        if (!await free()) return keep();
         let parts: ChatMessagePart[] | undefined;
         let attachments: SendChatOptions['attachments'];
         if (extra.attachments.length) {
@@ -154,6 +161,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
                 return false;
             }
         }
+        if (openChat() !== chat) { toast.info(CHAT_CHANGED); return keep(); }
         const options: SendChatOptions = {
             ...chatComposerOptions(chatRequestModel(permissions?.chat_models?.text), thinkMode, effort, extra.skills, activeChatControls()),
             parts, attachments,
@@ -175,7 +183,9 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
     const call = !streaming ? voiceCall : { ...voiceCall, onTalk: undefined,
         note: voiceCall.phase === 'ready' ? { title: 'Answering your message', hint: 'Typed messages are answered in the chat, not aloud' } : voiceCall.note };
     useCallKeys(call);
-    const free = () => freeToType(voiceCall, text => toast.info(text));
+    const latestCall = useRef(voiceCall);
+    latestCall.current = voiceCall;
+    const free = () => freeToType(() => latestCall.current, text => toast.info(text));
     const calling = call.phase === 'starting' || isCallRunning(call.phase);
 
     // Voice: a turn spoken while an answer is written replaces that answer once it stops

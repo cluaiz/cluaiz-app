@@ -99,6 +99,8 @@ export class CallClient {
     stopTurn(): void {
         if (this.closed || this.lost || !this.busy) return;
         this.interrupt('manual');
+        // Nothing more is written for the user; what the Engine still logs of it is waited for
+        this.owner.over?.('ended');
         this.owner.emit({ type: 'stopped' });
     }
 

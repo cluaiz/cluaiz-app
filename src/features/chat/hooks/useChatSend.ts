@@ -392,6 +392,8 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
         const targetAssistantMsg = session.messages[assistantMsgIndex];
         if (!targetAssistantMsg) return;
+        // Before the failed turn is removed: the send below would be refused
+        if (creatingChat || store.streamingSessionId) { toast.info('An answer is still being written. Wait for it to finish, then try again.'); return; }
 
         // Find the preceding user message
         let userPrompt = '';

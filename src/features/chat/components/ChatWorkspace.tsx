@@ -451,10 +451,12 @@ main().catch(console.error);`);
 
     const { composerProps, freeToType } = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
         send: handleSendMessage, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
-    // Not when a spoken turn came behind the failed message while the retry waited
+    // The failed message is found again after the wait: spoken words may have come behind it
     retryRef.current = async index => {
-        const lastId = () => activeSessionId ? useChatStore.getState().sessions[activeSessionId]?.messages.at(-1)?.id : undefined, before = lastId();
-        if (await freeToType() && lastId() === before) await handleRetryMessage(index);
+        const failed = messages[index]?.id;
+        if (!activeSessionId || !failed || !await freeToType()) return;
+        const now = useChatStore.getState().sessions[activeSessionId]?.messages.findIndex(message => message.id === failed) ?? -1;
+        if (now >= 0) await handleRetryMessage(now);
     };
     const headerProps = useChatHeaderProps();
     const { panels, openPanel } = useChatPanels({ enabled: !isBoundChat, chatId: activeSessionId, privateChat: privateNow,
