@@ -4,6 +4,7 @@ export type LauncherIdleAnimation = 'none' | 'ripple' | 'pulse' | 'float' | 'glo
 export type LauncherEntranceAnimation = 'none' | 'popup' | 'slide' | 'fade' | 'zoom' | 'elastic';
 export type LauncherHoverEffect = 'none' | 'magnetic' | 'scale' | 'bounce' | 'tilt' | 'glow';
 export type LauncherClickEffect = 'none' | 'ripple' | 'pop' | 'shake' | 'flip';
+export type LauncherBadgeTone = 'danger' | 'success' | 'warning' | 'info' | 'accent';
 export type LauncherIconId =
     | 'message-square'
     | 'message-circle'
@@ -45,14 +46,23 @@ export interface WidgetStudioConfig {
     launcher: {
         shape: LauncherShape;
         size: LauncherSize;
+        sizePx: number;
         icon: LauncherIconId;
         animatedIcon: boolean;
         label: string;
         showTeaser: boolean;
+        teaserMessage: string;
+        teaserDelaySecs: number;
+        teaserDurationSecs: number;
         showUnreadBadge: boolean;
+        badgeColor: LauncherBadgeTone;
+        badgeCount: number;
         idleAnimation: LauncherIdleAnimation;
         entranceAnimation: LauncherEntranceAnimation;
+        entranceDelaySecs: number;
+        loopDelaySecs: number;
         hoverEffect: LauncherHoverEffect;
+        magneticStrength: number;
         clickEffect: LauncherClickEffect;
         motionSpeed: number;
         motionIntensity: number;
@@ -97,14 +107,23 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
     launcher: {
         shape: 'circle',
         size: 'md',
+        sizePx: 48,
         icon: 'message-square',
         animatedIcon: true,
         label: 'Chat with us',
         showTeaser: false,
+        teaserMessage: 'Hi! Need help choosing the right plan?',
+        teaserDelaySecs: 4,
+        teaserDurationSecs: 12,
         showUnreadBadge: false,
+        badgeColor: 'danger',
+        badgeCount: 1,
         idleAnimation: 'ripple',
         entranceAnimation: 'popup',
+        entranceDelaySecs: 0,
+        loopDelaySecs: 0,
         hoverEffect: 'magnetic',
+        magneticStrength: 0.28,
         clickEffect: 'ripple',
         motionSpeed: 1,
         motionIntensity: 1,

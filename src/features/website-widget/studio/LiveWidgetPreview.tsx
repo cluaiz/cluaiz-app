@@ -47,12 +47,6 @@ const WINDOW_HEIGHT: Record<WidgetStudioConfig['window']['size'], number> = {
     tall: 540,
 };
 
-const LAUNCHER_DIM: Record<WidgetStudioConfig['launcher']['size'], string> = {
-    sm: 'h-10 min-w-10',
-    md: 'h-12 min-w-12',
-    lg: 'h-14 min-w-14',
-};
-
 const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(max, val));
 
 export function LiveWidgetPreview({
@@ -268,13 +262,23 @@ export function LiveWidgetPreview({
         ? `cw-l-hover-${config.launcher.hoverEffect}`
         : '';
 
+    const BADGE_VAR: Record<WidgetStudioConfig['launcher']['badgeColor'], string> = {
+        danger: 'var(--status-error)',
+        success: 'var(--status-success)',
+        warning: 'var(--status-warning)',
+        info: 'var(--status-info)',
+        accent: 'var(--accent-color)',
+    };
+    const launcherPx = Math.max(36, Math.min(72, config.launcher.sizePx || (config.launcher.size === 'sm' ? 40 : config.launcher.size === 'lg' ? 56 : 48)));
+    const badgeBg = BADGE_VAR[config.launcher.badgeColor] ?? 'var(--status-error)';
+
     const handleLauncherMagnet = (event: ReactPointerEvent<HTMLDivElement>) => {
         if (drag || config.launcher.hoverEffect !== 'magnetic') return;
         const rect = event.currentTarget.getBoundingClientRect();
         const dx = event.clientX - (rect.left + rect.width / 2);
         const dy = event.clientY - (rect.top + rect.height / 2);
-        const strength = 0.25 * (config.launcher.motionIntensity || 1);
-        setMag({ x: clamp(dx * strength, -12, 12), y: clamp(dy * strength, -12, 12) });
+        const strength = config.launcher.magneticStrength || 0.25;
+        setMag({ x: clamp(dx * strength, -14, 14), y: clamp(dy * strength, -14, 14) });
     };
 
     const navItems: Array<{ id: WindowTab; label: string; Icon: typeof Icons.Home }> = [
@@ -341,7 +345,7 @@ export function LiveWidgetPreview({
                     >
                         <button
                             type="button"
-                            style={motionVars}
+                            style={{ ...motionVars, height: launcherPx, minWidth: launcherPx }}
                             onPointerDown={e => {
                                 setBurst(k => k + 1);
                                 startDrag('launcher', e);
@@ -351,14 +355,14 @@ export function LiveWidgetPreview({
                             onPointerCancel={endDrag}
                             className={`cw-l-btn relative flex touch-none items-center justify-center gap-xs bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-lg)] ${
                                 drag ? 'cursor-grabbing' : 'cursor-pointer'
-                            } ${LAUNCHER_DIM[config.launcher.size]} ${shapeClass} ${idleCls} ${hoverCls}`}
+                            } ${shapeClass} ${idleCls} ${hoverCls}`}
                             title="Click to open chat · Hold and drag to move"
                             aria-label="Open or drag widget launcher"
                         >
                             <LauncherIcon
                                 id={config.launcher.icon}
                                 animated={config.launcher.animatedIcon}
-                                size={config.launcher.size === 'lg' ? 22 : config.launcher.size === 'sm' ? 16 : 20}
+                                size={Math.round(launcherPx * 0.42)}
                             />
                             {config.launcher.shape === 'pill' && (
                                 <span className="whitespace-nowrap text-xs font-semibold">
@@ -366,8 +370,11 @@ export function LiveWidgetPreview({
                                 </span>
                             )}
                             {config.launcher.showUnreadBadge && (
-                                <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-error)] px-xs text-2xs font-semibold text-[var(--bg-primary)]">
-                                    1
+                                <span
+                                    className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full px-xs text-2xs font-semibold text-[var(--bg-primary)]"
+                                    style={{ backgroundColor: badgeBg }}
+                                >
+                                    {config.launcher.badgeCount > 0 ? config.launcher.badgeCount : ''}
                                 </span>
                             )}
                             {burst > 0 && config.launcher.clickEffect === 'ripple' && (
