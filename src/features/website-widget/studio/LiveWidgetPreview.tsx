@@ -338,6 +338,7 @@ export function LiveWidgetPreview({
                     {!drag && config.launcher.showTeaser && notifSim.phase === 'showing' && (
                         <NotifBubble
                             config={config}
+                            sentCount={notifSim.sentCount}
                             paused={notifPaused}
                             align={config.launcher.horizontal === 'left' ? 'left' : 'right'}
                             onHoverChange={onNotifHoverChange}

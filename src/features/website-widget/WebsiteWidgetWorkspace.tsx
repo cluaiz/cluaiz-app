@@ -26,7 +26,13 @@ import { OverviewPage } from './pages/OverviewPage';
 import { InboxPage } from './pages/InboxPage';
 import { LeadsRepliesPage } from './pages/LeadsRepliesPage';
 import { InstallPage } from './pages/InstallPage';
-import { useWidgetNavStore, type CrmTabId, type StudioTabId } from './widgetNavStore';
+import {
+    WIDGET_CRM_TABS,
+    WIDGET_STUDIO_TABS,
+    useWidgetNavStore,
+    type CrmTabId,
+    type StudioTabId,
+} from './widgetNavStore';
 
 interface StoredSettings {
     projectId: string;
@@ -52,18 +58,8 @@ function readSettings(raw: unknown): {
     };
 }
 
-const STUDIO_TABS: Array<{ id: StudioTabId; label: string }> = [
-    { id: 'install', label: 'Installation' },
-    { id: 'content', label: 'Content' },
-    { id: 'launcher', label: 'Launcher' },
-    { id: 'window', label: 'Chat window' },
-    { id: 'behavior', label: 'Behavior' },
-];
-
-const CRM_TABS: Array<{ id: CrmTabId; label: string }> = [
-    { id: 'leads', label: 'Leads pipeline' },
-    { id: 'replies', label: 'Saved replies' },
-];
+const STUDIO_TABS = WIDGET_STUDIO_TABS.map(({ id, label }) => ({ id, label }));
+const CRM_TABS = WIDGET_CRM_TABS.map(({ id, label }) => ({ id, label }));
 
 export function WebsiteWidgetWorkspace({ sdk }: ExtensionViewProps) {
     const identity = useProfileAccess(state => state.identity);
@@ -117,6 +113,7 @@ function WidgetWorkspace({
         return readSettings(all?.[scope]);
     });
     const activeStudioConfig = studioDraft ?? settings.studioConfig;
+    const syncLiveContext = useWidgetNavStore(state => state.syncLiveContext);
     const [error, setError] = useState('');
     const isFixedMode = activeStudioConfig.launcher.triggerMode === 'fixed';
     const notifBudget = isFixedMode
@@ -179,6 +176,13 @@ function WidgetWorkspace({
     const projects = useProfileQuery(projectsApi.list, revision);
     const projectList = projects.data?.projects ?? [];
     const linkedProject = projectList.find(item => item.id === settings.projectId);
+    useEffect(() => {
+        syncLiveContext({
+            widgetId: 'default-widget',
+            linkedProjectName: linkedProject?.name ?? null,
+            liveConfig: activeStudioConfig,
+        });
+    }, [syncLiveContext, linkedProject?.name, activeStudioConfig]);
 
     const persist = (patch: Partial<StoredSettings>) => {
         if (readOnly) return;

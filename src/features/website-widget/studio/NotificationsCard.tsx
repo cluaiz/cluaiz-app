@@ -1,5 +1,6 @@
 import {
     ArrowDownRight,
+    ArrowUp,
     Bell,
     Clock,
     Droplet,
@@ -8,10 +9,12 @@ import {
     MousePointerClick,
     Music,
     Play,
+    Plus,
     Radio,
     RotateCcw,
     Sparkles,
     Timer,
+    Trash2,
     Volume2,
     VolumeX,
     Waves,
@@ -33,6 +36,7 @@ import type {
     LauncherIconAnimationMode,
     LauncherMessageSource,
     LauncherSoundPreset,
+    LauncherTriggerMessagePick,
     LauncherTriggerMode,
     LauncherTriggerSituation,
     WidgetStudioConfig,
@@ -64,6 +68,8 @@ const AI_STYLE_DESC: Record<LauncherAiEagerness, string> = {
     medium: 'Balanced timing and frequency using selected behaviors.',
     progressive: 'Proactive outreach — adapts count and timing automatically.',
 };
+
+const MAX_SMS_PER_BEHAVIOR = 3;
 
 export function NotificationsCard({
     config,
@@ -97,6 +103,7 @@ export function NotificationsCard({
         l.aiEagerness === 'silent' || l.aiEagerness === 'progressive' ? l.aiEagerness : 'medium';
     const sound: LauncherSoundPreset = l.notificationSound ?? 'pulse';
     const messageSource: LauncherMessageSource = l.messageSource ?? 'ai';
+    const messagePick: LauncherTriggerMessagePick = l.triggerMessagePick ?? 'top';
     const budget = Math.max(1, l.notificationBudget || 2);
     const scrollCount = Math.max(1, Math.min(3, l.scrollTriggerCount || 1));
     const iconAnimMode: LauncherIconAnimationMode = l.iconAnimationMode ?? (l.animatedIcon ? 'loop' : 'off');
@@ -104,12 +111,58 @@ export function NotificationsCard({
     const { phase, sentCount, unreadCount, secsLeft } = notifSim;
     const showUnreadBadge = unreadCount > 0;
 
+    const getPool = (b: LauncherTriggerSituation): string[] => {
+        const list = l.triggerMessages?.[b];
+        return Array.isArray(list) && list.length > 0 ? list : [l.teaserMessage || 'Hi! How can I help?'];
+    };
+
     const updateBehaviors = (nextVals: string[]) => {
         const valid = nextVals.filter((v): v is LauncherTriggerSituation =>
             BEHAVIOR_OPTS.some(o => o.value === v),
         );
         onPatch(c => {
             c.launcher.triggerBehaviors = valid.length > 0 ? valid : ['time'];
+            return c;
+        });
+    };
+
+    const setPoolMsg = (b: LauncherTriggerSituation, idx: number, val: string) => {
+        onPatch(c => {
+            const curr = [...getPool(b)];
+            curr[idx] = val;
+            c.launcher.triggerMessages = { ...c.launcher.triggerMessages, [b]: curr };
+            return c;
+        });
+    };
+
+    const addPoolMsg = (b: LauncherTriggerSituation) => {
+        onPatch(c => {
+            const curr = getPool(b);
+            if (curr.length >= MAX_SMS_PER_BEHAVIOR) return c;
+            c.launcher.triggerMessages = { ...c.launcher.triggerMessages, [b]: [...curr, ''] };
+            return c;
+        });
+    };
+
+    const removePoolMsg = (b: LauncherTriggerSituation, idx: number) => {
+        onPatch(c => {
+            const curr = getPool(b);
+            if (curr.length <= 1) return c;
+            c.launcher.triggerMessages = {
+                ...c.launcher.triggerMessages,
+                [b]: curr.filter((_, i) => i !== idx),
+            };
+            return c;
+        });
+    };
+
+    const promotePoolMsg = (b: LauncherTriggerSituation, idx: number) => {
+        if (idx <= 0) return;
+        onPatch(c => {
+            const curr = [...getPool(b)];
+            const [picked] = curr.splice(idx, 1);
+            curr.unshift(picked);
+            c.launcher.triggerMessages = { ...c.launcher.triggerMessages, [b]: curr };
             return c;
         });
     };
@@ -124,7 +177,7 @@ export function NotificationsCard({
                     <div>
                         <h3 className="text-lg font-semibold text-[var(--text-primary)]">Notifications & auto-trigger</h3>
                         <p className="mt-xs text-xs text-[var(--text-secondary)]">
-                            SMS-style popups pause on hover and show an unread count only after closing.
+                            SMS-style popups pause on hover and keep unread counts until chat opens.
                         </p>
                     </div>
                 </div>
@@ -187,6 +240,7 @@ export function NotificationsCard({
                             {phase === 'showing' && (
                                 <NotifBubble
                                     config={config}
+                                    sentCount={sentCount}
                                     paused={notifPaused}
                                     align="right"
                                     onHoverChange={onNotifHoverChange}
@@ -340,7 +394,7 @@ export function NotificationsCard({
                                             min={1}
                                             max={60}
                                             step={1}
-                                            value={l.teaserDelaySecs || 6}
+                                            value={l.teaserDelaySecs || 15}
                                             formatValue={v => `${v}s`}
                                             disabled={!canEdit}
                                             ariaLabel="Time on page delay"
@@ -389,7 +443,7 @@ export function NotificationsCard({
                                             min={5}
                                             max={120}
                                             step={5}
-                                            value={l.idleTriggerSecs || 20}
+                                            value={l.idleTriggerSecs || 30}
                                             formatValue={v => `${v}s`}
                                             disabled={!canEdit}
                                             ariaLabel="Idle seconds"
@@ -454,7 +508,7 @@ export function NotificationsCard({
                                         min={10}
                                         max={120}
                                         step={5}
-                                        value={l.teaserCooldownSecs || 20}
+                                        value={l.teaserCooldownSecs || 45}
                                         formatValue={v => `${v}s`}
                                         disabled={!canEdit}
                                         ariaLabel="Repeat cooldown"
@@ -474,22 +528,94 @@ export function NotificationsCard({
                                         onChange={val => onPatch(c => { c.launcher.messageSource = val as LauncherMessageSource; return c; })}
                                         items={[
                                             { id: 'ai', label: 'AI message' },
-                                            { id: 'custom', label: 'Custom message' },
+                                            { id: 'custom', label: 'Custom messages' },
                                         ]}
                                     />
                                 </div>
                                 {messageSource === 'custom' && (
-                                    <Input
-                                        label="Custom popup text"
-                                        labelPosition="stacked"
-                                        leftIcon={<MessageSquare style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />}
-                                        value={l.teaserMessage}
-                                        disabled={!canEdit}
-                                        placeholder="Hi! Need help choosing a plan?"
-                                        onChange={e => onPatch(c => { c.launcher.teaserMessage = e.target.value; return c; })}
-                                    />
+                                    <div className="flex flex-col gap-xs">
+                                        <span className="text-xs font-medium text-[var(--text-secondary)]">Selection rule</span>
+                                        <Tabs
+                                            variant="segment"
+                                            size="md"
+                                            fullWidth
+                                            value={messagePick}
+                                            onChange={val => onPatch(c => { c.launcher.triggerMessagePick = val as LauncherTriggerMessagePick; return c; })}
+                                            items={[
+                                                { id: 'top', label: 'Top first' },
+                                                { id: 'rotate', label: 'Rotate 1–3' },
+                                            ]}
+                                        />
+                                    </div>
                                 )}
                             </div>
+
+                            {messageSource === 'custom' && (
+                                <div className="flex flex-col gap-md">
+                                    {activeBehaviors.map(b => {
+                                        const meta = BEHAVIOR_OPTS.find(o => o.value === b)!;
+                                        const Icon = meta.icon;
+                                        const pool = getPool(b);
+                                        return (
+                                            <div key={b} className="flex flex-col gap-xs rounded-md bg-[var(--bg-tertiary)] p-md">
+                                                <div className="flex items-center justify-between gap-sm">
+                                                    <div className="flex items-center gap-xs">
+                                                        <Icon style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                                                        <span className="text-xs font-semibold text-[var(--text-primary)]">{meta.label}</span>
+                                                        <Badge tone="neutral" size="sm">{pool.length}/{MAX_SMS_PER_BEHAVIOR}</Badge>
+                                                    </div>
+                                                    {pool.length < MAX_SMS_PER_BEHAVIOR && (
+                                                        <Button variant="ghost" size="sm" disabled={!canEdit} onClick={() => addPoolMsg(b)}>
+                                                            <Plus style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
+                                                            Add SMS
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                                {pool.map((msg, idx) => (
+                                                    <div key={`${b}-${idx}`} className="flex h-[var(--control-h-md)] items-center gap-xs">
+                                                        <div className="min-w-0 flex-1">
+                                                            <Input
+                                                                aria-label={`${meta.label} SMS ${idx + 1}`}
+                                                                leftIcon={<MessageSquare style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />}
+                                                                value={msg}
+                                                                disabled={!canEdit}
+                                                                placeholder={idx === 0 ? 'Top priority SMS for this trigger' : `Alternate SMS option #${idx + 1}`}
+                                                                onChange={e => setPoolMsg(b, idx, e.target.value)}
+                                                            />
+                                                        </div>
+                                                        {idx === 0 ? (
+                                                            <span className="flex w-[var(--control-h-md)] shrink-0 items-center justify-center">
+                                                                <Badge tone="accent" size="sm">Top</Badge>
+                                                            </span>
+                                                        ) : (
+                                                            <IconButton
+                                                                size="md"
+                                                                disabled={!canEdit}
+                                                                aria-label={`Move ${meta.label} SMS ${idx + 1} to top`}
+                                                                title="Make top message"
+                                                                onClick={() => promotePoolMsg(b, idx)}
+                                                            >
+                                                                <ArrowUp style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                                                            </IconButton>
+                                                        )}
+                                                        {pool.length > 1 && (
+                                                            <IconButton
+                                                                size="md"
+                                                                disabled={!canEdit}
+                                                                aria-label={`Remove ${meta.label} SMS ${idx + 1}`}
+                                                                title="Remove option"
+                                                                onClick={() => removePoolMsg(b, idx)}
+                                                            >
+                                                                <Trash2 style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} aria-hidden="true" />
+                                                            </IconButton>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                     )}
                 </>

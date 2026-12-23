@@ -86,7 +86,7 @@ export function StudioEditor({
     };
 
     return (
-        <div className="flex min-w-0 max-w-4xl flex-col gap-lg pb-2xl">
+        <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-lg pb-2xl">
                     {tab === 'content' && (
                         <>
                             <Card padding="md">

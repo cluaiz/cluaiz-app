@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { X } from 'lucide-react';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
-import type { WidgetStudioConfig } from './types';
+import type { LauncherTriggerSituation, WidgetStudioConfig } from './types';
 
 export const FIXED_POPUP_STAY_SECS = 8;
 
@@ -31,22 +31,38 @@ export function widgetThemeVars(config: WidgetStudioConfig): CSSProperties | und
     return Object.keys(vars).length > 0 ? (vars as CSSProperties) : undefined;
 }
 
-export function resolveNotifText(config: WidgetStudioConfig): string {
+export function resolveActiveTrigger(config: WidgetStudioConfig, sentCount = 1): LauncherTriggerSituation {
+    const list = config.launcher.triggerBehaviors;
+    const enabled = Array.isArray(list) && list.length > 0 ? list : (['time'] as LauncherTriggerSituation[]);
+    const idx = Math.max(0, sentCount - 1) % enabled.length;
+    return enabled[idx];
+}
+
+export function resolveNotifText(config: WidgetStudioConfig, sentCount = 1): string {
     const l = config.launcher;
-    if (l.triggerMode === 'fixed' && l.messageSource === 'custom' && l.teaserMessage.trim()) {
-        return l.teaserMessage.trim();
+    if (l.triggerMode === 'fixed' && l.messageSource === 'custom') {
+        const behavior = resolveActiveTrigger(config, sentCount);
+        const pool = (l.triggerMessages?.[behavior] ?? []).map(s => s.trim()).filter(Boolean);
+        if (pool.length > 0) {
+            return l.triggerMessagePick === 'rotate'
+                ? pool[Math.max(0, sentCount - 1) % pool.length]
+                : pool[0];
+        }
+        if (l.teaserMessage.trim()) return l.teaserMessage.trim();
     }
     return config.identity.greeting || 'Hi! How can I help you today?';
 }
 
 export function NotifBubble({
     config,
+    sentCount = 1,
     align = 'right',
     onHoverChange,
     onOpen,
     onDismiss,
 }: {
     config: WidgetStudioConfig;
+    sentCount?: number;
     paused?: boolean;
     align?: 'left' | 'right';
     onHoverChange?: (hovered: boolean) => void;
@@ -58,7 +74,7 @@ export function NotifBubble({
     return (
         <div
             style={themeVars}
-            className={`relative mb-xs flex w-fit min-w-44 max-w-[min(17.5rem,calc(100vw-3rem))] flex-col rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] shadow-[var(--shadow-lg)]`}
+            className="relative mb-xs flex w-fit min-w-44 max-w-[min(17.5rem,calc(100vw-3rem))] flex-col rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] shadow-[var(--shadow-lg)]"
             role="status"
             aria-live="polite"
             onMouseEnter={() => onHoverChange?.(true)}
@@ -71,7 +87,7 @@ export function NotifBubble({
                     className="flex min-w-0 flex-1 cursor-pointer text-left"
                 >
                     <span className="line-clamp-3 text-xs leading-relaxed text-[var(--text-primary)]">
-                        {resolveNotifText(config)}
+                        {resolveNotifText(config, sentCount)}
                     </span>
                 </button>
                 <button

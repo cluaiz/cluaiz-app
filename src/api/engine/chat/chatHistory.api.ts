@@ -19,8 +19,9 @@ export interface SessionHeader {
     app?: Record<string, unknown> | null;
 }
 
-/** A session the chat list shows: a header with no kind is a chat */
-export const isChat = (header: SessionHeader) => !header.kind || header.kind === 'chat';
+/** A session the chat list shows: a header with no kind is a chat; Widget Studio AI sessions stay in the widget sidebar */
+export const isChat = (header: SessionHeader) =>
+    (!header.kind || header.kind === 'chat') && header.app?.scope !== 'widget_studio';
 
 export const chatRecordsApi = {
     create: (project_id?: string, title?: string, org_id?: string) =>

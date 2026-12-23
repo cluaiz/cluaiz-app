@@ -21,6 +21,8 @@ export type LauncherSoundPreset =
     | 'note'
     | 'whisper';
 export type LauncherMessageSource = 'ai' | 'custom';
+export type LauncherTriggerMessagePick = 'top' | 'rotate';
+export type LauncherTriggerMessages = Record<LauncherTriggerSituation, string[]>;
 export type LauncherIconId =
     | 'message-square'
     | 'message-circle'
@@ -77,6 +79,8 @@ export interface WidgetStudioConfig {
         intentDwellSecs: number;
         aiEagerness: LauncherAiEagerness;
         messageSource: LauncherMessageSource;
+        triggerMessagePick: LauncherTriggerMessagePick;
+        triggerMessages: LauncherTriggerMessages;
         notificationSound: LauncherSoundPreset;
         teaserMessage: string;
         teaserDelaySecs: number;
@@ -154,6 +158,15 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         intentDwellSecs: 12,
         aiEagerness: 'medium',
         messageSource: 'ai',
+        triggerMessagePick: 'top',
+        triggerMessages: {
+            time: ['Hi! Still browsing? Ask me anything.'],
+            scroll: ['Want a quick summary of what you are reading?'],
+            idle: ['Need help finding what you are looking for?'],
+            exit: ['Before you go, want a quick answer from us?'],
+            return: ['Welcome back! Ready to pick up where you left off?'],
+            intent: ['Questions about pricing or setup? Ask me.'],
+        },
         notificationSound: 'pulse',
         teaserMessage: 'Hi! Need help choosing the right plan?',
         teaserDelaySecs: 15,
@@ -248,7 +261,14 @@ export function mergeStudioConfig(raw: unknown): WidgetStudioConfig {
     return {
         status: obj.status === 'paused' ? 'paused' : base.status,
         identity: { ...base.identity, ...(obj.identity ?? {}) },
-        launcher: { ...base.launcher, ...(obj.launcher ?? {}) },
+        launcher: {
+            ...base.launcher,
+            ...(obj.launcher ?? {}),
+            triggerMessages: {
+                ...base.launcher.triggerMessages,
+                ...(obj.launcher?.triggerMessages ?? {}),
+            },
+        },
         window: { ...base.window, ...(obj.window ?? {}) },
         content: {
             quickReplies: Array.isArray(obj.content?.quickReplies)
