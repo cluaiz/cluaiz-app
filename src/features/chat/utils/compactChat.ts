@@ -1,7 +1,7 @@
 import { chatApi, type ChatCompletionRequest } from '../../../api/engine/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatMessage } from '../../../store/chat/types';
-import { buildChatHistory } from './chatRequest';
+import { buildChatHistory, compactionCovers, lastCompaction } from './chatRequest';
 import { toast } from '@cluaiz/ui/feedback';
 
 /** A chat whose context is this full after an answer is compacted before it grows further. */
@@ -19,10 +19,11 @@ const COMPACT_REQUEST =
 
 const running = new Set<string>();
 
-/** Messages that a new compaction would replace: everything after the last one. */
+/** Messages that a new compaction would replace: those the newest card (of any status) does not cover. */
 export function messagesSinceCompaction(messages: ChatMessage[]) {
-    const last = messages.map(m => Boolean(m.compaction)).lastIndexOf(true);
-    return messages.slice(last + 1).filter(m => !m.compaction);
+    const card = lastCompaction(messages, false);
+    const covered = card ? compactionCovers(messages, card) : new Set<string>();
+    return messages.filter(m => !m.compaction && !covered.has(m.id));
 }
 
 /**
@@ -39,47 +40,67 @@ const COMPACT_TIMEOUT_MS = 5 * 60 * 1000;
 export async function compactSession(sessionId: string, auto: boolean): Promise<void> {
     if (running.has(sessionId)) return;
     running.add(sessionId);
-    const store = useChatStore.getState();
-    // The whole chat, as a request sends it: a reopened long chat has only its newest page loaded
-    let messages: ChatMessage[];
-    try { messages = await store.historyMessages(sessionId); } catch (error) {
-        running.delete(sessionId);
-        toast.error(`The chat could not be compacted: ${error instanceof Error ? error.message : String(error)}`);
-        return;
-    }
-    const replaced = messagesSinceCompaction(messages).length;
-    const history = buildChatHistory(messages);
-    if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { running.delete(sessionId); return; }
-
+    // The card goes in first, before any wait: a message sent while the chat is read comes after it, so the
+    // answer that streams into the newest message is never cut off by a card added later
+    const loaded = useChatStore.getState().sessions[sessionId]?.messages ?? [];
     const now = new Date();
-    store.addMessage(sessionId, {
+    useChatStore.getState().addMessage(sessionId, {
         sender: 'system',
         text: '',
         time: now.toTimeString().slice(0, 8),
         date: now.getTime(),
-        compaction: { summary: '', replacedMessages: replaced, auto, status: 'running' },
+        compaction: { summary: '', replacedMessages: messagesSinceCompaction(loaded).length, auto, status: 'running' },
     });
-    const index = (useChatStore.getState().sessions[sessionId]?.messages.length || 1) - 1;
-    const finish = (update: Partial<NonNullable<ChatMessage['compaction']>>) =>
-        useChatStore.getState().updateMessage(sessionId, index, message => ({
-            ...message,
-            text: update.summary ?? message.text,
-            compaction: { ...message.compaction!, ...update },
-        }));
+    const cardId = useChatStore.getState().sessions[sessionId]?.messages.at(-1)?.id;
+    if (!cardId) { running.delete(sessionId); return; }
+    // The card is found by its id at each change, never by a position kept across a wait (older pages, deletes)
+    const withCard = (change: (index: number) => void) => {
+        const index = useChatStore.getState().sessions[sessionId]?.messages.findIndex(m => m.id === cardId) ?? -1;
+        if (index >= 0) change(index);
+    };
+    // A card that never got going was not saved; it leaves the open chat only
+    const drop = () => useChatStore.setState(state => {
+        const session = state.sessions[sessionId];
+        return session ? { sessions: { ...state.sessions, [sessionId]: { ...session, messages: session.messages.filter(m => m.id !== cardId) } } } : state;
+    });
     try {
-        const response = await chatApi.createCompletion({
-            // The parts are the same ones a normal send carries
-            messages: [...history, { role: 'user', content: COMPACT_REQUEST }] as ChatCompletionRequest['messages'],
-            temporary_chat: 'lite',
-            think_mode: 'off',
-            tool_choice: 'none',
-        }, undefined, COMPACT_TIMEOUT_MS);
-        const content = response.choices?.[0]?.message?.content;
-        const summary = typeof content === 'string' ? content.trim() : '';
-        if (!summary) throw new Error('The model returned no summary');
-        finish({ summary, status: 'done' });
-    } catch (error) {
-        finish({ status: 'failed', error: error instanceof Error ? error.message : String(error) });
+        // The whole chat, as a request sends it (a reopened long chat has only its newest page loaded); the summary
+        // is written from the messages above the card, and the card names them, so every later one is still sent
+        let whole: ChatMessage[];
+        try { whole = await useChatStore.getState().historyMessages(sessionId); } catch (error) {
+            drop();
+            toast.error(`The chat could not be compacted: ${error instanceof Error ? error.message : String(error)}`);
+            return;
+        }
+        const at = whole.findIndex(m => m.id === cardId);
+        const messages = at < 0 ? whole.filter(m => m.id !== cardId) : whole.slice(0, at);
+        const replaced = messagesSinceCompaction(messages).length;
+        const history = buildChatHistory(messages);
+        if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { drop(); return; }
+        const earlier = lastCompaction(messages);
+        const before = earlier ? compactionCovers(messages, earlier) : new Set<string>();
+        const covers = [...(earlier ? [earlier.id] : []), ...messages.filter(m => !m.compaction && !before.has(m.id)).map(m => m.id)];
+        const finish = (update: Partial<NonNullable<ChatMessage['compaction']>>) => withCard(index =>
+            useChatStore.getState().updateMessage(sessionId, index, message => ({
+                ...message,
+                text: update.summary ?? message.text,
+                compaction: { ...message.compaction!, replacedMessages: replaced, covers, ...update },
+            })));
+        try {
+            const response = await chatApi.createCompletion({
+                // The parts are the same ones a normal send carries
+                messages: [...history, { role: 'user', content: COMPACT_REQUEST }] as ChatCompletionRequest['messages'],
+                temporary_chat: 'lite',
+                think_mode: 'off',
+                tool_choice: 'none',
+            }, undefined, COMPACT_TIMEOUT_MS);
+            const content = response.choices?.[0]?.message?.content;
+            const summary = typeof content === 'string' ? content.trim() : '';
+            if (!summary) throw new Error('The model returned no summary');
+            finish({ summary, status: 'done' });
+        } catch (error) {
+            finish({ status: 'failed', error: error instanceof Error ? error.message : String(error) });
+        }
     } finally {
         running.delete(sessionId);
     }

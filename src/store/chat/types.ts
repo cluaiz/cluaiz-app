@@ -75,6 +75,10 @@ export interface ChatMessage {
         auto: boolean;
         status: 'running' | 'done' | 'failed';
         error?: string;
+        /** Ids of the messages the summary was written from (an earlier card's id stands for what it covered).
+         *  Every other message is sent after the summary, wherever the card sits. Cards saved before this field
+         *  cover the messages above them. */
+        covers?: string[];
     };
 }
 

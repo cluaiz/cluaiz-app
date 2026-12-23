@@ -93,14 +93,50 @@ export function selectChatContext(messages: ChatMessage[], contextOptions?: Chat
     });
 }
 
+/**
+ * The ids a compaction card stands for: its `covers` ids and, for an earlier finished card it names, what that one
+ * covered; the card itself too. A card saved before `covers` stands for every message above it.
+ */
+export function compactionCovers(messages: ChatMessage[], card: ChatMessage): Set<string> {
+    const byId = new Map(messages.map(message => [message.id, message]));
+    const covered = new Set<string>();
+    const walk = (current: ChatMessage) => {
+        if (covered.has(current.id)) return;
+        covered.add(current.id);
+        const ids = current.compaction?.covers;
+        if (!ids) {
+            for (const message of messages) { if (message === current) break; covered.add(message.id); }
+            return;
+        }
+        for (const id of ids) {
+            const earlier = byId.get(id);
+            if (earlier?.compaction?.status === 'done') walk(earlier); else covered.add(id);
+        }
+    };
+    walk(card);
+    return covered;
+}
+
+/** The newest finished compaction card (with `finished` false: the newest card of any status), or undefined */
+export function lastCompaction(messages: ChatMessage[], finished = true): ChatMessage | undefined {
+    for (let i = messages.length - 1; i >= 0; i--) {
+        const status = messages[i].compaction?.status;
+        if (status && (!finished || status === 'done')) return messages[i];
+    }
+    return undefined;
+}
+
 export function buildChatHistory(messages: ChatMessage[], contextOptions?: ChatContextOptions) {
-    // After a finished compaction only its summary and the messages after it are sent
-    const last = messages.map(m => m.compaction?.status === 'done').lastIndexOf(true);
-    const summary = last >= 0 ? [
-        { role: 'user' as const, content: `Summary of our conversation so far (it replaces the earlier messages):\n${messages[last].compaction!.summary}` },
+    // After a finished compaction its summary is sent, then every message it does not cover (by id, so a message
+    // sent while the summary was written is sent too, wherever the card was saved)
+    const card = lastCompaction(messages);
+    const covered = card ? compactionCovers(messages, card) : new Set<string>();
+    const summary = card ? [
+        { role: 'user' as const, content: `Summary of our conversation so far (it replaces the earlier messages):\n${card.compaction!.summary}` },
         { role: 'assistant' as const, content: 'Understood. I will continue from this summary.' },
     ] : [];
-    return [...summary, ...selectChatContext(messages.slice(last + 1), contextOptions).map(message => {
+    const rest = card ? messages.filter(message => !covered.has(message.id)) : messages;
+    return [...summary, ...selectChatContext(rest, contextOptions).map(message => {
         let content = message.parts?.length ? message.parts : message.text;
         if (message.sender === 'user' && message.replyTo?.text && typeof content === 'string') {
             content = `[In reply to: "${message.replyTo.text}"]\n\n${content}`;

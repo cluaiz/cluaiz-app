@@ -181,15 +181,23 @@ another settings copy. An empty preview sends no synthetic user prompt.
 
 `utils/compactChat.ts`: the model summarizes the chat (a non-streaming completion with
 `temporary_chat: "lite"`, thinking off, no tools) and a `compaction` card holding the summary is
-added to the chat (`CompactionCard` from `@cluaiz/ui/chat`, expandable). `buildChatHistory` then sends that summary plus
-the messages after it; the earlier messages stay visible but are no longer sent. It runs from
+added to the chat (`CompactionCard` from `@cluaiz/ui/chat`, expandable). The card names the messages the summary was
+written from by id (`compaction.covers`; an earlier card's id stands for what that card covered). `buildChatHistory`
+sends the summary of the newest finished card, then every message the card does not cover, in chat order, wherever
+the card sits: a message sent while the summary was written comes before the card in the Engine (the card is saved
+when it finishes) and is still sent, live and after a reload. A card saved before `covers` existed covers the messages
+above it, as before. The covered messages stay visible but are no longer sent. It runs from
 "Compact now" in the context popover, or on its own when an answer leaves the context
 `AUTO_COMPACT_PERCENT` (80%) full and at least 4 messages came after the last compaction
 (`ChatWorkspace`). A failed compaction leaves the full conversation in use.
 The summary covers the whole chat (`historyMessages`), also the saved messages older than the loaded page of a
 reopened chat; before, only the loaded page was summarized and the older messages were silently left out. When the
-saved chat cannot be read, no card is added, nothing is sent and the error shows as a toast
-(`test/chat_compact.test.ts`).
+saved chat cannot be read, the card is taken away again, nothing is sent and the error shows as a toast
+(`test/chat_compact.test.ts`). The card is added before the chat is read, so a message sent during that read comes
+after the card and its answer streams into the newest message; before, the card landed last and the streamed answer
+was cut to its first token. The card is found by its id each time it changes, never by a position: older pages read
+or messages deleted while the summary is written once made the summary overwrite a saved user message. A deleted card
+is not written again. The summary covers the messages above the card at the moment the chat was read.
 The summary request may take up to 5 minutes (`COMPACT_TIMEOUT_MS`): the HTTP client's 10-second default
 cut every longer summary ("Request timed out after 10000ms", owner report 2026-11-29).
 
