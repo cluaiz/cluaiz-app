@@ -19,6 +19,9 @@ const OFF: ChatCallPhase[] = ['paused', 'lost'];
  * microphone, because Send has the accent then.
  */
 export function ChatCallTalkButton({ call, compact = false }: { call: ChatCall; compact?: boolean }) {
+    const button = React.useRef<HTMLSpanElement>(null);
+    // It takes the place of Call, and moves with the box when a new chat gets its first message: the keyboard focus goes with it
+    React.useEffect(() => { if (document.activeElement === document.body) button.current?.querySelector('button')?.focus({ preventScroll: true }); }, []);
     const press = React.useRef<{ at: number; recording: boolean } | null>(null);
     const phase = call.phase ?? 'ready';
     const recording = phase === 'listening', busy = BUSY.includes(phase), off = OFF.includes(phase) || !call.onTalk;
@@ -27,7 +30,7 @@ export function ChatCallTalkButton({ call, compact = false }: { call: ChatCall; 
     return <div className="flex items-center gap-1.5">
         {busy && call.onStopTurn && <Button variant="bare" type="button" onClick={call.onStopTurn} title="Stop the answer" aria-label="Stop the answer"
             className="ui-chat-icon flex-shrink-0 bg-[var(--bg-tertiary)] text-[var(--text-primary)] cursor-pointer hover:opacity-90"><Square className="w-3 h-3 fill-current" /></Button>}
-        <Button variant="bare" type="button" disabled={off} title={label} aria-label={label} aria-pressed={recording}
+        <span ref={button} className="flex"><Button variant="bare" type="button" data-call-talk disabled={off} title={`${label}, or press once to ${recording ? 'send' : 'start and once to send'}`} aria-label={label}
             onPointerDown={event => {
                 if (event.button !== 0) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
@@ -48,6 +51,6 @@ export function ChatCallTalkButton({ call, compact = false }: { call: ChatCall; 
                 : 'px-md @lg/chat:min-w-[10rem] bg-[var(--accent-color)] text-[var(--accent-contrast)]'} ${recording ? 'ring-2 ring-[var(--accent-color)]/40 ring-offset-0' : ''} ${off ? 'opacity-disabled cursor-not-allowed' : 'cursor-pointer hover:opacity-90'}`}>
             <Mic className="w-4 h-4" />
             {!compact && <><span className="hidden @lg/chat:inline">{label}</span><span className="@lg/chat:hidden">{recording ? 'Send' : 'Talk'}</span></>}
-        </Button>
+        </Button></span>
     </div>;
 }

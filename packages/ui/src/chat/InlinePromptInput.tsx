@@ -750,6 +750,7 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
                 ref={editorRef}
                 contentEditable={!disabled}
                 role="textbox"
+                aria-label={placeholder || 'Message'}
                 aria-multiline="true"
                 dir="auto"
                 tabIndex={0}

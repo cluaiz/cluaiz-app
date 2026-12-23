@@ -271,7 +271,8 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   time follow the real loudness (`voiceWave`, shared with `VoicePill`): text colour for the user, accent for the answer, none
   with Reduce motion.
 - `ChatCallTalkButton`: takes the round button's place in a running call, with the same right edge and height. Hold it, or press once
-  to start and once to send (Enter and Space too). With text in the field it is a round, quiet microphone beside Send.
+  to start and once to send (Enter and Space too). It takes the keyboard focus over from Call, and a closing strip gives it back.
+  Text in the strip has a contrast of 4.5:1 or more in all eight themes. With text in the field it is a round, quiet microphone beside Send.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.
 - `MessageTelemetry`: the speed line under an answer (TPS, time, TTFT, tokens).
 - `WaitingIndicator`: the dots `Spinner` and a status label until the first token. The last three are used by

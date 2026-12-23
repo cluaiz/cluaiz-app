@@ -68,7 +68,7 @@ export function ComposerSendButton({ streaming = false, canSend = false, disable
                     <Square className="w-3 h-3 fill-current" />
                 </Button>
             ) : slot === 'call' ? (
-                <Button variant="bare" type="button" disabled={!ready} title="Start a voice call" aria-label="Start a voice call"
+                <Button variant="bare" type="button" data-composer-call disabled={!ready} title="Start a voice call" aria-label="Start a voice call"
                     onClick={() => { if (callClickCounts(performance.now(), seen.current.becameCallAt)) onCall?.(); }}
                     className={`${roundButton} ${state}`}
                 >

@@ -82,7 +82,7 @@ function CallClock({ from, until }: { from: number; until?: number }) {
         const timer = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(timer);
     }, [from, until]);
-    return <span className="text-xs tabular-nums text-[var(--text-muted)] shrink-0" aria-hidden="true">{callTime((until ?? now) - from)}</span>;
+    return <span className="text-xs tabular-nums text-[var(--text-secondary)] shrink-0" aria-hidden="true">{callTime((until ?? now) - from)}</span>;
 }
 
 /** The voice as it is heard now: the user's, or the answer's in the accent colour. */
@@ -115,9 +115,16 @@ function CallSign({ phase, failed }: { phase: ChatCallPhase; failed?: boolean })
 export function ChatCallStrip({ call, floating = false, joined = false }: { call: ChatCall; floating?: boolean; /** Another card is on top. */ joined?: boolean }) {
     const reduce = useReducedMotion();
     const { phase, note, connectedAt, turnAt } = call;
+    // A strip that closes with the keyboard focus in it gives the focus to Call, not to the page
+    const region = React.useRef<HTMLSpanElement>(null), focused = React.useRef(false);
+    React.useEffect(() => {
+        if (phase || !focused.current) return;
+        focused.current = false;
+        if (document.activeElement === document.body) region.current?.closest('[data-chat-window]')?.querySelector<HTMLElement>('[data-composer-call]')?.focus({ preventScroll: true });
+    }, [phase]);
     // Always there, because a screen reader announces changes in a region, not a region that appears with its text
     const spoken = phase && !UNSAID.includes(phase) ? [note?.title ?? TEXT[phase].title, note ? note.hint : TEXT[phase].hint].filter(Boolean).join('. ') : '';
-    const status = <span role="status" aria-live="polite" className="sr-only">{spoken}</span>;
+    const status = <span ref={region} role="status" aria-live="polite" className="sr-only">{spoken}</span>;
     if (!phase) return status;
     const running = isCallRunning(phase), voice = isCallVoice(call);
     const { title, hint } = note ?? TEXT[phase];
@@ -133,12 +140,12 @@ export function ChatCallStrip({ call, floating = false, joined = false }: { call
             : call.onPause && <Button variant="bare" type="button" className={icon} onClick={call.onPause} title="Pause call" aria-label="Pause call"><Pause className="w-4 h-4" /></Button>)}
         {running || phase === 'starting'
             ? <Button variant="bare" type="button" onClick={call.onEnd} title="End call" aria-label="End call"
-                className="flex items-center gap-xs h-[var(--control-h-xs)] px-sm rounded-[var(--radius-md)] text-sm font-medium cursor-pointer bg-[var(--status-error)]/15 text-[var(--status-error)] hover:bg-[var(--status-error)]/25 transition-colors">
+                className="flex items-center gap-xs h-[var(--control-h-xs)] px-sm rounded-[var(--radius-md)] text-sm font-medium cursor-pointer bg-[var(--status-error)]/15 text-[color-mix(in_srgb,var(--status-error)_60%,var(--text-primary))] hover:bg-[var(--status-error)]/25 transition-colors">
                 <PhoneOff className="w-3.5 h-3.5" /><span className="hidden @lg/chat:inline">End</span>
             </Button>
             : <Button variant="bare" type="button" className={icon} onClick={call.onClose} title="Close" aria-label="Close"><X className="w-3.5 h-3.5" /></Button>}
     </div>;
-    return <>{status}<div className={`mx-5 z-20 relative ${floating ? 'h-0' : '-mb-[1px]'} ${joined ? '[&_.ui-call-strip>div]:rounded-t-none' : ''}`}>
+    return <>{status}<div onFocus={() => { focused.current = true; }} onBlur={event => { if (event.relatedTarget) focused.current = false; }} className={`mx-5 z-20 relative ${floating ? 'h-0' : '-mb-[1px]'} ${joined ? '[&_.ui-call-strip>div]:rounded-t-none' : ''}`}>
         <motion.div data-chat-call={phase} className={`ui-call-strip overflow-hidden ${floating ? 'absolute inset-x-0 bottom-0' : ''}`}
             initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
             transition={{ duration: motionDuration.normal, ease: motionEase.standard }}>
@@ -146,7 +153,7 @@ export function ChatCallStrip({ call, floating = false, joined = false }: { call
                 <CallSign phase={phase} failed={note?.failed} />
                 <span className="min-w-0 flex flex-col @lg/chat:flex-row @lg/chat:items-baseline @lg/chat:gap-sm">
                     <span className="font-medium text-[var(--text-primary)]">{title}</span>
-                    {hint && <span className={`text-xs text-[var(--text-muted)] ${note ? '' : 'hidden @lg/chat:inline'}`}>{hint}</span>}
+                    {hint && <span className={`text-xs text-[var(--text-secondary)] ${note ? '' : 'hidden @lg/chat:inline'}`}>{hint}</span>}
                 </span>
             </ComposerAttachment>
         </motion.div>
