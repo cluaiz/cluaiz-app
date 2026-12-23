@@ -165,7 +165,7 @@ export function NotificationsCard({
                                 className="relative flex h-[var(--control-h-md)] w-[var(--control-h-md)] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-md)]"
                             >
                                 <LauncherIcon id={l.icon} sizeToken="var(--icon-md)" mode={iconAnimMode === 'loop' ? 'loop' : 'off'} />
-                                {l.showUnreadBadge !== false && unreadCount > 0 && (
+                                {unreadCount > 0 && (
                                     <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-color)] px-xs text-2xs font-semibold text-[var(--accent-contrast)] ring-2 ring-[var(--bg-tertiary)]">
                                         {unreadCount}
                                     </span>
@@ -366,19 +366,6 @@ export function NotificationsCard({
                             </div>
                         </div>
                     )}
-
-                    <div className="flex h-[var(--control-h-md)] items-center justify-between gap-md rounded-md bg-[var(--bg-tertiary)] px-md">
-                        <span className="text-sm font-medium text-[var(--text-primary)]">
-                            Fold hidden popups into unread badge count
-                        </span>
-                        <ToggleSwitch
-                            size="sm"
-                            active={l.showUnreadBadge !== false}
-                            disabled={!canEdit}
-                            aria-label="Fold hidden popups into unread badge count"
-                            onToggle={() => onPatch(c => { c.launcher.showUnreadBadge = c.launcher.showUnreadBadge === false; return c; })}
-                        />
-                    </div>
                 </>
             )}
         </Card>

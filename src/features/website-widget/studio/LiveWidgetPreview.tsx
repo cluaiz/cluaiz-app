@@ -379,7 +379,7 @@ export function LiveWidgetPreview({
                                     {config.launcher.label || 'Chat with us'}
                                 </span>
                             )}
-                            {config.launcher.showTeaser && config.launcher.showUnreadBadge !== false && notifSim.unreadCount > 0 && (
+                            {config.launcher.showTeaser && notifSim.unreadCount > 0 && (
                                 <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-color)] px-xs text-2xs font-semibold text-[var(--accent-contrast)] ring-2 ring-[var(--bg-primary)]">
                                     {notifSim.unreadCount}
                                 </span>

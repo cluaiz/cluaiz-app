@@ -145,10 +145,7 @@ function WidgetWorkspace({
                     setNotifSim(curr => {
                         if (curr.secsLeft <= 1) {
                             stopNotifTick();
-                            const nextUnread = activeStudioConfig.launcher.showUnreadBadge !== false
-                                ? Math.min(budget, curr.unreadCount + 1)
-                                : curr.unreadCount;
-                            return { ...curr, phase: 'folded', unreadCount: nextUnread, secsLeft: 0 };
+                            return { ...curr, phase: 'folded', unreadCount: Math.min(budget, curr.unreadCount + 1), secsLeft: 0 };
                         }
                         return { ...curr, secsLeft: curr.secsLeft - 1 };
                     });
@@ -164,7 +161,7 @@ function WidgetWorkspace({
         setNotifSim(curr => ({
             ...curr,
             phase: 'folded',
-            unreadCount: activeStudioConfig.launcher.showUnreadBadge !== false ? Math.min(budget, curr.unreadCount + 1) : curr.unreadCount,
+            unreadCount: Math.min(budget, curr.unreadCount + 1),
             secsLeft: 0,
         }));
     };
