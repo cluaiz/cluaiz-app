@@ -1,6 +1,6 @@
 # Sources: websites and APIs (`src/features/sources/`)
 
-What a project (or Personal) keeps from outside: websites, external APIs and links, each with a note, used by its chats.
+What a project (or Personal) keeps from outside: websites and external APIs, each with a note, used by its chats.
 
 ## Files
 

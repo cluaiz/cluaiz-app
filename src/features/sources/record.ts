@@ -19,8 +19,8 @@ export interface ExternalApi {
     /** The saved connection's reference; the key itself is only in the Engine */
     connection?: string;
 }
-interface Common { format: typeof FORMAT; id: string; name: string; note: string; created: string }
-export type Source = Common & ({ kind: 'website'; website: Website } | { kind: 'api'; api: ExternalApi } | { kind: 'link'; url: string });
+export interface Common { format: typeof FORMAT; id: string; name: string; note: string; created: string }
+export type Source = Common & ({ kind: 'website'; website: Website } | { kind: 'api'; api: ExternalApi });
 
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const list = (value: unknown, fields: string[]) => Array.isArray(value) && value.every(item => object(item) && fields.every(field => typeof item[field] === 'string'));
@@ -31,8 +31,7 @@ export function parseSource(text: string, id: string): Source | null {
     let value: unknown; try { value = JSON.parse(text); } catch { return null; }
     if (!object(value) || value.format !== FORMAT || typeof value.name !== 'string') return null;
     const { website, api } = value;
-    const ok = value.kind === 'link' ? typeof value.url === 'string'
-        : value.kind === 'website' ? object(website) && typeof website.start === 'string' && texts(website.include) && texts(website.exclude) && list(website.pages, ['url', 'title', 'file'])
+    const ok = value.kind === 'website' ? object(website) && typeof website.start === 'string' && texts(website.include) && texts(website.exclude) && list(website.pages, ['url', 'title', 'file'])
         : value.kind === 'api' && object(api) && typeof api.base === 'string' && typeof api.sign_in === 'string' && texts(api.methods) && list(api.endpoints, ['name', 'method', 'path']);
     return ok ? { note: '', created: '', ...value, id } as Source : null;
 }

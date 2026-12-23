@@ -3,7 +3,7 @@ import { joinPath, listFolder, readText, removePath, writeText } from '../notebo
 import { parseSource, type Source } from './record';
 
 /** Each kind's own folder in `sources/` */
-export const FOLDERS: Record<Source['kind'], string> = { website: 'websites', api: 'apis', link: 'links' };
+export const FOLDERS: Record<Source['kind'], string> = { website: 'websites', api: 'apis' };
 /** Which source: its kind and its folder's name there */
 export type Place = Pick<Source, 'kind' | 'id'>;
 /** Where a home keeps its sources, beside its `.agents`. `base` is the home's own folder in the Engine's workspace (a project's `folder`), never a linked folder */
@@ -38,8 +38,7 @@ export async function countSources(base: string, only?: 'website' | 'api'): Prom
     return only ? [lines[only]] : [lines.website, lines.api];
 }
 /** What one source's folder says it holds */
-export const countInside = (source: Source): string[] => source.kind === 'website' ? [many(source.website.pages.filter(page => page.file).length, 'page')]
-    : source.kind === 'api' ? [many(source.api.endpoints.length, 'endpoint')] : [];
+export const countInside = (source: Source): string[] => source.kind === 'website' ? [many(source.website.pages.filter(page => page.file).length, 'page')] : [many(source.api.endpoints.length, 'endpoint')];
 
 export async function writeSource(base: string, source: Source): Promise<Source> {
     const { id: _folder, ...record } = source;

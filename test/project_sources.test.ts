@@ -12,10 +12,10 @@ import { fakeEngine } from './helpers/fakeSourcesEngine';
 const engine = fakeEngine();
 beforeEach(() => engine.reset());
 const BASE = '/home/workspace/shop';
-const link = (over: object = {}) => ({ format: FORMAT, id: 'docs', name: 'Docs', note: '', created: '2026-12-23', kind: 'link', url: 'https://example.com/docs', ...over }) as Source;
-const site = (over: object = {}) => link({ kind: 'website', website: { start: 'https://acme.com/', include: [], exclude: [], depth: 1, max_pages: 5,
+const source = (over: object) => ({ format: FORMAT, id: 'docs', name: 'Docs', note: '', created: '2026-12-23', ...over }) as Source;
+const site = (over: object = {}) => source({ kind: 'website', website: { start: 'https://acme.com/', include: [], exclude: [], depth: 1, max_pages: 5,
     pages: [{ url: 'https://acme.com/refund', title: 'Refund policy', file: 'refund.md', ...over }] } });
-const api = (over: object = {}) => link({ kind: 'api', api: { base: 'https://api.acme.com/v1', sign_in: 'none', methods: ['GET'], endpoints: [] }, ...over });
+const api = (over: object = {}) => source({ kind: 'api', api: { base: 'https://api.acme.com/v1', sign_in: 'none', methods: ['GET'], endpoints: [] }, ...over });
 
 test('a source is kept in the home\'s own folder, listed by name and removed whole', async () => {
     await writeSource(BASE, site());
@@ -45,10 +45,11 @@ test('two changes at once both stay', async () => {
 });
 
 test('records from another format, or with parts missing, are refused', () => {
-    assert.equal(parseSource(JSON.stringify({ ...link(), format: 'cluaiz.source/2' }), 'x'), null);
-    assert.equal(parseSource(JSON.stringify({ ...link(), kind: 'website' }), 'x'), null);
+    assert.equal(parseSource(JSON.stringify({ ...site(), format: 'cluaiz.source/2' }), 'x'), null);
+    assert.equal(parseSource(JSON.stringify({ ...api(), kind: 'website' }), 'x'), null);
     assert.equal(parseSource(JSON.stringify({ ...site(), website: { start: 'https://a.b', include: [], exclude: [], pages: [{ url: 1 }] } }), 'x'), null);
-    assert.equal(parseSource(JSON.stringify(link()), 'x')?.id, 'x');
+    assert.equal(parseSource(JSON.stringify({ ...api(), kind: 'link', url: 'https://a.b' }), 'x'), null);
+    assert.equal(parseSource(JSON.stringify(site()), 'x')?.id, 'x');
 });
 
 test('names and folder names', () => {
@@ -72,12 +73,7 @@ test('a copy names its address, and shows no picture of the website', () => {
 
 const kind = (id: string) => KINDS.find(item => item.id === id)! as Kind<any>;
 const common = { format: FORMAT, id: 'x', name: 'X', note: '', created: '' } as const;
-test('the Link kind takes only an https address', async () => {
-    assert.match(kind('link').problem({ url: 'http://a.b' }) ?? '', /https/);
-    assert.equal(kind('link').problem({ url: ' https://a.b/x#top ' }), null);
-    const made = await kind('link').make(common, { url: ' https://a.b/x#top ' }, { base: BASE, name: 'Shop' });
-    assert.deepEqual([made.kind, kind('link').where(made)], ['link', 'https://a.b/x']);
-});
+test('a source is a website or an API, each offered by a +', () => assert.deepEqual(KINDS.map(item => [item.id, item.add]), [['website', 'Add website'], ['api', 'Connect API']]));
 
 const SHOP = { base: '/home/workspace/shop', projectId: 'shop', name: 'Shop' };
 const draft = { base: 'https://api.acme.com/v1/', sign_in: 'bearer', methods: ['GET'], secret: 'test-secret', parameter: '' } as const;

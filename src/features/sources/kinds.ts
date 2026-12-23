@@ -1,10 +1,9 @@
 import { apiProblem, forgetKey, keepKey, type ApiDraft } from './apiKey';
 import { pagesOf, siteOf, siteProblem, type SiteDraft } from './crawl';
-import { httpsUrl, typedUrl, type Source } from './record';
+import { typedUrl, type Common, type Source } from './record';
 
 /** Where a source is added or used: the home's own folder, and its project (Personal has none) */
 export interface Home { base: string; projectId?: string; name: string }
-type Common = Omit<Extract<Source, { kind: 'link' }>, 'kind' | 'url'>;
 /** One kind of source: its words, what is wrong with a filled form, and the record it makes */
 export interface Kind<T> {
     id: Source['kind']; label: string; add: string;
@@ -15,13 +14,6 @@ export interface Kind<T> {
     /** Where it points, for its folder */
     where: (source: Source) => string;
 }
-
-const link: Kind<{ url: string }> = {
-    id: 'link', label: 'Link', add: 'Add link',
-    problem: draft => httpsUrl(draft.url) ? null : 'Type an address that starts with https://',
-    make: (common, draft) => ({ ...common, kind: 'link', url: httpsUrl(draft.url)!.href }),
-    where: source => source.kind === 'link' ? source.url : '',
-};
 
 const website: Kind<SiteDraft> = {
     id: 'website', label: 'Website', add: 'Add website',
@@ -39,5 +31,5 @@ const api: Kind<ApiDraft> = {
 };
 
 // Each kind keeps its own draft type; a page only passes a draft to its own kind
-export const KINDS = [website, api, link] as unknown as Kind<object>[];
+export const KINDS = [website, api] as unknown as Kind<object>[];
 export const kindOf = (source: Source) => KINDS.find(kind => kind.id === source.kind) ?? KINDS[0];

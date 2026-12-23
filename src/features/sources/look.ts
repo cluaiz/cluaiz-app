@@ -1,4 +1,4 @@
-import { Database, Globe, Link2, Plug } from '@cluaiz/ui/icon';
+import { Database, Globe, Plug } from '@cluaiz/ui/icon';
 import type { DiskFixed, DiskLook } from '../notebook/disk/DiskFolder';
 import { countSources, sourcesFolder } from './disk';
 import type { Source } from './record';
@@ -8,7 +8,6 @@ const tint = (color: string) => `color-mix(in srgb, ${color} 70%, var(--bg-terti
 export const KIND_LOOK: Record<Source['kind'], DiskLook> = {
     website: { icon: Globe, color: tint('var(--status-info)'), iconColor: 'white' },
     api: { icon: Plug, color: tint('var(--status-warning)'), iconColor: 'white' },
-    link: { icon: Link2, color: tint('var(--status-success)'), iconColor: 'white' },
 };
 
 /** `sources` as a fixed tile beside `.agents`. It lives in the home's own folder, which for a linked project is another one than the files shown */
