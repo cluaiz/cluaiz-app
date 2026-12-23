@@ -61,36 +61,38 @@ export function buildWidgetStudioSnapshot(params: {
 }
 
 /**
- * Dedicated built-in skill for the Website Widget Studio assistant.
- * Dynamically generated from live nav constants and sanitized config JSON so UI changes stay in sync.
+ * Compact Tier-1 built-in skill for the Website Widget Studio assistant.
+ * Keeps always-on prompt small (~150-220 tokens): live location + compact summary + active section only,
+ * rather than dumping full configs or lead histories on every turn.
  */
 export function buildWidgetStudioSkillPrompt(snapshot: WidgetStudioSnapshot): string {
     const location = snapshot.activeStudioTabLabel
         ? `${snapshot.activePageLabel} > ${snapshot.activeStudioTabLabel}`
         : snapshot.activePageLabel;
 
+    const cfg = snapshot.configJson as Record<string, unknown> | null;
+    const sectionKey = snapshot.activeStudioTab === 'install'
+        ? 'status'
+        : snapshot.activeStudioTab === 'content'
+            ? 'identity'
+            : snapshot.activeStudioTab === 'launcher'
+                ? 'launcher'
+                : snapshot.activeStudioTab === 'window'
+                    ? 'window'
+                    : snapshot.activeStudioTab === 'behavior'
+                        ? 'behavior'
+                        : null;
+    const activeSection = cfg && sectionKey ? { [sectionKey]: cfg[sectionKey] } : null;
+
     return [
-        '# Built-in Skill: Cluaiz Website Widget Studio Assistant',
-        '',
-        'You are the dedicated assistant embedded inside the Website Widget sidebar.',
-        'Stay focused strictly on helping the user configure, review, and troubleshoot this website widget.',
-        'Never ask for, invent, or reveal API keys, auth tokens, passwords, or private credentials.',
-        '',
-        `Current screen: ${location}`,
-        `Widget ID: ${snapshot.widgetId}`,
-        `Linked project: ${snapshot.linkedProject ?? 'none'}`,
-        '',
-        'All settings live in one JSON config object (configJson below).',
-        'When the user asks to change settings, return the exact minimal JSON patch matching configJson keys,',
-        'especially launcher.triggerBehaviors, launcher.triggerMessages (1-3 SMS options per behavior),',
-        'launcher.triggerMessagePick ("top" | "rotate"), launcher.notificationSound, and identity fields.',
-        'If the user asks about another screen or tab, explain where it lives using availablePages / availableStudioTabs.',
-        '',
-        'Live sanitized snapshot (JSON):',
-        '```json',
-        JSON.stringify(snapshot, null, 2),
-        '```',
-    ].join('\n');
+        '# Built-in Skill: Cluaiz Website Widget Assistant',
+        'Focus strictly on this website widget (config, pages, leads, inbox). Never request or expose tokens, keys, passwords, or secrets.',
+        `Screen: ${location} | Widget: ${snapshot.widgetId} | Project: ${snapshot.linkedProject ?? 'none'}`,
+        `Pages: ${snapshot.availablePages.map(p => p.id).join(', ')} | Studio tabs: ${snapshot.availableStudioTabs.map(t => t.id).join(', ')}`,
+        'Return minimal JSON patches matching the active section keys (e.g. launcher.triggerBehaviors, launcher.triggerMessages, launcher.notificationSound).',
+        'Only reference leads/inbox counts and ask for the specific record or section needed to keep token use low.',
+        activeSection ? `Active section JSON:\n\`\`\`json\n${JSON.stringify(activeSection)}\n\`\`\`` : '',
+    ].filter(Boolean).join('\n');
 }
 
 /** Dynamic "/" quick items so the user or assistant can jump to or reference any page/tab/config. */

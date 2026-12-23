@@ -192,7 +192,7 @@ export function NotificationsCard({
 
             {l.showTeaser && (
                 <>
-                    <div className="cw-stage-grid relative flex min-h-40 flex-col justify-between gap-md rounded-md p-md">
+                    <div className="cw-stage-grid relative flex h-56 flex-col justify-between gap-md overflow-hidden rounded-md p-md">
                         <div className="flex flex-wrap items-center justify-between gap-sm">
                             <div className="flex flex-wrap items-center gap-xs">
                                 <Badge
