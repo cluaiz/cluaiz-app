@@ -9,6 +9,8 @@ import { FieldFrame, type FieldBoxProps } from './Input';
  * (`stacked`, the default here) or in the first line inside the box (`inline`).
  */
 export interface TextAreaProps extends FieldBoxProps, React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+    /** Icon inside the box, beside the first line. */
+    leftIcon?: React.ReactNode;
     /** Grow and shrink with the text, between `minRows` and `maxRows`. Default: off (the user resizes). */
     autoResize?: boolean;
     /** Smallest height in rows while `autoResize` is on. Default: `rows`, else 2. */
@@ -35,7 +37,7 @@ function fitToContent(el: HTMLTextAreaElement, minRows: number, maxRows?: number
 }
 
 export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
-    ({ className = '', wrapperClassName = '', label, labelPosition = 'stacked', error, sizeVariant = 'default', variant = 'default', autoResize = false, minRows, maxRows, rows, onInput, id, ...props }, ref) => {
+    ({ className = '', wrapperClassName = '', label, labelPosition = 'stacked', error, leftIcon, sizeVariant = 'default', variant = 'default', autoResize = false, minRows, maxRows, rows, onInput, id, ...props }, ref) => {
         const generated = React.useId();
         const fieldId = id ?? `textarea-${generated}`;
         const innerRef = React.useRef<HTMLTextAreaElement | null>(null);
@@ -81,7 +83,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         );
         if (variant === 'bare') return <div className={`w-full relative ${wrapperClassName}`}>{area}</div>;
         return (
-            <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} multiline disabled={props.disabled}>
+            <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} leftIcon={leftIcon} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} multiline disabled={props.disabled}>
                 {area}
             </FieldFrame>
         );

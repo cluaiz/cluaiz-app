@@ -239,7 +239,7 @@
 .ui-field-input:disabled { cursor: not-allowed; }
 .ui-field-inline > .ui-field-input { text-align: right; }
 .ui-field-icon, .ui-field-end { display: flex; flex-shrink: 0; align-items: center; color: var(--text-muted); }
-.ui-field-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-field-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .ui-field-clear {
   display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
   width: var(--control-h-xs); height: var(--control-h-xs); margin-right: calc((var(--icon-sm) - var(--control-h-xs)) / 2);
@@ -266,6 +266,9 @@
 .ui-field-input.ui-field-textarea { display: block; width: 100%; height: auto; line-height: 1.5; resize: vertical; padding: var(--space-sm) var(--ui-field-px); }
 .ui-field-box.ui-field-multi.ui-field-inline > .ui-field-textarea { padding-top: var(--space-xs); }
 .ui-field-inline > .ui-field-input.ui-field-textarea { text-align: left; }
+/* An icon in a TextArea stands on its first line; the text starts beside it, as in an Input. */
+.ui-field-multi > .ui-field-icon { position: absolute; left: var(--ui-field-px); top: calc(var(--space-sm) + (1.5em - var(--icon-sm)) / 2); }
+.ui-field-multi > .ui-field-icon ~ .ui-field-textarea { padding-left: calc(var(--ui-field-px) + var(--icon-sm) + var(--control-gap)); }
 /* autoResize: TextArea sets the height from the content, so the drag handle is hidden. */
 .ui-field-input.ui-textarea-auto { resize: none; }
 
@@ -350,7 +353,7 @@
   .ui-dd-icon.ui-dd-sm { width: var(--control-h-sm); }
   .ui-dd-icon.ui-dd-lg { width: var(--control-h-lg); }
   .ui-dd-icon:hover:not(:disabled) { background-color: var(--bg-tertiary); color: var(--text-primary); }
-  .ui-dd-icon > svg, .ui-dd-trigger-icon > svg { width: var(--icon-sm); height: var(--icon-sm); }
+  .ui-dd-icon > svg, .ui-dd-trigger-icon span, .ui-dd-trigger-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
   .ui-dd-trigger-icon { display: inline-flex; flex-shrink: 0; color: var(--text-secondary); }
   .ui-dd-trigger-text, .ui-dd-trigger-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .ui-dd-button .ui-dd-trigger-text { flex: 1; }
