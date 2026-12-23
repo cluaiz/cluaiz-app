@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import { toolProblem } from '../../api/engine/tools/httpRequest';
 import { joinPath, removePath, writeText } from '../notebook/disk/diskApi';
 import { readPage } from './crawl';
+import { callProblem } from './engine';
 import { changeSource, readSource, sourceFolder } from './disk';
 import { slug, type SavedPage, type Source } from './record';
 import { pageText } from './pageText';
@@ -35,7 +35,7 @@ export async function refreshSite(base: string, source: Site, pages: SavedPage[]
                 const file = page.file || `${slug(page.title, files, 'page')}.md`;
                 files.push(file.replace(/\.md$/, ''));
                 await writeText(joinPath(key, 'pages', file), pageText(page, copy.content, checked));
-                part = { error: undefined, checked, file, chars: copy.content.length, format: copy.format, refresh: copy.refresh };
+                part = { error: undefined, checked, file, chars: copy.content.length, refresh: copy.refresh };
             }
             const now = await changeSource(base, source, record => ({ ...record, website: { ...record.website, refreshed: checked, pages: record.website.pages.map(item => item.url === page.url ? { ...item, ...part } : item) } }));
             if (part.file && !now.website.pages.some(item => item.url === page.url)) await removePath(joinPath(key, 'pages', part.file));
@@ -43,6 +43,6 @@ export async function refreshSite(base: string, source: Site, pages: SavedPage[]
             if ('error' in copy && copy.wait) { problem = copy.error; break; }
             if (useRefresh.getState().byFolder[key].stopping) break;
         }
-    } catch (error) { problem = toolProblem(error, 'Web Search'); }
+    } catch (error) { problem = callProblem(error); }
     put(key, { running: false, problem });
 }

@@ -23,6 +23,12 @@ export function fakeEngine() {
             }
             return listed();
         },
+        'web.connections': () => ({ project_id: 'shop', connections: [...settings.keys()].filter(name => name.startsWith('connection:shop:')) }),
+        'web.connect': ({ name, ...key }) => {
+            if (open.path !== '/code/shop') throw new EngineError(-32602, 'Select a registered project');
+            settings.set(`connection:shop:${name}`, JSON.stringify(key)); return { connection: `connection:shop:${name}` };
+        },
+        'web.disconnect': p => { settings.delete(`connection:shop:${p.name}`); return { connection: `connection:shop:${p.name}` }; },
         'fs.write': p => { files.set(p.path, p.text); return { path: p.path, bytes: p.text.length }; },
         'fs.read': p => { if (!files.has(p.path)) throw gone(p.path); return { path: p.path, size: 1, binary: false, text: files.get(p.path) }; },
         'fs.delete': p => { const all = files.has(p.path) ? [p.path] : under(p.path); if (!all.length) throw gone(p.path); all.forEach(file => files.delete(file)); return { path: p.path }; },

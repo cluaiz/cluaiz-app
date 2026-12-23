@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMAT, type SavedPage } from '../src/features/sources/record';
-import { findPages, pathsOf, readPage, siteProblem, type SiteDraft } from '../src/features/sources/crawl';
+import { findPages, pathsOf, readPage, siteProblem, shortTitle, siteTitle, type SiteDraft } from '../src/features/sources/crawl';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { refreshSite, stopRefresh, useRefresh, type Site } from '../src/features/sources/refresh';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
@@ -13,7 +13,15 @@ const draft = (over: Partial<SiteDraft> = {}): SiteDraft => ({ start: 'https://a
 const page = (name: string, over: Partial<SavedPage> = {}): SavedPage => ({ url: `https://acme.com/${name}`, title: name, file: '', ...over });
 const site = (pages: SavedPage[]): Site => ({ format: FORMAT, id: 'docs', name: 'Docs', note: '', created: '', kind: 'website', website: { start: 'https://acme.com/help', include: [], exclude: [], depth: 1, max_pages: 20, pages } });
 const saved = async () => ((await listSources(BASE)).sources[0] as Site).website.pages;
-const web = (answer: (input: any) => unknown) => engine.on('tools.call', p => answer(p.input));
+const web = (answer: (input: any) => unknown) => ['web.crawl', 'web.read'].forEach(method => engine.on(method, answer));
+
+test('a page in the list of its own website does not repeat the name of the website', () => {
+    assert.equal(shortTitle('Returns | My Shop', 'My Shop'), 'Returns');
+    assert.equal(shortTitle('Red - blue shoes - My Shop', 'my shop'), 'Red - blue shoes');
+    assert.equal(shortTitle('My Shop | Returns', 'My Shop'), 'Returns');
+    assert.equal(shortTitle('My Shop', 'My Shop'), 'My Shop');
+    assert.equal(shortTitle('Red - blue shoes', 'My Shop'), 'Red - blue shoes');
+});
 
 test('pages are looked for in batches until the chosen number, with the same settings each time', async () => {
     const sent: any[] = [];
@@ -27,12 +35,30 @@ test('pages are looked for in batches until the chosen number, with the same set
 });
 
 test('a page that failed is named, a website that answers nothing is an error', async () => {
-    web(() => ({ status: 'partial', pending: 0, pages: [{ status: 'success', url: 'https://acme.com/', title: ' A\nB ' }, { status: 'error', url: 'https://acme.com/x', message: 'Page request failed' }, { status: 'success', url: 'javascript:x' }] }));
+    web(() => ({ status: 'partial', continuation: null, pages: [{ status: 'success', url: 'https://acme.com/', title: ' A\nB ' }, { status: 'error', url: 'https://acme.com/x', message: 'Page request failed' }, { status: 'success', url: 'javascript:x' }] }));
     assert.deepEqual((await findPages(draft(), () => undefined, new AbortController().signal)).pages, [{ url: 'https://acme.com/', title: 'A B' }, { url: 'https://acme.com/x', title: '/x', error: 'Page request failed' }]);
     web(() => ({ status: 'error', message: 'Seed disallowed by robots.txt' }));
     await assert.rejects(findPages(draft(), () => undefined, new AbortController().signal), /does not allow/);
     web(() => ({ status: 'error', message: 'Redirect refused for a single-hop request' }));
     await assert.rejects(findPages(draft(), () => undefined, new AbortController().signal), /address you end on/);
+});
+
+test('a website that gives nothing to pick says why', async () => {
+    const why = async (answer: object) => { web(() => answer); return findPages(draft(), () => undefined, new AbortController().signal).then(() => 'found', (error: Error) => error.message); };
+    const failed = (http_status?: number) => ({ status: 'error', continuation: null, pages: [{ status: 'error', url: 'https://acme.com/help', message: 'Page request failed', ...(http_status && { http_status }) }] });
+    assert.match(await why(failed(404)), /no page at this address/);
+    assert.match(await why(failed(403)), /does not let/);
+    assert.match(await why({ status: 'success', continuation: null, pages: [] }), /No pages were found/);
+    assert.match(await why({ status: 'error', message: 'Could not find acme.com: No such host is known. (os error 11001)' }), /not found.*internet/);
+});
+
+test('the name of a website comes from its titles', () => {
+    const pages = (...titles: string[]) => titles.map((title, at) => ({ url: `https://acme.com/${at}`, title }));
+    assert.equal(siteTitle(pages('Returns | My Shop', 'Size guide | My Shop', 'About us'), 'acme.com'), 'My Shop');
+    assert.equal(siteTitle(pages('My Shop - Home', 'Returns'), 'acme.com'), 'My Shop');
+    assert.equal(siteTitle(pages('A/B tools'), 'acme.com'), 'A B tools');
+    assert.equal(siteTitle([{ url: 'https://acme.com/', title: '/' }], 'www.acme.com'), 'acme.com');
+    assert.equal(siteTitle([], 'https://www.acme.com/help'), 'acme.com');
 });
 
 test('the form says what is wrong', () => {
@@ -44,16 +70,30 @@ test('the form says what is wrong', () => {
     assert.match(siteProblem(draft({ sitemap: 'https://acme.com/sitemap.xml', depth: 0 })) ?? '', /at least one/);
 });
 
-test('a page too long for Markdown is read as text, and the next time only as text with what came back', async () => {
+test('a page is asked for whole, and the next time with what came back', async () => {
     const sent: any[] = [];
-    web(input => { sent.push(input); return input.format === 'markdown' ? { status: 'error', message: 'Refresh exceeds the output limit' } : { status: 'success', content: 'Hello', refresh: { etag: '1' } }; });
-    assert.deepEqual(await readPage(page('a')), { content: 'Hello', format: 'text', refresh: { etag: '1' } });
-    await readPage(page('a', { file: 'a.md', format: 'text', refresh: { etag: '1' } }));
-    assert.deepEqual(sent.map(item => [item.format, item.refresh]), [['markdown', {}], ['text', {}], ['text', { etag: '1' }]]);
+    web(input => { sent.push(input); return { status: 'success', content: 'Hello', refresh: { etag: '1' } }; });
+    assert.deepEqual(await readPage(page('a')), { content: 'Hello', refresh: { etag: '1' } });
+    await readPage(page('a', { file: 'a.md', refresh: { etag: '1' } }));
+    await readPage(page('a', { refresh: { etag: '1' } }));
+    assert.deepEqual(sent, [{}, { etag: '1' }, {}].map(refresh => ({ url: 'https://acme.com/a', format: 'markdown', max_chars: 200_000, refresh })));
+});
+
+test('a page with a password field, or one kept out of search engines, starts unticked', async () => {
+    web(() => ({ status: 'success', continuation: null, pages: [{ status: 'success', url: 'https://acme.com/', title: 'Home', sign_in: false, noindex: false }, { status: 'success', url: 'https://acme.com/a', title: 'Anmelden', sign_in: true }, { status: 'success', url: 'https://acme.com/b', title: 'Kasse', noindex: true }] }));
+    const { pages } = await findPages(draft(), () => undefined, new AbortController().signal);
+    assert.deepEqual(pages.map(item => Boolean(item.aside)), [false, true, true]);
+});
+
+test('a website that sends to another address goes on from there', async () => {
+    const sent: any[] = [];
+    web(input => { sent.push(input); return { status: 'partial', url: 'https://www.acme.com/help', continuation: sent.length < 2 ? { at: 1 } : null, pages: [{ status: 'success', url: `https://www.acme.com/${sent.length}`, title: 'x' }] }; });
+    const found = await findPages(draft(), () => undefined, new AbortController().signal);
+    assert.deepEqual([sent.map(item => item.url), found.more, found.pages.length], [['https://acme.com/help', 'https://www.acme.com/help'], false, 2]);
 });
 
 test('a refresh writes copies, keeps an unchanged one and keeps the old copy of a page that fails', async () => {
-    const source = await writeSource(BASE, site([page('new'), page('same', { file: 'same.md', format: 'markdown', refresh: { etag: 's' } }), page('bad', { file: 'bad.md', checked: 'before' })])) as Site;
+    const source = await writeSource(BASE, site([page('new'), page('same', { file: 'same.md', refresh: { etag: 's' } }), page('bad', { file: 'bad.md', checked: 'before' })])) as Site;
     engine.files.set(`${KEY}/pages/bad.md`, 'old');
     web(input => input.url.endsWith('new') ? { status: 'success', content: '# New', refresh: { etag: 'n' } } : input.url.endsWith('same') ? { status: 'not_modified' } : { status: 'error', http_status: 404, message: 'Refresh returned HTTP 404' });
     await refreshSite(BASE, source);
@@ -65,15 +105,18 @@ test('a refresh writes copies, keeps an unchanged one and keeps the old copy of 
     assert.deepEqual([useRefresh.getState().byFolder[KEY].running, useRefresh.getState().byFolder[KEY].done], [false, 3]);
 });
 
-test('a refresh stops when the website asks to wait, when the tool is missing and when the user stops it', async () => {
+test('a refresh stops when the website asks to wait, when the Engine cannot read pages and when the user stops it', async () => {
     const source = await writeSource(BASE, site([page('a'), page('b')])) as Site;
     let calls = 0;
     web(() => { calls++; return { status: 'error', http_status: 429, message: 'Refresh returned HTTP 429', retry_after: '30' }; });
     await refreshSite(BASE, source);
     assert.deepEqual([calls, useRefresh.getState().byFolder[KEY].problem], [1, 'The website asks to wait 30 seconds. Refresh again later.']);
-    web(() => { throw new EngineError(-32004, 'not installed'); });
+    web(() => { throw new EngineError(-32601, 'Method not found'); });
     await refreshSite(BASE, source);
-    assert.equal(useRefresh.getState().byFolder[KEY].problem, 'Install Web Search in Toolkit, then try again.');
+    assert.equal(useRefresh.getState().byFolder[KEY].problem, 'This needs a newer Engine.');
+    web(() => { throw new EngineError(-32601, 'No such method: web.read'); });
+    await refreshSite(BASE, source);
+    assert.equal(useRefresh.getState().byFolder[KEY].problem, 'This needs a newer Engine.');
     calls = 0;
     web(() => { calls++; stopRefresh(KEY); return { status: 'success', content: 'x' }; });
     await refreshSite(BASE, source);

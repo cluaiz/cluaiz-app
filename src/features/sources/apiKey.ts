@@ -1,19 +1,22 @@
 import { inProject } from '../../api/engine/projects/inProject';
-import { connectionProblem, connectionRef, listConnections, removeConnection, saveConnection, type ConnectionKey, type ConnectionKind } from '../../api/engine/tools/connections';
-import { toolProblem } from '../../api/engine/tools/httpRequest';
+import { connectionProblem, type ConnectionKey, type ConnectionKind } from '../../api/engine/tools/connections';
+import { METHODS } from '../automation/nodes/web/webFields';
+import { callProblem, dropKey, savedKeys, saveKey } from './engine';
 import type { Home } from './kinds';
-import { httpsUrl, slug, type Endpoint, type ExternalApi } from './record';
+import { httpsUrl, slug, typedUrl, type Endpoint, type ExternalApi } from './record';
 import { endpointUrl } from './pageText';
 
 /** What the form holds. The key is only here until it is saved in the Engine; the record on disk never gets it */
 export interface ApiDraft { base: string; sign_in: 'none' | ConnectionKind; methods: string[]; secret: string; parameter: string }
+// Every method, so an endpoint of any kind can be added: the Engine asks before each call that changes something or uses a key
+export const NEW_API: ApiDraft = { base: '', sign_in: 'none', methods: [...METHODS], secret: '', parameter: '' };
 
-const keyOf = (draft: ApiDraft): ConnectionKey => ({ origin: httpsUrl(draft.base)?.origin ?? '', kind: draft.sign_in as ConnectionKind, methods: draft.methods,
+const keyOf = (draft: ApiDraft): ConnectionKey => ({ origin: typedUrl(draft.base)?.origin ?? '', kind: draft.sign_in as ConnectionKind, methods: draft.methods,
     secret: draft.secret, ...(draft.sign_in === 'api_key_query' ? { parameter: draft.parameter.trim() } : {}) });
 
 export function apiProblem(draft: ApiDraft): string | null {
-    const url = httpsUrl(draft.base);
-    if (!url) return 'Type an address that starts with https://';
+    const url = typedUrl(draft.base);
+    if (!url) return 'Type the address of the API, such as https://api.example.com';
     if (url.search) return 'Leave the part from ? out of the base address; it belongs to an endpoint';
     if (!draft.methods.length) return 'Allow at least one method';
     return draft.sign_in === 'none' ? null : connectionProblem(keyOf(draft));
@@ -31,20 +34,16 @@ export function endpointProblem(api: ExternalApi, endpoint: Endpoint, others: En
 
 const inHome = async <T,>(home: Home, work: () => Promise<T>): Promise<T> => {
     if (!home.projectId) throw new Error('A key is kept for a project. Add this API in a project.');
-    try { return await inProject(home.projectId, work); } catch (error) { throw new Error(toolProblem(error, 'HTTP Request')); }
+    try { return await inProject(home.projectId, work); } catch (error) { throw new Error(callProblem(error)); }
 };
 
+const nameOf = (ref: string) => ref.slice(ref.lastIndexOf(':') + 1);
 /** Saves the key in the Engine as a connection of the project and gives its reference: `now`, or a name no other step uses */
 export async function keepKey(home: Home, id: string, draft: ApiDraft, now?: string): Promise<string | undefined> {
     if (draft.sign_in === 'none') return undefined;
-    return inHome(home, async () => {
-        const used = (await listConnections()).filter(item => item.project === home.projectId).map(item => item.name);
-        const ref = now ?? connectionRef(home.projectId!, slug(id, used, 'api'));
-        await saveConnection(ref, keyOf(draft));
-        return ref;
-    });
+    return inHome(home, async () => saveKey(now ? nameOf(now) : slug(id, (await savedKeys()).map(nameOf), 'api'), keyOf(draft)));
 }
 
 export async function forgetKey(home: Home, ref?: string): Promise<void> {
-    if (ref) await inHome(home, async () => { if ((await listConnections()).some(item => item.ref === ref)) await removeConnection(ref); });
+    if (ref) await inHome(home, async () => { if ((await savedKeys()).includes(ref)) await dropKey(nameOf(ref)); });
 }
