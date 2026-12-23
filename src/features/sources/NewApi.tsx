@@ -38,7 +38,7 @@ export function NewApi({ home, existing, onOpen, onAdded }: { home: Home; existi
                 <Button type="submit" disabled={busy || !draft.base.trim()} aria-busy={busy || undefined}>Connect</Button>
             </div>
         </form>
-        <Steps steps={[{ icon: Plug, title: 'Connect it', text: 'With its address, and a key if it needs one' }, { icon: ListChecks, title: 'Add endpoints', text: 'The calls your chats may make' },
+        <Steps steps={[{ icon: Plug, title: 'Connect it', text: home.projectId ? 'With its address, and a key if it needs one' : 'With its address' }, { icon: ListChecks, title: 'Add endpoints', text: 'The calls your chats may make' },
             { icon: ShieldCheck, title: 'Chats call it', text: 'You are asked before anything changes' }]} />
         <Existing label={home.projectId ? 'APIs in this project' : 'APIs in Personal'} sources={existing} onOpen={onOpen} />
         </AddTop>
