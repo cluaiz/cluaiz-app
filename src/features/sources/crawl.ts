@@ -1,3 +1,4 @@
+import { CepError } from '../../api/client/cep';
 import { crawl, read, type Json } from './engine';
 import { httpsUrl, siteName, typedUrl, type SavedPage, type Website } from './record';
 import { oneLine } from './pageText';
@@ -88,11 +89,18 @@ export async function findPages(work: string, draft: SiteDraft, onFound: (pages:
     }
 }
 
-export type Copy = { same: true } | { content: string; refresh?: Record<string, unknown> } | { error: string; wait?: true };
+export type Copy = { same: true } | { content: string; refresh?: Record<string, unknown> } | { error: string; wait?: true; /** What was kept to ask "has it changed?" is of no use: the next time asks for the whole page */ forget?: true };
 
-/** Reads one page again: unchanged, its new text, or why not */
+/** Reads one page again: unchanged, its new text, or why not. What came back last time goes along only when it is of the address asked: the Engine
+ * refuses it with another one, and a page that leads elsewhere gives that other address, so such a page is read whole each time */
 export async function readPage(work: string, page: SavedPage): Promise<Copy> {
-    const answer = await read(work, { url: page.url, format: 'markdown', max_chars: 200_000, refresh: page.file && page.refresh || {} });
+    let answer: Json;
+    try { answer = await read(work, { url: page.url, format: 'markdown', max_chars: 200_000, refresh: page.file && page.refresh?.url === page.url ? page.refresh : {} }); }
+    catch (refused) {
+        // Only this page is refused; anything else is wrong for every page
+        if (refused instanceof CepError && refused.code === -32602) return { error: 'The page could not be read. Refresh to try again.', forget: true };
+        throw refused;
+    }
     if (answer?.status === 'not_modified') return { same: true };
     if (answer?.status === 'success' && typeof answer.content === 'string') return answer.content.trim() ? { content: answer.content, refresh: answer.refresh } : { error: 'The page has no text to copy' };
     if (answer?.http_status === 429 || answer?.http_status === 503) return { wait: true, error: `The website asks to wait${/^\d+$/.test(answer.retry_after ?? '') ? ` ${answer.retry_after} seconds` : ''}. Refresh again later.` };

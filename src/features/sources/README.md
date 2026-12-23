@@ -62,6 +62,7 @@ user's own folder.
 | Every `web.*` call names the project's own folder (`path`) | the Engine checks that project and uses its keys, whichever project is open | opening the project in the Engine for each call: a chat running meanwhile would work in the wrong folder |
 | A test uses `web.request` and the Engine's one-use question | an unsaved automation run is refused after the yes (`automation/host/src/approval.rs` checks a saved automation) | `automations.run` |
 | Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
+| A page the website moved is read whole on each refresh, and one the Engine refuses ends only itself | what the Engine gives to ask "has it changed?" belongs to the address it ended on, and it is refused with the one asked | asking with the new address: the page's own address could lead elsewhere later, unseen |
 | A failed page keeps its old copy with the reason; HTTP 429 and 503 stop the refresh | chats keep something to read, and the website asked to wait | emptying the page |
 | A copy is shown without HTML, pictures become links, and diagrams stay text | it is a website's text; opening it must not call the website | the chat's renderer as it is |
 | A name is used once in a home, across websites and APIs | a chat asks for a source by its name | a name per kind: a chat could get the wrong one |

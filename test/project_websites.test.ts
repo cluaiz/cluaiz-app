@@ -2,7 +2,7 @@ import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMAT, type SavedPage } from '../src/features/sources/record';
 import { findPages, pathsOf, readPage, siteProblem, shortTitle, siteTitle, type SiteDraft } from '../src/features/sources/crawl';
-import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
+import { changeSource, listSources, readSource, removeSource, writeSource } from '../src/features/sources/disk';
 import { refreshSite, stopRefresh, useRefresh, type Site } from '../src/features/sources/refresh';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
@@ -13,7 +13,17 @@ const draft = (over: Partial<SiteDraft> = {}): SiteDraft => ({ start: 'https://a
 const page = (name: string, over: Partial<SavedPage> = {}): SavedPage => ({ url: `https://acme.com/${name}`, title: name, file: '', ...over });
 const site = (pages: SavedPage[]): Site => ({ format: FORMAT, id: 'docs', name: 'Docs', note: '', created: '', kind: 'website', website: { start: 'https://acme.com/help', include: [], exclude: [], depth: 1, max_pages: 20, pages } });
 const saved = async () => ((await listSources(BASE)).sources[0] as Site).website.pages;
-const web = (answer: (input: any) => unknown) => ['web.crawl', 'web.read'].forEach(method => engine.on(method, answer));
+/** `web.read` as the Engine does it: a `refresh` goes only with the address, format and length it came from */
+const web = (answer: (input: any) => unknown) => {
+    engine.on('web.crawl', answer);
+    engine.on('web.read', input => {
+        const { refresh } = input;
+        if (refresh && Object.keys(refresh).length && (refresh.url !== input.url || JSON.stringify(refresh.view) !== VIEW || Object.keys(refresh).some(key => !['url', 'view', 'etag', 'last_modified'].includes(key))))
+            throw new EngineError(-32602, 'Use the refresh object of this exact address, format and max_chars');
+        return answer(input);
+    });
+};
+const VIEW = '["markdown",200000]', kept = (name: string, etag = '"1"') => ({ url: `https://acme.com/${name}`, view: ['markdown', 200_000], etag });
 
 test('a page in the list of its own website does not repeat the name of the website', () => {
     assert.equal(shortTitle('Returns | My Shop', 'My Shop'), 'Returns');
@@ -73,11 +83,11 @@ test('the form says what is wrong', () => {
 
 test('a page is asked for whole, and the next time with what came back', async () => {
     const sent: any[] = [];
-    web(input => { sent.push(input); return { status: 'success', content: 'Hello', refresh: { etag: '1' } }; });
-    assert.deepEqual(await readPage(HOME.work, page('a')), { content: 'Hello', refresh: { etag: '1' } });
-    await readPage(HOME.work, page('a', { file: 'a.md', refresh: { etag: '1' } }));
-    await readPage(HOME.work, page('a', { refresh: { etag: '1' } }));
-    assert.deepEqual(sent, [{}, { etag: '1' }, {}].map(refresh => ({ url: 'https://acme.com/a', format: 'markdown', max_chars: 200_000, refresh, path: '/code/shop' })));
+    web(input => { sent.push(input); return { status: 'success', content: 'Hello', refresh: kept('a') }; });
+    assert.deepEqual(await readPage(HOME.work, page('a')), { content: 'Hello', refresh: kept('a') });
+    await readPage(HOME.work, page('a', { file: 'a.md', refresh: kept('a') }));
+    await readPage(HOME.work, page('a', { refresh: kept('a') }));
+    assert.deepEqual(sent, [{}, kept('a'), {}].map(refresh => ({ url: 'https://acme.com/a', format: 'markdown', max_chars: 200_000, refresh, path: '/code/shop' })));
 });
 
 test('a page with a password field, or one kept out of search engines, starts unticked', async () => {
@@ -94,12 +104,12 @@ test('a website that sends to another address goes on from there', async () => {
 });
 
 test('a refresh writes copies, keeps an unchanged one and keeps the old copy of a page that fails', async () => {
-    const source = await writeSource(BASE, site([page('new'), page('same', { file: 'same.md', refresh: { etag: 's' } }), page('bad', { file: 'bad.md', checked: 'before' })])) as Site;
+    const source = await writeSource(BASE, site([page('new'), page('same', { file: 'same.md', refresh: kept('same') }), page('bad', { file: 'bad.md', checked: 'before' })])) as Site;
     engine.files.set(`${KEY}/pages/bad.md`, 'old');
-    web(input => input.url.endsWith('new') ? { status: 'success', content: '# New', refresh: { etag: 'n' } } : input.url.endsWith('same') ? { status: 'not_modified' } : { status: 'error', http_status: 404, message: 'Refresh returned HTTP 404' });
+    web(input => input.url.endsWith('new') ? { status: 'success', content: '# New', refresh: kept('new') } : input.url.endsWith('same') ? { status: 'not_modified' } : { status: 'error', http_status: 404, message: 'Refresh returned HTTP 404' });
     await refreshSite(HOME, source);
     const [added, same, bad] = await saved();
-    assert.deepEqual([added.file, added.chars, added.refresh], ['new.md', 5, { etag: 'n' }]);
+    assert.deepEqual([added.file, added.chars, added.refresh], ['new.md', 5, kept('new')]);
     assert.match(engine.files.get(`${KEY}/pages/new.md`)!, /^---\nurl: "https:\/\/acme.com\/new"[\s\S]*# New\n$/);
     assert.ok(same.checked && !same.error);
     assert.deepEqual([bad.error, bad.checked, engine.files.get(`${KEY}/pages/bad.md`)], ['The website answered 404', 'before', 'old']);
@@ -151,4 +161,24 @@ test('a website removed during its refresh does not come back', async () => {
     web(async () => { await removeSource(BASE, { kind: 'website', id: 'docs' }); return { status: 'success', content: 'x' }; });
     await refreshSite(HOME, source);
     assert.deepEqual([...engine.files.keys()], []);
+});
+
+test('a page that leads to another address is read whole each time, and the pages after it are refreshed too', async () => {
+    const asked: any[] = [];
+    web(input => { asked.push([input.url.slice(-1), Object.keys(input.refresh).length > 0]); const url = input.url.endsWith('/a') ? 'https://acme.com/new-a' : input.url;
+        return { status: 'success', content: 'x', url, refresh: { url, view: ['markdown', 200_000], etag: '"1"' } }; });
+    let source = await writeSource(BASE, site([page('a'), page('b')])) as Site;
+    for (let time = 0; time < 3; time++) { await refreshSite(HOME, source); source = await readSource(BASE, source) as Site; }
+    assert.deepEqual(asked, [['a', false], ['b', false], ['a', false], ['b', true], ['a', false], ['b', true]]);
+    assert.deepEqual([source.website.pages.map(item => item.error), useRefresh.getState().byFolder[KEY].problem], [[undefined, undefined], undefined]);
+});
+
+test('a page the Engine refuses says so, the others are refreshed, and the next time it is read whole', async () => {
+    const source = await writeSource(BASE, site([page('a', { file: 'a.md', refresh: { ...kept('a'), etag: 'wrong' } }), page('b')])) as Site;
+    web(input => { if (input.refresh.etag === 'wrong') throw new EngineError(-32602, 'Invalid refresh etag'); return { status: 'success', content: 'x' }; });
+    await refreshSite(HOME, source);
+    const [a, b] = await saved();
+    assert.deepEqual([a.error, a.file, a.refresh, b.file, useRefresh.getState().byFolder[KEY].problem], ['The page could not be read. Refresh to try again.', 'a.md', undefined, 'b.md', undefined]);
+    await refreshSite(HOME, await readSource(BASE, source) as Site);
+    assert.deepEqual((await saved()).map(item => item.error), [undefined, undefined]);
 });

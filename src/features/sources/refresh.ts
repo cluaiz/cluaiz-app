@@ -30,7 +30,7 @@ export async function refreshSite({ base, work }: Pick<Home, 'base' | 'work'>, s
             const copy = await readPage(work, page), checked = new Date().toISOString();
             await readSource(base, source); // Removed meanwhile: fails here, before a copy makes its folder again
             let part: Partial<SavedPage>;
-            if ('error' in copy) part = { error: copy.error };
+            if ('error' in copy) part = { error: copy.error, ...(copy.forget && { refresh: undefined }) };
             else if ('same' in copy) part = { error: undefined, checked };
             else {
                 const file = page.file || `${slug(page.title, files, 'page')}.md`;
