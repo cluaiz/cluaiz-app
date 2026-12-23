@@ -4,6 +4,7 @@ import { nameProblem, parseSource, slug, FORMAT, type Source } from '../src/feat
 import { KINDS, type Kind } from '../src/features/sources/kinds';
 import { pageText, skillText } from '../src/features/sources/skillText';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
+import { endpointProblem } from '../src/features/sources/apiKey';
 import { fakeEngine } from './helpers/fakeSourcesEngine';
 
 const engine = fakeEngine();
@@ -78,4 +79,35 @@ test('the Link kind takes only an https address', async () => {
     assert.equal(kind('link').problem({ url: ' https://a.b/x#top ' }), null);
     const made = await kind('link').make(common, { url: ' https://a.b/x#top ' }, { base: BASE, name: 'Shop' });
     assert.deepEqual([made.kind, kind('link').where(made)], ['link', 'https://a.b/x']);
+});
+
+const SHOP = { base: '/home/workspace/shop', projectId: 'shop', name: 'Shop' };
+const draft = { base: 'https://api.acme.com/v1/', sign_in: 'bearer', methods: ['GET'], secret: 'test-secret', parameter: '' } as const;
+test('an API keeps its key in the Engine under a free name, never in a file, and removing it takes the key back', async () => {
+    engine.settings.set('connection:shop:x', 'of another step');
+    assert.equal(kind('api').problem(draft), null);
+    const made = await writeSource(BASE, await kind('api').make(common, draft, SHOP));
+    assert.deepEqual(made.kind === 'api' && made.api, { base: 'https://api.acme.com/v1', sign_in: 'bearer', methods: ['GET'], endpoints: [], connection: 'connection:shop:x-2' });
+    assert.equal(JSON.parse(engine.settings.get('connection:shop:x-2')!).origin, 'https://api.acme.com');
+    assert.ok(![...engine.files.values()].some(text => text.includes('test-secret')));
+    await kind('api').release!(made, SHOP);
+    assert.deepEqual([...engine.settings.keys()], ['connection:shop:x']);
+});
+
+test('an API form says what is wrong; Personal keeps no key', async () => {
+    assert.match(kind('api').problem({ ...draft, base: 'http://api.acme.com' }) ?? '', /https/);
+    assert.match(kind('api').problem({ ...draft, base: 'https://api.acme.com/?a=1' }) ?? '', /endpoint/);
+    assert.match(kind('api').problem({ ...draft, secret: 'short' }) ?? '', /8 to 2048/);
+    await assert.rejects(async () => kind('api').make(common, draft, { base: BASE, name: 'Personal' }), /in a project/);
+});
+
+test('an endpoint stays under its API', () => {
+    const api = { base: 'https://api.acme.com/v1', sign_in: 'none', methods: ['GET'], endpoints: [] } as const;
+    const wrong = (path: string, over: object = {}) => endpointProblem(api as any, { name: 'Orders', method: 'GET', path, ...over }, [{ name: 'Items', method: 'GET', path: '/items' }]);
+    assert.equal(wrong('/orders?limit=1'), null);
+    assert.equal(wrong('orders'), null);
+    assert.match(wrong('/../admin') ?? '', /path of this API/);
+    assert.match(wrong('/a b') ?? '', /path of this API/);
+    assert.match(wrong('/x', { method: 'POST' }) ?? '', /allows GET/);
+    assert.match(wrong('/x', { name: 'items' }) ?? '', /this name/);
 });

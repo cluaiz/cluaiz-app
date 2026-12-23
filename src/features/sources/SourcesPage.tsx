@@ -25,7 +25,7 @@ export function SourcesPage({ home, onBack }: { home: Home; onBack: () => void }
     const done = () => { setOpen(null); void load(); };
     const remove = async (source: Source) => {
         setBusy(true);
-        try { await removeSource(home.base, source.id); toast.success(`${source.name} removed`); done(); }
+        try { await kindOf(source).release?.(source, home); await removeSource(home.base, source.id); toast.success(`${source.name} removed`); done(); }
         catch (reason) { toast.error(errorMessage(reason)); }
         finally { setBusy(false); }
     };

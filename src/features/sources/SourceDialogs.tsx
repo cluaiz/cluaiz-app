@@ -15,7 +15,7 @@ const kept = (about: About) => ({ name: about.name.trim(), note: about.note.trim
 /** Name, note and folder: the same for every kind */
 function AboutFields({ about, set }: { about: About; set: (part: Partial<About>) => void }) {
     return <>
-        <Field label="Name" required><Input sizeVariant="sm" value={about.name} maxLength={60} placeholder="Help pages" onChange={event => set({ name: event.target.value })} /></Field>
+        <Field label="Name" required><Input sizeVariant="sm" value={about.name} maxLength={60} onChange={event => set({ name: event.target.value })} /></Field>
         <Field label="Note" description="When should a chat use it?"><TextArea sizeVariant="sm" rows={2} value={about.note} maxLength={600} onChange={event => set({ note: event.target.value })} /></Field>
         <Field label="Folder" description="Groups it in this list. Leave empty for none."><Input sizeVariant="sm" value={about.group} maxLength={60} onChange={event => set({ group: event.target.value })} /></Field>
     </>;
@@ -28,7 +28,7 @@ async function takenNames(base: string, sources: Source[]) {
 }
 
 /** Runs a dialog's save: one at a time, the reason in the dialog when it fails */
-function useSave() {
+export function useSave() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const save = async (check: () => Promise<string | null>, work: () => Promise<void>) => {
@@ -47,7 +47,10 @@ export function AddSource({ home, sources, folders, onAdded, onClose }: { home: 
     const draft = drafts[kind.id] ?? kind.empty;
     const add = () => void save(async () => nameProblem(about.name, []) ?? kind.problem(draft) ?? nameProblem(about.name, await takenNames(home.base, sources)), async () => {
         const common = { format: FORMAT, id: slug(about.name, folders, 'source'), created: new Date().toISOString(), ...kept(about) } as const;
-        onAdded(await writeSource(home.base, await kind.make(common, draft, home)));
+        const source = await kind.make(common, draft, home);
+        try { await writeSource(home.base, source); }
+        catch (reason) { await kind.release?.(source, home).catch(() => undefined); throw reason; }
+        onAdded(source);
     });
     return <Dialog open size="md" onClose={onClose} dismissible={!busy} title="Add to Websites & APIs" description={`Chats in ${home.name} can use it.`} footer={footer}
         onSubmit={event => { event.preventDefault(); add(); }}

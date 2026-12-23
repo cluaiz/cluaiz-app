@@ -10,6 +10,7 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `skillText.ts` | the SKILL.md a chat reads, and the front matter of a page copy |
 | `disk.ts` | lists, reads, writes and removes sources with `fs.*` |
 | `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
+| `apiKey.ts`, `ApiFields.tsx` | an external API's form and its checks; saves its key in the Engine as a connection of the project |
 | `SourceDialogs.tsx` | Add, and Edit of name, note and folder |
 | `SourcesPage.tsx` | the list, opened from the "Websites & APIs" card of `notebook/agents/AgentsFolder.tsx` |
 
@@ -33,6 +34,10 @@ user's own folder.
 | Website text stays in `pages/`, never in SKILL.md | the Engine heads a matching skill with "Follow them:"; text of a website must not stand there | one skill per page |
 | Page titles are cut to one line of 80 characters and marked as information | they come from the website too | no titles: a chat could not pick a page from an address such as `/p/123` |
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |
+| A key goes only to the Engine (`tools.set_settings`), and the record holds its reference | the Engine adds the key itself; no chat, file or screen gets it back | a key in `source.json` |
+| Personal keeps APIs without a key only | the Engine keeps connections per project | a key saved for some project the user did not pick |
+| Saving or using a key opens the project in the Engine for that call (`api/engine/projects/inProject.ts`) | `tools.set_settings` and `tools.call` use the open workspace and take no project | asking the user to open the project first |
+| Removing an API takes its key back first | a key without its API would stay in the Engine unseen | removing the folder only |
 | A name is checked against every skill of the home when it is saved | the Engine keeps one skill per name; a second one would be hidden without a word | checking only the other sources |
 
 ## Tests
