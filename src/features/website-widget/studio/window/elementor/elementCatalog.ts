@@ -1,6 +1,6 @@
 import type { WindowBlock, WindowBlockKind, WindowFormField } from '../windowTypes';
 
-export type ElementCategory = 'content' | 'interactive' | 'layout';
+export type ElementCategory = 'layout' | 'content' | 'interactive';
 
 export interface ElementCatalogItem {
     kind: WindowBlockKind;
@@ -10,32 +10,35 @@ export interface ElementCatalogItem {
 }
 
 export const ELEMENT_CATEGORIES: Array<{ id: ElementCategory; label: string }> = [
+    { id: 'layout', label: 'Layout (Drag inside!)' },
     { id: 'content', label: 'Content' },
-    { id: 'interactive', label: 'Forms & SDK' },
-    { id: 'layout', label: 'Layout & Support' },
+    { id: 'interactive', label: 'Widget & SDK' },
 ];
 
 export const ELEMENT_CATALOG: ElementCatalogItem[] = [
-    { kind: 'hero', category: 'content', label: 'Hero cover', desc: 'Cover banner, logo & greeting' },
-    { kind: 'heading', category: 'content', label: 'Heading', desc: 'Bold section headline' },
-    { kind: 'text', category: 'content', label: 'Text block', desc: 'Paragraph or rich copy' },
-    { kind: 'banner', category: 'content', label: 'Announcement', desc: 'Highlight strip or notice' },
-    { kind: 'badge', category: 'content', label: 'Badge pill', desc: 'Status or promo tag' },
-    { kind: 'image', category: 'content', label: 'Image card', desc: 'Upload or link an image' },
-    { kind: 'video', category: 'content', label: 'Video / Demo', desc: 'YouTube or demo preview' },
-
-    { kind: 'button', category: 'interactive', label: 'Button / CTA', desc: 'Action, link or webhook' },
-    { kind: 'ask', category: 'interactive', label: 'Quick ask bar', desc: 'Search & prompt chips' },
-    { kind: 'sdk_form', category: 'interactive', label: 'Dynamic form', desc: 'Inputs, dropdown & calendar' },
-    { kind: 'calendar', category: 'interactive', label: 'Date picker', desc: 'SDK calendar booking' },
-    { kind: 'faqs', category: 'interactive', label: 'FAQ accordion', desc: 'Popular Q&A list' },
-    { kind: 'rating', category: 'interactive', label: 'Rating card', desc: '5-star feedback box' },
-
-    { kind: 'shortcuts', category: 'layout', label: 'Quick cards', desc: 'Bento, Grid or List' },
-    { kind: 'highlights', category: 'layout', label: 'Highlights', desc: 'Feature bullets strip' },
-    { kind: 'contact', category: 'layout', label: 'Contact info', desc: 'Email, phone & hours' },
+    { kind: 'container', category: 'layout', label: 'Container', desc: 'Flex row or column box' },
+    { kind: 'columns', category: 'layout', label: '2 Columns', desc: 'Side-by-side split' },
+    { kind: 'grid', category: 'layout', label: 'Grid', desc: '2×2 / multi-column grid' },
     { kind: 'divider', category: 'layout', label: 'Divider', desc: 'Clean horizontal line' },
     { kind: 'spacer', category: 'layout', label: 'Spacer', desc: 'Vertical breathing room' },
+
+    { kind: 'heading', category: 'content', label: 'Heading', desc: 'Bold section headline' },
+    { kind: 'text', category: 'content', label: 'Text block', desc: 'Paragraph or rich copy' },
+    { kind: 'button', category: 'content', label: 'Button / CTA', desc: 'Action, link or webhook' },
+    { kind: 'badge', category: 'content', label: 'Badge pill', desc: 'Status or promo tag' },
+    { kind: 'banner', category: 'content', label: 'Notice card', desc: 'Highlight announcement' },
+    { kind: 'image', category: 'content', label: 'Image', desc: 'Upload or link image' },
+    { kind: 'video', category: 'content', label: 'Video / Demo', desc: 'YouTube or demo card' },
+
+    { kind: 'hero', category: 'interactive', label: 'Hero cover', desc: 'Cover banner & logo' },
+    { kind: 'ask', category: 'interactive', label: 'Chat Input', desc: 'Quick ask search bar' },
+    { kind: 'sdk_form', category: 'interactive', label: 'Form', desc: 'Inputs, dropdown & date' },
+    { kind: 'calendar', category: 'interactive', label: 'Calendar', desc: 'SDK date picker booking' },
+    { kind: 'shortcuts', category: 'interactive', label: 'Quick cards', desc: 'Bento, Grid or List' },
+    { kind: 'highlights', category: 'interactive', label: 'Highlights', desc: 'Feature bullets strip' },
+    { kind: 'faqs', category: 'interactive', label: 'FAQ list', desc: 'Questions from Content' },
+    { kind: 'rating', category: 'interactive', label: 'Rating', desc: '5-star feedback box' },
+    { kind: 'contact', category: 'interactive', label: 'Contact info', desc: 'Email, phone & web' },
 ];
 
 export const DEFAULT_SDK_FORM_FIELDS: WindowFormField[] = [
@@ -51,6 +54,40 @@ const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${uidCount
 export function createElementBlock(kind: WindowBlockKind): WindowBlock {
     const id = uid('blk');
     switch (kind) {
+        case 'container':
+            return {
+                id,
+                kind,
+                enabled: true,
+                title: 'Container',
+                container: { direction: 'column', gapPx: 10, alignItems: 'stretch', justifyContent: 'start', wrap: false },
+                style: { paddingPx: 12, radiusPx: 12, borderWidthPx: 1 },
+                children: [],
+            };
+        case 'columns':
+            return {
+                id,
+                kind,
+                enabled: true,
+                title: '2 Columns',
+                container: { direction: 'row', columns: 2, gapPx: 10, alignItems: 'stretch', justifyContent: 'start' },
+                children: [
+                    { id: uid('col'), kind: 'container', enabled: true, title: 'Column 1', container: { direction: 'column', gapPx: 8 }, style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 }, children: [] },
+                    { id: uid('col'), kind: 'container', enabled: true, title: 'Column 2', container: { direction: 'column', gapPx: 8 }, style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 }, children: [] },
+                ],
+            };
+        case 'grid':
+            return {
+                id,
+                kind,
+                enabled: true,
+                title: 'Grid',
+                container: { direction: 'row', columns: 2, gapPx: 10, alignItems: 'stretch' },
+                children: [
+                    { id: uid('cell'), kind: 'container', enabled: true, title: 'Cell 1', container: { direction: 'column', gapPx: 6 }, style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 }, children: [] },
+                    { id: uid('cell'), kind: 'container', enabled: true, title: 'Cell 2', container: { direction: 'column', gapPx: 6 }, style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 }, children: [] },
+                ],
+            };
         case 'hero':
             return {
                 id,
@@ -130,8 +167,7 @@ export function createElementBlock(kind: WindowBlockKind): WindowBlock {
 
 export function extractYouTubeId(url?: string): string | null {
     if (!url) return null;
-    const trimmed = url.trim();
-    const match = trimmed.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+    const match = url.trim().match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
     return match?.[1] ?? null;
 }
 
@@ -146,7 +182,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     {
         id: 'support-home',
         label: 'Support Home',
-        desc: 'Hero, ask bar, Bento cards, highlights & FAQs',
+        desc: 'Hero, chat input, Bento cards, highlights & FAQs',
         build: () => [
             createElementBlock('hero'),
             createElementBlock('ask'),
@@ -174,15 +210,35 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
         ],
     },
     {
-        id: 'product-demo',
-        label: 'Video & Demo',
-        desc: 'YouTube demo card, highlights & CTA button',
+        id: 'two-col-showcase',
+        label: '2-Column Grid',
+        desc: 'Two columns side-by-side + button & video',
         build: () => [
-            createElementBlock('badge'),
-            { ...createElementBlock('heading'), title: 'See Cluaiz in action', subtitle: 'Two-minute walkthrough + quick Q&A.' },
+            { ...createElementBlock('heading'), title: 'Explore', subtitle: 'Drag anything into either column.' },
+            {
+                ...createElementBlock('columns'),
+                children: [
+                    {
+                        id: uid('col'),
+                        kind: 'container',
+                        enabled: true,
+                        title: 'Column 1',
+                        container: { direction: 'column', gapPx: 8 },
+                        style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 },
+                        children: [createElementBlock('heading'), createElementBlock('text')],
+                    },
+                    {
+                        id: uid('col'),
+                        kind: 'container',
+                        enabled: true,
+                        title: 'Column 2',
+                        container: { direction: 'column', gapPx: 8 },
+                        style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 },
+                        children: [createElementBlock('badge'), createElementBlock('button')],
+                    },
+                ],
+            },
             createElementBlock('video'),
-            createElementBlock('highlights'),
-            createElementBlock('button'),
         ],
     },
     {
@@ -198,7 +254,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     {
         id: 'blank',
         label: 'Blank Canvas',
-        desc: 'Start fresh and drop any elements',
+        desc: 'Start empty and drag elements in',
         build: () => [],
     },
 ];

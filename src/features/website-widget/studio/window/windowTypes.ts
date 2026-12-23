@@ -29,6 +29,9 @@ export type WindowVoicePlacement = 'header' | 'composer';
 export type WindowVoiceMode = 'browser' | 'live';
 export type WindowShortcutAction = 'chat' | 'faq' | 'form' | 'url';
 export type WindowBlockKind =
+  | 'container'
+  | 'columns'
+  | 'grid'
   | 'hero'
   | 'heading'
   | 'text'
@@ -47,6 +50,15 @@ export type WindowBlockKind =
   | 'sdk_form'
   | 'divider'
   | 'spacer';
+
+export interface WindowContainerConfig {
+  direction?: 'row' | 'column';
+  columns?: number;
+  gapPx?: number;
+  alignItems?: 'start' | 'center' | 'end' | 'stretch';
+  justifyContent?: 'start' | 'center' | 'end' | 'between';
+  wrap?: boolean;
+}
 
 export type BlockAlign = 'left' | 'center' | 'right';
 export type BlockActionType = 'none' | 'chat' | 'page' | 'url' | 'webhook';
@@ -134,6 +146,8 @@ export interface WindowBlock {
   customCss?: string;
   hideOnMobile?: boolean;
   heightPx?: number;
+  container?: WindowContainerConfig;
+  children?: WindowBlock[];
 }
 
 export interface WindowPageItem {
@@ -352,12 +366,8 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
     letterSpacingEm: 0,
   },
   pages: [
-    { id: 'home', kind: 'home', label: 'Home', icon: 'home', enabled: true, blocks: structuredClone(DEFAULT_HOME_BLOCKS) },
+    { id: 'home', kind: 'home', label: 'Home', icon: 'home', enabled: true, blocks: [] },
     { id: 'chat', kind: 'chat', label: 'Chat', icon: 'message', enabled: true },
-    { id: 'faq', kind: 'faq', label: 'FAQ', icon: 'help', enabled: true },
-    { id: 'form', kind: 'form', label: 'Form', icon: 'form', enabled: true },
-    { id: 'about', kind: 'about', label: 'About', icon: 'info', enabled: false },
-    { id: 'updates', kind: 'updates', label: 'Updates', icon: 'news', enabled: false },
   ],
   home: {
     shortcuts: [

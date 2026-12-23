@@ -5,6 +5,7 @@ import {
     CalendarDays,
     ChevronDown,
     ChevronRight,
+    Columns2,
     Eye,
     FileText,
     FormInput,
@@ -95,6 +96,9 @@ const ACTION_OPTS: Array<{ value: WindowShortcutAction; label: string }> = [
 ];
 
 const ELEMENT_ICONS: Record<WindowBlockKind, typeof Home> = {
+    container: Square,
+    columns: Columns2,
+    grid: LayoutGrid,
     hero: LayoutTemplate,
     heading: Heading,
     text: Type,
@@ -485,7 +489,10 @@ export function PagesBuilderTab({
                                     selectedId={selectedBlockId}
                                     canEdit={canEdit}
                                     onSelect={id => { onSelectBlock?.(id); setPanelMode('inspector'); }}
-                                    onReorder={reorderBlocks}
+                                    onMoveDelta={(id, delta) => {
+                                        const idx = blocks.findIndex(b => b.id === id);
+                                        if (idx >= 0) reorderBlocks(idx, idx + delta);
+                                    }}
                                     onToggle={id => commitBlocks(blocks.map(b => (b.id === id ? { ...b, enabled: !b.enabled } : b)))}
                                     onDuplicate={duplicateBlock}
                                     onDelete={deleteBlock}

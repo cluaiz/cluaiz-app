@@ -23,6 +23,7 @@ import { playNotificationSound } from './studio/notifSound';
 import { FIXED_POPUP_STAY_SECS, INITIAL_NOTIF_SIM, type NotifSimState } from './studio/NotifBubble';
 import { StudioEditor } from './studio/StudioEditor';
 import { WINDOW_BUILDER_TABS } from './studio/WindowStudioEditor';
+import { ElementorStudio } from './studio/window/elementor/ElementorStudio';
 import type { WindowSubTabId } from './studio/window/windowTypes';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/OverviewPage';
@@ -302,6 +303,13 @@ function WidgetWorkspace({
                 </div>
             )}
 
+            {page === 'studio' && studioTab === 'window' && windowSubTab === 'pages' ? (
+                <ElementorStudio
+                    config={activeStudioConfig}
+                    canEdit={!readOnly && !studioSaving}
+                    onPatch={patchStudio}
+                />
+            ) : (
             <div className={`cw-workspace-split relative flex min-h-0 flex-1 overflow-hidden ${
                 page === 'studio' && previewOpen && activeStudioConfig.window.layout === 'sidepanel' && activeStudioConfig.window.dockSide === 'left'
                     ? 'flex-row-reverse'
@@ -464,6 +472,7 @@ function WidgetWorkspace({
                     />
                 )}
             </div>
+            )}
         </div>
     );
 }

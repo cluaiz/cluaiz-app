@@ -1,0 +1,561 @@
+import { useState, type CSSProperties } from 'react';
+import {
+    CalendarDays,
+    ChevronRight,
+    Columns2,
+    FormInput,
+    GripHorizontal,
+    Heading,
+    HelpCircle,
+    Home,
+    Image as ImageIcon,
+    Info,
+    LayoutGrid,
+    LayoutTemplate,
+    Lock,
+    MessageSquare,
+    Minus,
+    Monitor,
+    MousePointerClick,
+    Plus,
+    Redo2,
+    Search,
+    Smartphone,
+    Sparkles,
+    Square,
+    Star,
+    Tag,
+    Trash2,
+    Type,
+    Undo2,
+    Video,
+    X,
+} from 'lucide-react';
+import { Button, IconButton } from '@cluaiz/ui/button';
+import { ChatWindow } from '@cluaiz/ui/chat';
+import { Badge } from '@cluaiz/ui/display';
+import { Input } from '@cluaiz/ui/input';
+import { Tabs } from '@cluaiz/ui/navigation';
+import { Dropdown } from '@cluaiz/ui/select';
+import type { WidgetStudioConfig } from '../../types';
+import {
+    MAX_WIDGET_PAGES,
+    buildWindowDesignVars,
+    isFixedWidgetPage,
+    type WindowBlock,
+    type WindowBlockKind,
+    type WindowPageIcon,
+    type WindowPageItem,
+} from '../windowTypes';
+import {
+    countBlocks,
+    deleteBlockFromTree,
+    duplicateBlockInTree,
+    findBlock,
+    findBlockLocation,
+    insertBlockAt,
+    moveBlockByDelta,
+    moveBlockInTree,
+    updateBlockInTree,
+} from './blockTree';
+import { ELEMENT_CATALOG, ELEMENT_CATEGORIES, PAGE_TEMPLATES, createElementBlock } from './elementCatalog';
+import { ElementInspector } from './ElementInspector';
+import { DRAG_ADD_PREFIX, ElementorCanvasNodeList, type CanvasDropHandlers } from './ElementorCanvasNode';
+import { NavigatorTree } from './NavigatorTree';
+
+const ELEMENT_ICONS: Record<WindowBlockKind, typeof Home> = {
+    container: Square,
+    columns: Columns2,
+    grid: LayoutGrid,
+    divider: Minus,
+    spacer: GripHorizontal,
+    hero: LayoutTemplate,
+    heading: Heading,
+    text: Type,
+    banner: Sparkles,
+    badge: Tag,
+    image: ImageIcon,
+    video: Video,
+    button: MousePointerClick,
+    ask: Search,
+    sdk_form: FormInput,
+    calendar: CalendarDays,
+    shortcuts: LayoutGrid,
+    highlights: Sparkles,
+    faqs: HelpCircle,
+    rating: Star,
+    contact: Info,
+};
+
+const ICON_OPTIONS: Array<{ value: WindowPageIcon; label: string }> = [
+    { value: 'layers', label: 'Layers' },
+    { value: 'sparkles', label: 'Sparkles' },
+    { value: 'star', label: 'Star' },
+    { value: 'help', label: 'Help' },
+    { value: 'form', label: 'Form' },
+    { value: 'info', label: 'Info' },
+    { value: 'news', label: 'News' },
+    { value: 'rocket', label: 'Rocket' },
+];
+
+type SidebarTab = 'elements' | 'inspector' | 'layers';
+
+export function ElementorStudio({
+    config,
+    canEdit,
+    onPatch,
+}: {
+    config: WidgetStudioConfig;
+    canEdit: boolean;
+    onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
+}) {
+    const rich = config.window.rich;
+    const pages = rich.pages;
+    const [activePageId, setActivePageId] = useState<string>(pages[0]?.id ?? 'home');
+    const [sidebarTab, setSidebarTab] = useState<SidebarTab>('elements');
+    const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+    const [undoStack, setUndoStack] = useState<WindowBlock[][]>([]);
+    const [redoStack, setRedoStack] = useState<WindowBlock[][]>([]);
+    const [showTemplates, setShowTemplates] = useState(false);
+
+    const activePage = pages.find(p => p.id === activePageId) ?? pages[0];
+    const isFixed = activePage ? isFixedWidgetPage(activePage) : false;
+    const isChatPage = activePage?.kind === 'chat';
+    const blocks = activePage?.blocks ?? [];
+    const selectedBlock = selectedBlockId ? findBlock(blocks, selectedBlockId) : null;
+    const selectedLoc = selectedBlockId ? findBlockLocation(blocks, selectedBlockId) : null;
+    const atLimit = pages.length >= MAX_WIDGET_PAGES;
+    const totalCount = countBlocks(blocks);
+
+    const commitBlocks = (next: WindowBlock[]) => {
+        if (!activePage) return;
+        setUndoStack(s => [...s.slice(-24), blocks]);
+        setRedoStack([]);
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, blocks: next } : p));
+            return c;
+        });
+    };
+
+    const handleUndo = () => {
+        if (!activePage || undoStack.length === 0) return;
+        const prev = undoStack[undoStack.length - 1];
+        setUndoStack(s => s.slice(0, -1));
+        setRedoStack(s => [...s, blocks]);
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, blocks: prev } : p));
+            return c;
+        });
+    };
+
+    const handleRedo = () => {
+        if (!activePage || redoStack.length === 0) return;
+        const next = redoStack[redoStack.length - 1];
+        setRedoStack(s => s.slice(0, -1));
+        setUndoStack(s => [...s, blocks]);
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, blocks: next } : p));
+            return c;
+        });
+    };
+
+    const selectBlock = (id: string | null) => {
+        setSelectedBlockId(id);
+        if (id) setSidebarTab('inspector');
+    };
+
+    const dropHandlers: CanvasDropHandlers = {
+        onDropNew: (kind, parentId, index) => {
+            if (!canEdit || isChatPage) return;
+            const created = createElementBlock(kind);
+            commitBlocks(insertBlockAt(blocks, parentId, index, created));
+            selectBlock(created.id);
+        },
+        onDropMove: (blockId, parentId, index) => {
+            if (!canEdit || isChatPage) return;
+            commitBlocks(moveBlockInTree(blocks, blockId, parentId, index));
+            setSelectedBlockId(blockId);
+        },
+    };
+
+    const addBlankPage = () => {
+        if (!canEdit || atLimit) return;
+        const id = `page-${Date.now().toString(36)}`;
+        const next: WindowPageItem = {
+            id,
+            kind: 'custom',
+            label: `Page ${pages.length + 1}`,
+            icon: 'layers',
+            enabled: true,
+            blocks: [],
+        };
+        onPatch(c => {
+            c.window.rich.pages = [...c.window.rich.pages, next];
+            return c;
+        });
+        setActivePageId(id);
+        setSelectedBlockId(null);
+        setUndoStack([]);
+        setRedoStack([]);
+        setSidebarTab('elements');
+    };
+
+    const deletePage = (id: string) => {
+        const target = pages.find(p => p.id === id);
+        if (!target || isFixedWidgetPage(target)) return;
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.filter(p => p.id !== id);
+            return c;
+        });
+        if (activePageId === id) {
+            setActivePageId('home');
+            setSelectedBlockId(null);
+        }
+    };
+
+    const updateActivePageMeta = (patch: Partial<WindowPageItem>) => {
+        if (!activePage || isFixedWidgetPage(activePage)) return;
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, ...patch } : p));
+            return c;
+        });
+    };
+
+    const q = search.trim().toLowerCase();
+    const visibleCatalog = q
+        ? ELEMENT_CATALOG.filter(e => e.label.toLowerCase().includes(q) || e.desc.toLowerCase().includes(q))
+        : ELEMENT_CATALOG;
+
+    const designVars = buildWindowDesignVars(rich, rich.themeMode, rich.brandColor) as CSSProperties;
+
+    return (
+        <div className="flex min-h-0 flex-1 overflow-hidden bg-[var(--bg-primary)]">
+            {/* LEFT ELEMENTOR SIDEBAR (fixed width, full height) */}
+            <aside className="flex w-[300px] shrink-0 flex-col border-r border-[var(--border-color)] bg-[var(--bg-secondary)]">
+                <div className="shrink-0 border-b border-[var(--border-color)] p-sm">
+                    <Tabs
+                        variant="segment"
+                        size="sm"
+                        fullWidth
+                        value={sidebarTab}
+                        onChange={v => setSidebarTab(v as SidebarTab)}
+                        items={[
+                            { id: 'elements', label: 'Elements' },
+                            { id: 'inspector', label: selectedBlock ? 'Edit' : 'Style' },
+                            { id: 'layers', label: `Layers (${totalCount})` },
+                        ]}
+                    />
+                </div>
+
+                <div className="min-h-0 flex-1 overflow-y-auto p-sm">
+                    {sidebarTab === 'elements' && (
+                        <div className="flex flex-col gap-md">
+                            <Input
+                                sizeVariant="sm"
+                                placeholder="Search elements…"
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                            />
+                            <p className="text-2xs text-[var(--text-muted)]">
+                                Drag any element onto the canvas (or click to add).
+                            </p>
+
+                            {ELEMENT_CATEGORIES.map(cat => {
+                                const items = visibleCatalog.filter(e => e.category === cat.id);
+                                if (items.length === 0) return null;
+                                return (
+                                    <div key={cat.id} className="flex flex-col gap-xs">
+                                        <span className="text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                            {cat.label}
+                                        </span>
+                                        <div className="grid grid-cols-2 gap-1.5">
+                                            {items.map(item => {
+                                                const Icon = ELEMENT_ICONS[item.kind] ?? Square;
+                                                return (
+                                                    <button
+                                                        key={item.kind}
+                                                        type="button"
+                                                        draggable={canEdit && !isChatPage}
+                                                        disabled={!canEdit || isChatPage}
+                                                        onDragStart={e => {
+                                                            e.dataTransfer.setData('text/plain', `${DRAG_ADD_PREFIX}${item.kind}`);
+                                                            e.dataTransfer.effectAllowed = 'copy';
+                                                        }}
+                                                        onClick={() => dropHandlers.onDropNew(item.kind, null, null)}
+                                                        className="flex cursor-grab flex-col items-center gap-1 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-xs py-sm text-center transition-colors hover:border-[var(--accent-color)] active:cursor-grabbing disabled:opacity-45"
+                                                        title={item.desc}
+                                                    >
+                                                        <Icon size={16} className="text-[var(--accent-color)]" aria-hidden="true" />
+                                                        <span className="text-2xs font-semibold text-[var(--text-primary)]">{item.label}</span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+
+                            <div className="border-t border-[var(--border-color)] pt-sm">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTemplates(v => !v)}
+                                    className="flex w-full cursor-pointer items-center justify-between text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                >
+                                    <span>Starter templates</span>
+                                    <ChevronRight size={13} className={`transition-transform ${showTemplates ? 'rotate-90' : ''}`} aria-hidden="true" />
+                                </button>
+                                {showTemplates && (
+                                    <div className="mt-xs flex flex-col gap-1.5">
+                                        {PAGE_TEMPLATES.map(tpl => (
+                                            <button
+                                                key={tpl.id}
+                                                type="button"
+                                                disabled={!canEdit || isChatPage}
+                                                onClick={() => {
+                                                    const next = tpl.build();
+                                                    commitBlocks(next);
+                                                    setSelectedBlockId(null);
+                                                }}
+                                                className="flex cursor-pointer flex-col gap-0.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] p-sm text-left hover:border-[var(--accent-color)]"
+                                            >
+                                                <strong className="text-xs font-semibold text-[var(--text-primary)]">{tpl.label}</strong>
+                                                <span className="text-2xs text-[var(--text-muted)]">{tpl.desc}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {sidebarTab === 'inspector' && (
+                        selectedBlock && selectedLoc ? (
+                            <ElementInspector
+                                block={selectedBlock}
+                                index={selectedLoc.index}
+                                total={selectedLoc.siblings.length}
+                                pages={pages}
+                                canEdit={canEdit}
+                                onBack={() => setSidebarTab('elements')}
+                                onUpdate={patch => commitBlocks(updateBlockInTree(blocks, selectedBlock.id, patch))}
+                                onMove={delta => commitBlocks(moveBlockByDelta(blocks, selectedBlock.id, delta))}
+                                onDuplicate={() => {
+                                    const res = duplicateBlockInTree(blocks, selectedBlock.id);
+                                    commitBlocks(res.next);
+                                    if (res.newId) setSelectedBlockId(res.newId);
+                                }}
+                                onDelete={() => {
+                                    commitBlocks(deleteBlockFromTree(blocks, selectedBlock.id));
+                                    setSelectedBlockId(null);
+                                    setSidebarTab('elements');
+                                }}
+                            />
+                        ) : (
+                            <div className="flex flex-col items-center justify-center gap-xs rounded-md border border-dashed border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-xl text-center text-xs text-[var(--text-muted)]">
+                                <strong className="text-sm text-[var(--text-primary)]">No element selected</strong>
+                                <span>Click any element on the canvas to edit Content, Style &amp; Advanced.</span>
+                            </div>
+                        )
+                    )}
+
+                    {sidebarTab === 'layers' && (
+                        <NavigatorTree
+                            blocks={blocks}
+                            selectedId={selectedBlockId}
+                            canEdit={canEdit}
+                            onSelect={selectBlock}
+                            onMoveDelta={(id, delta) => commitBlocks(moveBlockByDelta(blocks, id, delta))}
+                            onToggle={id => {
+                                const node = findBlock(blocks, id);
+                                if (node) commitBlocks(updateBlockInTree(blocks, id, { enabled: !node.enabled }));
+                            }}
+                            onDuplicate={id => {
+                                const res = duplicateBlockInTree(blocks, id);
+                                commitBlocks(res.next);
+                                if (res.newId) setSelectedBlockId(res.newId);
+                            }}
+                            onDelete={id => {
+                                commitBlocks(deleteBlockFromTree(blocks, id));
+                                if (selectedBlockId === id) setSelectedBlockId(null);
+                            }}
+                        />
+                    )}
+                </div>
+            </aside>
+
+            {/* RIGHT LIVE CANVAS + BOTTOM PAGES STRIP */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                {/* Compact canvas toolbar */}
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs">
+                    <div className="flex min-w-0 items-center gap-sm">
+                        {isFixed ? (
+                            <div className="flex items-center gap-xs">
+                                <strong className="text-sm font-semibold text-[var(--text-primary)]">{activePage?.label}</strong>
+                                <Badge tone="accent" size="sm"><Lock size={10} aria-hidden="true" /> Fixed</Badge>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-xs">
+                                <Input
+                                    sizeVariant="sm"
+                                    value={activePage?.label ?? ''}
+                                    disabled={!canEdit}
+                                    aria-label="Page name"
+                                    onChange={e => updateActivePageMeta({ label: e.target.value })}
+                                    className="w-36"
+                                />
+                                <Dropdown
+                                    trigger="button"
+                                    size="sm"
+                                    select="single"
+                                    aria-label="Page icon"
+                                    disabled={!canEdit}
+                                    value={activePage?.icon ?? 'layers'}
+                                    options={ICON_OPTIONS}
+                                    onChange={v => updateActivePageMeta({ icon: v as WindowPageIcon })}
+                                />
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-xs">
+                        <IconButton size="xs" disabled={undoStack.length === 0 || isChatPage} aria-label="Undo" onClick={handleUndo}><Undo2 size={13} aria-hidden="true" /></IconButton>
+                        <IconButton size="xs" disabled={redoStack.length === 0 || isChatPage} aria-label="Redo" onClick={handleRedo}><Redo2 size={13} aria-hidden="true" /></IconButton>
+                        <div className="mx-1 h-4 w-px bg-[var(--border-color)]" />
+                        <IconButton size="xs" active={viewport === 'desktop'} aria-label="Desktop width" onClick={() => setViewport('desktop')}><Monitor size={13} aria-hidden="true" /></IconButton>
+                        <IconButton size="xs" active={viewport === 'mobile'} aria-label="Mobile width" onClick={() => setViewport('mobile')}><Smartphone size={13} aria-hidden="true" /></IconButton>
+                        {!isChatPage && totalCount > 0 && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={!canEdit}
+                                onClick={() => { commitBlocks([]); setSelectedBlockId(null); }}
+                            >
+                                <Trash2 size={12} aria-hidden="true" /> Clear
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Live scrollable canvas stage (100% blank when page has no elements) */}
+                <div
+                    className="flex min-h-0 flex-1 items-start justify-center overflow-auto p-lg"
+                    style={{ background: 'radial-gradient(circle, var(--border-color) 1px, transparent 1px) 0 0 / 18px 18px, var(--bg-primary)' }}
+                    onClick={() => setSelectedBlockId(null)}
+                >
+                    <div
+                        style={{
+                            ...designVars,
+                            width: viewport === 'mobile' ? '340px' : '100%',
+                            maxWidth: viewport === 'mobile' ? '340px' : '560px',
+                            minHeight: '580px',
+                            borderRadius: 'var(--cw-win-r, 16px)',
+                        }}
+                        className="flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-xl transition-[width,max-width] duration-200"
+                    >
+                        {isChatPage ? (
+                            <div className="flex h-[560px] flex-col">
+                                <div className="flex items-center justify-between bg-[var(--accent-color)] px-md py-sm text-[var(--accent-contrast)]">
+                                    <div>
+                                        <div className="text-sm font-bold">{config.identity.name || 'Support Assistant'}</div>
+                                        <div className="text-2xs opacity-85">{config.identity.subtitle || 'Typically replies in seconds'}</div>
+                                    </div>
+                                    <Badge tone="neutral" size="sm">Live Chat</Badge>
+                                </div>
+                                <ChatWindow
+                                    className="min-h-0 flex-1"
+                                    background="var(--bg-primary)"
+                                    showHeader={false}
+                                    showMinimap={false}
+                                    showEmptyState={false}
+                                    modelPlacement="none"
+                                    messages={[
+                                        { id: 'c1', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
+                                    ]}
+                                    placeholder={config.identity.placeholder || 'Write a message…'}
+                                    onSend={() => {}}
+                                />
+                            </div>
+                        ) : (
+                            <div className="flex flex-1 flex-col gap-xs p-sm">
+                                <ElementorCanvasNodeList
+                                    blocks={blocks}
+                                    parentId={null}
+                                    config={config}
+                                    selectedId={selectedBlockId}
+                                    onSelect={selectBlock}
+                                    onMoveDelta={(id, delta) => commitBlocks(moveBlockByDelta(blocks, id, delta))}
+                                    onDuplicate={id => {
+                                        const res = duplicateBlockInTree(blocks, id);
+                                        commitBlocks(res.next);
+                                        if (res.newId) setSelectedBlockId(res.newId);
+                                    }}
+                                    onDelete={id => {
+                                        commitBlocks(deleteBlockFromTree(blocks, id));
+                                        if (selectedBlockId === id) setSelectedBlockId(null);
+                                    }}
+                                    onRunAction={() => {}}
+                                    dropHandlers={dropHandlers}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* BOTTOM PAGES STRIP (1 section = 1 page; default Home & Chat only; + Add page creates blank) */}
+                <footer className="flex shrink-0 items-center gap-xs overflow-x-auto border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm">
+                    <span className="shrink-0 pr-xs text-2xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Pages ({pages.length}/{MAX_WIDGET_PAGES})
+                    </span>
+                    {pages.map(p => {
+                        const fixed = isFixedWidgetPage(p);
+                        const active = p.id === activePage?.id;
+                        return (
+                            <div
+                                key={p.id}
+                                onClick={() => {
+                                    setActivePageId(p.id);
+                                    setSelectedBlockId(null);
+                                    setUndoStack([]);
+                                    setRedoStack([]);
+                                    if (p.kind === 'chat') setSidebarTab('elements');
+                                }}
+                                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-md py-1.5 text-xs font-medium transition-colors ${
+                                    active
+                                        ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/15 text-[var(--text-primary)]'
+                                        : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-color)]'
+                                }`}
+                            >
+                                {p.kind === 'home' ? <Home size={13} aria-hidden="true" /> : p.kind === 'chat' ? <MessageSquare size={13} aria-hidden="true" /> : <Square size={11} aria-hidden="true" />}
+                                <span>{p.label}</span>
+                                {fixed ? (
+                                    <Lock size={10} className="opacity-60" aria-hidden="true" />
+                                ) : (
+                                    <button
+                                        type="button"
+                                        aria-label={`Remove ${p.label}`}
+                                        onClick={e => { e.stopPropagation(); deletePage(p.id); }}
+                                        className="ml-0.5 cursor-pointer rounded p-0.5 opacity-60 hover:bg-black/20 hover:opacity-100"
+                                    >
+                                        <X size={11} aria-hidden="true" />
+                                    </button>
+                                )}
+                            </div>
+                        );
+                    })}
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={!canEdit || atLimit}
+                        onClick={addBlankPage}
+                        className="shrink-0"
+                    >
+                        <Plus size={13} aria-hidden="true" />
+                        {atLimit ? `Max ${MAX_WIDGET_PAGES}` : 'Add page'}
+                    </Button>
+                </footer>
+            </div>
+        </div>
+    );
+}

@@ -66,10 +66,12 @@ export function ElementInspector({
     const imgInputRef = useRef<HTMLInputElement>(null);
     const meta = ELEMENT_CATALOG.find(e => e.kind === block.kind);
     const s = block.style ?? {};
+    const c = block.container ?? {};
     const action = block.action ?? { type: 'none' as BlockActionType, value: '', method: 'POST' as const };
     const fields = block.fields ?? [];
 
     const patchStyle = (patch: Partial<NonNullable<WindowBlock['style']>>) => onUpdate({ style: { ...s, ...patch } });
+    const patchContainer = (patch: Partial<NonNullable<WindowBlock['container']>>) => onUpdate({ container: { ...c, ...patch } });
     const patchAction = (patch: Partial<NonNullable<WindowBlock['action']>>) => onUpdate({ action: { ...action, ...patch } });
 
     const addFormField = () => {
@@ -118,6 +120,96 @@ export function ElementInspector({
 
             {tab === 'content' && (
                 <div className="flex flex-col gap-md">
+                    {(block.kind === 'container' || block.kind === 'columns' || block.kind === 'grid') && (
+                        <>
+                            <Input label="Layer label" labelPosition="stacked" value={block.title ?? ''} disabled={!canEdit} onChange={e => onUpdate({ title: e.target.value })} />
+                            {block.kind === 'container' && (
+                                <div className="flex flex-col gap-xs">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Direction</span>
+                                    <Tabs
+                                        variant="segment"
+                                        size="sm"
+                                        fullWidth
+                                        value={c.direction ?? 'column'}
+                                        onChange={v => patchContainer({ direction: v as 'row' | 'column' })}
+                                        items={[
+                                            { id: 'column', label: 'Column ↓' },
+                                            { id: 'row', label: 'Row →' },
+                                        ]}
+                                    />
+                                </div>
+                            )}
+                            {(block.kind === 'columns' || block.kind === 'grid') && (
+                                <div className="flex flex-col gap-xs">
+                                    <span className="text-xs font-medium text-[var(--text-secondary)]">Columns</span>
+                                    <Tabs
+                                        variant="segment"
+                                        size="sm"
+                                        fullWidth
+                                        value={String(c.columns ?? 2)}
+                                        onChange={v => patchContainer({ columns: Number(v) })}
+                                        items={[
+                                            { id: '1', label: '1' },
+                                            { id: '2', label: '2' },
+                                            { id: '3', label: '3' },
+                                            { id: '4', label: '4' },
+                                        ]}
+                                    />
+                                </div>
+                            )}
+                            <ElasticSlider min={0} max={32} step={2} value={c.gapPx ?? 10} formatValue={v => `${v}px`} disabled={!canEdit} ariaLabel="Inner gap" label="Gap between items" onChange={v => patchContainer({ gapPx: v })} />
+                            <div className="flex flex-col gap-xs">
+                                <span className="text-xs font-medium text-[var(--text-secondary)]">Align items</span>
+                                <Tabs
+                                    variant="segment"
+                                    size="sm"
+                                    fullWidth
+                                    value={c.alignItems ?? 'stretch'}
+                                    onChange={v => patchContainer({ alignItems: v as NonNullable<WindowBlock['container']>['alignItems'] })}
+                                    items={[
+                                        { id: 'start', label: 'Start' },
+                                        { id: 'center', label: 'Center' },
+                                        { id: 'end', label: 'End' },
+                                        { id: 'stretch', label: 'Fill' },
+                                    ]}
+                                />
+                            </div>
+                            <div className="flex flex-col gap-xs">
+                                <span className="text-xs font-medium text-[var(--text-secondary)]">Justify</span>
+                                <Tabs
+                                    variant="segment"
+                                    size="sm"
+                                    fullWidth
+                                    value={c.justifyContent ?? 'start'}
+                                    onChange={v => patchContainer({ justifyContent: v as NonNullable<WindowBlock['container']>['justifyContent'] })}
+                                    items={[
+                                        { id: 'start', label: 'Start' },
+                                        { id: 'center', label: 'Center' },
+                                        { id: 'between', label: 'Spread' },
+                                    ]}
+                                />
+                            </div>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={!canEdit}
+                                onClick={() => {
+                                    const col: WindowBlock = {
+                                        id: `col-${Date.now().toString(36)}`,
+                                        kind: 'container',
+                                        enabled: true,
+                                        title: `Column ${(block.children?.length ?? 0) + 1}`,
+                                        container: { direction: 'column', gapPx: 8 },
+                                        style: { paddingPx: 10, radiusPx: 10, borderWidthPx: 1 },
+                                        children: [],
+                                    };
+                                    onUpdate({ children: [...(block.children ?? []), col] });
+                                }}
+                            >
+                                <Plus size={13} aria-hidden="true" /> Add inner cell / column
+                            </Button>
+                        </>
+                    )}
                     {block.kind === 'hero' && (
                         <>
                             <div className="grid gap-md md:grid-cols-2">
