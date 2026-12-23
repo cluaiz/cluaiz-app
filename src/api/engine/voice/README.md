@@ -8,10 +8,16 @@
   never shown as an old Engine. Asking for the methods was chosen over comparing version numbers: a version says
   nothing about what this sign-in may call.
 
+- `start`, `events`, `input`, `played`, `interrupt`, `pause`, `resume` and `end` are the methods of an open call with the
+  field names of the Engine's docs (`voice.types.ts`). They send one request and decide nothing: order, repeats and
+  lost answers belong to the call (`features/chat/call`). `events` gives its request ten seconds more than `wait_ms`, so
+  a waiting request is not taken for a lost one. `end` is sent with `keepalive`, so it goes out while the page closes.
+
 Tested in `test/call_refusal.test.ts` (all methods, an empty, partial or broken list, -32601, another error).
 
 ## Pending
 
 | What | State |
 |---|---|
-| `voice.start`, `input`, `events`, `played`, `interrupt`, `pause`, `resume`, `end` | not called by the App |
+| API explorer entries and the docs copy of `voice.*` | follow with `npm run sync:api` when the Engine's docs hold them |
+| Run against a real Engine with voice models | open |
