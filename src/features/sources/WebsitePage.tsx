@@ -14,7 +14,7 @@ import type { Home } from './kinds';
 import { openSite } from './openSite';
 import { PageView } from './PageView';
 import type { SavedPage, Source, Website } from './record';
-import { refreshSite, stopRefresh, useRefresh, type Site } from './refresh';
+import { refreshSite, stopRefresh, unread, useRefresh, type Site } from './refresh';
 import { SiteFields } from './SiteFields';
 import { useSave } from './SourceDialogs';
 
@@ -28,10 +28,11 @@ export function WebsitePage({ home, source, onChange }: { home: Home; source: Si
     const { website } = source;
     // The record on disk is the truth: a refresh goes on while this page is closed
     useEffect(() => { if (work) void readSource(home.base, source.id).then(now => { if (now) onChange(now); }, () => undefined); }, [work?.done, work?.running]); // eslint-disable-line react-hooks/exhaustive-deps
-    // Pages just picked have no copy and no error yet: read them now
-    const fresh = website.pages.filter(page => !page.file && !page.error);
-    useEffect(() => { if (fresh.length && !work?.running && !work?.problem) void refreshSite(home.base, source, fresh); }, [fresh.length]); // eslint-disable-line react-hooks/exhaustive-deps
-    const change = async (next: (now: Website) => Website) => onChange(await changeSource(home.base, source, now => ({ ...now, website: next(now.website) })));
+    const change = async (next: (now: Website) => Website) => {
+        const saved = await changeSource(home.base, source, now => ({ ...now, website: next(now.website) }));
+        onChange(saved);
+        return saved;
+    };
     const remove = async (page: SavedPage) => {
         try { await change(now => ({ ...now, pages: now.pages.filter(item => item.url !== page.url) })); if (page.file) await removePath(joinPath(key, 'pages', page.file)); }
         catch (reason) { toast.error(errorMessage(reason)); }
@@ -43,7 +44,7 @@ export function WebsitePage({ home, source, onChange }: { home: Home; source: Si
                 <span role="status">{work?.running ? `Reading page ${Math.min(work.done + 1, work.total)} of ${work.total}` : website.refreshed ? `Last refresh ${ago(website.refreshed)}` : 'Not read yet'}</span>
             </span>
             <Button size="sm" variant="outline" disabled={work?.running} onClick={() => setOpen({ find: true })}><Search className="h-3.5 w-3.5" />Find more pages</Button>
-            {work?.running ? <Button size="sm" variant="outline" onClick={() => stopRefresh(key)}><Square className="h-3.5 w-3.5" />Stop</Button>
+            {work?.running ? <Button size="sm" variant="outline" disabled={work.stopping} onClick={() => stopRefresh(key)}><Square className="h-3.5 w-3.5" />{work.stopping ? 'Stopping…' : 'Stop'}</Button>
                 : <Button size="sm" disabled={!website.pages.length} onClick={() => void refreshSite(home.base, source)}><RefreshCw className="h-3.5 w-3.5" />Refresh now</Button>}
         </div>
         {work?.problem && <p role="alert" className="text-sm text-[var(--status-error)]">{work.problem}</p>}
@@ -64,7 +65,7 @@ export function WebsitePage({ home, source, onChange }: { home: Home; source: Si
         {open && 'note' in open && <NoteDialog page={open.note} onClose={() => setOpen(null)}
             onSave={async note => { await change(now => ({ ...now, pages: now.pages.map(item => item.url === open.note.url ? { ...item, note } : item) })); setOpen(null); }} />}
         {open && 'find' in open && <FindDialog source={source} onClose={() => setOpen(null)}
-            onSave={async draft => { await change(now => ({ ...now, ...siteOf(draft), pages: [...now.pages, ...pagesOf(draft).filter(page => !now.pages.some(item => item.url === page.url))] })); setOpen(null); }} />}
+            onSave={async draft => { const saved = await change(now => ({ ...now, ...siteOf(draft), pages: [...now.pages, ...pagesOf(draft).filter(page => !now.pages.some(item => item.url === page.url))] })); setOpen(null); void refreshSite(home.base, saved, unread(saved)); }} />}
     </>;
 }
 

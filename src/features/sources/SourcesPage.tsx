@@ -9,6 +9,7 @@ import { listSources, removeSource } from './disk';
 import { kindOf, type Home } from './kinds';
 import { openSite } from './openSite';
 import type { Source } from './record';
+import { refreshSite, unread } from './refresh';
 import { AddSource, EditSource } from './SourceDialogs';
 import { WebsitePage } from './WebsitePage';
 
@@ -61,7 +62,7 @@ export function SourcesPage({ home, openId, onOpen, onBack }: { home: Home; open
             </ul>
         </Fragment>)}
         {state?.broken.map(id => <p key={id} role="note" className="text-xs text-[var(--status-warning)]">The record in the folder "{id}" cannot be read. Open Skills, sources, {id} to repair or delete it.</p>)}
-        {open && 'add' in open && state && <AddSource home={home} sources={sources} folders={[...sources.map(item => item.id), ...state.broken]} onAdded={source => { done(); if (source.kind !== 'link') onOpen(source.id); }} onClose={() => setOpen(null)} />}
+        {open && 'add' in open && state && <AddSource home={home} sources={sources} folders={[...sources.map(item => item.id), ...state.broken]} onAdded={source => { done(); if (source.kind === 'website') void refreshSite(home.base, source, unread(source)); if (source.kind !== 'link') onOpen(source.id); }} onClose={() => setOpen(null)} />}
         {open && 'edit' in open && <EditSource home={home} source={open.edit} sources={sources} onSaved={done} onClose={() => setOpen(null)} />}
         {open && 'remove' in open && <Dialog open size="sm" tone="danger" onClose={() => setOpen(null)} title={`Remove ${open.remove.name}?`}
             description="Its record and saved copies are deleted, and chats can no longer use it. This cannot be undone."

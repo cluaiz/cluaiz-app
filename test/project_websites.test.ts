@@ -2,7 +2,7 @@ import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMAT, type SavedPage } from '../src/features/sources/record';
 import { findPages, pathsOf, readPage, siteProblem, type SiteDraft } from '../src/features/sources/crawl';
-import { changeSource, listSources, writeSource } from '../src/features/sources/disk';
+import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { refreshSite, stopRefresh, useRefresh, type Site } from '../src/features/sources/refresh';
 import { EngineError, fakeEngine } from './helpers/fakeSourcesEngine';
 
@@ -89,4 +89,22 @@ test('a page removed or noted during a refresh stays so', async () => {
     await refreshSite(BASE, source);
     assert.deepEqual((await saved()).map(item => [item.title, item.note, item.file]), [['b', 'mine', 'b.md']]);
     assert.ok(!engine.files.has(`${KEY}/pages/a.md`));
+});
+
+test('after Stop the refresh stays on until its page is done, so a second one cannot run beside it', async () => {
+    const source = await writeSource(BASE, site([page('a'), page('b')])) as Site;
+    let calls = 0;
+    web(async () => { calls++; stopRefresh(KEY); void refreshSite(BASE, source); await new Promise(done => setTimeout(done, 5)); return { status: 'success', content: 'x' }; });
+    await refreshSite(BASE, source);
+    assert.deepEqual([calls, useRefresh.getState().byFolder[KEY].running], [1, false]);
+    web(() => { calls++; return { status: 'success', content: 'x' }; });
+    await refreshSite(BASE, source);
+    assert.equal(calls, 3);
+});
+
+test('a website removed during its refresh does not come back', async () => {
+    const source = await writeSource(BASE, site([page('a'), page('b')])) as Site;
+    web(async () => { await removeSource(BASE, 'docs'); return { status: 'success', content: 'x' }; });
+    await refreshSite(BASE, source);
+    assert.deepEqual([...engine.files.keys()], []);
 });
