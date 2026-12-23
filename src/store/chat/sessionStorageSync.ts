@@ -202,6 +202,16 @@ export async function loadOlderPage(sessionId: string, size: number, get: () => 
         let total = first.total;
         // The oldest position read so far, from the newest message
         let reached = offset + first.messages.length;
+        // The page must reach the oldest loaded saved message (it starts OVERLAP inside it). When it does not, positions
+        // moved since the chat was loaded (another window deleted or saved messages): the saved chat is read whole and
+        // everything older than the loaded messages is taken, so no message is skipped for good
+        const oldest = session.messages.find(m => persisted(m) && !isUnsaved(sessionId, m.id))?.id;
+        if (oldest && offset > 0 && !first.messages.some(message => message.id === oldest)) {
+            const all = await chatStorageManager.loadSessionMessages(sessionId);
+            const at = all.findIndex(message => loaded.has(message.id));
+            messages = joinPages(at < 0 ? all : all.slice(0, at), []);
+            reached = total = all.length;
+        }
         // Counted too low (saved messages persisted() does not count, or deletes still running or failed): the page
         // brings fewer new messages than a page. The next older pages are added until it does or the start is reached,
         // so a scroll always brings a page; each starts OVERLAP messages inside the last one, moved by what was saved

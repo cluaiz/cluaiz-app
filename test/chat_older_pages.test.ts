@@ -80,3 +80,15 @@ test('a retry that finishes failed deletes during a page read brings no deleted 
     assert.deepEqual(engine.saved.filter(m => !have.has(m.id)).map(m => m.id), []);
     assert.deepEqual(twice(shown), []);
 });
+
+test('messages another window deleted among the loaded ones do not make later scrolls skip saved messages', async t => {
+    const engine = savedChat(t, 'm4', 200);
+    await useChatStore.getState().loadMessages('m4');
+    // Another window deletes 10 of the loaded messages; this window still shows them
+    engine.saved = engine.saved.filter(m => !Array.from({ length: 10 }, (_, i) => `d${160 + i}`).includes(m.id));
+    for (let i = 0; i < 10 && useChatStore.getState().sessions.m4.hasOlderMessages; i++) await useChatStore.getState().loadOlderMessages('m4');
+    const shown = new Set(useChatStore.getState().sessions.m4.messages.map(m => m.id));
+    assert.deepEqual(engine.saved.filter(m => !shown.has(m.id)).map(m => m.id), []);
+    const sent = new Set((await useChatStore.getState().historyMessages('m4')).map(m => m.id));
+    assert.deepEqual(engine.saved.filter(m => !sent.has(m.id)).map(m => m.id), []);
+});
