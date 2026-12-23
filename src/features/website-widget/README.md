@@ -5,16 +5,18 @@ description: Shows how the App's bundled Website Chat Widget controls appearance
 
 Open Apps → App Store → Website Chat Widget. The workspace was redesigned
 from scratch on `@cluaiz/ui` (`FOUNDATION.md` tokens and `usePanelStyle()`
-rounded card frame) with a flat `@cluaiz/ui/layout` `Sidebar`
-(`resizable={true}`, handle centered in the 8px floating gap via
-`[&>.ui-sidebar-resize]:!-right-[4px]`, and no header icon when collapsed)
-and `PageBar`:
+rounded card frame). There is **no second sidebar**: `WidgetSidebarNav.tsx`
+plugs directly into the App's own `AppsSidebarBody`
+(`src/components/layout/AppsDirectory.tsx`) with `Back to Apps` and flat
+destinations synced via `widgetNavStore.ts`:
 
-- `Widget`: `Overview` (`pages/OverviewPage.tsx`) and `Widget Studio`
-  (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx`)
-- `Operations`: `Inbox` (`pages/InboxPage.tsx`) and `Leads & replies`
-  (`pages/LeadsRepliesPage.tsx`)
-- `Deploy`: `Install` (`pages/InstallPage.tsx`)
+- `Widget Studio` (default): fixed `PageBar` header holds the underline `Tabs`
+  starting with **`Installation`**, followed by `Content`, `Launcher`,
+  `Chat window`, and `Behavior` (`studio/StudioEditor.tsx` +
+  `studio/LiveWidgetPreview.tsx` + `pages/InstallPage.tsx`).
+- `Overview` (`pages/OverviewPage.tsx`)
+- `Inbox` (`pages/InboxPage.tsx`)
+- `Leads & replies` (`pages/LeadsRepliesPage.tsx`, tabs inside `PageBar`)
 
 `studio/LiveWidgetPreview.tsx` floats directly over the Widget Studio content
 viewport below `PageBar` (never trapped inside a narrow side card). Drag the

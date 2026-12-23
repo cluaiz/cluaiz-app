@@ -4,10 +4,9 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
 import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
-import { PageBar, Sidebar, type SidebarSection } from '@cluaiz/ui/layout';
+import { PageBar } from '@cluaiz/ui/layout';
 import { Button } from '@cluaiz/ui/button';
-import { Badge } from '@cluaiz/ui/display';
-import * as Icons from '@cluaiz/ui/icon';
+import { Tabs } from '@cluaiz/ui/navigation';
 import type { ExtensionViewProps } from '../../extensions/registry';
 import type { JsonValue } from '../../extensions/storage';
 import { useProfileAccess } from '../profile/ProfileAccessState';
@@ -20,20 +19,13 @@ import {
     type SavedReply,
     type WidgetStudioConfig,
 } from './studio/types';
-import { StudioEditor, type StudioTab } from './studio/StudioEditor';
+import { StudioEditor } from './studio/StudioEditor';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
-import { OverviewPage, type WorkspacePage } from './pages/OverviewPage';
+import { OverviewPage } from './pages/OverviewPage';
 import { InboxPage } from './pages/InboxPage';
-import { LeadsRepliesPage, type CrmTab } from './pages/LeadsRepliesPage';
+import { LeadsRepliesPage } from './pages/LeadsRepliesPage';
 import { InstallPage } from './pages/InstallPage';
-
-const PAGE_TITLES: Record<WorkspacePage, string> = {
-    overview: 'Overview',
-    studio: 'Widget Studio',
-    inbox: 'Inbox',
-    crm: 'Leads & replies',
-    install: 'Install',
-};
+import { useWidgetNavStore, type CrmTabId, type StudioTabId } from './widgetNavStore';
 
 interface StoredSettings {
     projectId: string;
@@ -59,6 +51,19 @@ function readSettings(raw: unknown): {
     };
 }
 
+const STUDIO_TABS: Array<{ id: StudioTabId; label: string }> = [
+    { id: 'install', label: 'Installation' },
+    { id: 'content', label: 'Content' },
+    { id: 'launcher', label: 'Launcher' },
+    { id: 'window', label: 'Chat window' },
+    { id: 'behavior', label: 'Behavior' },
+];
+
+const CRM_TABS: Array<{ id: CrmTabId; label: string }> = [
+    { id: 'leads', label: 'Leads pipeline' },
+    { id: 'replies', label: 'Saved replies' },
+];
+
 export function WebsiteWidgetWorkspace({ sdk }: ExtensionViewProps) {
     const identity = useProfileAccess(state => state.identity);
     const endpoint = useConnectionStore(state => state.getBaseUrl());
@@ -80,7 +85,6 @@ export function WebsiteWidgetWorkspace({ sdk }: ExtensionViewProps) {
             sdk={sdk}
             scope={scope}
             orgId={org.id}
-            orgName={org.personal ? 'Personal' : org.name}
             readOnly={org.role === 'viewer'}
         />
     );
@@ -90,44 +94,23 @@ function WidgetWorkspace({
     sdk,
     scope,
     orgId,
-    orgName,
     readOnly,
 }: ExtensionViewProps & {
     scope: string;
     orgId: string;
-    orgName: string;
     readOnly: boolean;
 }) {
-    const [page, setPage] = useState<WorkspacePage>('studio');
-    const [studioTab, setStudioTab] = useState<StudioTab>('window');
-    const [crmTab, setCrmTab] = useState<CrmTab>('leads');
+    const { page, studioTab, crmTab, setStudioTab, setCrmTab, openStudioTab, openCrmTab, setPage } = useWidgetNavStore();
     const [studioDraft, setStudioDraft] = useState<WidgetStudioConfig | null>(null);
     const [studioSaving, setStudioSaving] = useState(false);
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
-    const [collapsed, setCollapsed] = useState(false);
-    const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
+    const { floating, panelClass, panelStyle } = usePanelStyle();
     const [settings, setSettings] = useState(() => {
         const all = sdk.storage.get(STORAGE_KEY) as Record<string, unknown> | null;
         return readSettings(all?.[scope]);
     });
     const activeStudioConfig = studioDraft ?? settings.studioConfig;
-    const patchStudio = (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => {
-        if (readOnly || studioSaving) return;
-        setStudioDraft(curr => updater(structuredClone(curr ?? settings.studioConfig)));
-    };
-    const saveStudioDraft = async () => {
-        if (!studioDraft || readOnly) return;
-        setStudioSaving(true);
-        try {
-            persist({ studioConfig: studioDraft });
-            setStudioDraft(null);
-        } catch {
-            /* error shown above */
-        } finally {
-            setStudioSaving(false);
-        }
-    };
     const [error, setError] = useState('');
     const [revision, setRevision] = useState(0);
     const projects = useProfileQuery(projectsApi.list, revision);
@@ -166,6 +149,24 @@ function WidgetWorkspace({
         }
     };
 
+    const patchStudio = (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => {
+        if (readOnly || studioSaving) return;
+        setStudioDraft(curr => updater(structuredClone(curr ?? settings.studioConfig)));
+    };
+
+    const saveStudioDraft = async () => {
+        if (!studioDraft || readOnly) return;
+        setStudioSaving(true);
+        try {
+            persist({ studioConfig: studioDraft });
+            setStudioDraft(null);
+        } catch {
+            /* error shown above */
+        } finally {
+            setStudioSaving(false);
+        }
+    };
+
     const openWork = (area?: 'chats') => {
         if (!linkedProject) return;
         navigateTo({ view: 'notebook' });
@@ -173,99 +174,55 @@ function WidgetWorkspace({
         showPage();
     };
 
-    const goTo = (nextPage: WorkspacePage, nextStudioTab?: StudioTab) => {
-        if (nextStudioTab) setStudioTab(nextStudioTab);
-        setPage(nextPage);
-    };
-
-    const sidebarSections: SidebarSection[] = [
-        {
-            id: 'build',
-            title: 'Widget',
-            items: [
-                { id: 'overview', label: 'Overview', icon: Icons.LayoutDashboard },
-                { id: 'studio', label: 'Widget Studio', icon: Icons.Palette },
-            ],
-        },
-        {
-            id: 'operate',
-            title: 'Operations',
-            items: [
-                { id: 'inbox', label: 'Inbox', icon: Icons.Inbox },
-                { id: 'crm', label: 'Leads & replies', icon: Icons.Users },
-            ],
-        },
-        {
-            id: 'deploy',
-            title: 'Deploy',
-            items: [{ id: 'install', label: 'Install', icon: Icons.Code }],
-        },
-    ];
-
-    const sidebarClass = floating
-        ? `${islands ? sidebarCardClass : 'rounded-lg'} !border-0 overflow-visible [&>.ui-sidebar-resize]:!-right-[4px]`
-        : '';
+    const saveActions = page === 'studio' && studioDraft ? (
+        <div className="flex items-center gap-sm">
+            <Button variant="ghost" size="sm" disabled={studioSaving} onClick={() => setStudioDraft(null)}>
+                Discard
+            </Button>
+            <Button size="sm" disabled={studioSaving} onClick={() => void saveStudioDraft()}>
+                Save changes
+            </Button>
+        </div>
+    ) : undefined;
 
     return (
         <div
-            className={`flex h-full min-h-0 overflow-hidden text-[var(--text-primary)] ${
-                floating ? 'gap-sm bg-[var(--frame-bg)] p-sm' : 'bg-[var(--bg-primary)]'
+            className={`relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
+                floating ? panelClass : ''
             }`}
-            style={frameStyle}
+            style={panelStyle}
         >
-            <Sidebar
-                sections={sidebarSections}
-                activeId={page}
-                onSelect={id => setPage(id as WorkspacePage)}
-                collapsed={collapsed}
-                onCollapsedChange={setCollapsed}
-                resizable={true}
-                defaultWidth={248}
-                minWidth={220}
-                aria-label="Website widget"
-                className={sidebarClass}
-                header={
-                    collapsed ? undefined : (
-                        <div className="flex min-w-0 items-center gap-sm">
-                            <Icons.MessageSquare size={16} aria-hidden="true" />
-                            <div className="min-w-0">
-                                <div className="truncate text-sm font-semibold">Website Widget</div>
-                                <div className="truncate text-xs text-[var(--text-secondary)]">{orgName}</div>
-                            </div>
-                        </div>
-                    )
-                }
-            />
-
-            <div
-                className={`relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] ${
-                    floating ? panelClass : ''
-                }`}
-                style={panelStyle}
+            <PageBar
+                title={page === 'overview' ? 'Overview' : page === 'inbox' ? 'Inbox' : undefined}
+                actions={saveActions}
             >
-                <PageBar
-                    title={PAGE_TITLES[page]}
-                    actions={
-                        <div className="flex items-center gap-sm">
-                            {page === 'studio' && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setPreviewVisible(v => !v)}
-                                >
-                                    {previewVisible ? 'Hide widget' : 'Show widget'}
-                                </Button>
-                            )}
-                            <Badge tone={activeStudioConfig.status === 'active' ? 'success' : 'warning'} size="sm">
-                                {activeStudioConfig.status === 'active' ? 'Active' : 'Paused'}
-                            </Badge>
-                        </div>
-                    }
-                />
+                {page === 'studio' && (
+                    <Tabs
+                        variant="underline"
+                        size="md"
+                        value={studioTab}
+                        onChange={val => setStudioTab(val as StudioTabId)}
+                        aria-label="Widget Studio"
+                        className="border-b-0"
+                        items={STUDIO_TABS}
+                    />
+                )}
+                {page === 'crm' && (
+                    <Tabs
+                        variant="underline"
+                        size="md"
+                        value={crmTab}
+                        onChange={val => setCrmTab(val as CrmTabId)}
+                        aria-label="Leads and replies"
+                        className="border-b-0"
+                        items={CRM_TABS}
+                    />
+                )}
+            </PageBar>
 
-                <div className="relative flex min-h-0 flex-1 overflow-hidden">
+            <div className="relative flex min-h-0 flex-1 overflow-hidden">
                 <main className="min-h-0 flex-1 overflow-y-auto">
-                    <div className="mx-auto flex max-w-7xl flex-col gap-lg p-lg">
+                    <div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
                         {error && (
                             <p role="alert" className="text-sm text-[var(--status-error)]">
                                 {error}
@@ -274,7 +231,7 @@ function WidgetWorkspace({
 
                         {page === 'overview' && (
                             <OverviewPage
-                                config={settings.studioConfig}
+                                config={activeStudioConfig}
                                 projectId={settings.projectId}
                                 scriptUrl={settings.scriptUrl}
                                 projects={projectList}
@@ -289,8 +246,8 @@ function WidgetWorkspace({
                                     try {
                                         persist({
                                             studioConfig: {
-                                                ...settings.studioConfig,
-                                                status: settings.studioConfig.status === 'active' ? 'paused' : 'active',
+                                                ...activeStudioConfig,
+                                                status: activeStudioConfig.status === 'active' ? 'paused' : 'active',
                                             },
                                         });
                                     } catch { /* shown above */ }
@@ -301,56 +258,54 @@ function WidgetWorkspace({
                                     navigateTo({ view: 'profile' });
                                     showPage();
                                 }}
-                                onNavigate={goTo}
+                                onNavigate={(nextPage, nextTab) => {
+                                    if (nextPage === 'studio') openStudioTab(nextTab ?? 'install');
+                                    else setPage(nextPage);
+                                }}
                             />
                         )}
 
                         {page === 'studio' && (
-                            <StudioEditor
-                                key={studioTab}
-                                config={activeStudioConfig}
-                                dirty={studioDraft !== null}
-                                readOnly={readOnly}
-                                saving={studioSaving}
-                                initialTab={studioTab}
-                                onPreviewOpenChange={setPreviewOpen}
-                                onPreviewVisibleChange={setPreviewVisible}
-                                onPatch={patchStudio}
-                                onSave={saveStudioDraft}
-                                onDiscard={() => setStudioDraft(null)}
-                            />
+                            studioTab === 'install' ? (
+                                <div className="max-w-4xl pb-24">
+                                    <InstallPage
+                                        orgId={orgId}
+                                        scriptUrl={settings.scriptUrl}
+                                        studioConfig={activeStudioConfig}
+                                        readOnly={readOnly}
+                                        onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
+                                        onEditDomains={() => setStudioTab('behavior')}
+                                    />
+                                </div>
+                            ) : (
+                                <StudioEditor
+                                    tab={studioTab}
+                                    config={activeStudioConfig}
+                                    readOnly={readOnly}
+                                    saving={studioSaving}
+                                    onPreviewOpenChange={setPreviewOpen}
+                                    onPreviewVisibleChange={setPreviewVisible}
+                                    onPatch={patchStudio}
+                                />
+                            )
                         )}
 
                         {page === 'inbox' && (
                             <InboxPage
                                 projectName={linkedProject?.name}
                                 onOpenProjectChats={linkedProject ? () => openWork('chats') : undefined}
-                                onOpenStudio={() => goTo('studio', 'window')}
-                                onOpenReplies={() => {
-                                    setCrmTab('replies');
-                                    setPage('crm');
-                                }}
+                                onOpenStudio={() => openStudioTab('window')}
+                                onOpenReplies={() => openCrmTab('replies')}
                             />
                         )}
 
                         {page === 'crm' && (
                             <LeadsRepliesPage
-                                key={crmTab}
                                 replies={settings.savedReplies}
                                 readOnly={readOnly}
-                                initialTab={crmTab}
+                                activeTab={crmTab}
+                                hideTabs
                                 onSaveReplies={savedReplies => persist({ savedReplies })}
-                            />
-                        )}
-
-                        {page === 'install' && (
-                            <InstallPage
-                                orgId={orgId}
-                                scriptUrl={settings.scriptUrl}
-                                studioConfig={settings.studioConfig}
-                                readOnly={readOnly}
-                                onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
-                                onEditDomains={() => goTo('studio', 'behavior')}
                             />
                         )}
                     </div>
@@ -379,7 +334,6 @@ function WidgetWorkspace({
                         }
                     />
                 )}
-                </div>
             </div>
         </div>
     );

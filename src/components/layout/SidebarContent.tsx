@@ -69,9 +69,10 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const appsView = activeView === 'extensions' || APP_DESTINATIONS.some(destination => destination.view === activeView);
     useToolkitUrl();
     const sdkList = activeView === 'app-studio' && toolkitParam('panel') === 'sdk';
+    const widgetNav = activeView === 'extensions' && activeExtension?.extensionId === 'cluaiz.website-widget';
     // An open automation puts its Nodes | Chat tabs in the title's row
     const studioTabs = useStudioPane(state => state.open) && activeView === 'automation';
-    const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
+    const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : widgetNav ? 'Website Widget' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
         ? 'Models & Tools' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Work'
         : activeView === 'profile' ? 'Profile' : 'Chats';
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();

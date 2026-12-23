@@ -15,32 +15,25 @@ import {
     type WidgetStudioConfig,
 } from './types';
 
-export type StudioTab = 'content' | 'launcher' | 'window' | 'behavior';
+export type StudioTab = 'install' | 'content' | 'launcher' | 'window' | 'behavior';
 
 export function StudioEditor({
+    tab,
     config,
-    dirty,
     readOnly,
     saving,
-    initialTab = 'content',
     onPreviewOpenChange,
     onPreviewVisibleChange,
     onPatch,
-    onSave,
-    onDiscard,
 }: {
+    tab: StudioTab;
     config: WidgetStudioConfig;
-    dirty: boolean;
     readOnly: boolean;
     saving: boolean;
-    initialTab?: StudioTab;
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
-    onSave: () => void | Promise<void>;
-    onDiscard: () => void;
 }) {
-    const [tab, setTab] = useState<StudioTab>(initialTab);
     const [newReply, setNewReply] = useState('');
     const [newFaqQ, setNewFaqQ] = useState('');
     const [newFaqA, setNewFaqA] = useState('');
@@ -98,40 +91,8 @@ export function StudioEditor({
         setNewOrigin('');
     };
 
-    const saveChanges = async () => {
-        if (!dirty) return;
-        await onSave();
-    };
-
     return (
-        <div className="flex flex-col gap-lg pb-24">
-            <div className="flex items-center justify-between gap-md">
-                <Tabs
-                    variant="segment"
-                    size="md"
-                    value={tab}
-                    onChange={val => setTab(val as StudioTab)}
-                    aria-label="Widget studio sections"
-                    items={[
-                        { id: 'content', label: 'Content' },
-                        { id: 'launcher', label: 'Launcher' },
-                        { id: 'window', label: 'Chat window' },
-                        { id: 'behavior', label: 'Behavior' },
-                    ]}
-                />
-                {dirty && (
-                    <div className="flex items-center gap-sm">
-                        <Button variant="ghost" size="sm" disabled={saving} onClick={onDiscard}>
-                            Discard
-                        </Button>
-                        <Button size="sm" disabled={saving} onClick={() => void saveChanges()}>
-                            Save changes
-                        </Button>
-                    </div>
-                )}
-            </div>
-
-            <div className="flex min-w-0 max-w-4xl flex-col gap-lg">
+        <div className="flex min-w-0 max-w-4xl flex-col gap-lg pb-24">
                     {tab === 'content' && (
                         <>
                             <Card padding="md">
@@ -688,7 +649,6 @@ export function StudioEditor({
                             </Card>
                         </>
                     )}
-            </div>
         </div>
     );
 }

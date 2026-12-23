@@ -12,14 +12,20 @@ export function LeadsRepliesPage({
     replies,
     readOnly,
     initialTab = 'leads',
+    activeTab,
+    hideTabs = false,
     onSaveReplies,
 }: {
     replies: SavedReply[];
     readOnly: boolean;
     initialTab?: CrmTab;
+    activeTab?: CrmTab;
+    hideTabs?: boolean;
     onSaveReplies: (next: SavedReply[]) => void | Promise<void>;
 }) {
-    const [tab, setTab] = useState<CrmTab>(initialTab);
+    const [innerTab, setInnerTab] = useState<CrmTab>(initialTab);
+    const tab = activeTab ?? innerTab;
+    const setTab = setInnerTab;
     const [search, setSearch] = useState('');
     const [editingId, setEditingId] = useState<string | null>(null);
     const [title, setTitle] = useState('');
@@ -68,16 +74,18 @@ export function LeadsRepliesPage({
 
     return (
         <div className="flex flex-col gap-lg">
-            <Tabs
-                variant="underline"
-                value={tab}
-                onChange={val => setTab(val as CrmTab)}
-                aria-label="CRM sections"
-                items={[
-                    { id: 'leads', label: 'Leads pipeline', icon: Icons.Users },
-                    { id: 'replies', label: 'Saved replies', icon: Icons.Reply, badge: replies.length },
-                ]}
-            />
+            {!hideTabs && (
+                <Tabs
+                    variant="underline"
+                    value={tab}
+                    onChange={val => setTab(val as CrmTab)}
+                    aria-label="CRM sections"
+                    items={[
+                        { id: 'leads', label: 'Leads pipeline', icon: Icons.Users },
+                        { id: 'replies', label: 'Saved replies', icon: Icons.Reply, badge: replies.length },
+                    ]}
+                />
+            )}
 
             {tab === 'leads' && (
                 <div className="flex flex-col gap-lg">

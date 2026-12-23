@@ -7,7 +7,7 @@ import { Dropdown } from '@cluaiz/ui/select';
 import type { WidgetStudioConfig } from '../studio/types';
 import type { StudioTab } from '../studio/StudioEditor';
 
-export type WorkspacePage = 'overview' | 'studio' | 'inbox' | 'crm' | 'install';
+export type WorkspacePage = 'overview' | 'studio' | 'inbox' | 'crm';
 
 interface ProjectOption {
     id: string;
@@ -74,8 +74,8 @@ export function OverviewPage({
             title: 'Configure script & allowed domains',
             desc: scriptUrl ? 'Hosted script URL saved.' : 'Add your hosted script URL to copy the embed snippet.',
             done: Boolean(scriptUrl),
-            actionLabel: 'Install',
-            onAction: () => onNavigate('install'),
+            actionLabel: 'Installation',
+            onAction: () => onNavigate('studio', 'install'),
         },
     ];
 
@@ -110,7 +110,7 @@ export function OverviewPage({
                     <Button variant="outline" size="sm" onClick={() => onNavigate('inbox')}>
                         <Icons.Inbox size={14} aria-hidden="true" /> Open Inbox
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => onNavigate('install')}>
+                    <Button variant="outline" size="sm" onClick={() => onNavigate('studio', 'install')}>
                         <Icons.Code size={14} aria-hidden="true" /> Get embed script
                     </Button>
                 </CardContent>
