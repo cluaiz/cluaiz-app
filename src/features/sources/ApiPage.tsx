@@ -74,7 +74,7 @@ function EndpointForm({ source, endpoint, onSave, onClose }: { source: ApiSource
     return <InlineForm label={endpoint ? `Edit ${endpoint.name}` : 'New endpoint'} busy={busy} error={error} action={endpoint ? 'Save' : 'Add'} onSave={done} onCancel={onClose}>
         <Field label="Name"><Input leftIcon={<Tag />} autoFocus value={draft.name} maxLength={80} onChange={event => set({ name: event.target.value })} /></Field>
         <div className="grid gap-md sm:grid-cols-[8rem_1fr]">
-            <Field label="Method"><Dropdown icon={<Send className="text-[var(--text-muted)]" />} aria-label="Method" className="w-full" triggerClassName="w-full" value={draft.method} options={source.api.methods.map(value => ({ value, label: value }))} onChange={method => set({ method })} /></Field>
+            <Field label="Method"><Dropdown icon={<Send size={14} className="text-[var(--text-muted)]" />} aria-label="Method" className="w-full" triggerClassName="w-full" value={draft.method} options={source.api.methods.map(value => ({ value, label: value }))} onChange={method => set({ method })} /></Field>
             <Field label="Path"><Input leftIcon={<Link2 />} spellCheck={false} value={draft.path} onChange={event => set({ path: event.target.value })} /></Field>
         </div>
         <Field label="Note for chats" description="What it gives, and when to call it"><Input leftIcon={<FileText />} value={draft.note ?? ''} maxLength={300} onChange={event => set({ note: event.target.value })} /></Field>
@@ -101,7 +101,7 @@ function AccessForm({ home, source, onSaved, onClose }: { home: Home; source: Ap
         <SignIn draft={draft} set={set} home={home} />
         {connection && draft.sign_in !== 'none' && <p className="text-sm text-[var(--text-secondary)]">Type the key again to save a change.</p>}
         <Field label="Methods chats may use" description="You are asked before a call that changes something, and before every call that uses a key.">
-            <Dropdown icon={<Send className="text-[var(--text-muted)]" />} select="multiple" aria-label="Methods chats may use" className="w-full" triggerClassName="w-full" values={draft.methods} options={METHODS.map(method => ({ value: method, label: method }))}
+            <Dropdown icon={<Send size={14} className="text-[var(--text-muted)]" />} select="multiple" aria-label="Methods chats may use" className="w-full" triggerClassName="w-full" values={draft.methods} options={METHODS.map(method => ({ value: method, label: method }))}
                 onValuesChange={next => set({ methods: METHODS.filter(method => next.includes(method)) })} /></Field>
     </InlineForm>;
 }
